@@ -54,6 +54,38 @@ by `build.jdk` in `gradle/version-support.properties`, then run lint:
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the complete development workflow.
 
+### Java Platform Module System
+
+The published artifacts are not modular JARs. The following declare a stable `Automatic-Module-Name`
+and can be placed on the module path:
+
+| Artifact | Module name |
+| --- | --- |
+| `openai-java-runtime` | `openai.java.runtime` |
+| `openai-java-core` | `openai.java.core` |
+| `openai-java-http-okhttp` | `openai.java.http.okhttp` |
+| `openai-java-responses` | `openai.java.responses` |
+
+`openai-java`, `openai-java-client-okhttp`, `openai-java-bedrock` and `openai-java-vertex` declare no
+module name. `openai-java-bedrock` and `openai-java-vertex` share the `com.openai.client.okhttp`
+package with `openai-java-client-okhttp`, and the module system rejects a package split across
+modules. To use Bedrock or Vertex, keep all three on the class path, where they can still use the
+modules above.
+
+A modular application can create a full client from the named modules alone:
+
+```java
+import com.openai.client.OpenAIClient;
+import com.openai.client.OpenAIClientImpl;
+import com.openai.core.ClientOptions;
+import com.openai.http.okhttp.OkHttpClient;
+
+OpenAIClient client = new OpenAIClientImpl(
+    ClientOptions.builder().httpClient(OkHttpClient.builder().build()).fromEnv().build());
+```
+
+For the Responses API alone, see the
+[Responses installation and module-path guide](docs/v5-migration/v5-responses-package.md#java-module-path).
 ## Usage
 
 > [!TIP]

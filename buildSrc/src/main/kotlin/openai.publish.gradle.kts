@@ -29,6 +29,66 @@ repositories {
 
 val isPlatform = plugins.hasPlugin("java-platform")
 
+// Stable JPMS module names for the published JARs. Without one, a JAR on the module path gets a name
+// derived from its file name, which changes when the file is renamed, for example by a build tool or
+// a repackaging step. The names below match those derived names, which the v5 migration guide and
+// the BOM's JPMS fixtures already use. Treat them as public API: changing a name breaks every
+// consumer that `requires` it.
+//
+// Only artifacts that may sit on the module path get a name, and a named artifact may depend only on
+// other named artifacts, so nothing on the module path needs the class path. HTTP clients in the
+// `com.openai.client.okhttp` package stay on the class path: `openai-java-bedrock` and
+// `openai-java-vertex` share that package with `openai-java-client-okhttp`, and the module system
+// rejects a package split across modules. Restore these names once each artifact owns its packages.
+val automaticModuleNames =
+    mapOf(
+        "openai-java-runtime" to "openai.java.runtime",
+        "openai-java-core" to "openai.java.core",
+        "openai-java-http-okhttp" to "openai.java.http.okhttp",
+        "openai-java-responses" to "openai.java.responses",
+        // "openai-java-client-okhttp" to "openai.java.client.okhttp",
+        // "openai-java-bedrock" to "openai.java.bedrock",
+        // "openai-java-vertex" to "openai.java.vertex",
+        // Ships no classes, but depends on `openai-java-client-okhttp`.
+        // "openai-java" to "openai.java",
+    )
+
+// Published JARs that deliberately declare no module name (see above).
+val unnamedArtifacts =
+    setOf("openai-java", "openai-java-client-okhttp", "openai-java-bedrock", "openai-java-vertex")
+
+val automaticModuleName = automaticModuleNames[project.name]
+
+if (!isPlatform) {
+    check(automaticModuleName != null || project.name in unnamedArtifacts) {
+        "${project.name} is published but neither declares an automatic module name nor is listed " +
+            "as deliberately unnamed"
+    }
+}
+
+if (automaticModuleName != null) {
+    pluginManager.withPlugin("java") {
+        tasks.named<Jar>("jar") {
+            manifest { attributes("Automatic-Module-Name" to automaticModuleName) }
+        }
+    }
+
+    // A named module must not require anything that has to stay on the class path.
+    afterEvaluate {
+        listOf("api", "implementation", "compileOnlyApi", "runtimeOnly")
+            .mapNotNull { configurations.findByName(it) }
+            .flatMap { it.dependencies.withType<ProjectDependency>() }
+            .map { it.path.removePrefix(":") }
+            .filter { it in unnamedArtifacts }
+            .forEach { dependency ->
+                throw GradleException(
+                    "${project.name} declares module name $automaticModuleName but depends on " +
+                        "$dependency, which declares none and must stay on the class path"
+                )
+            }
+    }
+}
+
 configure<MavenPublishBaseExtension> {
     if (!project.hasProperty("publishLocal")) {
         signAllPublications()
