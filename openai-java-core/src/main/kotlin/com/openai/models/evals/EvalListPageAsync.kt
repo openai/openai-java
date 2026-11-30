@@ -13,6 +13,9 @@ import java.util.concurrent.Executor
 import kotlin.jvm.optionals.getOrNull
 
 /** @see EvalServiceAsync.list */
+@Deprecated(
+    "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+)
 class EvalListPageAsync
 private constructor(
     private val service: EvalServiceAsync,

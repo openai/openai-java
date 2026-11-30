@@ -26,6 +26,9 @@ import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
 
 /** Manage and run evals in the OpenAI platform. */
+@Deprecated(
+    "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+)
 class OutputItemServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     OutputItemServiceAsync {
 
@@ -38,6 +41,9 @@ class OutputItemServiceAsyncImpl internal constructor(private val clientOptions:
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): OutputItemServiceAsync =
         OutputItemServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun retrieve(
         params: OutputItemRetrieveParams,
         requestOptions: RequestOptions,
@@ -45,6 +51,9 @@ class OutputItemServiceAsyncImpl internal constructor(private val clientOptions:
         // get /evals/{eval_id}/runs/{run_id}/output_items/{output_item_id}
         withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun list(
         params: OutputItemListParams,
         requestOptions: RequestOptions,
@@ -52,6 +61,9 @@ class OutputItemServiceAsyncImpl internal constructor(private val clientOptions:
         // get /evals/{eval_id}/runs/{run_id}/output_items
         withRawResponse().list(params, requestOptions).thenApply { it.parse() }
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         OutputItemServiceAsync.WithRawResponse {
 
@@ -68,6 +80,9 @@ class OutputItemServiceAsyncImpl internal constructor(private val clientOptions:
         private val retrieveHandler: Handler<OutputItemRetrieveResponse> =
             jsonHandler<OutputItemRetrieveResponse>(clientOptions.jsonMapper)
 
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun retrieve(
             params: OutputItemRetrieveParams,
             requestOptions: RequestOptions,
@@ -112,6 +127,9 @@ class OutputItemServiceAsyncImpl internal constructor(private val clientOptions:
         private val listHandler: Handler<OutputItemListPageResponse> =
             jsonHandler<OutputItemListPageResponse>(clientOptions.jsonMapper)
 
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun list(
             params: OutputItemListParams,
             requestOptions: RequestOptions,

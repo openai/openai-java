@@ -35,6 +35,9 @@ import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
 
 /** Manage and run evals in the OpenAI platform. */
+@Deprecated(
+    "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+)
 class RunServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     RunServiceAsync {
 
@@ -52,8 +55,14 @@ class RunServiceAsyncImpl internal constructor(private val clientOptions: Client
         RunServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
     /** Manage and run evals in the OpenAI platform. */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun outputItems(): OutputItemServiceAsync = outputItems
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun create(
         params: RunCreateParams,
         requestOptions: RequestOptions,
@@ -61,6 +70,9 @@ class RunServiceAsyncImpl internal constructor(private val clientOptions: Client
         // post /evals/{eval_id}/runs
         withRawResponse().create(params, requestOptions).thenApply { it.parse() }
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun retrieve(
         params: RunRetrieveParams,
         requestOptions: RequestOptions,
@@ -68,6 +80,9 @@ class RunServiceAsyncImpl internal constructor(private val clientOptions: Client
         // get /evals/{eval_id}/runs/{run_id}
         withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun list(
         params: RunListParams,
         requestOptions: RequestOptions,
@@ -75,6 +90,9 @@ class RunServiceAsyncImpl internal constructor(private val clientOptions: Client
         // get /evals/{eval_id}/runs
         withRawResponse().list(params, requestOptions).thenApply { it.parse() }
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun delete(
         params: RunDeleteParams,
         requestOptions: RequestOptions,
@@ -82,6 +100,9 @@ class RunServiceAsyncImpl internal constructor(private val clientOptions: Client
         // delete /evals/{eval_id}/runs/{run_id}
         withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun cancel(
         params: RunCancelParams,
         requestOptions: RequestOptions,
@@ -89,6 +110,9 @@ class RunServiceAsyncImpl internal constructor(private val clientOptions: Client
         // post /evals/{eval_id}/runs/{run_id}/cancel
         withRawResponse().cancel(params, requestOptions).thenApply { it.parse() }
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         RunServiceAsync.WithRawResponse {
 
@@ -107,11 +131,17 @@ class RunServiceAsyncImpl internal constructor(private val clientOptions: Client
             )
 
         /** Manage and run evals in the OpenAI platform. */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun outputItems(): OutputItemServiceAsync.WithRawResponse = outputItems
 
         private val createHandler: Handler<RunCreateResponse> =
             jsonHandler<RunCreateResponse>(clientOptions.jsonMapper)
 
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun create(
             params: RunCreateParams,
             requestOptions: RequestOptions,
@@ -150,6 +180,9 @@ class RunServiceAsyncImpl internal constructor(private val clientOptions: Client
         private val retrieveHandler: Handler<RunRetrieveResponse> =
             jsonHandler<RunRetrieveResponse>(clientOptions.jsonMapper)
 
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun retrieve(
             params: RunRetrieveParams,
             requestOptions: RequestOptions,
@@ -187,6 +220,9 @@ class RunServiceAsyncImpl internal constructor(private val clientOptions: Client
         private val listHandler: Handler<RunListPageResponse> =
             jsonHandler<RunListPageResponse>(clientOptions.jsonMapper)
 
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun list(
             params: RunListParams,
             requestOptions: RequestOptions,
@@ -232,6 +268,9 @@ class RunServiceAsyncImpl internal constructor(private val clientOptions: Client
         private val deleteHandler: Handler<RunDeleteResponse> =
             jsonHandler<RunDeleteResponse>(clientOptions.jsonMapper)
 
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun delete(
             params: RunDeleteParams,
             requestOptions: RequestOptions,
@@ -270,6 +309,9 @@ class RunServiceAsyncImpl internal constructor(private val clientOptions: Client
         private val cancelHandler: Handler<RunCancelResponse> =
             jsonHandler<RunCancelResponse>(clientOptions.jsonMapper)
 
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun cancel(
             params: RunCancelParams,
             requestOptions: RequestOptions,

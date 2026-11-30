@@ -20,6 +20,9 @@ import com.openai.services.blocking.evals.runs.OutputItemService
 import java.util.function.Consumer
 
 /** Manage and run evals in the OpenAI platform. */
+@Deprecated(
+    "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+)
 interface RunService {
 
     /**
@@ -35,6 +38,9 @@ interface RunService {
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): RunService
 
     /** Manage and run evals in the OpenAI platform. */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun outputItems(): OutputItemService =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
@@ -42,11 +48,20 @@ interface RunService {
      * Kicks off a new run for a given evaluation, specifying the data source, and what model
      * configuration to use to test. The datasource will be validated against the schema specified
      * in the config of the evaluation.
+     *
+     * Deprecated. OpenAI scheduled the shutdown of the Evals API for November
+     * 30, 2026. [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
      */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun create(evalId: String, params: RunCreateParams): RunCreateResponse =
         create(evalId, params, RequestOptions.none())
 
     /** @see create */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun create(
         evalId: String,
         params: RunCreateParams,
@@ -54,19 +69,36 @@ interface RunService {
     ): RunCreateResponse = create(params.toBuilder().evalId(evalId).build(), requestOptions)
 
     /** @see create */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun create(params: RunCreateParams): RunCreateResponse = create(params, RequestOptions.none())
 
     /** @see create */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun create(
         params: RunCreateParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): RunCreateResponse
 
-    /** Get an evaluation run by ID. */
+    /**
+     * Get an evaluation run by ID.
+     *
+     * Deprecated. OpenAI scheduled the shutdown of the Evals API for November
+     * 30, 2026. [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+     */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun retrieve(runId: String, params: RunRetrieveParams): RunRetrieveResponse =
         retrieve(runId, params, RequestOptions.none())
 
     /** @see retrieve */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun retrieve(
         runId: String,
         params: RunRetrieveParams,
@@ -74,19 +106,36 @@ interface RunService {
     ): RunRetrieveResponse = retrieve(params.toBuilder().runId(runId).build(), requestOptions)
 
     /** @see retrieve */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun retrieve(params: RunRetrieveParams): RunRetrieveResponse =
         retrieve(params, RequestOptions.none())
 
     /** @see retrieve */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun retrieve(
         params: RunRetrieveParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): RunRetrieveResponse
 
-    /** Get a list of runs for an evaluation. */
+    /**
+     * Get a list of runs for an evaluation.
+     *
+     * Deprecated. OpenAI scheduled the shutdown of the Evals API for November
+     * 30, 2026. [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+     */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun list(evalId: String): RunListPage = list(evalId, RunListParams.none())
 
     /** @see list */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun list(
         evalId: String,
         params: RunListParams = RunListParams.none(),
@@ -94,27 +143,50 @@ interface RunService {
     ): RunListPage = list(params.toBuilder().evalId(evalId).build(), requestOptions)
 
     /** @see list */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun list(evalId: String, params: RunListParams = RunListParams.none()): RunListPage =
         list(evalId, params, RequestOptions.none())
 
     /** @see list */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun list(
         params: RunListParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): RunListPage
 
     /** @see list */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun list(params: RunListParams): RunListPage = list(params, RequestOptions.none())
 
     /** @see list */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun list(evalId: String, requestOptions: RequestOptions): RunListPage =
         list(evalId, RunListParams.none(), requestOptions)
 
-    /** Delete an eval run. */
+    /**
+     * Delete an eval run.
+     *
+     * Deprecated. OpenAI scheduled the shutdown of the Evals API for November
+     * 30, 2026. [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+     */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun delete(runId: String, params: RunDeleteParams): RunDeleteResponse =
         delete(runId, params, RequestOptions.none())
 
     /** @see delete */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun delete(
         runId: String,
         params: RunDeleteParams,
@@ -122,19 +194,36 @@ interface RunService {
     ): RunDeleteResponse = delete(params.toBuilder().runId(runId).build(), requestOptions)
 
     /** @see delete */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun delete(params: RunDeleteParams): RunDeleteResponse = delete(params, RequestOptions.none())
 
     /** @see delete */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun delete(
         params: RunDeleteParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): RunDeleteResponse
 
-    /** Cancel an ongoing evaluation run. */
+    /**
+     * Cancel an ongoing evaluation run.
+     *
+     * Deprecated. OpenAI scheduled the shutdown of the Evals API for November
+     * 30, 2026. [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+     */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun cancel(runId: String, params: RunCancelParams): RunCancelResponse =
         cancel(runId, params, RequestOptions.none())
 
     /** @see cancel */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun cancel(
         runId: String,
         params: RunCancelParams,
@@ -142,15 +231,24 @@ interface RunService {
     ): RunCancelResponse = cancel(params.toBuilder().runId(runId).build(), requestOptions)
 
     /** @see cancel */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun cancel(params: RunCancelParams): RunCancelResponse = cancel(params, RequestOptions.none())
 
     /** @see cancel */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun cancel(
         params: RunCancelParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): RunCancelResponse
 
     /** A view of [RunService] that provides access to raw HTTP responses for each method. */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     interface WithRawResponse {
 
         /**
@@ -161,6 +259,9 @@ interface RunService {
         fun withOptions(modifier: Consumer<ClientOptions.Builder>): RunService.WithRawResponse
 
         /** Manage and run evals in the OpenAI platform. */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         fun outputItems(): OutputItemService.WithRawResponse =
             throw UnsupportedOperationException(
                 "Subservice is not supported by this implementation"
@@ -170,11 +271,17 @@ interface RunService {
          * Returns a raw HTTP response for `post /evals/{eval_id}/runs`, but is otherwise the same
          * as [RunService.create].
          */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         @MustBeClosed
         fun create(evalId: String, params: RunCreateParams): HttpResponseFor<RunCreateResponse> =
             create(evalId, params, RequestOptions.none())
 
         /** @see create */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         @MustBeClosed
         fun create(
             evalId: String,
@@ -184,11 +291,17 @@ interface RunService {
             create(params.toBuilder().evalId(evalId).build(), requestOptions)
 
         /** @see create */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         @MustBeClosed
         fun create(params: RunCreateParams): HttpResponseFor<RunCreateResponse> =
             create(params, RequestOptions.none())
 
         /** @see create */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         @MustBeClosed
         fun create(
             params: RunCreateParams,
@@ -199,6 +312,9 @@ interface RunService {
          * Returns a raw HTTP response for `get /evals/{eval_id}/runs/{run_id}`, but is otherwise
          * the same as [RunService.retrieve].
          */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         @MustBeClosed
         fun retrieve(
             runId: String,
@@ -206,6 +322,9 @@ interface RunService {
         ): HttpResponseFor<RunRetrieveResponse> = retrieve(runId, params, RequestOptions.none())
 
         /** @see retrieve */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         @MustBeClosed
         fun retrieve(
             runId: String,
@@ -215,11 +334,17 @@ interface RunService {
             retrieve(params.toBuilder().runId(runId).build(), requestOptions)
 
         /** @see retrieve */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         @MustBeClosed
         fun retrieve(params: RunRetrieveParams): HttpResponseFor<RunRetrieveResponse> =
             retrieve(params, RequestOptions.none())
 
         /** @see retrieve */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         @MustBeClosed
         fun retrieve(
             params: RunRetrieveParams,
@@ -230,10 +355,16 @@ interface RunService {
          * Returns a raw HTTP response for `get /evals/{eval_id}/runs`, but is otherwise the same as
          * [RunService.list].
          */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         @MustBeClosed
         fun list(evalId: String): HttpResponseFor<RunListPage> = list(evalId, RunListParams.none())
 
         /** @see list */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         @MustBeClosed
         fun list(
             evalId: String,
@@ -243,6 +374,9 @@ interface RunService {
             list(params.toBuilder().evalId(evalId).build(), requestOptions)
 
         /** @see list */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         @MustBeClosed
         fun list(
             evalId: String,
@@ -250,6 +384,9 @@ interface RunService {
         ): HttpResponseFor<RunListPage> = list(evalId, params, RequestOptions.none())
 
         /** @see list */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         @MustBeClosed
         fun list(
             params: RunListParams,
@@ -257,11 +394,17 @@ interface RunService {
         ): HttpResponseFor<RunListPage>
 
         /** @see list */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         @MustBeClosed
         fun list(params: RunListParams): HttpResponseFor<RunListPage> =
             list(params, RequestOptions.none())
 
         /** @see list */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         @MustBeClosed
         fun list(evalId: String, requestOptions: RequestOptions): HttpResponseFor<RunListPage> =
             list(evalId, RunListParams.none(), requestOptions)
@@ -270,11 +413,17 @@ interface RunService {
          * Returns a raw HTTP response for `delete /evals/{eval_id}/runs/{run_id}`, but is otherwise
          * the same as [RunService.delete].
          */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         @MustBeClosed
         fun delete(runId: String, params: RunDeleteParams): HttpResponseFor<RunDeleteResponse> =
             delete(runId, params, RequestOptions.none())
 
         /** @see delete */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         @MustBeClosed
         fun delete(
             runId: String,
@@ -284,11 +433,17 @@ interface RunService {
             delete(params.toBuilder().runId(runId).build(), requestOptions)
 
         /** @see delete */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         @MustBeClosed
         fun delete(params: RunDeleteParams): HttpResponseFor<RunDeleteResponse> =
             delete(params, RequestOptions.none())
 
         /** @see delete */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         @MustBeClosed
         fun delete(
             params: RunDeleteParams,
@@ -299,11 +454,17 @@ interface RunService {
          * Returns a raw HTTP response for `post /evals/{eval_id}/runs/{run_id}/cancel`, but is
          * otherwise the same as [RunService.cancel].
          */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         @MustBeClosed
         fun cancel(runId: String, params: RunCancelParams): HttpResponseFor<RunCancelResponse> =
             cancel(runId, params, RequestOptions.none())
 
         /** @see cancel */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         @MustBeClosed
         fun cancel(
             runId: String,
@@ -313,11 +474,17 @@ interface RunService {
             cancel(params.toBuilder().runId(runId).build(), requestOptions)
 
         /** @see cancel */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         @MustBeClosed
         fun cancel(params: RunCancelParams): HttpResponseFor<RunCancelResponse> =
             cancel(params, RequestOptions.none())
 
         /** @see cancel */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         @MustBeClosed
         fun cancel(
             params: RunCancelParams,
