@@ -35,6 +35,9 @@ import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
 
 /** Manage and run evals in the OpenAI platform. */
+@Deprecated(
+    "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+)
 class EvalServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     EvalServiceAsync {
 
@@ -50,8 +53,14 @@ class EvalServiceAsyncImpl internal constructor(private val clientOptions: Clien
         EvalServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
     /** Manage and run evals in the OpenAI platform. */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun runs(): RunServiceAsync = runs
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun create(
         params: EvalCreateParams,
         requestOptions: RequestOptions,
@@ -59,6 +68,9 @@ class EvalServiceAsyncImpl internal constructor(private val clientOptions: Clien
         // post /evals
         withRawResponse().create(params, requestOptions).thenApply { it.parse() }
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun retrieve(
         params: EvalRetrieveParams,
         requestOptions: RequestOptions,
@@ -66,6 +78,9 @@ class EvalServiceAsyncImpl internal constructor(private val clientOptions: Clien
         // get /evals/{eval_id}
         withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun update(
         params: EvalUpdateParams,
         requestOptions: RequestOptions,
@@ -73,6 +88,9 @@ class EvalServiceAsyncImpl internal constructor(private val clientOptions: Clien
         // post /evals/{eval_id}
         withRawResponse().update(params, requestOptions).thenApply { it.parse() }
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun list(
         params: EvalListParams,
         requestOptions: RequestOptions,
@@ -80,6 +98,9 @@ class EvalServiceAsyncImpl internal constructor(private val clientOptions: Clien
         // get /evals
         withRawResponse().list(params, requestOptions).thenApply { it.parse() }
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun delete(
         params: EvalDeleteParams,
         requestOptions: RequestOptions,
@@ -87,6 +108,9 @@ class EvalServiceAsyncImpl internal constructor(private val clientOptions: Clien
         // delete /evals/{eval_id}
         withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         EvalServiceAsync.WithRawResponse {
 
@@ -105,11 +129,17 @@ class EvalServiceAsyncImpl internal constructor(private val clientOptions: Clien
             )
 
         /** Manage and run evals in the OpenAI platform. */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun runs(): RunServiceAsync.WithRawResponse = runs
 
         private val createHandler: Handler<EvalCreateResponse> =
             jsonHandler<EvalCreateResponse>(clientOptions.jsonMapper)
 
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun create(
             params: EvalCreateParams,
             requestOptions: RequestOptions,
@@ -145,6 +175,9 @@ class EvalServiceAsyncImpl internal constructor(private val clientOptions: Clien
         private val retrieveHandler: Handler<EvalRetrieveResponse> =
             jsonHandler<EvalRetrieveResponse>(clientOptions.jsonMapper)
 
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun retrieve(
             params: EvalRetrieveParams,
             requestOptions: RequestOptions,
@@ -182,6 +215,9 @@ class EvalServiceAsyncImpl internal constructor(private val clientOptions: Clien
         private val updateHandler: Handler<EvalUpdateResponse> =
             jsonHandler<EvalUpdateResponse>(clientOptions.jsonMapper)
 
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun update(
             params: EvalUpdateParams,
             requestOptions: RequestOptions,
@@ -220,6 +256,9 @@ class EvalServiceAsyncImpl internal constructor(private val clientOptions: Clien
         private val listHandler: Handler<EvalListPageResponse> =
             jsonHandler<EvalListPageResponse>(clientOptions.jsonMapper)
 
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun list(
             params: EvalListParams,
             requestOptions: RequestOptions,
@@ -262,6 +301,9 @@ class EvalServiceAsyncImpl internal constructor(private val clientOptions: Clien
         private val deleteHandler: Handler<EvalDeleteResponse> =
             jsonHandler<EvalDeleteResponse>(clientOptions.jsonMapper)
 
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun delete(
             params: EvalDeleteParams,
             requestOptions: RequestOptions,

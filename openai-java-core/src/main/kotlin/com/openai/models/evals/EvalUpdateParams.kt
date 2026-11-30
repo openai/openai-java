@@ -21,7 +21,15 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Update certain properties of an evaluation. */
+/**
+ * Update certain properties of an evaluation.
+ *
+ * Deprecated. OpenAI scheduled the shutdown of the Evals API for November
+ * 30, 2026. [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+ */
+@Deprecated(
+    "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+)
 class EvalUpdateParams
 private constructor(
     private val evalId: String?,

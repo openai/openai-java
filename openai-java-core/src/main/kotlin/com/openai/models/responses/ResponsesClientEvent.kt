@@ -790,11 +790,15 @@ private constructor(
 
         /**
          * Reference to a prompt template and its variables.
-         * [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+         *
+         * This field is deprecated in favor of
+         * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+         * OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
          *
          * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
+        @Deprecated("deprecated")
         fun prompt(): Optional<ResponsePrompt> = prompt.getOptional("prompt")
 
         /**
@@ -1198,7 +1202,10 @@ private constructor(
          *
          * Unlike [prompt], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("prompt") @ExcludeMissing fun _prompt(): JsonField<ResponsePrompt> = prompt
+        @Deprecated("deprecated")
+        @JsonProperty("prompt")
+        @ExcludeMissing
+        fun _prompt(): JsonField<ResponsePrompt> = prompt
 
         /**
          * Returns the raw JSON value of [promptCacheKey].
@@ -1964,11 +1971,16 @@ private constructor(
 
             /**
              * Reference to a prompt template and its variables.
-             * [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+             *
+             * This field is deprecated in favor of
+             * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+             * OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
              */
+            @Deprecated("deprecated")
             fun prompt(prompt: ResponsePrompt?) = prompt(JsonField.ofNullable(prompt))
 
             /** Alias for calling [Builder.prompt] with `prompt.orElse(null)`. */
+            @Deprecated("deprecated")
             fun prompt(prompt: Optional<ResponsePrompt>) = prompt(prompt.getOrNull())
 
             /**
@@ -1978,6 +1990,7 @@ private constructor(
              * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
+            @Deprecated("deprecated")
             fun prompt(prompt: JsonField<ResponsePrompt>) = apply { this.prompt = prompt }
 
             /**

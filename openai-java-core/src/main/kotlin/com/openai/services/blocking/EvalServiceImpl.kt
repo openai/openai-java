@@ -34,6 +34,9 @@ import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
 
 /** Manage and run evals in the OpenAI platform. */
+@Deprecated(
+    "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+)
 class EvalServiceImpl internal constructor(private val clientOptions: ClientOptions) : EvalService {
 
     private val withRawResponse: EvalService.WithRawResponse by lazy {
@@ -48,8 +51,14 @@ class EvalServiceImpl internal constructor(private val clientOptions: ClientOpti
         EvalServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
     /** Manage and run evals in the OpenAI platform. */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun runs(): RunService = runs
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun create(
         params: EvalCreateParams,
         requestOptions: RequestOptions,
@@ -57,6 +66,9 @@ class EvalServiceImpl internal constructor(private val clientOptions: ClientOpti
         // post /evals
         withRawResponse().create(params, requestOptions).parse()
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun retrieve(
         params: EvalRetrieveParams,
         requestOptions: RequestOptions,
@@ -64,6 +76,9 @@ class EvalServiceImpl internal constructor(private val clientOptions: ClientOpti
         // get /evals/{eval_id}
         withRawResponse().retrieve(params, requestOptions).parse()
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun update(
         params: EvalUpdateParams,
         requestOptions: RequestOptions,
@@ -71,10 +86,16 @@ class EvalServiceImpl internal constructor(private val clientOptions: ClientOpti
         // post /evals/{eval_id}
         withRawResponse().update(params, requestOptions).parse()
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun list(params: EvalListParams, requestOptions: RequestOptions): EvalListPage =
         // get /evals
         withRawResponse().list(params, requestOptions).parse()
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun delete(
         params: EvalDeleteParams,
         requestOptions: RequestOptions,
@@ -82,6 +103,9 @@ class EvalServiceImpl internal constructor(private val clientOptions: ClientOpti
         // delete /evals/{eval_id}
         withRawResponse().delete(params, requestOptions).parse()
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         EvalService.WithRawResponse {
 
@@ -100,11 +124,17 @@ class EvalServiceImpl internal constructor(private val clientOptions: ClientOpti
             )
 
         /** Manage and run evals in the OpenAI platform. */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun runs(): RunService.WithRawResponse = runs
 
         private val createHandler: Handler<EvalCreateResponse> =
             jsonHandler<EvalCreateResponse>(clientOptions.jsonMapper)
 
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun create(
             params: EvalCreateParams,
             requestOptions: RequestOptions,
@@ -137,6 +167,9 @@ class EvalServiceImpl internal constructor(private val clientOptions: ClientOpti
         private val retrieveHandler: Handler<EvalRetrieveResponse> =
             jsonHandler<EvalRetrieveResponse>(clientOptions.jsonMapper)
 
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun retrieve(
             params: EvalRetrieveParams,
             requestOptions: RequestOptions,
@@ -171,6 +204,9 @@ class EvalServiceImpl internal constructor(private val clientOptions: ClientOpti
         private val updateHandler: Handler<EvalUpdateResponse> =
             jsonHandler<EvalUpdateResponse>(clientOptions.jsonMapper)
 
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun update(
             params: EvalUpdateParams,
             requestOptions: RequestOptions,
@@ -206,6 +242,9 @@ class EvalServiceImpl internal constructor(private val clientOptions: ClientOpti
         private val listHandler: Handler<EvalListPageResponse> =
             jsonHandler<EvalListPageResponse>(clientOptions.jsonMapper)
 
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun list(
             params: EvalListParams,
             requestOptions: RequestOptions,
@@ -244,6 +283,9 @@ class EvalServiceImpl internal constructor(private val clientOptions: ClientOpti
         private val deleteHandler: Handler<EvalDeleteResponse> =
             jsonHandler<EvalDeleteResponse>(clientOptions.jsonMapper)
 
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun delete(
             params: EvalDeleteParams,
             requestOptions: RequestOptions,

@@ -13,6 +13,9 @@ import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 
 /** Manage and run evals in the OpenAI platform. */
+@Deprecated(
+    "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+)
 interface OutputItemServiceAsync {
 
     /**
@@ -27,7 +30,15 @@ interface OutputItemServiceAsync {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): OutputItemServiceAsync
 
-    /** Get an evaluation run output item by ID. */
+    /**
+     * Get an evaluation run output item by ID.
+     *
+     * Deprecated. OpenAI scheduled the shutdown of the Evals API for November
+     * 30, 2026. [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+     */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun retrieve(
         outputItemId: String,
         params: OutputItemRetrieveParams,
@@ -35,6 +46,9 @@ interface OutputItemServiceAsync {
         retrieve(outputItemId, params, RequestOptions.none())
 
     /** @see retrieve */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun retrieve(
         outputItemId: String,
         params: OutputItemRetrieveParams,
@@ -43,22 +57,39 @@ interface OutputItemServiceAsync {
         retrieve(params.toBuilder().outputItemId(outputItemId).build(), requestOptions)
 
     /** @see retrieve */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun retrieve(params: OutputItemRetrieveParams): CompletableFuture<OutputItemRetrieveResponse> =
         retrieve(params, RequestOptions.none())
 
     /** @see retrieve */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun retrieve(
         params: OutputItemRetrieveParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<OutputItemRetrieveResponse>
 
-    /** Get a list of output items for an evaluation run. */
+    /**
+     * Get a list of output items for an evaluation run.
+     *
+     * Deprecated. OpenAI scheduled the shutdown of the Evals API for November
+     * 30, 2026. [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+     */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun list(
         runId: String,
         params: OutputItemListParams,
     ): CompletableFuture<OutputItemListPageAsync> = list(runId, params, RequestOptions.none())
 
     /** @see list */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun list(
         runId: String,
         params: OutputItemListParams,
@@ -67,10 +98,16 @@ interface OutputItemServiceAsync {
         list(params.toBuilder().runId(runId).build(), requestOptions)
 
     /** @see list */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun list(params: OutputItemListParams): CompletableFuture<OutputItemListPageAsync> =
         list(params, RequestOptions.none())
 
     /** @see list */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     fun list(
         params: OutputItemListParams,
         requestOptions: RequestOptions = RequestOptions.none(),
@@ -80,6 +117,9 @@ interface OutputItemServiceAsync {
      * A view of [OutputItemServiceAsync] that provides access to raw HTTP responses for each
      * method.
      */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     interface WithRawResponse {
 
         /**
@@ -96,6 +136,9 @@ interface OutputItemServiceAsync {
          * /evals/{eval_id}/runs/{run_id}/output_items/{output_item_id}`, but is otherwise the same
          * as [OutputItemServiceAsync.retrieve].
          */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         fun retrieve(
             outputItemId: String,
             params: OutputItemRetrieveParams,
@@ -103,6 +146,9 @@ interface OutputItemServiceAsync {
             retrieve(outputItemId, params, RequestOptions.none())
 
         /** @see retrieve */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         fun retrieve(
             outputItemId: String,
             params: OutputItemRetrieveParams,
@@ -111,12 +157,18 @@ interface OutputItemServiceAsync {
             retrieve(params.toBuilder().outputItemId(outputItemId).build(), requestOptions)
 
         /** @see retrieve */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         fun retrieve(
             params: OutputItemRetrieveParams
         ): CompletableFuture<HttpResponseFor<OutputItemRetrieveResponse>> =
             retrieve(params, RequestOptions.none())
 
         /** @see retrieve */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         fun retrieve(
             params: OutputItemRetrieveParams,
             requestOptions: RequestOptions = RequestOptions.none(),
@@ -126,6 +178,9 @@ interface OutputItemServiceAsync {
          * Returns a raw HTTP response for `get /evals/{eval_id}/runs/{run_id}/output_items`, but is
          * otherwise the same as [OutputItemServiceAsync.list].
          */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         fun list(
             runId: String,
             params: OutputItemListParams,
@@ -133,6 +188,9 @@ interface OutputItemServiceAsync {
             list(runId, params, RequestOptions.none())
 
         /** @see list */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         fun list(
             runId: String,
             params: OutputItemListParams,
@@ -141,12 +199,18 @@ interface OutputItemServiceAsync {
             list(params.toBuilder().runId(runId).build(), requestOptions)
 
         /** @see list */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         fun list(
             params: OutputItemListParams
         ): CompletableFuture<HttpResponseFor<OutputItemListPageAsync>> =
             list(params, RequestOptions.none())
 
         /** @see list */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         fun list(
             params: OutputItemListParams,
             requestOptions: RequestOptions = RequestOptions.none(),

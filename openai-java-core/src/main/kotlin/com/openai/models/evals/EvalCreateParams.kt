@@ -48,7 +48,13 @@ import kotlin.jvm.optionals.getOrNull
  * schema of the data used in the evaluation. After creating an evaluation, you can run it on
  * different models and model parameters. We support several types of graders and datasources. For
  * more information, see the [Evals guide](https://developers.openai.com/api/docs/guides/evals).
+ *
+ * Deprecated. OpenAI scheduled the shutdown of the Evals API for November
+ * 30, 2026. [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
  */
+@Deprecated(
+    "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+)
 class EvalCreateParams
 private constructor(
     private val body: Body,

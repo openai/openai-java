@@ -11,6 +11,9 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /** @see EvalService.list */
+@Deprecated(
+    "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+)
 class EvalListPage
 private constructor(
     private val service: EvalService,
