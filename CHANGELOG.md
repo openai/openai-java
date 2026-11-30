@@ -1,5 +1,18 @@
 # Changelog
 
+## [4.115.0](https://github.com/openai/openai-java/compare/v4.114.0...v4.115.0) (2026-11-30)
+
+
+### Features
+
+* **api:** deprecate Evals and saved prompt references ([#1449](https://github.com/openai/openai-java/issues/1449)) ([530d529](https://github.com/openai/openai-java/commit/530d529e490d1272c8d1bb293da5bee1c5774bea))
+
+
+### Build System
+
+* bump actions/create-github-app-token from 3.3.0 to 3.4.0 ([#1446](https://github.com/openai/openai-java/issues/1446)) ([e9be67b](https://github.com/openai/openai-java/commit/e9be67b6ef5a376561df03a9b3fe0ca77045e37d))
+* bump graalvm/setup-graalvm from 1.6.9 to 1.6.10 ([#1447](https://github.com/openai/openai-java/issues/1447)) ([8aed665](https://github.com/openai/openai-java/commit/8aed66593ee62f69875d62883d9445a384a38e2d))
+
 ## [4.114.0](https://github.com/openai/openai-java/compare/v4.113.0...v4.114.0) (2026-11-26)
 
 
