@@ -762,7 +762,6 @@ private constructor(
             }
 
             /** An enum containing [Type]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 TEXT,
                 AUDIO,
@@ -777,7 +776,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 TEXT,
                 AUDIO,
@@ -792,7 +790,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     TEXT -> Value.TEXT
@@ -809,7 +806,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     TEXT -> Known.TEXT
@@ -837,8 +833,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -848,7 +843,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 

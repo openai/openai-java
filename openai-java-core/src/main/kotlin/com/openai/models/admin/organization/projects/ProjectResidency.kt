@@ -55,7 +55,6 @@ class ProjectResidency @JsonCreator private constructor(private val value: JsonF
     }
 
     /** An enum containing [ProjectResidency]'s known values. */
-    @Deprecated("Use asString() for string values or _value() for raw JSON.")
     enum class Known {
         GLOBAL,
         US_STORAGE_PROCESSING,
@@ -83,7 +82,6 @@ class ProjectResidency @JsonCreator private constructor(private val value: JsonF
      *   is unaware of.
      * - It was constructed with an arbitrary value using the [of] method.
      */
-    @Deprecated("Use asString() for string values or _value() for raw JSON.")
     enum class Value {
         GLOBAL,
         US_STORAGE_PROCESSING,
@@ -113,7 +111,6 @@ class ProjectResidency @JsonCreator private constructor(private val value: JsonF
      * Use the [known] method instead if you're certain the value is always known or if you want to
      * throw for the unknown case.
      */
-    @Deprecated("Use asString() for string values or _value() for raw JSON.")
     fun value(): Value =
         when (this) {
             GLOBAL -> Value.GLOBAL
@@ -142,7 +139,6 @@ class ProjectResidency @JsonCreator private constructor(private val value: JsonF
      *
      * @throws OpenAIInvalidDataException if this class instance's value is a not a known member.
      */
-    @Deprecated("Use asString() for string values or _value() for raw JSON.")
     fun known(): Known =
         when (this) {
             GLOBAL -> Known.GLOBAL
@@ -180,7 +176,7 @@ class ProjectResidency @JsonCreator private constructor(private val value: JsonF
     /**
      * Validates that the types of all values in this object match their expected types recursively.
      *
-     * This method is _not_ forwards compatible with new types from the API for existing fields.
+     * Unfamiliar string values are valid.
      *
      * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
      *   expected type.
@@ -190,7 +186,7 @@ class ProjectResidency @JsonCreator private constructor(private val value: JsonF
             return@apply
         }
 
-        known()
+        if (!_value().asString().isPresent) known()
         validated = true
     }
 

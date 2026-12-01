@@ -31,5 +31,5 @@ ChatModel model = ChatModel.of(modelId);
 Set `OPENAI_MODEL` to the ID you selected. `ChatModel.of(String)` also accepts
 custom deployment names. Use `model.asString()` to read the original value,
 including when you deserialize an older payload containing a retired ID.
-For those IDs, the legacy `value()` method returns `Value._UNKNOWN`, and
+For those IDs, `value()` returns `Value._UNKNOWN`, and
 `known()` throws `OpenAIInvalidDataException`.

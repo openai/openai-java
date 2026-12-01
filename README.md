@@ -2250,6 +2250,8 @@ OpenAIClient client = OpenAIOkHttpClient.builder()
 
 Java `enum` classes are not trivially forwards compatible. Using them in the SDK could cause runtime exceptions if the API is updated to respond with a new enum value.
 
+SDK enum members can grow in minor releases. Switch on `value()` with a `default` branch in Java, or use `else` in Kotlin, to handle unfamiliar strings and future members. See [enum values and minor releases](docs/next-enum-migration.md).
+
 ### Why do you represent fields using `JsonField<T>` instead of just plain `T`?
 
 Using `JsonField<T>` enables a few features:

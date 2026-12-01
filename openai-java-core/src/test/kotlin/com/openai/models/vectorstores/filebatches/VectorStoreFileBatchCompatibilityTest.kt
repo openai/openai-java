@@ -68,7 +68,23 @@ internal class VectorStoreFileBatchCompatibilityTest {
             .isEqualTo("vector_store.file_batch")
         built.validate()
         val invalid =
-            decode(payload("vector_store.file_batch").replace("\"completed\",", "\"unknown\","))
+            decode(
+                payload("vector_store.file_batch")
+                    .replace("\"status\": \"completed\"", "\"status\": 42")
+            )
         assertThrows<OpenAIInvalidDataException> { invalid.validate() }
+    }
+
+    @Test
+    fun acceptsUnfamiliarStatusStrings() {
+        val batch =
+            decode(
+                payload("vector_store.file_batch")
+                    .replace("\"status\": \"completed\"", "\"status\": \"unknown\"")
+            )
+
+        assertThat(batch.validate()).isSameAs(batch)
+        assertThat(batch.statusOrThrow().value())
+            .isEqualTo(VectorStoreFileBatch.Status.Value._UNKNOWN)
     }
 }

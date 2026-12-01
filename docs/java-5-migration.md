@@ -143,11 +143,11 @@ forward. Builders still support `putAdditionalProperty`.
 
 ## Handle new enum and union values
 
-Change `model.value() == ChatModel.Value.GPT_4O` to
-`model.asString().equals(ChatModel.GPT_4O.asString())`. Use
-`ChatModel.of(wireId)` for a new model ID and handle unfamiliar strings in
-switches. The deprecated `Known` and `Value` projections on extensible types
-can be retired when that type's values change. Fixed enums keep their validation.
+Enum members may be added in minor releases. Keep using `value()` and include
+a `default` branch in Java switches or `else` in Kotlin `when` expressions.
+The fallback handles `_UNKNOWN` on an older SDK and new named members after an
+upgrade. `validate()` accepts unfamiliar strings and rejects wrong JSON types;
+`known()` remains strict. See the [enum guidance](next-enum-migration.md).
 
 On evolving union visitors keep the typed overrides you use and implement
 `unknown(JsonValue)` for other JSON variants. Binary-capable unions can also
@@ -263,7 +263,7 @@ when sending an explicit value.
 ## Further examples
 
 - [Structured outputs with JSON schemas](../README.md#structured-outputs-with-json-schemas)
-- [Extensible enums](next-enum-migration.md)
+- [Enum values and minor releases](next-enum-migration.md)
 - [Union visitors](union-visitor-migration.md)
 - [Model property accessors](next-json-property-getters.md#moving-from-v4)
 - [Complete property views](next-property-reads.md)

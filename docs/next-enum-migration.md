@@ -1,56 +1,45 @@
-# Extensible string values in Java v5
+# Enum values and minor releases
 
-A string such as a model ID can reach your application before you update the
-SDK. Use the wrapper's named constants for values you recognize. Use
-`asString()` to read any string the server sends, and include a fallback when
-your application branches on that value.
+The SDK may add enum members in a minor release when the API introduces new
+values. Use `value()` with a `default` branch in Java, or `else` in Kotlin.
+The fallback handles strings that your installed SDK does not recognize and
+members introduced by a newer SDK. An exhaustive switch without a fallback
+can fail to compile after an upgrade or fail at runtime when an older compiled
+caller encounters a new member.
 
 ## Java
 
-Before
-
 ```java
-boolean selected = model.value() == ChatModel.Value.GPT_4O;
+static String tier(ReasoningEffort effort) {
+    switch (effort.value()) {
+        case LOW: return "low";
+        case MEDIUM: return "standard";
+        case HIGH: return "high";
+        default: return "other";
+    }
+}
 ```
 
-After
-
-```java
-boolean selected = model.asString().equals(ChatModel.GPT_4O.asString());
-```
-
-To send a value introduced after your installed SDK, use
-`ChatModel.of("example-future-model")`. It serializes as the string you supplied.
+`value()` returns `Value._UNKNOWN` for an unfamiliar string. A later SDK may
+recognize that string as a new named member; the same `default` branch handles
+both cases. Handling only `_UNKNOWN` without `default` does not protect an
+exhaustive switch from new enum members.
 
 ## Kotlin
 
 ```kotlin
-fun label(model: ChatModel): String =
-    when (model.asString()) {
-        ChatModel.GPT_4O.asString() -> "GPT-4o"
-        else -> model.asString()
-    }
+fun tier(effort: ReasoningEffort): String = when (effort.value()) {
+    ReasoningEffort.Value.LOW -> "low"
+    ReasoningEffort.Value.MEDIUM -> "standard"
+    ReasoningEffort.Value.HIGH -> "high"
+    else -> "other"
+}
 ```
 
-If a response contains a different JSON type, `asString()` throws
-`OpenAIInvalidDataException`. Read `_value()` to inspect the original JSON.
+## Unknown strings and validation
 
-## Existing projections
-
-Java v5 deprecates the published `Known` and `Value` enums and their
-`known()` and `value()` accessors on extensible string wrappers. During the
-transition, `value()` returns `Value._UNKNOWN` for an unrecognized value.
-`known()` throws for that value. Existing wrappers retain their named
-constants, `of(String)`, equality, and serialization.
-
-If a grandfathered type's values change, the SDK may retire its deprecated
-projections in the minor release that makes that change. For example, a later
-minor release that adds a model ID to `ChatModel` may add its wrapper constant
-and remove `ChatModel.Known`, `ChatModel.Value`, `known()`, and `value()`.
-Migrate code that references those types or methods before updating to that
-release. Binaries that reference a removed symbol also need recompilation
-after migration.
-
-New extensible string wrappers expose the string API directly. Their
-`validate()` accepts any string. Types that the API declares as fixed retain
-their closed projections and reject unrecognized values during validation.
+Use `ReasoningEffort.of("future-effort")` to send an unfamiliar string and
+`asString()` to read its exact value. Java 5 `validate()` accepts unfamiliar
+strings but rejects JSON values of the wrong type. `known()` remains strict
+and throws `OpenAIInvalidDataException` for an unfamiliar value. `Known`,
+`Value`, `known()`, and `value()` remain supported, and their members can grow.
