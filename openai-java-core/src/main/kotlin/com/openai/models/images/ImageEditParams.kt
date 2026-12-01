@@ -2630,7 +2630,6 @@ private constructor(
         }
 
         /** An enum containing [Background]'s known values. */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         enum class Known {
             TRANSPARENT,
             OPAQUE,
@@ -2646,7 +2645,6 @@ private constructor(
          *   the SDK is unaware of.
          * - It was constructed with an arbitrary value using the [of] method.
          */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         enum class Value {
             TRANSPARENT,
             OPAQUE,
@@ -2664,7 +2662,6 @@ private constructor(
          * Use the [known] method instead if you're certain the value is always known or if you want
          * to throw for the unknown case.
          */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         fun value(): Value =
             when (this) {
                 TRANSPARENT -> Value.TRANSPARENT
@@ -2682,7 +2679,6 @@ private constructor(
          * @throws OpenAIInvalidDataException if this class instance's value is a not a known
          *   member.
          */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         fun known(): Known =
             when (this) {
                 TRANSPARENT -> Known.TRANSPARENT
@@ -2709,7 +2705,7 @@ private constructor(
          * Validates that the types of all values in this object match their expected types
          * recursively.
          *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         * Unfamiliar string values are valid.
          *
          * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
          *   expected type.
@@ -2719,7 +2715,7 @@ private constructor(
                 return@apply
             }
 
-            known()
+            if (!_value().asString().isPresent) known()
             validated = true
         }
 
@@ -2781,7 +2777,6 @@ private constructor(
         }
 
         /** An enum containing [Complexity]'s known values. */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         enum class Known {
             LOW,
             MEDIUM,
@@ -2797,7 +2792,6 @@ private constructor(
          *   the SDK is unaware of.
          * - It was constructed with an arbitrary value using the [of] method.
          */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         enum class Value {
             LOW,
             MEDIUM,
@@ -2815,7 +2809,6 @@ private constructor(
          * Use the [known] method instead if you're certain the value is always known or if you want
          * to throw for the unknown case.
          */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         fun value(): Value =
             when (this) {
                 LOW -> Value.LOW
@@ -2833,7 +2826,6 @@ private constructor(
          * @throws OpenAIInvalidDataException if this class instance's value is a not a known
          *   member.
          */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         fun known(): Known =
             when (this) {
                 LOW -> Known.LOW
@@ -2860,7 +2852,7 @@ private constructor(
          * Validates that the types of all values in this object match their expected types
          * recursively.
          *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         * Unfamiliar string values are valid.
          *
          * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
          *   expected type.
@@ -2870,7 +2862,7 @@ private constructor(
                 return@apply
             }
 
-            known()
+            if (!_value().asString().isPresent) known()
             validated = true
         }
 
@@ -2932,7 +2924,6 @@ private constructor(
         }
 
         /** An enum containing [InputFidelity]'s known values. */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         enum class Known {
             HIGH,
             LOW,
@@ -2947,7 +2938,6 @@ private constructor(
          *   the SDK is unaware of.
          * - It was constructed with an arbitrary value using the [of] method.
          */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         enum class Value {
             HIGH,
             LOW,
@@ -2965,7 +2955,6 @@ private constructor(
          * Use the [known] method instead if you're certain the value is always known or if you want
          * to throw for the unknown case.
          */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         fun value(): Value =
             when (this) {
                 HIGH -> Value.HIGH
@@ -2982,7 +2971,6 @@ private constructor(
          * @throws OpenAIInvalidDataException if this class instance's value is a not a known
          *   member.
          */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         fun known(): Known =
             when (this) {
                 HIGH -> Known.HIGH
@@ -3008,7 +2996,7 @@ private constructor(
          * Validates that the types of all values in this object match their expected types
          * recursively.
          *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         * Unfamiliar string values are valid.
          *
          * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
          *   expected type.
@@ -3018,7 +3006,7 @@ private constructor(
                 return@apply
             }
 
-            known()
+            if (!_value().asString().isPresent) known()
             validated = true
         }
 
@@ -3085,7 +3073,6 @@ private constructor(
         }
 
         /** An enum containing [OutputFormat]'s known values. */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         enum class Known {
             PNG,
             WEBP,
@@ -3103,7 +3090,6 @@ private constructor(
          *   the SDK is unaware of.
          * - It was constructed with an arbitrary value using the [of] method.
          */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         enum class Value {
             PNG,
             WEBP,
@@ -3123,7 +3109,6 @@ private constructor(
          * Use the [known] method instead if you're certain the value is always known or if you want
          * to throw for the unknown case.
          */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         fun value(): Value =
             when (this) {
                 PNG -> Value.PNG
@@ -3143,7 +3128,6 @@ private constructor(
          * @throws OpenAIInvalidDataException if this class instance's value is a not a known
          *   member.
          */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         fun known(): Known =
             when (this) {
                 PNG -> Known.PNG
@@ -3172,7 +3156,7 @@ private constructor(
          * Validates that the types of all values in this object match their expected types
          * recursively.
          *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         * Unfamiliar string values are valid.
          *
          * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
          *   expected type.
@@ -3182,7 +3166,7 @@ private constructor(
                 return@apply
             }
 
-            known()
+            if (!_value().asString().isPresent) known()
             validated = true
         }
 
@@ -3256,7 +3240,6 @@ private constructor(
         }
 
         /** An enum containing [Quality]'s known values. */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         enum class Known {
             LOW,
             MEDIUM,
@@ -3279,7 +3262,6 @@ private constructor(
          *   the SDK is unaware of.
          * - It was constructed with an arbitrary value using the [of] method.
          */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         enum class Value {
             LOW,
             MEDIUM,
@@ -3302,7 +3284,6 @@ private constructor(
          * Use the [known] method instead if you're certain the value is always known or if you want
          * to throw for the unknown case.
          */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         fun value(): Value =
             when (this) {
                 LOW -> Value.LOW
@@ -3324,7 +3305,6 @@ private constructor(
          * @throws OpenAIInvalidDataException if this class instance's value is a not a known
          *   member.
          */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         fun known(): Known =
             when (this) {
                 LOW -> Known.LOW
@@ -3355,7 +3335,7 @@ private constructor(
          * Validates that the types of all values in this object match their expected types
          * recursively.
          *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         * Unfamiliar string values are valid.
          *
          * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
          *   expected type.
@@ -3365,7 +3345,7 @@ private constructor(
                 return@apply
             }
 
-            known()
+            if (!_value().asString().isPresent) known()
             validated = true
         }
 
@@ -3426,7 +3406,6 @@ private constructor(
         }
 
         /** An enum containing [ResponseFormat]'s known values. */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         enum class Known {
             URL,
             B64_JSON,
@@ -3441,7 +3420,6 @@ private constructor(
          *   the SDK is unaware of.
          * - It was constructed with an arbitrary value using the [of] method.
          */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         enum class Value {
             URL,
             B64_JSON,
@@ -3459,7 +3437,6 @@ private constructor(
          * Use the [known] method instead if you're certain the value is always known or if you want
          * to throw for the unknown case.
          */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         fun value(): Value =
             when (this) {
                 URL -> Value.URL
@@ -3476,7 +3453,6 @@ private constructor(
          * @throws OpenAIInvalidDataException if this class instance's value is a not a known
          *   member.
          */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         fun known(): Known =
             when (this) {
                 URL -> Known.URL
@@ -3502,7 +3478,7 @@ private constructor(
          * Validates that the types of all values in this object match their expected types
          * recursively.
          *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         * Unfamiliar string values are valid.
          *
          * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
          *   expected type.
@@ -3512,7 +3488,7 @@ private constructor(
                 return@apply
             }
 
-            known()
+            if (!_value().asString().isPresent) known()
             validated = true
         }
 
@@ -3594,7 +3570,6 @@ private constructor(
         }
 
         /** An enum containing [Size]'s known values. */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         enum class Known {
             _1024X1024,
             _1536X1024,
@@ -3619,7 +3594,6 @@ private constructor(
          *   the SDK is unaware of.
          * - It was constructed with an arbitrary value using the [of] method.
          */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         enum class Value {
             _1024X1024,
             _1536X1024,
@@ -3644,7 +3618,6 @@ private constructor(
          * Use the [known] method instead if you're certain the value is always known or if you want
          * to throw for the unknown case.
          */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         fun value(): Value =
             when (this) {
                 _1024X1024 -> Value._1024X1024
@@ -3665,7 +3638,6 @@ private constructor(
          * @throws OpenAIInvalidDataException if this class instance's value is a not a known
          *   member.
          */
-        @Deprecated("Use asString() for string values or _value() for raw JSON.")
         fun known(): Known =
             when (this) {
                 _1024X1024 -> Known._1024X1024
@@ -3695,7 +3667,7 @@ private constructor(
          * Validates that the types of all values in this object match their expected types
          * recursively.
          *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         * Unfamiliar string values are valid.
          *
          * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
          *   expected type.
@@ -3705,7 +3677,7 @@ private constructor(
                 return@apply
             }
 
-            known()
+            if (!_value().asString().isPresent) known()
             validated = true
         }
 
@@ -4069,6 +4041,84 @@ private constructor(
                     @JvmStatic fun of(value: String) = ReasoningEffortEnum(JsonField.of(value))
                 }
 
+                /** An enum containing [ReasoningEffortEnum]'s known values. */
+                enum class Known {
+                    NONE,
+                    MINIMAL,
+                    LOW,
+                    MEDIUM,
+                    HIGH,
+                    XHIGH,
+                    MAX,
+                }
+
+                /**
+                 * An enum containing [ReasoningEffortEnum]'s known values, as well as an [_UNKNOWN]
+                 * member.
+                 *
+                 * An instance of [ReasoningEffortEnum] can contain an unknown value in a couple of
+                 * cases:
+                 * - It was deserialized from data that doesn't match any known member. For example,
+                 *   if the SDK is on an older version than the API, then the API may respond with
+                 *   new members that the SDK is unaware of.
+                 * - It was constructed with an arbitrary value using the [of] method.
+                 */
+                enum class Value {
+                    NONE,
+                    MINIMAL,
+                    LOW,
+                    MEDIUM,
+                    HIGH,
+                    XHIGH,
+                    MAX,
+                    /**
+                     * An enum member indicating that [ReasoningEffortEnum] was instantiated with an
+                     * unknown value.
+                     */
+                    _UNKNOWN,
+                }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value, or
+                 * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                 *
+                 * Use the [known] method instead if you're certain the value is always known or if
+                 * you want to throw for the unknown case.
+                 */
+                fun value(): Value =
+                    when (this) {
+                        NONE -> Value.NONE
+                        MINIMAL -> Value.MINIMAL
+                        LOW -> Value.LOW
+                        MEDIUM -> Value.MEDIUM
+                        HIGH -> Value.HIGH
+                        XHIGH -> Value.XHIGH
+                        MAX -> Value.MAX
+                        else -> Value._UNKNOWN
+                    }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value.
+                 *
+                 * Use the [value] method instead if you're uncertain the value is always known and
+                 * don't want to throw for the unknown case.
+                 *
+                 * @throws OpenAIInvalidDataException if this class instance's value is a not a
+                 *   known member.
+                 */
+                fun known(): Known =
+                    when (this) {
+                        NONE -> Known.NONE
+                        MINIMAL -> Known.MINIMAL
+                        LOW -> Known.LOW
+                        MEDIUM -> Known.MEDIUM
+                        HIGH -> Known.HIGH
+                        XHIGH -> Known.XHIGH
+                        MAX -> Known.MAX
+                        else ->
+                            throw OpenAIInvalidDataException("Unknown ReasoningEffortEnum: $value")
+                    }
+
                 /**
                  * Returns this class instance's primitive wire representation.
                  *
@@ -4089,8 +4139,7 @@ private constructor(
                  * Validates that the types of all values in this object match their expected types
                  * recursively.
                  *
-                 * This method is _not_ forwards compatible with new types from the API for existing
-                 * fields.
+                 * Unfamiliar string values are valid.
                  *
                  * @throws OpenAIInvalidDataException if any value type in this object doesn't match
                  *   its expected type.
@@ -4100,7 +4149,7 @@ private constructor(
                         return@apply
                     }
 
-                    asString()
+                    if (!_value().asString().isPresent) known()
                     validated = true
                 }
 
@@ -4118,18 +4167,7 @@ private constructor(
                  *
                  * Used for best match union deserialization.
                  */
-                @JvmSynthetic
-                internal fun validity(): Int =
-                    when (this) {
-                        NONE -> 1
-                        MINIMAL -> 1
-                        LOW -> 1
-                        MEDIUM -> 1
-                        HIGH -> 1
-                        XHIGH -> 1
-                        MAX -> 1
-                        else -> 0
-                    }
+                @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
 
                 override fun equals(other: Any?): Boolean {
                     if (this === other) {

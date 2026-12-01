@@ -31,7 +31,6 @@ class ChatSessionStatus @JsonCreator private constructor(private val value: Json
     }
 
     /** An enum containing [ChatSessionStatus]'s known values. */
-    @Deprecated("Use asString() for string values or _value() for raw JSON.")
     enum class Known {
         ACTIVE,
         EXPIRED,
@@ -47,7 +46,6 @@ class ChatSessionStatus @JsonCreator private constructor(private val value: Json
      *   is unaware of.
      * - It was constructed with an arbitrary value using the [of] method.
      */
-    @Deprecated("Use asString() for string values or _value() for raw JSON.")
     enum class Value {
         ACTIVE,
         EXPIRED,
@@ -66,7 +64,6 @@ class ChatSessionStatus @JsonCreator private constructor(private val value: Json
      * Use the [known] method instead if you're certain the value is always known or if you want to
      * throw for the unknown case.
      */
-    @Deprecated("Use asString() for string values or _value() for raw JSON.")
     fun value(): Value =
         when (this) {
             ACTIVE -> Value.ACTIVE
@@ -83,7 +80,6 @@ class ChatSessionStatus @JsonCreator private constructor(private val value: Json
      *
      * @throws OpenAIInvalidDataException if this class instance's value is a not a known member.
      */
-    @Deprecated("Use asString() for string values or _value() for raw JSON.")
     fun known(): Known =
         when (this) {
             ACTIVE -> Known.ACTIVE
@@ -109,7 +105,7 @@ class ChatSessionStatus @JsonCreator private constructor(private val value: Json
     /**
      * Validates that the types of all values in this object match their expected types recursively.
      *
-     * This method is _not_ forwards compatible with new types from the API for existing fields.
+     * Unfamiliar string values are valid.
      *
      * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
      *   expected type.
@@ -119,7 +115,7 @@ class ChatSessionStatus @JsonCreator private constructor(private val value: Json
             return@apply
         }
 
-        known()
+        if (!_value().asString().isPresent) known()
         validated = true
     }
 

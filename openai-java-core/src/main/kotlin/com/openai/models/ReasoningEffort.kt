@@ -47,7 +47,6 @@ class ReasoningEffort @JsonCreator private constructor(private val value: JsonFi
     }
 
     /** An enum containing [ReasoningEffort]'s known values. */
-    @Deprecated("Use asString() for string values or _value() for raw JSON.")
     enum class Known {
         NONE,
         MINIMAL,
@@ -67,7 +66,6 @@ class ReasoningEffort @JsonCreator private constructor(private val value: JsonFi
      *   is unaware of.
      * - It was constructed with an arbitrary value using the [of] method.
      */
-    @Deprecated("Use asString() for string values or _value() for raw JSON.")
     enum class Value {
         NONE,
         MINIMAL,
@@ -89,7 +87,6 @@ class ReasoningEffort @JsonCreator private constructor(private val value: JsonFi
      * Use the [known] method instead if you're certain the value is always known or if you want to
      * throw for the unknown case.
      */
-    @Deprecated("Use asString() for string values or _value() for raw JSON.")
     fun value(): Value =
         when (this) {
             NONE -> Value.NONE
@@ -110,7 +107,6 @@ class ReasoningEffort @JsonCreator private constructor(private val value: JsonFi
      *
      * @throws OpenAIInvalidDataException if this class instance's value is a not a known member.
      */
-    @Deprecated("Use asString() for string values or _value() for raw JSON.")
     fun known(): Known =
         when (this) {
             NONE -> Known.NONE
@@ -140,7 +136,7 @@ class ReasoningEffort @JsonCreator private constructor(private val value: JsonFi
     /**
      * Validates that the types of all values in this object match their expected types recursively.
      *
-     * This method is _not_ forwards compatible with new types from the API for existing fields.
+     * Unfamiliar string values are valid.
      *
      * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
      *   expected type.
@@ -150,7 +146,7 @@ class ReasoningEffort @JsonCreator private constructor(private val value: JsonFi
             return@apply
         }
 
-        known()
+        if (!_value().asString().isPresent) known()
         validated = true
     }
 

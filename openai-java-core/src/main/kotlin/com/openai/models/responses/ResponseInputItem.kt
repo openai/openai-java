@@ -2013,7 +2013,6 @@ private constructor(
             }
 
             /** An enum containing [Role]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 USER,
                 SYSTEM,
@@ -2029,7 +2028,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 USER,
                 SYSTEM,
@@ -2045,7 +2043,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     USER -> Value.USER
@@ -2063,7 +2060,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     USER -> Known.USER
@@ -2092,8 +2088,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -2103,7 +2098,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 
@@ -2164,7 +2159,6 @@ private constructor(
             }
 
             /** An enum containing [Status]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 IN_PROGRESS,
                 COMPLETED,
@@ -2180,7 +2174,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 IN_PROGRESS,
                 COMPLETED,
@@ -2198,7 +2191,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     IN_PROGRESS -> Value.IN_PROGRESS
@@ -2216,7 +2208,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     IN_PROGRESS -> Known.IN_PROGRESS
@@ -2245,8 +2236,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -2256,7 +2246,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 
@@ -2310,7 +2300,6 @@ private constructor(
             }
 
             /** An enum containing [Type]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 MESSAGE
             }
@@ -2324,7 +2313,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 MESSAGE,
                 /** An enum member indicating that [Type] was instantiated with an unknown value. */
@@ -2338,7 +2326,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     MESSAGE -> Value.MESSAGE
@@ -2354,7 +2341,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     MESSAGE -> Known.MESSAGE
@@ -2381,8 +2367,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -2392,7 +2377,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 
@@ -3218,7 +3203,6 @@ private constructor(
             }
 
             /** An enum containing [Status]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 IN_PROGRESS,
                 COMPLETED,
@@ -3234,7 +3218,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 IN_PROGRESS,
                 COMPLETED,
@@ -3252,7 +3235,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     IN_PROGRESS -> Value.IN_PROGRESS
@@ -3270,7 +3252,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     IN_PROGRESS -> Known.IN_PROGRESS
@@ -3299,8 +3280,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -3310,7 +3290,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 
@@ -4670,7 +4650,6 @@ private constructor(
             }
 
             /** An enum containing [Status]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 IN_PROGRESS,
                 COMPLETED,
@@ -4686,7 +4665,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 IN_PROGRESS,
                 COMPLETED,
@@ -4704,7 +4682,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     IN_PROGRESS -> Value.IN_PROGRESS
@@ -4722,7 +4699,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     IN_PROGRESS -> Known.IN_PROGRESS
@@ -4751,8 +4727,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -4762,7 +4737,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 
@@ -5247,7 +5222,6 @@ private constructor(
             }
 
             /** An enum containing [Execution]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 SERVER,
                 CLIENT,
@@ -5262,7 +5236,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 SERVER,
                 CLIENT,
@@ -5280,7 +5253,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     SERVER -> Value.SERVER
@@ -5297,7 +5269,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     SERVER -> Known.SERVER
@@ -5325,8 +5296,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -5336,7 +5306,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 
@@ -5394,7 +5364,6 @@ private constructor(
             }
 
             /** An enum containing [Status]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 IN_PROGRESS,
                 COMPLETED,
@@ -5410,7 +5379,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 IN_PROGRESS,
                 COMPLETED,
@@ -5428,7 +5396,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     IN_PROGRESS -> Value.IN_PROGRESS
@@ -5446,7 +5413,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     IN_PROGRESS -> Known.IN_PROGRESS
@@ -5475,8 +5441,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -5486,7 +5451,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 
@@ -6743,7 +6708,6 @@ private constructor(
             }
 
             /** An enum containing [Status]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 IN_PROGRESS,
                 COMPLETED,
@@ -6760,7 +6724,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 IN_PROGRESS,
                 COMPLETED,
@@ -6779,7 +6742,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     IN_PROGRESS -> Value.IN_PROGRESS
@@ -6798,7 +6760,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     IN_PROGRESS -> Known.IN_PROGRESS
@@ -6828,8 +6789,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -6839,7 +6799,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 
@@ -6897,7 +6857,6 @@ private constructor(
             }
 
             /** An enum containing [Action]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 GENERATE,
                 EDIT,
@@ -6913,7 +6872,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 GENERATE,
                 EDIT,
@@ -6931,7 +6889,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     GENERATE -> Value.GENERATE
@@ -6949,7 +6906,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     GENERATE -> Known.GENERATE
@@ -6978,8 +6934,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -6989,7 +6944,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 
@@ -7048,7 +7003,6 @@ private constructor(
             }
 
             /** An enum containing [Background]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 TRANSPARENT,
                 OPAQUE,
@@ -7064,7 +7018,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 TRANSPARENT,
                 OPAQUE,
@@ -7083,7 +7036,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     TRANSPARENT -> Value.TRANSPARENT
@@ -7101,7 +7053,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     TRANSPARENT -> Known.TRANSPARENT
@@ -7130,8 +7081,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -7141,7 +7091,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 
@@ -7825,7 +7775,6 @@ private constructor(
                     }
 
                     /** An enum containing [ModerationStage]'s known values. */
-                    @Deprecated("Use asString() for string values or _value() for raw JSON.")
                     enum class Known {
                         INPUT,
                         OUTPUT,
@@ -7843,7 +7792,6 @@ private constructor(
                      *   respond with new members that the SDK is unaware of.
                      * - It was constructed with an arbitrary value using the [of] method.
                      */
-                    @Deprecated("Use asString() for string values or _value() for raw JSON.")
                     enum class Value {
                         INPUT,
                         OUTPUT,
@@ -7862,7 +7810,6 @@ private constructor(
                      * Use the [known] method instead if you're certain the value is always known or
                      * if you want to throw for the unknown case.
                      */
-                    @Deprecated("Use asString() for string values or _value() for raw JSON.")
                     fun value(): Value =
                         when (this) {
                             INPUT -> Value.INPUT
@@ -7880,7 +7827,6 @@ private constructor(
                      * @throws OpenAIInvalidDataException if this class instance's value is a not a
                      *   known member.
                      */
-                    @Deprecated("Use asString() for string values or _value() for raw JSON.")
                     fun known(): Known =
                         when (this) {
                             INPUT -> Known.INPUT
@@ -7910,8 +7856,7 @@ private constructor(
                      * Validates that the types of all values in this object match their expected
                      * types recursively.
                      *
-                     * This method is _not_ forwards compatible with new types from the API for
-                     * existing fields.
+                     * Unfamiliar string values are valid.
                      *
                      * @throws OpenAIInvalidDataException if any value type in this object doesn't
                      *   match its expected type.
@@ -7921,7 +7866,7 @@ private constructor(
                             return@apply
                         }
 
-                        known()
+                        if (!_value().asString().isPresent) known()
                         validated = true
                     }
 
@@ -8030,7 +7975,6 @@ private constructor(
             }
 
             /** An enum containing [OutputFormat]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 PNG,
                 WEBP,
@@ -8048,7 +7992,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 PNG,
                 WEBP,
@@ -8069,7 +8012,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     PNG -> Value.PNG
@@ -8089,7 +8031,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     PNG -> Known.PNG
@@ -8120,8 +8061,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -8131,7 +8071,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 
@@ -8199,7 +8139,6 @@ private constructor(
             }
 
             /** An enum containing [Quality]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 LOW,
                 MEDIUM,
@@ -8218,7 +8157,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 LOW,
                 MEDIUM,
@@ -8239,7 +8177,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     LOW -> Value.LOW
@@ -8260,7 +8197,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     LOW -> Known.LOW
@@ -8292,8 +8228,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -8303,7 +8238,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 
@@ -8361,7 +8296,6 @@ private constructor(
             }
 
             /** An enum containing [Size]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 _1024X1024,
                 _1024X1536,
@@ -8377,7 +8311,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 _1024X1024,
                 _1024X1536,
@@ -8393,7 +8326,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     _1024X1024 -> Value._1024X1024
@@ -8411,7 +8343,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     _1024X1024 -> Known._1024X1024
@@ -8440,8 +8371,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -8451,7 +8381,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 
@@ -9924,7 +9854,6 @@ private constructor(
             }
 
             /** An enum containing [Status]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 IN_PROGRESS,
                 COMPLETED,
@@ -9940,7 +9869,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 IN_PROGRESS,
                 COMPLETED,
@@ -9958,7 +9886,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     IN_PROGRESS -> Value.IN_PROGRESS
@@ -9976,7 +9903,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     IN_PROGRESS -> Known.IN_PROGRESS
@@ -10005,8 +9931,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -10016,7 +9941,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 
@@ -10407,7 +10332,6 @@ private constructor(
             }
 
             /** An enum containing [Status]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 IN_PROGRESS,
                 COMPLETED,
@@ -10423,7 +10347,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 IN_PROGRESS,
                 COMPLETED,
@@ -10441,7 +10364,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     IN_PROGRESS -> Value.IN_PROGRESS
@@ -10459,7 +10381,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     IN_PROGRESS -> Known.IN_PROGRESS
@@ -10488,8 +10409,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -10499,7 +10419,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 
@@ -12115,7 +12035,6 @@ private constructor(
             }
 
             /** An enum containing [Status]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 IN_PROGRESS,
                 COMPLETED,
@@ -12131,7 +12050,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 IN_PROGRESS,
                 COMPLETED,
@@ -12149,7 +12067,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     IN_PROGRESS -> Value.IN_PROGRESS
@@ -12167,7 +12084,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     IN_PROGRESS -> Known.IN_PROGRESS
@@ -12196,8 +12112,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -12207,7 +12122,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 
@@ -13280,7 +13195,6 @@ private constructor(
             }
 
             /** An enum containing [Status]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 IN_PROGRESS,
                 COMPLETED,
@@ -13296,7 +13210,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 IN_PROGRESS,
                 COMPLETED,
@@ -13314,7 +13227,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     IN_PROGRESS -> Value.IN_PROGRESS
@@ -13332,7 +13244,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     IN_PROGRESS -> Known.IN_PROGRESS
@@ -13361,8 +13272,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -13372,7 +13282,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 
@@ -15008,7 +14918,6 @@ private constructor(
             }
 
             /** An enum containing [Status]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 IN_PROGRESS,
                 COMPLETED,
@@ -15023,7 +14932,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 IN_PROGRESS,
                 COMPLETED,
@@ -15040,7 +14948,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     IN_PROGRESS -> Value.IN_PROGRESS
@@ -15057,7 +14964,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     IN_PROGRESS -> Known.IN_PROGRESS
@@ -15085,8 +14991,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -15096,7 +15001,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 
@@ -16072,7 +15977,6 @@ private constructor(
             }
 
             /** An enum containing [Status]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 COMPLETED,
                 FAILED,
@@ -16087,7 +15991,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 COMPLETED,
                 FAILED,
@@ -16104,7 +16007,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     COMPLETED -> Value.COMPLETED
@@ -16121,7 +16023,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     COMPLETED -> Known.COMPLETED
@@ -16149,8 +16050,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -16160,7 +16060,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 
@@ -18806,7 +18706,6 @@ private constructor(
             }
 
             /** An enum containing [Status]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 IN_PROGRESS,
                 COMPLETED,
@@ -18824,7 +18723,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 IN_PROGRESS,
                 COMPLETED,
@@ -18844,7 +18742,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     IN_PROGRESS -> Value.IN_PROGRESS
@@ -18864,7 +18761,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     IN_PROGRESS -> Known.IN_PROGRESS
@@ -18895,8 +18791,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -18906,7 +18801,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 
@@ -19432,7 +19327,6 @@ private constructor(
             }
 
             /** An enum containing [Type]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 ITEM_REFERENCE
             }
@@ -19446,7 +19340,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 ITEM_REFERENCE,
                 /** An enum member indicating that [Type] was instantiated with an unknown value. */
@@ -19460,7 +19353,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     ITEM_REFERENCE -> Value.ITEM_REFERENCE
@@ -19476,7 +19368,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     ITEM_REFERENCE -> Known.ITEM_REFERENCE
@@ -19503,8 +19394,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -19514,7 +19404,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 
@@ -20319,7 +20209,6 @@ private constructor(
             }
 
             /** An enum containing [Status]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 COMPLETED,
                 INCOMPLETE,
@@ -20334,7 +20223,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 COMPLETED,
                 INCOMPLETE,
@@ -20351,7 +20239,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     COMPLETED -> Value.COMPLETED
@@ -20368,7 +20255,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     COMPLETED -> Known.COMPLETED
@@ -20396,8 +20282,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -20407,7 +20292,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 

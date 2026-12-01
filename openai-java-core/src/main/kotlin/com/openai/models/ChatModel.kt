@@ -480,7 +480,6 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
     }
 
     /** An enum containing [ChatModel]'s known values. */
-    @Deprecated("Use asString() for string values or _value() for raw JSON.")
     enum class Known {
         GPT_6_ASTRA,
         GPT_6_2_ASTRA,
@@ -789,7 +788,6 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
      *   is unaware of.
      * - It was constructed with an arbitrary value using the [of] method.
      */
-    @Deprecated("Use asString() for string values or _value() for raw JSON.")
     enum class Value {
         GPT_6_ASTRA,
         GPT_6_2_ASTRA,
@@ -1098,7 +1096,6 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
      * Use the [known] method instead if you're certain the value is always known or if you want to
      * throw for the unknown case.
      */
-    @Deprecated("Use asString() for string values or _value() for raw JSON.")
     fun value(): Value =
         when (this) {
             GPT_6_ASTRA -> Value.GPT_6_ASTRA
@@ -1201,7 +1198,6 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
      *
      * @throws OpenAIInvalidDataException if this class instance's value is a not a known member.
      */
-    @Deprecated("Use asString() for string values or _value() for raw JSON.")
     fun known(): Known =
         when (this) {
             GPT_6_ASTRA -> Known.GPT_6_ASTRA
@@ -1313,7 +1309,7 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
     /**
      * Validates that the types of all values in this object match their expected types recursively.
      *
-     * This method is _not_ forwards compatible with new types from the API for existing fields.
+     * Unfamiliar string values are valid.
      *
      * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
      *   expected type.
@@ -1323,7 +1319,7 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
             return@apply
         }
 
-        known()
+        if (!_value().asString().isPresent) known()
         validated = true
     }
 

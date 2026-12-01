@@ -1056,7 +1056,6 @@ private constructor(
             }
 
             /** An enum containing [Type]'s known values. */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Known {
                 MESSAGE
             }
@@ -1070,7 +1069,6 @@ private constructor(
              *   members that the SDK is unaware of.
              * - It was constructed with an arbitrary value using the [of] method.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             enum class Value {
                 MESSAGE,
                 /** An enum member indicating that [Type] was instantiated with an unknown value. */
@@ -1084,7 +1082,6 @@ private constructor(
              * Use the [known] method instead if you're certain the value is always known or if you
              * want to throw for the unknown case.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun value(): Value =
                 when (this) {
                     MESSAGE -> Value.MESSAGE
@@ -1100,7 +1097,6 @@ private constructor(
              * @throws OpenAIInvalidDataException if this class instance's value is a not a known
              *   member.
              */
-            @Deprecated("Use asString() for string values or _value() for raw JSON.")
             fun known(): Known =
                 when (this) {
                     MESSAGE -> Known.MESSAGE
@@ -1127,8 +1123,7 @@ private constructor(
              * Validates that the types of all values in this object match their expected types
              * recursively.
              *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
+             * Unfamiliar string values are valid.
              *
              * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
              *   expected type.
@@ -1138,7 +1133,7 @@ private constructor(
                     return@apply
                 }
 
-                known()
+                if (!_value().asString().isPresent) known()
                 validated = true
             }
 
@@ -2293,7 +2288,6 @@ private constructor(
                         }
 
                         /** An enum containing [Detail]'s known values. */
-                        @Deprecated("Use asString() for string values or _value() for raw JSON.")
                         enum class Known {
                             LOW,
                             HIGH,
@@ -2312,7 +2306,6 @@ private constructor(
                          *   may respond with new members that the SDK is unaware of.
                          * - It was constructed with an arbitrary value using the [of] method.
                          */
-                        @Deprecated("Use asString() for string values or _value() for raw JSON.")
                         enum class Value {
                             LOW,
                             HIGH,
@@ -2332,7 +2325,6 @@ private constructor(
                          * Use the [known] method instead if you're certain the value is always
                          * known or if you want to throw for the unknown case.
                          */
-                        @Deprecated("Use asString() for string values or _value() for raw JSON.")
                         fun value(): Value =
                             when (this) {
                                 LOW -> Value.LOW
@@ -2351,7 +2343,6 @@ private constructor(
                          * @throws OpenAIInvalidDataException if this class instance's value is a
                          *   not a known member.
                          */
-                        @Deprecated("Use asString() for string values or _value() for raw JSON.")
                         fun known(): Known =
                             when (this) {
                                 LOW -> Known.LOW
@@ -2381,8 +2372,7 @@ private constructor(
                          * Validates that the types of all values in this object match their
                          * expected types recursively.
                          *
-                         * This method is _not_ forwards compatible with new types from the API for
-                         * existing fields.
+                         * Unfamiliar string values are valid.
                          *
                          * @throws OpenAIInvalidDataException if any value type in this object
                          *   doesn't match its expected type.
@@ -2392,7 +2382,7 @@ private constructor(
                                 return@apply
                             }
 
-                            known()
+                            if (!_value().asString().isPresent) known()
                             validated = true
                         }
 
@@ -3451,6 +3441,65 @@ private constructor(
                     @JvmStatic fun of(value: String) = Status(JsonField.of(value))
                 }
 
+                /** An enum containing [Status]'s known values. */
+                enum class Known {
+                    IN_PROGRESS,
+                    COMPLETED,
+                    INCOMPLETE,
+                }
+
+                /**
+                 * An enum containing [Status]'s known values, as well as an [_UNKNOWN] member.
+                 *
+                 * An instance of [Status] can contain an unknown value in a couple of cases:
+                 * - It was deserialized from data that doesn't match any known member. For example,
+                 *   if the SDK is on an older version than the API, then the API may respond with
+                 *   new members that the SDK is unaware of.
+                 * - It was constructed with an arbitrary value using the [of] method.
+                 */
+                enum class Value {
+                    IN_PROGRESS,
+                    COMPLETED,
+                    INCOMPLETE,
+                    /**
+                     * An enum member indicating that [Status] was instantiated with an unknown
+                     * value.
+                     */
+                    _UNKNOWN,
+                }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value, or
+                 * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                 *
+                 * Use the [known] method instead if you're certain the value is always known or if
+                 * you want to throw for the unknown case.
+                 */
+                fun value(): Value =
+                    when (this) {
+                        IN_PROGRESS -> Value.IN_PROGRESS
+                        COMPLETED -> Value.COMPLETED
+                        INCOMPLETE -> Value.INCOMPLETE
+                        else -> Value._UNKNOWN
+                    }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value.
+                 *
+                 * Use the [value] method instead if you're uncertain the value is always known and
+                 * don't want to throw for the unknown case.
+                 *
+                 * @throws OpenAIInvalidDataException if this class instance's value is a not a
+                 *   known member.
+                 */
+                fun known(): Known =
+                    when (this) {
+                        IN_PROGRESS -> Known.IN_PROGRESS
+                        COMPLETED -> Known.COMPLETED
+                        INCOMPLETE -> Known.INCOMPLETE
+                        else -> throw OpenAIInvalidDataException("Unknown Status: $value")
+                    }
+
                 /**
                  * Returns this class instance's primitive wire representation.
                  *
@@ -3471,8 +3520,7 @@ private constructor(
                  * Validates that the types of all values in this object match their expected types
                  * recursively.
                  *
-                 * This method is _not_ forwards compatible with new types from the API for existing
-                 * fields.
+                 * Unfamiliar string values are valid.
                  *
                  * @throws OpenAIInvalidDataException if any value type in this object doesn't match
                  *   its expected type.
@@ -3482,7 +3530,7 @@ private constructor(
                         return@apply
                     }
 
-                    asString()
+                    if (!_value().asString().isPresent) known()
                     validated = true
                 }
 
@@ -3500,14 +3548,7 @@ private constructor(
                  *
                  * Used for best match union deserialization.
                  */
-                @JvmSynthetic
-                internal fun validity(): Int =
-                    when (this) {
-                        IN_PROGRESS -> 1
-                        COMPLETED -> 1
-                        INCOMPLETE -> 1
-                        else -> 0
-                    }
+                @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
 
                 override fun equals(other: Any?): Boolean {
                     if (this === other) {
@@ -3946,6 +3987,65 @@ private constructor(
                     @JvmStatic fun of(value: String) = Status(JsonField.of(value))
                 }
 
+                /** An enum containing [Status]'s known values. */
+                enum class Known {
+                    IN_PROGRESS,
+                    COMPLETED,
+                    INCOMPLETE,
+                }
+
+                /**
+                 * An enum containing [Status]'s known values, as well as an [_UNKNOWN] member.
+                 *
+                 * An instance of [Status] can contain an unknown value in a couple of cases:
+                 * - It was deserialized from data that doesn't match any known member. For example,
+                 *   if the SDK is on an older version than the API, then the API may respond with
+                 *   new members that the SDK is unaware of.
+                 * - It was constructed with an arbitrary value using the [of] method.
+                 */
+                enum class Value {
+                    IN_PROGRESS,
+                    COMPLETED,
+                    INCOMPLETE,
+                    /**
+                     * An enum member indicating that [Status] was instantiated with an unknown
+                     * value.
+                     */
+                    _UNKNOWN,
+                }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value, or
+                 * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                 *
+                 * Use the [known] method instead if you're certain the value is always known or if
+                 * you want to throw for the unknown case.
+                 */
+                fun value(): Value =
+                    when (this) {
+                        IN_PROGRESS -> Value.IN_PROGRESS
+                        COMPLETED -> Value.COMPLETED
+                        INCOMPLETE -> Value.INCOMPLETE
+                        else -> Value._UNKNOWN
+                    }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value.
+                 *
+                 * Use the [value] method instead if you're uncertain the value is always known and
+                 * don't want to throw for the unknown case.
+                 *
+                 * @throws OpenAIInvalidDataException if this class instance's value is a not a
+                 *   known member.
+                 */
+                fun known(): Known =
+                    when (this) {
+                        IN_PROGRESS -> Known.IN_PROGRESS
+                        COMPLETED -> Known.COMPLETED
+                        INCOMPLETE -> Known.INCOMPLETE
+                        else -> throw OpenAIInvalidDataException("Unknown Status: $value")
+                    }
+
                 /**
                  * Returns this class instance's primitive wire representation.
                  *
@@ -3966,8 +4066,7 @@ private constructor(
                  * Validates that the types of all values in this object match their expected types
                  * recursively.
                  *
-                 * This method is _not_ forwards compatible with new types from the API for existing
-                 * fields.
+                 * Unfamiliar string values are valid.
                  *
                  * @throws OpenAIInvalidDataException if any value type in this object doesn't match
                  *   its expected type.
@@ -3977,7 +4076,7 @@ private constructor(
                         return@apply
                     }
 
-                    asString()
+                    if (!_value().asString().isPresent) known()
                     validated = true
                 }
 
@@ -3995,14 +4094,7 @@ private constructor(
                  *
                  * Used for best match union deserialization.
                  */
-                @JvmSynthetic
-                internal fun validity(): Int =
-                    when (this) {
-                        IN_PROGRESS -> 1
-                        COMPLETED -> 1
-                        INCOMPLETE -> 1
-                        else -> 0
-                    }
+                @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
 
                 override fun equals(other: Any?): Boolean {
                     if (this === other) {
@@ -4511,6 +4603,65 @@ private constructor(
                     @JvmStatic fun of(value: String) = Status(JsonField.of(value))
                 }
 
+                /** An enum containing [Status]'s known values. */
+                enum class Known {
+                    IN_PROGRESS,
+                    COMPLETED,
+                    INCOMPLETE,
+                }
+
+                /**
+                 * An enum containing [Status]'s known values, as well as an [_UNKNOWN] member.
+                 *
+                 * An instance of [Status] can contain an unknown value in a couple of cases:
+                 * - It was deserialized from data that doesn't match any known member. For example,
+                 *   if the SDK is on an older version than the API, then the API may respond with
+                 *   new members that the SDK is unaware of.
+                 * - It was constructed with an arbitrary value using the [of] method.
+                 */
+                enum class Value {
+                    IN_PROGRESS,
+                    COMPLETED,
+                    INCOMPLETE,
+                    /**
+                     * An enum member indicating that [Status] was instantiated with an unknown
+                     * value.
+                     */
+                    _UNKNOWN,
+                }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value, or
+                 * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                 *
+                 * Use the [known] method instead if you're certain the value is always known or if
+                 * you want to throw for the unknown case.
+                 */
+                fun value(): Value =
+                    when (this) {
+                        IN_PROGRESS -> Value.IN_PROGRESS
+                        COMPLETED -> Value.COMPLETED
+                        INCOMPLETE -> Value.INCOMPLETE
+                        else -> Value._UNKNOWN
+                    }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value.
+                 *
+                 * Use the [value] method instead if you're uncertain the value is always known and
+                 * don't want to throw for the unknown case.
+                 *
+                 * @throws OpenAIInvalidDataException if this class instance's value is a not a
+                 *   known member.
+                 */
+                fun known(): Known =
+                    when (this) {
+                        IN_PROGRESS -> Known.IN_PROGRESS
+                        COMPLETED -> Known.COMPLETED
+                        INCOMPLETE -> Known.INCOMPLETE
+                        else -> throw OpenAIInvalidDataException("Unknown Status: $value")
+                    }
+
                 /**
                  * Returns this class instance's primitive wire representation.
                  *
@@ -4531,8 +4682,7 @@ private constructor(
                  * Validates that the types of all values in this object match their expected types
                  * recursively.
                  *
-                 * This method is _not_ forwards compatible with new types from the API for existing
-                 * fields.
+                 * Unfamiliar string values are valid.
                  *
                  * @throws OpenAIInvalidDataException if any value type in this object doesn't match
                  *   its expected type.
@@ -4542,7 +4692,7 @@ private constructor(
                         return@apply
                     }
 
-                    asString()
+                    if (!_value().asString().isPresent) known()
                     validated = true
                 }
 
@@ -4560,14 +4710,7 @@ private constructor(
                  *
                  * Used for best match union deserialization.
                  */
-                @JvmSynthetic
-                internal fun validity(): Int =
-                    when (this) {
-                        IN_PROGRESS -> 1
-                        COMPLETED -> 1
-                        INCOMPLETE -> 1
-                        else -> 0
-                    }
+                @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
 
                 override fun equals(other: Any?): Boolean {
                     if (this === other) {
@@ -4997,6 +5140,65 @@ private constructor(
                     @JvmStatic fun of(value: String) = Status(JsonField.of(value))
                 }
 
+                /** An enum containing [Status]'s known values. */
+                enum class Known {
+                    IN_PROGRESS,
+                    COMPLETED,
+                    INCOMPLETE,
+                }
+
+                /**
+                 * An enum containing [Status]'s known values, as well as an [_UNKNOWN] member.
+                 *
+                 * An instance of [Status] can contain an unknown value in a couple of cases:
+                 * - It was deserialized from data that doesn't match any known member. For example,
+                 *   if the SDK is on an older version than the API, then the API may respond with
+                 *   new members that the SDK is unaware of.
+                 * - It was constructed with an arbitrary value using the [of] method.
+                 */
+                enum class Value {
+                    IN_PROGRESS,
+                    COMPLETED,
+                    INCOMPLETE,
+                    /**
+                     * An enum member indicating that [Status] was instantiated with an unknown
+                     * value.
+                     */
+                    _UNKNOWN,
+                }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value, or
+                 * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                 *
+                 * Use the [known] method instead if you're certain the value is always known or if
+                 * you want to throw for the unknown case.
+                 */
+                fun value(): Value =
+                    when (this) {
+                        IN_PROGRESS -> Value.IN_PROGRESS
+                        COMPLETED -> Value.COMPLETED
+                        INCOMPLETE -> Value.INCOMPLETE
+                        else -> Value._UNKNOWN
+                    }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value.
+                 *
+                 * Use the [value] method instead if you're uncertain the value is always known and
+                 * don't want to throw for the unknown case.
+                 *
+                 * @throws OpenAIInvalidDataException if this class instance's value is a not a
+                 *   known member.
+                 */
+                fun known(): Known =
+                    when (this) {
+                        IN_PROGRESS -> Known.IN_PROGRESS
+                        COMPLETED -> Known.COMPLETED
+                        INCOMPLETE -> Known.INCOMPLETE
+                        else -> throw OpenAIInvalidDataException("Unknown Status: $value")
+                    }
+
                 /**
                  * Returns this class instance's primitive wire representation.
                  *
@@ -5017,8 +5219,7 @@ private constructor(
                  * Validates that the types of all values in this object match their expected types
                  * recursively.
                  *
-                 * This method is _not_ forwards compatible with new types from the API for existing
-                 * fields.
+                 * Unfamiliar string values are valid.
                  *
                  * @throws OpenAIInvalidDataException if any value type in this object doesn't match
                  *   its expected type.
@@ -5028,7 +5229,7 @@ private constructor(
                         return@apply
                     }
 
-                    asString()
+                    if (!_value().asString().isPresent) known()
                     validated = true
                 }
 
@@ -5046,14 +5247,7 @@ private constructor(
                  *
                  * Used for best match union deserialization.
                  */
-                @JvmSynthetic
-                internal fun validity(): Int =
-                    when (this) {
-                        IN_PROGRESS -> 1
-                        COMPLETED -> 1
-                        INCOMPLETE -> 1
-                        else -> 0
-                    }
+                @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
 
                 override fun equals(other: Any?): Boolean {
                     if (this === other) {
