@@ -16,6 +16,7 @@ import com.openai.services.async.admin.organization.projects.ApiKeyServiceAsync
 import com.openai.services.async.admin.organization.projects.CertificateServiceAsync
 import com.openai.services.async.admin.organization.projects.DataRetentionServiceAsync
 import com.openai.services.async.admin.organization.projects.GroupServiceAsync
+import com.openai.services.async.admin.organization.projects.HealthServiceAsync
 import com.openai.services.async.admin.organization.projects.HostedToolPermissionServiceAsync
 import com.openai.services.async.admin.organization.projects.ModelPermissionServiceAsync
 import com.openai.services.async.admin.organization.projects.RateLimitServiceAsync
@@ -79,6 +80,9 @@ interface ProjectServiceAsync {
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     fun certificates(): CertificateServiceAsync =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
+    fun health(): HealthServiceAsync =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     /**
@@ -283,6 +287,11 @@ interface ProjectServiceAsync {
             )
 
         fun certificates(): CertificateServiceAsync.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
+        fun health(): HealthServiceAsync.WithRawResponse =
             throw UnsupportedOperationException(
                 "Subservice is not supported by this implementation"
             )

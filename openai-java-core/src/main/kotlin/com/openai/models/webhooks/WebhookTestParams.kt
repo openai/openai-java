@@ -469,6 +469,10 @@ private constructor(
 
         companion object {
 
+            @JvmField val HEALTH_ALERT_TRIGGERED = of("health.alert.triggered")
+
+            @JvmField val HEALTH_ALERT_RESOLVED = of("health.alert.resolved")
+
             @JvmField val BATCH_COMPLETED = of("batch.completed")
 
             @JvmField val BATCH_FAILED = of("batch.failed")
@@ -528,6 +532,8 @@ private constructor(
 
         /** An enum containing [EventType]'s known values. */
         enum class Known {
+            HEALTH_ALERT_TRIGGERED,
+            HEALTH_ALERT_RESOLVED,
             BATCH_COMPLETED,
             BATCH_FAILED,
             BATCH_EXPIRED,
@@ -567,6 +573,8 @@ private constructor(
          * - It was constructed with an arbitrary value using the [of] method.
          */
         enum class Value {
+            HEALTH_ALERT_TRIGGERED,
+            HEALTH_ALERT_RESOLVED,
             BATCH_COMPLETED,
             BATCH_FAILED,
             BATCH_EXPIRED,
@@ -609,6 +617,8 @@ private constructor(
          */
         fun value(): Value =
             when (this) {
+                HEALTH_ALERT_TRIGGERED -> Value.HEALTH_ALERT_TRIGGERED
+                HEALTH_ALERT_RESOLVED -> Value.HEALTH_ALERT_RESOLVED
                 BATCH_COMPLETED -> Value.BATCH_COMPLETED
                 BATCH_FAILED -> Value.BATCH_FAILED
                 BATCH_EXPIRED -> Value.BATCH_EXPIRED
@@ -650,6 +660,8 @@ private constructor(
          */
         fun known(): Known =
             when (this) {
+                HEALTH_ALERT_TRIGGERED -> Known.HEALTH_ALERT_TRIGGERED
+                HEALTH_ALERT_RESOLVED -> Known.HEALTH_ALERT_RESOLVED
                 BATCH_COMPLETED -> Known.BATCH_COMPLETED
                 BATCH_FAILED -> Known.BATCH_FAILED
                 BATCH_EXPIRED -> Known.BATCH_EXPIRED

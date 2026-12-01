@@ -41,7 +41,7 @@ internal class WebhookServiceAsyncTest {
         val webhookEndpointWithSecretFuture =
             webhookServiceAsync.create(
                 WebhookCreateParams.builder()
-                    .addEventType(WebhookCreateParams.EventType.BATCH_COMPLETED)
+                    .addEventType(WebhookCreateParams.EventType.HEALTH_ALERT_TRIGGERED)
                     .name("x")
                     .url("https://")
                     .build()
@@ -81,7 +81,7 @@ internal class WebhookServiceAsyncTest {
             webhookServiceAsync.update(
                 WebhookUpdateParams.builder()
                     .webhookEndpointId("whe_123")
-                    .addEventType(WebhookUpdateParams.EventType.BATCH_COMPLETED)
+                    .addEventType(WebhookUpdateParams.EventType.HEALTH_ALERT_TRIGGERED)
                     .name("x")
                     .url("https://")
                     .build()
@@ -159,7 +159,7 @@ internal class WebhookServiceAsyncTest {
             webhookServiceAsync.test(
                 WebhookTestParams.builder()
                     .webhookEndpointId("whe_123")
-                    .eventType(WebhookTestParams.EventType.BATCH_COMPLETED)
+                    .eventType(WebhookTestParams.EventType.HEALTH_ALERT_TRIGGERED)
                     .build()
             )
 
