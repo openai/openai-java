@@ -9,7 +9,7 @@ ResponseWebSocketOptions options = ResponseWebSocketOptions.builder()
 try (ResponseConnection connection = client.responses().connect(options)) {
     connection.send(ResponsesClientEvent.ofResponseCreate(
         ResponsesClientEvent.ResponseCreate.builder()
-            .model("gpt-4o-mini")
+            .model(ChatModel.GPT_6_2_SOL)
             .input("Hello")
             .build()));
     Response response = connection.finalResponse();
@@ -20,7 +20,7 @@ Custom handshake headers inherit the client's defaults. `Sec-WebSocket-Extension
 
 Set `.putAdditionalProperty("generate", JsonValue.from(false))` on `ResponsesClientEvent.ResponseCreate.builder()` to warm up request state without model output (`JsonValue` is in `com.openai.core`). After receiving its terminal response, pass its ID to `previousResponseId(...)` on the next request over the same connection.
 
-Import the connection and its options from `com.openai.core.http`, and protocol types from `com.openai.models.responses`. `receive()` returns the next typed `ResponsesServerEvent`, including protocol errors. Unknown event fields and event types retain their JSON representation. `finalResponse()` consumes events until a terminal response snapshot; failed and incomplete responses retain their status and details. A protocol error fails that helper without closing the connection.
+Import the connection and its options from `com.openai.core.http`, `ChatModel` from `com.openai.models`, and protocol types from `com.openai.models.responses`. `receive()` returns the next typed `ResponsesServerEvent`, including protocol errors. Unknown event fields and event types retain their JSON representation. `finalResponse()` consumes events until a terminal response snapshot; failed and incomplete responses retain their status and details. A protocol error fails that helper without closing the connection.
 
 Blocking `connect()`, `receive()`, `finalResponse()`, and `reconnect()` report checked failures through the SDK's unchecked `OpenAIException` hierarchy. `WebSocketHandshakeException` retains the HTTP status, and `ResponseWebSocketException` retains the protocol event. Other checked transport failures and interrupted waits become `OpenAIIoException` with the original cause; interruption preserves the thread's interrupt flag.
 
@@ -59,7 +59,7 @@ List<ResponseInputItem> input = Arrays.asList(
         .callId(callId).output("tool result").build()));
 connection.send(ResponsesClientEvent.ofResponseCreate(
     ResponsesClientEvent.ResponseCreate.builder()
-        .model("gpt-4o-mini").previousResponseId(previous.id())
+        .model(ChatModel.GPT_6_2_SOL).previousResponseId(previous.id())
         .inputOfResponse(input).build()));
 ```
 
@@ -76,7 +76,7 @@ and wait for the fork's `response.in_progress` before advancing the source lane:
 try (ResponseConnection.Lane fork = connection.lane("fork")) {
     fork.send(ResponsesClientEvent.ofResponseCreate(
         ResponsesClientEvent.ResponseCreate.builder()
-            .model("gpt-4o-mini").store(false).previousResponseId(previous.id())
+            .model(ChatModel.GPT_6_2_SOL).store(false).previousResponseId(previous.id())
             .input("Explore another approach.").build()));
     while (true) {
         ResponsesServerEvent event = fork.receive();
@@ -110,7 +110,7 @@ ID or prune its output. `JsonValue` preserves the complete output representation
 ```java
 connection.send(ResponsesClientEvent.ofResponseCreate(
     ResponsesClientEvent.ResponseCreate.builder()
-        .model("gpt-4o-mini")
+        .model(ChatModel.GPT_6_2_SOL)
         .input(JsonValue.from(compacted.output()))
         .build()));
 ```

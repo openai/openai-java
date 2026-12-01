@@ -66,29 +66,9 @@ OpenAIClient client = OpenAIOkHttpClient.fromEnv();
 
 ResponseCreateParams params = ResponseCreateParams.builder()
         .input("Say this is a test")
-        .model(ChatModel.GPT_5_2)
+        .model(ChatModel.GPT_6_2_SOL)
         .build();
 Response response = client.responses().create(params);
-```
-
-The previous standard (supported indefinitely) for generating text is the [Chat Completions API](https://platform.openai.com/docs/api-reference/chat). You can use that API to generate text from the model with the code below.
-
-```java
-import com.openai.client.OpenAIClient;
-import com.openai.client.okhttp.OpenAIOkHttpClient;
-import com.openai.models.ChatModel;
-import com.openai.models.chat.completions.ChatCompletion;
-import com.openai.models.chat.completions.ChatCompletionCreateParams;
-
-// Configures using the `openai.apiKey`, `openai.adminKey`, `openai.orgId`, `openai.projectId`, `openai.webhookSecret` and `openai.baseUrl` system properties
-// Or configures using the `OPENAI_API_KEY`, `OPENAI_ADMIN_KEY`, `OPENAI_ORG_ID`, `OPENAI_PROJECT_ID`, `OPENAI_WEBHOOK_SECRET` and `OPENAI_BASE_URL` environment variables
-OpenAIClient client = OpenAIOkHttpClient.fromEnv();
-
-ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
-    .addUserMessage("Say this is a test")
-    .model(ChatModel.GPT_5_2)
-    .build();
-ChatCompletion chatCompletion = client.chat().completions().create(params);
 ```
 
 ## Amazon Bedrock
@@ -313,7 +293,7 @@ SubjectTokenProvider provider = GcpIdTokenProvider.builder()
 
 To send a request to the OpenAI API, build an instance of some `Params` class and pass it to the corresponding client method. When the response is received, it will be deserialized into an instance of a Java class.
 
-For example, `client.chat().completions().create(...)` should be called with an instance of `ChatCompletionCreateParams`, and it will return an instance of `ChatCompletion`.
+For example, `client.responses().create(...)` takes a `ResponseCreateParams` and returns a `Response`.
 
 ## Immutability
 
@@ -331,19 +311,19 @@ The default client is synchronous. To switch to asynchronous execution, call the
 import com.openai.client.OpenAIClient;
 import com.openai.client.okhttp.OpenAIOkHttpClient;
 import com.openai.models.ChatModel;
-import com.openai.models.chat.completions.ChatCompletion;
-import com.openai.models.chat.completions.ChatCompletionCreateParams;
+import com.openai.models.responses.Response;
+import com.openai.models.responses.ResponseCreateParams;
 import java.util.concurrent.CompletableFuture;
 
 // Configures using the `openai.apiKey`, `openai.adminKey`, `openai.orgId`, `openai.projectId`, `openai.webhookSecret` and `openai.baseUrl` system properties
 // Or configures using the `OPENAI_API_KEY`, `OPENAI_ADMIN_KEY`, `OPENAI_ORG_ID`, `OPENAI_PROJECT_ID`, `OPENAI_WEBHOOK_SECRET` and `OPENAI_BASE_URL` environment variables
 OpenAIClient client = OpenAIOkHttpClient.fromEnv();
 
-ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
-    .addUserMessage("Say this is a test")
-    .model(ChatModel.GPT_5_2)
+ResponseCreateParams params = ResponseCreateParams.builder()
+    .input("Say this is a test")
+    .model(ChatModel.GPT_6_2_SOL)
     .build();
-CompletableFuture<ChatCompletion> chatCompletion = client.async().chat().completions().create(params);
+CompletableFuture<Response> response = client.async().responses().create(params);
 ```
 
 Or create an asynchronous client from the beginning:
@@ -352,19 +332,19 @@ Or create an asynchronous client from the beginning:
 import com.openai.client.OpenAIClientAsync;
 import com.openai.client.okhttp.OpenAIOkHttpClientAsync;
 import com.openai.models.ChatModel;
-import com.openai.models.chat.completions.ChatCompletion;
-import com.openai.models.chat.completions.ChatCompletionCreateParams;
+import com.openai.models.responses.Response;
+import com.openai.models.responses.ResponseCreateParams;
 import java.util.concurrent.CompletableFuture;
 
 // Configures using the `openai.apiKey`, `openai.adminKey`, `openai.orgId`, `openai.projectId`, `openai.webhookSecret` and `openai.baseUrl` system properties
 // Or configures using the `OPENAI_API_KEY`, `OPENAI_ADMIN_KEY`, `OPENAI_ORG_ID`, `OPENAI_PROJECT_ID`, `OPENAI_WEBHOOK_SECRET` and `OPENAI_BASE_URL` environment variables
 OpenAIClientAsync client = OpenAIOkHttpClientAsync.fromEnv();
 
-ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
-    .addUserMessage("Say this is a test")
-    .model(ChatModel.GPT_5_2)
+ResponseCreateParams params = ResponseCreateParams.builder()
+    .input("Say this is a test")
+    .model(ChatModel.GPT_6_2_SOL)
     .build();
-CompletableFuture<ChatCompletion> chatCompletion = client.chat().completions().create(params);
+CompletableFuture<Response> response = client.responses().create(params);
 ```
 
 The asynchronous client supports the same options as the synchronous one, except most methods return `CompletableFuture`s.
@@ -379,9 +359,9 @@ These streaming methods return [`StreamResponse`](openai-java-core/src/main/kotl
 
 ```java
 import com.openai.core.http.StreamResponse;
-import com.openai.models.chat.completions.ChatCompletionChunk;
+import com.openai.models.responses.ResponseStreamEvent;
 
-try (StreamResponse<ChatCompletionChunk> streamResponse = client.chat().completions().createStreaming(params)) {
+try (StreamResponse<ResponseStreamEvent> streamResponse = client.responses().createStreaming(params)) {
     streamResponse.stream().forEach(chunk -> {
         System.out.println(chunk);
     });
@@ -393,18 +373,18 @@ Or [`AsyncStreamResponse`](openai-java-core/src/main/kotlin/com/openai/core/http
 
 ```java
 import com.openai.core.http.AsyncStreamResponse;
-import com.openai.models.chat.completions.ChatCompletionChunk;
+import com.openai.models.responses.ResponseStreamEvent;
 import java.util.Optional;
 
-client.async().chat().completions().createStreaming(params).subscribe(chunk -> {
+client.async().responses().createStreaming(params).subscribe(chunk -> {
     System.out.println(chunk);
 });
 
 // If you need to handle errors or completion of the stream
-client.async().chat().completions().createStreaming(params).subscribe(new AsyncStreamResponse.Handler<>() {
+client.async().responses().createStreaming(params).subscribe(new AsyncStreamResponse.Handler<>() {
     @Override
-    public void onNext(ChatCompletionChunk chunk) {
-        System.out.println(chunk);
+    public void onNext(ResponseStreamEvent event) {
+        System.out.println(event);
     }
 
     @Override
@@ -419,7 +399,7 @@ client.async().chat().completions().createStreaming(params).subscribe(new AsyncS
 });
 
 // Or use futures
-client.async().chat().completions().createStreaming(params)
+client.async().responses().createStreaming(params)
     .subscribe(chunk -> {
         System.out.println(chunk);
     })
@@ -443,7 +423,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
 Executor executor = Executors.newFixedThreadPool(4);
-client.async().chat().completions().createStreaming(params).subscribe(
+client.async().responses().createStreaming(params).subscribe(
     chunk -> System.out.println(chunk), executor
 );
 ```
@@ -475,56 +455,6 @@ history.addAll(ResponseInputItems.toInputItems(response.output()));
 
 See [streaming accumulation and final results](docs/streaming-accumulation.md) for
 finality, snapshots, cancellation, and error handling.
-
-The SDK provides conveniences for streamed chat completions. A
-[`ChatCompletionAccumulator`](openai-java-core/src/main/kotlin/com/openai/helpers/ChatCompletionAccumulator.kt)
-can record the stream of chat completion chunks in the response as they are processed and accumulate
-a [`ChatCompletion`](openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletion.kt)
-object similar to that which would have been returned by the non-streaming API.
-
-For a synchronous response add a
-[`Stream.peek()`](https://docs.oracle.com/javase/8/docs/api/java/util/stream/Stream.html#peek-java.util.function.Consumer-)
-call to the stream pipeline to accumulate each chunk:
-
-```java
-import com.openai.core.http.StreamResponse;
-import com.openai.helpers.ChatCompletionAccumulator;
-import com.openai.models.chat.completions.ChatCompletion;
-import com.openai.models.chat.completions.ChatCompletionChunk;
-
-ChatCompletionAccumulator chatCompletionAccumulator = ChatCompletionAccumulator.create();
-
-try (StreamResponse<ChatCompletionChunk> streamResponse =
-        client.chat().completions().createStreaming(createParams)) {
-    streamResponse.stream()
-            .peek(chatCompletionAccumulator::accumulate)
-            .flatMap(completion -> completion.choices().stream())
-            .flatMap(choice -> choice.delta().content().stream())
-            .forEach(System.out::print);
-}
-
-ChatCompletion chatCompletion = chatCompletionAccumulator.chatCompletion();
-```
-
-For an asynchronous response, add the `ChatCompletionAccumulator` to the `subscribe()` call:
-
-```java
-import com.openai.helpers.ChatCompletionAccumulator;
-import com.openai.models.chat.completions.ChatCompletion;
-
-ChatCompletionAccumulator chatCompletionAccumulator = ChatCompletionAccumulator.create();
-
-client.chat()
-        .completions()
-        .createStreaming(createParams)
-        .subscribe(chunk -> chatCompletionAccumulator.accumulate(chunk).choices().stream()
-                .flatMap(choice -> choice.delta().content().stream())
-                .forEach(System.out::print))
-        .onCompleteFuture()
-        .join();
-
-ChatCompletion chatCompletion = chatCompletionAccumulator.chatCompletion();
-```
 
 The SDK provides conveniences for streamed responses. A
 [`ResponseAccumulator`](openai-java-core/src/main/kotlin/com/openai/helpers/ResponseAccumulator.kt)
@@ -563,7 +493,7 @@ import com.openai.models.responses.Response;
 
 ResponseAccumulator responseAccumulator = ResponseAccumulator.create();
 
-client.responses()
+client.async().responses()
         .createStreaming(createParams)
         .subscribe(event -> responseAccumulator.accumulate(event)
                 .outputTextDelta().ifPresent(textEvent -> System.out.print(textEvent.delta())))
@@ -575,17 +505,13 @@ Response response = responseAccumulator.response();
 
 ## Structured outputs with JSON schemas
 
-Open AI [Structured Outputs](https://platform.openai.com/docs/guides/structured-outputs?api-mode=chat)
+Open AI [Structured Outputs](https://platform.openai.com/docs/guides/structured-outputs)
 is a feature that ensures that the model will always generate responses that adhere to a supplied
 [JSON schema](https://json-schema.org/overview/what-is-jsonschema).
 
-A JSON schema can be defined by creating a
-[`ResponseFormatJsonSchema`](openai-java-core/src/main/kotlin/com/openai/models/ResponseFormatJsonSchema.kt)
-and setting it on the input parameters. However, for greater convenience, a JSON schema can instead
-be derived automatically from the structure of an arbitrary Java class. The JSON content from the
-response will then be converted automatically to an instance of that Java class. A full, working
-example of the use of Structured Outputs with arbitrary Java classes can be seen in
-[`StructuredOutputsExample`](openai-java-example/src/main/java/com/openai/example/StructuredOutputsExample.java).
+You can supply a JSON schema in the response text configuration or let the SDK derive one
+from a Java class. The SDK converts the JSON response into an instance of that class.
+See the [complete example](openai-java-example/src/main/java/com/openai/example/ResponsesStructuredOutputsExample.java).
 
 Java classes can contain fields declared to be instances of other classes and can use collections
 (see [Defining JSON schema properties](#defining-json-schema-properties) for more details):
@@ -607,33 +533,35 @@ class BookList {
 }
 ```
 
-Pass the top-level class—`BookList` in this example—to `responseFormat(Class<T>)` when building the
+Pass the top-level class—`BookList` in this example—to `text(Class<T>)` when building the
 parameters and then access an instance of `BookList` from the generated message content in the
 response:
 
 ```java
 import com.openai.models.ChatModel;
-import com.openai.models.chat.completions.ChatCompletionCreateParams;
-import com.openai.models.chat.completions.StructuredChatCompletionCreateParams;
+import com.openai.models.responses.ResponseCreateParams;
+import com.openai.models.responses.StructuredResponseCreateParams;
 
-StructuredChatCompletionCreateParams<BookList> params = ChatCompletionCreateParams.builder()
-        .addUserMessage("List some famous late twentieth century novels.")
-        .model(ChatModel.GPT_5_2)
-        .responseFormat(BookList.class)
+StructuredResponseCreateParams<BookList> params = ResponseCreateParams.builder()
+        .input("List some famous late twentieth century novels.")
+        .model(ChatModel.GPT_6_2_SOL)
+        .text(BookList.class)
         .build();
 
-client.chat().completions().create(params).choices().stream()
-        .flatMap(choice -> choice.message().content().stream())
+client.responses().create(params).output().stream()
+        .flatMap(item -> item.message().stream())
+        .flatMap(message -> message.content().stream())
+        .flatMap(content -> content.outputText().stream())
         .flatMap(bookList -> bookList.books.stream())
         .forEach(book -> System.out.println(book.title + " by " + book.author.name));
 ```
 
 You can start building the parameters with an instance of
-[`ChatCompletionCreateParams.Builder`](openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionCreateParams.kt)
+[`ResponseCreateParams.Builder`](openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseCreateParams.kt)
 or
-[`StructuredChatCompletionCreateParams.Builder`](openai-java-core/src/main/kotlin/com/openai/models/chat/completions/StructuredChatCompletionCreateParams.kt).
+[`StructuredResponseCreateParams.Builder`](openai-java-core/src/main/kotlin/com/openai/models/responses/StructuredResponseCreateParams.kt).
 If you start with the former (which allows for more compact code) the builder type will change to
-the latter when `ChatCompletionCreateParams.Builder.responseFormat(Class<T>)` is called.
+the latter when `ResponseCreateParams.Builder.text(Class<T>)` is called.
 
 If a field in a class is optional and does not require a defined value, you can represent this using
 the [`java.util.Optional`](https://docs.oracle.com/javase/8/docs/api/java/util/Optional.html) class.
@@ -658,8 +586,8 @@ local variable of that same type, so the following will _not_ work:
 ```java
 List<Book> books = new ArrayList<>();
 
-StructuredChatCompletionCreateParams<List<Book>> params = ChatCompletionCreateParams.builder()
-        .responseFormat(books.getClass())
+StructuredResponseCreateParams<List<Book>> params = ResponseCreateParams.builder()
+        .text(books.getClass())
         // ...
         .build();
 ```
@@ -679,7 +607,7 @@ However, due to the inherent structure of the classes, the generated schema may 
 certain OpenAI schema restrictions, such as exceeding the maximum nesting depth or utilizing
 unsupported data types.
 
-To facilitate compliance, the method `responseFormat(Class<T>)` performs a validation check on the
+To facilitate compliance, the method `text(Class<T>)` performs a validation check on the
 schema derived from the specified class. This validation ensures that all restrictions are adhered
 to. If any issues are detected, an exception will be thrown, providing a detailed message outlining
 the reasons for the validation failure.
@@ -695,41 +623,26 @@ the reasons for the validation failure.
 - **Disabling Local Validation**: If you encounter compatibility issues and wish to bypass local
   validation, you can disable it by passing
   [`JsonSchemaLocalValidation.NO`](openai-java-core/src/main/kotlin/com/openai/core/JsonSchemaLocalValidation.kt)
-  to the `responseFormat(Class<T>, JsonSchemaLocalValidation)` method when building the parameters.
+  to the `text(Class<T>, JsonSchemaLocalValidation)` method when building the parameters.
   (The default value for this parameter is `JsonSchemaLocalValidation.YES`.)
 
 ```java
 import com.openai.core.JsonSchemaLocalValidation;
 import com.openai.models.ChatModel;
-import com.openai.models.chat.completions.ChatCompletionCreateParams;
-import com.openai.models.chat.completions.StructuredChatCompletionCreateParams;
+import com.openai.models.responses.ResponseCreateParams;
+import com.openai.models.responses.StructuredResponseCreateParams;
 
-StructuredChatCompletionCreateParams<BookList> params = ChatCompletionCreateParams.builder()
-        .addUserMessage("List some famous late twentieth century novels.")
-        .model(ChatModel.GPT_5_2)
-        .responseFormat(BookList.class, JsonSchemaLocalValidation.NO)
+StructuredResponseCreateParams<BookList> params = ResponseCreateParams.builder()
+        .input("List some famous late twentieth century novels.")
+        .model(ChatModel.GPT_6_2_SOL)
+        .text(BookList.class, JsonSchemaLocalValidation.NO)
         .build();
 ```
 
 By following these guidelines, you can ensure that your structured outputs conform to the necessary
 schema requirements and minimize the risk of remote validation errors.
 
-### Usage with the Responses API
-
-_Structured Outputs_ are also supported for the Responses API. The usage is the same as described
-except where the Responses API differs slightly from the Chat Completions API. Pass the top-level
-class to `text(Class<T>)` when building the parameters and then access an instance of the class from
-the generated message content in the response.
-
-You can start building the parameters with an instance of
-[`ResponseCreateParams.Builder`](openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseCreateParams.kt)
-or
-[`StructuredResponseCreateParams.Builder`](openai-java-core/src/main/kotlin/com/openai/models/responses/StructuredResponseCreateParams.kt).
-If you start with the former (which allows for more compact code) the builder type will change to
-the latter when `ResponseCreateParams.Builder.text(Class<T>)` is called.
-
-For a full example of the usage of _Structured Outputs_ with the Responses API, see
-[`ResponsesStructuredOutputsExample`](openai-java-example/src/main/java/com/openai/example/ResponsesStructuredOutputsExample.java).
+### Text configuration and verbosity
 
 Instead of using `ResponseCreateParams.text(Class<T>)`, you can build a
 [`StructuredResponseTextConfig`](openai-java-core/src/main/kotlin/com/openai/models/responses/StructuredResponseTextConfig.kt)
@@ -745,29 +658,12 @@ For a full example of the usage of _Structured Outputs_ with the `ResponseTextCo
 
 ### Usage with streaming
 
-_Structured Outputs_ can also be used with [Streaming](#streaming) and the Chat Completions API. As
-responses are returned in "chunks", the full response must first be accumulated to concatenate the
-JSON strings that can then be converted into instances of the arbitrary Java class. Normal streaming
-operations can be performed while accumulating the JSON strings.
-
-Use the [`ChatCompletionAccumulator`](openai-java-core/src/main/kotlin/com/openai/helpers/ChatCompletionAccumulator.kt)
-as described in the section on [Streaming helpers](#streaming-helpers) to accumulate the JSON
-strings. Once accumulated, use `ChatCompletionAccumulator.chatCompletion(Class<T>)` to convert the
-accumulated `ChatCompletion` into a
-[`StructuredChatCompletion`](openai-java-core/src/main/kotlin/com/openai/models/chat/completions/StructuredChatCompletion.kt).
-The `StructuredChatCompletion` can then automatically deserialize the JSON strings into instances of
-your Java class.
-
-For a full example of the usage of _Structured Outputs_ with Streaming and the Chat Completions API,
-see
-[`StructuredOutputsStreamingExample`](openai-java-example/src/main/java/com/openai/example/StructuredOutputsStreamingExample.java).
-
-With the Responses API, accumulate events while streaming using the
+Accumulate events while streaming using the
 [`ResponseAccumulator`](openai-java-core/src/main/kotlin/com/openai/helpers/ResponseAccumulator.kt).
 Once accumulated, use `ResponseAccumulator.response(Class<T>)` to convert the accumulated `Response`
 into a
 [`StructuredResponse`](openai-java-core/src/main/kotlin/com/openai/models/responses/StructuredResponse.kt).
-The [`StructuredResponse`] can then automatically deserialize the JSON strings into instances of
+The `StructuredResponse` can then automatically deserialize the JSON strings into instances of
 your Java class.
 
 For a full example of the usage of _Structured Outputs_ with Streaming and the Responses API, see
@@ -911,35 +807,9 @@ class MyObject {
 
 ## Function calling with JSON schemas
 
-For an automatic callback-and-follow-up loop, use the handwritten
-[`ChatCompletionToolRunner`](docs/chat-tool-runner.md). It registers typed callbacks,
-preserves tool-call IDs, and bounds the number of model requests.
-
-OpenAI [Function Calling](https://platform.openai.com/docs/guides/function-calling?api-mode=chat)
-lets you integrate external functions directly into the language model's responses. Instead of
-producing plain text, the model can output instructions (with parameters) for calling a function
-when appropriate. You define a [JSON schema](https://json-schema.org/overview/what-is-jsonschema)
-for functions, and the model uses it to decide when and how to trigger these calls, enabling more
-interactive, data-driven applications.
-
-A JSON schema describing a function's parameters can be defined via the API by building a
-[`ChatCompletionTool`](openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionTool.kt)
-containing a
-[`FunctionDefinition`](openai-java-core/src/main/kotlin/com/openai/models/FunctionDefinition.kt)
-and then using `addTool` to set it on the input parameters. The response from the AI model may then
-contain requests to call your functions, detailing the functions' names and their parameter values
-as JSON data that conforms to the JSON schema from the function definition. You can then parse the
-parameter values from this JSON, invoke your functions, and pass your functions' results back to the
-AI model. A full, working example of _Function Calling_ using the low-level API can be seen in
-[`FunctionCallingRawExample`](openai-java-example/src/main/java/com/openai/example/FunctionCallingRawExample.java).
-
-However, for greater convenience, the SDK can derive a function and its parameters automatically
-from the structure of an arbitrary Java class: the class's name provides the function name, and the
-class's fields define the function's parameters. When the AI model responds with the parameter
-values in JSON form, you can then easily convert that JSON to an instance of your Java class and
-use the parameter values to invoke your custom function. A full, working example of the use of
-_Function Calling_ with Java classes to define function parameters can be seen in
-[`FunctionCallingExample`](openai-java-example/src/main/java/com/openai/example/FunctionCallingExample.java).
+With [function calling](https://platform.openai.com/docs/guides/function-calling), the model
+can request that your application run a function with arguments that follow a JSON schema.
+Supply the schema in a `FunctionTool` or derive it from a Java class with `addTool(Class<T>)`.
 
 Like for [Structured Outputs](#structured-outputs-with-json-schemas), Java classes can contain
 fields declared to be instances of other classes and can use collections (see
@@ -981,84 +851,13 @@ static class GetSdkScore {
 }
 ```
 
-When your functions are defined, add them to the input parameters using `addTool(Class<T>)` and then
-call them if requested to do so in the AI model's response. `Function.arguments(Class<T>)` can be
-used to parse a function's parameters in JSON form to an instance of your function-defining class.
-The fields of that instance will be set to the values of the parameters to the function call.
-
-After calling the function, use `ChatCompletionToolMessageParam.Builder.contentAsJson(Object)` to
-pass the function's result back to the AI model. The method will convert the result to JSON form
-for consumption by the model. The `Object` can be any object, including simple `String` instances
-and boxed primitive types.
-
-```java
-import com.openai.client.OpenAIClient;
-import com.openai.client.okhttp.OpenAIOkHttpClient;
-import com.openai.models.ChatModel;
-import com.openai.models.chat.completions.*;
-import java.util.Collection;
-
-OpenAIClient client = OpenAIOkHttpClient.fromEnv();
-
-ChatCompletionCreateParams.Builder createParamsBuilder = ChatCompletionCreateParams.builder()
-        .model(ChatModel.GPT_3_5_TURBO)
-        .maxCompletionTokens(2048)
-        .addTool(GetSdkQuality.class)
-        .addTool(GetSdkScore.class)
-        .addUserMessage("How good are the following SDKs and what do reviewers say: "
-                + "OpenAI Java SDK, Unknown Company SDK.");
-
-client.chat().completions().create(createParamsBuilder.build()).choices().stream()
-        .map(ChatCompletion.Choice::message)
-        // Add each assistant message onto the builder so that we keep track of the
-        // conversation for asking a follow-up question later.
-        .peek(createParamsBuilder::addMessage)
-        .flatMap(message -> {
-            message.content().ifPresent(System.out::println);
-            return message.toolCalls().stream().flatMap(Collection::stream);
-        })
-        .forEach(toolCall -> {
-            Object result = callFunction(toolCall.function());
-            // Add the tool call result to the conversation.
-            createParamsBuilder.addMessage(ChatCompletionToolMessageParam.builder()
-                    .toolCallId(toolCall.id())
-                    .contentAsJson(result)
-                    .build());
-        });
-
-// Ask a follow-up question about the function call result.
-createParamsBuilder.addUserMessage("Why do you say that?");
-client.chat().completions().create(createParamsBuilder.build()).choices().stream()
-        .flatMap(choice -> choice.message().content().stream())
-        .forEach(System.out::println);
-
-static Object callFunction(ChatCompletionMessageToolCall.Function function) {
-  switch (function.name()) {
-    case "GetSdkQuality":
-      return function.arguments(GetSdkQuality.class).execute();
-    case "GetSdkScore":
-      return function.arguments(GetSdkScore.class).execute();
-    default:
-      throw new IllegalArgumentException("Unknown function: " + function.name());
-  }
-}
-```
-
-In the code above, an `execute()` method encapsulates each function's logic. However, there is no
-requirement to follow that pattern. You are free to implement your function's logic in any way that
-best suits your use case. The pattern above is only intended to _suggest_ that a suitable pattern
-may make the process of function calling simpler to understand and implement.
-
-### Usage with the Responses API
-
-_Function Calling_ is also supported for the Responses API. The usage is the same as described
-except where the Responses API differs slightly from the Chat Completions API. Pass the top-level
-class to `addTool(Class<T>)` when building the parameters. In the response, look for
+Pass the top-level class to `addTool(Class<T>)` when building the parameters. In the response, look for
 [`ResponseOutputItem`](openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseOutputItem.kt)
 instances that are function calls. Parse the parameters to each function call to an instance of the
 class using
 [`ResponseFunctionToolCall.arguments(Class<T>)`](openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseFunctionToolCall.kt).
-Finally, pass the result of each call back to the model.
+Send each result as a function call output linked to its call ID. Use the first response's
+ID to continue the same conversation.
 
 For a full example of the usage of _Function Calling_ with the Responses API using the low-level
 API to define and parse function parameters, see
@@ -1073,7 +872,7 @@ structured responses or streaming:
 
 ```java
 var params = ResponseCreateParams.builder()
-    .model(MODEL)
+    .model(ChatModel.GPT_6_2_SOL)
     .input("Look up item A123.")
     .addTool(ToolSearchTool.builder().build())
     .addTool(LookupItem.class, tool -> tool.deferLoading(true))
@@ -1091,12 +890,12 @@ validation is enabled by default, but it can be disabled by adding `JsonSchemaLo
 the call to `addTool`.
 
 ```java
-ChatCompletionCreateParams.Builder createParamsBuilder = ChatCompletionCreateParams.builder()
-        .model(ChatModel.GPT_3_5_TURBO)
-        .maxCompletionTokens(2048)
+ResponseCreateParams.Builder createParamsBuilder = ResponseCreateParams.builder()
+        .model(ChatModel.GPT_6_2_SOL)
+        .maxOutputTokens(2048)
         .addTool(GetSdkQuality.class, JsonSchemaLocalValidation.NO)
         .addTool(GetSdkScore.class, JsonSchemaLocalValidation.NO)
-        .addUserMessage("How good are the following SDKs and what do reviewers say: "
+        .input("How good are the following SDKs and what do reviewers say: "
                 + "OpenAI Java SDK, Unknown Company SDK.");
 ```
 
@@ -1353,25 +1152,25 @@ To access this data, prefix any HTTP method call on a client or service with `wi
 import com.openai.core.http.Headers;
 import com.openai.core.http.HttpResponseFor;
 import com.openai.models.ChatModel;
-import com.openai.models.chat.completions.ChatCompletion;
-import com.openai.models.chat.completions.ChatCompletionCreateParams;
+import com.openai.models.responses.Response;
+import com.openai.models.responses.ResponseCreateParams;
 
-ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
-    .addUserMessage("Say this is a test")
-    .model(ChatModel.GPT_5_2)
+ResponseCreateParams params = ResponseCreateParams.builder()
+    .input("Say this is a test")
+    .model(ChatModel.GPT_6_2_SOL)
     .build();
-HttpResponseFor<ChatCompletion> chatCompletion = client.chat().completions().withRawResponse().create(params);
+HttpResponseFor<Response> rawResponse = client.responses().withRawResponse().create(params);
 
-int statusCode = chatCompletion.statusCode();
-Headers headers = chatCompletion.headers();
+int statusCode = rawResponse.statusCode();
+Headers headers = rawResponse.headers();
 ```
 
 You can still deserialize the response into an instance of a Java class if needed:
 
 ```java
-import com.openai.models.chat.completions.ChatCompletion;
+import com.openai.models.responses.Response;
 
-ChatCompletion parsedChatCompletion = chatCompletion.parse();
+Response parsedResponse = rawResponse.parse();
 ```
 
 ### Request IDs
@@ -1382,11 +1181,11 @@ When using raw responses, you can access the `x-request-id` response header usin
 
 ```java
 import com.openai.core.http.HttpResponseFor;
-import com.openai.models.chat.completions.ChatCompletion;
+import com.openai.models.responses.Response;
 import java.util.Optional;
 
-HttpResponseFor<ChatCompletion> chatCompletion = client.chat().completions().withRawResponse().create(params);
-Optional<String> requestId = chatCompletion.requestId();
+HttpResponseFor<Response> rawResponse = client.responses().withRawResponse().create(params);
+Optional<String> requestId = rawResponse.requestId();
 ```
 
 HTTP errors and SSE errors thrown as `OpenAIServiceException` expose the same server ID:
@@ -1395,7 +1194,7 @@ HTTP errors and SSE errors thrown as `OpenAIServiceException` expose the same se
 import com.openai.errors.OpenAIServiceException;
 
 try {
-    client.chat().completions().create(params);
+    client.responses().create(params);
 } catch (OpenAIServiceException error) {
     Optional<String> requestId = error.requestId();
     // Include the request ID when reporting the failure to OpenAI.
@@ -1795,9 +1594,9 @@ Requests time out after 10 minutes by default.
 To set a custom timeout, configure the method call using the `timeout` method:
 
 ```java
-import com.openai.models.chat.completions.ChatCompletion;
+import com.openai.models.responses.Response;
 
-ChatCompletion chatCompletion = client.chat().completions().create(
+Response response = client.responses().create(
   params, RequestOptions.builder().timeout(Duration.ofSeconds(30)).build()
 );
 ```
@@ -2072,9 +1871,9 @@ To set undocumented parameters, call the `putAdditionalHeader`, `putAdditionalQu
 
 ```java
 import com.openai.core.JsonValue;
-import com.openai.models.chat.completions.ChatCompletionCreateParams;
+import com.openai.models.responses.ResponseCreateParams;
 
-ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
+ResponseCreateParams params = ResponseCreateParams.builder()
     .putAdditionalHeader("Secret-Header", "42")
     .putAdditionalQueryParam("secret_query_param", "42")
     .putAdditionalBodyProperty("secretProperty", JsonValue.from("42"))
@@ -2087,10 +1886,11 @@ To set undocumented parameters on _nested_ headers, query params, or body classe
 
 ```java
 import com.openai.core.JsonValue;
-import com.openai.models.chat.completions.ChatCompletionCreateParams;
+import com.openai.models.responses.ResponseCreateParams;
+import com.openai.models.responses.ResponseTextConfig;
 
-ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
-    .responseFormat(ChatCompletionCreateParams.ResponseFormat.builder()
+ResponseCreateParams params = ResponseCreateParams.builder()
+    .text(ResponseTextConfig.builder()
         .putAdditionalProperty("secretProperty", JsonValue.from("42"))
         .build())
     .build();
@@ -2103,11 +1903,11 @@ To set a documented parameter or property to an undocumented or not yet supporte
 ```java
 import com.openai.core.JsonValue;
 import com.openai.models.ChatModel;
-import com.openai.models.chat.completions.ChatCompletionCreateParams;
+import com.openai.models.responses.ResponseCreateParams;
 
-ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
-    .messages(JsonValue.from(42))
-    .model(ChatModel.GPT_5_2)
+ResponseCreateParams params = ResponseCreateParams.builder()
+    .instructions(JsonValue.from(42))
+    .model(ChatModel.GPT_6_2_SOL)
     .build();
 ```
 
@@ -2150,21 +1950,6 @@ JsonValue complexValue = JsonValue.from(Map.of(
 ));
 ```
 
-Normally a `Builder` class's `build` method will throw [`IllegalStateException`](https://docs.oracle.com/javase/8/docs/api/java/lang/IllegalStateException.html) if any required parameter or property is unset.
-
-To forcibly omit a required parameter or property, pass [`JsonMissing`](openai-java-core/src/main/kotlin/com/openai/core/Values.kt):
-
-```java
-import com.openai.core.JsonMissing;
-import com.openai.models.ChatModel;
-import com.openai.models.chat.completions.ChatCompletionCreateParams;
-
-ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
-    .model(ChatModel.GPT_5_4)
-    .messages(JsonMissing.of())
-    .build();
-```
-
 ### Response properties
 
 To access raw response properties, including undocumented properties, call the `_allProperties()` method:
@@ -2173,7 +1958,7 @@ To access raw response properties, including undocumented properties, call the `
 import com.openai.core.JsonValue;
 import java.util.Map;
 
-Map<String, JsonValue> allProperties = client.chat().completions().create(params)._allProperties();
+Map<String, JsonValue> allProperties = client.responses().create(params)._allProperties();
 JsonValue secretPropertyValue = allProperties.get("secretProperty");
 
 String result = secretPropertyValue.accept(new JsonValue.Visitor<>() {
@@ -2201,22 +1986,22 @@ To access a property's raw JSON value, which may be undocumented, call its `_` p
 
 ```java
 import com.openai.core.JsonField;
-import com.openai.models.chat.completions.ChatCompletionMessageParam;
+import com.openai.models.responses.Response;
 import java.util.Optional;
 
-JsonField<List<ChatCompletionMessageParam>> messages = client.chat().completions().create(params)._messages();
+JsonField<Response.Instructions> instructions = client.responses().create(params)._instructions();
 
-if (messages.isMissing()) {
+if (instructions.isMissing()) {
   // The property is absent from the JSON response
-} else if (messages.isNull()) {
+} else if (instructions.isNull()) {
   // The property was set to literal null
 } else {
   // Check if value was provided as a string
   // Other methods include `asNumber()`, `asBoolean()`, etc.
-  Optional<String> jsonString = messages.asString();
+  Optional<String> jsonString = instructions.asString();
 
   // Try to deserialize into a custom type
-  MyClass myObject = messages.asUnknown().orElseThrow().convert(MyClass.class);
+  MyClass myObject = instructions.asUnknown().orElseThrow().convert(MyClass.class);
 }
 ```
 
@@ -2231,17 +2016,17 @@ Validating the response is _not_ forwards compatible with new types from the API
 If you would still prefer to check that the response is completely well-typed upfront, then either call `validate()`:
 
 ```java
-import com.openai.models.chat.completions.ChatCompletion;
+import com.openai.models.responses.Response;
 
-ChatCompletion chatCompletion = client.chat().completions().create(params).validate();
+Response response = client.responses().create(params).validate();
 ```
 
 Or configure the method call to validate the response using the `responseValidation` method:
 
 ```java
-import com.openai.models.chat.completions.ChatCompletion;
+import com.openai.models.responses.Response;
 
-ChatCompletion chatCompletion = client.chat().completions().create(
+Response response = client.responses().create(
   params, RequestOptions.builder().responseValidation(true).build()
 );
 ```

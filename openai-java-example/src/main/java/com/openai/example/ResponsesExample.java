@@ -16,7 +16,7 @@ public final class ResponsesExample {
 
         ResponseCreateParams createParams = ResponseCreateParams.builder()
                 .input("Tell me a story about building the best SDK!")
-                .model(ChatModel.GPT_4O)
+                .model(ChatModel.GPT_6_2_SOL)
                 .build();
 
         client.responses().create(createParams).output().stream()

@@ -5,11 +5,12 @@ into typed `ResponseInputItem` values without modifying the original models:
 
 ```java
 import com.openai.helpers.ResponseInputItems;
+import com.openai.models.ChatModel;
 
 history.addAll(ResponseInputItems.toInputItems(response.output()));
 var next = client.responses().create(
     ResponseCreateParams.builder()
-        .model("gpt-6.2-astra")
+        .model(ChatModel.GPT_6_2_SOL)
         .inputOfResponse(history)
         .store(false)
         .build());

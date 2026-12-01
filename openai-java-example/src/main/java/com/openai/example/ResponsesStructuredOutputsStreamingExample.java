@@ -63,7 +63,7 @@ public final class ResponsesStructuredOutputsStreamingExample {
         StructuredResponseCreateParams<BookList> createParams = ResponseCreateParams.builder()
                 .input("List some famous late twentieth century novels.")
                 .text(BookList.class)
-                .model(ChatModel.GPT_4O)
+                .model(ChatModel.GPT_6_2_SOL)
                 .build();
 
         ResponseAccumulator accumulator = ResponseAccumulator.create();
