@@ -5,8 +5,9 @@
 Enum members can be added in minor SDK releases. Switch on `value()` with a
 `default` branch, or use Kotlin `when` with `else`, to handle both `_UNKNOWN`
 and future named enum members. An exhaustive switch that handles `_UNKNOWN`
-without a fallback can still break after an SDK upgrade. Java 5 validation
-accepts unfamiliar strings. See [enum values and minor releases](next-enum-migration.md).
+without a fallback can still break after an SDK upgrade. `known()` and
+validation remain strict and can reject unfamiliar strings. See
+[enum values and minor releases](next-enum-migration.md).
 
 ## Streaming events
 

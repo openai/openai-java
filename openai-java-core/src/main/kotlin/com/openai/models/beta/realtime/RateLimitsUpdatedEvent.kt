@@ -603,7 +603,7 @@ private constructor(
                     return@apply
                 }
 
-                if (!_value().asString().isPresent) known()
+                known()
                 validated = true
             }
 

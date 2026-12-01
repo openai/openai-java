@@ -146,8 +146,8 @@ forward. Builders still support `putAdditionalProperty`.
 Enum members may be added in minor releases. Keep using `value()` and include
 a `default` branch in Java switches or `else` in Kotlin `when` expressions.
 The fallback handles `_UNKNOWN` on an older SDK and new named members after an
-upgrade. `validate()` accepts unfamiliar strings and rejects wrong JSON types;
-`known()` remains strict. See the [enum guidance](next-enum-migration.md).
+upgrade. `known()` and `validate()` keep their Java 4 behavior and reject
+unfamiliar strings. See the [enum guidance](next-enum-migration.md).
 
 On evolving union visitors keep the typed overrides you use and implement
 `unknown(JsonValue)` for other JSON variants. Binary-capable unions can also
