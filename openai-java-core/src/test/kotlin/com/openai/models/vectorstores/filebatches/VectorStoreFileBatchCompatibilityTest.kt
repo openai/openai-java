@@ -76,15 +76,15 @@ internal class VectorStoreFileBatchCompatibilityTest {
     }
 
     @Test
-    fun acceptsUnfamiliarStatusStrings() {
+    fun unfamiliarStatusCanBeReadButFailsStrictModelValidation() {
         val batch =
             decode(
                 payload("vector_store.file_batch")
                     .replace("\"status\": \"completed\"", "\"status\": \"unknown\"")
             )
 
-        assertThat(batch.validate()).isSameAs(batch)
         assertThat(batch.statusOrThrow().value())
             .isEqualTo(VectorStoreFileBatch.Status.Value._UNKNOWN)
+        assertThrows<OpenAIInvalidDataException> { batch.validate() }
     }
 }

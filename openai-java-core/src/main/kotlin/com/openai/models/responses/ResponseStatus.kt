@@ -125,7 +125,7 @@ class ResponseStatus @JsonCreator private constructor(private val value: JsonFie
     /**
      * Validates that the types of all values in this object match their expected types recursively.
      *
-     * Unfamiliar string values are valid.
+     * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
      * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
      *   expected type.
@@ -135,7 +135,7 @@ class ResponseStatus @JsonCreator private constructor(private val value: JsonFie
             return@apply
         }
 
-        if (!_value().asString().isPresent) known()
+        known()
         validated = true
     }
 

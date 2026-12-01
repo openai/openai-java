@@ -9,10 +9,9 @@ import org.junit.jupiter.api.Test
 
 internal class EnumEvolutionTest {
     @Test
-    fun unfamiliarStringValidatesAndReachesFallback() {
+    fun unfamiliarStringReachesFallbackWithoutStrictValidation() {
         val effort = ReasoningEffort.of("future-effort")
 
-        assertThat(effort.validate()).isEqualTo(effort)
         assertThat(effort.value()).isEqualTo(ReasoningEffort.Value._UNKNOWN)
         assertThat(
                 when (effort.value()) {
@@ -22,6 +21,10 @@ internal class EnumEvolutionTest {
             )
             .isEqualTo("other")
         assertThatThrownBy { effort.known() }.isInstanceOf(OpenAIInvalidDataException::class.java)
+        assertThatThrownBy { effort.validate() }
+            .isInstanceOf(OpenAIInvalidDataException::class.java)
+            .hasMessageStartingWith("Unknown ReasoningEffort:")
+        assertThat(effort.isValid()).isFalse()
         assertThat(jsonMapper().writeValueAsString(effort)).isEqualTo("\"future-effort\"")
     }
 
@@ -35,11 +38,14 @@ internal class EnumEvolutionTest {
     }
 
     @Test
-    fun sdkOwnedRealtimeEnumAcceptsUnfamiliarString() {
+    fun sdkOwnedRealtimeEnumKeepsStrictValidation() {
         val type = ConversationItemContent.Type.of("future-content")
 
-        assertThat(type.validate()).isEqualTo(type)
         assertThat(type.value()).isEqualTo(ConversationItemContent.Type.Value._UNKNOWN)
+        assertThatThrownBy { type.validate() }
+            .isInstanceOf(OpenAIInvalidDataException::class.java)
+            .hasMessageStartingWith("Unknown Type:")
+        assertThat(type.isValid()).isFalse()
 
         val wrongType = jsonMapper().readValue("42", ConversationItemContent.Type::class.java)
         assertThatThrownBy { wrongType.validate() }

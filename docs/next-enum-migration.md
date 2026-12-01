@@ -7,6 +7,9 @@ members introduced by a newer SDK. An exhaustive switch without a fallback
 can fail to compile after an upgrade or fail at runtime when an older compiled
 caller encounters a new member.
 
+Use an exhaustive switch without `default` or `else` only if you intentionally
+want a compilation error when the SDK adds an enum member.
+
 ## Java
 
 ```java
@@ -38,8 +41,9 @@ fun tier(effort: ReasoningEffort): String = when (effort.value()) {
 
 ## Unknown strings and validation
 
-Use `ReasoningEffort.of("future-effort")` to send an unfamiliar string and
-`asString()` to read its exact value. Java 5 `validate()` accepts unfamiliar
-strings but rejects JSON values of the wrong type. `known()` remains strict
-and throws `OpenAIInvalidDataException` for an unfamiliar value. `Known`,
-`Value`, `known()`, and `value()` remain supported, and their members can grow.
+Use `value()` rather than `known()` when handling an unfamiliar string.
+`value()` returns `Value._UNKNOWN`; `known()` throws
+`OpenAIInvalidDataException`. Java 5 keeps Java 4's strict validation behavior:
+`validate()` also throws for an unfamiliar value, and `isValid()` returns
+`false`. Validating a containing model or enabling response validation can
+reject the value indirectly. Use `asString()` when you need the exact string.
