@@ -27,7 +27,7 @@ public final class ResponsesConversationExample {
 
         ResponseCreateParams createParams = ResponseCreateParams.builder()
                 .inputOfResponse(inputItems)
-                .model(ChatModel.GPT_4O)
+                .model(ChatModel.GPT_6_2_SOL)
                 .build();
 
         for (int i = 0; i < 4; i++) {

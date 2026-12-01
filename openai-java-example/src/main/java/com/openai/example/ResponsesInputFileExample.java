@@ -37,7 +37,7 @@ public final class ResponsesInputFileExample {
                 .build());
         ResponseCreateParams createParams = ResponseCreateParams.builder()
                 .inputOfResponse(List.of(messageInputItem))
-                .model(ChatModel.GPT_4O)
+                .model(ChatModel.GPT_6_2_SOL)
                 .build();
 
         client.responses().create(createParams).output().stream()

@@ -64,7 +64,7 @@ public final class ResponsesStructuredOutputsVerbosityExample {
                         .verbosity(ResponseTextConfig.Verbosity.HIGH)
                         .format(BookList.class)
                         .build())
-                .model(ChatModel.GPT_5)
+                .model(ChatModel.GPT_6_2_SOL)
                 .build();
 
         client.responses().create(createParams).output().stream()

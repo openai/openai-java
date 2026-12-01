@@ -40,7 +40,7 @@ public final class ResponsesStructuredOutputsRawExample {
         ResponseCreateParams createParams = ResponseCreateParams.builder()
                 .input("Who works at OpenAI?")
                 .text(textConfig)
-                .model(ChatModel.GPT_4O)
+                .model(ChatModel.GPT_6_2_SOL)
                 .build();
 
         client.responses().create(createParams).output().stream()
