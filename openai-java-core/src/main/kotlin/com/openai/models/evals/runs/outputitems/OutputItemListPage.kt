@@ -11,6 +11,9 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /** @see OutputItemService.list */
+@Deprecated(
+    "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+)
 class OutputItemListPage
 private constructor(
     private val service: OutputItemService,

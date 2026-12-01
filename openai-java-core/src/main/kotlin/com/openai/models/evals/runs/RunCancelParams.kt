@@ -12,7 +12,15 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Cancel an ongoing evaluation run. */
+/**
+ * Cancel an ongoing evaluation run.
+ *
+ * Deprecated. OpenAI scheduled the shutdown of the Evals API for November
+ * 30, 2026. [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+ */
+@Deprecated(
+    "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+)
 class RunCancelParams
 private constructor(
     private val evalId: String,

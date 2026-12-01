@@ -34,6 +34,9 @@ import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
 
 /** Manage and run evals in the OpenAI platform. */
+@Deprecated(
+    "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+)
 class RunServiceImpl internal constructor(private val clientOptions: ClientOptions) : RunService {
 
     private val withRawResponse: RunService.WithRawResponse by lazy {
@@ -48,8 +51,14 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
         RunServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
     /** Manage and run evals in the OpenAI platform. */
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun outputItems(): OutputItemService = outputItems
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun create(
         params: RunCreateParams,
         requestOptions: RequestOptions,
@@ -57,6 +66,9 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
         // post /evals/{eval_id}/runs
         withRawResponse().create(params, requestOptions).parse()
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun retrieve(
         params: RunRetrieveParams,
         requestOptions: RequestOptions,
@@ -64,10 +76,16 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
         // get /evals/{eval_id}/runs/{run_id}
         withRawResponse().retrieve(params, requestOptions).parse()
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun list(params: RunListParams, requestOptions: RequestOptions): RunListPage =
         // get /evals/{eval_id}/runs
         withRawResponse().list(params, requestOptions).parse()
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun delete(
         params: RunDeleteParams,
         requestOptions: RequestOptions,
@@ -75,6 +93,9 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
         // delete /evals/{eval_id}/runs/{run_id}
         withRawResponse().delete(params, requestOptions).parse()
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     override fun cancel(
         params: RunCancelParams,
         requestOptions: RequestOptions,
@@ -82,6 +103,9 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
         // post /evals/{eval_id}/runs/{run_id}/cancel
         withRawResponse().cancel(params, requestOptions).parse()
 
+    @Deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         RunService.WithRawResponse {
 
@@ -100,11 +124,17 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
             )
 
         /** Manage and run evals in the OpenAI platform. */
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun outputItems(): OutputItemService.WithRawResponse = outputItems
 
         private val createHandler: Handler<RunCreateResponse> =
             jsonHandler<RunCreateResponse>(clientOptions.jsonMapper)
 
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun create(
             params: RunCreateParams,
             requestOptions: RequestOptions,
@@ -140,6 +170,9 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
         private val retrieveHandler: Handler<RunRetrieveResponse> =
             jsonHandler<RunRetrieveResponse>(clientOptions.jsonMapper)
 
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun retrieve(
             params: RunRetrieveParams,
             requestOptions: RequestOptions,
@@ -174,6 +207,9 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
         private val listHandler: Handler<RunListPageResponse> =
             jsonHandler<RunListPageResponse>(clientOptions.jsonMapper)
 
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun list(
             params: RunListParams,
             requestOptions: RequestOptions,
@@ -215,6 +251,9 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
         private val deleteHandler: Handler<RunDeleteResponse> =
             jsonHandler<RunDeleteResponse>(clientOptions.jsonMapper)
 
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun delete(
             params: RunDeleteParams,
             requestOptions: RequestOptions,
@@ -250,6 +289,9 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
         private val cancelHandler: Handler<RunCancelResponse> =
             jsonHandler<RunCancelResponse>(clientOptions.jsonMapper)
 
+        @Deprecated(
+            "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+        )
         override fun cancel(
             params: RunCancelParams,
             requestOptions: RequestOptions,

@@ -191,7 +191,7 @@ private constructor(
     fun metadata(): Optional<Metadata> = body.metadata()
 
     /**
-     * Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide range of
+     * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide range of
      * models with different capabilities, performance characteristics, and price points. Refer to
      * the [model guide](https://developers.openai.com/api/docs/models) to browse and compare
      * available models.
@@ -230,12 +230,15 @@ private constructor(
 
     /**
      * Reference to a prompt template and its variables.
-     * [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+     *
+     * This field is deprecated in favor of
+     * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+     * OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
      *
      * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
-    fun prompt(): Optional<ResponsePrompt> = body.prompt()
+    @Deprecated("deprecated") fun prompt(): Optional<ResponsePrompt> = body.prompt()
 
     /**
      * Used by OpenAI to cache responses for similar requests to optimize your cache hit rates.
@@ -572,7 +575,7 @@ private constructor(
      *
      * Unlike [prompt], this method doesn't throw if the JSON field has an unexpected type.
      */
-    fun _prompt(): JsonField<ResponsePrompt> = body._prompt()
+    @Deprecated("deprecated") fun _prompt(): JsonField<ResponsePrompt> = body._prompt()
 
     /**
      * Returns the raw JSON value of [promptCacheKey].
@@ -1037,10 +1040,10 @@ private constructor(
         fun metadata(metadata: JsonField<Metadata>) = apply { body.metadata(metadata) }
 
         /**
-         * Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide range of
-         * models with different capabilities, performance characteristics, and price points. Refer
-         * to the [model guide](https://developers.openai.com/api/docs/models) to browse and compare
-         * available models.
+         * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide range
+         * of models with different capabilities, performance characteristics, and price points.
+         * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
+         * compare available models.
          */
         fun model(model: ResponsesModel) = apply { body.model(model) }
 
@@ -1134,11 +1137,16 @@ private constructor(
 
         /**
          * Reference to a prompt template and its variables.
-         * [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+         *
+         * This field is deprecated in favor of
+         * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+         * OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
          */
+        @Deprecated("deprecated")
         fun prompt(prompt: ResponsePrompt?) = apply { body.prompt(prompt) }
 
         /** Alias for calling [Builder.prompt] with `prompt.orElse(null)`. */
+        @Deprecated("deprecated")
         fun prompt(prompt: Optional<ResponsePrompt>) = prompt(prompt.getOrNull())
 
         /**
@@ -1148,6 +1156,7 @@ private constructor(
          * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
+        @Deprecated("deprecated")
         fun prompt(prompt: JsonField<ResponsePrompt>) = apply { body.prompt(prompt) }
 
         /**
@@ -2210,10 +2219,10 @@ private constructor(
         fun metadata(): Optional<Metadata> = metadata.getOptional("metadata")
 
         /**
-         * Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide range of
-         * models with different capabilities, performance characteristics, and price points. Refer
-         * to the [model guide](https://developers.openai.com/api/docs/models) to browse and compare
-         * available models.
+         * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide range
+         * of models with different capabilities, performance characteristics, and price points.
+         * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
+         * compare available models.
          *
          * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -2251,11 +2260,15 @@ private constructor(
 
         /**
          * Reference to a prompt template and its variables.
-         * [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+         *
+         * This field is deprecated in favor of
+         * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+         * OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
          *
          * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
+        @Deprecated("deprecated")
         fun prompt(): Optional<ResponsePrompt> = prompt.getOptional("prompt")
 
         /**
@@ -2627,7 +2640,10 @@ private constructor(
          *
          * Unlike [prompt], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("prompt") @ExcludeMissing fun _prompt(): JsonField<ResponsePrompt> = prompt
+        @Deprecated("deprecated")
+        @JsonProperty("prompt")
+        @ExcludeMissing
+        fun _prompt(): JsonField<ResponsePrompt> = prompt
 
         /**
          * Returns the raw JSON value of [promptCacheKey].
@@ -3237,7 +3253,7 @@ private constructor(
             fun metadata(metadata: JsonField<Metadata>) = apply { this.metadata = metadata }
 
             /**
-             * Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
+             * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide
              * range of models with different capabilities, performance characteristics, and price
              * points. Refer to the [model guide](https://developers.openai.com/api/docs/models) to
              * browse and compare available models.
@@ -3337,11 +3353,16 @@ private constructor(
 
             /**
              * Reference to a prompt template and its variables.
-             * [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+             *
+             * This field is deprecated in favor of
+             * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+             * OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
              */
+            @Deprecated("deprecated")
             fun prompt(prompt: ResponsePrompt?) = prompt(JsonField.ofNullable(prompt))
 
             /** Alias for calling [Builder.prompt] with `prompt.orElse(null)`. */
+            @Deprecated("deprecated")
             fun prompt(prompt: Optional<ResponsePrompt>) = prompt(prompt.getOrNull())
 
             /**
@@ -3351,6 +3372,7 @@ private constructor(
              * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
+            @Deprecated("deprecated")
             fun prompt(prompt: JsonField<ResponsePrompt>) = apply { this.prompt = prompt }
 
             /**

@@ -59,7 +59,13 @@ import kotlin.jvm.optionals.getOrNull
  * Kicks off a new run for a given evaluation, specifying the data source, and what model
  * configuration to use to test. The datasource will be validated against the schema specified in
  * the config of the evaluation.
+ *
+ * Deprecated. OpenAI scheduled the shutdown of the Evals API for November
+ * 30, 2026. [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
  */
+@Deprecated(
+    "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+)
 class RunCreateParams
 private constructor(
     private val evalId: String?,
@@ -1058,7 +1064,7 @@ private constructor(
                 inputMessages.getOptional("input_messages")
 
             /**
-             * The name of the model to use for generating completions (e.g. "o3-mini").
+             * The model to use to sample outputs with the Responses API.
              *
              * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
              *   the server responded with an unexpected value).
@@ -1300,7 +1306,7 @@ private constructor(
                         InputMessages.ItemReference.builder().itemReference(itemReference).build()
                     )
 
-                /** The name of the model to use for generating completions (e.g. "o3-mini"). */
+                /** The model to use to sample outputs with the Responses API. */
                 fun model(model: String) = model(JsonField.of(model))
 
                 /**

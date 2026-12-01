@@ -11,7 +11,15 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Delete an evaluation. */
+/**
+ * Delete an evaluation.
+ *
+ * Deprecated. OpenAI scheduled the shutdown of the Evals API for November
+ * 30, 2026. [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+ */
+@Deprecated(
+    "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+)
 class EvalDeleteParams
 private constructor(
     private val evalId: String?,
