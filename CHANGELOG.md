@@ -1,5 +1,22 @@
 # Changelog
 
+## [4.116.0](https://github.com/openai/openai-java/compare/v4.115.0...v4.116.0) (2026-12-01)
+
+
+### Features
+
+* **api:** add health alert rules and notification retrieval ([#1453](https://github.com/openai/openai-java/issues/1453)) ([5eba669](https://github.com/openai/openai-java/commit/5eba66909b2c2ff4714c1c597da4d7bf06d8ec30))
+
+
+### Documentation
+
+* use GPT-6.2 Sol in SDK examples ([#1450](https://github.com/openai/openai-java/issues/1450)) ([87a39c1](https://github.com/openai/openai-java/commit/87a39c16d80b69d56df298361e630bd9bcfbffd6))
+
+
+### Build System
+
+* bump jvm in / ([#1140](https://github.com/openai/openai-java/issues/1140)) ([6de0fda](https://github.com/openai/openai-java/commit/6de0fdaf562c2ca6204294aa9b8419bf45669a2d))
+
 ## [4.115.0](https://github.com/openai/openai-java/compare/v4.114.0...v4.115.0) (2026-11-30)
 
 
