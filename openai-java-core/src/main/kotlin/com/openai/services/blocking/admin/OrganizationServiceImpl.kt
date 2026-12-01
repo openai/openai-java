@@ -17,6 +17,8 @@ import com.openai.services.blocking.admin.organization.ExternalStorageService
 import com.openai.services.blocking.admin.organization.ExternalStorageServiceImpl
 import com.openai.services.blocking.admin.organization.GroupService
 import com.openai.services.blocking.admin.organization.GroupServiceImpl
+import com.openai.services.blocking.admin.organization.HealthService
+import com.openai.services.blocking.admin.organization.HealthServiceImpl
 import com.openai.services.blocking.admin.organization.InviteService
 import com.openai.services.blocking.admin.organization.InviteServiceImpl
 import com.openai.services.blocking.admin.organization.ProjectService
@@ -78,6 +80,8 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
 
     private val projects: ProjectService by lazy { ProjectServiceImpl(clientOptions) }
 
+    private val health: HealthService by lazy { HealthServiceImpl(clientOptions) }
+
     override fun withRawResponse(): OrganizationService.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): OrganizationService =
@@ -114,6 +118,8 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
     override fun certificates(): CertificateService = certificates
 
     override fun projects(): ProjectService = projects
+
+    override fun health(): HealthService = health
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         OrganizationService.WithRawResponse {
@@ -179,6 +185,10 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
             ProjectServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val health: HealthService.WithRawResponse by lazy {
+            HealthServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): OrganizationService.WithRawResponse =
@@ -217,5 +227,7 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
         override fun certificates(): CertificateService.WithRawResponse = certificates
 
         override fun projects(): ProjectService.WithRawResponse = projects
+
+        override fun health(): HealthService.WithRawResponse = health
     }
 }

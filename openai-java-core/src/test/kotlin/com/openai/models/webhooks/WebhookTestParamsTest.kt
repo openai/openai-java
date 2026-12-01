@@ -11,7 +11,7 @@ internal class WebhookTestParamsTest {
     fun create() {
         WebhookTestParams.builder()
             .webhookEndpointId("whe_123")
-            .eventType(WebhookTestParams.EventType.BATCH_COMPLETED)
+            .eventType(WebhookTestParams.EventType.HEALTH_ALERT_TRIGGERED)
             .build()
     }
 
@@ -20,7 +20,7 @@ internal class WebhookTestParamsTest {
         val params =
             WebhookTestParams.builder()
                 .webhookEndpointId("whe_123")
-                .eventType(WebhookTestParams.EventType.BATCH_COMPLETED)
+                .eventType(WebhookTestParams.EventType.HEALTH_ALERT_TRIGGERED)
                 .build()
 
         assertThat(params._pathParam(0)).isEqualTo("whe_123")
@@ -33,11 +33,11 @@ internal class WebhookTestParamsTest {
         val params =
             WebhookTestParams.builder()
                 .webhookEndpointId("whe_123")
-                .eventType(WebhookTestParams.EventType.BATCH_COMPLETED)
+                .eventType(WebhookTestParams.EventType.HEALTH_ALERT_TRIGGERED)
                 .build()
 
         val body = params._body()
 
-        assertThat(body.eventType()).isEqualTo(WebhookTestParams.EventType.BATCH_COMPLETED)
+        assertThat(body.eventType()).isEqualTo(WebhookTestParams.EventType.HEALTH_ALERT_TRIGGERED)
     }
 }

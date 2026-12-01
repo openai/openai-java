@@ -33,6 +33,8 @@ import com.openai.services.async.admin.organization.projects.DataRetentionServic
 import com.openai.services.async.admin.organization.projects.DataRetentionServiceAsyncImpl
 import com.openai.services.async.admin.organization.projects.GroupServiceAsync
 import com.openai.services.async.admin.organization.projects.GroupServiceAsyncImpl
+import com.openai.services.async.admin.organization.projects.HealthServiceAsync
+import com.openai.services.async.admin.organization.projects.HealthServiceAsyncImpl
 import com.openai.services.async.admin.organization.projects.HostedToolPermissionServiceAsync
 import com.openai.services.async.admin.organization.projects.HostedToolPermissionServiceAsyncImpl
 import com.openai.services.async.admin.organization.projects.ModelPermissionServiceAsync
@@ -106,6 +108,8 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
         CertificateServiceAsyncImpl(clientOptions)
     }
 
+    private val health: HealthServiceAsync by lazy { HealthServiceAsyncImpl(clientOptions) }
+
     override fun withRawResponse(): ProjectServiceAsync.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): ProjectServiceAsync =
@@ -136,6 +140,8 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
     override fun spendAlerts(): SpendAlertServiceAsync = spendAlerts
 
     override fun certificates(): CertificateServiceAsync = certificates
+
+    override fun health(): HealthServiceAsync = health
 
     override fun create(
         params: ProjectCreateParams,
@@ -231,6 +237,10 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
             CertificateServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val health: HealthServiceAsync.WithRawResponse by lazy {
+            HealthServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): ProjectServiceAsync.WithRawResponse =
@@ -266,6 +276,8 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun spendAlerts(): SpendAlertServiceAsync.WithRawResponse = spendAlerts
 
         override fun certificates(): CertificateServiceAsync.WithRawResponse = certificates
+
+        override fun health(): HealthServiceAsync.WithRawResponse = health
 
         private val createHandler: Handler<Project> = jsonHandler<Project>(clientOptions.jsonMapper)
 

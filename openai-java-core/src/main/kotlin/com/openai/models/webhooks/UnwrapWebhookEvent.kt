@@ -54,6 +54,8 @@ private constructor(
     private val safetyDeactivationIssued: SafetyDeactivationIssuedWebhookEvent? = null,
     private val safetyOrgAlertCreated: SafetyOrgAlertCreatedWebhookEvent? = null,
     private val safetyWarningIssued: SafetyWarningIssuedWebhookEvent? = null,
+    private val healthAlertResolved: HealthAlertResolvedWebhookEvent? = null,
+    private val healthAlertTriggered: HealthAlertTriggeredWebhookEvent? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -199,6 +201,20 @@ private constructor(
     fun safetyWarningIssued(): Optional<SafetyWarningIssuedWebhookEvent> =
         Optional.ofNullable(safetyWarningIssued)
 
+    /**
+     * Sent when a health alert is resolved. Retrieve the notification using `data.id` and an
+     * organization Admin API key.
+     */
+    fun healthAlertResolved(): Optional<HealthAlertResolvedWebhookEvent> =
+        Optional.ofNullable(healthAlertResolved)
+
+    /**
+     * Sent when a health alert is triggered. Retrieve the notification using `data.id` and an
+     * organization Admin API key.
+     */
+    fun healthAlertTriggered(): Optional<HealthAlertTriggeredWebhookEvent> =
+        Optional.ofNullable(healthAlertTriggered)
+
     fun isAgentEnvironmentExpired(): Boolean = agentEnvironmentExpired != null
 
     fun isAgentEnvironmentFailed(): Boolean = agentEnvironmentFailed != null
@@ -260,6 +276,10 @@ private constructor(
     fun isSafetyOrgAlertCreated(): Boolean = safetyOrgAlertCreated != null
 
     fun isSafetyWarningIssued(): Boolean = safetyWarningIssued != null
+
+    fun isHealthAlertResolved(): Boolean = healthAlertResolved != null
+
+    fun isHealthAlertTriggered(): Boolean = healthAlertTriggered != null
 
     /** Sent when an agent environment expires and can no longer resume from a snapshot. */
     fun asAgentEnvironmentExpired(): AgentEnvironmentExpiredWebhookEvent =
@@ -403,6 +423,20 @@ private constructor(
     fun asSafetyWarningIssued(): SafetyWarningIssuedWebhookEvent =
         safetyWarningIssued.getOrThrow("safetyWarningIssued")
 
+    /**
+     * Sent when a health alert is resolved. Retrieve the notification using `data.id` and an
+     * organization Admin API key.
+     */
+    fun asHealthAlertResolved(): HealthAlertResolvedWebhookEvent =
+        healthAlertResolved.getOrThrow("healthAlertResolved")
+
+    /**
+     * Sent when a health alert is triggered. Retrieve the notification using `data.id` and an
+     * organization Admin API key.
+     */
+    fun asHealthAlertTriggered(): HealthAlertTriggeredWebhookEvent =
+        healthAlertTriggered.getOrThrow("healthAlertTriggered")
+
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
     /**
@@ -479,6 +513,8 @@ private constructor(
             safetyOrgAlertCreated != null ->
                 visitor.visitSafetyOrgAlertCreated(safetyOrgAlertCreated)
             safetyWarningIssued != null -> visitor.visitSafetyWarningIssued(safetyWarningIssued)
+            healthAlertResolved != null -> visitor.visitHealthAlertResolved(healthAlertResolved)
+            healthAlertTriggered != null -> visitor.visitHealthAlertTriggered(healthAlertTriggered)
             else -> visitor.unknown(_json)
         }
 
@@ -664,6 +700,18 @@ private constructor(
                 ) {
                     safetyWarningIssued.validate()
                 }
+
+                override fun visitHealthAlertResolved(
+                    healthAlertResolved: HealthAlertResolvedWebhookEvent
+                ) {
+                    healthAlertResolved.validate()
+                }
+
+                override fun visitHealthAlertTriggered(
+                    healthAlertTriggered: HealthAlertTriggeredWebhookEvent
+                ) {
+                    healthAlertTriggered.validate()
+                }
             }
         )
         validated = true
@@ -800,6 +848,14 @@ private constructor(
                     safetyWarningIssued: SafetyWarningIssuedWebhookEvent
                 ) = safetyWarningIssued.validity()
 
+                override fun visitHealthAlertResolved(
+                    healthAlertResolved: HealthAlertResolvedWebhookEvent
+                ) = healthAlertResolved.validity()
+
+                override fun visitHealthAlertTriggered(
+                    healthAlertTriggered: HealthAlertTriggeredWebhookEvent
+                ) = healthAlertTriggered.validity()
+
                 override fun unknown(json: JsonValue?) = 0
             }
         )
@@ -841,6 +897,8 @@ private constructor(
             safetyDeactivationIssued == other.safetyDeactivationIssued &&
             safetyOrgAlertCreated == other.safetyOrgAlertCreated &&
             safetyWarningIssued == other.safetyWarningIssued &&
+            healthAlertResolved == other.healthAlertResolved &&
+            healthAlertTriggered == other.healthAlertTriggered &&
             (agentEnvironmentExpired != null ||
                 agentEnvironmentFailed != null ||
                 agentEnvironmentReady != null ||
@@ -872,6 +930,8 @@ private constructor(
                 safetyDeactivationIssued != null ||
                 safetyOrgAlertCreated != null ||
                 safetyWarningIssued != null ||
+                healthAlertResolved != null ||
+                healthAlertTriggered != null ||
                 _json == other._json)
     }
 
@@ -907,7 +967,9 @@ private constructor(
                 safetyAlertCreated == null &&
                 safetyDeactivationIssued == null &&
                 safetyOrgAlertCreated == null &&
-                safetyWarningIssued == null
+                safetyWarningIssued == null &&
+                healthAlertResolved == null &&
+                healthAlertTriggered == null
         )
             Objects.hash(_json)
         else
@@ -943,6 +1005,8 @@ private constructor(
                 safetyDeactivationIssued,
                 safetyOrgAlertCreated,
                 safetyWarningIssued,
+                healthAlertResolved,
+                healthAlertTriggered,
             )
 
     override fun toString(): String =
@@ -997,6 +1061,10 @@ private constructor(
                 "UnwrapWebhookEvent{safetyOrgAlertCreated=$safetyOrgAlertCreated}"
             safetyWarningIssued != null ->
                 "UnwrapWebhookEvent{safetyWarningIssued=$safetyWarningIssued}"
+            healthAlertResolved != null ->
+                "UnwrapWebhookEvent{healthAlertResolved=$healthAlertResolved}"
+            healthAlertTriggered != null ->
+                "UnwrapWebhookEvent{healthAlertTriggered=$healthAlertTriggered}"
             _json != null -> "UnwrapWebhookEvent{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid UnwrapWebhookEvent")
         }
@@ -1187,6 +1255,22 @@ private constructor(
         @JvmStatic
         fun ofSafetyWarningIssued(safetyWarningIssued: SafetyWarningIssuedWebhookEvent) =
             UnwrapWebhookEvent(safetyWarningIssued = safetyWarningIssued)
+
+        /**
+         * Sent when a health alert is resolved. Retrieve the notification using `data.id` and an
+         * organization Admin API key.
+         */
+        @JvmStatic
+        fun ofHealthAlertResolved(healthAlertResolved: HealthAlertResolvedWebhookEvent) =
+            UnwrapWebhookEvent(healthAlertResolved = healthAlertResolved)
+
+        /**
+         * Sent when a health alert is triggered. Retrieve the notification using `data.id` and an
+         * organization Admin API key.
+         */
+        @JvmStatic
+        fun ofHealthAlertTriggered(healthAlertTriggered: HealthAlertTriggeredWebhookEvent) =
+            UnwrapWebhookEvent(healthAlertTriggered = healthAlertTriggered)
     }
 
     /**
@@ -1337,6 +1421,20 @@ private constructor(
         /** Sent when a warning is issued for a safety identifier in your organization. */
         fun visitSafetyWarningIssued(safetyWarningIssued: SafetyWarningIssuedWebhookEvent): T =
             unknown(JsonValue.from(safetyWarningIssued))
+
+        /**
+         * Sent when a health alert is resolved. Retrieve the notification using `data.id` and an
+         * organization Admin API key.
+         */
+        fun visitHealthAlertResolved(healthAlertResolved: HealthAlertResolvedWebhookEvent): T =
+            unknown(JsonValue.from(healthAlertResolved))
+
+        /**
+         * Sent when a health alert is triggered. Retrieve the notification using `data.id` and an
+         * organization Admin API key.
+         */
+        fun visitHealthAlertTriggered(healthAlertTriggered: HealthAlertTriggeredWebhookEvent): T =
+            unknown(JsonValue.from(healthAlertTriggered))
 
         /**
          * Maps an unknown variant of [UnwrapWebhookEvent] to a value of type [T].
@@ -1542,6 +1640,16 @@ private constructor(
                         ?.let { UnwrapWebhookEvent(safetyWarningIssued = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
+                "health.alert.resolved" -> {
+                    return tryDeserialize(node, jacksonTypeRef<HealthAlertResolvedWebhookEvent>())
+                        ?.let { UnwrapWebhookEvent(healthAlertResolved = it, _json = json) }
+                        ?: UnwrapWebhookEvent(_json = json)
+                }
+                "health.alert.triggered" -> {
+                    return tryDeserialize(node, jacksonTypeRef<HealthAlertTriggeredWebhookEvent>())
+                        ?.let { UnwrapWebhookEvent(healthAlertTriggered = it, _json = json) }
+                        ?: UnwrapWebhookEvent(_json = json)
+                }
             }
 
             return UnwrapWebhookEvent(_json = json)
@@ -1603,6 +1711,10 @@ private constructor(
                     generator.writeObject(value.safetyOrgAlertCreated)
                 value.safetyWarningIssued != null ->
                     generator.writeObject(value.safetyWarningIssued)
+                value.healthAlertResolved != null ->
+                    generator.writeObject(value.healthAlertResolved)
+                value.healthAlertTriggered != null ->
+                    generator.writeObject(value.healthAlertTriggered)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid UnwrapWebhookEvent")
             }

@@ -501,6 +501,54 @@
       "mode": "100644",
       "sha256": "1a34c7857be0c1e59c20e95c45feb392dae4f9ed5712a713be61957a9213a0dc"
     },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/health/alertrules/AlertRuleCreateParams.kt": {
+      "mode": "100644",
+      "sha256": "d1919752bd9da2fdd50bf875186fe7dcc810aaf907816920a41cf47ac4a0a896"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/health/alertrules/AlertRuleDeleteParams.kt": {
+      "mode": "100644",
+      "sha256": "3395cd9f4913cdf0b46330aa8933dfa0f9f47296d8950f0f14a3b7e712010280"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/health/alertrules/AlertRuleListPage.kt": {
+      "mode": "100644",
+      "sha256": "13f2b61ca5cb7ed264083cc5be99e2e3931779321bd4407588751d14fc282493"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/health/alertrules/AlertRuleListPageAsync.kt": {
+      "mode": "100644",
+      "sha256": "32d0f6cb4119ac9b857c13a6407c5b58e023db021ca0486eeef7dce741f83f47"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/health/alertrules/AlertRuleListPageResponse.kt": {
+      "mode": "100644",
+      "sha256": "5294c39cf2719683cd63ddbe54fcf49a5018955d54d767cb1ed01b909a3cd0e5"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/health/alertrules/AlertRuleListParams.kt": {
+      "mode": "100644",
+      "sha256": "87745f909ef67bf6095f052ef64c768b17a2f39792678e2603612dba8e6b51b0"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/health/alertrules/AlertRuleRetrieveParams.kt": {
+      "mode": "100644",
+      "sha256": "12a6fccc750d2fe6a414b9073dfa3070266aa741e1fb6118311af96a8b4a3df0"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/health/alertrules/AlertRuleUpdateParams.kt": {
+      "mode": "100644",
+      "sha256": "cfcad525899d826f46b4ff7444fed15360c54e1b200588241193c39d6a1b21b3"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/health/alertrules/DeletedHealthAlertRule.kt": {
+      "mode": "100644",
+      "sha256": "91ae42091f2f2b07238dc6b14f61f22e624061fddd8cdbf7ee7f87c2896a20ae"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/health/alertrules/HealthAlertRule.kt": {
+      "mode": "100644",
+      "sha256": "f12678f4d93fdd073b6ef26c59bf9ec0eca5da45d16172a43902ff0c44c00274"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/health/alerts/AlertRetrieveParams.kt": {
+      "mode": "100644",
+      "sha256": "d9164b4839deabbbdb6bcd951d5cb3120081e0326496e60f7b2af662f829b628"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/health/alerts/HealthAlert.kt": {
+      "mode": "100644",
+      "sha256": "13324241c3fb7167148e25180aea22a18da234e33a96cd9daebeed474c7aa269"
+    },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/invites/Invite.kt": {
       "mode": "100644",
       "sha256": "2c07c7a870266bec6f17049389e09c412a4e110841fa6e9e1f8bf5ace7fb7840"
@@ -764,6 +812,42 @@
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/groups/roles/RoleRetrieveResponse.kt": {
       "mode": "100644",
       "sha256": "d6d1e991faa34fb9c04f9758b0bfc0d7d77a4676dc8e9a8b3087dd2a41c55814"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/health/alertrules/AlertRuleCreateParams.kt": {
+      "mode": "100644",
+      "sha256": "de7fb582fd01a2d1faeab482e15f99d9e44376cbaa5ec31b4f3e2a5ab529d9e9"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/health/alertrules/AlertRuleDeleteParams.kt": {
+      "mode": "100644",
+      "sha256": "ebcfcfa3dfdfa17fabadc72ee6c02f7c1ffc9196ff01a16d5a3ab524205a8fa8"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/health/alertrules/AlertRuleListPage.kt": {
+      "mode": "100644",
+      "sha256": "059a20a436e886c98459ef2e43e490a82dafce56de12cced27fed258c4d04273"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/health/alertrules/AlertRuleListPageAsync.kt": {
+      "mode": "100644",
+      "sha256": "7a248437b3a706a52abdec845b0dfef83b531eb46ccabc1921a4bf862ec1471e"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/health/alertrules/AlertRuleListPageResponse.kt": {
+      "mode": "100644",
+      "sha256": "3f815fd52f790d14887e5e2a925dd3cda49247efe4028cf795d7fc139bb3183a"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/health/alertrules/AlertRuleListParams.kt": {
+      "mode": "100644",
+      "sha256": "9f858d951a394b79ec28d719f9348c54bc6314849d5c1f1b44e8834ae88af15c"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/health/alertrules/AlertRuleRetrieveParams.kt": {
+      "mode": "100644",
+      "sha256": "c454744586a8c9286495ed4cf113de75102913118842e9c348b7fcb557cd2689"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/health/alertrules/AlertRuleUpdateParams.kt": {
+      "mode": "100644",
+      "sha256": "43491761f2d55d8e12a3cd11a72ebc269d4694c79aad74c0aaf708c9b923fcea"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/health/alerts/AlertRetrieveParams.kt": {
+      "mode": "100644",
+      "sha256": "7e1cefb885839a691b3727a2760bcc4318c1ff0ef021d08d0bbacac612a3c4ea"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/hostedtoolpermissions/HostedToolPermissionRetrieveParams.kt": {
       "mode": "100644",
@@ -2215,11 +2299,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/environments/files/FileListPage.kt": {
       "mode": "100644",
-      "sha256": "e99cee082ff0c80f0b5f321d908f43a4a17dfb0e4975de54d67793eb6a016831"
+      "sha256": "3e299d11aa91b501189ca6eba35fe41dedf6c1dd74fdc090ae02aaae7b04bda4"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/environments/files/FileListPageAsync.kt": {
       "mode": "100644",
-      "sha256": "e5295eb37630d50ea33b2801c0c724fe466c11e68cc7ac7cc192f809f99f4dd8"
+      "sha256": "3235880036ab54c5c38b48ad418908ff6c6a597fc1f3e5179dea9d17aee9b337"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/environments/files/FileListPageResponse.kt": {
       "mode": "100644",
@@ -6821,6 +6905,14 @@
       "mode": "100644",
       "sha256": "811eacbfec281712716fcbf8410ac9194cc3736891c43dd1dc43fc9323cd5952"
     },
+    "openai-java-core/src/main/kotlin/com/openai/models/webhooks/HealthAlertResolvedWebhookEvent.kt": {
+      "mode": "100644",
+      "sha256": "456a2362d5fe9c452d3da687b850502d3e7d041639ccee70fb75fc0e93e064e1"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/webhooks/HealthAlertTriggeredWebhookEvent.kt": {
+      "mode": "100644",
+      "sha256": "f39888ee04a3883c3b3bddf4cb3f11e41dc248fcb4042699590790c4e4b49e18"
+    },
     "openai-java-core/src/main/kotlin/com/openai/models/webhooks/LiveCallIncomingWebhookEvent.kt": {
       "mode": "100644",
       "sha256": "1c173c61fc5ce33fe3c78b6b03e6ef11bcaf6fefe8adf295a7d1fa7740d29add"
@@ -6871,11 +6963,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/webhooks/UnwrapWebhookEvent.kt": {
       "mode": "100644",
-      "sha256": "37e112be9042a1c4affd0debd01821e6448f7bfdf6256956e36ab9c3b9fdd332"
+      "sha256": "bdf2585d1ec8f2bc74974c385eb0a4c402b8ae1fafd6838488772aeb8b6cebb5"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/webhooks/WebhookCreateParams.kt": {
       "mode": "100644",
-      "sha256": "51e7efdf8378e59f30f97a3052fb9d80b9bd94a11f2d34fd7f8a7fa16da44488"
+      "sha256": "0e919a6f66d1b27a339ea7011a9bd9553240012b85afe8307194ae51571b7939"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/webhooks/WebhookDeleteParams.kt": {
       "mode": "100644",
@@ -6923,11 +7015,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/webhooks/WebhookTestParams.kt": {
       "mode": "100644",
-      "sha256": "29d0ef629739c2b4cb30f21d0125f8fbef8007934d7a3b1364fa2a9543364f50"
+      "sha256": "e0ecf284c6606fa56115f316dd13bfb6d6b782d0a107562a4d6be66adec0614e"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/webhooks/WebhookUpdateParams.kt": {
       "mode": "100644",
-      "sha256": "78300f76377e0f8d73e0d6c6c1db096376c2492d24f670c6ac36a17e2e50cea1"
+      "sha256": "2ae576e6b5e1c4713c2c04e5af39cd93058c9dc49e8408629252929134020281"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/webhooks/eventtypes/EventTypeListParams.kt": {
       "mode": "100644",
@@ -7151,11 +7243,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/OrganizationServiceAsync.kt": {
       "mode": "100644",
-      "sha256": "54dcba522a6e25fe7d6ec21fc8a37164b7e9893e9af4ffaa442471f1453b9e38"
+      "sha256": "134defddb61fbd2041a8d4d95d9eddfb57a4c9caa98b08538366b999b3aa4ea2"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/OrganizationServiceAsyncImpl.kt": {
       "mode": "100644",
-      "sha256": "ff70c1bb3d6a2566f66d8937553325dc56d40bb9bd71c242f2a6e1cad6f79fb1"
+      "sha256": "8b3828b27fd9d2585939ced06621a3e78065c6af1984b2e2307f9c3f79765311"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/AdminApiKeyServiceAsync.kt": {
       "mode": "100644",
@@ -7213,6 +7305,14 @@
       "mode": "100644",
       "sha256": "f04e10e5ed95af6457ae95ce9b8844e3034542bfd16d4cce6d257acc9ed1e991"
     },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/HealthServiceAsync.kt": {
+      "mode": "100644",
+      "sha256": "4eaebad2400be5d2c273bdf3d00f148cd56f4570828f267877eb5f37ac90ccd9"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/HealthServiceAsyncImpl.kt": {
+      "mode": "100644",
+      "sha256": "86065a4051c8089e8b51d2d326a14bf1f50406098b7785cc91ae8631c75cb026"
+    },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/InviteServiceAsync.kt": {
       "mode": "100644",
       "sha256": "5d077f035e0c55a5a79d8f2a931f6e457ca1c914c5d01604f8f64d74c6ec6786"
@@ -7223,11 +7323,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/ProjectServiceAsync.kt": {
       "mode": "100644",
-      "sha256": "c7a8179a4e2dc7844883fc4ee9ee9d42a76a146d05f7c364b7b314d185935ad3"
+      "sha256": "cf5833d625e81313ab000c1f03dbbad1721eec601243a5e544441a1acaaf9446"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/ProjectServiceAsyncImpl.kt": {
       "mode": "100644",
-      "sha256": "4c1bec080a599266aa80f8eab3a368e9d31a45620132ed89bf7cfcb5ce22ca32"
+      "sha256": "6d37ed5370a515807dde80d407099b47a8f67c0ea040e0f145b68fc343bb2bf9"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/RoleServiceAsync.kt": {
       "mode": "100644",
@@ -7293,6 +7393,22 @@
       "mode": "100644",
       "sha256": "c97603cf438ad8335f65b233e0174b77f1d830645b6e680f13eaa17a1e9a13cf"
     },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/health/AlertRuleServiceAsync.kt": {
+      "mode": "100644",
+      "sha256": "3797d3bea0e8df5fbaeef9a08b0ccfb677dc5ebae1c4bbf16dde272cd1575928"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/health/AlertRuleServiceAsyncImpl.kt": {
+      "mode": "100644",
+      "sha256": "14cc38ef13ec4381a221f2eca8688232ad816df7cb0136c65c4a6951d7a53413"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/health/AlertServiceAsync.kt": {
+      "mode": "100644",
+      "sha256": "b610e7049fdcf271ddf3fd453fe2c70310d6d39362042ffef2ed85d854fc010d"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/health/AlertServiceAsyncImpl.kt": {
+      "mode": "100644",
+      "sha256": "6e2bbb848f914f21f710b6f1ca51054f1cc5c02d5d9234d6adb212a7ddae39e7"
+    },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/projects/ApiKeyServiceAsync.kt": {
       "mode": "100644",
       "sha256": "c8db74b78cc4b8d1b3c27789afc8b40a04e51101ebcd55e4eb72556571b844c2"
@@ -7324,6 +7440,14 @@
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/projects/GroupServiceAsyncImpl.kt": {
       "mode": "100644",
       "sha256": "8a1167504dd734bb4210a5be957e3e84f23ec99d52aa396ba1c7c21798d7a176"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/projects/HealthServiceAsync.kt": {
+      "mode": "100644",
+      "sha256": "07680ba3187f2f88a2c10c76ff5687608f37d0b98c1fcea2da30a7b4ff999f96"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/projects/HealthServiceAsyncImpl.kt": {
+      "mode": "100644",
+      "sha256": "74979e418fe61c9c4d62ea8024b17a526e7091b04a163d467e540b49931fc140"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/projects/HostedToolPermissionServiceAsync.kt": {
       "mode": "100644",
@@ -7404,6 +7528,22 @@
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/projects/groups/RoleServiceAsyncImpl.kt": {
       "mode": "100644",
       "sha256": "b53e21573613ad98c05bd5aede38eabdcbfa8c9a18b28d9a6150cde53c66679a"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/projects/health/AlertRuleServiceAsync.kt": {
+      "mode": "100644",
+      "sha256": "9a750615f87f0d116b98da92f4c6a5dd8847ffec260daa26cddf720ead33e0d2"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/projects/health/AlertRuleServiceAsyncImpl.kt": {
+      "mode": "100644",
+      "sha256": "16cef79d28e1f8c73b12e1c7d1c3a9a2d9b4bac6fd0e7dd821b7649484fe9b21"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/projects/health/AlertServiceAsync.kt": {
+      "mode": "100644",
+      "sha256": "ea7d74c1e4b5471b08c925e2c4a6fc657c7707e7be5a0260aeb3572a004931a2"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/projects/health/AlertServiceAsyncImpl.kt": {
+      "mode": "100644",
+      "sha256": "a11f4dd17e739544114b32ea8ac6e89d643abdba239d5fe8f49ab1409e4c2b7d"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/projects/serviceaccounts/ApiKeyServiceAsync.kt": {
       "mode": "100644",
@@ -8199,11 +8339,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/OrganizationService.kt": {
       "mode": "100644",
-      "sha256": "47e2097e51439aa90a9c77d049ad393c69873385de5595452dad91c89c444380"
+      "sha256": "8b5b6761e29caaf83795b5e9705d839f2b494cc23c3a00d777dec49e1474dc30"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/OrganizationServiceImpl.kt": {
       "mode": "100644",
-      "sha256": "5cf0b6cf4b7f4809debf8d0b9341df7dd1f1ea6e6ba60fd3dc5a21d95419e509"
+      "sha256": "57c4c43a17dd134ef816690f78357aec48b622300990db0b129c10eed81f6a2d"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/AdminApiKeyService.kt": {
       "mode": "100644",
@@ -8261,6 +8401,14 @@
       "mode": "100644",
       "sha256": "89470aac5f6669d544d75bb9d5d83e1572dbeb8bc04f13f1b76cf31f7a3e4fed"
     },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/HealthService.kt": {
+      "mode": "100644",
+      "sha256": "ad68d019c88a1c5baa1838de1b9893e9e023f9ea283346ca0c6800e5926e8811"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/HealthServiceImpl.kt": {
+      "mode": "100644",
+      "sha256": "bb8842d4e3f8f3460a891f9fa2bc5366a8cbe4aa7d4f49fc815c31accc9a5a99"
+    },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/InviteService.kt": {
       "mode": "100644",
       "sha256": "e241412ac3cb0f62b203bb728eb8942188c5b41ec31dcef4c88b88baf9286198"
@@ -8271,11 +8419,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/ProjectService.kt": {
       "mode": "100644",
-      "sha256": "e614da13043365ab221996c0d881d564b582e0da4fcbdd6d4cb3ffd0f6d1c9cf"
+      "sha256": "cb05c7a99344bf85f44e461f9eccc51a7a26f4eec070748837e35d5758b6766e"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/ProjectServiceImpl.kt": {
       "mode": "100644",
-      "sha256": "fe51422f27d8ef3409df1ae2ffdba7dc60254328855c147d71d39418b95ed0b7"
+      "sha256": "154be82b4f9611f1fc9adb523ad261953c22c61c5958cac3e931e2d25554d1dd"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/RoleService.kt": {
       "mode": "100644",
@@ -8341,6 +8489,22 @@
       "mode": "100644",
       "sha256": "a853d5c383b6ea19cf0f7643befedfa01a6b68590a07b58447faa901056b057a"
     },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/health/AlertRuleService.kt": {
+      "mode": "100644",
+      "sha256": "65695b5e178b6eec11d8a5dc12013e02af106de79d6d7d2a7e4ee813c52bb3a5"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/health/AlertRuleServiceImpl.kt": {
+      "mode": "100644",
+      "sha256": "e89ad2c8440fe950da2a795538294b99161b53f99d4e3fc37121757416218c17"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/health/AlertService.kt": {
+      "mode": "100644",
+      "sha256": "ceb6fd6895bc7a46e1bd65e5f31802be029e239d1967d22816ee94c1503ef988"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/health/AlertServiceImpl.kt": {
+      "mode": "100644",
+      "sha256": "4f3dfc85c5a3225c10426a5417375d550734f1dcc4e0814f6ce06549ae1cc68a"
+    },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/projects/ApiKeyService.kt": {
       "mode": "100644",
       "sha256": "bac081447cd11586befee49bfe0cf47a8feeafbaf0ddd8017549394831b0852a"
@@ -8372,6 +8536,14 @@
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/projects/GroupServiceImpl.kt": {
       "mode": "100644",
       "sha256": "3cdd562ca084da102ee2f6b9a7fbc26ef88a6daedf6f1bb5656b8cae79324c0e"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/projects/HealthService.kt": {
+      "mode": "100644",
+      "sha256": "ea14a235ee960cc0141d54b7d9f5f7c253c6288739b98f4cadd7614c7cc24d56"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/projects/HealthServiceImpl.kt": {
+      "mode": "100644",
+      "sha256": "e122d3ef0973d8df1a36c320db881aa4aa3a6e0eb5c38ea2be51ab9eef0f3254"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/projects/HostedToolPermissionService.kt": {
       "mode": "100644",
@@ -8452,6 +8624,22 @@
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/projects/groups/RoleServiceImpl.kt": {
       "mode": "100644",
       "sha256": "524b65cb337e3dc64e94e85117b03e1a9dca5e7bbae82c0970be09932a775ae7"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/projects/health/AlertRuleService.kt": {
+      "mode": "100644",
+      "sha256": "8522ea6ab9159a944875b9a6582ef6b23810847a3ac534c492bbaaf497ef62a4"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/projects/health/AlertRuleServiceImpl.kt": {
+      "mode": "100644",
+      "sha256": "fe46965fda69e061237a11366717a1f7b4ff3065abc50927d8b71c9831200977"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/projects/health/AlertService.kt": {
+      "mode": "100644",
+      "sha256": "6cde519ec73200409b62efd5fdf9ee600d9b9f74465d88546954f24b70aae71f"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/projects/health/AlertServiceImpl.kt": {
+      "mode": "100644",
+      "sha256": "da1cf26c39557fd62c2d84fb5755cfedaf14ba1d36e626bca5d4f496504f528d"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/projects/serviceaccounts/ApiKeyService.kt": {
       "mode": "100644",
@@ -9417,6 +9605,46 @@
       "mode": "100644",
       "sha256": "88a3e5962ead8b5ee4c04f00cd1a402db50300521b3db230e4d87fcbea62d4b9"
     },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/health/alertrules/AlertRuleCreateParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "cd02fc79dd3bbb9ca3ee36e95a19eb2002f51f0ebaeba3c51c0effd831f3a095"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/health/alertrules/AlertRuleDeleteParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "f443db7c89dfe7dd03c7bf6d73d321f8c0f2ae2d9aef2e8e9f4dacbadd880fcb"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/health/alertrules/AlertRuleListPageResponseTest.kt": {
+      "mode": "100644",
+      "sha256": "670c237db298b61383de1290bd1c553ee2017b4938aefcc73f7ac8a4cd343acd"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/health/alertrules/AlertRuleListParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "dd34418cd994ccfaa9f5472ba1be196e00e1a5a0a851d59958103cda0f0b27b9"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/health/alertrules/AlertRuleRetrieveParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "fb8779357d4bbfcbe0ce83ea72756e906989f881e73435618d29dc216f2d0026"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/health/alertrules/AlertRuleUpdateParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "f3af627e6f6ce1b9d4bc1b4a3197a5d679fd9fb7219e9ef81ef5d09ab9169f56"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/health/alertrules/DeletedHealthAlertRuleTest.kt": {
+      "mode": "100644",
+      "sha256": "1fbb5f31f9eb89420df17175481a38464eb7d55a8c49bcf7d43a4c972a98c7f0"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/health/alertrules/HealthAlertRuleTest.kt": {
+      "mode": "100644",
+      "sha256": "35efe93822d3611d45b56f784171b8c440b22c57232d3ff89fcc9d01b9bdb4f7"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/health/alerts/AlertRetrieveParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "8724a5f47fadc6feb8132bfcc120a59d4f4ab9375aac4ffd1ce2ffbc88a6b6ce"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/health/alerts/HealthAlertTest.kt": {
+      "mode": "100644",
+      "sha256": "07a6f3d2080d783839446ea2936848589c686fe9477e2882b235f01c2c52f96d"
+    },
     "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/invites/InviteCreateParamsTest.kt": {
       "mode": "100644",
       "sha256": "46fa3b91be92441c9d4429c07c8cb13e477e93b972e0e52a1f311929a37fcddc"
@@ -9612,6 +9840,34 @@
     "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/projects/groups/roles/RoleRetrieveResponseTest.kt": {
       "mode": "100644",
       "sha256": "53c888465cd595c2fcd94239dc6968306533648211c47cb31b28d04527c51645"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/projects/health/alertrules/AlertRuleCreateParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "12b605aa8061d9b533880240dee657035acd4b6f5551bcccb1f4da87fd982196"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/projects/health/alertrules/AlertRuleDeleteParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "052bab5afb29c4ef856cfa05440f738b27c62b30a8a2d799dfae47f90c717345"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/projects/health/alertrules/AlertRuleListPageResponseTest.kt": {
+      "mode": "100644",
+      "sha256": "a9cb557e12bca256fca52ee20cc388fb5bd8f4c5f0302c4b65cc68f6f59d110d"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/projects/health/alertrules/AlertRuleListParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "5e848532591499bd422f231ca16f031b6c49f3ffff227b947e1a54ca7c4f491b"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/projects/health/alertrules/AlertRuleRetrieveParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "e2dff40faaf9516ac9dcfbfc68c5809d8d5131d82a77bfd26d3e0d20f17cf744"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/projects/health/alertrules/AlertRuleUpdateParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "fb7a6e79460b86d85e4fd7225ff3599e37b38b623b57cf371b11ebb035530576"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/projects/health/alerts/AlertRetrieveParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "495bb466c02311c04a9059015024a38ff3e9994af5a27a865b9c922b3f3564b8"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/projects/hostedtoolpermissions/HostedToolPermissionRetrieveParamsTest.kt": {
       "mode": "100644",
@@ -14993,6 +15249,14 @@
       "mode": "100644",
       "sha256": "a99bdfbe6998c755c2064b0ead023e2df6e51a0307960b392d9250c10946933c"
     },
+    "openai-java-core/src/test/kotlin/com/openai/models/webhooks/HealthAlertResolvedWebhookEventTest.kt": {
+      "mode": "100644",
+      "sha256": "a9906f4a3a1dd4d95eed50f8308e05e2deec77d64e8a009040821134389e17f5"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/webhooks/HealthAlertTriggeredWebhookEventTest.kt": {
+      "mode": "100644",
+      "sha256": "f4c22d1e4e58807a9bd35937ca948ec3f318224fe6130152349e159a9da27968"
+    },
     "openai-java-core/src/test/kotlin/com/openai/models/webhooks/LiveCallIncomingWebhookEventTest.kt": {
       "mode": "100644",
       "sha256": "2631707c67e78548af61aeec6192737193c5e4abe5d985d795613006ebb0678d"
@@ -15043,11 +15307,11 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/webhooks/UnwrapWebhookEventTest.kt": {
       "mode": "100644",
-      "sha256": "1121398415021223cb7df2231c00d4179e8087eb53427a12a793849650df3616"
+      "sha256": "6d22f9bf62610994b50c66fb34aa4002fe6be0384d820147b5d39de59ccd735f"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/webhooks/WebhookCreateParamsTest.kt": {
       "mode": "100644",
-      "sha256": "e8fe31ff78b38b0bfb0105f9d11f430da7a5d7dc40dc34483f47c5c1091f96fb"
+      "sha256": "bc790360a4eef4c9059d5500fe1239866d62d73c201a460667602224f5614555"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/webhooks/WebhookDeleteParamsTest.kt": {
       "mode": "100644",
@@ -15087,11 +15351,11 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/webhooks/WebhookTestParamsTest.kt": {
       "mode": "100644",
-      "sha256": "53d5c671adafce5ad850417c426836fc34cd7be3cfa36caa40f47b840108fdcf"
+      "sha256": "e126f2849e23eb4567c0367574852c44b29bc2026311cf8373810339dece2447"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/webhooks/WebhookUpdateParamsTest.kt": {
       "mode": "100644",
-      "sha256": "7cfdc02b7f9fb0942119b0123ecb171ae272bfef2e95ab257f41a4c0fecb46c7"
+      "sha256": "788a59e29ac587d9919b9f19986993b4a8cb9b13dcd57fbeab998d0f6bdb66ab"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/webhooks/eventtypes/EventTypeListParamsTest.kt": {
       "mode": "100644",
@@ -15219,7 +15483,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/services/async/WebhookServiceAsyncTest.kt": {
       "mode": "100644",
-      "sha256": "a8501db5af2a7f37c19857612364cf8417cd54f928740908a4c5470155a174fb"
+      "sha256": "e024d6c08a6bc313daaab7cf291407bbba830514b055fa66cced01ee0447085c"
     },
     "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/AdminApiKeyServiceAsyncPaginationContractTest.kt": {
       "mode": "100644",
@@ -15345,6 +15609,18 @@
       "mode": "100644",
       "sha256": "e8fd42d6b8dfcf9db2eb5b26b17d97abf16fa4f5ddbf2ca8f9d083138a8b86a8"
     },
+    "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/health/AlertRuleServiceAsyncPaginationContractTest.kt": {
+      "mode": "100644",
+      "sha256": "27c46e807feb5d51916f01959b9b63a5d242ebb5e515ee430d80d38937f54d66"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/health/AlertRuleServiceAsyncTest.kt": {
+      "mode": "100644",
+      "sha256": "16ba9f81cafe62a112f34a516d1ca3f1a7daf15e98ad7cdf75b2ea562d4a09de"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/health/AlertServiceAsyncTest.kt": {
+      "mode": "100644",
+      "sha256": "f07e5bcf5cbddbf12c3b01ac0ddf6b62cf14976443da34201b662fbff03e6e25"
+    },
     "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/projects/ApiKeyServiceAsyncPaginationContractTest.kt": {
       "mode": "100644",
       "sha256": "69a8c208ca78a4ee7a6f8ad88d072e00f3e4da05901072c5fe55f92425e0f767"
@@ -15436,6 +15712,18 @@
     "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/projects/groups/RoleServiceAsyncTest.kt": {
       "mode": "100644",
       "sha256": "6052681478b544596eeb53eee8e029180eb6192cd2dd5e82679bbf72b4a6512a"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/projects/health/AlertRuleServiceAsyncPaginationContractTest.kt": {
+      "mode": "100644",
+      "sha256": "32d96fb914458dc914b4bde50ee352d8c3e622e111c1d65d275b62ad001350cc"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/projects/health/AlertRuleServiceAsyncTest.kt": {
+      "mode": "100644",
+      "sha256": "cdfe4317ca075115872eed5a4bf12d4f0ff43a4f71a1ef800fa6926772774e15"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/projects/health/AlertServiceAsyncTest.kt": {
+      "mode": "100644",
+      "sha256": "33b4680dfde974531a0fe582c2cd54cb839c98fac04f2ec036e4041924becbe9"
     },
     "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/projects/serviceaccounts/ApiKeyServiceAsyncTest.kt": {
       "mode": "100644",
@@ -15995,7 +16283,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/services/blocking/WebhookServiceTest.kt": {
       "mode": "100644",
-      "sha256": "c0236b8a6fa48fdbfb47ec8ee46ceb7e9085845ed9480612da373816fda8ee54"
+      "sha256": "3ea469da4565f1164e846c36f7d9e52b452d7ca601aa063914beb9c1df82cd81"
     },
     "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/AdminApiKeyServicePaginationContractTest.kt": {
       "mode": "100644",
@@ -16121,6 +16409,18 @@
       "mode": "100644",
       "sha256": "53f0d03e33de9cbf0addc9a2eed71722cafcb55d41afd303520ef6bf65a405da"
     },
+    "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/health/AlertRuleServicePaginationContractTest.kt": {
+      "mode": "100644",
+      "sha256": "f35b47d7486bec91aedfded9b36b3702239adec07d849a394e82825a14451cb2"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/health/AlertRuleServiceTest.kt": {
+      "mode": "100644",
+      "sha256": "62d2dd1b7ff5735dedb9668ab62fc8724eda87b95a52432f49231dd972eab941"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/health/AlertServiceTest.kt": {
+      "mode": "100644",
+      "sha256": "ab7af911c21228379213aa1df221c146b3e7871a84e139f34fd2499cc9bc0e57"
+    },
     "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/projects/ApiKeyServicePaginationContractTest.kt": {
       "mode": "100644",
       "sha256": "2a158d9b68ba1f29214c51ff996ff80139c98dd3f34bea28c5cca9588652cf22"
@@ -16212,6 +16512,18 @@
     "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/projects/groups/RoleServiceTest.kt": {
       "mode": "100644",
       "sha256": "bdb7c6fd1312fefcbef8ec0eed30eecd4d6971a29ce89957573671cafa5b2a43"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/projects/health/AlertRuleServicePaginationContractTest.kt": {
+      "mode": "100644",
+      "sha256": "1e61608562b9ca05df84c7f0b83550b0676a8d8690100613ad438e5d0feddef8"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/projects/health/AlertRuleServiceTest.kt": {
+      "mode": "100644",
+      "sha256": "125c30b1a3dc3202589e217916a4e6e3bed8b5bfaac290d10cd1871e316553d8"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/projects/health/AlertServiceTest.kt": {
+      "mode": "100644",
+      "sha256": "700167d50b32d2e3da3be737331459c4f0437cf79b0c6cfefd20ca7a2634fce9"
     },
     "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/projects/serviceaccounts/ApiKeyServiceTest.kt": {
       "mode": "100644",
