@@ -37,3 +37,12 @@ openai-java-core/src/test/kotlin/com/openai/models/live/forks/ForkClientEventTes
 openai-java-core/src/test/kotlin/com/openai/models/live/forks/ForkServerEventTest.kt
 openai-java-core/src/test/kotlin/com/openai/models/live/sideband/SidebandClientEventTest.kt
 openai-java-core/src/test/kotlin/com/openai/models/live/sideband/SidebandServerEventTest.kt
+
+# Temporary Java 5 image retirement: these archived tests use retired model constants.
+# Remove this stanza when the updated generated tests land with the retirement.
+openai-java-core/src/test/kotlin/com/openai/models/beta/responses/BetaToolTest.kt
+openai-java-core/src/test/kotlin/com/openai/models/responses/ToolTest.kt
+openai-java-core/src/test/kotlin/com/openai/services/async/ImageServiceAsyncStreamingServerContractTest.kt
+openai-java-core/src/test/kotlin/com/openai/services/async/ImageServiceAsyncTest.kt
+openai-java-core/src/test/kotlin/com/openai/services/blocking/ImageServiceStreamingServerContractTest.kt
+openai-java-core/src/test/kotlin/com/openai/services/blocking/ImageServiceTest.kt
