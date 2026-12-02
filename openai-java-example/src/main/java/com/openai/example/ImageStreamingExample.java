@@ -19,7 +19,7 @@ public final class ImageStreamingExample {
         System.out.println("Starting image streaming example...");
 
         ImageGenerateParams params = ImageGenerateParams.builder()
-                .model(ImageModel.GPT_IMAGE_1)
+                .model(ImageModel.GPT_IMAGE_2_6_SUNBURST)
                 .prompt("A cute baby sea otter")
                 .n(1L)
                 .size(ImageGenerateParams.Size._1024X1024)

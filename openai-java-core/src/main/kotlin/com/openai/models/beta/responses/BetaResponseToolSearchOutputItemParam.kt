@@ -8031,14 +8031,6 @@ private constructor(
 
                 companion object {
 
-                    @Deprecated(
-                        "GPT Image 1 was shut down on October 23, 2026. Use gpt-image-2.5-sunburst or gpt-image-2.5-flare instead."
-                    )
-                    @JvmField
-                    val GPT_IMAGE_1 = of("gpt-image-1")
-
-                    @JvmField val GPT_IMAGE_1_MINI = of("gpt-image-1-mini")
-
                     @JvmField val GPT_IMAGE_2 = of("gpt-image-2")
 
                     @JvmField val GPT_IMAGE_2_2026_04_21 = of("gpt-image-2-2026-04-21")
@@ -8057,20 +8049,11 @@ private constructor(
 
                     @JvmField val GPT_IMAGE_2_6_FLARE = of("gpt-image-2.6-flare")
 
-                    @JvmField val GPT_IMAGE_1_5 = of("gpt-image-1.5")
-
-                    @JvmField val CHATGPT_IMAGE_LATEST = of("chatgpt-image-latest")
-
                     @JvmStatic fun of(value: String) = Model(JsonField.of(value))
                 }
 
                 /** An enum containing [Model]'s known values. */
                 enum class Known {
-                    @Deprecated(
-                        "GPT Image 1 was shut down on October 23, 2026. Use gpt-image-2.5-sunburst or gpt-image-2.5-flare instead."
-                    )
-                    GPT_IMAGE_1,
-                    GPT_IMAGE_1_MINI,
                     GPT_IMAGE_2,
                     GPT_IMAGE_2_2026_04_21,
                     GPT_IMAGE_2_5_SUNBURST,
@@ -8079,8 +8062,6 @@ private constructor(
                     GPT_IMAGE_2_5_FLARE_2026_09_08,
                     GPT_IMAGE_2_6_SUNBURST,
                     GPT_IMAGE_2_6_FLARE,
-                    GPT_IMAGE_1_5,
-                    CHATGPT_IMAGE_LATEST,
                 }
 
                 /**
@@ -8093,11 +8074,6 @@ private constructor(
                  * - It was constructed with an arbitrary value using the [of] method.
                  */
                 enum class Value {
-                    @Deprecated(
-                        "GPT Image 1 was shut down on October 23, 2026. Use gpt-image-2.5-sunburst or gpt-image-2.5-flare instead."
-                    )
-                    GPT_IMAGE_1,
-                    GPT_IMAGE_1_MINI,
                     GPT_IMAGE_2,
                     GPT_IMAGE_2_2026_04_21,
                     GPT_IMAGE_2_5_SUNBURST,
@@ -8106,8 +8082,6 @@ private constructor(
                     GPT_IMAGE_2_5_FLARE_2026_09_08,
                     GPT_IMAGE_2_6_SUNBURST,
                     GPT_IMAGE_2_6_FLARE,
-                    GPT_IMAGE_1_5,
-                    CHATGPT_IMAGE_LATEST,
                     /**
                      * An enum member indicating that [Model] was instantiated with an unknown
                      * value.
@@ -8124,8 +8098,6 @@ private constructor(
                  */
                 fun value(): Value =
                     when (this) {
-                        GPT_IMAGE_1 -> Value.GPT_IMAGE_1
-                        GPT_IMAGE_1_MINI -> Value.GPT_IMAGE_1_MINI
                         GPT_IMAGE_2 -> Value.GPT_IMAGE_2
                         GPT_IMAGE_2_2026_04_21 -> Value.GPT_IMAGE_2_2026_04_21
                         GPT_IMAGE_2_5_SUNBURST -> Value.GPT_IMAGE_2_5_SUNBURST
@@ -8134,8 +8106,6 @@ private constructor(
                         GPT_IMAGE_2_5_FLARE_2026_09_08 -> Value.GPT_IMAGE_2_5_FLARE_2026_09_08
                         GPT_IMAGE_2_6_SUNBURST -> Value.GPT_IMAGE_2_6_SUNBURST
                         GPT_IMAGE_2_6_FLARE -> Value.GPT_IMAGE_2_6_FLARE
-                        GPT_IMAGE_1_5 -> Value.GPT_IMAGE_1_5
-                        CHATGPT_IMAGE_LATEST -> Value.CHATGPT_IMAGE_LATEST
                         else -> Value._UNKNOWN
                     }
 
@@ -8150,8 +8120,6 @@ private constructor(
                  */
                 fun known(): Known =
                     when (this) {
-                        GPT_IMAGE_1 -> Known.GPT_IMAGE_1
-                        GPT_IMAGE_1_MINI -> Known.GPT_IMAGE_1_MINI
                         GPT_IMAGE_2 -> Known.GPT_IMAGE_2
                         GPT_IMAGE_2_2026_04_21 -> Known.GPT_IMAGE_2_2026_04_21
                         GPT_IMAGE_2_5_SUNBURST -> Known.GPT_IMAGE_2_5_SUNBURST
@@ -8160,8 +8128,6 @@ private constructor(
                         GPT_IMAGE_2_5_FLARE_2026_09_08 -> Known.GPT_IMAGE_2_5_FLARE_2026_09_08
                         GPT_IMAGE_2_6_SUNBURST -> Known.GPT_IMAGE_2_6_SUNBURST
                         GPT_IMAGE_2_6_FLARE -> Known.GPT_IMAGE_2_6_FLARE
-                        GPT_IMAGE_1_5 -> Known.GPT_IMAGE_1_5
-                        CHATGPT_IMAGE_LATEST -> Known.CHATGPT_IMAGE_LATEST
                         else -> throw OpenAIInvalidDataException("Unknown Model: $value")
                     }
 
