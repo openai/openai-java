@@ -14,7 +14,6 @@ import com.openai.services.blocking.ContentProvenanceCheckService
 import com.openai.services.blocking.ConversationService
 import com.openai.services.blocking.DecisionService
 import com.openai.services.blocking.EmbeddingService
-import com.openai.services.blocking.EvalService
 import com.openai.services.blocking.FileService
 import com.openai.services.blocking.FineTuningService
 import com.openai.services.blocking.GraderService
@@ -133,9 +132,6 @@ interface OpenAIClient {
     /** Manage conversations and conversation items. */
     fun conversations(): ConversationService
 
-    /** Manage and run evals in the OpenAI platform. */
-    fun evals(): EvalService
-
     fun containers(): ContainerService
 
     fun skills(): SkillService
@@ -227,9 +223,6 @@ interface OpenAIClient {
 
         /** Manage conversations and conversation items. */
         fun conversations(): ConversationService.WithRawResponse
-
-        /** Manage and run evals in the OpenAI platform. */
-        fun evals(): EvalService.WithRawResponse
 
         fun containers(): ContainerService.WithRawResponse
 

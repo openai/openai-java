@@ -14,7 +14,6 @@ import com.openai.services.async.ContentProvenanceCheckServiceAsync
 import com.openai.services.async.ConversationServiceAsync
 import com.openai.services.async.DecisionServiceAsync
 import com.openai.services.async.EmbeddingServiceAsync
-import com.openai.services.async.EvalServiceAsync
 import com.openai.services.async.FileServiceAsync
 import com.openai.services.async.FineTuningServiceAsync
 import com.openai.services.async.GraderServiceAsync
@@ -133,9 +132,6 @@ interface OpenAIClientAsync {
     /** Manage conversations and conversation items. */
     fun conversations(): ConversationServiceAsync
 
-    /** Manage and run evals in the OpenAI platform. */
-    fun evals(): EvalServiceAsync
-
     fun containers(): ContainerServiceAsync
 
     fun skills(): SkillServiceAsync
@@ -229,9 +225,6 @@ interface OpenAIClientAsync {
 
         /** Manage conversations and conversation items. */
         fun conversations(): ConversationServiceAsync.WithRawResponse
-
-        /** Manage and run evals in the OpenAI platform. */
-        fun evals(): EvalServiceAsync.WithRawResponse
 
         fun containers(): ContainerServiceAsync.WithRawResponse
 

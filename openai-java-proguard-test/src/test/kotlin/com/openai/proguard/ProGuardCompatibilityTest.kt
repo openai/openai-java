@@ -86,6 +86,7 @@ internal class ProGuardCompatibilityTest {
         assertThat(client.moderations()).isNotNull()
         assertThat(client.models()).isNotNull()
         assertThat(client.fineTuning()).isNotNull()
+        assertThat(client.fineTuning().alpha().graders()).isNotNull()
         assertThat(client.graders()).isNotNull()
         assertThat(client.vectorStores()).isNotNull()
         assertThat(client.webhooks()).isNotNull()
@@ -96,7 +97,6 @@ internal class ProGuardCompatibilityTest {
         assertThat(client.responses()).isNotNull()
         assertThat(client.realtime()).isNotNull()
         assertThat(client.conversations()).isNotNull()
-        assertThat(client.evals()).isNotNull()
         assertThat(client.containers()).isNotNull()
         assertThat(client.skills()).isNotNull()
     }

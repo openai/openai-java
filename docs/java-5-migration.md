@@ -174,6 +174,14 @@ Remove `videos()`, `com.openai.models.videos` imports and batch requests to
 `/v1/videos`. Sora video generation has no one-to-one replacement. These
 removals affect blocking, async and raw clients.
 
+Move evaluations that used `client.evals()` to Promptfoo. Java 5 removes
+`evals()` from blocking, async and raw clients, along with `EvalService`,
+`EvalServiceAsync`, their runs and output items services, and the models in
+`com.openai.models.evals` and its subpackages. The Evals API shut down on
+November 30, 2026. Use saved test cases, prompts and scoring rules to recreate
+the evaluation. See the [Evals migration guide](https://developers.openai.com/api/docs/guides/evals).
+Keep using `client.fineTuning().alpha().graders()` for fine-tuning graders.
+
 Replace references to `GPT_4_VISION_PREVIEW`, `GPT_3_5_TURBO_0613` and
 `GPT_3_5_TURBO_16K_0613`, including their nested enum members. Select a
 supported model for new requests. When reading historical data the respective
@@ -258,8 +266,8 @@ from the builder. Decoding also accepts the older spelling
 
 Treat stored-chat first/last cursors, the outer web-search action and fine-tuning
 seed as optional. For conversation metadata, read the typed metadata object and look up a key in its `_allProperties()` map. Convert a present JSON value with `asStringOrThrow()`.
-Handle null batch file IDs and lifecycle timestamps, and absent Eval error,
-model/name or usage/statistics data according to the result state.
+Handle null batch file IDs and lifecycle timestamps according to the result
+state.
 
 For Managed Agents function tools, use the optional Boolean `async()` on the
 `Function` variant of `AgentTool`, `AgentToolParam`, `PersistedAgentTool`
