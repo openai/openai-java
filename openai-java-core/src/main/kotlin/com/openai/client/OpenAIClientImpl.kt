@@ -26,8 +26,6 @@ import com.openai.services.blocking.DecisionService
 import com.openai.services.blocking.DecisionServiceImpl
 import com.openai.services.blocking.EmbeddingService
 import com.openai.services.blocking.EmbeddingServiceImpl
-import com.openai.services.blocking.EvalService
-import com.openai.services.blocking.EvalServiceImpl
 import com.openai.services.blocking.FileService
 import com.openai.services.blocking.FileServiceImpl
 import com.openai.services.blocking.FineTuningService
@@ -141,8 +139,6 @@ class OpenAIClientImpl(private val clientOptions: ClientOptions) : OpenAIClient 
         ConversationServiceImpl(clientOptionsWithUserAgent)
     }
 
-    private val evals: EvalService by lazy { EvalServiceImpl(clientOptionsWithUserAgent) }
-
     private val containers: ContainerService by lazy {
         ContainerServiceImpl(clientOptionsWithUserAgent)
     }
@@ -220,9 +216,6 @@ class OpenAIClientImpl(private val clientOptions: ClientOptions) : OpenAIClient 
 
     /** Manage conversations and conversation items. */
     override fun conversations(): ConversationService = conversations
-
-    /** Manage and run evals in the OpenAI platform. */
-    override fun evals(): EvalService = evals
 
     override fun containers(): ContainerService = containers
 
@@ -325,10 +318,6 @@ class OpenAIClientImpl(private val clientOptions: ClientOptions) : OpenAIClient 
             ConversationServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
-        private val evals: EvalService.WithRawResponse by lazy {
-            EvalServiceImpl.WithRawResponseImpl(clientOptions)
-        }
-
         private val containers: ContainerService.WithRawResponse by lazy {
             ContainerServiceImpl.WithRawResponseImpl(clientOptions)
         }
@@ -409,9 +398,6 @@ class OpenAIClientImpl(private val clientOptions: ClientOptions) : OpenAIClient 
 
         /** Manage conversations and conversation items. */
         override fun conversations(): ConversationService.WithRawResponse = conversations
-
-        /** Manage and run evals in the OpenAI platform. */
-        override fun evals(): EvalService.WithRawResponse = evals
 
         override fun containers(): ContainerService.WithRawResponse = containers
 

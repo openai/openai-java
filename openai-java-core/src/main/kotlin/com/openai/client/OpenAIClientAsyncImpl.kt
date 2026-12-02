@@ -26,8 +26,6 @@ import com.openai.services.async.DecisionServiceAsync
 import com.openai.services.async.DecisionServiceAsyncImpl
 import com.openai.services.async.EmbeddingServiceAsync
 import com.openai.services.async.EmbeddingServiceAsyncImpl
-import com.openai.services.async.EvalServiceAsync
-import com.openai.services.async.EvalServiceAsyncImpl
 import com.openai.services.async.FileServiceAsync
 import com.openai.services.async.FileServiceAsyncImpl
 import com.openai.services.async.FineTuningServiceAsync
@@ -159,8 +157,6 @@ class OpenAIClientAsyncImpl(private val clientOptions: ClientOptions) : OpenAICl
         ConversationServiceAsyncImpl(clientOptionsWithUserAgent)
     }
 
-    private val evals: EvalServiceAsync by lazy { EvalServiceAsyncImpl(clientOptionsWithUserAgent) }
-
     private val containers: ContainerServiceAsync by lazy {
         ContainerServiceAsyncImpl(clientOptionsWithUserAgent)
     }
@@ -241,9 +237,6 @@ class OpenAIClientAsyncImpl(private val clientOptions: ClientOptions) : OpenAICl
 
     /** Manage conversations and conversation items. */
     override fun conversations(): ConversationServiceAsync = conversations
-
-    /** Manage and run evals in the OpenAI platform. */
-    override fun evals(): EvalServiceAsync = evals
 
     override fun containers(): ContainerServiceAsync = containers
 
@@ -347,10 +340,6 @@ class OpenAIClientAsyncImpl(private val clientOptions: ClientOptions) : OpenAICl
             ConversationServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
-        private val evals: EvalServiceAsync.WithRawResponse by lazy {
-            EvalServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
         private val containers: ContainerServiceAsync.WithRawResponse by lazy {
             ContainerServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
@@ -431,9 +420,6 @@ class OpenAIClientAsyncImpl(private val clientOptions: ClientOptions) : OpenAICl
 
         /** Manage conversations and conversation items. */
         override fun conversations(): ConversationServiceAsync.WithRawResponse = conversations
-
-        /** Manage and run evals in the OpenAI platform. */
-        override fun evals(): EvalServiceAsync.WithRawResponse = evals
 
         override fun containers(): ContainerServiceAsync.WithRawResponse = containers
 
