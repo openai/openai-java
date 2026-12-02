@@ -2291,11 +2291,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/environments/files/EnvironmentFile.kt": {
       "mode": "100644",
-      "sha256": "f43ec9a7ab829e6e9468236a3e71ede3cbc800551646694db39a0133079a857b"
+      "sha256": "10578cbfee04648fdc81585550619cdc9b457b796457d52ddf5bca18f5628bc3"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/environments/files/FileCreateParams.kt": {
       "mode": "100644",
-      "sha256": "ded54da683340de3700f08da478228051c05d399d1cb0b3c050b2f0a58363fee"
+      "sha256": "77a209da1c345911769141218c83880d25b70c4eab85e56f24b1f5a18a2c23a1"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/environments/files/FileListPage.kt": {
       "mode": "100644",
@@ -7699,7 +7699,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/beta/agents/environments/FileServiceAsync.kt": {
       "mode": "100644",
-      "sha256": "6b2a485cc6c0af4464ccdae2a2b2c4e6a4154aae38254aa16e4b5d87cd91b43b"
+      "sha256": "6a06fcead56dc6d7c8f7389a751ccc561faa2be07e93832d05819eb751da7708"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/beta/agents/environments/FileServiceAsyncImpl.kt": {
       "mode": "100644",
@@ -8795,7 +8795,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/beta/agents/environments/FileService.kt": {
       "mode": "100644",
-      "sha256": "b07f66fb9c0b3a6160d1409e3abae206e411e8f604aa9b03dd781957f334f1ca"
+      "sha256": "bf961d387ffab4c055f2e7d74895705b7ea79a6b18db605f45db53a9dc78dc29"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/beta/agents/environments/FileServiceImpl.kt": {
       "mode": "100644",

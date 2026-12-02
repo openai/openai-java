@@ -16,7 +16,7 @@ import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
 import java.util.Objects
 
-/** A live file in an execution environment. */
+/** A file accepted for or present in an execution environment. */
 class EnvironmentFile
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
