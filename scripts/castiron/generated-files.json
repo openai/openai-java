@@ -5351,7 +5351,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeAudioConfigInput.kt": {
       "mode": "100644",
-      "sha256": "ef461cb44fb63dc688594943b61337294980336272b997633cefbb44dc0be954"
+      "sha256": "1d0fb89138ba0f6e8cff98557b105b575224cba0be966c97d6f818600c8e3588"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeAudioConfigOutput.kt": {
       "mode": "100644",
@@ -5499,7 +5499,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeTranscriptionSessionAudioInput.kt": {
       "mode": "100644",
-      "sha256": "a1615418bd24627ee7c8c44aaabe19c5db6ba18b8608820ef93a73e7ae1cc35c"
+      "sha256": "94b9f223ffb9a0df2edd6a1f4284095b0de801813caae51909e8182481500a75"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeTranscriptionSessionAudioInputTurnDetection.kt": {
       "mode": "100644",
