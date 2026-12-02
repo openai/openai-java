@@ -231,8 +231,12 @@ private constructor(
          * and the model. Filtering the audio can improve VAD and turn detection accuracy (reducing
          * false positives) and model performance by improving perception of the input audio.
          */
-        fun noiseReduction(noiseReduction: NoiseReduction) =
-            noiseReduction(JsonField.of(noiseReduction))
+        fun noiseReduction(noiseReduction: NoiseReduction?) =
+            noiseReduction(JsonField.ofNullable(noiseReduction))
+
+        /** Alias for calling [Builder.noiseReduction] with `noiseReduction.orElse(null)`. */
+        fun noiseReduction(noiseReduction: Optional<NoiseReduction>) =
+            noiseReduction(noiseReduction.getOrNull())
 
         /**
          * Sets [Builder.noiseReduction] to an arbitrary JSON value.
