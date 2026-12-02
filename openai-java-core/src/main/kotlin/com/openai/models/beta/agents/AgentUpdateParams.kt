@@ -38,8 +38,7 @@ private constructor(
     fun agentId(): Optional<String> = Optional.ofNullable(agentId)
 
     /**
-     * Context compaction settings. Omit to keep the current settings. A supplied object replaces
-     * the settings; null or an empty object uses blocking compaction.
+     * Context compaction settings.
      *
      * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -260,10 +259,7 @@ private constructor(
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
-        /**
-         * Context compaction settings. Omit to keep the current settings. A supplied object
-         * replaces the settings; null or an empty object uses blocking compaction.
-         */
+        /** Context compaction settings. */
         fun compaction(compaction: Compaction?) = apply { body.compaction(compaction) }
 
         /** Alias for calling [Builder.compaction] with `compaction.orElse(null)`. */
@@ -691,8 +687,7 @@ private constructor(
         )
 
         /**
-         * Context compaction settings. Omit to keep the current settings. A supplied object
-         * replaces the settings; null or an empty object uses blocking compaction.
+         * Context compaction settings.
          *
          * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -957,10 +952,7 @@ private constructor(
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
-            /**
-             * Context compaction settings. Omit to keep the current settings. A supplied object
-             * replaces the settings; null or an empty object uses blocking compaction.
-             */
+            /** Context compaction settings. */
             fun compaction(compaction: Compaction?) = compaction(JsonField.ofNullable(compaction))
 
             /** Alias for calling [Builder.compaction] with `compaction.orElse(null)`. */
@@ -1343,10 +1335,7 @@ private constructor(
             "Body{compaction=$compaction, experimental=$experimental, instructions=$instructions, metadata=$metadata, model=$model, multiAgent=$multiAgent, name=$name, reasoning=$reasoning, serviceTier=$serviceTier, text=$text, tools=$tools, additionalProperties=$additionalProperties}"
     }
 
-    /**
-     * Context compaction settings. Omit to keep the current settings. A supplied object replaces
-     * the settings; null or an empty object uses blocking compaction.
-     */
+    /** Context compaction settings. */
     class Compaction
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -1360,8 +1349,7 @@ private constructor(
         ) : this(async, mutableMapOf())
 
         /**
-         * Whether to compact context in the background. Omission or null defaults to false. Set to
-         * true to enable background compaction. Background compaction may increase token usage.
+         * Accepted for compatibility and ignored. Context compaction is always blocking.
          *
          * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1423,11 +1411,7 @@ private constructor(
                 additionalProperties = compaction.additionalProperties.toMutableMap()
             }
 
-            /**
-             * Whether to compact context in the background. Omission or null defaults to false. Set
-             * to true to enable background compaction. Background compaction may increase token
-             * usage.
-             */
+            /** Accepted for compatibility and ignored. Context compaction is always blocking. */
             fun async(async: Boolean?) = async(JsonField.ofNullable(async))
 
             /**
