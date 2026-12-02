@@ -40950,7 +40950,6 @@ components:
           - type: string
           - type: string
             enum:
-            - gpt-image-1.5
             - gpt-image-2
             - gpt-image-2-2026-04-21
             - gpt-image-2.5-sunburst
@@ -40959,15 +40958,7 @@ components:
             - gpt-image-2.5-flare-2026-09-08
             - gpt-image-2.6-sunburst
             - gpt-image-2.6-flare
-            - gpt-image-1
-            - gpt-image-1-mini
-            - chatgpt-image-latest
-            - dall-e-2
-            x-openai-enum-deprecations:
-              gpt-image-1:
-                message: GPT Image 1 was shut down on October 23, 2026. Use gpt-image-2.5-sunburst or gpt-image-2.5-flare instead.
-              dall-e-2:
-                message: This model was retired on May 12, 2026. Use a GPT image model instead.
+            x-openai-enum-deprecations: {}
             x-stainless-const: true
           x-oaiTypeLabel: string
           example: gpt-image-1.5
@@ -41115,7 +41106,6 @@ components:
           - type: string
           - type: string
             enum:
-            - gpt-image-1.5
             - gpt-image-2
             - gpt-image-2-2026-04-21
             - gpt-image-2.5-sunburst
@@ -41124,18 +41114,7 @@ components:
             - gpt-image-2.5-flare-2026-09-08
             - gpt-image-2.6-sunburst
             - gpt-image-2.6-flare
-            - gpt-image-1
-            - gpt-image-1-mini
-            - chatgpt-image-latest
-            - dall-e-2
-            - dall-e-3
-            x-openai-enum-deprecations:
-              gpt-image-1:
-                message: GPT Image 1 was shut down on October 23, 2026. Use gpt-image-2.5-sunburst or gpt-image-2.5-flare instead.
-              dall-e-2:
-                message: This model was retired on May 12, 2026. Use a GPT image model instead.
-              dall-e-3:
-                message: This model was retired on May 12, 2026. Use a GPT image model instead.
+            x-openai-enum-deprecations: {}
             x-stainless-nominal: false
           x-oaiTypeLabel: string
           example: gpt-image-2.5-flare
@@ -43500,7 +43479,6 @@ components:
           - type: string
           - type: string
             enum:
-            - gpt-image-1.5
             - gpt-image-2
             - gpt-image-2-2026-04-21
             - gpt-image-2.5-sunburst
@@ -43509,12 +43487,7 @@ components:
             - gpt-image-2.5-flare-2026-09-08
             - gpt-image-2.6-sunburst
             - gpt-image-2.6-flare
-            - gpt-image-1
-            - gpt-image-1-mini
-            - chatgpt-image-latest
-            x-openai-enum-deprecations:
-              gpt-image-1:
-                message: GPT Image 1 was shut down on October 23, 2026. Use gpt-image-2.5-sunburst or gpt-image-2.5-flare instead.
+            x-openai-enum-deprecations: {}
           - type: 'null'
           x-oaiTypeLabel: string
           default: gpt-image-2.5-sunburst
@@ -47286,8 +47259,6 @@ components:
           - type: string
           - type: string
             enum:
-            - gpt-image-1
-            - gpt-image-1-mini
             - gpt-image-2
             - gpt-image-2-2026-04-21
             - gpt-image-2.5-sunburst
@@ -47296,11 +47267,7 @@ components:
             - gpt-image-2.5-flare-2026-09-08
             - gpt-image-2.6-sunburst
             - gpt-image-2.6-flare
-            - gpt-image-1.5
-            - chatgpt-image-latest
-            x-openai-enum-deprecations:
-              gpt-image-1:
-                message: GPT Image 1 was shut down on October 23, 2026. Use gpt-image-2.5-sunburst or gpt-image-2.5-flare instead.
+            x-openai-enum-deprecations: {}
             description: |
               The image generation model to use. One of `gpt-image-1-mini`,
               `gpt-image-1.5`, `gpt-image-2`,
@@ -97635,8 +97602,6 @@ components:
           - type: string
           - type: string
             enum:
-            - gpt-image-1
-            - gpt-image-1-mini
             - gpt-image-2
             - gpt-image-2-2026-04-21
             - gpt-image-2.5-sunburst
@@ -97645,11 +97610,7 @@ components:
             - gpt-image-2.5-flare-2026-09-08
             - gpt-image-2.6-sunburst
             - gpt-image-2.6-flare
-            - gpt-image-1.5
-            - chatgpt-image-latest
-            x-openai-enum-deprecations:
-              gpt-image-1:
-                message: GPT Image 1 was shut down on October 23, 2026. Use gpt-image-2.5-sunburst or gpt-image-2.5-flare instead.
+            x-openai-enum-deprecations: {}
             description: |
               The image generation model to use. One of `gpt-image-1-mini`,
               `gpt-image-1.5`, `gpt-image-2`,

@@ -180,6 +180,12 @@ supported model for new requests. When reading historical data the respective
 wire IDs are `gpt-4-vision-preview`, `gpt-3.5-turbo-0613` and
 `gpt-3.5-turbo-16k-0613`.
 
+Java 5 removes `DALL_E_2`, `DALL_E_3`, `GPT_IMAGE_1`,
+`GPT_IMAGE_1_MINI`, `GPT_IMAGE_1_5`, and `CHATGPT_IMAGE_LATEST`,
+including their nested enum members. Configure a supported model ID for
+your deployment and pass it to `ImageModel.of(configuredModelId)`.
+See the [image model migration guide](next-image-model-migration.md).
+
 ## Live delegation and Decision items
 
 MCP tool choices require a server label and allow an omitted name.

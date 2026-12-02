@@ -45,8 +45,7 @@ private constructor(
 
     override fun items(): List<EnvironmentFile> = data().orElseGet { emptyList() }
 
-    override fun hasNextPage(): Boolean =
-        hasMore().orElse(true) && items().isNotEmpty() && next().isPresent
+    override fun hasNextPage(): Boolean = hasMore().orElse(items().isNotEmpty()) && next().isPresent
 
     fun nextPageParams(): FileListParams {
         val nextCursor =
