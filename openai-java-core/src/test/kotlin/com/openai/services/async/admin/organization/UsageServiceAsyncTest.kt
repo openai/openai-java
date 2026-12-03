@@ -150,7 +150,7 @@ internal class UsageServiceAsyncTest {
                 .build()
         val usageServiceAsync = client.admin().organization().usage()
 
-        val responseFuture =
+        val usageCostsResponseFuture =
             usageServiceAsync.costs(
                 UsageCostsParams.builder()
                     .startTime(0L)
@@ -165,8 +165,8 @@ internal class UsageServiceAsyncTest {
                     .build()
             )
 
-        val response = responseFuture.get()
-        response.validate()
+        val usageCostsResponse = usageCostsResponseFuture.get()
+        usageCostsResponse.validate()
     }
 
     @Test
