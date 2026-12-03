@@ -166,9 +166,11 @@ response validation, an unknown non-keepalive event can fail during iteration. A
 
 Replace `client.beta().assistants()` and `client.beta().threads()` calls,
 including messages, runs and steps, with Responses requests. To keep state,
-create a Conversation and pass its ID on subsequent turns. Supply the model,
-instructions and tools on the request or use a saved prompt. Store the new
-Conversation ID separately from historical Thread and Assistant IDs.
+create a Conversation and pass its ID on subsequent turns. Keep instructions
+and tool definitions in your application and pass them with the model in the
+request. Follow the [prompt migration guide](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object)
+if you used a reusable prompt object. Store the new Conversation ID separately
+from historical Thread and Assistant IDs.
 
 Remove `videos()`, `com.openai.models.videos` imports and batch requests to
 `/v1/videos`. Sora video generation has no one-to-one replacement. These

@@ -7,9 +7,11 @@ from `com.openai.models.beta.assistants` or `com.openai.models.beta.threads`
 and their subpackages.
 
 Create a conversation to keep state across turns. Pass its ID to each Responses
-request. Supply the model, instructions, and tools your application needs, or use
-a saved prompt. Store the new conversation ID in your application. An existing
-Assistant or Thread ID cannot serve as a conversation ID.
+request. Keep instructions and tool definitions in your application and pass
+them with the model in the request. If you used a reusable prompt object, follow
+the [prompt migration guide](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object)
+to move its contents to your application. Store the new conversation ID
+separately from historical Assistant and Thread IDs.
 
 ## Java
 
