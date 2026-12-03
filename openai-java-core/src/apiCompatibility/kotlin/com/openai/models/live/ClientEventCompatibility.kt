@@ -68,7 +68,7 @@ internal class ClientEventCompatibility {
                                 .decisions(
                                     DecisionTrigger.Decisions.builder()
                                         .addQuestion(
-                                            DecisionTrigger.Decisions.Question.Predicate.builder()
+                                            DecisionQuestion.Predicate.builder()
                                                 .instructions("string")
                                                 .name("name")
                                                 .build()
@@ -156,8 +156,7 @@ internal class ClientEventCompatibility {
                                     .decisions(
                                         DecisionTrigger.Decisions.builder()
                                             .addQuestion(
-                                                DecisionTrigger.Decisions.Question.Predicate
-                                                    .builder()
+                                                DecisionQuestion.Predicate.builder()
                                                     .instructions("string")
                                                     .name("name")
                                                     .build()
@@ -254,7 +253,7 @@ internal class ClientEventCompatibility {
                                 .decisions(
                                     DecisionTrigger.Decisions.builder()
                                         .addQuestion(
-                                            DecisionTrigger.Decisions.Question.Predicate.builder()
+                                            DecisionQuestion.Predicate.builder()
                                                 .instructions("string")
                                                 .name("name")
                                                 .build()
@@ -362,8 +361,7 @@ internal class ClientEventCompatibility {
                                     .decisions(
                                         DecisionTrigger.Decisions.builder()
                                             .addQuestion(
-                                                DecisionTrigger.Decisions.Question.Predicate
-                                                    .builder()
+                                                DecisionQuestion.Predicate.builder()
                                                     .instructions("string")
                                                     .name("name")
                                                     .build()
