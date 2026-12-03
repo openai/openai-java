@@ -17,7 +17,7 @@ internal class SessionResourceTest {
             SessionResource.builder()
                 .id("id")
                 .expiresAt(0L)
-                .model(SessionResource.Model.GPT_LIVE_1)
+                .model(SessionResource.Model.GPT_LIVE_1_1)
                 .audio(
                     SessionResource.Audio.builder()
                         .audioPcmFormat(AudioFormat.AudioPcm.Rate._16000)
@@ -78,7 +78,7 @@ internal class SessionResourceTest {
 
         assertThat(sessionResource.id()).contains("id")
         assertThat(sessionResource.expiresAt()).contains(0L)
-        assertThat(sessionResource.model()).contains(SessionResource.Model.GPT_LIVE_1)
+        assertThat(sessionResource.model()).contains(SessionResource.Model.GPT_LIVE_1_1)
         assertThat(sessionResource.audio())
             .contains(
                 SessionResource.Audio.builder()

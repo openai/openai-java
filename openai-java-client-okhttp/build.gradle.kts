@@ -16,9 +16,8 @@ tasks.withType<KotlinCompile>().configureEach {
 }
 
 // WireMock tests already require Java 17. Keep the SDK's Java 8 target unchanged.
-tasks.named<JavaCompile>("compileTestJava") {
-    options.release.set(17)
-}
+tasks.named<JavaCompile>("compileTestJava") { options.release.set(17) }
+
 tasks.named<KotlinCompile>("compileTestKotlin") {
     friendPaths.from(project(":openai-java-core").layout.buildDirectory.dir("classes/kotlin/full-only"))
     compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
@@ -51,6 +50,7 @@ dependencies {
     api(project(":openai-java-http-okhttp"))
 
     testImplementation(kotlin("test"))
+    testImplementation("org.junit.jupiter:junit-jupiter-params")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("org.assertj:assertj-core:3.27.7")
     testImplementation(platform(libs.jackson.bom))

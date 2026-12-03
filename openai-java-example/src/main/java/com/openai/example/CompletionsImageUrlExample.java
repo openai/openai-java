@@ -36,7 +36,7 @@ public final class CompletionsImageUrlExample {
                         .text("Describe this image.")
                         .build());
         ChatCompletionCreateParams createParams = ChatCompletionCreateParams.builder()
-                .model(ChatModel.GPT_4O_MINI)
+                .model(ChatModel.GPT_6_2_SOL)
                 .maxCompletionTokens(2048)
                 .addUserMessageOfArrayOfContentParts(List.of(questionContentPart, logoContentPart))
                 .build();

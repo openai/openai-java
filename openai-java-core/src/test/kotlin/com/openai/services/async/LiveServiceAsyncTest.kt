@@ -35,7 +35,7 @@ internal class LiveServiceAsyncTest {
                 LiveCreateParams.builder()
                     .session(
                         MediaSessionConfig.builder()
-                            .model(MediaSessionConfig.Model.GPT_LIVE_1)
+                            .model(MediaSessionConfig.Model.GPT_LIVE_1_1)
                             .audio(
                                 MediaSessionConfig.Audio.builder()
                                     .output(
@@ -58,6 +58,7 @@ internal class LiveServiceAsyncTest {
                             .delegation(
                                 ClientDelegation.builder().acknowledgementDelayMs(0L).build()
                             )
+                            .idleTimeoutS(5L)
                             .addInput(
                                 InitialItem.Developer.builder()
                                     .addContent(
@@ -96,6 +97,9 @@ internal class LiveServiceAsyncTest {
                                         DecisionTrigger.EventType.SESSION_INPUT_TRANSCRIPT_DELTA
                                     )
                                     .build()
+                            )
+                            .wakePolicy(
+                                MediaSessionConfig.WakePolicy.builder().vadThreshold(0.0).build()
                             )
                             .build()
                     )

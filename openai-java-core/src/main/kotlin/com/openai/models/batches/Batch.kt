@@ -351,8 +351,7 @@ private constructor(
 
     /**
      * Set of 16 key-value pairs that can be attached to an object. This can be useful for storing
-     * additional information about the object in a structured format, and querying for objects via
-     * API or the dashboard.
+     * additional information about the object in a structured format.
      *
      * Keys are strings with a maximum length of 64 characters. Values are strings with a maximum
      * length of 512 characters. Returns empty if the JSON property is missing or null.
@@ -367,10 +366,10 @@ private constructor(
     fun metadataOrThrow(): Metadata = metadata.getRequired("metadata")
 
     /**
-     * Model ID used to process the batch, like `gpt-6-astra`. OpenAI offers a wide range of models
-     * with different capabilities, performance characteristics, and price points. Refer to the
-     * [model guide](https://developers.openai.com/api/docs/models) to browse and compare available
-     * models. Returns empty if the JSON property is missing or null.
+     * Model ID used to process the batch, like `gpt-6.2-astra`. OpenAI offers a wide range of
+     * models with different capabilities, performance characteristics, and price points. Refer to
+     * the [model guide](https://developers.openai.com/api/docs/models) to browse and compare
+     * available models. Returns empty if the JSON property is missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
@@ -952,8 +951,7 @@ private constructor(
 
         /**
          * Set of 16 key-value pairs that can be attached to an object. This can be useful for
-         * storing additional information about the object in a structured format, and querying for
-         * objects via API or the dashboard.
+         * storing additional information about the object in a structured format.
          *
          * Keys are strings with a maximum length of 64 characters. Values are strings with a
          * maximum length of 512 characters.
@@ -973,7 +971,7 @@ private constructor(
         fun metadata(metadata: JsonField<Metadata>) = apply { this.metadata = metadata }
 
         /**
-         * Model ID used to process the batch, like `gpt-6-astra`. OpenAI offers a wide range of
+         * Model ID used to process the batch, like `gpt-6.2-astra`. OpenAI offers a wide range of
          * models with different capabilities, performance characteristics, and price points. Refer
          * to the [model guide](https://developers.openai.com/api/docs/models) to browse and compare
          * available models.
@@ -1585,8 +1583,7 @@ private constructor(
 
     /**
      * Set of 16 key-value pairs that can be attached to an object. This can be useful for storing
-     * additional information about the object in a structured format, and querying for objects via
-     * API or the dashboard.
+     * additional information about the object in a structured format.
      *
      * Keys are strings with a maximum length of 64 characters. Values are strings with a maximum
      * length of 512 characters.

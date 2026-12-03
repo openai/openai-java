@@ -33,6 +33,8 @@ import com.openai.services.blocking.admin.organization.projects.DataRetentionSer
 import com.openai.services.blocking.admin.organization.projects.DataRetentionServiceImpl
 import com.openai.services.blocking.admin.organization.projects.GroupService
 import com.openai.services.blocking.admin.organization.projects.GroupServiceImpl
+import com.openai.services.blocking.admin.organization.projects.HealthService
+import com.openai.services.blocking.admin.organization.projects.HealthServiceImpl
 import com.openai.services.blocking.admin.organization.projects.HostedToolPermissionService
 import com.openai.services.blocking.admin.organization.projects.HostedToolPermissionServiceImpl
 import com.openai.services.blocking.admin.organization.projects.ModelPermissionService
@@ -97,6 +99,8 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
 
     private val certificates: CertificateService by lazy { CertificateServiceImpl(clientOptions) }
 
+    private val health: HealthService by lazy { HealthServiceImpl(clientOptions) }
+
     override fun withRawResponse(): ProjectService.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): ProjectService =
@@ -127,6 +131,8 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
     override fun spendAlerts(): SpendAlertService = spendAlerts
 
     override fun certificates(): CertificateService = certificates
+
+    override fun health(): HealthService = health
 
     override fun create(params: ProjectCreateParams, requestOptions: RequestOptions): Project =
         // post /organization/projects
@@ -206,6 +212,10 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
             CertificateServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val health: HealthService.WithRawResponse by lazy {
+            HealthServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): ProjectService.WithRawResponse =
@@ -240,6 +250,8 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
         override fun spendAlerts(): SpendAlertService.WithRawResponse = spendAlerts
 
         override fun certificates(): CertificateService.WithRawResponse = certificates
+
+        override fun health(): HealthService.WithRawResponse = health
 
         private val createHandler: Handler<Project> = jsonHandler<Project>(clientOptions.jsonMapper)
 

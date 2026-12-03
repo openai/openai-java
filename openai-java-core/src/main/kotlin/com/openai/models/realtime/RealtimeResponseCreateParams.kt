@@ -187,8 +187,7 @@ private constructor(
 
     /**
      * Set of 16 key-value pairs that can be attached to an object. This can be useful for storing
-     * additional information about the object in a structured format, and querying for objects via
-     * API or the dashboard.
+     * additional information about the object in a structured format.
      *
      * Keys are strings with a maximum length of 64 characters. Values are strings with a maximum
      * length of 512 characters. Returns empty if the JSON property is missing or null.
@@ -235,17 +234,21 @@ private constructor(
 
     /**
      * Reference to a prompt template and its variables.
-     * [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
-     * Returns empty if the JSON property is missing or null.
+     *
+     * This field is deprecated in favor of
+     * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+     * OpenAI scheduled the shutdown of saved prompts for November 30, 2026. Returns empty if the
+     * JSON property is missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
+    @Deprecated("deprecated")
     fun prompt(): java.util.Optional<ResponsePrompt> = prompt.getOptional("prompt")
 
     /**
      * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun promptOrThrow(): ResponsePrompt = prompt.getRequired("prompt")
+    @Deprecated("deprecated") fun promptOrThrow(): ResponsePrompt = prompt.getRequired("prompt")
 
     /**
      * Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`. Returns empty
@@ -360,7 +363,10 @@ private constructor(
      *
      * Unlike [prompt], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("prompt") @ExcludeMissing fun _prompt(): JsonField<ResponsePrompt> = prompt
+    @Deprecated("deprecated")
+    @JsonProperty("prompt")
+    @ExcludeMissing
+    fun _prompt(): JsonField<ResponsePrompt> = prompt
 
     /**
      * Returns the raw JSON value of [reasoning].
@@ -697,8 +703,7 @@ private constructor(
 
         /**
          * Set of 16 key-value pairs that can be attached to an object. This can be useful for
-         * storing additional information about the object in a structured format, and querying for
-         * objects via API or the dashboard.
+         * storing additional information about the object in a structured format.
          *
          * Keys are strings with a maximum length of 64 characters. Values are strings with a
          * maximum length of 512 characters.
@@ -767,11 +772,16 @@ private constructor(
 
         /**
          * Reference to a prompt template and its variables.
-         * [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+         *
+         * This field is deprecated in favor of
+         * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+         * OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
          */
+        @Deprecated("deprecated")
         fun prompt(prompt: ResponsePrompt?) = prompt(JsonField.ofNullable(prompt))
 
         /** Alias for calling [Builder.prompt] with `prompt.orElse(null)`. */
+        @Deprecated("deprecated")
         fun prompt(prompt: Optional<ResponsePrompt>) = prompt(prompt.getOrNull())
 
         /**
@@ -781,6 +791,7 @@ private constructor(
          * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
+        @Deprecated("deprecated")
         fun prompt(prompt: JsonField<ResponsePrompt>) = apply { this.prompt = prompt }
 
         /** Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`. */
@@ -1329,8 +1340,7 @@ private constructor(
 
     /**
      * Set of 16 key-value pairs that can be attached to an object. This can be useful for storing
-     * additional information about the object in a structured format, and querying for objects via
-     * API or the dashboard.
+     * additional information about the object in a structured format.
      *
      * Keys are strings with a maximum length of 64 characters. Values are strings with a maximum
      * length of 512 characters.

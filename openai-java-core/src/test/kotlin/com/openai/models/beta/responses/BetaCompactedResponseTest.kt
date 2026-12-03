@@ -103,6 +103,8 @@ internal class BetaCompactedResponseTest {
                         .contextCompression(BetaCompactedResponse.Image.ContextCompression.DISABLED)
                         .build()
                 )
+                .safetyIdentifier("compact-review-example-001")
+                .serviceTier("service_tier")
                 .build()
 
         assertThat(betaCompactedResponse.id()).contains("resp_001")
@@ -196,6 +198,8 @@ internal class BetaCompactedResponseTest {
                     .contextCompression(BetaCompactedResponse.Image.ContextCompression.DISABLED)
                     .build()
             )
+        assertThat(betaCompactedResponse.safetyIdentifier()).contains("compact-review-example-001")
+        assertThat(betaCompactedResponse.serviceTier()).contains("service_tier")
 
         val jsonMapper = jsonMapper()
 

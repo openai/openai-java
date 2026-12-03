@@ -159,10 +159,10 @@ private constructor(
     fun previousResponseIdOrThrow(): String = body.previousResponseIdOrThrow()
 
     /** @see Body.prompt */
-    fun prompt(): java.util.Optional<BetaResponsePrompt> = body.prompt()
+    @Deprecated("deprecated") fun prompt(): java.util.Optional<BetaResponsePrompt> = body.prompt()
 
     /** @see Body.promptOrThrow */
-    fun promptOrThrow(): BetaResponsePrompt = body.promptOrThrow()
+    @Deprecated("deprecated") fun promptOrThrow(): BetaResponsePrompt = body.promptOrThrow()
 
     /** @see Body.promptCacheKey */
     fun promptCacheKey(): java.util.Optional<String> = body.promptCacheKey()
@@ -391,7 +391,7 @@ private constructor(
      *
      * Unlike [prompt], this method doesn't throw if the JSON field has an unexpected type.
      */
-    fun _prompt(): JsonField<BetaResponsePrompt> = body._prompt()
+    @Deprecated("deprecated") fun _prompt(): JsonField<BetaResponsePrompt> = body._prompt()
 
     /**
      * Returns the raw JSON value of [promptCacheKey].
@@ -852,8 +852,7 @@ private constructor(
 
         /**
          * Set of 16 key-value pairs that can be attached to an object. This can be useful for
-         * storing additional information about the object in a structured format, and querying for
-         * objects via API or the dashboard.
+         * storing additional information about the object in a structured format.
          *
          * Keys are strings with a maximum length of 64 characters. Values are strings with a
          * maximum length of 512 characters.
@@ -873,10 +872,10 @@ private constructor(
         fun metadata(metadata: JsonField<Metadata>) = apply { body.metadata(metadata) }
 
         /**
-         * Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide range of
-         * models with different capabilities, performance characteristics, and price points. Refer
-         * to the [model guide](https://developers.openai.com/api/docs/models) to browse and compare
-         * available models.
+         * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide range
+         * of models with different capabilities, performance characteristics, and price points.
+         * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
+         * compare available models.
          */
         fun model(model: Model) = apply { body.model(model) }
 
@@ -983,11 +982,16 @@ private constructor(
 
         /**
          * Reference to a prompt template and its variables.
-         * [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+         *
+         * This field is deprecated in favor of
+         * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+         * OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
          */
+        @Deprecated("deprecated")
         fun prompt(prompt: BetaResponsePrompt?) = apply { body.prompt(prompt) }
 
         /** Alias for calling [Builder.prompt] with `prompt.orElse(null)`. */
+        @Deprecated("deprecated")
         fun prompt(prompt: Optional<BetaResponsePrompt>) = prompt(prompt.getOrNull())
 
         /**
@@ -997,6 +1001,7 @@ private constructor(
          * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
+        @Deprecated("deprecated")
         fun prompt(prompt: JsonField<BetaResponsePrompt>) = apply { body.prompt(prompt) }
 
         /**
@@ -2099,8 +2104,7 @@ private constructor(
 
         /**
          * Set of 16 key-value pairs that can be attached to an object. This can be useful for
-         * storing additional information about the object in a structured format, and querying for
-         * objects via API or the dashboard.
+         * storing additional information about the object in a structured format.
          *
          * Keys are strings with a maximum length of 64 characters. Values are strings with a
          * maximum length of 512 characters. Returns empty if the JSON property is missing or null.
@@ -2116,10 +2120,10 @@ private constructor(
         fun metadataOrThrow(): Metadata = metadata.getRequired("metadata")
 
         /**
-         * Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide range of
-         * models with different capabilities, performance characteristics, and price points. Refer
-         * to the [model guide](https://developers.openai.com/api/docs/models) to browse and compare
-         * available models. Returns empty if the JSON property is missing or null.
+         * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide range
+         * of models with different capabilities, performance characteristics, and price points.
+         * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
+         * compare available models. Returns empty if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -2196,17 +2200,22 @@ private constructor(
 
         /**
          * Reference to a prompt template and its variables.
-         * [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
-         * Returns empty if the JSON property is missing or null.
+         *
+         * This field is deprecated in favor of
+         * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+         * OpenAI scheduled the shutdown of saved prompts for November 30, 2026. Returns empty if
+         * the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
+        @Deprecated("deprecated")
         fun prompt(): java.util.Optional<BetaResponsePrompt> = prompt.getOptional("prompt")
 
         /**
          * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
          * invalid.
          */
+        @Deprecated("deprecated")
         fun promptOrThrow(): BetaResponsePrompt = prompt.getRequired("prompt")
 
         /**
@@ -2688,6 +2697,7 @@ private constructor(
          *
          * Unlike [prompt], this method doesn't throw if the JSON field has an unexpected type.
          */
+        @Deprecated("deprecated")
         @JsonProperty("prompt")
         @ExcludeMissing
         fun _prompt(): JsonField<BetaResponsePrompt> = prompt
@@ -3283,8 +3293,7 @@ private constructor(
 
             /**
              * Set of 16 key-value pairs that can be attached to an object. This can be useful for
-             * storing additional information about the object in a structured format, and querying
-             * for objects via API or the dashboard.
+             * storing additional information about the object in a structured format.
              *
              * Keys are strings with a maximum length of 64 characters. Values are strings with a
              * maximum length of 512 characters.
@@ -3304,7 +3313,7 @@ private constructor(
             fun metadata(metadata: JsonField<Metadata>) = apply { this.metadata = metadata }
 
             /**
-             * Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
+             * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide
              * range of models with different capabilities, performance characteristics, and price
              * points. Refer to the [model guide](https://developers.openai.com/api/docs/models) to
              * browse and compare available models.
@@ -3421,11 +3430,16 @@ private constructor(
 
             /**
              * Reference to a prompt template and its variables.
-             * [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+             *
+             * This field is deprecated in favor of
+             * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+             * OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
              */
+            @Deprecated("deprecated")
             fun prompt(prompt: BetaResponsePrompt?) = prompt(JsonField.ofNullable(prompt))
 
             /** Alias for calling [Builder.prompt] with `prompt.orElse(null)`. */
+            @Deprecated("deprecated")
             fun prompt(prompt: Optional<BetaResponsePrompt>) = prompt(prompt.getOrNull())
 
             /**
@@ -3435,6 +3449,7 @@ private constructor(
              * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
+            @Deprecated("deprecated")
             fun prompt(prompt: JsonField<BetaResponsePrompt>) = apply { this.prompt = prompt }
 
             /**
@@ -6150,8 +6165,7 @@ private constructor(
 
     /**
      * Set of 16 key-value pairs that can be attached to an object. This can be useful for storing
-     * additional information about the object in a structured format, and querying for objects via
-     * API or the dashboard.
+     * additional information about the object in a structured format.
      *
      * Keys are strings with a maximum length of 64 characters. Values are strings with a maximum
      * length of 512 characters.
@@ -6283,7 +6297,7 @@ private constructor(
     }
 
     /**
-     * Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide range of
+     * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide range of
      * models with different capabilities, performance characteristics, and price points. Refer to
      * the [model guide](https://developers.openai.com/api/docs/models) to browse and compare
      * available models.
@@ -6860,6 +6874,14 @@ private constructor(
 
             @JvmField val GPT_6_2_ASTRA_LAW = of("gpt-6.2-astra-law")
 
+            @JvmField val GPT_6_ASTRA_HEALTHCARE = of("gpt-6-astra-healthcare")
+
+            @JvmField val GPT_6_1_SOL_HEALTHCARE = of("gpt-6.1-sol-healthcare")
+
+            @JvmField val GPT_6_2_ASTRA_HEALTHCARE = of("gpt-6.2-astra-healthcare")
+
+            @JvmField val GPT_6_2_SOL_HEALTHCARE = of("gpt-6.2-sol-healthcare")
+
             @JvmStatic fun of(value: String) = Model(JsonField.of(value))
         }
 
@@ -7226,6 +7248,10 @@ private constructor(
             GPT_ROSALIND_RESEARCH,
             GPT_6_ROSALIND,
             GPT_6_2_ASTRA_LAW,
+            GPT_6_ASTRA_HEALTHCARE,
+            GPT_6_1_SOL_HEALTHCARE,
+            GPT_6_2_ASTRA_HEALTHCARE,
+            GPT_6_2_SOL_HEALTHCARE,
         }
 
         /**
@@ -7599,6 +7625,10 @@ private constructor(
             GPT_ROSALIND_RESEARCH,
             GPT_6_ROSALIND,
             GPT_6_2_ASTRA_LAW,
+            GPT_6_ASTRA_HEALTHCARE,
+            GPT_6_1_SOL_HEALTHCARE,
+            GPT_6_2_ASTRA_HEALTHCARE,
+            GPT_6_2_SOL_HEALTHCARE,
             /** An enum member indicating that [Model] was instantiated with an unknown value. */
             _UNKNOWN,
         }
@@ -7724,6 +7754,10 @@ private constructor(
                 GPT_ROSALIND_RESEARCH -> Value.GPT_ROSALIND_RESEARCH
                 GPT_6_ROSALIND -> Value.GPT_6_ROSALIND
                 GPT_6_2_ASTRA_LAW -> Value.GPT_6_2_ASTRA_LAW
+                GPT_6_ASTRA_HEALTHCARE -> Value.GPT_6_ASTRA_HEALTHCARE
+                GPT_6_1_SOL_HEALTHCARE -> Value.GPT_6_1_SOL_HEALTHCARE
+                GPT_6_2_ASTRA_HEALTHCARE -> Value.GPT_6_2_ASTRA_HEALTHCARE
+                GPT_6_2_SOL_HEALTHCARE -> Value.GPT_6_2_SOL_HEALTHCARE
                 else -> Value._UNKNOWN
             }
 
@@ -7850,6 +7884,10 @@ private constructor(
                 GPT_ROSALIND_RESEARCH -> Known.GPT_ROSALIND_RESEARCH
                 GPT_6_ROSALIND -> Known.GPT_6_ROSALIND
                 GPT_6_2_ASTRA_LAW -> Known.GPT_6_2_ASTRA_LAW
+                GPT_6_ASTRA_HEALTHCARE -> Known.GPT_6_ASTRA_HEALTHCARE
+                GPT_6_1_SOL_HEALTHCARE -> Known.GPT_6_1_SOL_HEALTHCARE
+                GPT_6_2_ASTRA_HEALTHCARE -> Known.GPT_6_2_ASTRA_HEALTHCARE
+                GPT_6_2_SOL_HEALTHCARE -> Known.GPT_6_2_SOL_HEALTHCARE
                 else -> throw OpenAIInvalidDataException("Unknown Model: $value")
             }
 

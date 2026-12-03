@@ -827,9 +827,7 @@ private constructor(
             )
 
             /**
-             * Context compaction settings. Omit to keep the current settings. A supplied object
-             * replaces the settings; null or an empty object uses blocking compaction. Returns
-             * empty if the JSON property is missing or null.
+             * Context compaction settings. Returns empty if the JSON property is missing or null.
              *
              * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
@@ -947,7 +945,7 @@ private constructor(
 
             /**
              * Tools available to the agent. Omit to inherit, or pass null to clear them. The
-             * resolved tool list must fit within 3 MiB (3,145,728 bytes) of compact UTF-8 JSON.
+             * resolved tool list must fit within 8 MiB (8,388,608 bytes) of compact UTF-8 JSON.
              * Returns empty if the JSON property is missing or null.
              *
              * @throws OpenAIInvalidDataException if the value has an unexpected type.
@@ -1114,10 +1112,7 @@ private constructor(
                     additionalProperties = agent.additionalProperties.toMutableMap()
                 }
 
-                /**
-                 * Context compaction settings. Omit to keep the current settings. A supplied object
-                 * replaces the settings; null or an empty object uses blocking compaction.
-                 */
+                /** Context compaction settings. */
                 fun compaction(compaction: Compaction?) =
                     compaction(JsonField.ofNullable(compaction))
 
@@ -1265,7 +1260,7 @@ private constructor(
 
                 /**
                  * Tools available to the agent. Omit to inherit, or pass null to clear them. The
-                 * resolved tool list must fit within 3 MiB (3,145,728 bytes) of compact UTF-8 JSON.
+                 * resolved tool list must fit within 8 MiB (8,388,608 bytes) of compact UTF-8 JSON.
                  */
                 fun tools(tools: List<AgentToolParam>?) = tools(JsonField.ofNullable(tools))
 
@@ -1419,10 +1414,7 @@ private constructor(
                     (text.asKnown().getOrNull()?.validity() ?: 0) +
                     (tools.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
 
-            /**
-             * Context compaction settings. Omit to keep the current settings. A supplied object
-             * replaces the settings; null or an empty object uses blocking compaction.
-             */
+            /** Context compaction settings. */
             class Compaction
             @JsonCreator(mode = JsonCreator.Mode.DISABLED)
             private constructor(
@@ -1438,9 +1430,8 @@ private constructor(
                 ) : this(async, mutableMapOf())
 
                 /**
-                 * Whether to compact context in the background. Omission or null defaults to false.
-                 * Set to true to enable background compaction. Background compaction may increase
-                 * token usage. Returns empty if the JSON property is missing or null.
+                 * Accepted for compatibility and ignored. Context compaction is always blocking.
+                 * Returns empty if the JSON property is missing or null.
                  *
                  * @throws OpenAIInvalidDataException if the value has an unexpected type.
                  */
@@ -1505,9 +1496,8 @@ private constructor(
                     }
 
                     /**
-                     * Whether to compact context in the background. Omission or null defaults to
-                     * false. Set to true to enable background compaction. Background compaction may
-                     * increase token usage.
+                     * Accepted for compatibility and ignored. Context compaction is always
+                     * blocking.
                      */
                     fun async(async: Boolean?) = async(JsonField.ofNullable(async))
 

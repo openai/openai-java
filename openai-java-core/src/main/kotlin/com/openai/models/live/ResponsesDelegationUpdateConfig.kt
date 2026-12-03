@@ -7123,8 +7123,11 @@ private constructor(
                         networkPolicy.getRequired("network_policy")
 
                     /**
-                     * An optional list of skills referenced by id or inline data. Returns empty if
-                     * the JSON property is missing or null.
+                     * An optional list of skills referenced by id or inline data. Across all inline
+                     * skills in this list, decoded ZIP data must total at most 50 MiB and Base64
+                     * text must total at most 70,254,592 characters, including line breaks. Skill
+                     * references do not count toward these limits. Returns empty if the JSON
+                     * property is missing or null.
                      *
                      * @throws OpenAIInvalidDataException if the value has an unexpected type.
                      */
@@ -7352,7 +7355,12 @@ private constructor(
                                     .build()
                             )
 
-                        /** An optional list of skills referenced by id or inline data. */
+                        /**
+                         * An optional list of skills referenced by id or inline data. Across all
+                         * inline skills in this list, decoded ZIP data must total at most 50 MiB
+                         * and Base64 text must total at most 70,254,592 characters, including line
+                         * breaks. Skill references do not count toward these limits.
+                         */
                         fun skills(skills: List<Skill>?) = skills(JsonField.ofNullable(skills))
 
                         /** Alias for calling [Builder.skills] with `skills.orElse(null)`. */
