@@ -51,11 +51,11 @@ interface ApiKeyService {
     ): ProjectApiKey
 
     /**
-     * Updates the scopes and/or expiration of an existing API key in the project, including a
-     * service-account-owned key. Requires permission to write project API keys.
+     * Updates the scopes, expiration, or monthly hard spend limit of an existing project API key,
+     * including keys owned by service accounts. Requires permission to write project API keys.
      *
-     * Provide at least one of `scopes` or `expires_in_seconds`. Omitted fields stay unchanged;
-     * neither field accepts `null`. Both changes are saved together.
+     * Provide at least one of `scopes`, `expires_in_seconds`, or `spend_limit`. Omitted fields stay
+     * unchanged. Set `spend_limit` to `null` to remove the limit.
      *
      * `scopes` replaces the key's scope restrictions using the same scope identifiers as the
      * dashboard. An empty array means All permissions, subject to the owner's effective access; it
