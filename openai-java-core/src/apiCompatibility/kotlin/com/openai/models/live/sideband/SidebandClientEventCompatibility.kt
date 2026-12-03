@@ -13,6 +13,7 @@ import com.openai.models.live.CommentaryAppendEvent
 import com.openai.models.live.DecisionCreateEvent
 import com.openai.models.live.DecisionItemCreateEvent
 import com.openai.models.live.DecisionItemDeleteEvent
+import com.openai.models.live.DecisionQuestion
 import com.openai.models.live.DecisionTrigger
 import com.openai.models.live.FunctionTool
 import com.openai.models.live.InputAudioMuteEvent
@@ -105,7 +106,7 @@ internal class SidebandClientEventCompatibility {
                                 .decisions(
                                     DecisionTrigger.Decisions.builder()
                                         .addQuestion(
-                                            DecisionTrigger.Decisions.Question.Predicate.builder()
+                                            DecisionQuestion.Predicate.builder()
                                                 .instructions("string")
                                                 .name("name")
                                                 .build()
@@ -211,8 +212,7 @@ internal class SidebandClientEventCompatibility {
                                     .decisions(
                                         DecisionTrigger.Decisions.builder()
                                             .addQuestion(
-                                                DecisionTrigger.Decisions.Question.Predicate
-                                                    .builder()
+                                                DecisionQuestion.Predicate.builder()
                                                     .instructions("string")
                                                     .name("name")
                                                     .build()

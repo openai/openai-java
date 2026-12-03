@@ -19,6 +19,7 @@ import com.openai.models.live.DataChannelConfig
 import com.openai.models.live.DecisionEvent
 import com.openai.models.live.DecisionItemCreatedEvent
 import com.openai.models.live.DecisionItemDeletedEvent
+import com.openai.models.live.DecisionQuestion
 import com.openai.models.live.DecisionTrigger
 import com.openai.models.live.DelegationCreatedEvent
 import com.openai.models.live.Error
@@ -90,7 +91,7 @@ internal class ForkServerEventCompatibility {
                                 .decisions(
                                     DecisionTrigger.Decisions.builder()
                                         .addQuestion(
-                                            DecisionTrigger.Decisions.Question.Predicate.builder()
+                                            DecisionQuestion.Predicate.builder()
                                                 .instructions("string")
                                                 .name("name")
                                                 .build()
@@ -181,8 +182,7 @@ internal class ForkServerEventCompatibility {
                                     .decisions(
                                         DecisionTrigger.Decisions.builder()
                                             .addQuestion(
-                                                DecisionTrigger.Decisions.Question.Predicate
-                                                    .builder()
+                                                DecisionQuestion.Predicate.builder()
                                                     .instructions("string")
                                                     .name("name")
                                                     .build()
@@ -288,7 +288,7 @@ internal class ForkServerEventCompatibility {
                                 .decisions(
                                     DecisionTrigger.Decisions.builder()
                                         .addQuestion(
-                                            DecisionTrigger.Decisions.Question.Predicate.builder()
+                                            DecisionQuestion.Predicate.builder()
                                                 .instructions("string")
                                                 .name("name")
                                                 .build()
@@ -417,8 +417,7 @@ internal class ForkServerEventCompatibility {
                                     .decisions(
                                         DecisionTrigger.Decisions.builder()
                                             .addQuestion(
-                                                DecisionTrigger.Decisions.Question.Predicate
-                                                    .builder()
+                                                DecisionQuestion.Predicate.builder()
                                                     .instructions("string")
                                                     .name("name")
                                                     .build()
@@ -1665,7 +1664,7 @@ internal class ForkServerEventCompatibility {
                                 .decisions(
                                     DecisionTrigger.Decisions.builder()
                                         .addQuestion(
-                                            DecisionTrigger.Decisions.Question.Predicate.builder()
+                                            DecisionQuestion.Predicate.builder()
                                                 .instructions("string")
                                                 .name("name")
                                                 .build()
@@ -1758,8 +1757,7 @@ internal class ForkServerEventCompatibility {
                                     .decisions(
                                         DecisionTrigger.Decisions.builder()
                                             .addQuestion(
-                                                DecisionTrigger.Decisions.Question.Predicate
-                                                    .builder()
+                                                DecisionQuestion.Predicate.builder()
                                                     .instructions("string")
                                                     .name("name")
                                                     .build()
