@@ -146,7 +146,7 @@ internal class UsageServiceTest {
                 .build()
         val usageService = client.admin().organization().usage()
 
-        val response =
+        val usageCostsResponse =
             usageService.costs(
                 UsageCostsParams.builder()
                     .startTime(0L)
@@ -161,7 +161,7 @@ internal class UsageServiceTest {
                     .build()
             )
 
-        response.validate()
+        usageCostsResponse.validate()
     }
 
     @Test
