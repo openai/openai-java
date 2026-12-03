@@ -63,6 +63,14 @@ private constructor(
     fun expiresInSeconds(): Optional<Long> = body.expiresInSeconds()
 
     /**
+     * The monthly hard spend limit to set on the API key.
+     *
+     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun spendLimit(): Optional<SpendLimit> = body.spendLimit()
+
+    /**
      * Returns the raw JSON value of [name].
      *
      * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
@@ -84,6 +92,13 @@ private constructor(
      * type.
      */
     fun _expiresInSeconds(): JsonField<Long> = body._expiresInSeconds()
+
+    /**
+     * Returns the raw JSON value of [spendLimit].
+     *
+     * Unlike [spendLimit], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _spendLimit(): JsonField<SpendLimit> = body._spendLimit()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
@@ -137,6 +152,7 @@ private constructor(
          * - [name]
          * - [createServiceAccountOnly]
          * - [expiresInSeconds]
+         * - [spendLimit]
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
@@ -213,6 +229,21 @@ private constructor(
         fun expiresInSeconds(expiresInSeconds: JsonField<Long>) = apply {
             body.expiresInSeconds(expiresInSeconds)
         }
+
+        /** The monthly hard spend limit to set on the API key. */
+        fun spendLimit(spendLimit: SpendLimit?) = apply { body.spendLimit(spendLimit) }
+
+        /** Alias for calling [Builder.spendLimit] with `spendLimit.orElse(null)`. */
+        fun spendLimit(spendLimit: Optional<SpendLimit>) = spendLimit(spendLimit.getOrNull())
+
+        /**
+         * Sets [Builder.spendLimit] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.spendLimit] with a well-typed [SpendLimit] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun spendLimit(spendLimit: JsonField<SpendLimit>) = apply { body.spendLimit(spendLimit) }
 
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
@@ -370,6 +401,7 @@ private constructor(
         private val name: JsonField<String>,
         private val createServiceAccountOnly: JsonField<Boolean>,
         private val expiresInSeconds: JsonField<Long>,
+        private val spendLimit: JsonField<SpendLimit>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -382,7 +414,10 @@ private constructor(
             @JsonProperty("expires_in_seconds")
             @ExcludeMissing
             expiresInSeconds: JsonField<Long> = JsonMissing.of(),
-        ) : this(name, createServiceAccountOnly, expiresInSeconds, mutableMapOf())
+            @JsonProperty("spend_limit")
+            @ExcludeMissing
+            spendLimit: JsonField<SpendLimit> = JsonMissing.of(),
+        ) : this(name, createServiceAccountOnly, expiresInSeconds, spendLimit, mutableMapOf())
 
         /**
          * The name of the service account being created.
@@ -413,6 +448,14 @@ private constructor(
         fun expiresInSeconds(): Optional<Long> = expiresInSeconds.getOptional("expires_in_seconds")
 
         /**
+         * The monthly hard spend limit to set on the API key.
+         *
+         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun spendLimit(): Optional<SpendLimit> = spendLimit.getOptional("spend_limit")
+
+        /**
          * Returns the raw JSON value of [name].
          *
          * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
@@ -439,6 +482,15 @@ private constructor(
         @ExcludeMissing
         fun _expiresInSeconds(): JsonField<Long> = expiresInSeconds
 
+        /**
+         * Returns the raw JSON value of [spendLimit].
+         *
+         * Unlike [spendLimit], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("spend_limit")
+        @ExcludeMissing
+        fun _spendLimit(): JsonField<SpendLimit> = spendLimit
+
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
             additionalProperties.put(key, value)
@@ -458,6 +510,7 @@ private constructor(
                 "name" to this.name,
                 "create_service_account_only" to this.createServiceAccountOnly,
                 "expires_in_seconds" to this.expiresInSeconds,
+                "spend_limit" to this.spendLimit,
             )
 
         /**
@@ -493,6 +546,7 @@ private constructor(
             private var name: JsonField<String>? = null
             private var createServiceAccountOnly: JsonField<Boolean> = JsonMissing.of()
             private var expiresInSeconds: JsonField<Long> = JsonMissing.of()
+            private var spendLimit: JsonField<SpendLimit> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
@@ -500,6 +554,7 @@ private constructor(
                 name = body.name
                 createServiceAccountOnly = body.createServiceAccountOnly
                 expiresInSeconds = body.expiresInSeconds
+                spendLimit = body.spendLimit
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
@@ -580,6 +635,23 @@ private constructor(
                 this.expiresInSeconds = expiresInSeconds
             }
 
+            /** The monthly hard spend limit to set on the API key. */
+            fun spendLimit(spendLimit: SpendLimit?) = spendLimit(JsonField.ofNullable(spendLimit))
+
+            /** Alias for calling [Builder.spendLimit] with `spendLimit.orElse(null)`. */
+            fun spendLimit(spendLimit: Optional<SpendLimit>) = spendLimit(spendLimit.getOrNull())
+
+            /**
+             * Sets [Builder.spendLimit] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.spendLimit] with a well-typed [SpendLimit] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun spendLimit(spendLimit: JsonField<SpendLimit>) = apply {
+                this.spendLimit = spendLimit
+            }
+
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
                 putAllAdditionalProperties(additionalProperties)
@@ -616,6 +688,7 @@ private constructor(
                     checkRequired("name", name),
                     createServiceAccountOnly,
                     expiresInSeconds,
+                    spendLimit,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -639,6 +712,7 @@ private constructor(
             name()
             createServiceAccountOnly()
             expiresInSeconds()
+            spendLimit().ifPresent { it.validate() }
             validated = true
         }
 
@@ -660,7 +734,8 @@ private constructor(
         internal fun validity(): Int =
             (if (name.asKnown().isPresent) 1 else 0) +
                 (if (createServiceAccountOnly.asKnown().isPresent) 1 else 0) +
-                (if (expiresInSeconds.asKnown().isPresent) 1 else 0)
+                (if (expiresInSeconds.asKnown().isPresent) 1 else 0) +
+                (spendLimit.asKnown().getOrNull()?.validity() ?: 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -671,17 +746,307 @@ private constructor(
                 name == other.name &&
                 createServiceAccountOnly == other.createServiceAccountOnly &&
                 expiresInSeconds == other.expiresInSeconds &&
+                spendLimit == other.spendLimit &&
                 additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy {
-            Objects.hash(name, createServiceAccountOnly, expiresInSeconds, additionalProperties)
+            Objects.hash(
+                name,
+                createServiceAccountOnly,
+                expiresInSeconds,
+                spendLimit,
+                additionalProperties,
+            )
         }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{name=$name, createServiceAccountOnly=$createServiceAccountOnly, expiresInSeconds=$expiresInSeconds, additionalProperties=$additionalProperties}"
+            "Body{name=$name, createServiceAccountOnly=$createServiceAccountOnly, expiresInSeconds=$expiresInSeconds, spendLimit=$spendLimit, additionalProperties=$additionalProperties}"
+    }
+
+    /** The monthly hard spend limit to set on the API key. */
+    class SpendLimit
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val currency: JsonValue,
+        private val interval: JsonValue,
+        private val thresholdAmount: JsonField<Long>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("currency") @ExcludeMissing currency: JsonValue = JsonMissing.of(),
+            @JsonProperty("interval") @ExcludeMissing interval: JsonValue = JsonMissing.of(),
+            @JsonProperty("threshold_amount")
+            @ExcludeMissing
+            thresholdAmount: JsonField<Long> = JsonMissing.of(),
+        ) : this(currency, interval, thresholdAmount, mutableMapOf())
+
+        /**
+         * The currency for the threshold amount. Currently, only `USD` is supported.
+         *
+         * Expected to always return the following:
+         * ```java
+         * JsonValue.from("USD")
+         * ```
+         *
+         * However, this method can be useful for debugging and logging (e.g. if the server
+         * responded with an unexpected value).
+         */
+        @JsonProperty("currency") @ExcludeMissing fun _currency(): JsonValue = currency
+
+        /**
+         * The time interval for evaluating spend against the threshold. Currently, only `month` is
+         * supported.
+         *
+         * Expected to always return the following:
+         * ```java
+         * JsonValue.from("month")
+         * ```
+         *
+         * However, this method can be useful for debugging and logging (e.g. if the server
+         * responded with an unexpected value).
+         */
+        @JsonProperty("interval") @ExcludeMissing fun _interval(): JsonValue = interval
+
+        /**
+         * The monthly hard spend limit amount, in USD cents.
+         *
+         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun thresholdAmount(): Long = thresholdAmount.getRequired("threshold_amount")
+
+        /**
+         * Returns the raw JSON value of [thresholdAmount].
+         *
+         * Unlike [thresholdAmount], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("threshold_amount")
+        @ExcludeMissing
+        fun _thresholdAmount(): JsonField<Long> = thresholdAmount
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "currency" to this.currency,
+                "interval" to this.interval,
+                "threshold_amount" to this.thresholdAmount,
+            )
+
+        /**
+         * Returns the legacy additional-properties view.
+         *
+         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
+         *   This accessor retains its legacy additional-properties behavior.
+         */
+        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of [SpendLimit].
+             *
+             * The following fields are required:
+             * ```java
+             * .thresholdAmount()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [SpendLimit]. */
+        class Builder internal constructor() {
+
+            private var currency: JsonValue = JsonValue.from("USD")
+            private var interval: JsonValue = JsonValue.from("month")
+            private var thresholdAmount: JsonField<Long>? = null
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(spendLimit: SpendLimit) = apply {
+                currency = spendLimit.currency
+                interval = spendLimit.interval
+                thresholdAmount = spendLimit.thresholdAmount
+                additionalProperties = spendLimit.additionalProperties.toMutableMap()
+            }
+
+            /**
+             * Sets the field to an arbitrary JSON value.
+             *
+             * It is usually unnecessary to call this method because the field defaults to the
+             * following:
+             * ```java
+             * JsonValue.from("USD")
+             * ```
+             *
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun currency(currency: JsonValue) = apply { this.currency = currency }
+
+            /**
+             * Sets the field to an arbitrary JSON value.
+             *
+             * It is usually unnecessary to call this method because the field defaults to the
+             * following:
+             * ```java
+             * JsonValue.from("month")
+             * ```
+             *
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun interval(interval: JsonValue) = apply { this.interval = interval }
+
+            /** The monthly hard spend limit amount, in USD cents. */
+            fun thresholdAmount(thresholdAmount: Long) =
+                thresholdAmount(JsonField.of(thresholdAmount))
+
+            /**
+             * Sets [Builder.thresholdAmount] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.thresholdAmount] with a well-typed [Long] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun thresholdAmount(thresholdAmount: JsonField<Long>) = apply {
+                this.thresholdAmount = thresholdAmount
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [SpendLimit].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .thresholdAmount()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): SpendLimit =
+                SpendLimit(
+                    currency,
+                    interval,
+                    checkRequired("thresholdAmount", thresholdAmount),
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): SpendLimit = apply {
+            if (validated) {
+                return@apply
+            }
+
+            _currency().let {
+                if (it != JsonValue.from("USD")) {
+                    throw OpenAIInvalidDataException("'currency' is invalid, received $it")
+                }
+            }
+            _interval().let {
+                if (it != JsonValue.from("month")) {
+                    throw OpenAIInvalidDataException("'interval' is invalid, received $it")
+                }
+            }
+            thresholdAmount()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            currency.let { if (it == JsonValue.from("USD")) 1 else 0 } +
+                interval.let { if (it == JsonValue.from("month")) 1 else 0 } +
+                (if (thresholdAmount.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is SpendLimit &&
+                currency == other.currency &&
+                interval == other.interval &&
+                thresholdAmount == other.thresholdAmount &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(currency, interval, thresholdAmount, additionalProperties)
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "SpendLimit{currency=$currency, interval=$interval, thresholdAmount=$thresholdAmount, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

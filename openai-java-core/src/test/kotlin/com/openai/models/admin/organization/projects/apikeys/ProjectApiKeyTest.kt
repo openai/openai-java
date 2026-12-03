@@ -4,6 +4,7 @@ package com.openai.models.admin.organization.projects.apikeys
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import com.openai.models.admin.organization.projects.ProjectApiKeySpendLimit
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -42,6 +43,16 @@ internal class ProjectApiKeyTest {
                 .ownerProjectAccess(ProjectApiKey.OwnerProjectAccess.ACTIVE)
                 .redactedValue("redacted_value")
                 .expiresAt(0L)
+                .spendLimit(
+                    ProjectApiKeySpendLimit.builder()
+                        .enforcement(
+                            ProjectApiKeySpendLimit.Enforcement.builder()
+                                .status(ProjectApiKeySpendLimit.Enforcement.Status.INACTIVE)
+                                .build()
+                        )
+                        .thresholdAmount(0L)
+                        .build()
+                )
                 .build()
 
         assertThat(projectApiKey.id()).isEqualTo("id")
@@ -75,6 +86,17 @@ internal class ProjectApiKeyTest {
             .isEqualTo(ProjectApiKey.OwnerProjectAccess.ACTIVE)
         assertThat(projectApiKey.redactedValue()).isEqualTo("redacted_value")
         assertThat(projectApiKey.expiresAt()).contains(0L)
+        assertThat(projectApiKey.spendLimit())
+            .contains(
+                ProjectApiKeySpendLimit.builder()
+                    .enforcement(
+                        ProjectApiKeySpendLimit.Enforcement.builder()
+                            .status(ProjectApiKeySpendLimit.Enforcement.Status.INACTIVE)
+                            .build()
+                    )
+                    .thresholdAmount(0L)
+                    .build()
+            )
 
         val jsonMapper = jsonMapper()
 

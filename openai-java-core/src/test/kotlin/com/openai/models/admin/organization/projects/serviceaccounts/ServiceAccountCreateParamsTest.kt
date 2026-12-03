@@ -14,6 +14,7 @@ internal class ServiceAccountCreateParamsTest {
             .name("name")
             .createServiceAccountOnly(true)
             .expiresInSeconds(1L)
+            .spendLimit(ServiceAccountCreateParams.SpendLimit.builder().thresholdAmount(1L).build())
             .build()
     }
 
@@ -35,6 +36,9 @@ internal class ServiceAccountCreateParamsTest {
                 .name("name")
                 .createServiceAccountOnly(true)
                 .expiresInSeconds(1L)
+                .spendLimit(
+                    ServiceAccountCreateParams.SpendLimit.builder().thresholdAmount(1L).build()
+                )
                 .build()
 
         val body = params._body()
@@ -42,6 +46,8 @@ internal class ServiceAccountCreateParamsTest {
         assertThat(body.name()).isEqualTo("name")
         assertThat(body.createServiceAccountOnly()).contains(true)
         assertThat(body.expiresInSeconds()).contains(1L)
+        assertThat(body.spendLimit())
+            .contains(ServiceAccountCreateParams.SpendLimit.builder().thresholdAmount(1L).build())
     }
 
     @Test

@@ -31,6 +31,9 @@ internal class ServiceAccountServiceAsyncTest {
                     .name("name")
                     .createServiceAccountOnly(true)
                     .expiresInSeconds(1L)
+                    .spendLimit(
+                        ServiceAccountCreateParams.SpendLimit.builder().thresholdAmount(1L).build()
+                    )
                     .build()
             )
 

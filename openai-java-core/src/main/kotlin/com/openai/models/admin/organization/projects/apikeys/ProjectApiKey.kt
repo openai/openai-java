@@ -15,6 +15,7 @@ import com.openai.core.JsonValue
 import com.openai.core.checkRequired
 import com.openai.core.collectAllProperties
 import com.openai.errors.OpenAIInvalidDataException
+import com.openai.models.admin.organization.projects.ProjectApiKeySpendLimit
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
@@ -33,6 +34,7 @@ private constructor(
     private val ownerProjectAccess: JsonField<OwnerProjectAccess>,
     private val redactedValue: JsonField<String>,
     private val expiresAt: JsonField<Long>,
+    private val spendLimit: JsonField<ProjectApiKeySpendLimit>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -53,6 +55,9 @@ private constructor(
         @ExcludeMissing
         redactedValue: JsonField<String> = JsonMissing.of(),
         @JsonProperty("expires_at") @ExcludeMissing expiresAt: JsonField<Long> = JsonMissing.of(),
+        @JsonProperty("spend_limit")
+        @ExcludeMissing
+        spendLimit: JsonField<ProjectApiKeySpendLimit> = JsonMissing.of(),
     ) : this(
         id,
         createdAt,
@@ -63,6 +68,7 @@ private constructor(
         ownerProjectAccess,
         redactedValue,
         expiresAt,
+        spendLimit,
         mutableMapOf(),
     )
 
@@ -143,6 +149,14 @@ private constructor(
     fun expiresAt(): Optional<Long> = expiresAt.getOptional("expires_at")
 
     /**
+     * Represents a hard spend limit configured for a project API key.
+     *
+     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun spendLimit(): Optional<ProjectApiKeySpendLimit> = spendLimit.getOptional("spend_limit")
+
+    /**
      * Returns the raw JSON value of [id].
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
@@ -203,6 +217,15 @@ private constructor(
      */
     @JsonProperty("expires_at") @ExcludeMissing fun _expiresAt(): JsonField<Long> = expiresAt
 
+    /**
+     * Returns the raw JSON value of [spendLimit].
+     *
+     * Unlike [spendLimit], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("spend_limit")
+    @ExcludeMissing
+    fun _spendLimit(): JsonField<ProjectApiKeySpendLimit> = spendLimit
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -228,6 +251,7 @@ private constructor(
             "owner_project_access" to this.ownerProjectAccess,
             "redacted_value" to this.redactedValue,
             "expires_at" to this.expiresAt,
+            "spend_limit" to this.spendLimit,
         )
 
     /**
@@ -274,6 +298,7 @@ private constructor(
         private var ownerProjectAccess: JsonField<OwnerProjectAccess>? = null
         private var redactedValue: JsonField<String>? = null
         private var expiresAt: JsonField<Long> = JsonMissing.of()
+        private var spendLimit: JsonField<ProjectApiKeySpendLimit> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -287,6 +312,7 @@ private constructor(
             ownerProjectAccess = projectApiKey.ownerProjectAccess
             redactedValue = projectApiKey.redactedValue
             expiresAt = projectApiKey.expiresAt
+            spendLimit = projectApiKey.spendLimit
             additionalProperties = projectApiKey.additionalProperties.toMutableMap()
         }
 
@@ -420,6 +446,25 @@ private constructor(
          */
         fun expiresAt(expiresAt: JsonField<Long>) = apply { this.expiresAt = expiresAt }
 
+        /** Represents a hard spend limit configured for a project API key. */
+        fun spendLimit(spendLimit: ProjectApiKeySpendLimit?) =
+            spendLimit(JsonField.ofNullable(spendLimit))
+
+        /** Alias for calling [Builder.spendLimit] with `spendLimit.orElse(null)`. */
+        fun spendLimit(spendLimit: Optional<ProjectApiKeySpendLimit>) =
+            spendLimit(spendLimit.getOrNull())
+
+        /**
+         * Sets [Builder.spendLimit] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.spendLimit] with a well-typed [ProjectApiKeySpendLimit]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun spendLimit(spendLimit: JsonField<ProjectApiKeySpendLimit>) = apply {
+            this.spendLimit = spendLimit
+        }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -467,6 +512,7 @@ private constructor(
                 checkRequired("ownerProjectAccess", ownerProjectAccess),
                 checkRequired("redactedValue", redactedValue),
                 expiresAt,
+                spendLimit,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -499,6 +545,7 @@ private constructor(
         ownerProjectAccess().validate()
         redactedValue()
         expiresAt()
+        spendLimit().ifPresent { it.validate() }
         validated = true
     }
 
@@ -525,7 +572,8 @@ private constructor(
             (owner.asKnown().getOrNull()?.validity() ?: 0) +
             (ownerProjectAccess.asKnown().getOrNull()?.validity() ?: 0) +
             (if (redactedValue.asKnown().isPresent) 1 else 0) +
-            (if (expiresAt.asKnown().isPresent) 1 else 0)
+            (if (expiresAt.asKnown().isPresent) 1 else 0) +
+            (spendLimit.asKnown().getOrNull()?.validity() ?: 0)
 
     class Owner
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -1760,6 +1808,7 @@ private constructor(
             ownerProjectAccess == other.ownerProjectAccess &&
             redactedValue == other.redactedValue &&
             expiresAt == other.expiresAt &&
+            spendLimit == other.spendLimit &&
             additionalProperties == other.additionalProperties
     }
 
@@ -1774,6 +1823,7 @@ private constructor(
             ownerProjectAccess,
             redactedValue,
             expiresAt,
+            spendLimit,
             additionalProperties,
         )
     }
@@ -1781,5 +1831,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ProjectApiKey{id=$id, createdAt=$createdAt, lastUsedAt=$lastUsedAt, name=$name, object_=$object_, owner=$owner, ownerProjectAccess=$ownerProjectAccess, redactedValue=$redactedValue, expiresAt=$expiresAt, additionalProperties=$additionalProperties}"
+        "ProjectApiKey{id=$id, createdAt=$createdAt, lastUsedAt=$lastUsedAt, name=$name, object_=$object_, owner=$owner, ownerProjectAccess=$ownerProjectAccess, redactedValue=$redactedValue, expiresAt=$expiresAt, spendLimit=$spendLimit, additionalProperties=$additionalProperties}"
 }

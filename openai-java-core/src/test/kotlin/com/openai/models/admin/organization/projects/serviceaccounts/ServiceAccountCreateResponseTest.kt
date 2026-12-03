@@ -4,6 +4,7 @@ package com.openai.models.admin.organization.projects.serviceaccounts
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import com.openai.models.admin.organization.projects.ProjectApiKeySpendLimit
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -21,6 +22,16 @@ internal class ServiceAccountCreateResponseTest {
                         .name("name")
                         .value("value")
                         .expiresAt(0L)
+                        .spendLimit(
+                            ProjectApiKeySpendLimit.builder()
+                                .enforcement(
+                                    ProjectApiKeySpendLimit.Enforcement.builder()
+                                        .status(ProjectApiKeySpendLimit.Enforcement.Status.INACTIVE)
+                                        .build()
+                                )
+                                .thresholdAmount(0L)
+                                .build()
+                        )
                         .build()
                 )
                 .createdAt(0L)
@@ -37,6 +48,16 @@ internal class ServiceAccountCreateResponseTest {
                     .name("name")
                     .value("value")
                     .expiresAt(0L)
+                    .spendLimit(
+                        ProjectApiKeySpendLimit.builder()
+                            .enforcement(
+                                ProjectApiKeySpendLimit.Enforcement.builder()
+                                    .status(ProjectApiKeySpendLimit.Enforcement.Status.INACTIVE)
+                                    .build()
+                            )
+                            .thresholdAmount(0L)
+                            .build()
+                    )
                     .build()
             )
         assertThat(serviceAccountCreateResponse.createdAt()).isEqualTo(0L)

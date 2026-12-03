@@ -30,6 +30,7 @@ internal class ApiKeyServiceAsyncTest {
                     .expiresInSeconds(1L)
                     .name("name")
                     .addScope("string")
+                    .spendLimit(ApiKeyCreateParams.SpendLimit.builder().thresholdAmount(1L).build())
                     .build()
             )
 
