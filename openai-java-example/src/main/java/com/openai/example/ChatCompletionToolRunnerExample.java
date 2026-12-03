@@ -33,7 +33,12 @@ public final class ChatCompletionToolRunnerExample {
                     .model("gpt-4.1")
                     .addUserMessage("What does the blue notebook cost?")
                     .build());
-            result.completion().choicesOrThrow().get(0).messageOrThrow().content().ifPresent(System.out::println);
+            result.completion()
+                    .choicesOrThrow()
+                    .get(0)
+                    .messageOrThrow()
+                    .content()
+                    .ifPresent(System.out::println);
         } finally {
             client.close();
         }
