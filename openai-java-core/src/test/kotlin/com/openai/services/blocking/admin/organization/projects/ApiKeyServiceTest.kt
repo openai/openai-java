@@ -51,6 +51,7 @@ internal class ApiKeyServiceTest {
                     .apiKeyId("api_key_id")
                     .expiresInSeconds(1L)
                     .addScope("api.all.read")
+                    .spendLimit(ApiKeyUpdateParams.SpendLimit.builder().thresholdAmount(1L).build())
                     .build()
             )
 

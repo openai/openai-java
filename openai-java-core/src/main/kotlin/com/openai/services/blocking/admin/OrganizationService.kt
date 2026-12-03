@@ -10,6 +10,7 @@ import com.openai.services.blocking.admin.organization.DataRetentionService
 import com.openai.services.blocking.admin.organization.ExternalKeyService
 import com.openai.services.blocking.admin.organization.ExternalStorageService
 import com.openai.services.blocking.admin.organization.GroupService
+import com.openai.services.blocking.admin.organization.HealthService
 import com.openai.services.blocking.admin.organization.InviteService
 import com.openai.services.blocking.admin.organization.ProjectService
 import com.openai.services.blocking.admin.organization.RoleService
@@ -78,6 +79,9 @@ interface OrganizationService {
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     fun projects(): ProjectService =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
+    fun health(): HealthService =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     /**
@@ -166,6 +170,11 @@ interface OrganizationService {
             )
 
         fun projects(): ProjectService.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
+        fun health(): HealthService.WithRawResponse =
             throw UnsupportedOperationException(
                 "Subservice is not supported by this implementation"
             )

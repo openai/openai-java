@@ -331,8 +331,7 @@ private constructor(
 
         /**
          * Set of 16 key-value pairs that can be attached to an object. This can be useful for
-         * storing additional information about the object in a structured format, and querying for
-         * objects via API or the dashboard.
+         * storing additional information about the object in a structured format.
          *
          * Keys are strings with a maximum length of 64 characters. Values are strings with a
          * maximum length of 512 characters.
@@ -391,7 +390,7 @@ private constructor(
          * A string of up to 64 characters that will be added to your fine-tuned model name.
          *
          * For example, a `suffix` of "custom-model-name" would produce a model name like
-         * `ft:gpt-4o-mini:openai:custom-model-name:7p4lURel`.
+         * `ft:gpt-4.1-mini-2025-04-14:openai:custom-model-name:7p4lURel`.
          */
         fun suffix(suffix: String?) = apply { body.suffix(suffix) }
 
@@ -709,8 +708,7 @@ private constructor(
 
         /**
          * Set of 16 key-value pairs that can be attached to an object. This can be useful for
-         * storing additional information about the object in a structured format, and querying for
-         * objects via API or the dashboard.
+         * storing additional information about the object in a structured format.
          *
          * Keys are strings with a maximum length of 64 characters. Values are strings with a
          * maximum length of 512 characters. Returns empty if the JSON property is missing or null.
@@ -758,8 +756,8 @@ private constructor(
          * A string of up to 64 characters that will be added to your fine-tuned model name.
          *
          * For example, a `suffix` of "custom-model-name" would produce a model name like
-         * `ft:gpt-4o-mini:openai:custom-model-name:7p4lURel`. Returns empty if the JSON property is
-         * missing or null.
+         * `ft:gpt-4.1-mini-2025-04-14:openai:custom-model-name:7p4lURel`. Returns empty if the JSON
+         * property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -1061,8 +1059,7 @@ private constructor(
 
             /**
              * Set of 16 key-value pairs that can be attached to an object. This can be useful for
-             * storing additional information about the object in a structured format, and querying
-             * for objects via API or the dashboard.
+             * storing additional information about the object in a structured format.
              *
              * Keys are strings with a maximum length of 64 characters. Values are strings with a
              * maximum length of 512 characters.
@@ -1123,7 +1120,7 @@ private constructor(
              * A string of up to 64 characters that will be added to your fine-tuned model name.
              *
              * For example, a `suffix` of "custom-model-name" would produce a model name like
-             * `ft:gpt-4o-mini:openai:custom-model-name:7p4lURel`.
+             * `ft:gpt-4.1-mini-2025-04-14:openai:custom-model-name:7p4lURel`.
              */
             fun suffix(suffix: String?) = suffix(JsonField.ofNullable(suffix))
 
@@ -3091,8 +3088,7 @@ private constructor(
 
     /**
      * Set of 16 key-value pairs that can be attached to an object. This can be useful for storing
-     * additional information about the object in a structured format, and querying for objects via
-     * API or the dashboard.
+     * additional information about the object in a structured format.
      *
      * Keys are strings with a maximum length of 64 characters. Values are strings with a maximum
      * length of 512 characters.

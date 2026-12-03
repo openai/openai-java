@@ -12,7 +12,7 @@ New vector-store file batches serialize the object discriminator as `vector_stor
 
 Stored-chat completion and message pages can have null first and last IDs. Use `page.response().lastId()` when reading a cursor from an empty page. GA and beta web-search calls can omit the outer action. Check `call.action()` before accessing an action variant.
 
-Batch output and error file IDs and the in-progress, expiry deadline, finalizing and completed timestamps can be null. Fine-tuning jobs can return a null seed. Eval runs can omit error details and return null model, name or usage statistics. An output-item sample can have a null error after success. Use the optional getters when these values are unavailable, and raw getters when a caller needs to distinguish an omitted field from explicit JSON null.
+Batch output and error file IDs and the in-progress, expiry deadline, finalizing and completed timestamps can be null. Fine-tuning jobs can return a null seed. Use the optional getters when these values are unavailable, and raw getters when a caller needs to distinguish an omitted field from explicit JSON null.
 
 Conversation response metadata exposes a map of properties. For example, read `conversation.metadataOrThrow()._allProperties().get(key)` and check the returned value before calling `asStringOrThrow()`.
 

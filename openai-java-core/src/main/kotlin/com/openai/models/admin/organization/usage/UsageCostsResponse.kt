@@ -8138,9 +8138,11 @@ private constructor(
                 private val apiKeyId: JsonField<String>,
                 private val apiSource: JsonField<ApiSource>,
                 private val lineItem: JsonField<String>,
+                private val model: JsonField<String>,
                 private val projectId: JsonField<String>,
                 private val quantity: JsonField<Double>,
                 private val quantityUnit: JsonField<CostQuantityUnit>,
+                private val tokenType: JsonField<String>,
                 private val userId: JsonField<String>,
                 private val additionalProperties: MutableMap<String, JsonValue>,
             ) {
@@ -8160,6 +8162,9 @@ private constructor(
                     @JsonProperty("line_item")
                     @ExcludeMissing
                     lineItem: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("model")
+                    @ExcludeMissing
+                    model: JsonField<String> = JsonMissing.of(),
                     @JsonProperty("project_id")
                     @ExcludeMissing
                     projectId: JsonField<String> = JsonMissing.of(),
@@ -8169,6 +8174,9 @@ private constructor(
                     @JsonProperty("quantity_unit")
                     @ExcludeMissing
                     quantityUnit: JsonField<CostQuantityUnit> = JsonMissing.of(),
+                    @JsonProperty("token_type")
+                    @ExcludeMissing
+                    tokenType: JsonField<String> = JsonMissing.of(),
                     @JsonProperty("user_id")
                     @ExcludeMissing
                     userId: JsonField<String> = JsonMissing.of(),
@@ -8178,9 +8186,11 @@ private constructor(
                     apiKeyId,
                     apiSource,
                     lineItem,
+                    model,
                     projectId,
                     quantity,
                     quantityUnit,
+                    tokenType,
                     userId,
                     mutableMapOf(),
                 )
@@ -8272,6 +8282,22 @@ private constructor(
                 fun lineItemOrThrow(): String = lineItem.getRequired("line_item")
 
                 /**
+                 * The model associated with the billed product, including purchased capacity. This
+                 * may differ from the model ID used in a request, including fine-tuned model IDs.
+                 * Null when line_item is null or a model association is unavailable or not
+                 * applicable. Returns empty if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun model(): java.util.Optional<String> = model.getOptional("model")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun modelOrThrow(): String = model.getRequired("model")
+
+                /**
                  * When `group_by=project_id`, this field provides the project ID of the grouped
                  * costs result. Returns empty if the JSON property is missing or null.
                  *
@@ -8315,6 +8341,24 @@ private constructor(
                  */
                 fun quantityUnitOrThrow(): CostQuantityUnit =
                     quantityUnit.getRequired("quantity_unit")
+
+                /**
+                 * The billed token category: `input`, `output`, `input_cached`,
+                 * `input_cache_write_30m`, `input_cache_write_12h`, or `total`. For inference
+                 * charges, `input` excludes separately billed cache reads and writes. For Scale
+                 * Tier purchases, these categories describe purchased capacity. Null when line_item
+                 * is null or when the category is unknown or inapplicable. Additional values may be
+                 * introduced in the future. Returns empty if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun tokenType(): java.util.Optional<String> = tokenType.getOptional("token_type")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun tokenTypeOrThrow(): String = tokenType.getRequired("token_type")
 
                 /**
                  * When `group_by=user_id`, this field provides the user ID of the grouped costs
@@ -8369,6 +8413,14 @@ private constructor(
                 fun _lineItem(): JsonField<String> = lineItem
 
                 /**
+                 * Returns the raw JSON value of [model].
+                 *
+                 * Unlike [model], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("model") @ExcludeMissing fun _model(): JsonField<String> = model
+
+                /**
                  * Returns the raw JSON value of [projectId].
                  *
                  * Unlike [projectId], this method doesn't throw if the JSON field has an unexpected
@@ -8399,6 +8451,16 @@ private constructor(
                 fun _quantityUnit(): JsonField<CostQuantityUnit> = quantityUnit
 
                 /**
+                 * Returns the raw JSON value of [tokenType].
+                 *
+                 * Unlike [tokenType], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("token_type")
+                @ExcludeMissing
+                fun _tokenType(): JsonField<String> = tokenType
+
+                /**
                  * Returns the raw JSON value of [userId].
                  *
                  * Unlike [userId], this method doesn't throw if the JSON field has an unexpected
@@ -8427,9 +8489,11 @@ private constructor(
                         "api_key_id" to this.apiKeyId,
                         "api_source" to this.apiSource,
                         "line_item" to this.lineItem,
+                        "model" to this.model,
                         "project_id" to this.projectId,
                         "quantity" to this.quantity,
                         "quantity_unit" to this.quantityUnit,
+                        "token_type" to this.tokenType,
                         "user_id" to this.userId,
                     )
 
@@ -8460,9 +8524,11 @@ private constructor(
                     private var apiKeyId: JsonField<String> = JsonMissing.of()
                     private var apiSource: JsonField<ApiSource> = JsonMissing.of()
                     private var lineItem: JsonField<String> = JsonMissing.of()
+                    private var model: JsonField<String> = JsonMissing.of()
                     private var projectId: JsonField<String> = JsonMissing.of()
                     private var quantity: JsonField<Double> = JsonMissing.of()
                     private var quantityUnit: JsonField<CostQuantityUnit> = JsonMissing.of()
+                    private var tokenType: JsonField<String> = JsonMissing.of()
                     private var userId: JsonField<String> = JsonMissing.of()
                     private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -8473,9 +8539,11 @@ private constructor(
                         apiKeyId = organizationCostsResult.apiKeyId
                         apiSource = organizationCostsResult.apiSource
                         lineItem = organizationCostsResult.lineItem
+                        model = organizationCostsResult.model
                         projectId = organizationCostsResult.projectId
                         quantity = organizationCostsResult.quantity
                         quantityUnit = organizationCostsResult.quantityUnit
+                        tokenType = organizationCostsResult.tokenType
                         userId = organizationCostsResult.userId
                         additionalProperties =
                             organizationCostsResult.additionalProperties.toMutableMap()
@@ -8567,6 +8635,26 @@ private constructor(
                     fun lineItem(lineItem: JsonField<String>) = apply { this.lineItem = lineItem }
 
                     /**
+                     * The model associated with the billed product, including purchased capacity.
+                     * This may differ from the model ID used in a request, including fine-tuned
+                     * model IDs. Null when line_item is null or a model association is unavailable
+                     * or not applicable.
+                     */
+                    fun model(model: String?) = model(JsonField.ofNullable(model))
+
+                    /** Alias for calling [Builder.model] with `model.orElse(null)`. */
+                    fun model(model: Optional<String>) = model(model.getOrNull())
+
+                    /**
+                     * Sets [Builder.model] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.model] with a well-typed [String] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun model(model: JsonField<String>) = apply { this.model = model }
+
+                    /**
                      * When `group_by=project_id`, this field provides the project ID of the grouped
                      * costs result.
                      */
@@ -8645,6 +8733,30 @@ private constructor(
                     fun quantityUnit(value: String) = quantityUnit(CostQuantityUnit.of(value))
 
                     /**
+                     * The billed token category: `input`, `output`, `input_cached`,
+                     * `input_cache_write_30m`, `input_cache_write_12h`, or `total`. For inference
+                     * charges, `input` excludes separately billed cache reads and writes. For Scale
+                     * Tier purchases, these categories describe purchased capacity. Null when
+                     * line_item is null or when the category is unknown or inapplicable. Additional
+                     * values may be introduced in the future.
+                     */
+                    fun tokenType(tokenType: String?) = tokenType(JsonField.ofNullable(tokenType))
+
+                    /** Alias for calling [Builder.tokenType] with `tokenType.orElse(null)`. */
+                    fun tokenType(tokenType: Optional<String>) = tokenType(tokenType.getOrNull())
+
+                    /**
+                     * Sets [Builder.tokenType] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.tokenType] with a well-typed [String] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun tokenType(tokenType: JsonField<String>) = apply {
+                        this.tokenType = tokenType
+                    }
+
+                    /**
                      * When `group_by=user_id`, this field provides the user ID of the grouped costs
                      * result.
                      */
@@ -8696,9 +8808,11 @@ private constructor(
                             apiKeyId,
                             apiSource,
                             lineItem,
+                            model,
                             projectId,
                             quantity,
                             quantityUnit,
+                            tokenType,
                             userId,
                             additionalProperties.toMutableMap(),
                         )
@@ -8726,9 +8840,11 @@ private constructor(
                     apiKeyId()
                     apiSource().ifPresent { it.validate() }
                     lineItem()
+                    model()
                     projectId()
                     quantity()
                     quantityUnit()
+                    tokenType()
                     userId()
                     validated = true
                 }
@@ -8756,9 +8872,11 @@ private constructor(
                         (if (apiKeyId.asKnown().isPresent) 1 else 0) +
                         (apiSource.asKnown().getOrNull()?.validity() ?: 0) +
                         (if (lineItem.asKnown().isPresent) 1 else 0) +
+                        (if (model.asKnown().isPresent) 1 else 0) +
                         (if (projectId.asKnown().isPresent) 1 else 0) +
                         (if (quantity.asKnown().isPresent) 1 else 0) +
                         (if (quantityUnit.asKnown().isPresent) 1 else 0) +
+                        (if (tokenType.asKnown().isPresent) 1 else 0) +
                         (if (userId.asKnown().isPresent) 1 else 0)
 
                 /** The monetary value in its associated currency. */
@@ -9159,9 +9277,11 @@ private constructor(
                         apiKeyId == other.apiKeyId &&
                         apiSource == other.apiSource &&
                         lineItem == other.lineItem &&
+                        model == other.model &&
                         projectId == other.projectId &&
                         quantity == other.quantity &&
                         quantityUnit == other.quantityUnit &&
+                        tokenType == other.tokenType &&
                         userId == other.userId &&
                         additionalProperties == other.additionalProperties
                 }
@@ -9173,9 +9293,11 @@ private constructor(
                         apiKeyId,
                         apiSource,
                         lineItem,
+                        model,
                         projectId,
                         quantity,
                         quantityUnit,
+                        tokenType,
                         userId,
                         additionalProperties,
                     )
@@ -9184,7 +9306,7 @@ private constructor(
                 override fun hashCode(): Int = hashCode
 
                 override fun toString() =
-                    "OrganizationCostsResult{object_=$object_, amount=$amount, apiKeyId=$apiKeyId, apiSource=$apiSource, lineItem=$lineItem, projectId=$projectId, quantity=$quantity, quantityUnit=$quantityUnit, userId=$userId, additionalProperties=$additionalProperties}"
+                    "OrganizationCostsResult{object_=$object_, amount=$amount, apiKeyId=$apiKeyId, apiSource=$apiSource, lineItem=$lineItem, model=$model, projectId=$projectId, quantity=$quantity, quantityUnit=$quantityUnit, tokenType=$tokenType, userId=$userId, additionalProperties=$additionalProperties}"
             }
         }
 

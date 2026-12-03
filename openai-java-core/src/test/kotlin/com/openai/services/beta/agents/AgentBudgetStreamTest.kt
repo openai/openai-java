@@ -49,7 +49,7 @@ internal class AgentBudgetStreamTest {
 
     @ParameterizedTest
     @ValueSource(booleans = [false, true])
-    fun `raw creation and event subscriptions preserve unknown budget payloads`(async: Boolean) {
+    fun `raw creation and event subscriptions decode typed budget payloads`(async: Boolean) {
         for ((creation, limit) in
             listOf(false to 1234L, true to 1234L, false to null, true to null)) {
             val transport = Transport(listOf(domainError, budget(limit = limit)))
@@ -80,6 +80,8 @@ internal class AgentBudgetStreamTest {
                 val frame = jsonMapper().valueToTree<JsonNode>(events.last())
                 assertThat(frame.path("type").asText()).isEqualTo("agent.session.budget_reached")
                 assertThat(frame.path("session").path("id").asText()).isEqualTo("s")
+                assertThat(frame.path("session").path("status").asText())
+                    .isEqualTo("budget_reached")
                 assertThat(frame.path("session").path("spend_control").path("consumed").asLong())
                     .isEqualTo(321L)
                 assertThat(frame.path("session").path("spend_control").path("limit").isNull)

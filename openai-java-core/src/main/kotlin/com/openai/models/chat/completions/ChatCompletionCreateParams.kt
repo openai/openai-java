@@ -777,10 +777,10 @@ private constructor(
         }
 
         /**
-         * Model ID used to generate the response, like `gpt-6-astra` or `o3`. OpenAI offers a wide
-         * range of models with different capabilities, performance characteristics, and price
-         * points. Refer to the [model guide](https://developers.openai.com/api/docs/models) to
-         * browse and compare available models.
+         * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide range
+         * of models with different capabilities, performance characteristics, and price points.
+         * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
+         * compare available models.
          */
         fun model(model: ChatModel) = apply { body.model(model) }
 
@@ -1034,8 +1034,7 @@ private constructor(
 
         /**
          * Set of 16 key-value pairs that can be attached to an object. This can be useful for
-         * storing additional information about the object in a structured format, and querying for
-         * objects via API or the dashboard.
+         * storing additional information about the object in a structured format.
          *
          * Keys are strings with a maximum length of 64 characters. Values are strings with a
          * maximum length of 512 characters.
@@ -1105,9 +1104,9 @@ private constructor(
         fun moderation(moderation: JsonField<Moderation>) = apply { body.moderation(moderation) }
 
         /**
-         * How many chat completion choices to generate for each input message. Note that you will
-         * be charged based on the number of generated tokens across all of the choices. Keep `n` as
-         * `1` to minimize costs.
+         * How many chat completion choices to generate for each input message. Omit `n` to generate
+         * one choice. Newer models reject an explicit `n`, even `n=1`. When requesting multiple
+         * choices, you are billed for generated tokens across all choices.
          */
         fun n(n: Long?) = apply { body.n(n) }
 
@@ -1484,7 +1483,7 @@ private constructor(
         }
 
         /**
-         * Not supported with latest reasoning models `o3` and `o4-mini`.
+         * Not supported with reasoning models `o3` and `o4-mini`.
          *
          * Up to 4 sequences where the API will stop generating further tokens. The returned text
          * will not contain the stop sequence.
@@ -2151,11 +2150,11 @@ private constructor(
         fun messagesOrThrow(): List<ChatCompletionMessageParam> = messages.getRequired("messages")
 
         /**
-         * Model ID used to generate the response, like `gpt-6-astra` or `o3`. OpenAI offers a wide
-         * range of models with different capabilities, performance characteristics, and price
-         * points. Refer to the [model guide](https://developers.openai.com/api/docs/models) to
-         * browse and compare available models. The schema requires this property. Returns empty if
-         * the JSON property is missing or null.
+         * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide range
+         * of models with different capabilities, performance characteristics, and price points.
+         * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
+         * compare available models. The schema requires this property. Returns empty if the JSON
+         * property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -2319,8 +2318,7 @@ private constructor(
 
         /**
          * Set of 16 key-value pairs that can be attached to an object. This can be useful for
-         * storing additional information about the object in a structured format, and querying for
-         * objects via API or the dashboard.
+         * storing additional information about the object in a structured format.
          *
          * Keys are strings with a maximum length of 64 characters. Values are strings with a
          * maximum length of 512 characters. Returns empty if the JSON property is missing or null.
@@ -2372,9 +2370,10 @@ private constructor(
         fun moderationOrThrow(): Moderation = moderation.getRequired("moderation")
 
         /**
-         * How many chat completion choices to generate for each input message. Note that you will
-         * be charged based on the number of generated tokens across all of the choices. Keep `n` as
-         * `1` to minimize costs. Returns empty if the JSON property is missing or null.
+         * How many chat completion choices to generate for each input message. Omit `n` to generate
+         * one choice. Newer models reject an explicit `n`, even `n=1`. When requesting multiple
+         * choices, you are billed for generated tokens across all choices. Returns empty if the
+         * JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -2616,7 +2615,7 @@ private constructor(
         fun serviceTierOrThrow(): ServiceTier = serviceTier.getRequired("service_tier")
 
         /**
-         * Not supported with latest reasoning models `o3` and `o4-mini`.
+         * Not supported with reasoning models `o3` and `o4-mini`.
          *
          * Up to 4 sequences where the API will stop generating further tokens. The returned text
          * will not contain the stop sequence. Returns empty if the JSON property is missing or
@@ -3499,11 +3498,10 @@ private constructor(
                 addMessage(ChatCompletionMessageParam.ofFunction(function))
 
             /**
-             * Model ID used to generate the response, like `gpt-6-astra` or `o3`. OpenAI offers a
-             * wide range of models with different capabilities, performance characteristics, and
-             * price points. Refer to the
-             * [model guide](https://developers.openai.com/api/docs/models) to browse and compare
-             * available models.
+             * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide
+             * range of models with different capabilities, performance characteristics, and price
+             * points. Refer to the [model guide](https://developers.openai.com/api/docs/models) to
+             * browse and compare available models.
              */
             fun model(model: ChatModel) = model(JsonField.of(model))
 
@@ -3770,8 +3768,7 @@ private constructor(
 
             /**
              * Set of 16 key-value pairs that can be attached to an object. This can be useful for
-             * storing additional information about the object in a structured format, and querying
-             * for objects via API or the dashboard.
+             * storing additional information about the object in a structured format.
              *
              * Keys are strings with a maximum length of 64 characters. Values are strings with a
              * maximum length of 512 characters.
@@ -3849,9 +3846,9 @@ private constructor(
             }
 
             /**
-             * How many chat completion choices to generate for each input message. Note that you
-             * will be charged based on the number of generated tokens across all of the choices.
-             * Keep `n` as `1` to minimize costs.
+             * How many chat completion choices to generate for each input message. Omit `n` to
+             * generate one choice. Newer models reject an explicit `n`, even `n=1`. When requesting
+             * multiple choices, you are billed for generated tokens across all choices.
              */
             fun n(n: Long?) = n(JsonField.ofNullable(n))
 
@@ -4211,7 +4208,7 @@ private constructor(
             }
 
             /**
-             * Not supported with latest reasoning models `o3` and `o4-mini`.
+             * Not supported with reasoning models `o3` and `o4-mini`.
              *
              * Up to 4 sequences where the API will stop generating further tokens. The returned
              * text will not contain the stop sequence.
@@ -5677,8 +5674,7 @@ private constructor(
 
     /**
      * Set of 16 key-value pairs that can be attached to an object. This can be useful for storing
-     * additional information about the object in a structured format, and querying for objects via
-     * API or the dashboard.
+     * additional information about the object in a structured format.
      *
      * Keys are strings with a maximum length of 64 characters. Values are strings with a maximum
      * length of 512 characters.
@@ -8235,7 +8231,7 @@ private constructor(
     }
 
     /**
-     * Not supported with latest reasoning models `o3` and `o4-mini`.
+     * Not supported with reasoning models `o3` and `o4-mini`.
      *
      * Up to 4 sequences where the API will stop generating further tokens. The returned text will
      * not contain the stop sequence.

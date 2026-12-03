@@ -4,6 +4,7 @@ package com.openai.models.admin.organization.projects.apikeys
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import com.openai.models.admin.organization.projects.ProjectApiKeySpendLimit
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -45,6 +46,16 @@ internal class ApiKeyListPageResponseTest {
                         .ownerProjectAccess(ProjectApiKey.OwnerProjectAccess.ACTIVE)
                         .redactedValue("redacted_value")
                         .expiresAt(0L)
+                        .spendLimit(
+                            ProjectApiKeySpendLimit.builder()
+                                .enforcement(
+                                    ProjectApiKeySpendLimit.Enforcement.builder()
+                                        .status(ProjectApiKeySpendLimit.Enforcement.Status.INACTIVE)
+                                        .build()
+                                )
+                                .thresholdAmount(0L)
+                                .build()
+                        )
                         .build()
                 )
                 .hasMore(true)
@@ -84,6 +95,16 @@ internal class ApiKeyListPageResponseTest {
                     .ownerProjectAccess(ProjectApiKey.OwnerProjectAccess.ACTIVE)
                     .redactedValue("redacted_value")
                     .expiresAt(0L)
+                    .spendLimit(
+                        ProjectApiKeySpendLimit.builder()
+                            .enforcement(
+                                ProjectApiKeySpendLimit.Enforcement.builder()
+                                    .status(ProjectApiKeySpendLimit.Enforcement.Status.INACTIVE)
+                                    .build()
+                            )
+                            .thresholdAmount(0L)
+                            .build()
+                    )
                     .build()
             )
         assertThat(apiKeyListPageResponse.hasMore()).contains(true)

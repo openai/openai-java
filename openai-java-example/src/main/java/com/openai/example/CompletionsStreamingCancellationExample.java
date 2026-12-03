@@ -17,7 +17,7 @@ public final class CompletionsStreamingCancellationExample {
         OpenAIClient client = OpenAIOkHttpClient.fromEnv();
 
         ChatCompletionCreateParams createParams = ChatCompletionCreateParams.builder()
-                .model(ChatModel.GPT_3_5_TURBO)
+                .model(ChatModel.GPT_6_2_SOL)
                 .maxCompletionTokens(2048)
                 .addDeveloperMessage("You are a helpful assistant.")
                 .addUserMessage("Tell me a story about building the best SDK!")

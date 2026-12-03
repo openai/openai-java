@@ -24,7 +24,7 @@ public final class StructuredOutputsRawExample {
                         "properties", JsonValue.from(Map.of("employees", Map.of("items", Map.of("type", "string")))))
                 .build();
         ChatCompletionCreateParams createParams = ChatCompletionCreateParams.builder()
-                .model(ChatModel.GPT_4O_MINI)
+                .model(ChatModel.GPT_6_2_SOL)
                 .maxCompletionTokens(2048)
                 .responseFormat(ResponseFormatJsonSchema.builder()
                         .jsonSchema(JsonSchema.builder()

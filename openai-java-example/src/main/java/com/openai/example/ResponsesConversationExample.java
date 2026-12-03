@@ -1,14 +1,12 @@
 package com.openai.example;
 
-import static java.util.stream.Collectors.toList;
-
 import com.openai.client.OpenAIClient;
 import com.openai.client.okhttp.OpenAIOkHttpClient;
+import com.openai.helpers.ResponseInputItems;
 import com.openai.models.ChatModel;
 import com.openai.models.responses.EasyInputMessage;
 import com.openai.models.responses.ResponseCreateParams;
 import com.openai.models.responses.ResponseInputItem;
-import com.openai.models.responses.ResponseOutputMessage;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,22 +27,21 @@ public final class ResponsesConversationExample {
 
         ResponseCreateParams createParams = ResponseCreateParams.builder()
                 .inputOfResponse(inputItems)
-                .model(ChatModel.GPT_4O)
+                .model(ChatModel.GPT_6_2_SOL)
                 .build();
 
         for (int i = 0; i < 4; i++) {
-            List<ResponseOutputMessage> messages = client.responses().create(createParams).outputOrThrow().stream()
+            var response = client.responses().create(createParams);
+            response.outputOrThrow().stream()
                     .flatMap(item -> item.message().stream())
-                    .collect(toList());
-
-            messages.stream()
                     .flatMap(message -> message.contentOrThrow().stream())
                     .flatMap(content -> content.outputText().stream())
                     .forEach(outputText -> System.out.println(outputText.textOrThrow()));
 
             System.out.println("\n-----------------------------------\n");
 
-            messages.forEach(message -> inputItems.add(ResponseInputItem.ofResponseOutputMessage(message)));
+            // Retain reasoning and tool-call items alongside assistant messages.
+            inputItems.addAll(ResponseInputItems.toInputItems(response.outputOrThrow()));
             inputItems.add(ResponseInputItem.ofEasyInputMessage(EasyInputMessage.builder()
                     .role(EasyInputMessage.Role.USER)
                     .content("But why?" + "?".repeat(i))

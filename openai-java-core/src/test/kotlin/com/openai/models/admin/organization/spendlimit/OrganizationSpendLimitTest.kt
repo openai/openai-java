@@ -21,6 +21,12 @@ internal class OrganizationSpendLimitTest {
                 )
                 .interval(OrganizationSpendLimit.Interval.MONTH)
                 .thresholdAmount(0L)
+                .notificationChannel(
+                    OrganizationSpendLimit.NotificationChannel.builder()
+                        .addRecipient("string")
+                        .subjectPrefix("subject_prefix")
+                        .build()
+                )
                 .build()
 
         assertThat(organizationSpendLimit.currency()).contains(OrganizationSpendLimit.Currency.USD)
@@ -33,6 +39,13 @@ internal class OrganizationSpendLimitTest {
         assertThat(organizationSpendLimit.interval())
             .contains(OrganizationSpendLimit.Interval.MONTH)
         assertThat(organizationSpendLimit.thresholdAmount()).contains(0L)
+        assertThat(organizationSpendLimit.notificationChannel())
+            .contains(
+                OrganizationSpendLimit.NotificationChannel.builder()
+                    .addRecipient("string")
+                    .subjectPrefix("subject_prefix")
+                    .build()
+            )
 
         val jsonMapper = jsonMapper()
 

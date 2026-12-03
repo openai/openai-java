@@ -13,6 +13,7 @@ import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.Params
 import com.openai.core.checkKnown
+import com.openai.core.checkRequired
 import com.openai.core.collectAllProperties
 import com.openai.core.http.Headers
 import com.openai.core.http.QueryParams
@@ -25,8 +26,9 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Updates session tools, metadata, model, reasoning effort, service tier, or the default prompt
- * cache lifetime. Model settings apply to subsequent turns. Omitted fields are unchanged. See
+ * Updates session tools, vaults, metadata, model, reasoning effort, service tier, or the default
+ * prompt cache lifetime. Model settings apply to subsequent turns. Omitted fields are unchanged.
+ * See
  * [managing sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage).
  */
 class SessionUpdateParams
@@ -63,6 +65,18 @@ private constructor(
     /** @see Body.reviewOrThrow */
     fun reviewOrThrow(): Review = body.reviewOrThrow()
 
+    /** @see Body.spendControl */
+    fun spendControl(): java.util.Optional<SpendControl> = body.spendControl()
+
+    /** @see Body.spendControlOrThrow */
+    fun spendControlOrThrow(): SpendControl = body.spendControlOrThrow()
+
+    /** @see Body.vaultIds */
+    fun vaultIds(): java.util.Optional<List<String>> = body.vaultIds()
+
+    /** @see Body.vaultIdsOrThrow */
+    fun vaultIdsOrThrow(): List<String> = body.vaultIdsOrThrow()
+
     /**
      * Returns the raw JSON value of [agent].
      *
@@ -91,6 +105,20 @@ private constructor(
      * Unlike [review], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _review(): JsonField<Review> = body._review()
+
+    /**
+     * Returns the raw JSON value of [spendControl].
+     *
+     * Unlike [spendControl], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _spendControl(): JsonField<SpendControl> = body._spendControl()
+
+    /**
+     * Returns the raw JSON value of [vaultIds].
+     *
+     * Unlike [vaultIds], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _vaultIds(): JsonField<List<String>> = body._vaultIds()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
@@ -140,6 +168,8 @@ private constructor(
          * - [metadata]
          * - [promptCacheOptions]
          * - [review]
+         * - [spendControl]
+         * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
@@ -209,6 +239,48 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun review(review: JsonField<Review>) = apply { body.review(review) }
+
+        /** Omit to retain the limit; null or a null limit removes it without resetting spend. */
+        fun spendControl(spendControl: SpendControl?) = apply { body.spendControl(spendControl) }
+
+        /** Alias for calling [Builder.spendControl] with `spendControl.orElse(null)`. */
+        fun spendControl(spendControl: Optional<SpendControl>) =
+            spendControl(spendControl.getOrNull())
+
+        /**
+         * Sets [Builder.spendControl] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.spendControl] with a well-typed [SpendControl] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun spendControl(spendControl: JsonField<SpendControl>) = apply {
+            body.spendControl(spendControl)
+        }
+
+        /**
+         * Replaces the session's referenced vaults. Omit to retain them; null or [] clears them.
+         */
+        fun vaultIds(vaultIds: List<String>?) = apply { body.vaultIds(vaultIds) }
+
+        /** Alias for calling [Builder.vaultIds] with `vaultIds.orElse(null)`. */
+        fun vaultIds(vaultIds: Optional<List<String>>) = vaultIds(vaultIds.getOrNull())
+
+        /**
+         * Sets [Builder.vaultIds] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.vaultIds] with a well-typed `List<String>` value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun vaultIds(vaultIds: JsonField<List<String>>) = apply { body.vaultIds(vaultIds) }
+
+        /**
+         * Adds a single [String] to [vaultIds].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addVaultId(vaultId: String) = apply { body.addVaultId(vaultId) }
 
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
@@ -361,6 +433,8 @@ private constructor(
         private val metadata: JsonField<Metadata>,
         private val promptCacheOptions: JsonField<PromptCacheOptions>,
         private val review: JsonField<Review>,
+        private val spendControl: JsonField<SpendControl>,
+        private val vaultIds: JsonField<List<String>>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -374,7 +448,21 @@ private constructor(
             @ExcludeMissing
             promptCacheOptions: JsonField<PromptCacheOptions> = JsonMissing.of(),
             @JsonProperty("review") @ExcludeMissing review: JsonField<Review> = JsonMissing.of(),
-        ) : this(agent, metadata, promptCacheOptions, review, mutableMapOf())
+            @JsonProperty("spend_control")
+            @ExcludeMissing
+            spendControl: JsonField<SpendControl> = JsonMissing.of(),
+            @JsonProperty("vault_ids")
+            @ExcludeMissing
+            vaultIds: JsonField<List<String>> = JsonMissing.of(),
+        ) : this(
+            agent,
+            metadata,
+            promptCacheOptions,
+            review,
+            spendControl,
+            vaultIds,
+            mutableMapOf(),
+        )
 
         /**
          * Agent settings to update on this session. Omitted fields stay unchanged. Returns empty if
@@ -436,6 +524,35 @@ private constructor(
         fun reviewOrThrow(): Review = review.getRequired("review")
 
         /**
+         * Omit to retain the limit; null or a null limit removes it without resetting spend.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun spendControl(): java.util.Optional<SpendControl> =
+            spendControl.getOptional("spend_control")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun spendControlOrThrow(): SpendControl = spendControl.getRequired("spend_control")
+
+        /**
+         * Replaces the session's referenced vaults. Omit to retain them; null or [] clears them.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun vaultIds(): java.util.Optional<List<String>> = vaultIds.getOptional("vault_ids")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun vaultIdsOrThrow(): List<String> = vaultIds.getRequired("vault_ids")
+
+        /**
          * Returns the raw JSON value of [agent].
          *
          * Unlike [agent], this method doesn't throw if the JSON field has an unexpected type.
@@ -466,6 +583,25 @@ private constructor(
          */
         @JsonProperty("review") @ExcludeMissing fun _review(): JsonField<Review> = review
 
+        /**
+         * Returns the raw JSON value of [spendControl].
+         *
+         * Unlike [spendControl], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("spend_control")
+        @ExcludeMissing
+        fun _spendControl(): JsonField<SpendControl> = spendControl
+
+        /**
+         * Returns the raw JSON value of [vaultIds].
+         *
+         * Unlike [vaultIds], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("vault_ids")
+        @ExcludeMissing
+        fun _vaultIds(): JsonField<List<String>> = vaultIds
+
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
             additionalProperties.put(key, value)
@@ -486,6 +622,8 @@ private constructor(
                 "metadata" to this.metadata,
                 "prompt_cache_options" to this.promptCacheOptions,
                 "review" to this.review,
+                "spend_control" to this.spendControl,
+                "vault_ids" to this.vaultIds,
             )
 
         @JvmSynthetic
@@ -511,6 +649,8 @@ private constructor(
             private var metadata: JsonField<Metadata> = JsonMissing.of()
             private var promptCacheOptions: JsonField<PromptCacheOptions> = JsonMissing.of()
             private var review: JsonField<Review> = JsonMissing.of()
+            private var spendControl: JsonField<SpendControl> = JsonMissing.of()
+            private var vaultIds: JsonField<MutableList<String>>? = null
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
@@ -519,6 +659,8 @@ private constructor(
                 metadata = body.metadata
                 promptCacheOptions = body.promptCacheOptions
                 review = body.review
+                spendControl = body.spendControl
+                vaultIds = body.vaultIds.map { it.toMutableList() }
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
@@ -592,6 +734,58 @@ private constructor(
              */
             fun review(review: JsonField<Review>) = apply { this.review = review }
 
+            /**
+             * Omit to retain the limit; null or a null limit removes it without resetting spend.
+             */
+            fun spendControl(spendControl: SpendControl?) =
+                spendControl(JsonField.ofNullable(spendControl))
+
+            /** Alias for calling [Builder.spendControl] with `spendControl.orElse(null)`. */
+            fun spendControl(spendControl: Optional<SpendControl>) =
+                spendControl(spendControl.getOrNull())
+
+            /**
+             * Sets [Builder.spendControl] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.spendControl] with a well-typed [SpendControl] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun spendControl(spendControl: JsonField<SpendControl>) = apply {
+                this.spendControl = spendControl
+            }
+
+            /**
+             * Replaces the session's referenced vaults. Omit to retain them; null or [] clears
+             * them.
+             */
+            fun vaultIds(vaultIds: List<String>?) = vaultIds(JsonField.ofNullable(vaultIds))
+
+            /** Alias for calling [Builder.vaultIds] with `vaultIds.orElse(null)`. */
+            fun vaultIds(vaultIds: Optional<List<String>>) = vaultIds(vaultIds.getOrNull())
+
+            /**
+             * Sets [Builder.vaultIds] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.vaultIds] with a well-typed `List<String>` value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun vaultIds(vaultIds: JsonField<List<String>>) = apply {
+                this.vaultIds = vaultIds.map { it.toMutableList() }
+            }
+
+            /**
+             * Adds a single [String] to [vaultIds].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addVaultId(vaultId: String) = apply {
+                vaultIds =
+                    (vaultIds?.takeUnless { it.isMissing() } ?: JsonField.of(mutableListOf()))
+                        .also { checkKnown("vaultIds", it).add(vaultId) }
+            }
+
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
                 putAllAdditionalProperties(additionalProperties)
@@ -622,6 +816,8 @@ private constructor(
                     metadata,
                     promptCacheOptions,
                     review,
+                    spendControl,
+                    (vaultIds ?: JsonMissing.of()).map { it.toImmutable() },
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -646,6 +842,8 @@ private constructor(
             metadata().ifPresent { it.validate() }
             promptCacheOptions().ifPresent { it.validate() }
             review().ifPresent { it.validate() }
+            spendControl().ifPresent { it.validate() }
+            vaultIds()
             validated = true
         }
 
@@ -668,7 +866,9 @@ private constructor(
             (agent.asKnown().getOrNull()?.validity() ?: 0) +
                 (metadata.asKnown().getOrNull()?.validity() ?: 0) +
                 (promptCacheOptions.asKnown().getOrNull()?.validity() ?: 0) +
-                (review.asKnown().getOrNull()?.validity() ?: 0)
+                (review.asKnown().getOrNull()?.validity() ?: 0) +
+                (spendControl.asKnown().getOrNull()?.validity() ?: 0) +
+                (vaultIds.asKnown().getOrNull()?.size ?: 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -680,17 +880,27 @@ private constructor(
                 metadata == other.metadata &&
                 promptCacheOptions == other.promptCacheOptions &&
                 review == other.review &&
+                spendControl == other.spendControl &&
+                vaultIds == other.vaultIds &&
                 additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy {
-            Objects.hash(agent, metadata, promptCacheOptions, review, additionalProperties)
+            Objects.hash(
+                agent,
+                metadata,
+                promptCacheOptions,
+                review,
+                spendControl,
+                vaultIds,
+                additionalProperties,
+            )
         }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{agent=$agent, metadata=$metadata, promptCacheOptions=$promptCacheOptions, review=$review, additionalProperties=$additionalProperties}"
+            "Body{agent=$agent, metadata=$metadata, promptCacheOptions=$promptCacheOptions, review=$review, spendControl=$spendControl, vaultIds=$vaultIds, additionalProperties=$additionalProperties}"
     }
 
     /** Agent settings to update on this session. Omitted fields stay unchanged. */
@@ -2185,6 +2395,202 @@ private constructor(
         override fun hashCode() = value.hashCode()
 
         override fun toString() = value.toString()
+    }
+
+    /** Omit to retain the limit; null or a null limit removes it without resetting spend. */
+    class SpendControl
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val limit: JsonField<Long>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("limit") @ExcludeMissing limit: JsonField<Long> = JsonMissing.of()
+        ) : this(limit, mutableMapOf())
+
+        /**
+         * Positive USD cents, or null to remove the limit. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun limit(): java.util.Optional<Long> = limit.getOptional("limit")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun limitOrThrow(): Long = limit.getRequired("limit")
+
+        /**
+         * Returns the raw JSON value of [limit].
+         *
+         * Unlike [limit], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("limit") @ExcludeMissing fun _limit(): JsonField<Long> = limit
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "limit" to this.limit)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of [SpendControl].
+             *
+             * The following fields are required:
+             * ```java
+             * .limit()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [SpendControl]. */
+        class Builder internal constructor() {
+
+            private var limit: JsonField<Long>? = null
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(spendControl: SpendControl) = apply {
+                limit = spendControl.limit
+                additionalProperties = spendControl.additionalProperties.toMutableMap()
+            }
+
+            /** Positive USD cents, or null to remove the limit. */
+            fun limit(limit: Long?) = limit(JsonField.ofNullable(limit))
+
+            /**
+             * Alias for [Builder.limit].
+             *
+             * This unboxed primitive overload exists for backwards compatibility.
+             */
+            fun limit(limit: Long) = limit(limit as Long?)
+
+            /** Alias for calling [Builder.limit] with `limit.orElse(null)`. */
+            fun limit(limit: Optional<Long>) = limit(limit.getOrNull())
+
+            /**
+             * Sets [Builder.limit] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.limit] with a well-typed [Long] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun limit(limit: JsonField<Long>) = apply { this.limit = limit }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [SpendControl].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .limit()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): SpendControl =
+                SpendControl(checkRequired("limit", limit), additionalProperties.toMutableMap())
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): SpendControl = apply {
+            if (validated) {
+                return@apply
+            }
+
+            limit()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = (if (limit.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is SpendControl &&
+                limit == other.limit &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy { Objects.hash(limit, additionalProperties) }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "SpendControl{limit=$limit, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

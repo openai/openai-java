@@ -17,6 +17,8 @@ import com.openai.services.async.admin.organization.ExternalStorageServiceAsync
 import com.openai.services.async.admin.organization.ExternalStorageServiceAsyncImpl
 import com.openai.services.async.admin.organization.GroupServiceAsync
 import com.openai.services.async.admin.organization.GroupServiceAsyncImpl
+import com.openai.services.async.admin.organization.HealthServiceAsync
+import com.openai.services.async.admin.organization.HealthServiceAsyncImpl
 import com.openai.services.async.admin.organization.InviteServiceAsync
 import com.openai.services.async.admin.organization.InviteServiceAsyncImpl
 import com.openai.services.async.admin.organization.ProjectServiceAsync
@@ -88,6 +90,8 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
 
     private val projects: ProjectServiceAsync by lazy { ProjectServiceAsyncImpl(clientOptions) }
 
+    private val health: HealthServiceAsync by lazy { HealthServiceAsyncImpl(clientOptions) }
+
     override fun withRawResponse(): OrganizationServiceAsync.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): OrganizationServiceAsync =
@@ -124,6 +128,8 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
     override fun certificates(): CertificateServiceAsync = certificates
 
     override fun projects(): ProjectServiceAsync = projects
+
+    override fun health(): HealthServiceAsync = health
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         OrganizationServiceAsync.WithRawResponse {
@@ -189,6 +195,10 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
             ProjectServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val health: HealthServiceAsync.WithRawResponse by lazy {
+            HealthServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): OrganizationServiceAsync.WithRawResponse =
@@ -228,5 +238,7 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
         override fun certificates(): CertificateServiceAsync.WithRawResponse = certificates
 
         override fun projects(): ProjectServiceAsync.WithRawResponse = projects
+
+        override fun health(): HealthServiceAsync.WithRawResponse = health
     }
 }

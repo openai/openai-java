@@ -19,7 +19,7 @@ internal class SessionUpdatedEventTest {
                     SessionResource.builder()
                         .id("live_def456")
                         .expiresAt(1788555600L)
-                        .model(SessionResource.Model.GPT_LIVE_1)
+                        .model(SessionResource.Model.GPT_LIVE_1_1)
                         .audio(
                             SessionResource.Audio.builder()
                                 .audioPcmFormat(AudioFormat.AudioPcm.Rate._24000)
@@ -44,7 +44,7 @@ internal class SessionUpdatedEventTest {
                             SessionResource.Delegation.Responses.builder()
                                 .responses(
                                     ResponsesDelegationConfig.builder()
-                                        .model("gpt-6-astra")
+                                        .model("gpt-6.2-astra")
                                         .instructions(
                                             "Check restaurant availability. Ask before confirming a booking."
                                         )
@@ -117,7 +117,7 @@ internal class SessionUpdatedEventTest {
                 SessionResource.builder()
                     .id("live_def456")
                     .expiresAt(1788555600L)
-                    .model(SessionResource.Model.GPT_LIVE_1)
+                    .model(SessionResource.Model.GPT_LIVE_1_1)
                     .audio(
                         SessionResource.Audio.builder()
                             .audioPcmFormat(AudioFormat.AudioPcm.Rate._24000)
@@ -142,7 +142,7 @@ internal class SessionUpdatedEventTest {
                         SessionResource.Delegation.Responses.builder()
                             .responses(
                                 ResponsesDelegationConfig.builder()
-                                    .model("gpt-6-astra")
+                                    .model("gpt-6.2-astra")
                                     .instructions(
                                         "Check restaurant availability. Ask before confirming a booking."
                                     )

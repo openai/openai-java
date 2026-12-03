@@ -557,7 +557,8 @@ private constructor(
         fun maxTokens(maxTokens: JsonField<Long>) = apply { body.maxTokens(maxTokens) }
 
         /**
-         * How many completions to generate for each prompt.
+         * How many completions to generate for each prompt. Omit `n` to generate one completion per
+         * prompt.
          *
          * **Note:** Because this parameter generates many completions, it can quickly consume your
          * token quota. Use carefully and ensure that you have reasonable settings for `max_tokens`
@@ -644,7 +645,7 @@ private constructor(
         fun seed(seed: JsonField<Long>) = apply { body.seed(seed) }
 
         /**
-         * Not supported with latest reasoning models `o3` and `o4-mini`.
+         * Not supported with reasoning models `o3` and `o4-mini`.
          *
          * Up to 4 sequences where the API will stop generating further tokens. The returned text
          * will not contain the stop sequence.
@@ -1149,7 +1150,8 @@ private constructor(
         fun maxTokensOrThrow(): Long = maxTokens.getRequired("max_tokens")
 
         /**
-         * How many completions to generate for each prompt.
+         * How many completions to generate for each prompt. Omit `n` to generate one completion per
+         * prompt.
          *
          * **Note:** Because this parameter generates many completions, it can quickly consume your
          * token quota. Use carefully and ensure that you have reasonable settings for `max_tokens`
@@ -1203,7 +1205,7 @@ private constructor(
         fun seedOrThrow(): Long = seed.getRequired("seed")
 
         /**
-         * Not supported with latest reasoning models `o3` and `o4-mini`.
+         * Not supported with reasoning models `o3` and `o4-mini`.
          *
          * Up to 4 sequences where the API will stop generating further tokens. The returned text
          * will not contain the stop sequence. Returns empty if the JSON property is missing or
@@ -1782,7 +1784,8 @@ private constructor(
             fun maxTokens(maxTokens: JsonField<Long>) = apply { this.maxTokens = maxTokens }
 
             /**
-             * How many completions to generate for each prompt.
+             * How many completions to generate for each prompt. Omit `n` to generate one completion
+             * per prompt.
              *
              * **Note:** Because this parameter generates many completions, it can quickly consume
              * your token quota. Use carefully and ensure that you have reasonable settings for
@@ -1873,7 +1876,7 @@ private constructor(
             fun seed(seed: JsonField<Long>) = apply { this.seed = seed }
 
             /**
-             * Not supported with latest reasoning models `o3` and `o4-mini`.
+             * Not supported with reasoning models `o3` and `o4-mini`.
              *
              * Up to 4 sequences where the API will stop generating further tokens. The returned
              * text will not contain the stop sequence.
@@ -2759,7 +2762,7 @@ private constructor(
     }
 
     /**
-     * Not supported with latest reasoning models `o3` and `o4-mini`.
+     * Not supported with reasoning models `o3` and `o4-mini`.
      *
      * Up to 4 sequences where the API will stop generating further tokens. The returned text will
      * not contain the stop sequence.

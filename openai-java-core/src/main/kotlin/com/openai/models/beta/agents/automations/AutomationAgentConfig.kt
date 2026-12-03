@@ -806,8 +806,8 @@ private constructor(
         ) : this(async, mutableMapOf())
 
         /**
-         * Whether context is compacted in the background. Defaults to false. The schema requires
-         * this property. Returns empty if the JSON property is missing or null.
+         * Always false. Context compaction is blocking. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -877,7 +877,7 @@ private constructor(
                 additionalProperties = compaction.additionalProperties.toMutableMap()
             }
 
-            /** Whether context is compacted in the background. Defaults to false. */
+            /** Always false. Context compaction is blocking. */
             fun async(async: Boolean) = async(JsonField.of(async))
 
             /**
