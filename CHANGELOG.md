@@ -1,5 +1,24 @@
 # Changelog
 
+## [4.117.0](https://github.com/openai/openai-java/compare/v4.116.0...v4.117.0) (2026-12-03)
+
+
+### Features
+
+* **api:** allow disabling noise reduction in Realtime sessions ([#1455](https://github.com/openai/openai-java/issues/1455)) ([2610fec](https://github.com/openai/openai-java/commit/2610fec1f486dd993b61de9547f11aa37b8e879f))
+* **api:** support monthly spend limits on project API keys ([#1465](https://github.com/openai/openai-java/issues/1465)) ([66a9b28](https://github.com/openai/openai-java/commit/66a9b280dd272c9addc34d4d5bbc3ab8181aa8ca))
+
+
+### Bug Fixes
+
+* **client:** accept explicit null in nested structured output schemas ([#1441](https://github.com/openai/openai-java/issues/1441)) ([5087a8f](https://github.com/openai/openai-java/commit/5087a8f39d5159cda33c4f0c9271f441f26cb4e1))
+
+
+### Chores
+
+* **api:** clarify blocking agent context compaction ([#1457](https://github.com/openai/openai-java/issues/1457)) ([3a8f1ba](https://github.com/openai/openai-java/commit/3a8f1baf7a39fa6d81d1cebac277f9d154ba54bd))
+* **api:** clarify environment file uploads and model examples ([#1458](https://github.com/openai/openai-java/issues/1458)) ([327b77c](https://github.com/openai/openai-java/commit/327b77c0debb085a1d1c01e0617e03b888ace896))
+
 ## [4.116.0](https://github.com/openai/openai-java/compare/v4.115.0...v4.116.0) (2026-12-01)
 
 
