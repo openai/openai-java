@@ -15,6 +15,32 @@ BASE_COMMIT="$1"
 
 git cat-file -e "${BASE_COMMIT}^{commit}"
 
+# A separately reviewed main-branch policy permits the exact Java 5 cutover. It
+# pins the stable base, candidate and resulting detector, including squash queues.
+TRANSITION_POLICY=scripts/compatibility/java5-transition.txt
+TRANSITION="$(git show "${BASE_COMMIT}:${TRANSITION_POLICY}" 2>/dev/null || true)"
+if [[ "${TRANSITION}" =~ ^([0-9a-f]{40})\ ([0-9a-f]{40})\ ([0-9a-f]{40})$ ]]; then
+    APPROVED_MAIN="${BASH_REMATCH[1]}"
+    APPROVED_NEXT="${BASH_REMATCH[2]}"
+    APPROVED_DETECTOR="${BASH_REMATCH[3]}"
+    if [ "$(git rev-parse "${BASE_COMMIT}^" 2>/dev/null || true)" = "${APPROVED_MAIN}" ] &&
+        git cat-file -e "${APPROVED_NEXT}^{commit}" 2>/dev/null &&
+        git diff --quiet "${APPROVED_NEXT}" HEAD -- . \
+            ':(exclude)scripts/detect-breaking-changes' \
+            ":(exclude)${TRANSITION_POLICY}" &&
+        [ "$(git ls-tree --format='%(objectmode) %(objecttype) %(objectname)' HEAD -- scripts/detect-breaking-changes)" = "100755 blob ${APPROVED_DETECTOR}" ] &&
+        [ "$(git ls-tree --format='%(objectmode) %(objecttype)' "${BASE_COMMIT}" -- "${TRANSITION_POLICY}")" = "100644 blob" ] &&
+        [ "$(git ls-tree HEAD -- "${TRANSITION_POLICY}")" = "$(git ls-tree "${BASE_COMMIT}" -- "${TRANSITION_POLICY}")" ]; then
+        CANDIDATE_DETECTOR="$(mktemp ./scripts/detect-breaking-changes.java5.XXXXXX)"
+        trap 'rm -f "${CANDIDATE_DETECTOR}"' EXIT
+        git show "${APPROVED_NEXT}:scripts/detect-breaking-changes" > "${CANDIDATE_DETECTOR}"
+        chmod +x "${CANDIDATE_DETECTOR}"
+        echo "Checking the exact reviewed Java 5 candidate against its v5 compatibility policy."
+        "${CANDIDATE_DETECTOR}" "${APPROVED_NEXT}"
+        exit 0
+    fi
+fi
+
 TEST_PATHS=(
 	openai-java-core/src/test/kotlin/com/openai/models
 	openai-java-core/src/test/kotlin/com/openai/services
