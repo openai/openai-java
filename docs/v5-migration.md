@@ -140,13 +140,15 @@ In v5, model getters return `Optional<T>`. Use `OrThrow()` when your application
 String id = response.id();
 ```
 
-**After (v5)**
+**After (v5): required value**
 
 ```java
-// Required value
 String id = response.idOrThrow();
+```
 
-// Optional value
+**After (v5): optional value**
+
+```java
 Optional<String> id = response.id();
 ```
 
