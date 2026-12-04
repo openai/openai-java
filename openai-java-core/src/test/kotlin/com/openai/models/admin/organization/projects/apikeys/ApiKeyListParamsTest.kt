@@ -15,6 +15,7 @@ internal class ApiKeyListParamsTest {
             .after("after")
             .limit(0L)
             .ownerProjectAccess(ApiKeyListParams.OwnerProjectAccess.ACTIVE)
+            .status(ApiKeyListParams.Status.ACTIVE)
             .build()
     }
 
@@ -35,6 +36,7 @@ internal class ApiKeyListParamsTest {
                 .after("after")
                 .limit(0L)
                 .ownerProjectAccess(ApiKeyListParams.OwnerProjectAccess.ACTIVE)
+                .status(ApiKeyListParams.Status.ACTIVE)
                 .build()
 
         val queryParams = params._queryParams()
@@ -45,6 +47,7 @@ internal class ApiKeyListParamsTest {
                     .put("after", "after")
                     .put("limit", "0")
                     .put("owner_project_access", "active")
+                    .put("status", "active")
                     .build()
             )
     }
