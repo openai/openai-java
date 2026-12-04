@@ -21,7 +21,7 @@ The SDK build uses JDK 21 and the Kotlin 2.4.21 compiler and Gradle plugin. It c
 sources at language and API level 2.0 and publishes JVM 8 bytecode with Kotlin metadata 2.0.0.
 The published dependencies request Kotlin stdlib and reflection 2.4.21.
 
-See the [Kotlin migration guide](v5-kotlin-migration.md) for consumer build changes and tested versions.
+See the [Kotlin migration guide](v5-migration/v5-kotlin-migration.md) for consumer build changes and tested versions.
 
 ## Admission and retirement
 
@@ -82,7 +82,7 @@ See the [Kotlin migration guide](v5-kotlin-migration.md) for consumer build chan
 The v5 Responses and full installations share runtime and model classes. Use the
 `openai-java-bom` to align their versions on the classpath or module path. The BOM contains
 dependency constraints and has no JVM floor. The Responses installation has a Java 8 floor.
-See the [Responses installation guide](v5-responses-package.md).
+See the [Responses installation guide](v5-migration/v5-responses-package.md).
 
 Add an optional integration only when it passes the lifecycle gate, solves substantial repeated
 work for SDK users, and has a named owner and funded compatibility matrix.

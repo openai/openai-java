@@ -113,7 +113,7 @@ reflected model classes. To use Swagger schema annotations, explicitly depend on
 Keep `openai-java` for applications that use other APIs, including Chat Completions, Realtime,
 Files, Batch or beta services. Full-client callers keep their existing service, accumulator and
 factory imports. To supply your own transport without depending on OkHttp, use
-[`openai-java-core`](../README.md#completely-custom-http-client). Replace explicit older SDK
+[`openai-java-core`](../../README.md#completely-custom-http-client). Replace explicit older SDK
 version pins before combining the packages. Check dependencies compiled against v4 for v5
 compatibility before aligning their versions. The BOM aligns artifact versions. A dependency that
 calls a removed v4 method still needs migration.
