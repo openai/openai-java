@@ -17,13 +17,13 @@ dependencies {
     testImplementation(kotlin("test"))
     testImplementation("org.junit.jupiter:junit-jupiter-api:5.9.3")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-    api(project(":openai-java-responses-api"))
+    api(project(":openai-java-runtime"))
     api(project(":openai-java-http-okhttp"))
 }
 tasks.withType<KotlinCompile>().configureEach {
     friendPaths.from(
         project(":openai-java-http-okhttp").layout.buildDirectory.dir("classes/kotlin/main"),
-        project(":openai-java-responses-api").layout.buildDirectory.dir("classes/kotlin/main"),
+        project(":openai-java-runtime").layout.buildDirectory.dir("classes/kotlin/main"),
     )
 }
 

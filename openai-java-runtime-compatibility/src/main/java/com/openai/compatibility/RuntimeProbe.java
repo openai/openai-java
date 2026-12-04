@@ -10,7 +10,7 @@ public final class RuntimeProbe {
     public static void main(String[] args) {
         requireNoFullClient();
         requireNoOkHttp();
-        requireAbsent("com.openai.responses.OpenAIResponsesClient");
+        requireResponsesClient();
 
         Map<String, String> input = Collections.singletonMap("probe", "runtime");
         if (!input.equals(JsonValue.from(input).convert(Map.class))) {
@@ -35,6 +35,12 @@ public final class RuntimeProbe {
         requireAbsent("com.openai.http.okhttp.OkHttpClient");
         requireAbsent("com.openai.responses.okhttp.OpenAIResponsesOkHttpClient");
         requireAbsent("okhttp3.OkHttpClient");
+    }
+
+    static void requireResponsesClient() {
+        if (RuntimeProbe.class.getResource("/com/openai/responses/OpenAIResponsesClient.class") == null) {
+            throw new IllegalStateException("The runtime must provide the Responses client");
+        }
     }
 
     static void requireAbsent(String className) {

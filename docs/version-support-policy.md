@@ -81,8 +81,8 @@ See the [Kotlin migration guide](v5-kotlin-migration.md) for consumer build chan
 
 The v5 Responses and full installations share runtime and model classes. Use the
 `openai-java-bom` to align their versions on the classpath or module path. The BOM contains
-dependency constraints and has no JVM floor. The four binary artifacts for the Responses
-installation have a Java 8 floor. See the [Responses installation guide](v5-responses-package.md).
+dependency constraints and has no JVM floor. The Responses installation has a Java 8 floor.
+See the [Responses installation guide](v5-responses-package.md).
 
 Add an optional integration only when it passes the lifecycle gate, solves substantial repeated
 work for SDK users, and has a named owner and funded compatibility matrix.

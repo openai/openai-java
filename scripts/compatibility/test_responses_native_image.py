@@ -4,7 +4,10 @@ from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZipFile
 
-from responses_native_image import NAMESPACE, check_archive
+from responses_native_image import check_archive
+
+
+NAMESPACE = "META-INF/native-image/com.openai/openai-java-runtime/"
 
 
 class ResponsesMetadataTest(unittest.TestCase):
@@ -16,7 +19,7 @@ class ResponsesMetadataTest(unittest.TestCase):
             reflection = json.dumps([{"name": "com.openai.models.responses.Response"}])
             (metadata / "reflect-config.json").write_text(reflection)
             (metadata / "resource-config.json").write_text("{}")
-            jar = root / "api.jar"
+            jar = root / "runtime.jar"
             for prefix, resources in [
                 (NAMESPACE, "{}"),
                 ("META-INF/native-image/", "{}"),
@@ -29,7 +32,7 @@ class ResponsesMetadataTest(unittest.TestCase):
                         if resources is not None:
                             archive.writestr(prefix + "resource-config.json", resources)
                     if prefix == NAMESPACE and resources == "{}":
-                        peer = root / "runtime.jar"
+                        peer = root / "responses.jar"
                         with ZipFile(peer, "w") as archive:
                             archive.writestr(
                                 "META-INF/native-image/full/reflect-config.json", "[]"
@@ -39,7 +42,7 @@ class ResponsesMetadataTest(unittest.TestCase):
                             archive.writestr(
                                 NAMESPACE + "resource-config.json", resources
                             )
-                        with self.assertRaisesRegex(ValueError, "runtime.jar"):
+                        with self.assertRaisesRegex(ValueError, "responses.jar"):
                             check_archive(metadata, jar, [peer])
                     else:
                         with self.assertRaises(ValueError):
@@ -51,7 +54,7 @@ class ResponsesMetadataTest(unittest.TestCase):
             metadata = root / "trace"
             metadata.mkdir()
             (metadata / "reflect-config.json").write_text("[]")
-            jar = root / "api.jar"
+            jar = root / "runtime.jar"
             with ZipFile(jar, "w") as archive:
                 archive.writestr(NAMESPACE + "reflect-config.json", "[]")
             with self.assertRaisesRegex(ValueError, "Responses models"):

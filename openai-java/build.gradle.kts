@@ -26,7 +26,7 @@ tasks.withType<AbstractDokkaLeafTask>().configureEach {
                 "openai-java-core",
                 "openai-java-client-okhttp",
                 "openai-java-http-okhttp",
-                "openai-java-responses-api",
+                "openai-java-runtime",
                 "openai-java-responses",
                 "openai-java-bedrock",
                 "openai-java-vertex",

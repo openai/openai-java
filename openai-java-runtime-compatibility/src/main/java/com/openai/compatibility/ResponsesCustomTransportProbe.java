@@ -20,15 +20,16 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CompletableFuture;
 
-public final class ResponsesApiRuntimeProbe {
+public final class ResponsesCustomTransportProbe {
     private static final String BASE_URL = "https://example.invalid/v1";
 
-    private ResponsesApiRuntimeProbe() {}
+    private ResponsesCustomTransportProbe() {}
 
     public static void main(String[] args) {
-        RuntimeProbe.requireNoFullClient();
-        RuntimeProbe.requireNoOkHttp();
+        verify();
+    }
 
+    static void verify() {
         ProbeTransport transport = new ProbeTransport();
         ClientOptions options = ClientOptions.builder()
                 .apiKey("runtime-probe")
@@ -64,8 +65,6 @@ public final class ResponsesApiRuntimeProbe {
         if (!transport.closed) {
             throw new IllegalStateException("Closing the Responses client must close the supplied transport");
         }
-
-        System.out.printf("Exercised openai-java-responses-api on Java %s.%n", System.getProperty("java.version"));
     }
 
     private static final class ProbeTransport implements HttpClient {
