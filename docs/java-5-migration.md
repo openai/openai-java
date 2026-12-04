@@ -1,4 +1,4 @@
-# Migrate from OpenAI Java 4 to 5
+# Migrate from OpenAI SDK v4 to v5
 
 Recompile applications and libraries that call the changed APIs. Java source can still compile after a getter change when an assertion accepts any object. Check those comparisons explicitly. A string and an `Optional<String>` containing that string compare unequal.
 
@@ -40,14 +40,14 @@ it is on the module path. For explicit roots, see the
 
 ## Responses delegation tools and tool choices
 
-The next major removes the nested `Visitor` interface and `accept(Visitor)` method from these types in `com.openai.models.live`:
+SDK v5 removes the nested `Visitor` interface and `accept(Visitor)` method from these types in `com.openai.models.live`:
 
 - `ResponsesDelegationConfig.Tool`
 - `ResponsesDelegationConfig.ToolChoice`
 - `ResponsesDelegationUpdateConfig.Tool`
 - `ResponsesDelegationUpdateConfig.ToolChoice`
 
-Replace each visitor with a handler and recompile callers that reference a removed symbol. A binary compiled against one of the removed interfaces or methods can fail to link on the next major. An existing handler can continue to use `match`.
+Replace each visitor with a handler and recompile callers that reference a removed symbol. A binary compiled against one of the removed interfaces or methods can fail to link on v5. An existing handler can continue to use `match`.
 
 These examples use `com.openai.models.live.ResponsesDelegationConfig.Tool`. The old visitor also uses `com.openai.models.live.FunctionTool` and `com.openai.core.JsonValue`.
 
@@ -82,7 +82,7 @@ For a Kotlin shell-tool handler that returns a required container ID, use
 
 ## Choose a client dependency
 
-Keep `com.openai:openai-java` to use the full SDK with its existing client names. For an application that only calls Responses, select `com.openai:openai-java-responses` and import the SDK BOM. Use the same Java 5 version for every SDK dependency.
+Keep `com.openai:openai-java` to use the full SDK with its existing client names. For an application that only calls Responses, select `com.openai:openai-java-responses` and import the SDK BOM. Use the same v5 release for every SDK dependency.
 
 ```kotlin
 implementation(platform("com.openai:openai-java-bom:$sdkVersion"))
@@ -146,7 +146,7 @@ forward. Builders still support `putAdditionalProperty`.
 Enum members may be added in minor releases. Keep using `value()` and include
 a `default` branch in Java switches or `else` in Kotlin `when` expressions.
 The fallback handles `_UNKNOWN` on an older SDK and new named members after an
-upgrade. `known()` and `validate()` keep their Java 4 behavior and reject
+upgrade. `known()` and `validate()` keep their v4 behavior and reject
 unfamiliar strings. See the [enum guidance](next-enum-migration.md).
 
 On evolving union visitors keep the typed overrides you use and implement
@@ -176,7 +176,7 @@ Remove `videos()`, `com.openai.models.videos` imports and batch requests to
 `/v1/videos`. Sora video generation has no one-to-one replacement. These
 removals affect blocking, async and raw clients.
 
-Move evaluations that used `client.evals()` to Promptfoo. Java 5 removes
+Move evaluations that used `client.evals()` to Promptfoo. SDK v5 removes
 `evals()` from blocking, async and raw clients, along with `EvalService`,
 `EvalServiceAsync`, their runs and output items services, and the models in
 `com.openai.models.evals` and its subpackages. The Evals API shut down on
@@ -190,7 +190,7 @@ supported model for new requests. When reading historical data the respective
 wire IDs are `gpt-4-vision-preview`, `gpt-3.5-turbo-0613` and
 `gpt-3.5-turbo-16k-0613`.
 
-Java 5 removes `DALL_E_2`, `DALL_E_3`, `GPT_IMAGE_1`,
+SDK v5 removes `DALL_E_2`, `DALL_E_3`, `GPT_IMAGE_1`,
 `GPT_IMAGE_1_MINI`, `GPT_IMAGE_1_5`, and `CHATGPT_IMAGE_LATEST`,
 including their nested enum members. Configure a supported model ID for
 your deployment and pass it to `ImageModel.of(configuredModelId)`.
@@ -242,7 +242,7 @@ Client-secret creation permits omission. Kotlin callers using named builder argu
 
 ## Read response headers from exceptions
 
-In Java 5, `OpenAIException.headers()` returns `Optional<Headers>`. Use it to
+In v5, `OpenAIException.headers()` returns `Optional<Headers>`. Use it to
 inspect HTTP errors and failures during response parsing, validation, or streaming.
 The optional is empty when the request fails before a response arrives. A
 response with zero headers has a present, empty `Headers`.

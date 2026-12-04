@@ -1,6 +1,6 @@
 # Migrate retired chat model constants
 
-Java v5 removes three named model constants and their matching `Known` and
+SDK v5 removes three named model constants and their matching `Known` and
 `Value` enum members from `ChatModel` and the surviving Responses model
 types that exposed them.
 

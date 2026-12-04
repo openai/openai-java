@@ -1,4 +1,4 @@
-# Responses compaction in Java 5
+# Responses compaction in OpenAI SDK v5
 
 A compacted history can contain retained input messages, assistant output and
 a compaction record. Read GA compacted output as `List<ResponseItem>` and
@@ -68,7 +68,7 @@ Use `addItem(ResponseInputItem.ofCompactionTrigger())` in place of
 
 ## Source and JVM compatibility
 
-Recompile callers and visitor implementations when upgrading. Java 4’s `output()` has descriptor `()Ljava/util/List;`. In Java 5,
+Recompile callers and visitor implementations when upgrading. In v4, `output()` has descriptor `()Ljava/util/List;`. In v5,
 `output()` returns `Optional<List<ResponseItem>>` with descriptor
 `()Ljava/util/Optional;`, and `outputOrThrow()` returns the list with descriptor
 `()Ljava/util/List;`. Beta uses `BetaResponseItem`. The generic element type changes for `output()`, `_output()`, and
@@ -86,7 +86,7 @@ On `ResponseInputItem`, `compactionTrigger()` still erases to
 to `Optional<ResponseInputItem.CompactionTrigger>`. These JVM descriptors
 change for the GA accessor and visitor.
 
-| Method | Java 4 descriptor | Java 5 descriptor |
+| Method | v4 descriptor | v5 descriptor |
 | --- | --- | --- |
 | `ResponseInputItem.asCompactionTrigger()` | `()Lcom/openai/core/JsonValue;` | `()Lcom/openai/models/responses/ResponseInputItem$CompactionTrigger;` |
 | `ResponseInputItem.Visitor.visitCompactionTrigger(...)` | `(Lcom/openai/core/JsonValue;)Ljava/lang/Object;` | `(Lcom/openai/models/responses/ResponseInputItem$CompactionTrigger;)Ljava/lang/Object;` |
@@ -97,12 +97,12 @@ The GA input union dispatches through `accept(Visitor)`. Implement
 visitor now accepts the `ResponseItem.Visitor` or `BetaResponseItem.Visitor`
 contract, including retained input messages.
 
-For each builder below, the Java 4 shortcut has JVM descriptor `()LOwner;`.
-The Java 5 typed overload has descriptor
+For each builder below, the v4 shortcut has JVM descriptor `()LOwner;`.
+The v5 typed overload has descriptor
 `(Lcom/openai/models/responses/ResponseInputItem$CompactionTrigger;)LOwner;`.
 Substitute the JVM owner name in the table for `Owner`.
 
-| JVM owner | Java 4 shortcut | Java 5 overload |
+| JVM owner | v4 shortcut | v5 overload |
 | --- | --- | --- |
 | `com/openai/models/conversations/ConversationCreateParams$Builder` | `addItemCompactionTrigger()` | `addItem(trigger)` |
 | `com/openai/models/conversations/ConversationCreateParams$Body$Builder` | `addItemCompactionTrigger()` | `addItem(trigger)` |

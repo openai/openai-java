@@ -1,4 +1,4 @@
-# Realtime request sessions in Java 5
+# Realtime request sessions in OpenAI SDK v5
 
 A session update uses the nested session's `type` to select a
 `RealtimeSessionCreateRequest` (`realtime`) or a
@@ -30,7 +30,7 @@ model positionally.
 
 The methods on `SessionUpdateEvent.Session` now use the wire tag in their names.
 
-| Java 4 | Java 5 |
+| v4 | v5 |
 | --- | --- |
 | `ofRealtimeSessionCreateRequest` | `ofRealtime` |
 | `ofRealtimeTranscriptionSessionCreateRequest` | `ofTranscription` |

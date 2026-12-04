@@ -1,4 +1,4 @@
-# Java response contracts in the next major
+# OpenAI SDK v5 response contracts
 
 Container, container-file, Responses and beta Responses delete methods return the server's typed deletion result. The raw response exposes the same result through `parse()`. Recompile callers, including callers that ignored the old return value. For async code that explicitly returns `CompletableFuture<Void>`, map the result to null.
 

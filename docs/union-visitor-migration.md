@@ -1,4 +1,4 @@
-# Union visitors in version 5 of the Java SDK
+# Union visitors in OpenAI SDK v5
 
 When the SDK adds a union variant, an existing visitor can handle it through
 `unknown`. Keep any `visit…` overrides that need variant-specific behavior.

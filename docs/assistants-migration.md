@@ -1,6 +1,6 @@
 # Migrate Assistants calls to Responses and Conversations
 
-Java v5 removes `client.beta().assistants()` and `client.beta().threads()`,
+SDK v5 removes `client.beta().assistants()` and `client.beta().threads()`,
 including their async and raw-response variants. The removed services include
 thread messages, runs, and run steps. Recompile callers that imported models
 from `com.openai.models.beta.assistants` or `com.openai.models.beta.threads`

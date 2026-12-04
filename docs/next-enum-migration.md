@@ -43,7 +43,7 @@ fun tier(effort: ReasoningEffort): String = when (effort.value()) {
 
 Use `value()` rather than `known()` when handling an unfamiliar string.
 `value()` returns `Value._UNKNOWN`; `known()` throws
-`OpenAIInvalidDataException`. Java 5 keeps Java 4's strict validation behavior:
+`OpenAIInvalidDataException`. SDK v5 keeps v4's strict validation behavior:
 `validate()` also throws for an unfamiliar value, and `isValid()` returns
 `false`. Validating a containing model or enabling response validation can
 reject the value indirectly. Use `asString()` when you need the exact string.

@@ -1,11 +1,11 @@
-# Kotlin compiler migration for the next Java SDK major
+# Kotlin compiler migration for OpenAI SDK v5
 
 Applications that compile Kotlin against the Java SDK need Kotlin **2.3.0 or later**.
 Upgrade the Kotlin JVM plugin in Gradle or the `kotlin-maven-plugin` in Maven before
 updating the SDK. Kotlin 2.2.21 and 1.8.20 reject the Kotlin 2.4 standard library's
 metadata. Java-only applications can continue to use Java 8.
 
-| Setting | Next Java SDK major |
+| Setting | SDK v5 |
 | --- | --- |
 | SDK build compiler and Kotlin Gradle plugin | 2.4.21 on JDK 21 |
 | SDK source language and API levels | 2.0 |
@@ -32,7 +32,7 @@ The repository shrinker test uses 9.1.31, the first 9.1 build published in Googl
 [Android Kotlin compatibility table](https://developer.android.com/build/kotlin-support)
 
 Raising the consumer compiler floor is a major change. Applications pinned to an earlier compiler
-can stay on Java SDK v4 while they upgrade. The final v4 patch version will be known when that
+can stay on v4 while they upgrade. The final v4 patch version will be known when that
 release line closes.
 
 ## Verification

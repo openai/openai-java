@@ -1,18 +1,17 @@
-# Live API migration on next
+# Live API migration for OpenAI SDK v5
 
-This describes planned source changes for the next major version. It is not a
-release announcement and does not change the current stable release.
+This guide covers source changes for Live API callers upgrading from v4 to v5.
 
 ## Responses delegation tools and tool choices
 
-The next major removes the nested `Visitor` interface and `accept(Visitor)` method from these types in `com.openai.models.live`:
+SDK v5 removes the nested `Visitor` interface and `accept(Visitor)` method from these types in `com.openai.models.live`:
 
 - `ResponsesDelegationConfig.Tool`
 - `ResponsesDelegationConfig.ToolChoice`
 - `ResponsesDelegationUpdateConfig.Tool`
 - `ResponsesDelegationUpdateConfig.ToolChoice`
 
-Replace each visitor with a handler and recompile callers that reference a removed symbol. A binary compiled against one of the removed interfaces or methods can fail to link on the next major. An existing handler can continue to use `match`.
+Replace each visitor with a handler and recompile callers that reference a removed symbol. A binary compiled against one of the removed interfaces or methods can fail to link on v5. An existing handler can continue to use `match`.
 
 These examples use `com.openai.models.live.ResponsesDelegationConfig.Tool`. The old visitor also uses `com.openai.models.live.FunctionTool` and `com.openai.core.JsonValue`.
 
@@ -77,7 +76,7 @@ Optional<String> name = choice.asLiveMcpToolChoiceParam().name();
 
 Use `java.util.Optional`. Both an omitted name and JSON null produce an empty
 optional. To distinguish them, call `_name().isMissing()` or `_name().isNull()`.
-Code that must compile against both Java 4 and Java 5 can use `_name().asString()`.
+Code that must compile against both v4 and v5 can use `_name().asString()`.
 
 ```java
 ResponsesDelegationConfig.ToolChoice.LiveMcpToolChoiceParam.Builder mcp =
@@ -155,7 +154,7 @@ outputs on `DecisionItemCreateEvent.Item` and `DecisionItemCreatedEvent.Item`.
 The four builders accept the same value, and their `outputOrThrow()` accessors return
 that type. Stored items still require an ID.
 
-Earlier Java v5 previews nested `Output` under each item. For example, migrate
+Earlier v5 previews nested `Output` under each item. For example, migrate
 `DecisionItemCreateEvent.Item.FunctionCallOutput.Output` to `DecisionToolOutput`.
 The same replacement applies to `CustomToolCallOutput.Output` and both stored
 item types. Replace their list element types as follows.
@@ -216,7 +215,7 @@ For an `input_json` part, `dataOrThrow().asDecisionJsonObject()` returns one obj
 
 ## Compatibility coverage
 
-The next branch's compatibility policy records only these intentional source
+The v5 compatibility policy records only these intentional source
 changes. Curated copies of the nine affected consumer tests preserve their
 other API expressions, including event variants, accessors, roundtrip calls,
 and omitted-list behavior. Only the replaced constructors use wire-shaped
