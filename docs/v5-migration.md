@@ -92,8 +92,8 @@ Choose the dependency that matches your application. All dependencies use the `c
 | Use case | Dependency |
 | --- | --- |
 | Full SDK | `openai-java` |
-| Responses only, with OkHttp | `openai-java-responses` |
-| Responses with a custom HTTP transport | `openai-java-responses-api` |
+| Full SDK with a custom HTTP transport | `openai-java-core` |
+| Responses only | `openai-java-responses` |
 | Amazon Bedrock | `openai-java-bedrock` |
 | Google Vertex | `openai-java-vertex` |
 

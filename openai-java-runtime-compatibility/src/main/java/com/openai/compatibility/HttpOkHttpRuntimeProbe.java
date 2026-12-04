@@ -15,7 +15,7 @@ public final class HttpOkHttpRuntimeProbe {
 
     public static void main(String[] args) throws IOException {
         RuntimeProbe.requireNoFullClient();
-        RuntimeProbe.requireAbsent("com.openai.responses.OpenAIResponsesClient");
+        RuntimeProbe.requireResponsesClient();
         RuntimeProbe.requireAbsent("com.openai.responses.okhttp.OpenAIResponsesOkHttpClient");
 
         try (LocalServer server = new LocalServer("GET", "/probe", "{}");

@@ -11,6 +11,7 @@ public final class ResponsesRuntimeProbe {
 
     public static void main(String[] args) throws IOException {
         RuntimeProbe.requireNoFullClient();
+        ResponsesCustomTransportProbe.verify();
 
         String json = "{\"object\":\"response.input_tokens\",\"input_tokens\":13}";
         try (LocalServer server = new LocalServer("POST", "/v1/responses/input_tokens", json);

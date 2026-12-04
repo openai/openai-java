@@ -60,10 +60,9 @@ val compileCoreClientLayer = tasks.named<KotlinCompile>("compileKotlin") {
     )
 }
 
-val distributionOutputs = listOf("openai-java-runtime", "openai-java-responses-api").map {
-    project(":$it").layout.buildDirectory.dir("classes/kotlin/main")
-}
-tasks.withType<KotlinCompile>().configureEach { friendPaths.from(distributionOutputs) }
+val runtimeProject = project(":openai-java-runtime")
+val runtimeClasses = runtimeProject.layout.buildDirectory.dir("classes/kotlin/main")
+tasks.withType<KotlinCompile>().configureEach { friendPaths.from(runtimeClasses) }
 
 val coreCompilationShardOutputs =
     coreCompilationShardProjects.map {
@@ -85,8 +84,8 @@ val assembleFullOnlyClasses = tasks.register<Sync>("assembleFullOnlyClasses") {
 // classpath here while publishing each class through exactly one artifact.
 val assembleCoreClasses = tasks.register<Sync>("assembleCoreClasses") {
     from(assembleFullOnlyClasses)
-    dependsOn(":openai-java-runtime:classes", ":openai-java-responses-api:classes")
-    from(distributionOutputs)
+    dependsOn(":openai-java-runtime:classes")
+    from(runtimeClasses)
     into(combinedClassesDirectory)
     duplicatesStrategy = DuplicatesStrategy.FAIL
 }
@@ -119,7 +118,7 @@ fun registerTestCompilation(name: String, files: List<File>) = run {
         kotlin.include(ClaimedCoreTestSourceSpec(files.toSet(), includeDirectories = true))
     }
     val compileTests = tasks.named<KotlinCompile>(testSources.getCompileTaskName("kotlin")) {
-        friendPaths.setFrom(sourceSets.main.map { it.output.classesDirs }, distributionOutputs)
+        friendPaths.setFrom(sourceSets.main.map { it.output.classesDirs }, runtimeClasses)
     }
     coreTestClassesDirectories.from(compileTests.flatMap { it.destinationDirectory })
     tasks.named("testClasses") { dependsOn(testSources.classesTaskName) }
@@ -177,16 +176,13 @@ val verifyCoreCompilationArtifact =
     tasks.register<VerifyCoreCompilationArtifactTask>("verifyCoreCompilationArtifact") {
         group = "verification"
         description = "Verifies that the assembled core classes and sources are published once."
-        classesDirectories.from(fullOnlyClassesDirectory, distributionOutputs)
+        classesDirectories.from(fullOnlyClassesDirectory, runtimeClasses)
         sourceDirectories.from(layout.projectDirectory.dir("src/main/kotlin"))
         binaryJars.from(coreJar)
         sourcesJars.from(coreSourcesJar)
-        listOf("openai-java-runtime", "openai-java-responses-api").forEach { module ->
-            val distribution = project(":$module")
-            sourceDirectories.from(distribution.layout.projectDirectory.dir("src/main/kotlin"))
-            binaryJars.from(distribution.tasks.named("jar"))
-            sourcesJars.from(distribution.tasks.named("sourcesJar"))
-        }
+        sourceDirectories.from(runtimeProject.layout.projectDirectory.dir("src/main/kotlin"))
+        binaryJars.from(runtimeProject.tasks.named("jar"))
+        sourcesJars.from(runtimeProject.tasks.named("sourcesJar"))
         publicApiManifest.set(
             layout.projectDirectory.file(
                 "src/apiCompatibility/structured-output-public-api.txt"
@@ -259,7 +255,7 @@ configurations.matching {
 }
 
 dependencies {
-    api(project(":openai-java-responses-api"))
+    api(project(":openai-java-runtime"))
     coreCompilationShardProjects.forEach { compileOnly(it) }
 
     CoreCompilationDependencies.publishedApiDependencies(jacksonPublishedVersion).forEach { api(it) }
