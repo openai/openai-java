@@ -19,16 +19,16 @@ BINARIES = {
     "openai-java-core",
     "openai-java-http-okhttp",
     "openai-java-responses",
-    "openai-java-responses-api",
     "openai-java-runtime",
     "openai-java-vertex",
 }
 
-API = "openai-java-responses-api"
+RUNTIME = "openai-java-runtime"
 DEFAULT = "openai-java-responses"
+CORE = "openai-java-core"
 FULL = "openai-java"
 ALIGNED = "full-and-default"
-NATIVE_METADATA = f"META-INF/native-image/com.openai/{API}/"
+NATIVE_METADATA = f"META-INF/native-image/com.openai/{RUNTIME}/"
 
 RULE_PATHS = (
     "META-INF/proguard/openai-java-core.pro",
@@ -50,7 +50,7 @@ SOURCE_OWNERS = {
         )
     },
     "com/openai/responses/okhttp/OpenAIResponsesOkHttpClient.kt": DEFAULT,
-    "com/openai/responses/OpenAIResponsesClient.kt": API,
+    "com/openai/responses/OpenAIResponsesClient.kt": RUNTIME,
 }
 
 
@@ -73,7 +73,7 @@ def check_client_sources(repository, version):
 def jar_contents(artifact, jar):
     group, name, _ = artifact.split(":", 2)
     is_sdk = group == GROUP
-    owns_trace = is_sdk and name == API
+    owns_trace = is_sdk and name == RUNTIME
     classes = set()
     with ZipFile(jar) as archive:
         mappings = []
@@ -217,7 +217,7 @@ def resolve_consumer(repository, version):
     wrapper = Path(__file__).resolve().parents[1] / "gradlew"
     with TemporaryDirectory() as tmp:
         consumer = Path(tmp)
-        roots = (API, DEFAULT, FULL, ALIGNED, "baseline")
+        roots = (DEFAULT, CORE, FULL, ALIGNED, "baseline")
         for root in roots:
             (consumer / root).mkdir()
         (consumer / "settings.gradle").write_text(
@@ -244,9 +244,10 @@ fun main(args: Array<String>) {
     val loader = Thread.currentThread().contextClassLoader
     check(getPackageVersion() == args[1]) { getPackageVersion() }
     val graph = args[0]
-    val full = graph == "openai-java" || graph == "full-and-default"
+    val full = graph != "openai-java-responses"
     val default = graph == "openai-java-responses" || graph == "full-and-default"
-    val okhttp = full || default
+    val fullOkHttp = graph == "openai-java" || graph == "full-and-default"
+    val okhttp = fullOkHttp || default
     fun expect(path: String, installed: Boolean) {
         val copies = loader.getResources("$path.class").toList()
         check(copies.size == (if (installed) 1 else 0)) { "$path: $copies" }
@@ -260,7 +261,7 @@ fun main(args: Array<String>) {
     expect("com/openai/models/responses/Response", true)
     expect("com/openai/responses/okhttp/OpenAIResponsesOkHttpClient", default)
     expect("com/openai/http/okhttp/OkHttpClient", okhttp)
-    expect("com/openai/client/okhttp/OkHttpClient", full)
+    expect("com/openai/client/okhttp/OkHttpClient", fullOkHttp)
     expect("okhttp3/OkHttpClient", okhttp)
     expect("com/openai/client/OpenAIClient", full)
     expect("com/openai/models/chat/completions/ChatCompletion", full)
@@ -322,13 +323,11 @@ tasks.register('verifyBom') {
     }
 }
 
-def neutral = ['openai-java-runtime', 'openai-java-responses-api']
 def installed = [
-    'openai-java-responses-api': neutral,
-    'openai-java-responses': neutral + ['openai-java-http-okhttp', 'openai-java-responses'],
-    'openai-java': neutral + ['openai-java-core', 'openai-java-http-okhttp',
-                              'openai-java-client-okhttp', 'openai-java'],
+    'openai-java-responses': ['openai-java-runtime', 'openai-java-http-okhttp', 'openai-java-responses'],
+    'openai-java-core': ['openai-java-runtime', 'openai-java-core'],
 ]
+installed['openai-java'] = installed['openai-java-core'] + ['openai-java-http-okhttp', 'openai-java-client-okhttp', 'openai-java']
 installed['full-and-default'] = installed['openai-java'] + ['openai-java-responses']
 
 project(':baseline') {
@@ -402,7 +401,7 @@ configure(subprojects.findAll { it.name != 'baseline' }) {
 
             if use_pom == "true":
                 compile_frozen(consumer)
-            for graph in (API, DEFAULT, FULL, ALIGNED):
+            for graph in (DEFAULT, CORE, FULL, ALIGNED):
                 for configuration in ("compileClasspath", "runtimeClasspath"):
                     artifacts = json.loads(
                         (consumer / graph / (configuration + ".json")).read_text()
@@ -411,29 +410,27 @@ configure(subprojects.findAll { it.name != 'baseline' }) {
                     check_graph(artifacts, inventories)
                 if graph in (FULL, ALIGNED):
                     run_frozen(consumer, graph)
-                else:
-                    run_responses_module(consumer, graph)
+                elif graph == DEFAULT:
+                    run_responses_module(consumer)
 
 
-def run_responses_module(consumer, graph):
+def run_responses_module(consumer):
     fixture = Path(__file__).resolve().parents[1] / "openai-java-runtime-compatibility"
     sources = fixture / "src/main/java/com/openai/compatibility"
-    neutral = graph == API
-    probe = "ResponsesApiRuntimeProbe" if neutral else "ResponsesRuntimeProbe"
-    inputs = ["RuntimeProbe", probe]
-    if not neutral:
-        inputs.append("HttpOkHttpRuntimeProbe")
-    output = consumer / graph / "named"
+    inputs = [
+        "RuntimeProbe",
+        "ResponsesRuntimeProbe",
+        "ResponsesCustomTransportProbe",
+        "HttpOkHttpRuntimeProbe",
+    ]
+    output = consumer / DEFAULT / "named"
     output.mkdir(exist_ok=True)
-    descriptor = consumer / graph / "module-info.java"
+    descriptor = consumer / DEFAULT / "module-info.java"
     descriptor.write_text(
-        "open module fixture.responses { requires "
-        + graph.replace("-", ".")
-        + "; requires com.fasterxml.jackson.databind;"
-        + ("" if neutral else " requires jdk.httpserver;")
-        + " }"
+        "open module fixture.responses { requires openai.java.responses;"
+        " requires com.fasterxml.jackson.databind; requires jdk.httpserver; }"
     )
-    modules = module_path(consumer, graph)
+    modules = module_path(consumer, DEFAULT)
     subprocess.run(
         [
             jdk("javac"),
@@ -456,7 +453,7 @@ def run_responses_module(consumer, graph):
             "--add-modules",
             DEPENDENCY_ROOTS,
             "-m",
-            "fixture.responses/com.openai.compatibility." + probe,
+            "fixture.responses/com.openai.compatibility.ResponsesRuntimeProbe",
         ],
         check=True,
     )

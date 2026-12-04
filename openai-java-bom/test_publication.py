@@ -23,10 +23,10 @@ class InstalledGraphTest(unittest.TestCase):
                 return {f"com.openai:{module}:{path.name}": path}
 
             runtime = artifact("openai-java-runtime", expected.items())
-            neutral = runtime | artifact("openai-java-responses-api", [])
-            full = neutral | artifact("openai-java-core", [])
+            responses = runtime | artifact("openai-java-responses", [])
+            core = runtime | artifact("openai-java-core", [])
             cache = {}
-            for graph in (neutral, full):
+            for graph in (responses, core):
                 verify["check_consumer_rules"](graph, expected, cache)
 
             for label, runtime_entries, core_entries, error in (

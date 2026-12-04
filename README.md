@@ -34,8 +34,8 @@ implementation("com.openai:openai-java:4.117.0")
 
 Applications that use only the stable Responses API can depend on `com.openai:openai-java-responses`
 and construct a client with `com.openai.responses.okhttp.OpenAIResponsesOkHttpClient.fromEnv()`.
-For a custom HTTP transport, use `com.openai:openai-java-responses-api`. See the
-[Responses installation and module-path guide](docs/v5-responses-package.md).
+Use the same dependency for a [custom HTTP transport](docs/v5-responses-package.md#custom-transport).
+See the [Responses installation and module-path guide](docs/v5-responses-package.md).
 
 ## Requirements
 
@@ -1854,7 +1854,7 @@ See the complete, compilable
 
 ### Custom HTTP client
 
-The SDK consists of three artifacts:
+The full SDK uses these artifacts:
 
 - `openai-java-core`
   - Contains core SDK logic

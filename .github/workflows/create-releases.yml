@@ -276,10 +276,9 @@ jobs:
         run: |
           set -euo pipefail
           helper=scripts/compatibility/responses_native_image.py
-          fixtures=openai-java-runtime-compatibility/src/main/java/com/openai/compatibility
+          fixture=openai-java-runtime-compatibility/src/main/java/com/openai/compatibility/ResponsesCustomTransportProbe.java
           install -m 600 "$helper" "$RUNNER_TEMP/responses_native_image.py"
-          sha256sum "$helper" "$fixtures"/{RuntimeProbe,ResponsesApiRuntimeProbe}.java \
-            > "$RUNNER_TEMP/responses-trace-inputs.sha256"
+          sha256sum "$helper" "$fixture" > "$RUNNER_TEMP/responses-trace-inputs.sha256"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
         with:
@@ -289,13 +288,13 @@ jobs:
       - name: Select Maven inventory from release source
         run: |
           set -euo pipefail
-          split=(openai-java-runtime openai-java-http-okhttp openai-java-responses-api openai-java-responses)
+          split=(openai-java-runtime openai-java-http-okhttp openai-java-responses)
           present=0
           for artifact in openai-java-bom "${split[@]}"; do
             if [[ -d "$artifact" ]]; then present=$((present + 1)); fi
           done
           helper=scripts/compatibility/responses_native_image.py
-          fixture=openai-java-runtime-compatibility/src/main/java/com/openai/compatibility/ResponsesApiRuntimeProbe.java
+          fixture=openai-java-runtime-compatibility/src/main/java/com/openai/compatibility/ResponsesCustomTransportProbe.java
           if (( present == 0 )) && [[ ! -e "$helper" && ! -e "$fixture" ]]; then exit 0; fi
           for artifact in openai-java-bom "${split[@]}"; do
             test -f "$artifact/build.gradle.kts"
@@ -393,7 +392,7 @@ jobs:
             tasks+=(":$artifact:jar")
             jar="$artifact/build/libs/$artifact-$version.jar"
             subjects+=("$artifact/build/libs/$artifact-$version.jar")
-            if [[ "$artifact" != openai-java-responses-api ]]; then
+            if [[ "$artifact" != openai-java-runtime ]]; then
               metadata_peers+=("$jar")
             fi
           done
@@ -407,7 +406,7 @@ jobs:
           if [[ -n "${ORG_GRADLE_PROJECT_responsesGraalMetadataDir:-}" ]]; then
             python3 "$RUNNER_TEMP/responses_native_image.py" check-archive \
               "$ORG_GRADLE_PROJECT_responsesGraalMetadataDir" \
-              "openai-java-responses-api/build/libs/openai-java-responses-api-$version.jar" "${metadata_peers[@]}"
+              "openai-java-runtime/build/libs/openai-java-runtime-$version.jar" "${metadata_peers[@]}"
           fi
 
           for subject in "${subjects[@]}"; do

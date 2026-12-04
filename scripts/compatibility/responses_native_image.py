@@ -1,4 +1,4 @@
-"""Trace the neutral Responses caller, check its packaged metadata, or run both native callers."""
+"""Trace Responses reachability, verify runtime metadata, or smoke-test both transports."""
 
 import argparse
 import json
@@ -13,9 +13,9 @@ from zipfile import ZipFile
 ROOT = Path.cwd()
 FIXTURE = ROOT / "openai-java-runtime-compatibility"
 SOURCES = FIXTURE / "src/main/java/com/openai/compatibility"
-API = "openai-java-responses-api"
+RUNTIME = "openai-java-runtime"
 DEFAULT = "openai-java-responses"
-NAMESPACE = f"META-INF/native-image/com.openai/{API}/"
+NAMESPACE = f"META-INF/native-image/com.openai/{RUNTIME}/"
 
 
 def check_trace(metadata):
@@ -65,29 +65,28 @@ def check_archive(metadata, jar, peers=()):
                 raise ValueError(f"{peer}: Responses native metadata belongs in {jar}")
 
 
-def run_probe(artifact, metadata, work, trace):
-    neutral = artifact == API
-    task = (
-        "stageOpenaiJavaResponsesApiNativeClasspath"
-        if neutral
-        else "stageOpenaiJavaResponsesNativeClasspath"
-    )
-    gradle = [ROOT / "gradlew", f":openai-java-runtime-compatibility:{task}"]
+def run_probe(metadata, work, trace):
+    gradle = [
+        ROOT / "gradlew",
+        ":openai-java-runtime-compatibility:stageOpenaiJavaResponsesNativeClasspath",
+    ]
     if not trace:
         gradle.append(f"-PresponsesGraalMetadataDir={metadata}")
     subprocess.run(gradle, cwd=ROOT, check=True)
-    jars = sorted((FIXTURE / "build/native-classpaths" / artifact).glob("*.jar"))
+    jars = sorted((FIXTURE / "build/native-classpaths" / DEFAULT).glob("*.jar"))
     if not trace:
-        (api_jar,) = [jar for jar in jars if jar.name.startswith(API + "-")]
-        check_archive(metadata, api_jar, [jar for jar in jars if jar != api_jar])
+        (runtime_jar,) = [jar for jar in jars if jar.name.startswith(RUNTIME + "-")]
+        check_archive(metadata, runtime_jar, [jar for jar in jars if jar != runtime_jar])
 
     bin_dir = Path(os.environ["JAVA_HOME"]) / "bin"
-    classes = work / artifact
+    classes = work / "classes"
     classes.mkdir()
-    probe = "ResponsesApiRuntimeProbe" if neutral else "ResponsesRuntimeProbe"
-    sources = ["RuntimeProbe", probe]
-    if not neutral:
-        sources.append("HttpOkHttpRuntimeProbe")  # owns the loopback HTTP server
+    sources = ["ResponsesCustomTransportProbe"]
+    if trace:
+        probe = "ResponsesCustomTransportProbe"
+    else:
+        probe = "ResponsesRuntimeProbe"
+        sources.extend([probe, "RuntimeProbe", "HttpOkHttpRuntimeProbe"])
     classpath = os.pathsep.join(map(str, jars))
     subprocess.run(
         [
@@ -146,11 +145,10 @@ def main():
             metadata.mkdir(parents=True, exist_ok=True)
             if any(metadata.iterdir()):
                 parser.error("trace requires an empty output directory")
-            run_probe(API, metadata, work, trace=True)
+            run_probe(metadata, work, trace=True)
         else:
             check_trace(metadata)
-            for artifact in (API, DEFAULT):
-                run_probe(artifact, metadata, work, trace=False)
+            run_probe(metadata, work, trace=False)
 
 
 if __name__ == "__main__":

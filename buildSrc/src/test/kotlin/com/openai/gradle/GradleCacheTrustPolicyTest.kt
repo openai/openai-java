@@ -591,12 +591,7 @@ class GradleCacheTrustPolicyTest {
         val steps = workflow.job("publish").steps
         val legacy = workflow.environment.getValue("MAVEN_ARTIFACTS")
         val split =
-            listOf(
-                "openai-java-runtime",
-                "openai-java-http-okhttp",
-                "openai-java-responses-api",
-                "openai-java-responses",
-            )
+            listOf("openai-java-runtime", "openai-java-http-okhttp", "openai-java-responses")
         val bom = "openai-java-bom"
         val runner = Files.createDirectory(temporaryDirectory.resolve("runner"))
         val envFile = Files.createFile(runner.resolve("env"))
@@ -655,8 +650,9 @@ class GradleCacheTrustPolicyTest {
                 "openai-java-runtime-compatibility/src/main/java/com/openai/compatibility/$name.java"
             )
 
-        val traceSources = listOf("RuntimeProbe", "ResponsesApiRuntimeProbe").map(::probe)
-        val smokeSources = listOf("HttpOkHttpRuntimeProbe", "ResponsesRuntimeProbe").map(::probe)
+        val traceSource = probe("ResponsesCustomTransportProbe")
+        val smokeSources =
+            listOf("RuntimeProbe", "HttpOkHttpRuntimeProbe", "ResponsesRuntimeProbe").map(::probe)
         assertTrue(runStep(inventory) != 0)
         assertEquals(0, runStep("Preserve Responses metadata verifier from workflow revision"))
         smokeSources.forEach { it.writeText("changed after trusted checkout") }
@@ -675,14 +671,12 @@ class GradleCacheTrustPolicyTest {
             expected.sorted(),
             urls.readText().trim().lines().map { it.substringAfterLast('/') }.sorted(),
         )
-        for (source in traceSources) {
-            val original = source.readText()
-            source.writeText("changed after trusted checkout")
-            assertTrue(runStep(inventory) != 0)
-            Files.delete(source)
-            assertTrue(runStep(inventory) != 0)
-            source.writeText(original)
-        }
+        val original = traceSource.readText()
+        traceSource.writeText("changed after trusted checkout")
+        assertTrue(runStep(inventory) != 0)
+        Files.delete(traceSource)
+        assertTrue(runStep(inventory) != 0)
+        traceSource.writeText(original)
     }
 
     @Test

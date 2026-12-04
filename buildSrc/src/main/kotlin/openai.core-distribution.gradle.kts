@@ -17,24 +17,18 @@ plugins {
     id("openai.publish")
 }
 
-val owner = CoreDistribution.values().single { it.artifact == project.name }
+val owner = CoreDistribution.RUNTIME
 
 // Kotlin uses the compilation module name in JVM names of internal members, including
 // calls emitted into downstream inline bodies. Keep its original compilation identity.
 val cohorts =
-    when (owner) {
-        CoreDistribution.RUNTIME -> listOf(
-            CoreCompilationShard.RUNTIME,
-            CoreCompilationShard.MODELS_FOUNDATION,
-            CoreCompilationShard.MODELS_COMMON,
-            CoreCompilationShard.CLIENT_BASE,
-        )
-        CoreDistribution.RESPONSES -> listOf(
-            CoreCompilationShard.MODELS_COMMON,
-            CoreCompilationShard.SERVICES_RESPONSES,
-        )
-        CoreDistribution.FULL -> error("Full core already compiles with its original shards")
-    }
+    listOf(
+        CoreCompilationShard.RUNTIME,
+        CoreCompilationShard.MODELS_FOUNDATION,
+        CoreCompilationShard.MODELS_COMMON,
+        CoreCompilationShard.CLIENT_BASE,
+        CoreCompilationShard.SERVICES_RESPONSES,
+    )
 
 // Keep the complete owned source tree available to the source JAR and Dokka.
 val selectSources = tasks.register<Sync>("selectCanonicalSources") {

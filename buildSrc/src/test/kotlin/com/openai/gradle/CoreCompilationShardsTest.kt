@@ -99,19 +99,13 @@ class CoreCompilationShardsTest {
     }
 
     @Test
-    fun `only the Responses service shard needs the Responses API distribution`() {
+    fun `all core shards inherit the shared runtime distribution`() {
         for (shard in CoreCompilationShard.values()) {
             val distributions =
                 (shard.transitiveDependencies() + shard)
                     .mapNotNull { it.distributionDependency }
                     .toSet()
-            val expected =
-                if (shard == CoreCompilationShard.SERVICES_RESPONSES) {
-                    setOf(CoreDistribution.RUNTIME, CoreDistribution.RESPONSES)
-                } else {
-                    setOf(CoreDistribution.RUNTIME)
-                }
-            assertEquals(expected, distributions, shard.id)
+            assertEquals(setOf(CoreDistribution.RUNTIME), distributions, shard.id)
         }
     }
 

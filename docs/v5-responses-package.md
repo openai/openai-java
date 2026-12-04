@@ -2,7 +2,7 @@
 
 Starting with v5, applications that only call the stable Responses API can install the Responses client. Use the same SDK version for every OpenAI artifact on the classpath or module path.
 
-For Gradle, import the BOM and choose the default OkHttp transport.
+For Gradle, import the BOM and add the Responses artifact.
 
 ```kotlin
 implementation(platform("com.openai:openai-java-bom:$openaiVersion"))
@@ -51,10 +51,9 @@ input-token counts, structured output and tool helpers.
 
 ## Custom transport
 
-Replace `openai-java-responses` with `openai-java-responses-api` in the dependency declaration.
-Supply a `com.openai.core.http.HttpClient` when building `ClientOptions`. This installation has
-no OkHttp dependency. To use `client.responses().connect()`, the same transport must also
-implement `com.openai.core.http.WebSocketClient`.
+Keep the `openai-java-responses` dependency and supply a `com.openai.core.http.HttpClient` when
+building `ClientOptions`. The dependency still installs OkHttp. To use `client.responses().connect()`,
+your transport must also implement `com.openai.core.http.WebSocketClient`.
 
 ```java
 import com.openai.core.ClientOptions;
@@ -81,18 +80,19 @@ pass that identity to the builder's `x509WorkloadIdentity(...)` method.
 
 ## Java module path
 
-On Java 9 or later, declare the default Responses module in the application's `module-info.java`.
+On Java 9 or later, require `openai.java.runtime` for the Responses client and service types.
+If you use `OpenAIResponsesOkHttpClient`, also require `openai.java.responses`.
 
 ```java
 module example.app {
+    requires openai.java.runtime;
     requires openai.java.responses;
 }
 ```
 
-For a custom transport, use `requires openai.java.responses.api;`. On Java 9 or later,
-resolve the SDK's runtime dependencies when launching the application. Set `APP_MODULES` to
-the application's module directory and `SDK_MODULES` to the runtime module path resolved by
-Maven or Gradle.
+Resolve the SDK's runtime dependencies when launching the application. Set `APP_MODULES` to
+the application's module directory and `SDK_MODULES` to the runtime module path resolved by Maven
+or Gradle.
 
 ```sh
 roots=kotlin.stdlib,kotlin.reflect,com.fasterxml.jackson.databind,com.fasterxml.jackson.kotlin
@@ -112,6 +112,8 @@ reflected model classes. To use Swagger schema annotations, explicitly depend on
 
 Keep `openai-java` for applications that use other APIs, including Chat Completions, Realtime,
 Files, Batch or beta services. Full-client callers keep their existing service, accumulator and
-factory imports. Replace explicit older SDK version pins before combining the packages. Check
-dependencies compiled against v4 for v5 compatibility before aligning their versions. The BOM
-aligns artifact versions. A dependency that calls a removed v4 method still needs migration.
+factory imports. To supply your own transport without depending on OkHttp, use
+[`openai-java-core`](../README.md#completely-custom-http-client). Replace explicit older SDK
+version pins before combining the packages. Check dependencies compiled against v4 for v5
+compatibility before aligning their versions. The BOM aligns artifact versions. A dependency that
+calls a removed v4 method still needs migration.

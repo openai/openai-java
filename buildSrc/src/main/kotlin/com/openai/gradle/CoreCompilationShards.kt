@@ -45,13 +45,7 @@ enum class CoreCompilationShard(val id: String) {
 
     /** Published dependency added at this shard and inherited by downstream shards. */
     val distributionDependency: CoreDistribution?
-        get() =
-            when (this) {
-                RUNTIME -> CoreDistribution.RUNTIME
-                // Full Response services expose the extracted input item and token services.
-                SERVICES_RESPONSES -> CoreDistribution.RESPONSES
-                else -> null
-            }
+        get() = if (this == RUNTIME) CoreDistribution.RUNTIME else null
 
     fun transitiveDependencies(): List<CoreCompilationShard> {
         val transitiveDependencies = linkedSetOf<CoreCompilationShard>()
