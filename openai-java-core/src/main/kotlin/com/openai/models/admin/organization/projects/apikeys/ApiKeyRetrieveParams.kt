@@ -10,11 +10,19 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Retrieves an API key in the project. */
+/**
+ * Retrieves an API key's current retained metadata in the project.
+ *
+ * Set `include_disabled=true` to retrieve disabled or revoked keys, or active keys whose owners
+ * have lost project access. Revoked keys return `status: "inactive"`. Without this option, existing
+ * not-found responses are preserved. Keys whose owner or redacted value is no longer retained
+ * return `404` even when `include_disabled=true`.
+ */
 class ApiKeyRetrieveParams
 private constructor(
     private val projectId: String,
     private val apiKeyId: String?,
+    private val includeDisabled: Boolean?,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
@@ -22,6 +30,13 @@ private constructor(
     fun projectId(): String = projectId
 
     fun apiKeyId(): Optional<String> = Optional.ofNullable(apiKeyId)
+
+    /**
+     * Allow retrieval of disabled or revoked keys with retained owner and redacted metadata. Also
+     * returns active keys whose owners have lost project access; their `owner_project_access` is
+     * `inactive`. Defaults to `false`, preserving existing not-found responses.
+     */
+    fun includeDisabled(): Optional<Boolean> = Optional.ofNullable(includeDisabled)
 
     /** Additional headers to send with the request. */
     fun _additionalHeaders(): Headers = additionalHeaders
@@ -49,6 +64,7 @@ private constructor(
 
         private var projectId: String? = null
         private var apiKeyId: String? = null
+        private var includeDisabled: Boolean? = null
         private var additionalHeaders: Headers.Builder = Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
@@ -56,6 +72,7 @@ private constructor(
         internal fun from(apiKeyRetrieveParams: ApiKeyRetrieveParams) = apply {
             projectId = apiKeyRetrieveParams.projectId
             apiKeyId = apiKeyRetrieveParams.apiKeyId
+            includeDisabled = apiKeyRetrieveParams.includeDisabled
             additionalHeaders = apiKeyRetrieveParams.additionalHeaders.toBuilder()
             additionalQueryParams = apiKeyRetrieveParams.additionalQueryParams.toBuilder()
         }
@@ -66,6 +83,27 @@ private constructor(
 
         /** Alias for calling [Builder.apiKeyId] with `apiKeyId.orElse(null)`. */
         fun apiKeyId(apiKeyId: Optional<String>) = apiKeyId(apiKeyId.getOrNull())
+
+        /**
+         * Allow retrieval of disabled or revoked keys with retained owner and redacted metadata.
+         * Also returns active keys whose owners have lost project access; their
+         * `owner_project_access` is `inactive`. Defaults to `false`, preserving existing not-found
+         * responses.
+         */
+        fun includeDisabled(includeDisabled: Boolean?) = apply {
+            this.includeDisabled = includeDisabled
+        }
+
+        /**
+         * Alias for [Builder.includeDisabled].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun includeDisabled(includeDisabled: Boolean) = includeDisabled(includeDisabled as Boolean?)
+
+        /** Alias for calling [Builder.includeDisabled] with `includeDisabled.orElse(null)`. */
+        fun includeDisabled(includeDisabled: Optional<Boolean>) =
+            includeDisabled(includeDisabled.getOrNull())
 
         fun additionalHeaders(additionalHeaders: Headers) = apply {
             this.additionalHeaders.clear()
@@ -181,6 +219,7 @@ private constructor(
             ApiKeyRetrieveParams(
                 checkRequired("projectId", projectId),
                 apiKeyId,
+                includeDisabled,
                 additionalHeaders.build(),
                 additionalQueryParams.build(),
             )
@@ -195,7 +234,13 @@ private constructor(
 
     override fun _headers(): Headers = additionalHeaders
 
-    override fun _queryParams(): QueryParams = additionalQueryParams
+    override fun _queryParams(): QueryParams =
+        QueryParams.builder()
+            .apply {
+                includeDisabled?.let { put("include_disabled", it.toString()) }
+                putAll(additionalQueryParams)
+            }
+            .build()
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -205,13 +250,14 @@ private constructor(
         return other is ApiKeyRetrieveParams &&
             projectId == other.projectId &&
             apiKeyId == other.apiKeyId &&
+            includeDisabled == other.includeDisabled &&
             additionalHeaders == other.additionalHeaders &&
             additionalQueryParams == other.additionalQueryParams
     }
 
     override fun hashCode(): Int =
-        Objects.hash(projectId, apiKeyId, additionalHeaders, additionalQueryParams)
+        Objects.hash(projectId, apiKeyId, includeDisabled, additionalHeaders, additionalQueryParams)
 
     override fun toString() =
-        "ApiKeyRetrieveParams{projectId=$projectId, apiKeyId=$apiKeyId, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "ApiKeyRetrieveParams{projectId=$projectId, apiKeyId=$apiKeyId, includeDisabled=$includeDisabled, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

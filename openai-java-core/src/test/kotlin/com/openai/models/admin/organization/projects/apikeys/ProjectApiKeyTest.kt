@@ -42,6 +42,7 @@ internal class ProjectApiKeyTest {
                 )
                 .ownerProjectAccess(ProjectApiKey.OwnerProjectAccess.ACTIVE)
                 .redactedValue("redacted_value")
+                .deletedAt(0L)
                 .expiresAt(0L)
                 .spendLimit(
                     ProjectApiKeySpendLimit.builder()
@@ -53,6 +54,7 @@ internal class ProjectApiKeyTest {
                         .thresholdAmount(0L)
                         .build()
                 )
+                .status(ProjectApiKey.Status.ACTIVE)
                 .build()
 
         assertThat(projectApiKey.id()).contains("id")
@@ -85,6 +87,8 @@ internal class ProjectApiKeyTest {
         assertThat(projectApiKey.ownerProjectAccess())
             .contains(ProjectApiKey.OwnerProjectAccess.ACTIVE)
         assertThat(projectApiKey.redactedValue()).contains("redacted_value")
+        assertThat(projectApiKey.deletedAt()).contains(0L)
+        assertThat(projectApiKey.deletedAtOrThrow()).isEqualTo(0L)
         assertThat(projectApiKey.expiresAt()).contains(0L)
         assertThat(projectApiKey.spendLimit())
             .contains(
@@ -97,6 +101,8 @@ internal class ProjectApiKeyTest {
                     .thresholdAmount(0L)
                     .build()
             )
+        assertThat(projectApiKey.status()).contains(ProjectApiKey.Status.ACTIVE)
+        assertThat(projectApiKey.statusOrThrow()).isEqualTo(ProjectApiKey.Status.ACTIVE)
 
         val jsonMapper = jsonMapper()
 

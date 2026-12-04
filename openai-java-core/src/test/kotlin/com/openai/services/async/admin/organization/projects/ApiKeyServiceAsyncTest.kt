@@ -28,6 +28,7 @@ internal class ApiKeyServiceAsyncTest {
                 ApiKeyRetrieveParams.builder()
                     .projectId("project_id")
                     .apiKeyId("api_key_id")
+                    .includeDisabled(true)
                     .build()
             )
 

@@ -29,7 +29,14 @@ interface ApiKeyService {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): ApiKeyService
 
-    /** Retrieves an API key in the project. */
+    /**
+     * Retrieves an API key's current retained metadata in the project.
+     *
+     * Set `include_disabled=true` to retrieve disabled or revoked keys, or active keys whose owners
+     * have lost project access. Revoked keys return `status: "inactive"`. Without this option,
+     * existing not-found responses are preserved. Keys whose owner or redacted value is no longer
+     * retained return `404` even when `include_disabled=true`.
+     */
     fun retrieve(apiKeyId: String, params: ApiKeyRetrieveParams): ProjectApiKey =
         retrieve(apiKeyId, params, RequestOptions.none())
 
@@ -88,7 +95,16 @@ interface ApiKeyService {
         requestOptions: RequestOptions = RequestOptions.none(),
     ): ProjectApiKey
 
-    /** Returns a list of API keys in the project. */
+    /**
+     * Returns a list of API keys in the project. Use `status` to list active, inactive, or all
+     * retained keys. Inactive keys include expired, disabled, and revoked keys. Omitting `status`
+     * preserves the existing results and ordering, which can include expired keys.
+     *
+     * Status-filtered lists may take time to reflect changes, including revocations. Keep filters
+     * unchanged between pages; each page is a separate read. To check a known key's current
+     * retained metadata, use the retrieve endpoint with `include_disabled=true`. Keys whose owner
+     * or redacted value is no longer retained are omitted.
+     */
     fun list(projectId: String): ApiKeyListPage = list(projectId, ApiKeyListParams.none())
 
     /** @see list */

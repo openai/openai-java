@@ -45,6 +45,7 @@ internal class ApiKeyListPageResponseTest {
                         )
                         .ownerProjectAccess(ProjectApiKey.OwnerProjectAccess.ACTIVE)
                         .redactedValue("redacted_value")
+                        .deletedAt(0L)
                         .expiresAt(0L)
                         .spendLimit(
                             ProjectApiKeySpendLimit.builder()
@@ -56,6 +57,7 @@ internal class ApiKeyListPageResponseTest {
                                 .thresholdAmount(0L)
                                 .build()
                         )
+                        .status(ProjectApiKey.Status.ACTIVE)
                         .build()
                 )
                 .hasMore(true)
@@ -94,6 +96,7 @@ internal class ApiKeyListPageResponseTest {
                     )
                     .ownerProjectAccess(ProjectApiKey.OwnerProjectAccess.ACTIVE)
                     .redactedValue("redacted_value")
+                    .deletedAt(0L)
                     .expiresAt(0L)
                     .spendLimit(
                         ProjectApiKeySpendLimit.builder()
@@ -105,6 +108,7 @@ internal class ApiKeyListPageResponseTest {
                             .thresholdAmount(0L)
                             .build()
                     )
+                    .status(ProjectApiKey.Status.ACTIVE)
                     .build()
             )
         assertThat(apiKeyListPageResponse.hasMore()).contains(true)
