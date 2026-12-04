@@ -110,6 +110,7 @@ internal class ResponseCreateParamsTest {
             )
             .safetyIdentifier("safety-identifier-1234")
             .serviceTier(ResponseCreateParams.ServiceTier.AUTO)
+            .storageRouting(ResponseCreateParams.StorageRouting.builder().routingKey("x").build())
             .store(true)
             .streamOptions(
                 ResponseCreateParams.StreamOptions.builder().includeObfuscation(true).build()
@@ -254,6 +255,9 @@ internal class ResponseCreateParamsTest {
                 )
                 .safetyIdentifier("safety-identifier-1234")
                 .serviceTier(ResponseCreateParams.ServiceTier.AUTO)
+                .storageRouting(
+                    ResponseCreateParams.StorageRouting.builder().routingKey("x").build()
+                )
                 .store(true)
                 .streamOptions(
                     ResponseCreateParams.StreamOptions.builder().includeObfuscation(true).build()
@@ -412,6 +416,9 @@ internal class ResponseCreateParamsTest {
                 )
                 .safetyIdentifier("safety-identifier-1234")
                 .serviceTier(ResponseCreateParams.ServiceTier.AUTO)
+                .storageRouting(
+                    ResponseCreateParams.StorageRouting.builder().routingKey("x").build()
+                )
                 .store(true)
                 .streamOptions(
                     ResponseCreateParams.StreamOptions.builder().includeObfuscation(true).build()
@@ -565,6 +572,8 @@ internal class ResponseCreateParamsTest {
             )
         assertThat(body.safetyIdentifier()).contains("safety-identifier-1234")
         assertThat(body.serviceTier()).contains(ResponseCreateParams.ServiceTier.AUTO)
+        assertThat(body.storageRouting())
+            .contains(ResponseCreateParams.StorageRouting.builder().routingKey("x").build())
         assertThat(body.store()).contains(true)
         assertThat(body.streamOptions())
             .contains(ResponseCreateParams.StreamOptions.builder().includeObfuscation(true).build())

@@ -130,6 +130,11 @@ internal class ResponsesClientEventTest {
                 )
                 .safetyIdentifier("safety-identifier-1234")
                 .serviceTier(ResponsesClientEvent.ResponseCreate.ServiceTier.AUTO)
+                .storageRouting(
+                    ResponsesClientEvent.ResponseCreate.StorageRouting.builder()
+                        .routingKey("x")
+                        .build()
+                )
                 .store(true)
                 .stream(true)
                 .streamId("stream_id")
@@ -299,6 +304,11 @@ internal class ResponsesClientEventTest {
                     )
                     .safetyIdentifier("safety-identifier-1234")
                     .serviceTier(ResponsesClientEvent.ResponseCreate.ServiceTier.AUTO)
+                    .storageRouting(
+                        ResponsesClientEvent.ResponseCreate.StorageRouting.builder()
+                            .routingKey("x")
+                            .build()
+                    )
                     .store(true)
                     .stream(true)
                     .streamId("stream_id")
