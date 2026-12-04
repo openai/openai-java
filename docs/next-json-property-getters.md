@@ -1,4 +1,4 @@
-# JSON property getters in the next Java SDK major
+# JSON property getters in OpenAI SDK v5
 
 Use the primary getter when your code can handle a missing or null property. Use the throwing getter when your code needs a value.
 
@@ -8,7 +8,7 @@ Use the primary getter when your code can handle a missing or null property. Use
 String id = response.id();
 ```
 
-**After (next)**
+**After (v5)**
 
 ```java
 String id = response.idOrThrow();
@@ -43,7 +43,7 @@ Some v4 literal and free-form properties exposed only a raw `JsonValue` getter. 
 
 ### Getter inventory
 
-The migration inventory compares compiled model classes in v4.102.0 with the next-major preview. It counts each property once per class that exposes it, including request-body and pagination delegates.
+The migration inventory compares compiled model classes from v4.102.0 and a v5 preview. It counts each property once per class that exposes it, including request-body and pagination delegates.
 
 | v4.102.0 primary getter | Properties in the preview | Caller change |
 | --- | ---: | --- |

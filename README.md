@@ -30,7 +30,7 @@ implementation("com.openai:openai-java:4.117.0")
 
 <!-- x-release-please-end -->
 
-### Responses-only installation (next major)
+### Responses-only installation (v5)
 
 Applications that use only the stable Responses API can depend on `com.openai:openai-java-responses`
 and construct a client with `com.openai.responses.okhttp.OpenAIResponsesOkHttpClient.fromEnv()`.
@@ -1238,7 +1238,7 @@ are not exceptions and are not covered by this accessor.
 ## Error handling
 
 Call `OpenAIException.headers()` to read response headers when a request fails.
-[Java 5 migration examples](docs/next-exception-headers.md) show how to read a request ID in Java and Kotlin.
+[v5 migration examples](docs/next-exception-headers.md) show how to read a request ID in Java and Kotlin.
 
 The SDK throws custom unchecked exception types:
 

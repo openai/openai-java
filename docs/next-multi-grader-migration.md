@@ -1,6 +1,6 @@
 # MultiGrader migration
 
-In the next Java major, each entry in `MultiGrader.graders` has a name and a
+In v5, each entry in `MultiGrader.graders` has a name and a
 `MultiGrader.Graders` value. Use the entry name in `calculateOutput`. The
 grader's own `name` may differ from the entry name.
 

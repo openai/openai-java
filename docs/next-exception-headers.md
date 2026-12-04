@@ -1,4 +1,4 @@
-# Read response headers from SDK exceptions in Java 5
+# Read response headers from OpenAI SDK v5 exceptions
 
 When the SDK throws an `OpenAIException` while handling an API response, catch it to read
 headers from HTTP errors, response parsing and validation failures, and stream failures. Its `headers()` method returns `Optional<Headers>`.
@@ -35,4 +35,4 @@ val ids = e.headers().map { it.values("x-request-id") }.orElse(emptyList())
 
 The JVM return descriptor for service exceptions changes from
 `()Lcom/openai/core/http/Headers;` to `()Ljava/util/Optional;`. Recompile callers after updating
-their source. Previously compiled callers can throw `NoSuchMethodError` with version 5 of the SDK.
+their source. Previously compiled callers can throw `NoSuchMethodError` with SDK v5.

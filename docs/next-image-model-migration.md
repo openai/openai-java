@@ -1,6 +1,6 @@
 # Migrate retired image model constants
 
-Java 5 removes these named constants and their matching `Known` and `Value`
+SDK v5 removes these named constants and their matching `Known` and `Value`
 enum members from the image model types that exposed them.
 
 | Removed constant | Model ID | API shutdown |

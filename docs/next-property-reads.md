@@ -1,4 +1,4 @@
-# Read JSON properties on Java `next`
+# Read JSON properties in OpenAI SDK v5
 
 Use `_allProperties()` to look up a field by its JSON name. The same lookup works before and after the SDK declares that field. Recompile callers that used `_additionalProperties()` on JSON models, request bodies, Structured Outputs wrappers, or deprecated beta Realtime models.
 

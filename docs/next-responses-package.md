@@ -1,6 +1,6 @@
 # Use the Responses package
 
-In the next major release, applications that only call the stable Responses API can install the Responses client. Use the same SDK version for every OpenAI artifact on the classpath or module path.
+Starting with v5, applications that only call the stable Responses API can install the Responses client. Use the same SDK version for every OpenAI artifact on the classpath or module path.
 
 For Gradle, import the BOM and choose the default OkHttp transport.
 

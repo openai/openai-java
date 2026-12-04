@@ -14,7 +14,7 @@ that apply this policy.
 - The framework-neutral core evolves independently from optional integrations. An integration may
   require a newer JVM only when it uses a separate, generation-specific artifact.
 
-## Kotlin callers on the next major
+## Kotlin callers using SDK v5
 
 Kotlin callers need compiler **2.3.0 or later**. Java-only applications can use the SDK on Java 8.
 The SDK build uses JDK 21 and the Kotlin 2.4.21 compiler and Gradle plugin. It compiles SDK
@@ -79,7 +79,7 @@ See the [Kotlin migration guide](next-kotlin-migration.md) for consumer build ch
 | Retired Spring Boot 2 starter | OpenAI EOL as of 2026-07-27; 4.45.0 is the final supported and published release, and its source is no longer in the active build. | Keep the final artifact and tagged source available; follow the [Spring Boot 2 EOL decision](spring-boot-2-eol.md); publish no later versions. |
 | Potential Spring Boot 4 integration | Candidate Java 17 integration using a new generation-specific artifact. | Pass the admission gate and Spring ADR before implementation. |
 
-The next major's Responses and full installations share runtime and model classes. Use the
+The v5 Responses and full installations share runtime and model classes. Use the
 `openai-java-bom` to align their versions on the classpath or module path. The BOM contains
 dependency constraints and has no JVM floor. The four binary artifacts for the Responses
 installation have a Java 8 floor. See the [Responses installation guide](next-responses-package.md).
