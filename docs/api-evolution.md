@@ -7,7 +7,7 @@ Enum members can be added in minor SDK releases. Switch on `value()` with a
 and future named enum members. An exhaustive switch that handles `_UNKNOWN`
 without a fallback can still break after an SDK upgrade. `known()` and
 validation remain strict and can reject unfamiliar strings. See
-[enum values and minor releases](next-enum-migration.md).
+[enum values and minor releases](v5-enum-migration.md).
 
 ## Streaming events
 
@@ -30,7 +30,7 @@ stream.stream().forEach(event -> {
 The fallback receives the wire JSON for both unknown events and recognized
 events without a branch in this application.
 For Live delegation tools, a handler's `onDefault` receives both unregistered
-known variants and unknown ones. See the [Live migration guide](next-live-migration.md).
+known variants and unknown ones. See the [Live migration guide](v5-live-migration.md).
 
 ## Object properties
 

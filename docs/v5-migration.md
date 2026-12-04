@@ -36,7 +36,7 @@ If your application resolves that module, choose either
 Both provide the module `io.swagger.v3.oas.annotations`.
 `--add-modules ALL-MODULE-PATH` resolves the VicTools Swagger module whenever
 it is on the module path. For explicit roots, see the
-[Responses module-path example](next-responses-package.md#java-module-path).
+[Responses module-path example](v5-responses-package.md#java-module-path).
 
 ## Responses delegation tools and tool choices
 
@@ -91,7 +91,7 @@ implementation("com.openai:openai-java-responses")
 
 In Maven, import `com.openai:openai-java-bom` at the chosen SDK version in dependencyManagement with type `pom` and scope `import`. Declare the client dependency without a version. An application using both the full and Responses clients should use the same BOM for both. Upgrade libraries compiled against removed v4 APIs before combining them with v5. Version alignment cannot repair those binary references.
 
-The Responses entry points are `com.openai.responses.OpenAIResponsesClient` and `com.openai.responses.okhttp.OpenAIResponsesOkHttpClient`. For a custom HTTP transport, select `openai-java-responses-api`, supply your transport through `ClientOptions`, and construct `new OpenAIResponsesClient(options)`. The neutral runtime is provided by `openai-java-runtime`. The `openai-java-http-okhttp` artifact supplies the optional adapter. Existing full SDK callers keep their supported service and OkHttp entry points. The Responses API owns the blocking and async Responses services. Its accumulator helpers live in `com.openai.responses.helpers`. The neutral OkHttp adapter uses `com.openai.http.okhttp`. On the module path, keep the full client’s existing module names and align the SDK modules with the BOM. A custom Responses client depends on the API and runtime and can omit OkHttp. See [Responses client setup](next-responses-package.md) for Maven and Gradle examples.
+The Responses entry points are `com.openai.responses.OpenAIResponsesClient` and `com.openai.responses.okhttp.OpenAIResponsesOkHttpClient`. For a custom HTTP transport, select `openai-java-responses-api`, supply your transport through `ClientOptions`, and construct `new OpenAIResponsesClient(options)`. The neutral runtime is provided by `openai-java-runtime`. The `openai-java-http-okhttp` artifact supplies the optional adapter. Existing full SDK callers keep their supported service and OkHttp entry points. The Responses API owns the blocking and async Responses services. Its accumulator helpers live in `com.openai.responses.helpers`. The neutral OkHttp adapter uses `com.openai.http.okhttp`. On the module path, keep the full client’s existing module names and align the SDK modules with the BOM. A custom Responses client depends on the API and runtime and can omit OkHttp. See [Responses client setup](v5-responses-package.md) for Maven and Gradle examples.
 
 For Bedrock or Vertex, keep the corresponding `openai-java-bedrock` or `openai-java-vertex` dependency. Each brings in the full OkHttp client and its SDK runtime dependencies.
 
@@ -147,7 +147,7 @@ Enum members may be added in minor releases. Keep using `value()` and include
 a `default` branch in Java switches or `else` in Kotlin `when` expressions.
 The fallback handles `_UNKNOWN` on an older SDK and new named members after an
 upgrade. `known()` and `validate()` keep their v4 behavior and reject
-unfamiliar strings. See the [enum guidance](next-enum-migration.md).
+unfamiliar strings. See the [enum guidance](v5-enum-migration.md).
 
 On evolving union visitors keep the typed overrides you use and implement
 `unknown(JsonValue)` for other JSON variants. Binary-capable unions can also
@@ -194,7 +194,7 @@ SDK v5 removes `DALL_E_2`, `DALL_E_3`, `GPT_IMAGE_1`,
 `GPT_IMAGE_1_MINI`, `GPT_IMAGE_1_5`, and `CHATGPT_IMAGE_LATEST`,
 including their nested enum members. Configure a supported model ID for
 your deployment and pass it to `ImageModel.of(configuredModelId)`.
-See the [image model migration guide](next-image-model-migration.md).
+See the [image model migration guide](v5-image-model-migration.md).
 
 ## Live delegation and Decision items
 
@@ -238,7 +238,7 @@ predicate and visitor names. Read a required update session with
 `sessionOrThrow()`. The nested wire tag selects the model. Missing, null and
 unknown tags preserve the nested JSON. A session update requires a session.
 Client-secret creation permits omission. Kotlin callers using named builder arguments should use
-`realtime =` or `transcription =`. See [Realtime request sessions](next-realtime-request-sessions.md) for the factory, accessor and visitor names.
+`realtime =` or `transcription =`. See [Realtime request sessions](v5-realtime-request-sessions.md) for the factory, accessor and visitor names.
 
 ## Read response headers from exceptions
 
@@ -279,20 +279,20 @@ when sending an explicit value.
 ## Further examples
 
 - [Structured outputs with JSON schemas](../README.md#structured-outputs-with-json-schemas)
-- [Enum values and minor releases](next-enum-migration.md)
+- [Enum values and minor releases](v5-enum-migration.md)
 - [Union visitors](union-visitor-migration.md)
-- [Model property accessors](next-json-property-getters.md#moving-from-v4)
-- [Complete property views](next-property-reads.md)
-- [Kotlin consumers](next-kotlin-migration.md)
+- [Model property accessors](v5-json-property-getters.md#moving-from-v4)
+- [Complete property views](v5-property-reads.md)
+- [Kotlin consumers](v5-kotlin-migration.md)
 - [Transport dependencies](okhttp-dependencies.md)
 - [JVM and Jackson compatibility](version-support-policy.md#jackson-in-v5)
-- [Live delegation and Decision variants](next-live-migration.md)
+- [Live delegation and Decision variants](v5-live-migration.md)
 - [Assistants and Threads](assistants-migration.md)
-- [Videos](next-videos-migration.md)
-- [Retired model constants](next-chat-model-migration.md)
-- [Compacted history](next-compaction-migration.md)
-- [Local shell output IDs](next-local-shell-output.md)
-- [Response contracts and token usage](next-response-contracts.md)
-- [Named graders](next-multi-grader-migration.md)
+- [Videos](v5-videos-migration.md)
+- [Retired model constants](v5-chat-model-migration.md)
+- [Compacted history](v5-compaction-migration.md)
+- [Local shell output IDs](v5-local-shell-output.md)
+- [Response contracts and token usage](v5-response-contracts.md)
+- [Named graders](v5-multi-grader-migration.md)
 - [Reading evolving responses](api-evolution.md)
-- [Exception headers in Java and Kotlin](next-exception-headers.md)
+- [Exception headers in Java and Kotlin](v5-exception-headers.md)
