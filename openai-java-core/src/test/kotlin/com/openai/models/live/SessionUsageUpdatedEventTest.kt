@@ -23,9 +23,9 @@ internal class SessionUsageUpdatedEventTest {
                 )
                 .build()
 
-        assertThat(sessionUsageUpdatedEvent.eventId()).isEqualTo("evt_usage_001")
+        assertThat(sessionUsageUpdatedEvent.eventId()).contains("evt_usage_001")
         assertThat(sessionUsageUpdatedEvent.usage())
-            .isEqualTo(
+            .contains(
                 SessionUsage.builder().seconds(32.0).activeSeconds(0L).pausedSeconds(0L).build()
             )
         assertThat(sessionUsageUpdatedEvent.clientEventId()).contains("client_event_id")

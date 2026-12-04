@@ -13,8 +13,8 @@ internal class DeletedHealthAlertRuleTest {
     fun createAndRoundtrip() {
         val deletedHealthAlertRule = DeletedHealthAlertRule.builder().id("id").deleted(true).build()
 
-        assertThat(deletedHealthAlertRule.id()).isEqualTo("id")
-        assertThat(deletedHealthAlertRule.deleted()).isEqualTo(true)
+        assertThat(deletedHealthAlertRule.id()).contains("id")
+        assertThat(deletedHealthAlertRule.deleted()).contains(true)
 
         val jsonMapper = jsonMapper()
 

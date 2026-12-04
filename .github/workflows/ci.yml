@@ -111,6 +111,9 @@ jobs:
           cache-provider: basic
           cache-read-only: true
 
+      - name: Test next compatibility fixture migrations
+        run: python3 -m unittest discover -s scripts/compatibility -p 'test_next_*.py'
+
       - name: Test build logic
         run: ./scripts/gradle :buildSrc:test
 
@@ -241,6 +244,14 @@ jobs:
         env:
           GRADLE_OPTS: -Dkotlin.compiler.execution.strategy=in-process
         run: ./scripts/gradle :openai-java-core:testJacksonCompatibility
+
+      - name: Test the installed core with Maven and Gradle
+        run: |
+          ./scripts/gradle -PpublishLocal :openai-java-core:publishMavenPublicationToLocalFileSystemRepository -x dokkaJavadoc
+          repo="$PWD/build/local-maven-repo"
+          versions=("$repo"/com/openai/openai-java-core/*/)
+          test "${#versions[@]}" -eq 1
+          python3 scripts/compatibility/swagger/check.py "$repo" "$(basename "${versions[0]}")" "$JAVA_HOME_8_X64" "$JAVA_HOME_21_X64"
 
   test:
     name: CI / tests / ${{ matrix.suite }}
@@ -419,6 +430,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up consumer Java
+        id: consumer-java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -452,6 +464,20 @@ jobs:
           ./scripts/gradle
           :openai-java-runtime-compatibility:runRuntimeCompatibility
           -PruntimeJavaVersion="$RUNTIME_JAVA_VERSION"
+
+      - name: Check installed SDK with Kotlin consumers
+        if: matrix.java == 8
+        env:
+          JAVA8_HOME: ${{ steps.consumer-java.outputs.path }}
+        run: |
+          ./scripts/gradle -PpublishLocal -x dokkaJavadoc \
+            :openai-java-core:publishAllPublicationsToLocalFileSystemRepository \
+            :openai-java-client-okhttp:publishAllPublicationsToLocalFileSystemRepository \
+            :openai-java:publishAllPublicationsToLocalFileSystemRepository
+          repo=build/local-maven-repo
+          versions=("$repo"/com/openai/openai-java/*/)
+          test "${#versions[@]}" -eq 1
+          python3 scripts/compatibility/kotlin/check.py "$repo" "$(basename "${versions[0]}")" "$RUNNER_TEMP/kotlin-consumer" "$JAVA8_HOME"
 
   required:
     name: CI / required

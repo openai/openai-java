@@ -365,6 +365,7 @@ internal class ResponseOutputItemTest {
         val webSearchCall =
             ResponseFunctionWebSearch.builder()
                 .id("id")
+                .status(ResponseFunctionWebSearch.Status.IN_PROGRESS)
                 .action(
                     ResponseFunctionWebSearch.Action.Search.builder()
                         .addQuery("string")
@@ -376,7 +377,6 @@ internal class ResponseOutputItemTest {
                         )
                         .build()
                 )
-                .status(ResponseFunctionWebSearch.Status.IN_PROGRESS)
                 .build()
 
         val responseOutputItem = ResponseOutputItem.ofWebSearchCall(webSearchCall)
@@ -418,6 +418,7 @@ internal class ResponseOutputItemTest {
             ResponseOutputItem.ofWebSearchCall(
                 ResponseFunctionWebSearch.builder()
                     .id("id")
+                    .status(ResponseFunctionWebSearch.Status.IN_PROGRESS)
                     .action(
                         ResponseFunctionWebSearch.Action.Search.builder()
                             .addQuery("string")
@@ -429,7 +430,6 @@ internal class ResponseOutputItemTest {
                             )
                             .build()
                     )
-                    .status(ResponseFunctionWebSearch.Status.IN_PROGRESS)
                     .build()
             )
 
@@ -1461,6 +1461,7 @@ internal class ResponseOutputItemTest {
         val localShellCallOutput =
             ResponseOutputItem.LocalShellCallOutput.builder()
                 .id("id")
+                .callId("call_id")
                 .output("output")
                 .status(ResponseOutputItem.LocalShellCallOutput.Status.IN_PROGRESS)
                 .build()
@@ -1504,6 +1505,7 @@ internal class ResponseOutputItemTest {
             ResponseOutputItem.ofLocalShellCallOutput(
                 ResponseOutputItem.LocalShellCallOutput.builder()
                     .id("id")
+                    .callId("call_id")
                     .output("output")
                     .status(ResponseOutputItem.LocalShellCallOutput.Status.IN_PROGRESS)
                     .build()

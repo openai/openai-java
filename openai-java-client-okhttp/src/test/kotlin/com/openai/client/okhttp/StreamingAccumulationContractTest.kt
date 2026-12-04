@@ -216,22 +216,24 @@ class StreamingAccumulationContractTest {
                         it.stream().forEach(accumulator::accumulate)
                     }
                 val result = accumulator.chatCompletion()
-                val message = result.choices().single().message()
+                val message = result.choicesOrThrow().single().messageOrThrow()
                 when (kind) {
                     "text" -> assertThat(message.content()).contains("Hello 🌍")
                     "refusal" -> assertThat(message.refusal()).contains("Cannot help")
                     "legacy" -> {
-                        assertThat(message.functionCall().get().name()).isEqualTo("lookup")
-                        assertThat(message.functionCall().get().arguments()).isEqualTo("{\"x\":1}")
+                        assertThat(message.functionCall().get().nameOrThrow()).isEqualTo("lookup")
+                        assertThat(message.functionCall().get().argumentsOrThrow())
+                            .isEqualTo("{\"x\":1}")
                     }
                     else -> {
                         val call = message.toolCalls().get().single().asFunction()
-                        assertThat(call.id()).isEqualTo("call-test")
-                        assertThat(call.function().arguments()).isEqualTo("{\"x\":1}")
+                        assertThat(call.idOrThrow()).isEqualTo("call-test")
+                        assertThat(call.functionOrThrow().argumentsOrThrow()).isEqualTo("{\"x\":1}")
                     }
                 }
-                assertThat(result.usage().get().totalTokens()).isEqualTo(8)
-                assertThat(result.choices().single().finishReason().toString()).isEqualTo(finish)
+                assertThat(result.usage().get().totalTokensOrThrow()).isEqualTo(8)
+                assertThat(result.choicesOrThrow().single().finishReasonOrThrow().toString())
+                    .isEqualTo(finish)
             } finally {
                 client.close()
             }
@@ -355,8 +357,14 @@ class StreamingAccumulationContractTest {
                 assertThat(snapshots).hasSize(2)
                 fun content(r: Response): String =
                     if (text)
-                        r.output().single().asMessage().content().single().asOutputText().text()
-                    else r.output().single().asFunctionCall().arguments()
+                        r.outputOrThrow()
+                            .single()
+                            .asMessage()
+                            .contentOrThrow()
+                            .single()
+                            .asOutputText()
+                            .textOrThrow()
+                    else r.outputOrThrow().single().asFunctionCall().argumentsOrThrow()
                 assertThat(content(snapshots[0])).isEqualTo(if (text) "Hello " else "{\"x\":")
                 assertThat(content(snapshots[1]))
                     .isEqualTo(if (text) "Hello world" else "{\"x\":1}")
@@ -475,7 +483,14 @@ class StreamingAccumulationContractTest {
                     client.chat().completions().createStreaming(chatParams()).use {
                         it.stream().forEach(accumulator::accumulate)
                     }
-                    assertThat(accumulator.chatCompletion().choices().single().message().content())
+                    assertThat(
+                            accumulator
+                                .chatCompletion()
+                                .choicesOrThrow()
+                                .single()
+                                .messageOrThrow()
+                                .content()
+                        )
                         .contains("done")
                 }
                 assertThat(server.takeRequest().sequenceNumber).isEqualTo(0)

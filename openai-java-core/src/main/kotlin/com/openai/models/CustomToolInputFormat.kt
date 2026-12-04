@@ -191,10 +191,10 @@ private constructor(
     interface Visitor<out T> {
 
         /** Unconstrained free-form text. */
-        fun visitText(text: JsonValue): T
+        fun visitText(text: JsonValue): T = unknown(JsonValue.from(text))
 
         /** A grammar defined by the user. */
-        fun visitGrammar(grammar: Grammar): T
+        fun visitGrammar(grammar: Grammar): T = unknown(JsonValue.from(grammar))
 
         /**
          * Maps an unknown variant of [CustomToolInputFormat] to a value of type [T].
@@ -203,6 +203,8 @@ private constructor(
          * deserialized from data that doesn't match any known variant. For example, if the SDK is
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -272,33 +274,56 @@ private constructor(
         ) : this(definition, syntax, type, mutableMapOf())
 
         /**
-         * The grammar definition.
+         * The grammar definition. The schema requires this property. Returns empty if the JSON
+         * property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun definition(): String = definition.getRequired("definition")
+        fun definition(): java.util.Optional<String> = definition.getOptional("definition")
 
         /**
-         * The syntax of the grammar definition. One of `lark` or `regex`.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun syntax(): Syntax = syntax.getRequired("syntax")
+        fun definitionOrThrow(): String = definition.getRequired("definition")
 
         /**
-         * Grammar format. Always `grammar`.
+         * The syntax of the grammar definition. One of `lark` or `regex`. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("grammar")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun syntax(): java.util.Optional<Syntax> = syntax.getOptional("syntax")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun syntaxOrThrow(): Syntax = syntax.getRequired("syntax")
+
+        /**
+         * Grammar format. Always `grammar`. The schema requires this property. Returns empty if the
+         * JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("grammar")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [definition].
@@ -337,17 +362,13 @@ private constructor(
                 "type" to this.type,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -476,13 +497,9 @@ private constructor(
                 return@apply
             }
 
-            definition()
-            syntax().validate()
-            _type().let {
-                if (it != JsonValue.from("grammar")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            definitionOrThrow()
+            syntaxOrThrow().validate()
+            typeOrThrow()
             validated = true
         }
 

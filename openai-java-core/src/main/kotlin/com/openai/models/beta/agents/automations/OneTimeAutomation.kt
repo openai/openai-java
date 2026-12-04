@@ -73,102 +73,180 @@ private constructor(
     )
 
     /**
-     * The automation ID.
+     * The automation ID. The schema requires this property. Returns empty if the JSON property is
+     * missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun id(): String = id.getRequired("id")
+    fun id(): java.util.Optional<String> = id.getOptional("id")
 
     /**
-     * The creation time as a Unix timestamp in seconds.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun createdAt(): Long = createdAt.getRequired("created_at")
+    fun idOrThrow(): String = id.getRequired("id")
 
     /**
-     * Service-recorded provenance; callers cannot supply this field.
+     * The creation time as a Unix timestamp in seconds. The schema requires this property. Returns
+     * empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun createdBy(): AutomationCreatedBy = createdBy.getRequired("created_by")
+    fun createdAt(): java.util.Optional<Long> = createdAt.getOptional("created_at")
 
     /**
-     * Custom string key-value pairs attached to the automation.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun metadata(): Metadata = metadata.getRequired("metadata")
+    fun createdAtOrThrow(): Long = createdAt.getRequired("created_at")
 
     /**
-     * The automation's display name.
+     * Service-recorded provenance; callers cannot supply this field. The schema requires this
+     * property. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun name(): String = name.getRequired("name")
+    fun createdBy(): java.util.Optional<AutomationCreatedBy> = createdBy.getOptional("created_by")
 
     /**
-     * Always `agent.automation`.
-     *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("agent.automation")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    @JsonProperty("object") @ExcludeMissing fun _object_(): JsonValue = object_
+    fun createdByOrThrow(): AutomationCreatedBy = createdBy.getRequired("created_by")
 
     /**
-     * The Unix timestamp, in seconds, of the scheduled occurrence.
+     * Custom string key-value pairs attached to the automation. The schema requires this property.
+     * Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun runAt(): Long = runAt.getRequired("run_at")
+    fun metadata(): java.util.Optional<Metadata> = metadata.getOptional("metadata")
 
     /**
-     * Completion means the schedule has finished, not the agent's work.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun status(): Status = status.getRequired("status")
+    fun metadataOrThrow(): Metadata = metadata.getRequired("metadata")
 
     /**
-     * The session configuration or existing session receiving invocations.
+     * The automation's display name. The schema requires this property. Returns empty if the JSON
+     * property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun target(): AutomationTarget = target.getRequired("target")
+    fun name(): java.util.Optional<String> = name.getOptional("name")
 
     /**
-     * The type of the object. Always `once`.
-     *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("once")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+    fun nameOrThrow(): String = name.getRequired("name")
 
     /**
-     * Why the service paused this schedule, or null for other schedules.
+     * Always `agent.automation`. The schema requires this property. Returns empty if the JSON
+     * property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun pauseReason(): Optional<PauseReason> = pauseReason.getOptional("pause_reason")
+    fun object_(): java.util.Optional<JsonValue> {
+        val raw = object_
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("agent.automation")) ->
+                throw OpenAIInvalidDataException("`object` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun object_OrThrow(): JsonValue = object_().orElseGet { object_.getRequired("object") }
+
+    @JsonProperty("object") @ExcludeMissing fun _object_(): JsonField<JsonValue> = object_
+
+    /**
+     * The Unix timestamp, in seconds, of the scheduled occurrence. The schema requires this
+     * property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun runAt(): java.util.Optional<Long> = runAt.getOptional("run_at")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun runAtOrThrow(): Long = runAt.getRequired("run_at")
+
+    /**
+     * Completion means the schedule has finished, not the agent's work. The schema requires this
+     * property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun status(): java.util.Optional<Status> = status.getOptional("status")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun statusOrThrow(): Status = status.getRequired("status")
+
+    /**
+     * The session configuration or existing session receiving invocations. The schema requires this
+     * property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun target(): java.util.Optional<AutomationTarget> = target.getOptional("target")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun targetOrThrow(): AutomationTarget = target.getRequired("target")
+
+    /**
+     * The type of the object. Always `once`. The schema requires this property. Returns empty if
+     * the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("once")) ->
+                throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+    /**
+     * Why the service paused this schedule, or null for other schedules. Returns empty if the JSON
+     * property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun pauseReason(): java.util.Optional<JsonValue> {
+        val raw = JsonValue.from(pauseReason)
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("target_session_failed")) ->
+                throw OpenAIInvalidDataException("`pause_reason` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun pauseReasonOrThrow(): JsonValue =
+        pauseReason().orElseGet { JsonValue.from(pauseReason).getRequired("pause_reason") }
+
+    @JsonProperty("pause_reason")
+    @ExcludeMissing
+    fun _pauseReason(): JsonField<JsonValue> = JsonValue.from(pauseReason)
 
     /**
      * Returns the raw JSON value of [id].
@@ -228,15 +306,6 @@ private constructor(
      */
     @JsonProperty("target") @ExcludeMissing fun _target(): JsonField<AutomationTarget> = target
 
-    /**
-     * Returns the raw JSON value of [pauseReason].
-     *
-     * Unlike [pauseReason], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    @JsonProperty("pause_reason")
-    @ExcludeMissing
-    fun _pauseReason(): JsonField<PauseReason> = pauseReason
-
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -266,17 +335,13 @@ private constructor(
             "pause_reason" to this.pauseReason,
         )
 
-    /**
-     * Returns the legacy additional-properties view.
-     *
-     * @deprecated Use [_allProperties] to access both declared and additional JSON properties. This
-     *   accessor retains its legacy additional-properties behavior.
-     */
-    @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -557,25 +622,17 @@ private constructor(
             return@apply
         }
 
-        id()
-        createdAt()
-        createdBy().validate()
-        metadata().validate()
-        name()
-        _object_().let {
-            if (it != JsonValue.from("agent.automation")) {
-                throw OpenAIInvalidDataException("'object_' is invalid, received $it")
-            }
-        }
-        runAt()
-        status().validate()
-        target().validate()
-        _type().let {
-            if (it != JsonValue.from("once")) {
-                throw OpenAIInvalidDataException("'type' is invalid, received $it")
-            }
-        }
-        pauseReason().ifPresent { it.validate() }
+        idOrThrow()
+        createdAtOrThrow()
+        createdByOrThrow().validate()
+        metadataOrThrow().validate()
+        nameOrThrow()
+        object_OrThrow()
+        runAtOrThrow()
+        statusOrThrow().validate()
+        targetOrThrow().validate()
+        typeOrThrow()
+        pauseReason()
         validated = true
     }
 
@@ -624,16 +681,12 @@ private constructor(
          */
         fun _allProperties(): Map<String, JsonValue> = collectAllProperties(additionalProperties)
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 

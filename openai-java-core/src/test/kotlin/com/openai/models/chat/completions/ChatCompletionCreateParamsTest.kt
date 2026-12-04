@@ -285,7 +285,7 @@ internal class ChatCompletionCreateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.messages())
+        assertThat(body.messagesOrThrow())
             .containsExactly(
                 ChatCompletionMessageParam.ofUser(
                     ChatCompletionUserMessageParam.builder()
@@ -294,7 +294,7 @@ internal class ChatCompletionCreateParamsTest {
                         .build()
                 )
             )
-        assertThat(body.model()).isEqualTo(ChatModel.GPT_6_2_ASTRA)
+        assertThat(body.modelOrThrow()).isEqualTo(ChatModel.GPT_6_2_ASTRA)
         assertThat(body.audio())
             .contains(
                 ChatCompletionAudioParam.builder()
@@ -463,7 +463,7 @@ internal class ChatCompletionCreateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.messages())
+        assertThat(body.messagesOrThrow())
             .containsExactly(
                 ChatCompletionMessageParam.ofUser(
                     ChatCompletionUserMessageParam.builder()
@@ -471,6 +471,6 @@ internal class ChatCompletionCreateParamsTest {
                         .build()
                 )
             )
-        assertThat(body.model()).isEqualTo(ChatModel.GPT_6_2_ASTRA)
+        assertThat(body.modelOrThrow()).isEqualTo(ChatModel.GPT_6_2_ASTRA)
     }
 }

@@ -45,37 +45,59 @@ private constructor(
     ) : this(categories, categoryAppliedInputTypes, categoryScores, flagged, mutableMapOf())
 
     /**
-     * Whether the image was flagged in each category.
+     * Whether the image was flagged in each category. The schema requires this property. Returns
+     * empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun categories(): Categories = categories.getRequired("categories")
+    fun categories(): java.util.Optional<Categories> = categories.getOptional("categories")
 
     /**
-     * The input types evaluated for each category.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun categoryAppliedInputTypes(): CategoryAppliedInputTypes =
+    fun categoriesOrThrow(): Categories = categories.getRequired("categories")
+
+    /**
+     * The input types evaluated for each category. The schema requires this property. Returns empty
+     * if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun categoryAppliedInputTypes(): java.util.Optional<CategoryAppliedInputTypes> =
+        categoryAppliedInputTypes.getOptional("category_applied_input_types")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun categoryAppliedInputTypesOrThrow(): CategoryAppliedInputTypes =
         categoryAppliedInputTypes.getRequired("category_applied_input_types")
 
     /**
-     * The classifier score for each category.
+     * The classifier score for each category. The schema requires this property. Returns empty if
+     * the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun categoryScores(): CategoryScores = categoryScores.getRequired("category_scores")
+    fun categoryScores(): java.util.Optional<CategoryScores> =
+        categoryScores.getOptional("category_scores")
 
     /**
-     * Whether either CSAM category was flagged.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun flagged(): Boolean = flagged.getRequired("flagged")
+    fun categoryScoresOrThrow(): CategoryScores = categoryScores.getRequired("category_scores")
+
+    /**
+     * Whether either CSAM category was flagged. The schema requires this property. Returns empty if
+     * the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun flagged(): java.util.Optional<Boolean> = flagged.getOptional("flagged")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun flaggedOrThrow(): Boolean = flagged.getRequired("flagged")
 
     /**
      * Returns the raw JSON value of [categories].
@@ -135,17 +157,13 @@ private constructor(
             "flagged" to this.flagged,
         )
 
-    /**
-     * Returns the legacy additional-properties view.
-     *
-     * @deprecated Use [_allProperties] to access both declared and additional JSON properties. This
-     *   accessor retains its legacy additional-properties behavior.
-     */
-    @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -295,10 +313,10 @@ private constructor(
             return@apply
         }
 
-        categories().validate()
-        categoryAppliedInputTypes().validate()
-        categoryScores().validate()
-        flagged()
+        categoriesOrThrow().validate()
+        categoryAppliedInputTypesOrThrow().validate()
+        categoryScoresOrThrow().validate()
+        flaggedOrThrow()
         validated = true
     }
 
@@ -342,16 +360,31 @@ private constructor(
         ) : this(likelyCsam, likelyCsamGenAi, mutableMapOf())
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun likelyCsam(): Boolean = likelyCsam.getRequired("likely-csam")
+        fun likelyCsam(): java.util.Optional<Boolean> = likelyCsam.getOptional("likely-csam")
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun likelyCsamGenAi(): Boolean = likelyCsamGenAi.getRequired("likely-csam/gen-ai")
+        fun likelyCsamOrThrow(): Boolean = likelyCsam.getRequired("likely-csam")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun likelyCsamGenAi(): java.util.Optional<Boolean> =
+            likelyCsamGenAi.getOptional("likely-csam/gen-ai")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun likelyCsamGenAiOrThrow(): Boolean = likelyCsamGenAi.getRequired("likely-csam/gen-ai")
 
         /**
          * Returns the raw JSON value of [likelyCsam].
@@ -392,17 +425,13 @@ private constructor(
                 "likely-csam/gen-ai" to this.likelyCsamGenAi,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -515,8 +544,8 @@ private constructor(
                 return@apply
             }
 
-            likelyCsam()
-            likelyCsamGenAi()
+            likelyCsamOrThrow()
+            likelyCsamGenAiOrThrow()
             validated = true
         }
 
@@ -580,16 +609,32 @@ private constructor(
         ) : this(likelyCsam, likelyCsamGenAi, mutableMapOf())
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun likelyCsam(): List<LikelyCsam> = likelyCsam.getRequired("likely-csam")
+        fun likelyCsam(): java.util.Optional<List<LikelyCsam>> =
+            likelyCsam.getOptional("likely-csam")
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun likelyCsamGenAi(): List<LikelyCsamGenAi> =
+        fun likelyCsamOrThrow(): List<LikelyCsam> = likelyCsam.getRequired("likely-csam")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun likelyCsamGenAi(): java.util.Optional<List<LikelyCsamGenAi>> =
+            likelyCsamGenAi.getOptional("likely-csam/gen-ai")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun likelyCsamGenAiOrThrow(): List<LikelyCsamGenAi> =
             likelyCsamGenAi.getRequired("likely-csam/gen-ai")
 
         /**
@@ -631,17 +676,13 @@ private constructor(
                 "likely-csam/gen-ai" to this.likelyCsamGenAi,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -782,8 +823,8 @@ private constructor(
                 return@apply
             }
 
-            likelyCsam().forEach { it.validate() }
-            likelyCsamGenAi().forEach { it.validate() }
+            likelyCsamOrThrow().forEach { it.validate() }
+            likelyCsamGenAiOrThrow().forEach { it.validate() }
             validated = true
         }
 
@@ -1118,16 +1159,31 @@ private constructor(
         ) : this(likelyCsam, likelyCsamGenAi, mutableMapOf())
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun likelyCsam(): Double = likelyCsam.getRequired("likely-csam")
+        fun likelyCsam(): java.util.Optional<Double> = likelyCsam.getOptional("likely-csam")
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun likelyCsamGenAi(): Double = likelyCsamGenAi.getRequired("likely-csam/gen-ai")
+        fun likelyCsamOrThrow(): Double = likelyCsam.getRequired("likely-csam")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun likelyCsamGenAi(): java.util.Optional<Double> =
+            likelyCsamGenAi.getOptional("likely-csam/gen-ai")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun likelyCsamGenAiOrThrow(): Double = likelyCsamGenAi.getRequired("likely-csam/gen-ai")
 
         /**
          * Returns the raw JSON value of [likelyCsam].
@@ -1168,17 +1224,13 @@ private constructor(
                 "likely-csam/gen-ai" to this.likelyCsamGenAi,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -1291,8 +1343,8 @@ private constructor(
                 return@apply
             }
 
-            likelyCsam()
-            likelyCsamGenAi()
+            likelyCsamOrThrow()
+            likelyCsamGenAiOrThrow()
             validated = true
         }
 

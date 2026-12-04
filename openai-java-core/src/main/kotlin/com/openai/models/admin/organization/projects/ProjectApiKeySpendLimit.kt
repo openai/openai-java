@@ -42,47 +42,78 @@ private constructor(
     ) : this(currency, enforcement, interval, thresholdAmount, mutableMapOf())
 
     /**
-     * The currency for the threshold amount. Currently, only `USD` is supported.
+     * The currency for the threshold amount. Currently, only `USD` is supported. The schema
+     * requires this property. Returns empty if the JSON property is missing or null.
      *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("USD")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    @JsonProperty("currency") @ExcludeMissing fun _currency(): JsonValue = currency
+    fun currency(): java.util.Optional<JsonValue> {
+        val raw = currency
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("USD")) ->
+                throw OpenAIInvalidDataException("`currency` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
 
     /**
-     * The current enforcement state of the hard spend limit.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun enforcement(): Enforcement = enforcement.getRequired("enforcement")
+    fun currencyOrThrow(): JsonValue = currency().orElseGet { currency.getRequired("currency") }
+
+    @JsonProperty("currency") @ExcludeMissing fun _currency(): JsonField<JsonValue> = currency
+
+    /**
+     * The current enforcement state of the hard spend limit. The schema requires this property.
+     * Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun enforcement(): java.util.Optional<Enforcement> = enforcement.getOptional("enforcement")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun enforcementOrThrow(): Enforcement = enforcement.getRequired("enforcement")
 
     /**
      * The time interval for evaluating spend against the threshold. Currently, only `month` is
-     * supported.
+     * supported. The schema requires this property. Returns empty if the JSON property is missing
+     * or null.
      *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("month")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    @JsonProperty("interval") @ExcludeMissing fun _interval(): JsonValue = interval
+    fun interval(): java.util.Optional<JsonValue> {
+        val raw = interval
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("month")) ->
+                throw OpenAIInvalidDataException("`interval` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
 
     /**
-     * The monthly hard spend limit amount, in USD cents.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun thresholdAmount(): Long = thresholdAmount.getRequired("threshold_amount")
+    fun intervalOrThrow(): JsonValue = interval().orElseGet { interval.getRequired("interval") }
+
+    @JsonProperty("interval") @ExcludeMissing fun _interval(): JsonField<JsonValue> = interval
+
+    /**
+     * The monthly hard spend limit amount, in USD cents. The schema requires this property. Returns
+     * empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun thresholdAmount(): java.util.Optional<Long> =
+        thresholdAmount.getOptional("threshold_amount")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun thresholdAmountOrThrow(): Long = thresholdAmount.getRequired("threshold_amount")
 
     /**
      * Returns the raw JSON value of [enforcement].
@@ -124,17 +155,13 @@ private constructor(
             "threshold_amount" to this.thresholdAmount,
         )
 
-    /**
-     * Returns the legacy additional-properties view.
-     *
-     * @deprecated Use [_allProperties] to access both declared and additional JSON properties. This
-     *   accessor retains its legacy additional-properties behavior.
-     */
-    @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -283,18 +310,10 @@ private constructor(
             return@apply
         }
 
-        _currency().let {
-            if (it != JsonValue.from("USD")) {
-                throw OpenAIInvalidDataException("'currency' is invalid, received $it")
-            }
-        }
-        enforcement().validate()
-        _interval().let {
-            if (it != JsonValue.from("month")) {
-                throw OpenAIInvalidDataException("'interval' is invalid, received $it")
-            }
-        }
-        thresholdAmount()
+        currencyOrThrow()
+        enforcementOrThrow().validate()
+        intervalOrThrow()
+        thresholdAmountOrThrow()
         validated = true
     }
 
@@ -333,12 +352,18 @@ private constructor(
 
         /**
          * The status is `enforcing` while the spend limit is blocking requests made with this API
-         * key, and `inactive` otherwise.
+         * key, and `inactive` otherwise. The schema requires this property. Returns empty if the
+         * JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun status(): Status = status.getRequired("status")
+        fun status(): java.util.Optional<Status> = status.getOptional("status")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun statusOrThrow(): Status = status.getRequired("status")
 
         /**
          * Returns the raw JSON value of [status].
@@ -363,17 +388,13 @@ private constructor(
         fun _allProperties(): Map<String, JsonValue> =
             collectAllProperties(additionalProperties, "status" to this.status)
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -468,7 +489,7 @@ private constructor(
                 return@apply
             }
 
-            status().validate()
+            statusOrThrow().validate()
             validated = true
         }
 

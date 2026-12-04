@@ -28,7 +28,7 @@ internal class ImageServiceTest {
             imageService.createVariation(
                 ImageCreateVariationParams.builder()
                     .image("Example data".byteInputStream())
-                    .model(ImageModel.GPT_IMAGE_1_5)
+                    .model(ImageModel.GPT_IMAGE_2)
                     .n(1L)
                     .responseFormat(ImageCreateVariationParams.ResponseFormat.URL)
                     .size(ImageCreateVariationParams.Size._1024X1024)

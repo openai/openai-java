@@ -1,3 +1,4 @@
+import com.openai.gradle.CoreCompilationDependencies
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
@@ -9,6 +10,8 @@ plugins {
 
 // Keep multipart cancellation coordination internal across the SDK's owned transport modules.
 tasks.withType<KotlinCompile>().configureEach {
+    friendPaths.from(project(":openai-java-runtime").layout.buildDirectory.dir("classes/kotlin/main"))
+    friendPaths.from(project(":openai-java-http-okhttp").layout.buildDirectory.dir("classes/kotlin/main"))
     friendPaths.from(project(":openai-java-core").layout.buildDirectory.dir("classes/kotlin/main"))
 }
 
@@ -16,6 +19,7 @@ tasks.withType<KotlinCompile>().configureEach {
 tasks.named<JavaCompile>("compileTestJava") { options.release.set(17) }
 
 tasks.named<KotlinCompile>("compileTestKotlin") {
+    friendPaths.from(project(":openai-java-core").layout.buildDirectory.dir("classes/kotlin/full-only"))
     compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
     compilerOptions.freeCompilerArgs.set(
         compilerOptions.freeCompilerArgs.get().map {
@@ -33,7 +37,7 @@ listOf(configurations.testCompileClasspath, configurations.testRuntimeClasspath)
                 requested.group == "com.fasterxml.jackson" ||
                     requested.group.startsWith("com.fasterxml.jackson.")
             ) {
-                useVersion(jacksonPublishedVersion)
+                useVersion(CoreCompilationDependencies.publishedJacksonModuleVersion(requested.name, jacksonPublishedVersion))
                 because("test classpaths must use the SDK's secure published Jackson release")
             }
         }
@@ -43,13 +47,13 @@ listOf(configurations.testCompileClasspath, configurations.testRuntimeClasspath)
 dependencies {
     api(project(":openai-java-core"))
 
-    api("com.squareup.okhttp3:okhttp:4.12.0")
+    api(project(":openai-java-http-okhttp"))
 
     testImplementation(kotlin("test"))
     testImplementation("org.junit.jupiter:junit-jupiter-params")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("org.assertj:assertj-core:3.27.7")
     testImplementation(platform(libs.jackson.bom))
-    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
-    testImplementation("com.squareup.okhttp3:okhttp-tls:4.12.0")
+    testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.okhttp.tls)
 }

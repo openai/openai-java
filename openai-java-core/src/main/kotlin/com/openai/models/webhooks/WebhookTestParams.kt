@@ -33,13 +33,11 @@ private constructor(
 
     fun webhookEndpointId(): Optional<String> = Optional.ofNullable(webhookEndpointId)
 
-    /**
-     * The event type to send as a sample delivery.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun eventType(): EventType = body.eventType()
+    /** @see Body.eventType */
+    fun eventType(): java.util.Optional<EventType> = body.eventType()
+
+    /** @see Body.eventTypeOrThrow */
+    fun eventTypeOrThrow(): EventType = body.eventTypeOrThrow()
 
     /**
      * Returns the raw JSON value of [eventType].
@@ -281,12 +279,18 @@ private constructor(
         ) : this(eventType, mutableMapOf())
 
         /**
-         * The event type to send as a sample delivery.
+         * The event type to send as a sample delivery. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun eventType(): EventType = eventType.getRequired("event_type")
+        fun eventType(): java.util.Optional<EventType> = eventType.getOptional("event_type")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun eventTypeOrThrow(): EventType = eventType.getRequired("event_type")
 
         /**
          * Returns the raw JSON value of [eventType].
@@ -313,17 +317,13 @@ private constructor(
         fun _allProperties(): Map<String, JsonValue> =
             collectAllProperties(additionalProperties, "event_type" to this.eventType)
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -415,7 +415,7 @@ private constructor(
                 return@apply
             }
 
-            eventType().validate()
+            eventTypeOrThrow().validate()
             validated = true
         }
 

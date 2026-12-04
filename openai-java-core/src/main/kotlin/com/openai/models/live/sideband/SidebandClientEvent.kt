@@ -871,8 +871,7 @@ private constructor(
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
          *
-         * Recognized variants also reach this method when their visit method is not overridden.
-         * This allows existing visitors to handle variants added by newer SDK versions.
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -1023,32 +1022,56 @@ private constructor(
         ) : this(event, type, eventId, mutableMapOf())
 
         /**
-         * The DTMF key to send: one of `0`–`9`, `A`–`D`, `*`, or `#`.
+         * The DTMF key to send: one of `0`–`9`, `A`–`D`, `*`, or `#`. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun event(): String = event.getRequired("event")
+        fun event(): java.util.Optional<String> = event.getOptional("event")
 
         /**
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("transport.dtmf.send")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun eventOrThrow(): String = event.getRequired("event")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("transport.dtmf.send")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Optional client identifier for correlating this command with a server event's
-         * client_event_id or error.client_event_id.
+         * client_event_id or error.client_event_id. Returns empty if the JSON property is missing
+         * or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun eventId(): Optional<String> = eventId.getOptional("event_id")
+        fun eventId(): java.util.Optional<String> = eventId.getOptional("event_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun eventIdOrThrow(): String = eventId.getRequired("event_id")
 
         /**
          * Returns the raw JSON value of [event].
@@ -1085,17 +1108,13 @@ private constructor(
                 "event_id" to this.eventId,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -1228,12 +1247,8 @@ private constructor(
                 return@apply
             }
 
-            event()
-            _type().let {
-                if (it != JsonValue.from("transport.dtmf.send")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            eventOrThrow()
+            typeOrThrow()
             eventId()
             validated = true
         }

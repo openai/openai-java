@@ -103,6 +103,17 @@ if [ "${RESTORED_TEST_PATHS}" -eq 0 ]; then
     exit 1
 fi
 
+# Only the target commit can authorize a migration of its archived test sources.
+compaction_policy=scripts/compatibility/next_compaction_fixtures.py
+if git cat-file -e "${BASE_COMMIT}:${compaction_policy}" 2>/dev/null; then
+    git show "${BASE_COMMIT}:${compaction_policy}" | python3 -I - "${BASE_COMMIT}"
+fi
+
+grader_policy=scripts/compatibility/next_grader_fixture.py
+if git cat-file -e "${BASE_COMMIT}:${grader_policy}" 2>/dev/null; then
+    git show "${BASE_COMMIT}:${grader_policy}" | python3 -I - "${BASE_COMMIT}"
+fi
+
 PROPOSED_TEST_PATHS=0
 for PATHSPEC in "${TEST_PATHS[@]}"; do
     if [ ! -d "${PATHSPEC}" ]; then
@@ -118,6 +129,12 @@ done
 if [ "${PROPOSED_TEST_PATHS}" -eq 0 ]; then
     echo "No proposed test paths were found in the working tree" >&2
     exit 1
+fi
+
+# Run the base commit's migration only against its archived Realtime fixture.
+realtime_policy=scripts/compatibility/next_realtime_session_fixture.py
+if git cat-file -e "${BASE_COMMIT}:${realtime_policy}" 2>/dev/null; then
+    git show "${BASE_COMMIT}:${realtime_policy}" | python3 -I - "${BASE_COMMIT}"
 fi
 
 for PATHSPEC in "${SUPPORT_PATHS[@]}"; do
@@ -144,6 +161,12 @@ else
     echo "Baseline has no API compatibility policy; using the proposed policy for bootstrap"
     mkdir -p "${POLICY_ROOT}"
     cp -R "${POLICY_PATH}/." "${POLICY_ROOT}/"
+fi
+
+# Use the target branch's reviewed call-site patch on its archived compiler inputs.
+getter_policy=scripts/compatibility/next_getter_fixtures.py
+if git cat-file -e "${BASE_COMMIT}:${getter_policy}" 2>/dev/null; then
+    git show "${BASE_COMMIT}:${getter_policy}" | python3 -I - "${BASE_COMMIT}"
 fi
 
 validate_exclusions() {
@@ -324,6 +347,18 @@ normalize_multipart_assertions \
 normalize_multipart_assertions \
     "${PROPOSED_COMPATIBILITY_ROOT}/openai-java-core/src/test/kotlin" \
     proposed
+
+# Stage the proposed curated callers alongside the proposed generated callers. Any
+# baseline-approved migration must operate on compiler inputs only.
+proposed_fixture_copy="${PROPOSED_COMPATIBILITY_ROOT}/${POLICY_PATH}/kotlin"
+mkdir -p "$(dirname "${proposed_fixture_copy}")"
+cp -R "${PROPOSED_FIXTURE_PATH}" "${proposed_fixture_copy}"
+PROPOSED_FIXTURE_PATH="${proposed_fixture_copy}"
+
+trigger_policy=scripts/compatibility/next_trigger_predicate.py
+if git cat-file -e "${BASE_COMMIT}:${trigger_policy}" 2>/dev/null; then
+    git show "${BASE_COMMIT}:${trigger_policy}" | python3 - "${COMPATIBILITY_ROOT}"
+fi
 
 # Keep the compatibility compilation policy in this detector rather than in the proposed build
 # file. CI also runs the detector from the base commit, so a PR cannot bypass that baseline policy
@@ -531,6 +566,7 @@ validate_public_api_signatures() {
     local require_exact_match="$3"
     local classes_root
     local actual_signatures
+    local actual_declarations
     local classes
     local expected_signatures
     local missing_signatures
@@ -543,6 +579,7 @@ validate_public_api_signatures() {
     local extra
 
     classes_root="$(pwd)/openai-java-core/build/classes/kotlin/main"
+    actual_declarations="$(mktemp)"
     actual_signatures="$(mktemp)"
     classes="$(mktemp)"
     expected_signatures="$(mktemp)"
@@ -585,8 +622,9 @@ validate_public_api_signatures() {
 
     while IFS= read -r class_name; do
         if ! javap -classpath "${classes_root}" -public -s "${class_name}" |
-            awk -v class_name="${class_name}" '
+            awk -v class_name="${class_name}" -v declarations="${actual_declarations}" '
                 /^  public/ && /\(/ {
+                    public_declaration = substr($0, 3)
                     declaration = $0
                     sub(/\(.*/, "", declaration)
                     count = split(declaration, fields, /[[:space:]]+/)
@@ -595,6 +633,7 @@ validate_public_api_signatures() {
                 }
                 /descriptor:/ && method_name != "" {
                     if (method_name !~ /\$/ && method_name !~ /^com\.openai\./ && method_name != "equals" && method_name != "hashCode" && method_name != "toString") {
+                        print class_name "#" public_declaration " " $2 >> declarations
                         print class_name "#" method_name " " $2
                     }
                     method_name = ""
@@ -608,9 +647,16 @@ validate_public_api_signatures() {
     LC_ALL=C sort -u -o "${actual_signatures}" "${actual_signatures}"
     comm -23 "${expected_signatures}" "${actual_signatures}" > "${missing_signatures}"
     if [ -s "${missing_signatures}" ]; then
-        echo "${policy_name} structured-output API is missing:" >&2
-        sed 's/^/  /' "${missing_signatures}" >&2
-        exit 1
+        local next_reader_policy=scripts/compatibility/next_property_readers.py
+        if [ "${policy_name}" = baseline ] && git cat-file -e "${BASE_COMMIT}:${next_reader_policy}" 2>/dev/null; then
+            # Read the exception from the same trusted commit as the expected signatures.
+            git show "${BASE_COMMIT}:${next_reader_policy}" | python3 -I - \
+                "${missing_signatures}" "${actual_declarations}" "${POLICY_ROOT}/structured-output-next-getters.json"
+        else
+            echo "${policy_name} structured-output API is missing:" >&2
+            sed 's/^/  /' "${missing_signatures}" >&2
+            exit 1
+        fi
     fi
 
     if [ "${require_exact_match}" = true ]; then
@@ -623,6 +669,7 @@ validate_public_api_signatures() {
     fi
 
     rm -f \
+        "${actual_declarations}" \
         "${actual_signatures}" \
         "${classes}" \
         "${expected_signatures}" \

@@ -23,10 +23,10 @@ internal class LiveTransportConnectedWebhookEventTest {
                 )
                 .build()
 
-        assertThat(liveTransportConnectedWebhookEvent.id()).isEqualTo("id")
-        assertThat(liveTransportConnectedWebhookEvent.createdAt()).isEqualTo(0L)
+        assertThat(liveTransportConnectedWebhookEvent.id()).contains("id")
+        assertThat(liveTransportConnectedWebhookEvent.createdAt()).contains(0L)
         assertThat(liveTransportConnectedWebhookEvent.data())
-            .isEqualTo(
+            .contains(
                 LiveTransportConnectedWebhookEvent.Data.builder()
                     .sessionId("session_id")
                     .type(LiveTransportConnectedWebhookEvent.Data.Type.WEBRTC)

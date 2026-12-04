@@ -794,7 +794,7 @@ internal class AgentSessionStreamTest {
 
         assertThat(events).hasSize(4)
         assertThat(events[2].isError()).isTrue()
-        assertThat(events[2].asError().error().message()).isEqualTo("Session error.")
+        assertThat(events[2].asError().errorOrThrow().messageOrThrow()).isEqualTo("Session error.")
         assertThat(events[3].isIdle()).isTrue()
         assertThat(transport.streamClosed).isTrue()
     }
@@ -1234,7 +1234,7 @@ internal class AgentSessionStreamTest {
                 .build(),
         ) { event ->
             if (event.isTurnItemAdded()) {
-                val call = event.asTurnItemAdded().item().asFunctionCall()
+                val call = event.asTurnItemAdded().itemOrThrow().asFunctionCall()
                 @Suppress("UNCHECKED_CAST")
                 val args =
                     call._arguments().asObject().get()

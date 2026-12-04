@@ -60,10 +60,14 @@ class LiveMcpTransportTest {
                                 if (async) connection.receiveAsync().get(8, TimeUnit.SECONDS)
                                 else connection.receive()
                             val session =
-                                if (index == 0) event.asSessionStarted().session()
-                                else event.asSessionUpdated().session()
+                                if (index == 0) event.asSessionStarted().sessionOrThrow()
+                                else event.asSessionUpdated().sessionOrThrow()
                             val observed =
-                                session.delegation().get().asResponses().responses().tools().get()
+                                session
+                                    .delegationOrThrow()
+                                    .asResponses()
+                                    .responsesOrThrow()
+                                    .toolsOrThrow()
                             assertThat(observed).hasSize(5)
                             val tool = observed[0].asTypedMcp()
                             assertThat(tool.serverDescription()).contains("MCP response fixture")

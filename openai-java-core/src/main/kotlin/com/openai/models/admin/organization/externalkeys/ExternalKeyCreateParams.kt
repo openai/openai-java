@@ -399,11 +399,11 @@ private constructor(
         /** An interface that defines how to map each variant of [Body] to a value of type [T]. */
         interface Visitor<out T> {
 
-            fun visitAws(aws: Aws): T
+            fun visitAws(aws: Aws): T = unknown(JsonValue.from(aws))
 
-            fun visitGcp(gcp: Gcp): T
+            fun visitGcp(gcp: Gcp): T = unknown(JsonValue.from(gcp))
 
-            fun visitAzure(azure: Azure): T
+            fun visitAzure(azure: Azure): T = unknown(JsonValue.from(azure))
 
             fun visitOci(oci: Oci): T = unknown(JsonValue.from(oci))
 
@@ -413,6 +413,8 @@ private constructor(
              * An instance of [Body] can contain an unknown variant if it was deserialized from data
              * that doesn't match any known variant. For example, if the SDK is on an older version
              * than the API, then the API may respond with new variants that the SDK is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -505,57 +507,97 @@ private constructor(
             /**
              * The ExternalID that OpenAI will pass in the AssumeRole call for the customer's AWS
              * account. This must be the OpenAI organization ID or an API project ID that belongs to
-             * the organization.
+             * the organization. The schema requires this property. Returns empty if the JSON
+             * property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun externalId(): String = externalId.getRequired("external_id")
+            fun externalId(): java.util.Optional<String> = externalId.getOptional("external_id")
 
             /**
-             * The Key Management System ARN for the master key you manage
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun kmsArn(): String = kmsArn.getRequired("kms_arn")
+            fun externalIdOrThrow(): String = externalId.getRequired("external_id")
 
             /**
-             * A friendly name to identify this config
+             * The Key Management System ARN for the master key you manage The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun name(): String = name.getRequired("name")
+            fun kmsArn(): java.util.Optional<String> = kmsArn.getOptional("kms_arn")
 
             /**
-             * The Role ARN that OpenAI will assume to call your KMS
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun roleArn(): String = roleArn.getRequired("role_arn")
+            fun kmsArnOrThrow(): String = kmsArn.getRequired("kms_arn")
 
             /**
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("aws")
-             * ```
+             * A friendly name to identify this config The schema requires this property. Returns
+             * empty if the JSON property is missing or null.
              *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun name(): java.util.Optional<String> = name.getOptional("name")
 
             /**
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun purpose(): Optional<Purpose> = purpose.getOptional("purpose")
+            fun nameOrThrow(): String = name.getRequired("name")
+
+            /**
+             * The Role ARN that OpenAI will assume to call your KMS The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun roleArn(): java.util.Optional<String> = roleArn.getOptional("role_arn")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun roleArnOrThrow(): String = roleArn.getRequired("role_arn")
+
+            /**
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("aws")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+            /**
+             * Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun purpose(): java.util.Optional<Purpose> = purpose.getOptional("purpose")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun purposeOrThrow(): Purpose = purpose.getRequired("purpose")
 
             /**
              * Returns the raw JSON value of [externalId].
@@ -619,19 +661,13 @@ private constructor(
                     "purpose" to this.purpose,
                 )
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -818,15 +854,11 @@ private constructor(
                     return@apply
                 }
 
-                externalId()
-                kmsArn()
-                name()
-                roleArn()
-                _type().let {
-                    if (it != JsonValue.from("aws")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
+                externalIdOrThrow()
+                kmsArnOrThrow()
+                nameOrThrow()
+                roleArnOrThrow()
+                typeOrThrow()
                 purpose().ifPresent { it.validate() }
                 validated = true
             }
@@ -1091,113 +1123,191 @@ private constructor(
             /**
              * The aud field in the identity token OpenAI will pass in the call to the customer's
              * GCP STS. This must be the OpenAI organization ID or an API project ID that belongs to
-             * the organization.
+             * the organization. The schema requires this property. Returns empty if the JSON
+             * property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun audience(): String = audience.getRequired("audience")
+            fun audience(): java.util.Optional<String> = audience.getOptional("audience")
 
             /**
-             * The region where your Key Management System master key is located
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun kmsKeyLocation(): String = kmsKeyLocation.getRequired("kms_key_location")
+            fun audienceOrThrow(): String = audience.getRequired("audience")
 
             /**
-             * The name of the Key Management System master key you manage
+             * The region where your Key Management System master key is located The schema requires
+             * this property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun kmsKeyName(): String = kmsKeyName.getRequired("kms_key_name")
+            fun kmsKeyLocation(): java.util.Optional<String> =
+                kmsKeyLocation.getOptional("kms_key_location")
 
             /**
-             * The Key Management System key ring for the master key you manage
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun kmsKeyRingName(): String = kmsKeyRingName.getRequired("kms_key_ring_name")
+            fun kmsKeyLocationOrThrow(): String = kmsKeyLocation.getRequired("kms_key_location")
 
             /**
-             * The string GCP project name where your KMS resides
+             * The name of the Key Management System master key you manage The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun kmsProjectId(): String = kmsProjectId.getRequired("kms_project_id")
+            fun kmsKeyName(): java.util.Optional<String> = kmsKeyName.getOptional("kms_key_name")
 
             /**
-             * A friendly name to identify this config
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun name(): String = name.getRequired("name")
+            fun kmsKeyNameOrThrow(): String = kmsKeyName.getRequired("kms_key_name")
 
             /**
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("gcp")
-             * ```
+             * The Key Management System key ring for the master key you manage The schema requires
+             * this property. Returns empty if the JSON property is missing or null.
              *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun kmsKeyRingName(): java.util.Optional<String> =
+                kmsKeyRingName.getOptional("kms_key_ring_name")
 
             /**
-             * The pool containing the Workload Identity provider that you registered for OpenAI
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun workloadIdentityPoolId(): String =
+            fun kmsKeyRingNameOrThrow(): String = kmsKeyRingName.getRequired("kms_key_ring_name")
+
+            /**
+             * The string GCP project name where your KMS resides The schema requires this property.
+             * Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun kmsProjectId(): java.util.Optional<String> =
+                kmsProjectId.getOptional("kms_project_id")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun kmsProjectIdOrThrow(): String = kmsProjectId.getRequired("kms_project_id")
+
+            /**
+             * A friendly name to identify this config The schema requires this property. Returns
+             * empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun name(): java.util.Optional<String> = name.getOptional("name")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun nameOrThrow(): String = name.getRequired("name")
+
+            /**
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("gcp")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+            /**
+             * The pool containing the Workload Identity provider that you registered for OpenAI The
+             * schema requires this property. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun workloadIdentityPoolId(): java.util.Optional<String> =
+                workloadIdentityPoolId.getOptional("workload_identity_pool_id")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun workloadIdentityPoolIdOrThrow(): String =
                 workloadIdentityPoolId.getRequired("workload_identity_pool_id")
 
             /**
-             * The numeric GCP project number where you registered OpenAI's workload identity
+             * The numeric GCP project number where you registered OpenAI's workload identity The
+             * schema requires this property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun workloadIdentityProjectNumber(): String =
+            fun workloadIdentityProjectNumber(): java.util.Optional<String> =
+                workloadIdentityProjectNumber.getOptional("workload_identity_project_number")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun workloadIdentityProjectNumberOrThrow(): String =
                 workloadIdentityProjectNumber.getRequired("workload_identity_project_number")
 
             /**
-             * The Workload Identity provider that you registered for OpenAI
+             * The Workload Identity provider that you registered for OpenAI The schema requires
+             * this property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun workloadIdentityProviderId(): String =
+            fun workloadIdentityProviderId(): java.util.Optional<String> =
+                workloadIdentityProviderId.getOptional("workload_identity_provider_id")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun workloadIdentityProviderIdOrThrow(): String =
                 workloadIdentityProviderId.getRequired("workload_identity_provider_id")
 
             /**
              * An exact CryptoKeyVersion number. Required for PSP decryption; not accepted for EKM.
+             * Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun kmsKeyVersion(): Optional<String> = kmsKeyVersion.getOptional("kms_key_version")
+            fun kmsKeyVersion(): java.util.Optional<String> =
+                kmsKeyVersion.getOptional("kms_key_version")
 
             /**
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun purpose(): Optional<Purpose> = purpose.getOptional("purpose")
+            fun kmsKeyVersionOrThrow(): String = kmsKeyVersion.getRequired("kms_key_version")
+
+            /**
+             * Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun purpose(): java.util.Optional<Purpose> = purpose.getOptional("purpose")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun purposeOrThrow(): Purpose = purpose.getRequired("purpose")
 
             /**
              * Returns the raw JSON value of [audience].
@@ -1331,19 +1441,13 @@ private constructor(
                     "purpose" to this.purpose,
                 )
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -1661,20 +1765,16 @@ private constructor(
                     return@apply
                 }
 
-                audience()
-                kmsKeyLocation()
-                kmsKeyName()
-                kmsKeyRingName()
-                kmsProjectId()
-                name()
-                _type().let {
-                    if (it != JsonValue.from("gcp")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
-                workloadIdentityPoolId()
-                workloadIdentityProjectNumber()
-                workloadIdentityProviderId()
+                audienceOrThrow()
+                kmsKeyLocationOrThrow()
+                kmsKeyNameOrThrow()
+                kmsKeyRingNameOrThrow()
+                kmsProjectIdOrThrow()
+                nameOrThrow()
+                typeOrThrow()
+                workloadIdentityPoolIdOrThrow()
+                workloadIdentityProjectNumberOrThrow()
+                workloadIdentityProviderIdOrThrow()
                 kmsKeyVersion()
                 purpose().ifPresent { it.validate() }
                 validated = true
@@ -1930,66 +2030,111 @@ private constructor(
             ) : this(keyName, name, tenantId, type, vaultUri, keyVersion, purpose, mutableMapOf())
 
             /**
-             * The name of the Azure Key Vault master key that you manage
+             * The name of the Azure Key Vault master key that you manage The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun keyName(): String = keyName.getRequired("key_name")
+            fun keyName(): java.util.Optional<String> = keyName.getOptional("key_name")
 
             /**
-             * A friendly name to identify this config
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun name(): String = name.getRequired("name")
+            fun keyNameOrThrow(): String = keyName.getRequired("key_name")
 
             /**
-             * Your Azure tenant UUID
+             * A friendly name to identify this config The schema requires this property. Returns
+             * empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun tenantId(): String = tenantId.getRequired("tenant_id")
+            fun name(): java.util.Optional<String> = name.getOptional("name")
 
             /**
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("azure")
-             * ```
-             *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun nameOrThrow(): String = name.getRequired("name")
 
             /**
-             * The URI of the Azure vault containing the master key you manage
+             * Your Azure tenant UUID The schema requires this property. Returns empty if the JSON
+             * property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun vaultUri(): String = vaultUri.getRequired("vault_uri")
+            fun tenantId(): java.util.Optional<String> = tenantId.getOptional("tenant_id")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun tenantIdOrThrow(): String = tenantId.getRequired("tenant_id")
+
+            /**
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("azure")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+            /**
+             * The URI of the Azure vault containing the master key you manage The schema requires
+             * this property. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun vaultUri(): java.util.Optional<String> = vaultUri.getOptional("vault_uri")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun vaultUriOrThrow(): String = vaultUri.getRequired("vault_uri")
 
             /**
              * An exact Azure Key Vault key version. Required for PSP decryption; not accepted for
-             * EKM.
+             * EKM. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun keyVersion(): Optional<String> = keyVersion.getOptional("key_version")
+            fun keyVersion(): java.util.Optional<String> = keyVersion.getOptional("key_version")
 
             /**
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun purpose(): Optional<Purpose> = purpose.getOptional("purpose")
+            fun keyVersionOrThrow(): String = keyVersion.getRequired("key_version")
+
+            /**
+             * Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun purpose(): java.util.Optional<Purpose> = purpose.getOptional("purpose")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun purposeOrThrow(): Purpose = purpose.getRequired("purpose")
 
             /**
              * Returns the raw JSON value of [keyName].
@@ -2063,19 +2208,13 @@ private constructor(
                     "purpose" to this.purpose,
                 )
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -2276,15 +2415,11 @@ private constructor(
                     return@apply
                 }
 
-                keyName()
-                name()
-                tenantId()
-                _type().let {
-                    if (it != JsonValue.from("azure")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
-                vaultUri()
+                keyNameOrThrow()
+                nameOrThrow()
+                tenantIdOrThrow()
+                typeOrThrow()
+                vaultUriOrThrow()
                 keyVersion()
                 purpose().ifPresent { it.validate() }
                 validated = true
@@ -2534,65 +2669,112 @@ private constructor(
             )
 
             /**
-             * The OCI Vault key OCID
+             * The OCI Vault key OCID The schema requires this property. Returns empty if the JSON
+             * property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun keyOcid(): String = keyOcid.getRequired("key_ocid")
+            fun keyOcid(): java.util.Optional<String> = keyOcid.getOptional("key_ocid")
 
             /**
-             * A friendly name to identify this config
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun name(): String = name.getRequired("name")
+            fun keyOcidOrThrow(): String = keyOcid.getRequired("key_ocid")
 
             /**
-             * The OCI region containing the vault
+             * A friendly name to identify this config The schema requires this property. Returns
+             * empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun region(): String = region.getRequired("region")
+            fun name(): java.util.Optional<String> = name.getOptional("name")
 
             /**
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("oci")
-             * ```
-             *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun nameOrThrow(): String = name.getRequired("name")
 
             /**
-             * The customer OCI Vault OCID
+             * The OCI region containing the vault The schema requires this property. Returns empty
+             * if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun vaultOcid(): String = vaultOcid.getRequired("vault_ocid")
+            fun region(): java.util.Optional<String> = region.getOptional("region")
 
             /**
-             * The exact OCI key version OCID for PSP decryption.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun keyVersionOcid(): Optional<String> = keyVersionOcid.getOptional("key_version_ocid")
+            fun regionOrThrow(): String = region.getRequired("region")
 
             /**
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun purpose(): Optional<Purpose> = purpose.getOptional("purpose")
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("oci")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+            /**
+             * The customer OCI Vault OCID The schema requires this property. Returns empty if the
+             * JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun vaultOcid(): java.util.Optional<String> = vaultOcid.getOptional("vault_ocid")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun vaultOcidOrThrow(): String = vaultOcid.getRequired("vault_ocid")
+
+            /**
+             * The exact OCI key version OCID for PSP decryption. Returns empty if the JSON property
+             * is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun keyVersionOcid(): java.util.Optional<String> =
+                keyVersionOcid.getOptional("key_version_ocid")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun keyVersionOcidOrThrow(): String = keyVersionOcid.getRequired("key_version_ocid")
+
+            /**
+             * Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun purpose(): java.util.Optional<Purpose> = purpose.getOptional("purpose")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun purposeOrThrow(): Purpose = purpose.getRequired("purpose")
 
             /**
              * Returns the raw JSON value of [keyOcid].
@@ -2667,19 +2849,13 @@ private constructor(
                     "purpose" to this.purpose,
                 )
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -2878,15 +3054,11 @@ private constructor(
                     return@apply
                 }
 
-                keyOcid()
-                name()
-                region()
-                _type().let {
-                    if (it != JsonValue.from("oci")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
-                vaultOcid()
+                keyOcidOrThrow()
+                nameOrThrow()
+                regionOrThrow()
+                typeOrThrow()
+                vaultOcidOrThrow()
                 keyVersionOcid()
                 purpose().ifPresent { it.validate() }
                 validated = true

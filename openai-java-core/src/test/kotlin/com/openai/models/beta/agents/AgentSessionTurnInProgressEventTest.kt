@@ -59,10 +59,10 @@ internal class AgentSessionTurnInProgressEventTest {
                 .obfuscation("obfuscation")
                 .build()
 
-        assertThat(agentSessionTurnInProgressEvent.eventId()).isEqualTo("event_id")
-        assertThat(agentSessionTurnInProgressEvent.sessionId()).isEqualTo("session_id")
+        assertThat(agentSessionTurnInProgressEvent.eventId()).contains("event_id")
+        assertThat(agentSessionTurnInProgressEvent.sessionId()).contains("session_id")
         assertThat(agentSessionTurnInProgressEvent.turn())
-            .isEqualTo(
+            .contains(
                 Turn.builder()
                     .id("id")
                     .agentId("agent_id")
@@ -99,7 +99,7 @@ internal class AgentSessionTurnInProgressEventTest {
                     )
                     .build()
             )
-        assertThat(agentSessionTurnInProgressEvent.turnId()).isEqualTo("turn_id")
+        assertThat(agentSessionTurnInProgressEvent.turnId()).contains("turn_id")
         assertThat(agentSessionTurnInProgressEvent.obfuscation()).contains("obfuscation")
 
         val jsonMapper = jsonMapper()

@@ -57,52 +57,81 @@ private constructor(
     ) : this(type, fileIds, memoryLimit, networkPolicy, skills, mutableMapOf())
 
     /**
-     * Automatically creates a container for this request
+     * Automatically creates a container for this request The schema requires this property. Returns
+     * empty if the JSON property is missing or null.
      *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("container_auto")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("container_auto")) ->
+                throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
 
     /**
-     * An optional list of uploaded files to make available to your code.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun fileIds(): Optional<List<String>> = fileIds.getOptional("file_ids")
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
     /**
-     * The memory limit for the container.
+     * An optional list of uploaded files to make available to your code. Returns empty if the JSON
+     * property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun memoryLimit(): Optional<MemoryLimit> = memoryLimit.getOptional("memory_limit")
+    fun fileIds(): java.util.Optional<List<String>> = fileIds.getOptional("file_ids")
 
     /**
-     * Network access policy for the container.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun networkPolicy(): Optional<NetworkPolicy> = networkPolicy.getOptional("network_policy")
+    fun fileIdsOrThrow(): List<String> = fileIds.getRequired("file_ids")
+
+    /**
+     * The memory limit for the container. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun memoryLimit(): java.util.Optional<MemoryLimit> = memoryLimit.getOptional("memory_limit")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun memoryLimitOrThrow(): MemoryLimit = memoryLimit.getRequired("memory_limit")
+
+    /**
+     * Network access policy for the container. Returns empty if the JSON property is missing or
+     * null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun networkPolicy(): java.util.Optional<NetworkPolicy> =
+        networkPolicy.getOptional("network_policy")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun networkPolicyOrThrow(): NetworkPolicy = networkPolicy.getRequired("network_policy")
 
     /**
      * An optional list of skills referenced by id or inline data. Across all inline skills in this
      * list, decoded ZIP data must total at most 50 MiB and Base64 text must total at most
      * 70,254,592 characters, including line breaks. Skill references do not count toward these
-     * limits.
+     * limits. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun skills(): Optional<List<Skill>> = skills.getOptional("skills")
+    fun skills(): java.util.Optional<List<Skill>> = skills.getOptional("skills")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun skillsOrThrow(): List<Skill> = skills.getRequired("skills")
 
     /**
      * Returns the raw JSON value of [fileIds].
@@ -159,17 +188,13 @@ private constructor(
             "skills" to this.skills,
         )
 
-    /**
-     * Returns the legacy additional-properties view.
-     *
-     * @deprecated Use [_allProperties] to access both declared and additional JSON properties. This
-     *   accessor retains its legacy additional-properties behavior.
-     */
-    @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -389,11 +414,7 @@ private constructor(
             return@apply
         }
 
-        _type().let {
-            if (it != JsonValue.from("container_auto")) {
-                throw OpenAIInvalidDataException("'type' is invalid, received $it")
-            }
-        }
+        typeOrThrow()
         fileIds()
         memoryLimit().ifPresent { it.validate() }
         networkPolicy().ifPresent { it.validate() }
@@ -730,9 +751,11 @@ private constructor(
          */
         interface Visitor<out T> {
 
-            fun visitDisabled(disabled: ContainerNetworkPolicyDisabled): T
+            fun visitDisabled(disabled: ContainerNetworkPolicyDisabled): T =
+                unknown(JsonValue.from(disabled))
 
-            fun visitAllowlist(allowlist: ContainerNetworkPolicyAllowlist): T
+            fun visitAllowlist(allowlist: ContainerNetworkPolicyAllowlist): T =
+                unknown(JsonValue.from(allowlist))
 
             /**
              * Maps an unknown variant of [NetworkPolicy] to a value of type [T].
@@ -741,6 +764,8 @@ private constructor(
              * from data that doesn't match any known variant. For example, if the SDK is on an
              * older version than the API, then the API may respond with new variants that the SDK
              * is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -943,9 +968,9 @@ private constructor(
         /** An interface that defines how to map each variant of [Skill] to a value of type [T]. */
         interface Visitor<out T> {
 
-            fun visitReference(reference: SkillReference): T
+            fun visitReference(reference: SkillReference): T = unknown(JsonValue.from(reference))
 
-            fun visitInline(inline: InlineSkill): T
+            fun visitInline(inline: InlineSkill): T = unknown(JsonValue.from(inline))
 
             /**
              * Maps an unknown variant of [Skill] to a value of type [T].
@@ -954,6 +979,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */

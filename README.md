@@ -30,6 +30,13 @@ implementation("com.openai:openai-java:4.117.0")
 
 <!-- x-release-please-end -->
 
+### Responses-only installation (v5)
+
+Applications that use only the stable Responses API can depend on `com.openai:openai-java-responses`
+and construct a client with `com.openai.responses.okhttp.OpenAIResponsesOkHttpClient.fromEnv()`.
+Use the same dependency for a [custom HTTP transport](docs/v5-migration/v5-responses-package.md#custom-transport).
+See the [Responses installation and module-path guide](docs/v5-migration/v5-responses-package.md).
+
 ## Requirements
 
 The framework-neutral SDK artifacts require Java 8 or later. Runtime floors and lifecycle states
@@ -448,7 +455,7 @@ typed input items for a locally managed conversation. It preserves reasoning and
 relationships, removes known replay-only metadata, and leaves the source history unchanged.
 
 ```java
-history.addAll(ResponseInputItems.toInputItems(response.output()));
+history.addAll(ResponseInputItems.toInputItems(response.outputOrThrow()));
 ```
 
 ### Streaming helpers
@@ -479,7 +486,7 @@ try (StreamResponse<ResponseStreamEvent> streamResponse =
     streamResponse.stream()
             .peek(responseAccumulator::accumulate)
             .flatMap(event -> event.outputTextDelta().stream())
-            .forEach(textEvent -> System.out.print(textEvent.delta()));
+            .forEach(textEvent -> System.out.print(textEvent.deltaOrThrow()));
 }
 
 Response response = responseAccumulator.response();
@@ -496,7 +503,7 @@ ResponseAccumulator responseAccumulator = ResponseAccumulator.create();
 client.async().responses()
         .createStreaming(createParams)
         .subscribe(event -> responseAccumulator.accumulate(event)
-                .outputTextDelta().ifPresent(textEvent -> System.out.print(textEvent.delta())))
+                .outputTextDelta().ifPresent(textEvent -> System.out.print(textEvent.deltaOrThrow())))
         .onCompleteFuture()
         .join();
 
@@ -548,9 +555,9 @@ StructuredResponseCreateParams<BookList> params = ResponseCreateParams.builder()
         .text(BookList.class)
         .build();
 
-client.responses().create(params).output().stream()
+client.responses().create(params).outputOrThrow().stream()
         .flatMap(item -> item.message().stream())
-        .flatMap(message -> message.content().stream())
+        .flatMap(message -> message.contentOrThrow().stream())
         .flatMap(content -> content.outputText().stream())
         .flatMap(bookList -> bookList.books.stream())
         .forEach(book -> System.out.println(book.title + " by " + book.author.name));
@@ -758,7 +765,28 @@ If you use `@JsonProperty(required = false)`, the `false` value will be ignored.
 must mark all properties as _required_, so the schema generated from your Java classes will respect
 that restriction and ignore any annotation that would violate it.
 
-You can also use [OpenAPI Swagger 2](https://swagger.io/specification/v2/)
+Plain classes and Jackson annotations work with the SDK alone. To use Swagger
+annotations on your models, add one annotation artifact to your application's
+compile and runtime classpaths. For standard Swagger annotations, use:
+
+```kotlin
+implementation("io.swagger.core.v3:swagger-annotations:2.2.31")
+```
+
+```xml
+<dependency>
+  <groupId>io.swagger.core.v3</groupId>
+  <artifactId>swagger-annotations</artifactId>
+  <version>2.2.31</version>
+</dependency>
+```
+
+For Jakarta, use `swagger-annotations-jakarta` as the artifact name in either
+snippet. When upgrading, add the dependency explicitly if your source imports
+these annotations. Already-compiled models also need their annotation artifact
+at runtime for Structured Outputs and function tools to retain their constraints.
+
+You can use [OpenAPI Swagger 2](https://swagger.io/specification/v2/)
 [`@Schema`](https://github.com/swagger-api/swagger-core/wiki/Swagger-2.X---Annotations#schema) and
 [`@ArraySchema`](https://github.com/swagger-api/swagger-core/wiki/Swagger-2.X---Annotations#arrayschema)
 annotations. These allow type-specific constraints to be added to your schema properties. You can
@@ -1041,9 +1069,9 @@ public void handleWebhook(String body, Map<String, String> headers) {
         UnwrapWebhookEvent event = client.webhooks().unwrap(body, headersList, Optional.empty());
 
         if (event.isResponseCompletedWebhookEvent()) {
-            System.out.println("Response completed: " + event.asResponseCompletedWebhookEvent().data());
+            System.out.println("Response completed: " + event.asResponseCompletedWebhookEvent().dataOrThrow());
         } else if (event.isResponseFailed()) {
-            System.out.println("Response failed: " + event.asResponseFailed().data());
+            System.out.println("Response failed: " + event.asResponseFailed().dataOrThrow());
         } else {
             System.out.println("Unhandled event type: " + event.getClass().getSimpleName());
         }
@@ -1208,6 +1236,9 @@ headers. SSE event IDs are separate from HTTP request IDs; typed error events de
 are not exceptions and are not covered by this accessor.
 
 ## Error handling
+
+Call `OpenAIException.headers()` to read response headers when a request fails.
+[v5 migration examples](docs/v5-migration/v5-exception-headers.md) show how to read a request ID in Java and Kotlin.
 
 The SDK throws custom unchecked exception types:
 
@@ -1392,7 +1423,9 @@ for the final legacy configuration and usage instructions.
 
 ## Jackson
 
-The SDK depends on [Jackson](https://github.com/FasterXML/jackson) for JSON serialization/deserialization. It is compatible with version 2.13.4 or higher, and its default dependency is the [published Jackson version](gradle/libs.versions.toml).
+The SDK depends on [Jackson](https://github.com/FasterXML/jackson) for JSON serialization/deserialization. It uses Jackson 2.x starting at 2.13.4, and its default dependency is the [published Jackson version](gradle/libs.versions.toml).
+
+Applications using Jackson 3 can [keep their own mapper alongside the SDK](docs/version-support-policy.md#jackson-in-v5).
 
 The SDK throws an exception if it detects an incompatible Jackson version at runtime (e.g. if the default version was overridden in your Maven or Gradle config).
 
@@ -1821,7 +1854,7 @@ See the complete, compilable
 
 ### Custom HTTP client
 
-The SDK consists of three artifacts:
+The full SDK uses these artifacts:
 
 - `openai-java-core`
   - Contains core SDK logic
@@ -2048,6 +2081,8 @@ OpenAIClient client = OpenAIOkHttpClient.builder()
 ### Why don't you use plain `enum` classes?
 
 Java `enum` classes are not trivially forwards compatible. Using them in the SDK could cause runtime exceptions if the API is updated to respond with a new enum value.
+
+SDK enum members can grow in minor releases. Switch on `value()` with a `default` branch in Java, or use `else` in Kotlin, to handle unfamiliar strings and future members. `known()` and enum validation remain strict and can throw for unfamiliar values. See [enum values and minor releases](docs/v5-migration/v5-enum-migration.md).
 
 ### Why do you represent fields using `JsonField<T>` instead of just plain `T`?
 

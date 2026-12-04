@@ -39,22 +39,17 @@ private constructor(
 
     fun credentialId(): Optional<String> = Optional.ofNullable(credentialId)
 
-    /**
-     * Replacement values for the credential's existing authentication method.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun auth(): Optional<CredentialAuthRotateParam> = body.auth()
+    /** @see Body.auth */
+    fun auth(): java.util.Optional<CredentialAuthRotateParam> = body.auth()
 
-    /**
-     * Replaces all metadata. Omit to preserve it, or pass {} to clear it. Up to 16 string key-value
-     * pairs, with keys up to 64 and values up to 512 characters.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun metadata(): Optional<Metadata> = body.metadata()
+    /** @see Body.authOrThrow */
+    fun authOrThrow(): CredentialAuthRotateParam = body.authOrThrow()
+
+    /** @see Body.metadata */
+    fun metadata(): java.util.Optional<Metadata> = body.metadata()
+
+    /** @see Body.metadataOrThrow */
+    fun metadataOrThrow(): Metadata = body.metadataOrThrow()
 
     /**
      * Returns the raw JSON value of [auth].
@@ -370,21 +365,33 @@ private constructor(
         ) : this(auth, metadata, mutableMapOf())
 
         /**
-         * Replacement values for the credential's existing authentication method.
+         * Replacement values for the credential's existing authentication method. Returns empty if
+         * the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun auth(): Optional<CredentialAuthRotateParam> = auth.getOptional("auth")
+        fun auth(): java.util.Optional<CredentialAuthRotateParam> = auth.getOptional("auth")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun authOrThrow(): CredentialAuthRotateParam = auth.getRequired("auth")
 
         /**
          * Replaces all metadata. Omit to preserve it, or pass {} to clear it. Up to 16 string
-         * key-value pairs, with keys up to 64 and values up to 512 characters.
+         * key-value pairs, with keys up to 64 and values up to 512 characters. Returns empty if the
+         * JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun metadata(): Optional<Metadata> = metadata.getOptional("metadata")
+        fun metadata(): java.util.Optional<Metadata> = metadata.getOptional("metadata")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun metadataOrThrow(): Metadata = metadata.getRequired("metadata")
 
         /**
          * Returns the raw JSON value of [auth].
@@ -422,17 +429,13 @@ private constructor(
                 "metadata" to this.metadata,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -634,16 +637,12 @@ private constructor(
          */
         fun _allProperties(): Map<String, JsonValue> = collectAllProperties(additionalProperties)
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 

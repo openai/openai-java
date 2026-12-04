@@ -35,13 +35,11 @@ private constructor(
 
     fun groupId(): Optional<String> = Optional.ofNullable(groupId)
 
-    /**
-     * Identifier of the role to assign.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun roleId(): String = body.roleId()
+    /** @see Body.roleId */
+    fun roleId(): java.util.Optional<String> = body.roleId()
+
+    /** @see Body.roleIdOrThrow */
+    fun roleIdOrThrow(): String = body.roleIdOrThrow()
 
     /**
      * Returns the raw JSON value of [roleId].
@@ -286,12 +284,18 @@ private constructor(
         ) : this(roleId, mutableMapOf())
 
         /**
-         * Identifier of the role to assign.
+         * Identifier of the role to assign. The schema requires this property. Returns empty if the
+         * JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun roleId(): String = roleId.getRequired("role_id")
+        fun roleId(): java.util.Optional<String> = roleId.getOptional("role_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun roleIdOrThrow(): String = roleId.getRequired("role_id")
 
         /**
          * Returns the raw JSON value of [roleId].
@@ -316,17 +320,13 @@ private constructor(
         fun _allProperties(): Map<String, JsonValue> =
             collectAllProperties(additionalProperties, "role_id" to this.roleId)
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -418,7 +418,7 @@ private constructor(
                 return@apply
             }
 
-            roleId()
+            roleIdOrThrow()
             validated = true
         }
 

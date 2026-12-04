@@ -269,19 +269,21 @@ private constructor(
     interface Visitor<out T> {
 
         /** A text input to the model. */
-        fun visitTextInput(textInput: String): T
+        fun visitTextInput(textInput: String): T = unknown(JsonValue.from(textInput))
 
         /** A text input to the model. */
-        fun visitResponseInputText(responseInputText: ResponseInputText): T
+        fun visitResponseInputText(responseInputText: ResponseInputText): T =
+            unknown(JsonValue.from(responseInputText))
 
         /** A text output from the model. */
-        fun visitOutputText(outputText: OutputText): T
+        fun visitOutputText(outputText: OutputText): T = unknown(JsonValue.from(outputText))
 
         /** An image input block used within EvalItem content arrays. */
-        fun visitInputImage(inputImage: InputImage): T
+        fun visitInputImage(inputImage: InputImage): T = unknown(JsonValue.from(inputImage))
 
         /** An audio input to the model. */
-        fun visitResponseInputAudio(responseInputAudio: ResponseInputAudio): T
+        fun visitResponseInputAudio(responseInputAudio: ResponseInputAudio): T =
+            unknown(JsonValue.from(responseInputAudio))
 
         /**
          * Maps an unknown variant of [EvalContentItem] to a value of type [T].
@@ -290,6 +292,8 @@ private constructor(
          * from data that doesn't match any known variant. For example, if the SDK is on an older
          * version than the API, then the API may respond with new variants that the SDK is unaware
          * of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -371,25 +375,42 @@ private constructor(
         ) : this(text, type, mutableMapOf())
 
         /**
-         * The text output from the model.
+         * The text output from the model. The schema requires this property. Returns empty if the
+         * JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun text(): String = text.getRequired("text")
+        fun text(): java.util.Optional<String> = text.getOptional("text")
 
         /**
-         * The type of the output text. Always `output_text`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("output_text")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun textOrThrow(): String = text.getRequired("text")
+
+        /**
+         * The type of the output text. Always `output_text`. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("output_text")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [text].
@@ -414,17 +435,13 @@ private constructor(
         fun _allProperties(): Map<String, JsonValue> =
             collectAllProperties(additionalProperties, "text" to this.text, "type" to this.type)
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -532,12 +549,8 @@ private constructor(
                 return@apply
             }
 
-            text()
-            _type().let {
-                if (it != JsonValue.from("output_text")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            textOrThrow()
+            typeOrThrow()
             validated = true
         }
 
@@ -599,34 +612,56 @@ private constructor(
         ) : this(imageUrl, type, detail, mutableMapOf())
 
         /**
-         * The URL of the image input.
+         * The URL of the image input. The schema requires this property. Returns empty if the JSON
+         * property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun imageUrl(): String = imageUrl.getRequired("image_url")
+        fun imageUrl(): java.util.Optional<String> = imageUrl.getOptional("image_url")
 
         /**
-         * The type of the image input. Always `input_image`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("input_image")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun imageUrlOrThrow(): String = imageUrl.getRequired("image_url")
+
+        /**
+         * The type of the image input. Always `input_image`. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("input_image")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * The detail level of the image to be sent to the model. One of `high`, `low`, or `auto`.
-         * Defaults to `auto`.
+         * Defaults to `auto`. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun detail(): Optional<String> = detail.getOptional("detail")
+        fun detail(): java.util.Optional<String> = detail.getOptional("detail")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun detailOrThrow(): String = detail.getRequired("detail")
 
         /**
          * Returns the raw JSON value of [imageUrl].
@@ -663,17 +698,13 @@ private constructor(
                 "detail" to this.detail,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -803,12 +834,8 @@ private constructor(
                 return@apply
             }
 
-            imageUrl()
-            _type().let {
-                if (it != JsonValue.from("input_image")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            imageUrlOrThrow()
+            typeOrThrow()
             detail()
             validated = true
         }

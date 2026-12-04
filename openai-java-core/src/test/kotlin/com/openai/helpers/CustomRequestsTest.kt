@@ -138,7 +138,9 @@ class CustomRequestsTest {
             org.junit.jupiter.api.assertThrows<BadRequestException> {
                 CustomRequests.from(OpenAIClientImpl(options().build())).execute(request().build())
             }
-        assertThat(failure.headers().values("x-request-id")).containsExactly("req-test")
+        assertThat(failure.headers()).hasValueSatisfying {
+            assertThat(it.values("x-request-id")).containsExactly("req-test")
+        }
         assertThat(response.closed).isTrue()
     }
 

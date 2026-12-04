@@ -30,7 +30,7 @@ public final class ResponsesWebSocketExample {
             connection.send(ResponsesClientEvent.ofResponseCreate(ResponsesClientEvent.ResponseCreate.builder()
                     .model(ChatModel.GPT_6_2_SOL)
                     .store(false)
-                    .previousResponseId(first.id())
+                    .previousResponseId(first.idOrThrow())
                     .input("Now say goodbye in one short sentence.")
                     .build()));
             Response second = connection.finalResponse();

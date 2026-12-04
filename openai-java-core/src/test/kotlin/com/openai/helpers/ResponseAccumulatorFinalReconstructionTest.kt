@@ -36,12 +36,12 @@ internal class ResponseAccumulatorFinalReconstructionTest {
         send(state, terminal())
         val original = state.response()
         val reconstructed = state.reconstructedResponse()
-        assertThat(reconstructed.output().map { it.asFunctionCall().arguments() })
+        assertThat(reconstructed.outputOrThrow().map { it.asFunctionCall().argumentsOrThrow() })
             .containsExactly("second", "replacement")
         assertThat(original._output().isMissing()).isTrue()
         assertThat(state.snapshot().get()).isSameAs(original)
-        assertThat(reconstructed._additionalProperties())
-            .isEqualTo(original._additionalProperties())
+        assertThat(reconstructed._allProperties()["provider_metadata"])
+            .isEqualTo(original._allProperties()["provider_metadata"])
         assertThat(state.response()).isSameAs(original)
         send(state, done(0, "late"))
         send(state, """{"type":"error","error":{"message":"late"}}""")
@@ -94,7 +94,7 @@ internal class ResponseAccumulatorFinalReconstructionTest {
         assertThatThrownBy { state.reconstructedResponse() }
             .isInstanceOf(IllegalStateException::class.java)
         send(state, terminal())
-        assertThat(state.reconstructedResponse().output()).isEmpty()
+        assertThat(state.reconstructedResponse().outputOrThrow()).isEmpty()
     }
 
     @Test
@@ -111,7 +111,7 @@ internal class ResponseAccumulatorFinalReconstructionTest {
         assertThatThrownBy { state.reconstructedResponse() }
             .isInstanceOf(IllegalStateException::class.java)
             .hasMessageContaining("WebSocket error")
-        assertThat(state.response().id()).isEqualTo("r")
+        assertThat(state.response().idOrThrow()).isEqualTo("r")
         assertThat(state.snapshot().get()).isSameAs(state.response())
     }
 
@@ -126,7 +126,14 @@ internal class ResponseAccumulatorFinalReconstructionTest {
         )
         send(state, done(5, "new"))
         send(state, terminal())
-        assertThat(state.reconstructedResponse().output().single().asFunctionCall().arguments())
+        assertThat(
+                state
+                    .reconstructedResponse()
+                    .outputOrThrow()
+                    .single()
+                    .asFunctionCall()
+                    .argumentsOrThrow()
+            )
             .isEqualTo("new")
     }
 }

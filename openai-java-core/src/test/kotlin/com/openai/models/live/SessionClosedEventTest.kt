@@ -4,6 +4,7 @@ package com.openai.models.live
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import com.openai.models.decisions.DecisionChoiceOption
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -52,7 +53,13 @@ internal class SessionClosedEventTest {
                                 .decisions(
                                     DecisionTrigger.Decisions.builder()
                                         .addQuestion(
-                                            DecisionTrigger.Decisions.Question.Predicate.builder()
+                                            DecisionQuestion.Choice.builder()
+                                                .addChoice(
+                                                    DecisionChoiceOption.builder()
+                                                        .value("string")
+                                                        .description("description")
+                                                        .build()
+                                                )
                                                 .instructions("string")
                                                 .name("name")
                                                 .build()
@@ -70,10 +77,10 @@ internal class SessionClosedEventTest {
                 .clientEventId("evt_close_001")
                 .build()
 
-        assertThat(sessionClosedEvent.eventId()).isEqualTo("evt_closed_001")
-        assertThat(sessionClosedEvent.reason()).isEqualTo(SessionClosedEvent.Reason.CLOSE_REQUESTED)
+        assertThat(sessionClosedEvent.eventId()).contains("evt_closed_001")
+        assertThat(sessionClosedEvent.reason()).contains(SessionClosedEvent.Reason.CLOSE_REQUESTED)
         assertThat(sessionClosedEvent.session())
-            .isEqualTo(
+            .contains(
                 SessionResource.builder()
                     .id("live_abc123")
                     .expiresAt(1788555600L)
@@ -110,7 +117,13 @@ internal class SessionClosedEventTest {
                             .decisions(
                                 DecisionTrigger.Decisions.builder()
                                     .addQuestion(
-                                        DecisionTrigger.Decisions.Question.Predicate.builder()
+                                        DecisionQuestion.Choice.builder()
+                                            .addChoice(
+                                                DecisionChoiceOption.builder()
+                                                    .value("string")
+                                                    .description("description")
+                                                    .build()
+                                            )
                                             .instructions("string")
                                             .name("name")
                                             .build()
@@ -123,7 +136,7 @@ internal class SessionClosedEventTest {
                     .build()
             )
         assertThat(sessionClosedEvent.usage())
-            .isEqualTo(
+            .contains(
                 SessionUsage.builder().seconds(45.0).activeSeconds(0L).pausedSeconds(0L).build()
             )
         assertThat(sessionClosedEvent.clientEventId()).contains("evt_close_001")

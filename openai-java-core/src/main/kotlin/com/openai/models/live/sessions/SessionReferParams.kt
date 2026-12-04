@@ -35,13 +35,11 @@ private constructor(
 
     fun sessionId(): Optional<String> = Optional.ofNullable(sessionId)
 
-    /**
-     * Nonblank URI for the SIP Refer-To header, such as tel:+14155550123 or sip:agent@example.com.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun targetUri(): String = body.targetUri()
+    /** @see Body.targetUri */
+    fun targetUri(): java.util.Optional<String> = body.targetUri()
+
+    /** @see Body.targetUriOrThrow */
+    fun targetUriOrThrow(): String = body.targetUriOrThrow()
 
     /**
      * Returns the raw JSON value of [targetUri].
@@ -285,12 +283,18 @@ private constructor(
 
         /**
          * Nonblank URI for the SIP Refer-To header, such as tel:+14155550123 or
-         * sip:agent@example.com.
+         * sip:agent@example.com. The schema requires this property. Returns empty if the JSON
+         * property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun targetUri(): String = targetUri.getRequired("target_uri")
+        fun targetUri(): java.util.Optional<String> = targetUri.getOptional("target_uri")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun targetUriOrThrow(): String = targetUri.getRequired("target_uri")
 
         /**
          * Returns the raw JSON value of [targetUri].
@@ -315,17 +319,13 @@ private constructor(
         fun _allProperties(): Map<String, JsonValue> =
             collectAllProperties(additionalProperties, "target_uri" to this.targetUri)
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -420,7 +420,7 @@ private constructor(
                 return@apply
             }
 
-            targetUri()
+            targetUriOrThrow()
             validated = true
         }
 

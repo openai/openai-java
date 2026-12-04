@@ -20,7 +20,7 @@ ChatCompletionToolRunner.Result result = runner.run(ChatCompletionCreateParams.b
         .model("gpt-4.1")
         .addUserMessage("What does the blue notebook cost?")
         .build());
-result.completion().choices().get(0).message().content().ifPresent(System.out::println);
+result.completion().choicesOrThrow().get(0).messageOrThrow().content().ifPresent(System.out::println);
 ```
 
 Use the existing function-schema annotations on the argument class. Callback results

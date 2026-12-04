@@ -656,73 +656,78 @@ private constructor(
          * Defines a function in your own code the model can choose to call. Learn more about
          * [function calling](https://developers.openai.com/api/docs/guides/function-calling).
          */
-        fun visitFunction(function: BetaFunctionTool): T
+        fun visitFunction(function: BetaFunctionTool): T = unknown(JsonValue.from(function))
 
         /**
          * A tool that searches for relevant content from uploaded files. Learn more about the
          * [file search tool](https://developers.openai.com/api/docs/guides/tools-file-search).
          */
-        fun visitFileSearch(fileSearch: BetaFileSearchTool): T
+        fun visitFileSearch(fileSearch: BetaFileSearchTool): T = unknown(JsonValue.from(fileSearch))
 
         /**
          * A tool that controls a virtual computer. Learn more about the
          * [computer tool](https://developers.openai.com/api/docs/guides/tools-computer-use).
          */
-        fun visitComputer(computer: BetaComputerTool): T
+        fun visitComputer(computer: BetaComputerTool): T = unknown(JsonValue.from(computer))
 
         /**
          * A tool that controls a virtual computer. Learn more about the
          * [computer tool](https://developers.openai.com/api/docs/guides/tools-computer-use).
          */
-        fun visitComputerUsePreview(computerUsePreview: BetaComputerUsePreviewTool): T
+        fun visitComputerUsePreview(computerUsePreview: BetaComputerUsePreviewTool): T =
+            unknown(JsonValue.from(computerUsePreview))
 
         /**
          * Search the Internet for sources related to the prompt. Learn more about the
          * [web search tool](https://developers.openai.com/api/docs/guides/tools-web-search).
          */
-        fun visitWebSearch(webSearch: BetaWebSearchTool): T
+        fun visitWebSearch(webSearch: BetaWebSearchTool): T = unknown(JsonValue.from(webSearch))
 
         /**
          * Give the model access to additional tools via remote Model Context Protocol (MCP)
          * servers.
          * [Learn more about MCP](https://developers.openai.com/api/docs/guides/tools-connectors-mcp).
          */
-        fun visitMcp(mcp: Mcp): T
+        fun visitMcp(mcp: Mcp): T = unknown(JsonValue.from(mcp))
 
         /** A tool that runs Python code to help generate a response to a prompt. */
-        fun visitCodeInterpreter(codeInterpreter: CodeInterpreter): T
+        fun visitCodeInterpreter(codeInterpreter: CodeInterpreter): T =
+            unknown(JsonValue.from(codeInterpreter))
 
-        fun visitProgrammaticToolCalling(programmaticToolCalling: JsonValue): T
+        fun visitProgrammaticToolCalling(programmaticToolCalling: JsonValue): T =
+            unknown(JsonValue.from(programmaticToolCalling))
 
         /** A tool that generates images using the GPT image models. */
-        fun visitImageGeneration(imageGeneration: ImageGeneration): T
+        fun visitImageGeneration(imageGeneration: ImageGeneration): T =
+            unknown(JsonValue.from(imageGeneration))
 
         /** A tool that allows the model to execute shell commands in a local environment. */
-        fun visitLocalShell(localShell: JsonValue): T
+        fun visitLocalShell(localShell: JsonValue): T = unknown(JsonValue.from(localShell))
 
         /** A tool that allows the model to execute shell commands. */
-        fun visitShell(shell: BetaFunctionShellTool): T
+        fun visitShell(shell: BetaFunctionShellTool): T = unknown(JsonValue.from(shell))
 
         /**
          * A custom tool that processes input using a specified format. Learn more about
          * [custom tools](https://developers.openai.com/api/docs/guides/function-calling#custom-tools)
          */
-        fun visitCustom(custom: BetaCustomTool): T
+        fun visitCustom(custom: BetaCustomTool): T = unknown(JsonValue.from(custom))
 
         /** Groups function/custom tools under a shared namespace. */
-        fun visitNamespace(namespace: BetaNamespaceTool): T
+        fun visitNamespace(namespace: BetaNamespaceTool): T = unknown(JsonValue.from(namespace))
 
         /** Hosted or BYOT tool search configuration for deferred tools. */
-        fun visitToolSearch(toolSearch: BetaToolSearchTool): T
+        fun visitToolSearch(toolSearch: BetaToolSearchTool): T = unknown(JsonValue.from(toolSearch))
 
         /**
          * This tool searches the web for relevant results to use in a response. Learn more about
          * the [web search tool](https://developers.openai.com/api/docs/guides/tools-web-search).
          */
-        fun visitWebSearchPreview(webSearchPreview: BetaWebSearchPreviewTool): T
+        fun visitWebSearchPreview(webSearchPreview: BetaWebSearchPreviewTool): T =
+            unknown(JsonValue.from(webSearchPreview))
 
         /** Allows the assistant to create, delete, or update files using unified diffs. */
-        fun visitApplyPatch(applyPatch: BetaApplyPatchTool): T
+        fun visitApplyPatch(applyPatch: BetaApplyPatchTool): T = unknown(JsonValue.from(applyPatch))
 
         /**
          * Maps an unknown variant of [BetaTool] to a value of type [T].
@@ -730,6 +735,8 @@ private constructor(
          * An instance of [BetaTool] can contain an unknown variant if it was deserialized from data
          * that doesn't match any known variant. For example, if the SDK is on an older version than
          * the API, then the API may respond with new variants that the SDK is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -945,52 +952,87 @@ private constructor(
         )
 
         /**
-         * A label for this MCP server, used to identify it in tool calls.
+         * A label for this MCP server, used to identify it in tool calls. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun serverLabel(): String = serverLabel.getRequired("server_label")
+        fun serverLabel(): java.util.Optional<String> = serverLabel.getOptional("server_label")
 
         /**
-         * The type of the MCP tool. Always `mcp`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("mcp")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun serverLabelOrThrow(): String = serverLabel.getRequired("server_label")
 
         /**
-         * The tool invocation context(s).
+         * The type of the MCP tool. Always `mcp`. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun allowedCallers(): Optional<List<AllowedCaller>> =
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("mcp")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * The tool invocation context(s). Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun allowedCallers(): java.util.Optional<List<AllowedCaller>> =
             allowedCallers.getOptional("allowed_callers")
 
         /**
-         * List of allowed tool names or a filter object.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun allowedTools(): Optional<AllowedTools> = allowedTools.getOptional("allowed_tools")
+        fun allowedCallersOrThrow(): List<AllowedCaller> =
+            allowedCallers.getRequired("allowed_callers")
+
+        /**
+         * List of allowed tool names or a filter object. Returns empty if the JSON property is
+         * missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun allowedTools(): java.util.Optional<AllowedTools> =
+            allowedTools.getOptional("allowed_tools")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun allowedToolsOrThrow(): AllowedTools = allowedTools.getRequired("allowed_tools")
 
         /**
          * An OAuth access token that can be used with a remote MCP server, either with a custom MCP
          * server URL or a service connector. Your application must handle the OAuth authorization
-         * flow and provide the token here.
+         * flow and provide the token here. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun authorization(): Optional<String> = authorization.getOptional("authorization")
+        fun authorization(): java.util.Optional<String> = authorization.getOptional("authorization")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun authorizationOrThrow(): String = authorization.getRequired("authorization")
 
         /**
          * Identifier for service connectors, like those available in ChatGPT. One of `server_url`,
@@ -1008,66 +1050,108 @@ private constructor(
          * - Microsoft Teams: `connector_microsoftteams`
          * - Outlook Calendar: `connector_outlookcalendar`
          * - Outlook Email: `connector_outlookemail`
-         * - SharePoint: `connector_sharepoint`
+         * - SharePoint: `connector_sharepoint` Returns empty if the JSON property is missing or
+         *   null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
         @Deprecated("deprecated")
-        fun connectorId(): Optional<ConnectorId> = connectorId.getOptional("connector_id")
+        fun connectorId(): java.util.Optional<ConnectorId> = connectorId.getOptional("connector_id")
 
         /**
-         * Whether this MCP tool is deferred and discovered via tool search.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun deferLoading(): Optional<Boolean> = deferLoading.getOptional("defer_loading")
+        @Deprecated("deprecated")
+        fun connectorIdOrThrow(): ConnectorId = connectorId.getRequired("connector_id")
+
+        /**
+         * Whether this MCP tool is deferred and discovered via tool search. Returns empty if the
+         * JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun deferLoading(): java.util.Optional<Boolean> = deferLoading.getOptional("defer_loading")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun deferLoadingOrThrow(): Boolean = deferLoading.getRequired("defer_loading")
 
         /**
          * Optional HTTP headers to send to the MCP server. Use for authentication or other
-         * purposes.
+         * purposes. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun headers(): Optional<Headers> = headers.getOptional("headers")
+        fun headers(): java.util.Optional<Headers> = headers.getOptional("headers")
 
         /**
-         * Specify which of the MCP server's tools require approval.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun requireApproval(): Optional<RequireApproval> =
+        fun headersOrThrow(): Headers = headers.getRequired("headers")
+
+        /**
+         * Specify which of the MCP server's tools require approval. Returns empty if the JSON
+         * property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun requireApproval(): java.util.Optional<RequireApproval> =
             requireApproval.getOptional("require_approval")
 
         /**
-         * Optional description of the MCP server, used to provide more context.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun serverDescription(): Optional<String> =
+        fun requireApprovalOrThrow(): RequireApproval =
+            requireApproval.getRequired("require_approval")
+
+        /**
+         * Optional description of the MCP server, used to provide more context. Returns empty if
+         * the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun serverDescription(): java.util.Optional<String> =
             serverDescription.getOptional("server_description")
 
         /**
-         * The URL for the MCP server. One of `server_url`, `connector_id`, or `tunnel_id` must be
-         * provided.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun serverUrl(): Optional<String> = serverUrl.getOptional("server_url")
+        fun serverDescriptionOrThrow(): String = serverDescription.getRequired("server_description")
+
+        /**
+         * The URL for the MCP server. One of `server_url`, `connector_id`, or `tunnel_id` must be
+         * provided. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun serverUrl(): java.util.Optional<String> = serverUrl.getOptional("server_url")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun serverUrlOrThrow(): String = serverUrl.getRequired("server_url")
 
         /**
          * The Secure MCP Tunnel ID to use instead of a direct server URL. One of `server_url`,
-         * `connector_id`, or `tunnel_id` must be provided.
+         * `connector_id`, or `tunnel_id` must be provided. Returns empty if the JSON property is
+         * missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun tunnelId(): Optional<String> = tunnelId.getOptional("tunnel_id")
+        fun tunnelId(): java.util.Optional<String> = tunnelId.getOptional("tunnel_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun tunnelIdOrThrow(): String = tunnelId.getRequired("tunnel_id")
 
         /**
          * Returns the raw JSON value of [serverLabel].
@@ -1199,17 +1283,13 @@ private constructor(
                 "tunnel_id" to this.tunnelId,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -1574,12 +1654,8 @@ private constructor(
                 return@apply
             }
 
-            serverLabel()
-            _type().let {
-                if (it != JsonValue.from("mcp")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            serverLabelOrThrow()
+            typeOrThrow()
             allowedCallers().ifPresent { it.forEach { it.validate() } }
             allowedTools().ifPresent { it.validate() }
             authorization()
@@ -1925,10 +2001,11 @@ private constructor(
             interface Visitor<out T> {
 
                 /** A string array of allowed tool names */
-                fun visitMcp(mcp: List<String>): T
+                fun visitMcp(mcp: List<String>): T = unknown(JsonValue.from(mcp))
 
                 /** A filter object to specify which tools are allowed. */
-                fun visitMcpToolFilter(mcpToolFilter: McpToolFilter): T
+                fun visitMcpToolFilter(mcpToolFilter: McpToolFilter): T =
+                    unknown(JsonValue.from(mcpToolFilter))
 
                 /**
                  * Maps an unknown variant of [AllowedTools] to a value of type [T].
@@ -1937,6 +2014,8 @@ private constructor(
                  * deserialized from data that doesn't match any known variant. For example, if the
                  * SDK is on an older version than the API, then the API may respond with new
                  * variants that the SDK is unaware of.
+                 *
+                 * Unhandled known JSON variants reach this method as JSON values.
                  *
                  * @throws OpenAIInvalidDataException in the default implementation.
                  */
@@ -2014,20 +2093,32 @@ private constructor(
                  * Indicates whether or not a tool modifies data or is read-only. If an MCP server
                  * is
                  * [annotated with `readOnlyHint`](https://modelcontextprotocol.io/specification/2025-06-18/schema#toolannotations-readonlyhint),
-                 * it will match this filter.
+                 * it will match this filter. Returns empty if the JSON property is missing or null.
                  *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g.
-                 *   if the server responded with an unexpected value).
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
                  */
-                fun readOnly(): Optional<Boolean> = readOnly.getOptional("read_only")
+                fun readOnly(): java.util.Optional<Boolean> = readOnly.getOptional("read_only")
 
                 /**
-                 * List of allowed tool names.
-                 *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g.
-                 *   if the server responded with an unexpected value).
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
                  */
-                fun toolNames(): Optional<List<String>> = toolNames.getOptional("tool_names")
+                fun readOnlyOrThrow(): Boolean = readOnly.getRequired("read_only")
+
+                /**
+                 * List of allowed tool names. Returns empty if the JSON property is missing or
+                 * null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun toolNames(): java.util.Optional<List<String>> =
+                    toolNames.getOptional("tool_names")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun toolNamesOrThrow(): List<String> = toolNames.getRequired("tool_names")
 
                 /**
                  * Returns the raw JSON value of [readOnly].
@@ -2069,19 +2160,13 @@ private constructor(
                         "tool_names" to this.toolNames,
                     )
 
-                /**
-                 * Returns the legacy additional-properties view.
-                 *
-                 * @deprecated Use [_allProperties] to access both declared and additional JSON
-                 *   properties. This accessor retains its legacy additional-properties behavior.
-                 */
-                @Deprecated(
-                    "Use _allProperties() to access both declared and additional JSON properties."
-                )
+                @JvmSynthetic
+                internal fun _additionalProperties(): Map<String, JsonValue> =
+                    Collections.unmodifiableMap(additionalProperties)
+
                 @JsonAnyGetter
                 @ExcludeMissing
-                fun _additionalProperties(): Map<String, JsonValue> =
-                    Collections.unmodifiableMap(additionalProperties)
+                private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
                 fun toBuilder() = Builder().from(this)
 
@@ -2466,18 +2551,12 @@ private constructor(
             fun _allProperties(): Map<String, JsonValue> =
                 collectAllProperties(additionalProperties)
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -2793,14 +2872,16 @@ private constructor(
                  * Specify which of the MCP server's tools require approval. Can be `always`,
                  * `never`, or a filter object associated with tools that require approval.
                  */
-                fun visitMcpToolApprovalFilter(mcpToolApprovalFilter: McpToolApprovalFilter): T
+                fun visitMcpToolApprovalFilter(mcpToolApprovalFilter: McpToolApprovalFilter): T =
+                    unknown(JsonValue.from(mcpToolApprovalFilter))
 
                 /**
                  * Specify a single approval policy for all tools. One of `always` or `never`. When
                  * set to `always`, all tools will require approval. When set to `never`, all tools
                  * will not require approval.
                  */
-                fun visitMcpToolApprovalSetting(mcpToolApprovalSetting: McpToolApprovalSetting): T
+                fun visitMcpToolApprovalSetting(mcpToolApprovalSetting: McpToolApprovalSetting): T =
+                    unknown(JsonValue.from(mcpToolApprovalSetting))
 
                 /**
                  * Maps an unknown variant of [RequireApproval] to a value of type [T].
@@ -2809,6 +2890,8 @@ private constructor(
                  * deserialized from data that doesn't match any known variant. For example, if the
                  * SDK is on an older version than the API, then the API may respond with new
                  * variants that the SDK is unaware of.
+                 *
+                 * Unhandled known JSON variants reach this method as JSON values.
                  *
                  * @throws OpenAIInvalidDataException in the default implementation.
                  */
@@ -2890,20 +2973,32 @@ private constructor(
                 ) : this(always, never, mutableMapOf())
 
                 /**
-                 * A filter object to specify which tools are allowed.
+                 * A filter object to specify which tools are allowed. Returns empty if the JSON
+                 * property is missing or null.
                  *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g.
-                 *   if the server responded with an unexpected value).
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
                  */
-                fun always(): Optional<Always> = always.getOptional("always")
+                fun always(): java.util.Optional<Always> = always.getOptional("always")
 
                 /**
-                 * A filter object to specify which tools are allowed.
-                 *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g.
-                 *   if the server responded with an unexpected value).
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
                  */
-                fun never(): Optional<Never> = never.getOptional("never")
+                fun alwaysOrThrow(): Always = always.getRequired("always")
+
+                /**
+                 * A filter object to specify which tools are allowed. Returns empty if the JSON
+                 * property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun never(): java.util.Optional<Never> = never.getOptional("never")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun neverOrThrow(): Never = never.getRequired("never")
 
                 /**
                  * Returns the raw JSON value of [always].
@@ -2941,19 +3036,13 @@ private constructor(
                         "never" to this.never,
                     )
 
-                /**
-                 * Returns the legacy additional-properties view.
-                 *
-                 * @deprecated Use [_allProperties] to access both declared and additional JSON
-                 *   properties. This accessor retains its legacy additional-properties behavior.
-                 */
-                @Deprecated(
-                    "Use _allProperties() to access both declared and additional JSON properties."
-                )
+                @JvmSynthetic
+                internal fun _additionalProperties(): Map<String, JsonValue> =
+                    Collections.unmodifiableMap(additionalProperties)
+
                 @JsonAnyGetter
                 @ExcludeMissing
-                fun _additionalProperties(): Map<String, JsonValue> =
-                    Collections.unmodifiableMap(additionalProperties)
+                private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
                 fun toBuilder() = Builder().from(this)
 
@@ -3100,20 +3189,33 @@ private constructor(
                      * Indicates whether or not a tool modifies data or is read-only. If an MCP
                      * server is
                      * [annotated with `readOnlyHint`](https://modelcontextprotocol.io/specification/2025-06-18/schema#toolannotations-readonlyhint),
-                     * it will match this filter.
+                     * it will match this filter. Returns empty if the JSON property is missing or
+                     * null.
                      *
-                     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type
-                     *   (e.g. if the server responded with an unexpected value).
+                     * @throws OpenAIInvalidDataException if the value has an unexpected type.
                      */
-                    fun readOnly(): Optional<Boolean> = readOnly.getOptional("read_only")
+                    fun readOnly(): java.util.Optional<Boolean> = readOnly.getOptional("read_only")
 
                     /**
-                     * List of allowed tool names.
-                     *
-                     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type
-                     *   (e.g. if the server responded with an unexpected value).
+                     * Returns the value or throws [OpenAIInvalidDataException] if it is missing,
+                     * null, or invalid.
                      */
-                    fun toolNames(): Optional<List<String>> = toolNames.getOptional("tool_names")
+                    fun readOnlyOrThrow(): Boolean = readOnly.getRequired("read_only")
+
+                    /**
+                     * List of allowed tool names. Returns empty if the JSON property is missing or
+                     * null.
+                     *
+                     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                     */
+                    fun toolNames(): java.util.Optional<List<String>> =
+                        toolNames.getOptional("tool_names")
+
+                    /**
+                     * Returns the value or throws [OpenAIInvalidDataException] if it is missing,
+                     * null, or invalid.
+                     */
+                    fun toolNamesOrThrow(): List<String> = toolNames.getRequired("tool_names")
 
                     /**
                      * Returns the raw JSON value of [readOnly].
@@ -3155,20 +3257,14 @@ private constructor(
                             "tool_names" to this.toolNames,
                         )
 
-                    /**
-                     * Returns the legacy additional-properties view.
-                     *
-                     * @deprecated Use [_allProperties] to access both declared and additional JSON
-                     *   properties. This accessor retains its legacy additional-properties
-                     *   behavior.
-                     */
-                    @Deprecated(
-                        "Use _allProperties() to access both declared and additional JSON properties."
-                    )
+                    @JvmSynthetic
+                    internal fun _additionalProperties(): Map<String, JsonValue> =
+                        Collections.unmodifiableMap(additionalProperties)
+
                     @JsonAnyGetter
                     @ExcludeMissing
-                    fun _additionalProperties(): Map<String, JsonValue> =
-                        Collections.unmodifiableMap(additionalProperties)
+                    private fun additionalProperties(): Map<String, JsonValue> =
+                        additionalProperties
 
                     fun toBuilder() = Builder().from(this)
 
@@ -3359,20 +3455,33 @@ private constructor(
                      * Indicates whether or not a tool modifies data or is read-only. If an MCP
                      * server is
                      * [annotated with `readOnlyHint`](https://modelcontextprotocol.io/specification/2025-06-18/schema#toolannotations-readonlyhint),
-                     * it will match this filter.
+                     * it will match this filter. Returns empty if the JSON property is missing or
+                     * null.
                      *
-                     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type
-                     *   (e.g. if the server responded with an unexpected value).
+                     * @throws OpenAIInvalidDataException if the value has an unexpected type.
                      */
-                    fun readOnly(): Optional<Boolean> = readOnly.getOptional("read_only")
+                    fun readOnly(): java.util.Optional<Boolean> = readOnly.getOptional("read_only")
 
                     /**
-                     * List of allowed tool names.
-                     *
-                     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type
-                     *   (e.g. if the server responded with an unexpected value).
+                     * Returns the value or throws [OpenAIInvalidDataException] if it is missing,
+                     * null, or invalid.
                      */
-                    fun toolNames(): Optional<List<String>> = toolNames.getOptional("tool_names")
+                    fun readOnlyOrThrow(): Boolean = readOnly.getRequired("read_only")
+
+                    /**
+                     * List of allowed tool names. Returns empty if the JSON property is missing or
+                     * null.
+                     *
+                     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                     */
+                    fun toolNames(): java.util.Optional<List<String>> =
+                        toolNames.getOptional("tool_names")
+
+                    /**
+                     * Returns the value or throws [OpenAIInvalidDataException] if it is missing,
+                     * null, or invalid.
+                     */
+                    fun toolNamesOrThrow(): List<String> = toolNames.getRequired("tool_names")
 
                     /**
                      * Returns the raw JSON value of [readOnly].
@@ -3414,20 +3523,14 @@ private constructor(
                             "tool_names" to this.toolNames,
                         )
 
-                    /**
-                     * Returns the legacy additional-properties view.
-                     *
-                     * @deprecated Use [_allProperties] to access both declared and additional JSON
-                     *   properties. This accessor retains its legacy additional-properties
-                     *   behavior.
-                     */
-                    @Deprecated(
-                        "Use _allProperties() to access both declared and additional JSON properties."
-                    )
+                    @JvmSynthetic
+                    internal fun _additionalProperties(): Map<String, JsonValue> =
+                        Collections.unmodifiableMap(additionalProperties)
+
                     @JsonAnyGetter
                     @ExcludeMissing
-                    fun _additionalProperties(): Map<String, JsonValue> =
-                        Collections.unmodifiableMap(additionalProperties)
+                    private fun additionalProperties(): Map<String, JsonValue> =
+                        additionalProperties
 
                     fun toBuilder() = Builder().from(this)
 
@@ -3838,34 +3941,57 @@ private constructor(
         /**
          * The code interpreter container. Can be a container ID or an object that specifies
          * uploaded file IDs to make available to your code, along with an optional `memory_limit`
-         * setting.
+         * setting. The schema requires this property. Returns empty if the JSON property is missing
+         * or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun container(): Container = container.getRequired("container")
+        fun container(): java.util.Optional<Container> = container.getOptional("container")
 
         /**
-         * The type of the code interpreter tool. Always `code_interpreter`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("code_interpreter")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun containerOrThrow(): Container = container.getRequired("container")
 
         /**
-         * The tool invocation context(s).
+         * The type of the code interpreter tool. Always `code_interpreter`. The schema requires
+         * this property. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun allowedCallers(): Optional<List<AllowedCaller>> =
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("code_interpreter")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * The tool invocation context(s). Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun allowedCallers(): java.util.Optional<List<AllowedCaller>> =
             allowedCallers.getOptional("allowed_callers")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun allowedCallersOrThrow(): List<AllowedCaller> =
+            allowedCallers.getRequired("allowed_callers")
 
         /**
          * Returns the raw JSON value of [container].
@@ -3907,17 +4033,13 @@ private constructor(
                 "allowed_callers" to this.allowedCallers,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -4076,12 +4198,8 @@ private constructor(
                 return@apply
             }
 
-            container().validate()
-            _type().let {
-                if (it != JsonValue.from("code_interpreter")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            containerOrThrow().validate()
+            typeOrThrow()
             allowedCallers().ifPresent { it.forEach { it.validate() } }
             validated = true
         }
@@ -4288,7 +4406,7 @@ private constructor(
             interface Visitor<out T> {
 
                 /** The container ID. */
-                fun visitString(string: String): T
+                fun visitString(string: String): T = unknown(JsonValue.from(string))
 
                 /**
                  * Configuration for a code interpreter container. Optionally specify the IDs of the
@@ -4296,7 +4414,7 @@ private constructor(
                  */
                 fun visitCodeInterpreterToolAuto(
                     codeInterpreterToolAuto: CodeInterpreterToolAuto
-                ): T
+                ): T = unknown(JsonValue.from(codeInterpreterToolAuto))
 
                 /**
                  * Maps an unknown variant of [Container] to a value of type [T].
@@ -4305,6 +4423,8 @@ private constructor(
                  * from data that doesn't match any known variant. For example, if the SDK is on an
                  * older version than the API, then the API may respond with new variants that the
                  * SDK is unaware of.
+                 *
+                 * Unhandled known JSON variants reach this method as JSON values.
                  *
                  * @throws OpenAIInvalidDataException in the default implementation.
                  */
@@ -4388,42 +4508,73 @@ private constructor(
                 ) : this(type, fileIds, memoryLimit, networkPolicy, mutableMapOf())
 
                 /**
-                 * Always `auto`.
+                 * Always `auto`. The schema requires this property. Returns empty if the JSON
+                 * property is missing or null.
                  *
-                 * Expected to always return the following:
-                 * ```java
-                 * JsonValue.from("auto")
-                 * ```
-                 *
-                 * However, this method can be useful for debugging and logging (e.g. if the server
-                 * responded with an unexpected value).
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
                  */
-                @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+                fun type(): java.util.Optional<JsonValue> {
+                    val raw = type
+                    return when {
+                        raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                        !(raw == JsonValue.from("auto")) ->
+                            throw OpenAIInvalidDataException("`type` is invalid")
+                        else -> java.util.Optional.of(raw)
+                    }
+                }
 
                 /**
-                 * An optional list of uploaded files to make available to your code.
-                 *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g.
-                 *   if the server responded with an unexpected value).
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
                  */
-                fun fileIds(): Optional<List<String>> = fileIds.getOptional("file_ids")
+                fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+                @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
                 /**
-                 * The memory limit for the code interpreter container.
+                 * An optional list of uploaded files to make available to your code. Returns empty
+                 * if the JSON property is missing or null.
                  *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g.
-                 *   if the server responded with an unexpected value).
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
                  */
-                fun memoryLimit(): Optional<MemoryLimit> = memoryLimit.getOptional("memory_limit")
+                fun fileIds(): java.util.Optional<List<String>> = fileIds.getOptional("file_ids")
 
                 /**
-                 * Network access policy for the container.
-                 *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g.
-                 *   if the server responded with an unexpected value).
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
                  */
-                fun networkPolicy(): Optional<NetworkPolicy> =
+                fun fileIdsOrThrow(): List<String> = fileIds.getRequired("file_ids")
+
+                /**
+                 * The memory limit for the code interpreter container. Returns empty if the JSON
+                 * property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun memoryLimit(): java.util.Optional<MemoryLimit> =
+                    memoryLimit.getOptional("memory_limit")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun memoryLimitOrThrow(): MemoryLimit = memoryLimit.getRequired("memory_limit")
+
+                /**
+                 * Network access policy for the container. Returns empty if the JSON property is
+                 * missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun networkPolicy(): java.util.Optional<NetworkPolicy> =
                     networkPolicy.getOptional("network_policy")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun networkPolicyOrThrow(): NetworkPolicy =
+                    networkPolicy.getRequired("network_policy")
 
                 /**
                  * Returns the raw JSON value of [fileIds].
@@ -4477,19 +4628,13 @@ private constructor(
                         "network_policy" to this.networkPolicy,
                     )
 
-                /**
-                 * Returns the legacy additional-properties view.
-                 *
-                 * @deprecated Use [_allProperties] to access both declared and additional JSON
-                 *   properties. This accessor retains its legacy additional-properties behavior.
-                 */
-                @Deprecated(
-                    "Use _allProperties() to access both declared and additional JSON properties."
-                )
+                @JvmSynthetic
+                internal fun _additionalProperties(): Map<String, JsonValue> =
+                    Collections.unmodifiableMap(additionalProperties)
+
                 @JsonAnyGetter
                 @ExcludeMissing
-                fun _additionalProperties(): Map<String, JsonValue> =
-                    Collections.unmodifiableMap(additionalProperties)
+                private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
                 fun toBuilder() = Builder().from(this)
 
@@ -4677,11 +4822,7 @@ private constructor(
                         return@apply
                     }
 
-                    _type().let {
-                        if (it != JsonValue.from("auto")) {
-                            throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                        }
-                    }
+                    typeOrThrow()
                     fileIds()
                     memoryLimit().ifPresent { it.validate() }
                     networkPolicy().ifPresent { it.validate() }
@@ -5039,9 +5180,11 @@ private constructor(
                      */
                     interface Visitor<out T> {
 
-                        fun visitDisabled(disabled: BetaContainerNetworkPolicyDisabled): T
+                        fun visitDisabled(disabled: BetaContainerNetworkPolicyDisabled): T =
+                            unknown(JsonValue.from(disabled))
 
-                        fun visitAllowlist(allowlist: BetaContainerNetworkPolicyAllowlist): T
+                        fun visitAllowlist(allowlist: BetaContainerNetworkPolicyAllowlist): T =
+                            unknown(JsonValue.from(allowlist))
 
                         /**
                          * Maps an unknown variant of [NetworkPolicy] to a value of type [T].
@@ -5050,6 +5193,8 @@ private constructor(
                          * deserialized from data that doesn't match any known variant. For example,
                          * if the SDK is on an older version than the API, then the API may respond
                          * with new variants that the SDK is unaware of.
+                         *
+                         * Unhandled known JSON variants reach this method as JSON values.
                          *
                          * @throws OpenAIInvalidDataException in the default implementation.
                          */
@@ -5376,25 +5521,42 @@ private constructor(
         )
 
         /**
-         * The type of the image generation tool. Always `image_generation`.
+         * The type of the image generation tool. Always `image_generation`. The schema requires
+         * this property. Returns empty if the JSON property is missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("image_generation")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("image_generation")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
 
         /**
-         * Whether to generate a new image or edit an existing image. Default: `auto`.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun action(): Optional<Action> = action.getOptional("action")
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * Whether to generate a new image or edit an existing image. Default: `auto`. Returns empty
+         * if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun action(): java.util.Optional<Action> = action.getOptional("action")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun actionOrThrow(): Action = action.getRequired("action")
 
         /**
          * Allows to set transparency for the background of the generated image(s). Must be one of
@@ -5405,61 +5567,95 @@ private constructor(
          * snapshots, support `opaque` and `transparent` backgrounds. Transparent backgrounds are
          * available for supported GPT Image models. For `gpt-image-2` and `gpt-image-2-2026-04-21`,
          * this support is in preview. When using `transparent`, set the output format to `png` or
-         * `webp`.
+         * `webp`. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun background(): Optional<Background> = background.getOptional("background")
+        fun background(): java.util.Optional<Background> = background.getOptional("background")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun backgroundOrThrow(): Background = background.getRequired("background")
 
         /**
          * Computation spent planning the image, independently of rendering quality. Overrides the
          * outer response's `reasoning.effort` for image generation. When omitted, inherits a
          * supported outer reasoning effort or uses the image model's configured default. For SVG
-         * output, controls the reference image, not the SVG author's reasoning.
+         * output, controls the reference image, not the SVG author's reasoning. Returns empty if
+         * the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun complexity(): Optional<Complexity> = complexity.getOptional("complexity")
+        fun complexity(): java.util.Optional<Complexity> = complexity.getOptional("complexity")
 
         /**
-         * Number of GIF frames. Requires `output_format` to be `gif`. Default: 9.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun frameCount(): Optional<Long> = frameCount.getOptional("frame_count")
+        fun complexityOrThrow(): Complexity = complexity.getRequired("complexity")
+
+        /**
+         * Number of GIF frames. Requires `output_format` to be `gif`. Default: 9. Returns empty if
+         * the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun frameCount(): java.util.Optional<Long> = frameCount.getOptional("frame_count")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun frameCountOrThrow(): Long = frameCount.getRequired("frame_count")
 
         /**
          * Duration of each GIF frame in milliseconds, rounded to 10 ms. Requires `output_format` to
-         * be `gif`. Default: 200.
+         * be `gif`. Default: 200. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun frameDurationMs(): Optional<Long> = frameDurationMs.getOptional("frame_duration_ms")
+        fun frameDurationMs(): java.util.Optional<Long> =
+            frameDurationMs.getOptional("frame_duration_ms")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun frameDurationMsOrThrow(): Long = frameDurationMs.getRequired("frame_duration_ms")
 
         /**
          * Control how much effort the model will exert to match the style and features, especially
          * facial features, of input images. Supports `high` and `low` on `gpt-image-1.5`;
          * `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit this parameter. Defaults
-         * to `low` on supported models.
+         * to `low` on supported models. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun inputFidelity(): Optional<InputFidelity> = inputFidelity.getOptional("input_fidelity")
+        fun inputFidelity(): java.util.Optional<InputFidelity> =
+            inputFidelity.getOptional("input_fidelity")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun inputFidelityOrThrow(): InputFidelity = inputFidelity.getRequired("input_fidelity")
 
         /**
          * Optional mask for inpainting. Contains `image_url` (string, optional) and `file_id`
-         * (string, optional).
+         * (string, optional). Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun inputImageMask(): Optional<InputImageMask> =
+        fun inputImageMask(): java.util.Optional<InputImageMask> =
             inputImageMask.getOptional("input_image_mask")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun inputImageMaskOrThrow(): InputImageMask = inputImageMask.getRequired("input_image_mask")
 
         /**
          * The image generation model to use. One of `gpt-image-1-mini`, `gpt-image-1.5`,
@@ -5469,59 +5665,94 @@ private constructor(
          * `chatgpt-image-latest`. Default: `gpt-image-2.6-sunburst`.
          *
          * `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-         * `gpt-image-2.5-flare` instead.
+         * `gpt-image-2.5-flare` instead. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun model(): Optional<Model> = model.getOptional("model")
+        fun model(): java.util.Optional<Model> = model.getOptional("model")
 
         /**
-         * Moderation level for the generated image. Default: `auto`.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun moderation(): Optional<Moderation> = moderation.getOptional("moderation")
+        fun modelOrThrow(): Model = model.getRequired("model")
 
         /**
-         * Compression level for the output image. Default: 100.
+         * Moderation level for the generated image. Default: `auto`. Returns empty if the JSON
+         * property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun outputCompression(): Optional<Long> =
+        fun moderation(): java.util.Optional<Moderation> = moderation.getOptional("moderation")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun moderationOrThrow(): Moderation = moderation.getRequired("moderation")
+
+        /**
+         * Compression level for the output image. Default: 100. Returns empty if the JSON property
+         * is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun outputCompression(): java.util.Optional<Long> =
             outputCompression.getOptional("output_compression")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun outputCompressionOrThrow(): Long = outputCompression.getRequired("output_compression")
 
         /**
          * The output format of the generated image. One of `png`, `webp`, `jpeg`, `gif`, or `svg`.
          * Default: `png`. GIF and SVG output require a model that supports the selected format. GIF
          * output does not support partial image streaming (`partial_images` greater than `0`),
          * `input_image_mask`, or custom `output_compression`. Responses lifecycle events can still
-         * be streamed for GIF output.
+         * be streamed for GIF output. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun outputFormat(): Optional<OutputFormat> = outputFormat.getOptional("output_format")
+        fun outputFormat(): java.util.Optional<OutputFormat> =
+            outputFormat.getOptional("output_format")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun outputFormatOrThrow(): OutputFormat = outputFormat.getRequired("output_format")
 
         /**
          * Number of partial images to generate in streaming mode, from 0 (default value) to 3.
+         * Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun partialImages(): Optional<Long> = partialImages.getOptional("partial_images")
+        fun partialImages(): java.util.Optional<Long> = partialImages.getOptional("partial_images")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun partialImagesOrThrow(): Long = partialImages.getRequired("partial_images")
 
         /**
          * The quality of the generated image. The GPT image models support `low`, `medium`, and
          * `high`. `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`, including their `2026-09-08`
-         * snapshots, also support `xhigh` and `max`. Default: `auto`.
+         * snapshots, also support `xhigh` and `max`. Default: `auto`. Returns empty if the JSON
+         * property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun quality(): Optional<Quality> = quality.getOptional("quality")
+        fun quality(): java.util.Optional<Quality> = quality.getOptional("quality")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun qualityOrThrow(): Quality = quality.getRequired("quality")
 
         /**
          * The size of the generated images. For `gpt-image-2`, `gpt-image-2-2026-04-21`,
@@ -5532,22 +5763,34 @@ private constructor(
          * experimental, and the maximum supported resolution is `3840x2160`. The requested size
          * must also satisfy the model's current pixel and edge limits. The standard sizes
          * `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models; `auto`
-         * is supported for models that allow automatic sizing.
+         * is supported for models that allow automatic sizing. Returns empty if the JSON property
+         * is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun size(): Optional<Size> = size.getOptional("size")
+        fun size(): java.util.Optional<Size> = size.getOptional("size")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun sizeOrThrow(): Size = size.getRequired("size")
 
         /**
          * SVG author model settings. Requires `output_format` to be `svg`. When SVG model selection
          * is enabled, omitting this object uses the outer response model. Otherwise, the default
-         * SVG author is used and explicit model overrides are unavailable.
+         * SVG author is used and explicit model overrides are unavailable. Returns empty if the
+         * JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun svg(): Optional<Svg> = svg.getOptional("svg")
+        fun svg(): java.util.Optional<Svg> = svg.getOptional("svg")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun svgOrThrow(): Svg = svg.getRequired("svg")
 
         /**
          * Returns the raw JSON value of [action].
@@ -5712,17 +5955,13 @@ private constructor(
                 "svg" to this.svg,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -6135,11 +6374,7 @@ private constructor(
                 return@apply
             }
 
-            _type().let {
-                if (it != JsonValue.from("image_generation")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            typeOrThrow()
             action().ifPresent { it.validate() }
             background().ifPresent { it.validate() }
             complexity().ifPresent { it.validate() }
@@ -6818,20 +7053,30 @@ private constructor(
             ) : this(fileId, imageUrl, mutableMapOf())
 
             /**
-             * File ID for the mask image.
+             * File ID for the mask image. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun fileId(): Optional<String> = fileId.getOptional("file_id")
+            fun fileId(): java.util.Optional<String> = fileId.getOptional("file_id")
 
             /**
-             * Base64-encoded mask image.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun imageUrl(): Optional<String> = imageUrl.getOptional("image_url")
+            fun fileIdOrThrow(): String = fileId.getRequired("file_id")
+
+            /**
+             * Base64-encoded mask image. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun imageUrl(): java.util.Optional<String> = imageUrl.getOptional("image_url")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun imageUrlOrThrow(): String = imageUrl.getRequired("image_url")
 
             /**
              * Returns the raw JSON value of [fileId].
@@ -6868,19 +7113,13 @@ private constructor(
                     "image_url" to this.imageUrl,
                 )
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -7045,14 +7284,6 @@ private constructor(
 
             companion object {
 
-                @Deprecated(
-                    "GPT Image 1 was shut down on October 23, 2026. Use gpt-image-2.5-sunburst or gpt-image-2.5-flare instead."
-                )
-                @JvmField
-                val GPT_IMAGE_1 = of("gpt-image-1")
-
-                @JvmField val GPT_IMAGE_1_MINI = of("gpt-image-1-mini")
-
                 @JvmField val GPT_IMAGE_2 = of("gpt-image-2")
 
                 @JvmField val GPT_IMAGE_2_2026_04_21 = of("gpt-image-2-2026-04-21")
@@ -7070,20 +7301,11 @@ private constructor(
 
                 @JvmField val GPT_IMAGE_2_6_FLARE = of("gpt-image-2.6-flare")
 
-                @JvmField val GPT_IMAGE_1_5 = of("gpt-image-1.5")
-
-                @JvmField val CHATGPT_IMAGE_LATEST = of("chatgpt-image-latest")
-
                 @JvmStatic fun of(value: String) = Model(JsonField.of(value))
             }
 
             /** An enum containing [Model]'s known values. */
             enum class Known {
-                @Deprecated(
-                    "GPT Image 1 was shut down on October 23, 2026. Use gpt-image-2.5-sunburst or gpt-image-2.5-flare instead."
-                )
-                GPT_IMAGE_1,
-                GPT_IMAGE_1_MINI,
                 GPT_IMAGE_2,
                 GPT_IMAGE_2_2026_04_21,
                 GPT_IMAGE_2_5_SUNBURST,
@@ -7092,8 +7314,6 @@ private constructor(
                 GPT_IMAGE_2_5_FLARE_2026_09_08,
                 GPT_IMAGE_2_6_SUNBURST,
                 GPT_IMAGE_2_6_FLARE,
-                GPT_IMAGE_1_5,
-                CHATGPT_IMAGE_LATEST,
             }
 
             /**
@@ -7106,11 +7326,6 @@ private constructor(
              * - It was constructed with an arbitrary value using the [of] method.
              */
             enum class Value {
-                @Deprecated(
-                    "GPT Image 1 was shut down on October 23, 2026. Use gpt-image-2.5-sunburst or gpt-image-2.5-flare instead."
-                )
-                GPT_IMAGE_1,
-                GPT_IMAGE_1_MINI,
                 GPT_IMAGE_2,
                 GPT_IMAGE_2_2026_04_21,
                 GPT_IMAGE_2_5_SUNBURST,
@@ -7119,8 +7334,6 @@ private constructor(
                 GPT_IMAGE_2_5_FLARE_2026_09_08,
                 GPT_IMAGE_2_6_SUNBURST,
                 GPT_IMAGE_2_6_FLARE,
-                GPT_IMAGE_1_5,
-                CHATGPT_IMAGE_LATEST,
                 /**
                  * An enum member indicating that [Model] was instantiated with an unknown value.
                  */
@@ -7136,8 +7349,6 @@ private constructor(
              */
             fun value(): Value =
                 when (this) {
-                    GPT_IMAGE_1 -> Value.GPT_IMAGE_1
-                    GPT_IMAGE_1_MINI -> Value.GPT_IMAGE_1_MINI
                     GPT_IMAGE_2 -> Value.GPT_IMAGE_2
                     GPT_IMAGE_2_2026_04_21 -> Value.GPT_IMAGE_2_2026_04_21
                     GPT_IMAGE_2_5_SUNBURST -> Value.GPT_IMAGE_2_5_SUNBURST
@@ -7146,8 +7357,6 @@ private constructor(
                     GPT_IMAGE_2_5_FLARE_2026_09_08 -> Value.GPT_IMAGE_2_5_FLARE_2026_09_08
                     GPT_IMAGE_2_6_SUNBURST -> Value.GPT_IMAGE_2_6_SUNBURST
                     GPT_IMAGE_2_6_FLARE -> Value.GPT_IMAGE_2_6_FLARE
-                    GPT_IMAGE_1_5 -> Value.GPT_IMAGE_1_5
-                    CHATGPT_IMAGE_LATEST -> Value.CHATGPT_IMAGE_LATEST
                     else -> Value._UNKNOWN
                 }
 
@@ -7162,8 +7371,6 @@ private constructor(
              */
             fun known(): Known =
                 when (this) {
-                    GPT_IMAGE_1 -> Known.GPT_IMAGE_1
-                    GPT_IMAGE_1_MINI -> Known.GPT_IMAGE_1_MINI
                     GPT_IMAGE_2 -> Known.GPT_IMAGE_2
                     GPT_IMAGE_2_2026_04_21 -> Known.GPT_IMAGE_2_2026_04_21
                     GPT_IMAGE_2_5_SUNBURST -> Known.GPT_IMAGE_2_5_SUNBURST
@@ -7172,8 +7379,6 @@ private constructor(
                     GPT_IMAGE_2_5_FLARE_2026_09_08 -> Known.GPT_IMAGE_2_5_FLARE_2026_09_08
                     GPT_IMAGE_2_6_SUNBURST -> Known.GPT_IMAGE_2_6_SUNBURST
                     GPT_IMAGE_2_6_FLARE -> Known.GPT_IMAGE_2_6_FLARE
-                    GPT_IMAGE_1_5 -> Known.GPT_IMAGE_1_5
-                    CHATGPT_IMAGE_LATEST -> Known.CHATGPT_IMAGE_LATEST
                     else -> throw OpenAIInvalidDataException("Unknown Model: $value")
                 }
 
@@ -7900,19 +8105,31 @@ private constructor(
             ) : this(model, reasoning, mutableMapOf())
 
             /**
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun model(): Optional<String> = model.getOptional("model")
+            fun model(): java.util.Optional<String> = model.getOptional("model")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun modelOrThrow(): String = model.getRequired("model")
 
             /**
              * Reasoning effort for SVG authoring. When omitted, uses the author model's default in
-             * both Images and Responses.
+             * both Images and Responses. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun reasoning(): Optional<Reasoning> = reasoning.getOptional("reasoning")
+            fun reasoning(): java.util.Optional<Reasoning> = reasoning.getOptional("reasoning")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun reasoningOrThrow(): Reasoning = reasoning.getRequired("reasoning")
 
             /**
              * Returns the raw JSON value of [model].
@@ -7951,19 +8168,13 @@ private constructor(
                     "reasoning" to this.reasoning,
                 )
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -8109,11 +8320,18 @@ private constructor(
 
                 /**
                  * Controls how much effort the model should spend on reasoning for this request.
+                 * Returns empty if the JSON property is missing or null.
                  *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g.
-                 *   if the server responded with an unexpected value).
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
                  */
-                fun effort(): Optional<BetaReasoningEffortEnum> = effort.getOptional("effort")
+                fun effort(): java.util.Optional<BetaReasoningEffortEnum> =
+                    effort.getOptional("effort")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun effortOrThrow(): BetaReasoningEffortEnum = effort.getRequired("effort")
 
                 /**
                  * Returns the raw JSON value of [effort].
@@ -8141,19 +8359,13 @@ private constructor(
                 fun _allProperties(): Map<String, JsonValue> =
                     collectAllProperties(additionalProperties, "effort" to this.effort)
 
-                /**
-                 * Returns the legacy additional-properties view.
-                 *
-                 * @deprecated Use [_allProperties] to access both declared and additional JSON
-                 *   properties. This accessor retains its legacy additional-properties behavior.
-                 */
-                @Deprecated(
-                    "Use _allProperties() to access both declared and additional JSON properties."
-                )
+                @JvmSynthetic
+                internal fun _additionalProperties(): Map<String, JsonValue> =
+                    Collections.unmodifiableMap(additionalProperties)
+
                 @JsonAnyGetter
                 @ExcludeMissing
-                fun _additionalProperties(): Map<String, JsonValue> =
-                    Collections.unmodifiableMap(additionalProperties)
+                private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
                 fun toBuilder() = Builder().from(this)
 

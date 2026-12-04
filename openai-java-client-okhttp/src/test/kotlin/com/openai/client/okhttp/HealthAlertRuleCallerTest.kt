@@ -44,7 +44,7 @@ internal class HealthAlertRuleCallerTest {
                                     .list(projectList)
                                     .join()
                                     .autoPager()
-                                    .subscribe { ids.add(it.id()) }
+                                    .subscribe { ids.add(it.idOrThrow()) }
                                     .onCompleteFuture()
                             else
                                 org.health()
@@ -52,7 +52,7 @@ internal class HealthAlertRuleCallerTest {
                                     .list(orgList)
                                     .join()
                                     .autoPager()
-                                    .subscribe { ids.add(it.id()) }
+                                    .subscribe { ids.add(it.idOrThrow()) }
                                     .onCompleteFuture()
                         completion.get(5, TimeUnit.SECONDS)
                     } else {
@@ -63,10 +63,10 @@ internal class HealthAlertRuleCallerTest {
                                 .alertRules()
                                 .list(projectList)
                                 .autoPager()
-                                .forEach { ids.add(it.id()) }
+                                .forEach { ids.add(it.idOrThrow()) }
                         else
                             org.health().alertRules().list(orgList).autoPager().forEach {
-                                ids.add(it.id())
+                                ids.add(it.idOrThrow())
                             }
                     }
                     assertThat(ids).containsExactly("first", "second")

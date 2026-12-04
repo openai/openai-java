@@ -28,7 +28,7 @@ internal class ServiceExceptionCompatibilityTest {
         val methods =
             """
             public abstract int statusCode();
-            public abstract com.openai.core.http.Headers headers();
+            public abstract java.util.Optional<com.openai.core.http.Headers> headers();
             public abstract com.openai.core.JsonValue body();
             public abstract java.util.Optional<String> code();
             public abstract java.util.Optional<String> param();
@@ -56,8 +56,8 @@ internal class ServiceExceptionCompatibilityTest {
                 public LegacyServiceException() { super("legacy", null); }
                 public java.util.Optional<String> requestId() { return java.util.Optional.of("legacy_id"); }
                 public int statusCode() { return 418; }
-                public com.openai.core.http.Headers headers() {
-                    return com.openai.core.http.Headers.builder().put("x-request-id", "server_id").build();
+                public java.util.Optional<com.openai.core.http.Headers> headers() {
+                    return java.util.Optional.of(com.openai.core.http.Headers.builder().put("x-request-id", "server_id").build());
                 }
                 public com.openai.core.JsonValue body() { return null; }
                 public java.util.Optional<String> code() { return java.util.Optional.empty(); }
@@ -88,7 +88,9 @@ internal class ServiceExceptionCompatibilityTest {
                             .getDeclaredConstructor()
                             .newInstance() as OpenAIServiceException
                     assertThat(error.requestId()).contains("legacy_id")
-                    assertThat(error.headers().values("x-request-id")).containsExactly("server_id")
+                    assertThat(error.headers()).hasValueSatisfying {
+                        assertThat(it.values("x-request-id")).containsExactly("server_id")
+                    }
                 }
         }
     }

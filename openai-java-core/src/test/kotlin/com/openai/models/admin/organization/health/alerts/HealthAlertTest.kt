@@ -41,11 +41,11 @@ internal class HealthAlertTest {
                 .addGroupBy("string")
                 .build()
 
-        assertThat(healthAlert.id()).isEqualTo("id")
-        assertThat(healthAlert.alertRuleId()).isEqualTo("alert_rule_id")
-        assertThat(healthAlert.createdAt()).isEqualTo(0L)
+        assertThat(healthAlert.id()).contains("id")
+        assertThat(healthAlert.alertRuleId()).contains("alert_rule_id")
+        assertThat(healthAlert.createdAt()).contains(0L)
         assertThat(healthAlert.dimensions())
-            .isEqualTo(
+            .contains(
                 HealthAlert.Dimensions.builder()
                     .model("model")
                     .projectId("project_id")
@@ -55,7 +55,7 @@ internal class HealthAlertTest {
                     .build()
             )
         assertThat(healthAlert.measurement())
-            .isEqualTo(
+            .contains(
                 HealthAlert.Measurement.ofErrorRate(
                     HealthAlert.Measurement.ErrorRate.builder()
                         .errorCount(0L)
@@ -65,11 +65,11 @@ internal class HealthAlertTest {
                         .build()
                 )
             )
-        assertThat(healthAlert.object_()).isEqualTo(HealthAlert.Object.HEALTH_ALERT)
-        assertThat(healthAlert.occurredAt()).isEqualTo(0L)
-        assertThat(healthAlert.type()).isEqualTo(HealthAlert.Type.TRIGGERED)
+        assertThat(healthAlert.object_()).contains(HealthAlert.Object.HEALTH_ALERT)
+        assertThat(healthAlert.occurredAt()).contains(0L)
+        assertThat(healthAlert.type()).contains(HealthAlert.Type.TRIGGERED)
         assertThat(healthAlert.window())
-            .isEqualTo(HealthAlert.Window.builder().endedAt(0L).startedAt(0L).build())
+            .contains(HealthAlert.Window.builder().endedAt(0L).startedAt(0L).build())
         assertThat(healthAlert.groupBy().getOrNull()).containsExactly("string")
 
         val jsonMapper = jsonMapper()

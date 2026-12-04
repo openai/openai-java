@@ -18,10 +18,10 @@ internal class HealthAlertTriggeredWebhookEventTest {
                 .data(HealthAlertTriggeredWebhookEvent.Data.builder().id("id").build())
                 .build()
 
-        assertThat(healthAlertTriggeredWebhookEvent.id()).isEqualTo("id")
-        assertThat(healthAlertTriggeredWebhookEvent.createdAt()).isEqualTo(0L)
+        assertThat(healthAlertTriggeredWebhookEvent.id()).contains("id")
+        assertThat(healthAlertTriggeredWebhookEvent.createdAt()).contains(0L)
         assertThat(healthAlertTriggeredWebhookEvent.data())
-            .isEqualTo(HealthAlertTriggeredWebhookEvent.Data.builder().id("id").build())
+            .contains(HealthAlertTriggeredWebhookEvent.Data.builder().id("id").build())
 
         val jsonMapper = jsonMapper()
 

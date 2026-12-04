@@ -562,6 +562,7 @@ internal class BetaResponseItemTest {
         val webSearchCall =
             BetaResponseFunctionWebSearch.builder()
                 .id("id")
+                .status(BetaResponseFunctionWebSearch.Status.IN_PROGRESS)
                 .action(
                     BetaResponseFunctionWebSearch.Action.Search.builder()
                         .addQuery("string")
@@ -573,7 +574,6 @@ internal class BetaResponseItemTest {
                         )
                         .build()
                 )
-                .status(BetaResponseFunctionWebSearch.Status.IN_PROGRESS)
                 .agent(
                     BetaResponseFunctionWebSearch.Agent.builder().agentName("agent_name").build()
                 )
@@ -623,6 +623,7 @@ internal class BetaResponseItemTest {
             BetaResponseItem.ofWebSearchCall(
                 BetaResponseFunctionWebSearch.builder()
                     .id("id")
+                    .status(BetaResponseFunctionWebSearch.Status.IN_PROGRESS)
                     .action(
                         BetaResponseFunctionWebSearch.Action.Search.builder()
                             .addQuery("string")
@@ -634,7 +635,6 @@ internal class BetaResponseItemTest {
                             )
                             .build()
                     )
-                    .status(BetaResponseFunctionWebSearch.Status.IN_PROGRESS)
                     .agent(
                         BetaResponseFunctionWebSearch.Agent.builder()
                             .agentName("agent_name")
@@ -2142,6 +2142,7 @@ internal class BetaResponseItemTest {
         val localShellCallOutput =
             BetaResponseItem.LocalShellCallOutput.builder()
                 .id("id")
+                .callId("call_id")
                 .output("output")
                 .agent(
                     BetaResponseItem.LocalShellCallOutput.Agent.builder()
@@ -2195,6 +2196,7 @@ internal class BetaResponseItemTest {
             BetaResponseItem.ofLocalShellCallOutput(
                 BetaResponseItem.LocalShellCallOutput.builder()
                     .id("id")
+                    .callId("call_id")
                     .output("output")
                     .agent(
                         BetaResponseItem.LocalShellCallOutput.Agent.builder()

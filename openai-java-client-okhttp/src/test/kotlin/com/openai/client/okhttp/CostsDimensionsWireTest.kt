@@ -55,7 +55,7 @@ internal class CostsDimensionsWireTest {
                 val params = UsageCostsParams.builder().startTime(1795651200L).build()
                 val page: UsageCostsResponse = client.admin().organization().usage().costs(params)
                 val (populated, explicitNull, omitted) =
-                    page.data().single().results().map { it.asOrganizationCosts() }
+                    page.dataOrThrow().single().resultsOrThrow().map { it.asOrganizationCosts() }
                 assertThat(populated.model()).contains("distinct-billed-model")
                 assertThat(populated.tokenType()).contains("input_cache_write_30m")
                 assertThat(explicitNull._model().isNull()).isTrue()

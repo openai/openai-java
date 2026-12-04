@@ -89,7 +89,7 @@ internal class AlertRuleCreateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.condition())
+        assertThat(body.conditionOrThrow())
             .isEqualTo(
                 AlertRuleCreateParams.Condition.ofErrorRate(
                     AlertRuleCreateParams.Condition.ErrorRate.builder()
@@ -100,7 +100,7 @@ internal class AlertRuleCreateParamsTest {
                         .build()
                 )
             )
-        assertThat(body.name()).isEqualTo("x")
+        assertThat(body.nameOrThrow()).isEqualTo("x")
         assertThat(body.enabled()).contains(true)
         assertThat(body.filters())
             .contains(
@@ -144,7 +144,7 @@ internal class AlertRuleCreateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.condition())
+        assertThat(body.conditionOrThrow())
             .isEqualTo(
                 AlertRuleCreateParams.Condition.ofErrorRate(
                     AlertRuleCreateParams.Condition.ErrorRate.builder()
@@ -153,6 +153,6 @@ internal class AlertRuleCreateParamsTest {
                         .build()
                 )
             )
-        assertThat(body.name()).isEqualTo("x")
+        assertThat(body.nameOrThrow()).isEqualTo("x")
     }
 }

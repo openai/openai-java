@@ -190,7 +190,7 @@ internal class SseHandlerTest {
 
         assertThat(events).hasSize(2)
         assertThat(events[0].isError()).isTrue()
-        assertThat(events[0].asError().error().message()).isEqualTo("Session error.")
+        assertThat(events[0].asError().errorOrThrow().messageOrThrow()).isEqualTo("Session error.")
         assertThat(events[1].isIdle()).isTrue()
     }
 

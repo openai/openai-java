@@ -2,6 +2,7 @@
 
 package com.openai.models.live
 
+import com.openai.models.decisions.DecisionChoiceOption
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -55,7 +56,13 @@ internal class LiveCreateParamsTest {
                             .decisions(
                                 DecisionTrigger.Decisions.builder()
                                     .addQuestion(
-                                        DecisionTrigger.Decisions.Question.Predicate.builder()
+                                        DecisionQuestion.Choice.builder()
+                                            .addChoice(
+                                                DecisionChoiceOption.builder()
+                                                    .value("string")
+                                                    .description("description")
+                                                    .build()
+                                            )
                                             .instructions("string")
                                             .name("name")
                                             .build()
@@ -121,7 +128,13 @@ internal class LiveCreateParamsTest {
                                 .decisions(
                                     DecisionTrigger.Decisions.builder()
                                         .addQuestion(
-                                            DecisionTrigger.Decisions.Question.Predicate.builder()
+                                            DecisionQuestion.Choice.builder()
+                                                .addChoice(
+                                                    DecisionChoiceOption.builder()
+                                                        .value("string")
+                                                        .description("description")
+                                                        .build()
+                                                )
                                                 .instructions("string")
                                                 .name("name")
                                                 .build()
@@ -141,7 +154,7 @@ internal class LiveCreateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.session())
+        assertThat(body.sessionOrThrow())
             .isEqualTo(
                 MediaSessionConfig.builder()
                     .model(MediaSessionConfig.Model.GPT_LIVE_1_1)
@@ -187,7 +200,13 @@ internal class LiveCreateParamsTest {
                             .decisions(
                                 DecisionTrigger.Decisions.builder()
                                     .addQuestion(
-                                        DecisionTrigger.Decisions.Question.Predicate.builder()
+                                        DecisionQuestion.Choice.builder()
+                                            .addChoice(
+                                                DecisionChoiceOption.builder()
+                                                    .value("string")
+                                                    .description("description")
+                                                    .build()
+                                            )
                                             .instructions("string")
                                             .name("name")
                                             .build()
@@ -200,7 +219,7 @@ internal class LiveCreateParamsTest {
                     .wakePolicy(MediaSessionConfig.WakePolicy.builder().vadThreshold(0.0).build())
                     .build()
             )
-        assertThat(body.transport())
+        assertThat(body.transportOrThrow())
             .isEqualTo(LiveCreateParams.Transport.builder().sdp("x").build())
     }
 
@@ -218,11 +237,11 @@ internal class LiveCreateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.session())
+        assertThat(body.sessionOrThrow())
             .isEqualTo(
                 MediaSessionConfig.builder().model(MediaSessionConfig.Model.GPT_LIVE_1_1).build()
             )
-        assertThat(body.transport())
+        assertThat(body.transportOrThrow())
             .isEqualTo(LiveCreateParams.Transport.builder().sdp("x").build())
     }
 }

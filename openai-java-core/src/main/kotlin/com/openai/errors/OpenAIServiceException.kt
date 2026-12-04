@@ -9,14 +9,14 @@ protected constructor(message: String, cause: Throwable? = null) : OpenAIExcepti
 
     abstract fun statusCode(): Int
 
-    abstract fun headers(): Headers
+    abstract override fun headers(): Optional<Headers>
 
     /**
      * Returns the first `x-request-id` response header, or an empty [Optional] if absent. This is
      * the server request ID, not the caller's `X-Client-Request-Id`.
      */
     open fun requestId(): Optional<String> =
-        Optional.ofNullable(headers().values("x-request-id").firstOrNull())
+        headers().flatMap { Optional.ofNullable(it.values("x-request-id").firstOrNull()) }
 
     abstract fun body(): JsonValue
 

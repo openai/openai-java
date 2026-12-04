@@ -169,7 +169,7 @@ class VectorStoreHelpers private constructor(builder: Builder) {
         val budget = Budget()
         val file = client.vectorStores().files().create(params, budget.options())
         budget.remaining()
-        if (terminal(file.status().toString())) return file
+        if (terminal(file.statusOrThrow().toString())) return file
         return pollFile(
             FileRetrieveParams.builder()
                 .vectorStoreId(
@@ -177,7 +177,7 @@ class VectorStoreHelpers private constructor(builder: Builder) {
                         IllegalArgumentException("vectorStoreId is required")
                     }
                 )
-                .fileId(file.id())
+                .fileId(file.idOrThrow())
                 .additionalHeaders(params._additionalHeaders())
                 .additionalQueryParams(params._additionalQueryParams())
                 .build(),
@@ -262,7 +262,7 @@ class VectorStoreHelpers private constructor(builder: Builder) {
                             .build()
                     upload.file().use {
                         val file = client.files().create(upload, budget.options())
-                        index to file.id()
+                        index to file.idOrThrow()
                     }
                 }
             )
@@ -322,7 +322,7 @@ class VectorStoreHelpers private constructor(builder: Builder) {
     ): VectorStoreFileBatch {
         val batch = client.vectorStores().fileBatches().create(params, budget.options())
         budget.remaining()
-        if (terminal(batch.status().toString())) return batch
+        if (terminal(batch.statusOrThrow().toString())) return batch
         return pollBatch(
             FileBatchRetrieveParams.builder()
                 .vectorStoreId(
@@ -330,7 +330,7 @@ class VectorStoreHelpers private constructor(builder: Builder) {
                         IllegalArgumentException("vectorStoreId is required")
                     }
                 )
-                .batchId(batch.id())
+                .batchId(batch.idOrThrow())
                 .additionalHeaders(params._additionalHeaders())
                 .additionalQueryParams(params._additionalQueryParams())
                 .build(),
@@ -340,7 +340,7 @@ class VectorStoreHelpers private constructor(builder: Builder) {
 
     private fun pollFile(params: FileRetrieveParams, budget: Budget): VectorStoreFile =
         poll(budget, { client.vectorStores().files().withRawResponse().retrieve(params, it) }) {
-            it.status().toString()
+            it.statusOrThrow().toString()
         }
 
     private fun pollBatch(params: FileBatchRetrieveParams, budget: Budget): VectorStoreFileBatch =
@@ -348,7 +348,7 @@ class VectorStoreHelpers private constructor(builder: Builder) {
             budget,
             { client.vectorStores().fileBatches().withRawResponse().retrieve(params, it) },
         ) {
-            it.status().toString()
+            it.statusOrThrow().toString()
         }
 
     private fun <T> poll(

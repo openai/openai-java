@@ -112,18 +112,20 @@ class ChatCompletionToolRunnerTest {
                     .build()
             )
         assertThat(invoked).containsExactly("a", "b", "a")
-        assertThat(result.completion().choices().single().message().content()).contains("Done")
+        assertThat(result.completion().choicesOrThrow().single().messageOrThrow().content())
+            .contains("Done")
         assertThat(result.messages()).hasSize(7)
         val captor = argumentCaptor<ChatCompletionCreateParams>()
         verify(service, times(3)).create(captor.capture(), eq(options))
-        assertThat(captor.allValues.map { it.messages().size }).containsExactly(1, 4, 6)
+        assertThat(captor.allValues.map { it.messagesOrThrow().size }).containsExactly(1, 4, 6)
         captor.allValues.forEach {
             assertThat(it.temperature()).contains(0.2)
-            assertThat(it.tools().get().single().asFunction().function().name()).isEqualTo("Lookup")
+            assertThat(it.tools().get().single().asFunction().functionOrThrow().nameOrThrow())
+                .isEqualTo("Lookup")
         }
         val outputs = result.messages().filter { it.tool().isPresent }.map { it.asTool() }
-        assertThat(outputs.map { it.toolCallId() }).containsExactly("one", "two", "three")
-        assertThat(outputs.map { it.content().asText() })
+        assertThat(outputs.map { it.toolCallIdOrThrow() }).containsExactly("one", "two", "three")
+        assertThat(outputs.map { it.contentOrThrow().asText() })
             .containsExactly("""{"value":"a"}""", """{"value":"b"}""", """{"value":"a"}""")
         assertThatThrownBy { (result.messages() as MutableList).clear() }
             .isInstanceOf(UnsupportedOperationException::class.java)
@@ -240,7 +242,8 @@ class ChatCompletionToolRunnerTest {
         }
         assertThat(failure.cause).isSameAs(cause)
         assertThat(failure.toolCallId()).contains("two")
-        assertThat(failure.messages().last().asTool().content().asText()).isEqualTo("\"result\"")
+        assertThat(failure.messages().last().asTool().contentOrThrow().asText())
+            .isEqualTo("\"result\"")
         verify(service).create(any<ChatCompletionCreateParams>(), any())
     }
 
@@ -252,7 +255,7 @@ class ChatCompletionToolRunnerTest {
             .thenThrow(cause)
         val failure = failure { runner { null }.run(params) }
         assertThat(failure.cause).isSameAs(cause)
-        assertThat(failure.messages().last().asTool().content().asText()).isEqualTo("null")
+        assertThat(failure.messages().last().asTool().contentOrThrow().asText()).isEqualTo("null")
         assertThat(failure.toolCallId()).isEmpty
     }
 
@@ -384,7 +387,8 @@ class ChatCompletionToolRunnerTest {
 
     @Test
     fun rejectsMultipleChoicesAndPreservesResponse() {
-        val response = completion().toBuilder().addChoice(completion().choices().single()).build()
+        val response =
+            completion().toBuilder().addChoice(completion().choicesOrThrow().single()).build()
         whenever(service.create(any<ChatCompletionCreateParams>(), any())).thenReturn(response)
         assertThat(failure { runner().run(params) }.lastCompletion()).contains(response)
     }
@@ -403,7 +407,7 @@ class ChatCompletionToolRunnerTest {
         }
         assertThat(calls).isEqualTo(2)
         assertThat(failure.toolCallId()).contains("two")
-        assertThat(failure.messages().last().asTool().toolCallId()).isEqualTo("one")
+        assertThat(failure.messages().last().asTool().toolCallIdOrThrow()).isEqualTo("one")
         verify(service).create(any<ChatCompletionCreateParams>(), any())
     }
 
@@ -498,7 +502,10 @@ class ChatCompletionToolRunnerTest {
         val failure = failure { helper.run(params) }
         assertThat(calls).isEqualTo(2)
         assertThat(
-                failure.messages().filter { it.tool().isPresent }.map { it.asTool().toolCallId() }
+                failure
+                    .messages()
+                    .filter { it.tool().isPresent }
+                    .map { it.asTool().toolCallIdOrThrow() }
             )
             .containsExactly("one", "two")
         assertThat(failure.toolCallId()).isEmpty

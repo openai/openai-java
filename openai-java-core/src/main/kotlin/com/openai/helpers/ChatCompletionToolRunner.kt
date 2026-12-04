@@ -2,7 +2,6 @@ package com.openai.helpers
 
 import com.openai.client.OpenAIClient
 import com.openai.core.RequestOptions
-import com.openai.core.functionToolFromClass
 import com.openai.core.strictResponseTypeFromJson
 import com.openai.core.toJsonString
 import com.openai.models.chat.completions.ChatCompletion
@@ -11,6 +10,7 @@ import com.openai.models.chat.completions.ChatCompletionMessageFunctionToolCall
 import com.openai.models.chat.completions.ChatCompletionMessageParam
 import com.openai.models.chat.completions.ChatCompletionTool
 import com.openai.models.chat.completions.ChatCompletionToolMessageParam
+import com.openai.models.chat.completions.functionToolFromClass
 import java.util.Collections
 import java.util.Optional
 import java.util.function.Function
@@ -67,13 +67,16 @@ class ChatCompletionToolRunner private constructor(builder: Builder) {
         /** Uses the SDK's existing schema generation and typed argument conversion. */
         fun <T : Any> addTool(argumentsType: Class<T>, callback: Function<T, *>) = apply {
             val definition = functionToolFromClass(argumentsType)
-            val name = definition.asFunction().function().name()
+            val name = definition.asFunction().functionOrThrow().nameOrThrow()
             require(!tools.containsKey(name)) { "Tool names must be unique" }
             tools[name] =
                 Binding(definition) { call ->
                     val arguments =
                         checkNotNull(
-                            strictResponseTypeFromJson(call.function().arguments(), argumentsType)
+                            strictResponseTypeFromJson(
+                                call.functionOrThrow().argumentsOrThrow(),
+                                argumentsType,
+                            )
                         ) {
                             "Tool arguments must not be null"
                         }
@@ -151,7 +154,7 @@ class ChatCompletionToolRunner private constructor(builder: Builder) {
         ) {
             "Additional properties must not override runner-managed fields"
         }
-        val messages = params.messages().toMutableList()
+        val messages = params.messagesOrThrow().toMutableList()
         val seenIds = mutableSetOf<String>()
         var remainingToolCalls = maxToolCalls
         var completion: ChatCompletion? = null
@@ -173,21 +176,22 @@ class ChatCompletionToolRunner private constructor(builder: Builder) {
                             options,
                         )
                 completion = response
-                check(response.choices().size == 1) { "Expected exactly one completion choice" }
-                val choice = response.choices().single()
-                val message = choice.message()
+                val choices = response.choicesOrThrow()
+                check(choices.size == 1) { "Expected exactly one completion choice" }
+                val choice = choices.single()
+                val message = choice.messageOrThrow()
                 messages.add(ChatCompletionMessageParam.ofAssistant(message.toParam()))
                 check(!message.functionCall().isPresent) {
                     "Legacy function calls are not supported"
                 }
                 val calls = message.toolCalls().orElse(emptyList())
                 if (calls.isEmpty()) {
-                    check(choice.finishReason().toString() == "stop") {
+                    check(choice.finishReasonOrThrow().toString() == "stop") {
                         "Completion ended without a final answer"
                     }
                     return Result(response, messages)
                 }
-                check(choice.finishReason().toString() == "tool_calls") {
+                check(choice.finishReasonOrThrow().toString() == "tool_calls") {
                     "Completion ended with incomplete tool calls"
                 }
                 check(turn + 1 < maxTurns) { "Tool runner reached its turn limit" }
@@ -201,15 +205,16 @@ class ChatCompletionToolRunner private constructor(builder: Builder) {
                             "Only function tool calls are supported"
                         }
                         val function = call.asFunction()
-                        currentId = function.id()
-                        check(function.id().isNotBlank() && seenIds.add(function.id())) {
+                        val id = function.idOrThrow()
+                        currentId = id
+                        check(id.isNotBlank() && seenIds.add(id)) {
                             "Tool call IDs must be nonempty and unique within a run"
                         }
                         val binding =
-                            checkNotNull(tools[function.function().name()]) {
+                            checkNotNull(tools[function.functionOrThrow().nameOrThrow()]) {
                                 "Model requested an unregistered tool"
                             }
-                        function.id() to binding.prepare(function)
+                        id to binding.prepare(function)
                     }
                 for ((id, invoke) in pending) {
                     currentId = id

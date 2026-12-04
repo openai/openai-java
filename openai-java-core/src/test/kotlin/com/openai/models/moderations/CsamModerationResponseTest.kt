@@ -4,6 +4,7 @@ package com.openai.models.moderations
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -43,8 +44,8 @@ internal class CsamModerationResponseTest {
                 )
                 .build()
 
-        assertThat(csamModerationResponse.id()).isEqualTo("id")
-        assertThat(csamModerationResponse.results())
+        assertThat(csamModerationResponse.id()).contains("id")
+        assertThat(csamModerationResponse.results().getOrNull())
             .containsExactly(
                 CsamModeration.builder()
                     .categories(

@@ -66,35 +66,35 @@ public final class ResponsesFunctionCallingExample {
 
         Response response = client.responses().create(createParamsBuilder.build());
         List<ResponseInputItem> toolOutputs = new ArrayList<>();
-        response.output().forEach(item -> {
+        response.outputOrThrow().forEach(item -> {
             if (item.isFunctionCall()) {
                 ResponseFunctionToolCall functionCall = item.asFunctionCall();
 
                 toolOutputs.add(ResponseInputItem.ofFunctionCallOutput(ResponseInputItem.FunctionCallOutput.builder()
-                        .callId(functionCall.callId())
+                        .callId(functionCall.callIdOrThrow())
                         .outputAsJson(callFunction(functionCall))
                         .build()));
             }
         });
 
         // Continue from the stored response so tool results retain their reasoning context.
-        createParamsBuilder.previousResponseId(response.id()).inputOfResponse(toolOutputs);
+        createParamsBuilder.previousResponseId(response.idOrThrow()).inputOfResponse(toolOutputs);
 
-        client.responses().create(createParamsBuilder.build()).output().stream()
+        client.responses().create(createParamsBuilder.build()).outputOrThrow().stream()
                 .flatMap(item -> item.message().stream())
-                .flatMap(message -> message.content().stream())
+                .flatMap(message -> message.contentOrThrow().stream())
                 .flatMap(content -> content.outputText().stream())
-                .forEach(outputText -> System.out.println(outputText.text()));
+                .forEach(outputText -> System.out.println(outputText.textOrThrow()));
     }
 
     private static Object callFunction(ResponseFunctionToolCall function) {
-        switch (function.name()) {
+        switch (function.nameOrThrow()) {
             case "GetSdkQuality":
                 return function.arguments(GetSdkQuality.class).execute();
             case "GetSdkScore":
                 return function.arguments(GetSdkScore.class).execute();
             default:
-                throw new IllegalArgumentException("Unknown function: " + function.name());
+                throw new IllegalArgumentException("Unknown function: " + function.nameOrThrow());
         }
     }
 }

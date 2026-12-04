@@ -31,9 +31,9 @@ public final class VectorStorePollingExample {
             VectorStoreFileBatch batch = helpers.uploadAndPoll(
                     FileBatchCreateParams.builder().vectorStoreId(args[0]).build(), paths);
             // A terminal batch is not necessarily successful. Inspect counts for partial failures.
-            System.out.println("Batch status: " + batch.status());
-            System.out.println("Completed files: " + batch.fileCounts().completed());
-            System.out.println("Failed files: " + batch.fileCounts().failed());
+            System.out.println("Batch status: " + batch.statusOrThrow());
+            System.out.println("Completed files: " + batch.fileCountsOrThrow().completedOrThrow());
+            System.out.println("Failed files: " + batch.fileCountsOrThrow().failedOrThrow());
         } finally {
             client.close();
         }

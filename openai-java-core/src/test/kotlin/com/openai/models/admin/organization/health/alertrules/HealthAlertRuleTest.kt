@@ -53,9 +53,9 @@ internal class HealthAlertRuleTest {
                 .version(0L)
                 .build()
 
-        assertThat(healthAlertRule.id()).isEqualTo("id")
+        assertThat(healthAlertRule.id()).contains("id")
         assertThat(healthAlertRule.condition())
-            .isEqualTo(
+            .contains(
                 HealthAlertRule.Condition.ofErrorRate(
                     HealthAlertRule.Condition.ErrorRate.builder()
                         .statusClass(HealthAlertRule.Condition.ErrorRate.StatusClass.ALL)
@@ -65,10 +65,10 @@ internal class HealthAlertRuleTest {
                         .build()
                 )
             )
-        assertThat(healthAlertRule.createdAt()).isEqualTo(0L)
-        assertThat(healthAlertRule.enabled()).isEqualTo(true)
+        assertThat(healthAlertRule.createdAt()).contains(0L)
+        assertThat(healthAlertRule.enabled()).contains(true)
         assertThat(healthAlertRule.filters())
-            .isEqualTo(
+            .contains(
                 HealthAlertRule.Filters.builder()
                     .addModel("string")
                     .addObservabilityTag("string")
@@ -76,9 +76,9 @@ internal class HealthAlertRuleTest {
                     .addServiceTier(HealthAlertRule.Filters.ServiceTier.DEFAULT)
                     .build()
             )
-        assertThat(healthAlertRule.name()).isEqualTo("name")
+        assertThat(healthAlertRule.name()).contains("name")
         assertThat(healthAlertRule.notifications())
-            .isEqualTo(
+            .contains(
                 HealthAlertRule.Notifications.builder()
                     .email(
                         HealthAlertRule.Notifications.Email.builder()
@@ -91,9 +91,9 @@ internal class HealthAlertRuleTest {
                     .webhook(HealthAlertRule.Notifications.Webhook.builder().enabled(true).build())
                     .build()
             )
-        assertThat(healthAlertRule.organizationId()).isEqualTo("organization_id")
-        assertThat(healthAlertRule.updatedAt()).isEqualTo(0L)
-        assertThat(healthAlertRule.version()).isEqualTo(0L)
+        assertThat(healthAlertRule.organizationId()).contains("organization_id")
+        assertThat(healthAlertRule.updatedAt()).contains(0L)
+        assertThat(healthAlertRule.version()).contains(0L)
 
         val jsonMapper = jsonMapper()
 

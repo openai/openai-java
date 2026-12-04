@@ -12,7 +12,6 @@ import com.openai.models.beta.agents.AgentToolHandlers
 import com.openai.models.beta.agents.sessions.SessionCreateParams
 import com.openai.models.beta.agents.sessions.events.EventStreamParams
 import java.io.ByteArrayInputStream
-import java.util.Optional
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutionException
@@ -76,13 +75,17 @@ internal class AgentBudgetStreamTest {
                     stream.use { it.stream().forEach { events.add(it) } }
                 }
                 assertThat(events).hasSize(2)
-                assertThat(events.first().asError().error().message()).isEqualTo("Session error.")
-                val event = events.last().asBudgetReached()
-                assertThat(event.session().id()).isEqualTo("s")
-                assertThat(event.session().status().toString()).isEqualTo("budget_reached")
-                assertThat(event.session().spendControl().consumed()).contains(321L)
-                assertThat(event.session().spendControl().limit())
-                    .isEqualTo(Optional.ofNullable(limit))
+                assertThat(events.first().asError().errorOrThrow().messageOrThrow())
+                    .isEqualTo("Session error.")
+                val frame = jsonMapper().valueToTree<JsonNode>(events.last())
+                assertThat(frame.path("type").asText()).isEqualTo("agent.session.budget_reached")
+                assertThat(frame.path("session").path("id").asText()).isEqualTo("s")
+                assertThat(frame.path("session").path("status").asText())
+                    .isEqualTo("budget_reached")
+                assertThat(frame.path("session").path("spend_control").path("consumed").asLong())
+                    .isEqualTo(321L)
+                assertThat(frame.path("session").path("spend_control").path("limit").isNull)
+                    .isEqualTo(limit == null)
                 assertThat(transport.awaitStreamClosed()).isTrue()
             }
         }
@@ -336,7 +339,7 @@ internal class AgentBudgetStreamTest {
             assertThat(failure.turnId()).contains("root")
             assertThat(failure.turn()).isPresent()
             if (boundary == "completed")
-                assertThat(failure.turn().get().status().toString()).isEqualTo("completed")
+                assertThat(failure.turn().get().statusOrThrow().toString()).isEqualTo("completed")
             assertThat(transport.awaitStreamClosed()).isTrue()
         }
     }
