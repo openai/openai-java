@@ -3,8 +3,26 @@
 package com.openai.services.blocking.admin
 
 import com.openai.core.ClientOptions
+import com.openai.core.RequestOptions
+import com.openai.core.SecurityOptions
+import com.openai.core.handlers.errorBodyHandler
+import com.openai.core.handlers.errorHandler
+import com.openai.core.handlers.jsonHandler
+import com.openai.core.http.HttpMethod
+import com.openai.core.http.HttpRequest
+import com.openai.core.http.HttpResponse
+import com.openai.core.http.HttpResponse.Handler
+import com.openai.core.http.HttpResponseFor
+import com.openai.core.http.json
+import com.openai.core.http.parseable
+import com.openai.core.prepare
+import com.openai.models.admin.organization.OrganizationProfile
+import com.openai.models.admin.organization.OrganizationRetrieveParams
+import com.openai.models.admin.organization.OrganizationUpdateParams
 import com.openai.services.blocking.admin.organization.AdminApiKeyService
 import com.openai.services.blocking.admin.organization.AdminApiKeyServiceImpl
+import com.openai.services.blocking.admin.organization.ApiKeySettingService
+import com.openai.services.blocking.admin.organization.ApiKeySettingServiceImpl
 import com.openai.services.blocking.admin.organization.AuditLogService
 import com.openai.services.blocking.admin.organization.AuditLogServiceImpl
 import com.openai.services.blocking.admin.organization.CertificateService
@@ -25,6 +43,8 @@ import com.openai.services.blocking.admin.organization.ProjectService
 import com.openai.services.blocking.admin.organization.ProjectServiceImpl
 import com.openai.services.blocking.admin.organization.RoleService
 import com.openai.services.blocking.admin.organization.RoleServiceImpl
+import com.openai.services.blocking.admin.organization.ServiceTierSettingService
+import com.openai.services.blocking.admin.organization.ServiceTierSettingServiceImpl
 import com.openai.services.blocking.admin.organization.SpendAlertService
 import com.openai.services.blocking.admin.organization.SpendAlertServiceImpl
 import com.openai.services.blocking.admin.organization.SpendLimitService
@@ -82,6 +102,14 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
 
     private val health: HealthService by lazy { HealthServiceImpl(clientOptions) }
 
+    private val serviceTierSettings: ServiceTierSettingService by lazy {
+        ServiceTierSettingServiceImpl(clientOptions)
+    }
+
+    private val apiKeySettings: ApiKeySettingService by lazy {
+        ApiKeySettingServiceImpl(clientOptions)
+    }
+
     override fun withRawResponse(): OrganizationService.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): OrganizationService =
@@ -121,8 +149,29 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
 
     override fun health(): HealthService = health
 
+    override fun serviceTierSettings(): ServiceTierSettingService = serviceTierSettings
+
+    override fun apiKeySettings(): ApiKeySettingService = apiKeySettings
+
+    override fun retrieve(
+        params: OrganizationRetrieveParams,
+        requestOptions: RequestOptions,
+    ): OrganizationProfile =
+        // get /organization
+        withRawResponse().retrieve(params, requestOptions).parse()
+
+    override fun update(
+        params: OrganizationUpdateParams,
+        requestOptions: RequestOptions,
+    ): OrganizationProfile =
+        // post /organization
+        withRawResponse().update(params, requestOptions).parse()
+
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         OrganizationService.WithRawResponse {
+
+        private val errorHandler: Handler<HttpResponse> =
+            errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
         private val auditLogs: AuditLogService.WithRawResponse by lazy {
             AuditLogServiceImpl.WithRawResponseImpl(clientOptions)
@@ -189,6 +238,14 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
             HealthServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val serviceTierSettings: ServiceTierSettingService.WithRawResponse by lazy {
+            ServiceTierSettingServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val apiKeySettings: ApiKeySettingService.WithRawResponse by lazy {
+            ApiKeySettingServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): OrganizationService.WithRawResponse =
@@ -229,5 +286,73 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
         override fun projects(): ProjectService.WithRawResponse = projects
 
         override fun health(): HealthService.WithRawResponse = health
+
+        override fun serviceTierSettings(): ServiceTierSettingService.WithRawResponse =
+            serviceTierSettings
+
+        override fun apiKeySettings(): ApiKeySettingService.WithRawResponse = apiKeySettings
+
+        private val retrieveHandler: Handler<OrganizationProfile> =
+            jsonHandler<OrganizationProfile>(clientOptions.jsonMapper)
+
+        override fun retrieve(
+            params: OrganizationRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<OrganizationProfile> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("organization")
+                    .build()
+                    .prepare(
+                        clientOptions,
+                        params,
+                        SecurityOptions.builder().adminApiKeyAuth(true).build(),
+                    )
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { retrieveHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
+        }
+
+        private val updateHandler: Handler<OrganizationProfile> =
+            jsonHandler<OrganizationProfile>(clientOptions.jsonMapper)
+
+        override fun update(
+            params: OrganizationUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<OrganizationProfile> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("organization")
+                    .body(json(clientOptions.jsonMapper, params._body()))
+                    .build()
+                    .prepare(
+                        clientOptions,
+                        params,
+                        SecurityOptions.builder().adminApiKeyAuth(true).build(),
+                    )
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { updateHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
+        }
     }
 }

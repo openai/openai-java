@@ -3,8 +3,26 @@
 package com.openai.services.async.admin
 
 import com.openai.core.ClientOptions
+import com.openai.core.RequestOptions
+import com.openai.core.SecurityOptions
+import com.openai.core.handlers.errorBodyHandler
+import com.openai.core.handlers.errorHandler
+import com.openai.core.handlers.jsonHandler
+import com.openai.core.http.HttpMethod
+import com.openai.core.http.HttpRequest
+import com.openai.core.http.HttpResponse
+import com.openai.core.http.HttpResponse.Handler
+import com.openai.core.http.HttpResponseFor
+import com.openai.core.http.json
+import com.openai.core.http.parseable
+import com.openai.core.prepareAsync
+import com.openai.models.admin.organization.OrganizationProfile
+import com.openai.models.admin.organization.OrganizationRetrieveParams
+import com.openai.models.admin.organization.OrganizationUpdateParams
 import com.openai.services.async.admin.organization.AdminApiKeyServiceAsync
 import com.openai.services.async.admin.organization.AdminApiKeyServiceAsyncImpl
+import com.openai.services.async.admin.organization.ApiKeySettingServiceAsync
+import com.openai.services.async.admin.organization.ApiKeySettingServiceAsyncImpl
 import com.openai.services.async.admin.organization.AuditLogServiceAsync
 import com.openai.services.async.admin.organization.AuditLogServiceAsyncImpl
 import com.openai.services.async.admin.organization.CertificateServiceAsync
@@ -25,6 +43,8 @@ import com.openai.services.async.admin.organization.ProjectServiceAsync
 import com.openai.services.async.admin.organization.ProjectServiceAsyncImpl
 import com.openai.services.async.admin.organization.RoleServiceAsync
 import com.openai.services.async.admin.organization.RoleServiceAsyncImpl
+import com.openai.services.async.admin.organization.ServiceTierSettingServiceAsync
+import com.openai.services.async.admin.organization.ServiceTierSettingServiceAsyncImpl
 import com.openai.services.async.admin.organization.SpendAlertServiceAsync
 import com.openai.services.async.admin.organization.SpendAlertServiceAsyncImpl
 import com.openai.services.async.admin.organization.SpendLimitServiceAsync
@@ -35,6 +55,7 @@ import com.openai.services.async.admin.organization.UserServiceAsync
 import com.openai.services.async.admin.organization.UserServiceAsyncImpl
 import com.openai.services.async.admin.organization.WorkloadIdentityProviderServiceAsync
 import com.openai.services.async.admin.organization.WorkloadIdentityProviderServiceAsyncImpl
+import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 
 class OrganizationServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -92,6 +113,14 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
 
     private val health: HealthServiceAsync by lazy { HealthServiceAsyncImpl(clientOptions) }
 
+    private val serviceTierSettings: ServiceTierSettingServiceAsync by lazy {
+        ServiceTierSettingServiceAsyncImpl(clientOptions)
+    }
+
+    private val apiKeySettings: ApiKeySettingServiceAsync by lazy {
+        ApiKeySettingServiceAsyncImpl(clientOptions)
+    }
+
     override fun withRawResponse(): OrganizationServiceAsync.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): OrganizationServiceAsync =
@@ -131,8 +160,29 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
 
     override fun health(): HealthServiceAsync = health
 
+    override fun serviceTierSettings(): ServiceTierSettingServiceAsync = serviceTierSettings
+
+    override fun apiKeySettings(): ApiKeySettingServiceAsync = apiKeySettings
+
+    override fun retrieve(
+        params: OrganizationRetrieveParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<OrganizationProfile> =
+        // get /organization
+        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+
+    override fun update(
+        params: OrganizationUpdateParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<OrganizationProfile> =
+        // post /organization
+        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         OrganizationServiceAsync.WithRawResponse {
+
+        private val errorHandler: Handler<HttpResponse> =
+            errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
         private val auditLogs: AuditLogServiceAsync.WithRawResponse by lazy {
             AuditLogServiceAsyncImpl.WithRawResponseImpl(clientOptions)
@@ -199,6 +249,14 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
             HealthServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val serviceTierSettings: ServiceTierSettingServiceAsync.WithRawResponse by lazy {
+            ServiceTierSettingServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val apiKeySettings: ApiKeySettingServiceAsync.WithRawResponse by lazy {
+            ApiKeySettingServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): OrganizationServiceAsync.WithRawResponse =
@@ -240,5 +298,79 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
         override fun projects(): ProjectServiceAsync.WithRawResponse = projects
 
         override fun health(): HealthServiceAsync.WithRawResponse = health
+
+        override fun serviceTierSettings(): ServiceTierSettingServiceAsync.WithRawResponse =
+            serviceTierSettings
+
+        override fun apiKeySettings(): ApiKeySettingServiceAsync.WithRawResponse = apiKeySettings
+
+        private val retrieveHandler: Handler<OrganizationProfile> =
+            jsonHandler<OrganizationProfile>(clientOptions.jsonMapper)
+
+        override fun retrieve(
+            params: OrganizationRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<OrganizationProfile>> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("organization")
+                    .build()
+                    .prepareAsync(
+                        clientOptions,
+                        params,
+                        SecurityOptions.builder().adminApiKeyAuth(true).build(),
+                    )
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
+                .thenApply { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { retrieveHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                    }
+                }
+        }
+
+        private val updateHandler: Handler<OrganizationProfile> =
+            jsonHandler<OrganizationProfile>(clientOptions.jsonMapper)
+
+        override fun update(
+            params: OrganizationUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<OrganizationProfile>> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("organization")
+                    .body(json(clientOptions.jsonMapper, params._body()))
+                    .build()
+                    .prepareAsync(
+                        clientOptions,
+                        params,
+                        SecurityOptions.builder().adminApiKeyAuth(true).build(),
+                    )
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
+                .thenApply { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { updateHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                    }
+                }
+        }
     }
 }
