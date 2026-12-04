@@ -1,6 +1,6 @@
 # Migrate from OpenAI SDK v4 to v5
 
-Recompile applications and libraries that call the changed APIs. Java source can still compile after a getter change when an assertion accepts any object. Check those comparisons explicitly. A string and an `Optional<String>` containing that string compare unequal.
+Recompile applications and libraries that call changed APIs. Check assertions that compare getter results with raw values: an assertion that accepts any object can still compile when a getter returns `Optional<String>`, but the optional and the string compare unequal.
 
 ## Structured outputs with Swagger annotations
 
@@ -82,28 +82,41 @@ For a Kotlin shell-tool handler that returns a required container ID, use
 
 ## Choose a client dependency
 
-Keep `com.openai:openai-java` to use the full SDK with its existing client names. For an application that only calls Responses, select `com.openai:openai-java-responses` and import the SDK BOM. Use the same v5 release for every SDK dependency.
+OpenAI SDK v5 adds a smaller package for applications that only use the stable Responses API. Existing applications can keep using the full SDK and its supported client names.
 
-```kotlin
-implementation(platform("com.openai:openai-java-bom:$sdkVersion"))
-implementation("com.openai:openai-java-responses")
-```
+Choose the dependency that matches your application. All dependencies use the `com.openai` group.
 
-In Maven, import `com.openai:openai-java-bom` at the chosen SDK version in dependencyManagement with type `pom` and scope `import`. Declare the client dependency without a version. An application using both the full and Responses clients should use the same BOM for both. Upgrade libraries compiled against removed v4 APIs before combining them with v5. Version alignment cannot repair those binary references.
+| Use case | Dependency |
+| --- | --- |
+| Full SDK | `openai-java` |
+| Responses only, with OkHttp | `openai-java-responses` |
+| Responses with a custom HTTP transport | `openai-java-responses-api` |
+| Amazon Bedrock | `openai-java-bedrock` |
+| Google Vertex | `openai-java-vertex` |
 
-The Responses entry points are `com.openai.responses.OpenAIResponsesClient` and `com.openai.responses.okhttp.OpenAIResponsesOkHttpClient`. For a custom HTTP transport, select `openai-java-responses-api`, supply your transport through `ClientOptions`, and construct `new OpenAIResponsesClient(options)`. The neutral runtime is provided by `openai-java-runtime`. The `openai-java-http-okhttp` artifact supplies the optional adapter. Existing full SDK callers keep their supported service and OkHttp entry points. The Responses API owns the blocking and async Responses services. Its accumulator helpers live in `com.openai.responses.helpers`. The neutral OkHttp adapter uses `com.openai.http.okhttp`. On the module path, keep the full client’s existing module names and align the SDK modules with the BOM. A custom Responses client depends on the API and runtime and can omit OkHttp. See [Responses client setup](v5-responses-package.md) for Maven and Gradle examples.
+Use the same v5 release for every SDK dependency, including applications that install both clients. Import `openai-java-bom` to manage their versions together. See the [Responses client setup guide](v5-responses-package.md) for Maven and Gradle examples, custom transports, and Java modules.
 
-For Bedrock or Vertex, keep the corresponding `openai-java-bedrock` or `openai-java-vertex` dependency. Each brings in the full OkHttp client and its SDK runtime dependencies.
+## Upgrade dependencies compiled against v4
 
-If your application directly references undocumented SDK classes for OkHttp or X.509, those references can fail to link after upgrading. The SDK’s [semantic versioning policy](../README.md#semantic-versioning) explains how compatibility applies to internals. Create the full client with `OpenAIOkHttpClient.builder()` or `OpenAIOkHttpClientAsync.builder()`. For client certificate authentication, configure `X509Transport` and pass it to `X509WorkloadIdentity`, as shown in the [X.509 setup example](../README.md#x509-client-certificate-authentication).
+Upgrade libraries that call SDK APIs removed in v5 before combining them with v5. The BOM aligns SDK versions; it cannot repair references to removed APIs in compiled libraries.
+
+## Migrate OkHttp and X.509 imports
+
+Direct references to undocumented SDK classes for OkHttp or X.509 can fail to link after upgrading. The SDK’s [semantic versioning policy](../README.md#semantic-versioning) explains compatibility for internal classes.
+
+For the full SDK, continue using `OpenAIOkHttpClient.builder()` or `OpenAIOkHttpClientAsync.builder()`. For X.509 authentication, import both `X509Transport` and `X509WorkloadIdentity` from the package for your chosen client. See the [OkHttp and X.509 imports](v5-responses-package.md#okhttp-and-x509-imports) and [X.509 setup example](../README.md#x509-client-certificate-authentication).
 
 ## Java and Kotlin dependencies
 
-The minimum runtime is Java 8. The SDK targets Kotlin language/API 2.0 with compiler, standard library and reflection 2.4.21. Plan to compile Kotlin applications with at least Kotlin 2.3.0. Older Kotlin compilers can reject the standard library metadata even when the Java bytecode target is compatible.
-
-The SDK uses OkHttp 4.12.1, Okio 3.6.0 and Jackson 2.21.8 with Jackson annotations 2.21. Applications using Jackson 3 can exchange JSON bytes with the SDK's Jackson 2 mapper. For minified applications, use R8 9.1.31 or ProGuard 7.10.0 with the consumer rules from the SDK and its dependencies. Exercise reflection and Kotlin constructor defaults in your minified application.
+- **Java:** Java 8 or later.
+- **Kotlin:** Compile applications with Kotlin 2.3.0 or later. The SDK uses compiler, standard library, and reflection 2.4.21, targeting Kotlin language/API 2.0. Older Kotlin compilers can reject the standard library metadata even when the Java bytecode target is compatible.
+- **HTTP:** OkHttp 4.12.1 and Okio 3.6.0.
+- **JSON:** Jackson 2.21.8 and Jackson annotations 2.21. Applications using Jackson 3 can exchange JSON bytes with the SDK's Jackson 2 mapper.
+- **Minification:** R8 9.1.31 or ProGuard 7.10.0. Apply the consumer rules from the SDK and its dependencies, and exercise reflection and Kotlin constructor defaults in your minified application.
 
 ## Read a model property
+
+### Required, optional, and raw getters
 
 For a required response ID, change `String id = response.id();` to
 `String id = response.idOrThrow();`. Use `Optional<String> id = response.id();`
@@ -113,8 +126,12 @@ explicit null. Both typed getters reject an unexpected JSON type. Inspect
 `response._id()` for the original field and distinguish `isMissing()` from
 `isNull()`. Standalone deprecated beta Realtime models retain their v4 getters.
 
+### Page results
+
 For a page, `items()` keeps the empty-list fallback. Use `dataOrThrow()` if
 an absent list should fail.
+
+### Live Decision items
 
 For a received Live Decision item, compare the projected discriminator with the
 item’s typed constant. This example imports
@@ -135,8 +152,19 @@ underlying `JsonField<Item.Type>`. The create-event counterpart,
 the wire constant as a `JsonValue`, which you can compare with
 `JsonValue.from("message")`.
 
-Replace `error._additionalProperties().get("type")` with
-`error._allProperties().get("type")`. This immutable view includes declared
+### All properties
+
+`_additionalProperties()` is removed. Use `_allProperties()` instead:
+
+```java
+// Before
+JsonValue type = error._additionalProperties().get("type");
+
+// After
+JsonValue type = error._allProperties().get("type");
+```
+
+This immutable view includes declared
 fields and extras. A declared value wins a collision, even for JSON null.
 A missing key returns Java null. Copy only the extension keys you intend to
 forward. Builders still support `putAdditionalProperty`.
@@ -160,9 +188,13 @@ For the four Live delegation unions above, use the handler API.
 
 During Responses streaming, keep a fallback for unfamiliar events. With default
 validation you can inspect `event._json()` and continue reading. With strict
-response validation, an unknown non-keepalive event can fail during iteration. A scalar becoming a union, or a single variant gaining a second one, can change the Java type or builder. Build the concrete variant, wrap it with its factory and recompile.
+response validation, an unknown non-keepalive event can fail during iteration.
+
+A scalar becoming a union, or a single variant gaining a second one, can change the Java type or builder. Build the concrete variant, wrap it with its factory and recompile.
 
 ## Migrate retired services and model constants
+
+### Assistants and Threads
 
 Replace `client.beta().assistants()` and `client.beta().threads()` calls,
 including messages, runs and steps, with Responses requests. To keep state,
@@ -172,9 +204,13 @@ request. Follow the [prompt migration guide](https://developers.openai.com/api/d
 if you used a reusable prompt object. Store the new Conversation ID separately
 from historical Thread and Assistant IDs.
 
+### Videos
+
 Remove `videos()`, `com.openai.models.videos` imports and batch requests to
 `/v1/videos`. Sora video generation has no one-to-one replacement. These
 removals affect blocking, async and raw clients.
+
+### Evals
 
 Move evaluations that used `client.evals()` to Promptfoo. SDK v5 removes
 `evals()` from blocking, async and raw clients, along with `EvalService`,
@@ -184,11 +220,15 @@ November 30, 2026. Use saved test cases, prompts and scoring rules to recreate
 the evaluation. See the [Evals migration guide](https://developers.openai.com/api/docs/guides/evals).
 Keep using `client.fineTuning().alpha().graders()` for fine-tuning graders.
 
+### Chat model constants
+
 Replace references to `GPT_4_VISION_PREVIEW`, `GPT_3_5_TURBO_0613` and
 `GPT_3_5_TURBO_16K_0613`, including their nested enum members. Select a
 supported model for new requests. When reading historical data the respective
 wire IDs are `gpt-4-vision-preview`, `gpt-3.5-turbo-0613` and
 `gpt-3.5-turbo-16k-0613`.
+
+### Image model constants
 
 SDK v5 removes `DALL_E_2`, `DALL_E_3`, `GPT_IMAGE_1`,
 `GPT_IMAGE_1_MINI`, `GPT_IMAGE_1_5`, and `CHATGPT_IMAGE_LATEST`,
@@ -235,7 +275,9 @@ On `SessionUpdateEvent.Session`, change `ofRealtimeSessionCreateRequest` to
 `ofRealtime` and `ofRealtimeTranscriptionSessionCreateRequest` to
 `ofTranscription`. Use the corresponding `asRealtime`, `asTranscription`,
 predicate and visitor names. Read a required update session with
-`sessionOrThrow()`. The nested wire tag selects the model. Missing, null and
+`sessionOrThrow()`.
+
+The nested wire tag selects the model. Missing, null and
 unknown tags preserve the nested JSON. A session update requires a session.
 Client-secret creation permits omission. Kotlin callers using named builder arguments should use
 `realtime =` or `transcription =`. See [Realtime request sessions](v5-realtime-request-sessions.md) for the factory, accessor and visitor names.
@@ -255,21 +297,32 @@ individual safe values when logging.
 
 ## Graders, deletion results and response shapes
 
+### Graders
+
 Pass a map of entry names to `MultiGrader.Graders` values to `graders(...)`.
 Read the keyed map directly with `gradersOrThrow()` or handle absence with `graders()`. Use the map keys in `calculateOutput`. A grader's display name can differ
 from its key. Read structured grader token usage as an object. When reading archived integer usage, inspect `_tokenUsage().asNumber()` before using the typed getter.
 
+### Deletion results
+
 Container, container-file, GA Responses and beta Responses deletes return typed
 results. For an async wrapper returning `CompletableFuture<Void>`, use
 `.thenApply(result -> null)`. Raw deletes return `HttpResponseFor<T>`.
+
+### Vector-store file batches
+
 Update vector-store file-batch fixtures to expect `vector_store.file_batch`
 from the builder. Decoding also accepts the older spelling
 `vector_store.files_batch` and preserves it on serialization.
+
+### Optional response fields
 
 Treat stored-chat first/last cursors, the outer web-search action and fine-tuning
 seed as optional. For conversation metadata, read the typed metadata object and look up a key in its `_allProperties()` map. Convert a present JSON value with `asStringOrThrow()`.
 Handle null batch file IDs and lifecycle timestamps according to the result
 state.
+
+### Managed Agents tools
 
 For Managed Agents function tools, use the optional Boolean `async()` on the
 `Function` variant of `AgentTool`, `AgentToolParam`, `PersistedAgentTool`
