@@ -33,8 +33,10 @@ private constructor(
     private val owner: JsonField<Owner>,
     private val ownerProjectAccess: JsonField<OwnerProjectAccess>,
     private val redactedValue: JsonField<String>,
+    private val deletedAt: JsonField<Long>,
     private val expiresAt: JsonField<Long>,
     private val spendLimit: JsonField<ProjectApiKeySpendLimit>,
+    private val status: JsonField<Status>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -54,10 +56,12 @@ private constructor(
         @JsonProperty("redacted_value")
         @ExcludeMissing
         redactedValue: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("deleted_at") @ExcludeMissing deletedAt: JsonField<Long> = JsonMissing.of(),
         @JsonProperty("expires_at") @ExcludeMissing expiresAt: JsonField<Long> = JsonMissing.of(),
         @JsonProperty("spend_limit")
         @ExcludeMissing
         spendLimit: JsonField<ProjectApiKeySpendLimit> = JsonMissing.of(),
+        @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
     ) : this(
         id,
         createdAt,
@@ -67,8 +71,10 @@ private constructor(
         owner,
         ownerProjectAccess,
         redactedValue,
+        deletedAt,
         expiresAt,
         spendLimit,
+        status,
         mutableMapOf(),
     )
 
@@ -141,6 +147,14 @@ private constructor(
     fun redactedValue(): String = redactedValue.getRequired("redacted_value")
 
     /**
+     * The Unix timestamp (in seconds) when the key was revoked, or null if unavailable.
+     *
+     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun deletedAt(): Optional<Long> = deletedAt.getOptional("deleted_at")
+
+    /**
      * The Unix timestamp (in seconds) when the API key expires, or null if it does not expire.
      *
      * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -155,6 +169,12 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun spendLimit(): Optional<ProjectApiKeySpendLimit> = spendLimit.getOptional("spend_limit")
+
+    /**
+     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun status(): Optional<Status> = status.getOptional("status")
 
     /**
      * Returns the raw JSON value of [id].
@@ -211,6 +231,13 @@ private constructor(
     fun _redactedValue(): JsonField<String> = redactedValue
 
     /**
+     * Returns the raw JSON value of [deletedAt].
+     *
+     * Unlike [deletedAt], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("deleted_at") @ExcludeMissing fun _deletedAt(): JsonField<Long> = deletedAt
+
+    /**
      * Returns the raw JSON value of [expiresAt].
      *
      * Unlike [expiresAt], this method doesn't throw if the JSON field has an unexpected type.
@@ -225,6 +252,13 @@ private constructor(
     @JsonProperty("spend_limit")
     @ExcludeMissing
     fun _spendLimit(): JsonField<ProjectApiKeySpendLimit> = spendLimit
+
+    /**
+     * Returns the raw JSON value of [status].
+     *
+     * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("status") @ExcludeMissing fun _status(): JsonField<Status> = status
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -250,8 +284,10 @@ private constructor(
             "owner" to this.owner,
             "owner_project_access" to this.ownerProjectAccess,
             "redacted_value" to this.redactedValue,
+            "deleted_at" to this.deletedAt,
             "expires_at" to this.expiresAt,
             "spend_limit" to this.spendLimit,
+            "status" to this.status,
         )
 
     /**
@@ -297,8 +333,10 @@ private constructor(
         private var owner: JsonField<Owner>? = null
         private var ownerProjectAccess: JsonField<OwnerProjectAccess>? = null
         private var redactedValue: JsonField<String>? = null
+        private var deletedAt: JsonField<Long> = JsonMissing.of()
         private var expiresAt: JsonField<Long> = JsonMissing.of()
         private var spendLimit: JsonField<ProjectApiKeySpendLimit> = JsonMissing.of()
+        private var status: JsonField<Status> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -311,8 +349,10 @@ private constructor(
             owner = projectApiKey.owner
             ownerProjectAccess = projectApiKey.ownerProjectAccess
             redactedValue = projectApiKey.redactedValue
+            deletedAt = projectApiKey.deletedAt
             expiresAt = projectApiKey.expiresAt
             spendLimit = projectApiKey.spendLimit
+            status = projectApiKey.status
             additionalProperties = projectApiKey.additionalProperties.toMutableMap()
         }
 
@@ -423,6 +463,27 @@ private constructor(
             this.redactedValue = redactedValue
         }
 
+        /** The Unix timestamp (in seconds) when the key was revoked, or null if unavailable. */
+        fun deletedAt(deletedAt: Long?) = deletedAt(JsonField.ofNullable(deletedAt))
+
+        /**
+         * Alias for [Builder.deletedAt].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun deletedAt(deletedAt: Long) = deletedAt(deletedAt as Long?)
+
+        /** Alias for calling [Builder.deletedAt] with `deletedAt.orElse(null)`. */
+        fun deletedAt(deletedAt: Optional<Long>) = deletedAt(deletedAt.getOrNull())
+
+        /**
+         * Sets [Builder.deletedAt] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.deletedAt] with a well-typed [Long] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun deletedAt(deletedAt: JsonField<Long>) = apply { this.deletedAt = deletedAt }
+
         /**
          * The Unix timestamp (in seconds) when the API key expires, or null if it does not expire.
          */
@@ -464,6 +525,16 @@ private constructor(
         fun spendLimit(spendLimit: JsonField<ProjectApiKeySpendLimit>) = apply {
             this.spendLimit = spendLimit
         }
+
+        fun status(status: Status) = status(JsonField.of(status))
+
+        /**
+         * Sets [Builder.status] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.status] with a well-typed [Status] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun status(status: JsonField<Status>) = apply { this.status = status }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
@@ -511,8 +582,10 @@ private constructor(
                 checkRequired("owner", owner),
                 checkRequired("ownerProjectAccess", ownerProjectAccess),
                 checkRequired("redactedValue", redactedValue),
+                deletedAt,
                 expiresAt,
                 spendLimit,
+                status,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -544,8 +617,10 @@ private constructor(
         owner().validate()
         ownerProjectAccess().validate()
         redactedValue()
+        deletedAt()
         expiresAt()
         spendLimit().ifPresent { it.validate() }
+        status().ifPresent { it.validate() }
         validated = true
     }
 
@@ -572,8 +647,10 @@ private constructor(
             (owner.asKnown().getOrNull()?.validity() ?: 0) +
             (ownerProjectAccess.asKnown().getOrNull()?.validity() ?: 0) +
             (if (redactedValue.asKnown().isPresent) 1 else 0) +
+            (if (deletedAt.asKnown().isPresent) 1 else 0) +
             (if (expiresAt.asKnown().isPresent) 1 else 0) +
-            (spendLimit.asKnown().getOrNull()?.validity() ?: 0)
+            (spendLimit.asKnown().getOrNull()?.validity() ?: 0) +
+            (status.asKnown().getOrNull()?.validity() ?: 0)
 
     class Owner
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -1793,6 +1870,140 @@ private constructor(
         override fun toString() = value.toString()
     }
 
+    class Status @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val ACTIVE = of("active")
+
+            @JvmField val INACTIVE = of("inactive")
+
+            @JvmStatic fun of(value: String) = Status(JsonField.of(value))
+        }
+
+        /** An enum containing [Status]'s known values. */
+        enum class Known {
+            ACTIVE,
+            INACTIVE,
+        }
+
+        /**
+         * An enum containing [Status]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [Status] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            ACTIVE,
+            INACTIVE,
+            /** An enum member indicating that [Status] was instantiated with an unknown value. */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                ACTIVE -> Value.ACTIVE
+                INACTIVE -> Value.INACTIVE
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws OpenAIInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                ACTIVE -> Known.ACTIVE
+                INACTIVE -> Known.INACTIVE
+                else -> throw OpenAIInvalidDataException("Unknown Status: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws OpenAIInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow { OpenAIInvalidDataException("Value is not a String") }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Status = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Status && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
+
     override fun equals(other: Any?): Boolean {
         if (this === other) {
             return true
@@ -1807,8 +2018,10 @@ private constructor(
             owner == other.owner &&
             ownerProjectAccess == other.ownerProjectAccess &&
             redactedValue == other.redactedValue &&
+            deletedAt == other.deletedAt &&
             expiresAt == other.expiresAt &&
             spendLimit == other.spendLimit &&
+            status == other.status &&
             additionalProperties == other.additionalProperties
     }
 
@@ -1822,8 +2035,10 @@ private constructor(
             owner,
             ownerProjectAccess,
             redactedValue,
+            deletedAt,
             expiresAt,
             spendLimit,
+            status,
             additionalProperties,
         )
     }
@@ -1831,5 +2046,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ProjectApiKey{id=$id, createdAt=$createdAt, lastUsedAt=$lastUsedAt, name=$name, object_=$object_, owner=$owner, ownerProjectAccess=$ownerProjectAccess, redactedValue=$redactedValue, expiresAt=$expiresAt, spendLimit=$spendLimit, additionalProperties=$additionalProperties}"
+        "ProjectApiKey{id=$id, createdAt=$createdAt, lastUsedAt=$lastUsedAt, name=$name, object_=$object_, owner=$owner, ownerProjectAccess=$ownerProjectAccess, redactedValue=$redactedValue, deletedAt=$deletedAt, expiresAt=$expiresAt, spendLimit=$spendLimit, status=$status, additionalProperties=$additionalProperties}"
 }
