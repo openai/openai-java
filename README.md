@@ -34,8 +34,8 @@ implementation("com.openai:openai-java:4.117.0")
 
 Applications that use only the stable Responses API can depend on `com.openai:openai-java-responses`
 and construct a client with `com.openai.responses.okhttp.OpenAIResponsesOkHttpClient.fromEnv()`.
-Use the same dependency for a [custom HTTP transport](docs/v5-responses-package.md#custom-transport).
-See the [Responses installation and module-path guide](docs/v5-responses-package.md).
+Use the same dependency for a [custom HTTP transport](docs/v5-migration/v5-responses-package.md#custom-transport).
+See the [Responses installation and module-path guide](docs/v5-migration/v5-responses-package.md).
 
 ## Requirements
 
@@ -1238,7 +1238,7 @@ are not exceptions and are not covered by this accessor.
 ## Error handling
 
 Call `OpenAIException.headers()` to read response headers when a request fails.
-[v5 migration examples](docs/v5-exception-headers.md) show how to read a request ID in Java and Kotlin.
+[v5 migration examples](docs/v5-migration/v5-exception-headers.md) show how to read a request ID in Java and Kotlin.
 
 The SDK throws custom unchecked exception types:
 
@@ -2082,7 +2082,7 @@ OpenAIClient client = OpenAIOkHttpClient.builder()
 
 Java `enum` classes are not trivially forwards compatible. Using them in the SDK could cause runtime exceptions if the API is updated to respond with a new enum value.
 
-SDK enum members can grow in minor releases. Switch on `value()` with a `default` branch in Java, or use `else` in Kotlin, to handle unfamiliar strings and future members. `known()` and enum validation remain strict and can throw for unfamiliar values. See [enum values and minor releases](docs/v5-enum-migration.md).
+SDK enum members can grow in minor releases. Switch on `value()` with a `default` branch in Java, or use `else` in Kotlin, to handle unfamiliar strings and future members. `known()` and enum validation remain strict and can throw for unfamiliar values. See [enum values and minor releases](docs/v5-migration/v5-enum-migration.md).
 
 ### Why do you represent fields using `JsonField<T>` instead of just plain `T`?
 

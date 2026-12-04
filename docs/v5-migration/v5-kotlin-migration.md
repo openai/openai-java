@@ -18,7 +18,7 @@ metadata. Java-only applications can continue to use Java 8.
 
 ## Dependency decision
 
-The SDK selects the Kotlin 2.4 runtime line under its [dependency admission policy](version-support-policy.md#admission-and-retirement).
+The SDK selects the Kotlin 2.4 runtime line under its [dependency admission policy](../version-support-policy.md#admission-and-retirement).
 JetBrains maintains the JVM standard library on this line through December 3, 2027.
 We align reflection to the same release and test it with structured outputs. JetBrains'
 published maintenance window applies specifically to JVM stdlib.

@@ -105,12 +105,12 @@ Upgrade libraries that call SDK APIs removed in v5 before combining them with v5
 
 ## Migrate OkHttp and X.509 imports
 
-Direct references to undocumented SDK classes for OkHttp or X.509 can fail to link after upgrading. The SDK’s [semantic versioning policy](../README.md#semantic-versioning) explains compatibility for internal classes.
+Direct references to undocumented SDK classes for OkHttp or X.509 can fail to link after upgrading. The SDK’s [semantic versioning policy](../../README.md#semantic-versioning) explains compatibility for internal classes.
 
 - **Full SDK:** Keep using `OpenAIOkHttpClient.builder()` or `OpenAIOkHttpClientAsync.builder()`.
 - **X.509 authentication:** Import `X509Transport` and `X509WorkloadIdentity` from the same package, matching your chosen client.
 
-See [OkHttp and X.509 imports](v5-responses-package.md#okhttp-and-x509-imports) and the [X.509 setup example](../README.md#x509-client-certificate-authentication).
+See [OkHttp and X.509 imports](v5-responses-package.md#okhttp-and-x509-imports) and the [X.509 setup example](../../README.md#x509-client-certificate-authentication).
 
 ## Java and Kotlin dependencies
 
@@ -430,14 +430,14 @@ On the `Function` variant of `AgentTool`, `AgentToolParam`, `PersistedAgentTool`
 
 ## Further examples
 
-- [Structured outputs with JSON schemas](../README.md#structured-outputs-with-json-schemas)
+- [Structured outputs with JSON schemas](../../README.md#structured-outputs-with-json-schemas)
 - [Enum values and minor releases](v5-enum-migration.md)
 - [Union visitors](union-visitor-migration.md)
 - [Model property accessors](v5-json-property-getters.md#moving-from-v4)
 - [Complete property views](v5-property-reads.md)
 - [Kotlin consumers](v5-kotlin-migration.md)
-- [Transport dependencies](okhttp-dependencies.md)
-- [JVM and Jackson compatibility](version-support-policy.md#jackson-in-v5)
+- [Transport dependencies](../okhttp-dependencies.md)
+- [JVM and Jackson compatibility](../version-support-policy.md#jackson-in-v5)
 - [Live delegation and Decision variants](v5-live-migration.md)
 - [Assistants and Threads](assistants-migration.md)
 - [Videos](v5-videos-migration.md)
@@ -446,5 +446,5 @@ On the `Function` variant of `AgentTool`, `AgentToolParam`, `PersistedAgentTool`
 - [Local shell output IDs](v5-local-shell-output.md)
 - [Response contracts and token usage](v5-response-contracts.md)
 - [Named graders](v5-multi-grader-migration.md)
-- [Reading evolving responses](api-evolution.md)
+- [Reading evolving responses](../api-evolution.md)
 - [Exception headers in Java and Kotlin](v5-exception-headers.md)
