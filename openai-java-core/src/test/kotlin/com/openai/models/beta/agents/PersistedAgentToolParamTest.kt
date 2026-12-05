@@ -38,6 +38,8 @@ internal class PersistedAgentToolParamTest {
         assertThat(persistedAgentToolParam.webSearch()).isEmpty
         assertThat(persistedAgentToolParam.computerUse()).isEmpty
         assertThat(persistedAgentToolParam.automations()).isEmpty
+        assertThat(persistedAgentToolParam.memory()).isEmpty
+        assertThat(persistedAgentToolParam.history()).isEmpty
     }
 
     @Test
@@ -79,6 +81,8 @@ internal class PersistedAgentToolParamTest {
         assertThat(persistedAgentToolParam.webSearch()).isEmpty
         assertThat(persistedAgentToolParam.computerUse()).isEmpty
         assertThat(persistedAgentToolParam.automations()).isEmpty
+        assertThat(persistedAgentToolParam.memory()).isEmpty
+        assertThat(persistedAgentToolParam.history()).isEmpty
     }
 
     @Test
@@ -111,6 +115,8 @@ internal class PersistedAgentToolParamTest {
         assertThat(persistedAgentToolParam.webSearch()).isEmpty
         assertThat(persistedAgentToolParam.computerUse()).isEmpty
         assertThat(persistedAgentToolParam.automations()).isEmpty
+        assertThat(persistedAgentToolParam.memory()).isEmpty
+        assertThat(persistedAgentToolParam.history()).isEmpty
     }
 
     @Test
@@ -165,6 +171,8 @@ internal class PersistedAgentToolParamTest {
         assertThat(persistedAgentToolParam.webSearch()).isEmpty
         assertThat(persistedAgentToolParam.computerUse()).isEmpty
         assertThat(persistedAgentToolParam.automations()).isEmpty
+        assertThat(persistedAgentToolParam.memory()).isEmpty
+        assertThat(persistedAgentToolParam.history()).isEmpty
     }
 
     @Test
@@ -231,6 +239,8 @@ internal class PersistedAgentToolParamTest {
         assertThat(persistedAgentToolParam.webSearch()).contains(webSearch)
         assertThat(persistedAgentToolParam.computerUse()).isEmpty
         assertThat(persistedAgentToolParam.automations()).isEmpty
+        assertThat(persistedAgentToolParam.memory()).isEmpty
+        assertThat(persistedAgentToolParam.history()).isEmpty
     }
 
     @Test
@@ -276,6 +286,8 @@ internal class PersistedAgentToolParamTest {
         assertThat(persistedAgentToolParam.webSearch()).isEmpty
         assertThat(persistedAgentToolParam.computerUse()).contains(computerUse)
         assertThat(persistedAgentToolParam.automations()).isEmpty
+        assertThat(persistedAgentToolParam.memory()).isEmpty
+        assertThat(persistedAgentToolParam.history()).isEmpty
     }
 
     @Test
@@ -307,12 +319,89 @@ internal class PersistedAgentToolParamTest {
         assertThat(persistedAgentToolParam.computerUse()).isEmpty
         assertThat(persistedAgentToolParam.automations())
             .contains(JsonValue.from(mapOf("type" to "automations")))
+        assertThat(persistedAgentToolParam.memory()).isEmpty
+        assertThat(persistedAgentToolParam.history()).isEmpty
     }
 
     @Test
     fun ofAutomationsRoundtrip() {
         val jsonMapper = jsonMapper()
         val persistedAgentToolParam = PersistedAgentToolParam.ofAutomations()
+
+        val roundtrippedPersistedAgentToolParam =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(persistedAgentToolParam),
+                jacksonTypeRef<PersistedAgentToolParam>(),
+            )
+
+        assertThat(roundtrippedPersistedAgentToolParam).isEqualTo(persistedAgentToolParam)
+    }
+
+    @Test
+    fun ofMemory() {
+        val memory =
+            PersistedAgentToolParam.Memory.builder()
+                .instructions("instructions")
+                .storeId("store_id")
+                .build()
+
+        val persistedAgentToolParam = PersistedAgentToolParam.ofMemory(memory)
+
+        assertThat(persistedAgentToolParam.function()).isEmpty
+        assertThat(persistedAgentToolParam.toolSearch()).isEmpty
+        assertThat(persistedAgentToolParam.programmaticToolCalling()).isEmpty
+        assertThat(persistedAgentToolParam.mcp()).isEmpty
+        assertThat(persistedAgentToolParam.webSearch()).isEmpty
+        assertThat(persistedAgentToolParam.computerUse()).isEmpty
+        assertThat(persistedAgentToolParam.automations()).isEmpty
+        assertThat(persistedAgentToolParam.memory()).contains(memory)
+        assertThat(persistedAgentToolParam.history()).isEmpty
+    }
+
+    @Test
+    fun ofMemoryRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val persistedAgentToolParam =
+            PersistedAgentToolParam.ofMemory(
+                PersistedAgentToolParam.Memory.builder()
+                    .instructions("instructions")
+                    .storeId("store_id")
+                    .build()
+            )
+
+        val roundtrippedPersistedAgentToolParam =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(persistedAgentToolParam),
+                jacksonTypeRef<PersistedAgentToolParam>(),
+            )
+
+        assertThat(roundtrippedPersistedAgentToolParam).isEqualTo(persistedAgentToolParam)
+    }
+
+    @Test
+    fun ofHistory() {
+        val history = PersistedAgentToolParam.History.builder().storeId("store_id").build()
+
+        val persistedAgentToolParam = PersistedAgentToolParam.ofHistory(history)
+
+        assertThat(persistedAgentToolParam.function()).isEmpty
+        assertThat(persistedAgentToolParam.toolSearch()).isEmpty
+        assertThat(persistedAgentToolParam.programmaticToolCalling()).isEmpty
+        assertThat(persistedAgentToolParam.mcp()).isEmpty
+        assertThat(persistedAgentToolParam.webSearch()).isEmpty
+        assertThat(persistedAgentToolParam.computerUse()).isEmpty
+        assertThat(persistedAgentToolParam.automations()).isEmpty
+        assertThat(persistedAgentToolParam.memory()).isEmpty
+        assertThat(persistedAgentToolParam.history()).contains(history)
+    }
+
+    @Test
+    fun ofHistoryRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val persistedAgentToolParam =
+            PersistedAgentToolParam.ofHistory(
+                PersistedAgentToolParam.History.builder().storeId("store_id").build()
+            )
 
         val roundtrippedPersistedAgentToolParam =
             jsonMapper.readValue(

@@ -223,6 +223,93 @@ internal class AgentSessionResponseTest {
         }
     }
 
+    @Test
+    fun readsStoreFieldsAndNoteCursors() = withClient { client, server ->
+        val first = """{"data":[],"next":"resume","has_more":true}"""
+        val stores =
+            """{"next":null,"has_more":false,"data":[
+                {"id":"a","created_at":1,"name":"Research","metadata":{"topic":"biology"}},
+                {"id":"b","created_at":2,"name":null,"metadata":null}]}"""
+        for (body in listOf(first, stores, first, stores)) server.enqueue(jsonResponse(body))
+        val agents = client.beta().agents()
+        val memory = agents.memoryStores().list().autoPager().toList()
+        assertThat(memory[0].name()).contains("Research")
+        assertThat(memory[0].metadata().get()._allProperties()["topic"])
+            .isEqualTo(JsonValue.from("biology"))
+        assertThat(memory[1].name()).isEmpty()
+        assertThat(memory[1].metadata()).isEmpty()
+        val history = agents.historyStores().list().autoPager().toList()
+        assertThat(history[0].name()).contains("Research")
+        assertThat(history[0].metadata().get()._allProperties()["topic"])
+            .isEqualTo(JsonValue.from("biology"))
+        assertThat(history[1].name()).isEmpty()
+        assertThat(history[1].metadata()).isEmpty()
+
+        val notes =
+            """{"data":[{"id":"a"},{"id":"b"}],"first_id":"a","last_id":"b","has_more":true}"""
+        server.enqueue(jsonResponse(notes))
+        server.enqueue(
+            jsonResponse("""{"data":[],"first_id":null,"last_id":null,"has_more":false}""")
+        )
+        val page = agents.memoryStores().notes().list("mem")
+        assertThat(page.response().firstId()).contains("a")
+        assertThat(page.response().lastId()).contains("b")
+        val last = page.nextPage().response()
+        assertThat(last.firstId()).isEmpty()
+        assertThat(last.lastId()).isEmpty()
+        assertThat(List(6) { server.takeRequest(1, TimeUnit.SECONDS)?.path })
+            .containsExactly(
+                "/agents/memory_stores",
+                "/agents/memory_stores?page=resume",
+                "/agents/history_stores",
+                "/agents/history_stores?page=resume",
+                "/agents/memory_stores/mem/notes",
+                "/agents/memory_stores/mem/notes?after=b",
+            )
+    }
+
+    @Test
+    fun readsStoreToolsOnAgentsAndHistorySessions() = withClient { client, server ->
+        val tools =
+            listOf(
+                """[{"type":"memory","store_id":"mem","memory_store_id":"mem","instructions":"Keep notes"},{"type":"history","store_id":"hist"}]""",
+                """[{"type":"memory","store_id":null,"memory_store_id":null,"instructions":null},{"type":"history","store_id":null}]""",
+                """[{"type":"memory","store_id":null,"instructions":null},{"type":"history","store_id":null}]""",
+            )
+        val agents = tools.joinToString { """{"tools":$it}""" }
+        val sessions = tools.joinToString { """{"agent":{"tools":$it}}""" }
+        server.enqueue(jsonResponse("""{"data":[$agents]}"""))
+        server.enqueue(jsonResponse("""{"data":[],"has_more":true,"next":"resume"}"""))
+        server.enqueue(jsonResponse("""{"data":[$sessions],"has_more":false,"next":null}"""))
+
+        val service = client.beta().agents()
+        val saved = service.list().items().map { it.tools() }
+        val enrolled =
+            service.historyStores().sessions().list("hist").autoPager().map { it.agent().tools() }
+        assertThat(saved.map { it[0].asMemory().storeId().orElse(null) })
+            .containsExactly("mem", null, null)
+        assertThat(saved.map { it[0].asMemory().memoryStoreId().orElse(null) })
+            .containsExactly("mem", null, null)
+        assertThat(saved.map { it[0].asMemory().instructions().orElse(null) })
+            .containsExactly("Keep notes", null, null)
+        assertThat(saved.map { it[1].asHistory().storeId().orElse(null) })
+            .containsExactly("hist", null, null)
+        assertThat(enrolled.map { it[0].asMemory().storeId().orElse(null) })
+            .containsExactly("mem", null, null)
+        assertThat(enrolled.map { it[0].asMemory().memoryStoreId().orElse(null) })
+            .containsExactly("mem", null, null)
+        assertThat(enrolled.map { it[0].asMemory().instructions().orElse(null) })
+            .containsExactly("Keep notes", null, null)
+        assertThat(enrolled.map { it[1].asHistory().storeId().orElse(null) })
+            .containsExactly("hist", null, null)
+        assertThat(List(3) { server.takeRequest(1, TimeUnit.SECONDS)?.path })
+            .containsExactly(
+                "/agents",
+                "/agents/history_stores/hist/sessions",
+                "/agents/history_stores/hist/sessions?page=resume",
+            )
+    }
+
     private fun sessionJson(
         cacheField: String = "",
         requiredActions: String = "[]",

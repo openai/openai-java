@@ -16,6 +16,8 @@ import com.openai.models.beta.agents.AgentRetrieveParams
 import com.openai.models.beta.agents.AgentUpdateParams
 import com.openai.services.blocking.beta.agents.AutomationService
 import com.openai.services.blocking.beta.agents.EnvironmentService
+import com.openai.services.blocking.beta.agents.HistoryStoreService
+import com.openai.services.blocking.beta.agents.MemoryStoreService
 import com.openai.services.blocking.beta.agents.SessionService
 import com.openai.services.blocking.beta.agents.VaultService
 import java.util.function.Consumer
@@ -44,6 +46,12 @@ interface AgentService {
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     fun sessions(): SessionService =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
+    fun historyStores(): HistoryStoreService =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
+    fun memoryStores(): MemoryStoreService =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     /**
@@ -196,6 +204,16 @@ interface AgentService {
             )
 
         fun sessions(): SessionService.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
+        fun historyStores(): HistoryStoreService.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
+        fun memoryStores(): MemoryStoreService.WithRawResponse =
             throw UnsupportedOperationException(
                 "Subservice is not supported by this implementation"
             )
