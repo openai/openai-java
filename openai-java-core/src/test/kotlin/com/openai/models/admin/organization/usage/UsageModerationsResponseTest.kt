@@ -30,6 +30,12 @@ internal class UsageModerationsResponseTest {
                                         .AGENTS_API
                                 )
                                 .batch(true)
+                                .completionWindow(
+                                    UsageModerationsResponse.Data.Result
+                                        .OrganizationUsageCompletionsResult
+                                        .CompletionWindow
+                                        ._2H
+                                )
                                 .inputAudioTokens(0L)
                                 .inputCacheWrite12hTokens(0L)
                                 .inputCacheWrite30mTokens(0L)
@@ -75,6 +81,12 @@ internal class UsageModerationsResponseTest {
                                     .AGENTS_API
                             )
                             .batch(true)
+                            .completionWindow(
+                                UsageModerationsResponse.Data.Result
+                                    .OrganizationUsageCompletionsResult
+                                    .CompletionWindow
+                                    ._2H
+                            )
                             .inputAudioTokens(0L)
                             .inputCacheWrite12hTokens(0L)
                             .inputCacheWrite30mTokens(0L)

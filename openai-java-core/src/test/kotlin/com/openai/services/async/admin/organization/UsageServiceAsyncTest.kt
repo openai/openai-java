@@ -150,13 +150,13 @@ internal class UsageServiceAsyncTest {
                 .build()
         val usageServiceAsync = client.admin().organization().usage()
 
-        val usageCostsResponseFuture =
+        val responseFuture =
             usageServiceAsync.costs(
                 UsageCostsParams.builder()
-                    .startTime(0L)
+                    .startTime(1796256000L)
                     .addApiKeyId("string")
                     .bucketWidth(UsageCostsParams.BucketWidth._1D)
-                    .endTime(0L)
+                    .endTime(1796342400L)
                     .addGroupBy(UsageCostsParams.GroupBy.PROJECT_ID)
                     .limit(0L)
                     .addLineItem("string")
@@ -165,8 +165,8 @@ internal class UsageServiceAsyncTest {
                     .build()
             )
 
-        val usageCostsResponse = usageCostsResponseFuture.get()
-        usageCostsResponse.validate()
+        val response = responseFuture.get()
+        response.validate()
     }
 
     @Test
