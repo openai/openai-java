@@ -146,13 +146,13 @@ internal class UsageServiceTest {
                 .build()
         val usageService = client.admin().organization().usage()
 
-        val usageCostsResponse =
+        val response =
             usageService.costs(
                 UsageCostsParams.builder()
-                    .startTime(0L)
+                    .startTime(1796256000L)
                     .addApiKeyId("string")
                     .bucketWidth(UsageCostsParams.BucketWidth._1D)
-                    .endTime(0L)
+                    .endTime(1796342400L)
                     .addGroupBy(UsageCostsParams.GroupBy.PROJECT_ID)
                     .limit(0L)
                     .addLineItem("string")
@@ -161,7 +161,7 @@ internal class UsageServiceTest {
                     .build()
             )
 
-        usageCostsResponse.validate()
+        response.validate()
     }
 
     @Test

@@ -31,6 +31,12 @@ internal class UsageWebSearchCallsResponseTest {
                                         .AGENTS_API
                                 )
                                 .batch(true)
+                                .completionWindow(
+                                    UsageWebSearchCallsResponse.Data.Result
+                                        .OrganizationUsageCompletionsResult
+                                        .CompletionWindow
+                                        ._2H
+                                )
                                 .inputAudioTokens(0L)
                                 .inputCacheWrite12hTokens(0L)
                                 .inputCacheWrite30mTokens(0L)
@@ -76,6 +82,12 @@ internal class UsageWebSearchCallsResponseTest {
                                     .AGENTS_API
                             )
                             .batch(true)
+                            .completionWindow(
+                                UsageWebSearchCallsResponse.Data.Result
+                                    .OrganizationUsageCompletionsResult
+                                    .CompletionWindow
+                                    ._2H
+                            )
                             .inputAudioTokens(0L)
                             .inputCacheWrite12hTokens(0L)
                             .inputCacheWrite30mTokens(0L)
