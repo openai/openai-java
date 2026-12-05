@@ -23,6 +23,19 @@ internal class SubagentTest {
                 .parentAgentId("parent_agent_id")
                 .sessionId("session_id")
                 .status(Subagent.Status.ACTIVE)
+                .usage(
+                    TokenUsage.builder()
+                        .inputTokens(0L)
+                        .inputTokensDetails(
+                            TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
+                        )
+                        .outputTokens(0L)
+                        .outputTokensDetails(
+                            TokenUsage.OutputTokensDetails.builder().reasoningTokens(0L).build()
+                        )
+                        .totalTokens(0L)
+                        .build()
+                )
                 .build()
 
         assertThat(subagent.id()).isEqualTo("id")
@@ -35,6 +48,20 @@ internal class SubagentTest {
         assertThat(subagent.parentAgentId()).isEqualTo("parent_agent_id")
         assertThat(subagent.sessionId()).isEqualTo("session_id")
         assertThat(subagent.status()).isEqualTo(Subagent.Status.ACTIVE)
+        assertThat(subagent.usage())
+            .contains(
+                TokenUsage.builder()
+                    .inputTokens(0L)
+                    .inputTokensDetails(
+                        TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
+                    )
+                    .outputTokens(0L)
+                    .outputTokensDetails(
+                        TokenUsage.OutputTokensDetails.builder().reasoningTokens(0L).build()
+                    )
+                    .totalTokens(0L)
+                    .build()
+            )
 
         val jsonMapper = jsonMapper()
 
