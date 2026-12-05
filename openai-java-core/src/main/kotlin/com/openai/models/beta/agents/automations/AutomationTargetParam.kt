@@ -1223,6 +1223,14 @@ private constructor(
                 /** Alias for calling [addTool] with `AgentToolParam.ofAutomations()`. */
                 fun addToolAutomations() = addTool(AgentToolParam.ofAutomations())
 
+                /** Alias for calling [addTool] with `AgentToolParam.ofMemory(memory)`. */
+                fun addTool(memory: AgentToolParam.Memory) =
+                    addTool(AgentToolParam.ofMemory(memory))
+
+                /** Alias for calling [addTool] with `AgentToolParam.ofHistory(history)`. */
+                fun addTool(history: AgentToolParam.History) =
+                    addTool(AgentToolParam.ofHistory(history))
+
                 fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                     this.additionalProperties.clear()
                     putAllAdditionalProperties(additionalProperties)

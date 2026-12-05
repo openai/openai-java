@@ -659,6 +659,28 @@ private constructor(
         /** Alias for calling [addTool] with `PersistedAgentTool.ofAutomations()`. */
         fun addToolAutomations() = addTool(PersistedAgentTool.ofAutomations())
 
+        /** Alias for calling [addTool] with `PersistedAgentTool.ofMemory(memory)`. */
+        fun addTool(memory: PersistedAgentTool.Memory) =
+            addTool(PersistedAgentTool.ofMemory(memory))
+
+        /** Alias for calling [addTool] with `PersistedAgentTool.ofHistory(history)`. */
+        fun addTool(history: PersistedAgentTool.History) =
+            addTool(PersistedAgentTool.ofHistory(history))
+
+        /**
+         * Alias for calling [addTool] with the following:
+         * ```java
+         * PersistedAgentTool.History.builder()
+         *     .storeId(storeId)
+         *     .build()
+         * ```
+         */
+        fun addHistoryTool(storeId: String?) =
+            addTool(PersistedAgentTool.History.builder().storeId(storeId).build())
+
+        /** Alias for calling [addHistoryTool] with `storeId.orElse(null)`. */
+        fun addHistoryTool(storeId: Optional<String>) = addHistoryTool(storeId.getOrNull())
+
         /** The Unix timestamp, in seconds, when the agent was last updated. */
         fun updatedAt(updatedAt: Long) = updatedAt(JsonField.of(updatedAt))
 

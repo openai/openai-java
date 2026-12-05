@@ -43,6 +43,8 @@ private constructor(
     private val webSearch: WebSearch? = null,
     private val computerUse: ComputerUse? = null,
     private val automations: JsonValue? = null,
+    private val memory: Memory? = null,
+    private val history: History? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -65,6 +67,12 @@ private constructor(
     /** Lets the agent manage its own scheduled wakeups. */
     fun automations(): Optional<JsonValue> = Optional.ofNullable(automations)
 
+    /** Enables notes in a project-owned memory store. */
+    fun memory(): Optional<Memory> = Optional.ofNullable(memory)
+
+    /** Search, list, and read indexed session history. */
+    fun history(): Optional<History> = Optional.ofNullable(history)
+
     fun isFunction(): Boolean = function != null
 
     fun isProgrammaticToolCalling(): Boolean = programmaticToolCalling != null
@@ -76,6 +84,10 @@ private constructor(
     fun isComputerUse(): Boolean = computerUse != null
 
     fun isAutomations(): Boolean = automations != null
+
+    fun isMemory(): Boolean = memory != null
+
+    fun isHistory(): Boolean = history != null
 
     /** A function defined by the application. */
     fun asFunction(): Function = function.getOrThrow("function")
@@ -95,6 +107,12 @@ private constructor(
 
     /** Lets the agent manage its own scheduled wakeups. */
     fun asAutomations(): JsonValue = automations.getOrThrow("automations")
+
+    /** Enables notes in a project-owned memory store. */
+    fun asMemory(): Memory = memory.getOrThrow("memory")
+
+    /** Search, list, and read indexed session history. */
+    fun asHistory(): History = history.getOrThrow("history")
 
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -136,6 +154,8 @@ private constructor(
             webSearch != null -> visitor.visitWebSearch(webSearch)
             computerUse != null -> visitor.visitComputerUse(computerUse)
             automations != null -> visitor.visitAutomations(automations)
+            memory != null -> visitor.visitMemory(memory)
+            history != null -> visitor.visitHistory(history)
             else -> visitor.unknown(_json)
         }
 
@@ -187,6 +207,14 @@ private constructor(
                         }
                     }
                 }
+
+                override fun visitMemory(memory: Memory) {
+                    memory.validate()
+                }
+
+                override fun visitHistory(history: History) {
+                    history.validate()
+                }
             }
         )
         validated = true
@@ -226,6 +254,10 @@ private constructor(
                         if (it == JsonValue.from(mapOf("type" to "automations"))) 1 else 0
                     }
 
+                override fun visitMemory(memory: Memory) = memory.validity()
+
+                override fun visitHistory(history: History) = history.validity()
+
                 override fun unknown(json: JsonValue?) = 0
             }
         )
@@ -242,12 +274,16 @@ private constructor(
             webSearch == other.webSearch &&
             computerUse == other.computerUse &&
             automations == other.automations &&
+            memory == other.memory &&
+            history == other.history &&
             (function != null ||
                 programmaticToolCalling != null ||
                 mcp != null ||
                 webSearch != null ||
                 computerUse != null ||
                 automations != null ||
+                memory != null ||
+                history != null ||
                 _json == other._json)
     }
 
@@ -258,7 +294,9 @@ private constructor(
                 mcp == null &&
                 webSearch == null &&
                 computerUse == null &&
-                automations == null
+                automations == null &&
+                memory == null &&
+                history == null
         )
             Objects.hash(_json)
         else
@@ -269,6 +307,8 @@ private constructor(
                 webSearch,
                 computerUse,
                 automations,
+                memory,
+                history,
             )
 
     override fun toString(): String =
@@ -280,6 +320,8 @@ private constructor(
             webSearch != null -> "AgentTool{webSearch=$webSearch}"
             computerUse != null -> "AgentTool{computerUse=$computerUse}"
             automations != null -> "AgentTool{automations=$automations}"
+            memory != null -> "AgentTool{memory=$memory}"
+            history != null -> "AgentTool{history=$history}"
             _json != null -> "AgentTool{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid AgentTool")
         }
@@ -308,6 +350,12 @@ private constructor(
         @JvmStatic
         fun ofAutomations() =
             AgentTool(automations = JsonValue.from(mapOf("type" to "automations")))
+
+        /** Enables notes in a project-owned memory store. */
+        @JvmStatic fun ofMemory(memory: Memory) = AgentTool(memory = memory)
+
+        /** Search, list, and read indexed session history. */
+        @JvmStatic fun ofHistory(history: History) = AgentTool(history = history)
     }
 
     /** An interface that defines how to map each variant of [AgentTool] to a value of type [T]. */
@@ -330,6 +378,12 @@ private constructor(
 
         /** Lets the agent manage its own scheduled wakeups. */
         fun visitAutomations(automations: JsonValue): T = unknown(JsonValue.from(automations))
+
+        /** Enables notes in a project-owned memory store. */
+        fun visitMemory(memory: Memory): T = unknown(JsonValue.from(memory))
+
+        /** Search, list, and read indexed session history. */
+        fun visitHistory(history: History): T = unknown(JsonValue.from(history))
 
         /**
          * Maps an unknown variant of [AgentTool] to a value of type [T].
@@ -382,6 +436,16 @@ private constructor(
                         ?.let { AgentTool(automations = it, _json = json) }
                         ?.takeIf { it.isValid() } ?: AgentTool(_json = json)
                 }
+                "memory" -> {
+                    return tryDeserialize(node, jacksonTypeRef<Memory>())?.let {
+                        AgentTool(memory = it, _json = json)
+                    } ?: AgentTool(_json = json)
+                }
+                "history" -> {
+                    return tryDeserialize(node, jacksonTypeRef<History>())?.let {
+                        AgentTool(history = it, _json = json)
+                    } ?: AgentTool(_json = json)
+                }
             }
 
             return AgentTool(_json = json)
@@ -403,6 +467,8 @@ private constructor(
                 value.webSearch != null -> generator.writeObject(value.webSearch)
                 value.computerUse != null -> generator.writeObject(value.computerUse)
                 value.automations != null -> generator.writeObject(value.automations)
+                value.memory != null -> generator.writeObject(value.memory)
+                value.history != null -> generator.writeObject(value.history)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid AgentTool")
             }
@@ -3254,5 +3320,549 @@ private constructor(
 
         override fun toString() =
             "ComputerUse{includeScreenshots=$includeScreenshots, type=$type, additionalProperties=$additionalProperties}"
+    }
+
+    /** Enables notes in a project-owned memory store. */
+    class Memory
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val instructions: JsonField<String>,
+        private val storeId: JsonField<String>,
+        private val type: JsonValue,
+        private val memoryStoreId: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("instructions")
+            @ExcludeMissing
+            instructions: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("store_id") @ExcludeMissing storeId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+            @JsonProperty("memory_store_id")
+            @ExcludeMissing
+            memoryStoreId: JsonField<String> = JsonMissing.of(),
+        ) : this(instructions, storeId, type, memoryStoreId, mutableMapOf())
+
+        /**
+         * Additional instructions for this memory store.
+         *
+         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun instructions(): Optional<String> = instructions.getOptional("instructions")
+
+        /**
+         * Share an existing store in this project, or omit to create a store for the session.
+         *
+         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun storeId(): Optional<String> = storeId.getOptional("store_id")
+
+        /**
+         * The type of the object. Always `memory`.
+         *
+         * Expected to always return the following:
+         * ```java
+         * JsonValue.from("memory")
+         * ```
+         *
+         * However, this method can be useful for debugging and logging (e.g. if the server
+         * responded with an unexpected value).
+         */
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+
+        /**
+         * Deprecated response alias for `store_id`.
+         *
+         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        @Deprecated("deprecated")
+        fun memoryStoreId(): Optional<String> = memoryStoreId.getOptional("memory_store_id")
+
+        /**
+         * Returns the raw JSON value of [instructions].
+         *
+         * Unlike [instructions], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("instructions")
+        @ExcludeMissing
+        fun _instructions(): JsonField<String> = instructions
+
+        /**
+         * Returns the raw JSON value of [storeId].
+         *
+         * Unlike [storeId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("store_id") @ExcludeMissing fun _storeId(): JsonField<String> = storeId
+
+        /**
+         * Returns the raw JSON value of [memoryStoreId].
+         *
+         * Unlike [memoryStoreId], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @Deprecated("deprecated")
+        @JsonProperty("memory_store_id")
+        @ExcludeMissing
+        fun _memoryStoreId(): JsonField<String> = memoryStoreId
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "instructions" to this.instructions,
+                "store_id" to this.storeId,
+                "type" to this.type,
+                "memory_store_id" to this.memoryStoreId,
+            )
+
+        /**
+         * Returns the legacy additional-properties view.
+         *
+         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
+         *   This accessor retains its legacy additional-properties behavior.
+         */
+        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /** Returns a mutable builder for constructing an instance of [Memory]. */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [Memory]. */
+        class Builder internal constructor() {
+
+            private var instructions: JsonField<String>? = JsonNull.of()
+            private var storeId: JsonField<String>? = JsonNull.of()
+            private var type: JsonValue = JsonValue.from("memory")
+            private var memoryStoreId: JsonField<String> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(memory: Memory) = apply {
+                instructions = memory.instructions
+                storeId = memory.storeId
+                type = memory.type
+                memoryStoreId = memory.memoryStoreId
+                additionalProperties = memory.additionalProperties.toMutableMap()
+            }
+
+            /** Additional instructions for this memory store. */
+            fun instructions(instructions: String?) =
+                instructions(JsonField.ofNullable(instructions))
+
+            /** Alias for calling [Builder.instructions] with `instructions.orElse(null)`. */
+            fun instructions(instructions: Optional<String>) =
+                instructions(instructions.getOrNull())
+
+            /**
+             * Sets [Builder.instructions] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.instructions] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun instructions(instructions: JsonField<String>) = apply {
+                this.instructions = instructions
+            }
+
+            /**
+             * Share an existing store in this project, or omit to create a store for the session.
+             */
+            fun storeId(storeId: String?) = storeId(JsonField.ofNullable(storeId))
+
+            /** Alias for calling [Builder.storeId] with `storeId.orElse(null)`. */
+            fun storeId(storeId: Optional<String>) = storeId(storeId.getOrNull())
+
+            /**
+             * Sets [Builder.storeId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.storeId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun storeId(storeId: JsonField<String>) = apply { this.storeId = storeId }
+
+            /**
+             * Sets the field to an arbitrary JSON value.
+             *
+             * It is usually unnecessary to call this method because the field defaults to the
+             * following:
+             * ```java
+             * JsonValue.from("memory")
+             * ```
+             *
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun type(type: JsonValue) = apply { this.type = type }
+
+            /** Deprecated response alias for `store_id`. */
+            @Deprecated("deprecated")
+            fun memoryStoreId(memoryStoreId: String?) =
+                memoryStoreId(JsonField.ofNullable(memoryStoreId))
+
+            /** Alias for calling [Builder.memoryStoreId] with `memoryStoreId.orElse(null)`. */
+            @Deprecated("deprecated")
+            fun memoryStoreId(memoryStoreId: Optional<String>) =
+                memoryStoreId(memoryStoreId.getOrNull())
+
+            /**
+             * Sets [Builder.memoryStoreId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.memoryStoreId] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            @Deprecated("deprecated")
+            fun memoryStoreId(memoryStoreId: JsonField<String>) = apply {
+                this.memoryStoreId = memoryStoreId
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [Memory].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             */
+            fun build(): Memory =
+                Memory(
+                    checkRequired("instructions", instructions),
+                    checkRequired("storeId", storeId),
+                    type,
+                    memoryStoreId,
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Memory = apply {
+            if (validated) {
+                return@apply
+            }
+
+            instructions()
+            storeId()
+            _type().let {
+                if (it != JsonValue.from("memory")) {
+                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
+                }
+            }
+            memoryStoreId()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (instructions.asKnown().isPresent) 1 else 0) +
+                (if (storeId.asKnown().isPresent) 1 else 0) +
+                type.let { if (it == JsonValue.from("memory")) 1 else 0 } +
+                (if (memoryStoreId.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Memory &&
+                instructions == other.instructions &&
+                storeId == other.storeId &&
+                type == other.type &&
+                memoryStoreId == other.memoryStoreId &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(instructions, storeId, type, memoryStoreId, additionalProperties)
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "Memory{instructions=$instructions, storeId=$storeId, type=$type, memoryStoreId=$memoryStoreId, additionalProperties=$additionalProperties}"
+    }
+
+    /** Search, list, and read indexed session history. */
+    class History
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val storeId: JsonField<String>,
+        private val type: JsonValue,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("store_id") @ExcludeMissing storeId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+        ) : this(storeId, type, mutableMapOf())
+
+        /**
+         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun storeId(): Optional<String> = storeId.getOptional("store_id")
+
+        /**
+         * The type of the object. Always `history`.
+         *
+         * Expected to always return the following:
+         * ```java
+         * JsonValue.from("history")
+         * ```
+         *
+         * However, this method can be useful for debugging and logging (e.g. if the server
+         * responded with an unexpected value).
+         */
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+
+        /**
+         * Returns the raw JSON value of [storeId].
+         *
+         * Unlike [storeId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("store_id") @ExcludeMissing fun _storeId(): JsonField<String> = storeId
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "store_id" to this.storeId,
+                "type" to this.type,
+            )
+
+        /**
+         * Returns the legacy additional-properties view.
+         *
+         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
+         *   This accessor retains its legacy additional-properties behavior.
+         */
+        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /** Returns a mutable builder for constructing an instance of [History]. */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [History]. */
+        class Builder internal constructor() {
+
+            private var storeId: JsonField<String>? = JsonNull.of()
+            private var type: JsonValue = JsonValue.from("history")
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(history: History) = apply {
+                storeId = history.storeId
+                type = history.type
+                additionalProperties = history.additionalProperties.toMutableMap()
+            }
+
+            fun storeId(storeId: String?) = storeId(JsonField.ofNullable(storeId))
+
+            /** Alias for calling [Builder.storeId] with `storeId.orElse(null)`. */
+            fun storeId(storeId: Optional<String>) = storeId(storeId.getOrNull())
+
+            /**
+             * Sets [Builder.storeId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.storeId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun storeId(storeId: JsonField<String>) = apply { this.storeId = storeId }
+
+            /**
+             * Sets the field to an arbitrary JSON value.
+             *
+             * It is usually unnecessary to call this method because the field defaults to the
+             * following:
+             * ```java
+             * JsonValue.from("history")
+             * ```
+             *
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun type(type: JsonValue) = apply { this.type = type }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [History].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             */
+            fun build(): History =
+                History(
+                    checkRequired("storeId", storeId),
+                    type,
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): History = apply {
+            if (validated) {
+                return@apply
+            }
+
+            storeId()
+            _type().let {
+                if (it != JsonValue.from("history")) {
+                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
+                }
+            }
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (storeId.asKnown().isPresent) 1 else 0) +
+                type.let { if (it == JsonValue.from("history")) 1 else 0 }
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is History &&
+                storeId == other.storeId &&
+                type == other.type &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy { Objects.hash(storeId, type, additionalProperties) }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "History{storeId=$storeId, type=$type, additionalProperties=$additionalProperties}"
     }
 }

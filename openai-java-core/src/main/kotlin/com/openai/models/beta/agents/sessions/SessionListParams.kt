@@ -266,11 +266,6 @@ private constructor(
             }
             .build()
 
-    /**
-     * Exact string matches supplied as `metadata[key]=value`. All supplied pairs must match. Up to
-     * 16 pairs, with keys from 1 to 64 characters and values up to 512 characters. New sessions and
-     * metadata updates may take time to appear in filtered results.
-     */
     class Metadata private constructor(private val additionalProperties: QueryParams) {
 
         /** Query params to send with the request. */

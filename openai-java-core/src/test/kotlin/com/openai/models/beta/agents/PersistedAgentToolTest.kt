@@ -38,6 +38,8 @@ internal class PersistedAgentToolTest {
         assertThat(persistedAgentTool.webSearch()).isEmpty
         assertThat(persistedAgentTool.computerUse()).isEmpty
         assertThat(persistedAgentTool.automations()).isEmpty
+        assertThat(persistedAgentTool.memory()).isEmpty
+        assertThat(persistedAgentTool.history()).isEmpty
     }
 
     @Test
@@ -79,6 +81,8 @@ internal class PersistedAgentToolTest {
         assertThat(persistedAgentTool.webSearch()).isEmpty
         assertThat(persistedAgentTool.computerUse()).isEmpty
         assertThat(persistedAgentTool.automations()).isEmpty
+        assertThat(persistedAgentTool.memory()).isEmpty
+        assertThat(persistedAgentTool.history()).isEmpty
     }
 
     @Test
@@ -110,6 +114,8 @@ internal class PersistedAgentToolTest {
         assertThat(persistedAgentTool.webSearch()).isEmpty
         assertThat(persistedAgentTool.computerUse()).isEmpty
         assertThat(persistedAgentTool.automations()).isEmpty
+        assertThat(persistedAgentTool.memory()).isEmpty
+        assertThat(persistedAgentTool.history()).isEmpty
     }
 
     @Test
@@ -164,6 +170,8 @@ internal class PersistedAgentToolTest {
         assertThat(persistedAgentTool.webSearch()).isEmpty
         assertThat(persistedAgentTool.computerUse()).isEmpty
         assertThat(persistedAgentTool.automations()).isEmpty
+        assertThat(persistedAgentTool.memory()).isEmpty
+        assertThat(persistedAgentTool.history()).isEmpty
     }
 
     @Test
@@ -230,6 +238,8 @@ internal class PersistedAgentToolTest {
         assertThat(persistedAgentTool.webSearch()).contains(webSearch)
         assertThat(persistedAgentTool.computerUse()).isEmpty
         assertThat(persistedAgentTool.automations()).isEmpty
+        assertThat(persistedAgentTool.memory()).isEmpty
+        assertThat(persistedAgentTool.history()).isEmpty
     }
 
     @Test
@@ -274,6 +284,8 @@ internal class PersistedAgentToolTest {
         assertThat(persistedAgentTool.webSearch()).isEmpty
         assertThat(persistedAgentTool.computerUse()).contains(computerUse)
         assertThat(persistedAgentTool.automations()).isEmpty
+        assertThat(persistedAgentTool.memory()).isEmpty
+        assertThat(persistedAgentTool.history()).isEmpty
     }
 
     @Test
@@ -305,12 +317,91 @@ internal class PersistedAgentToolTest {
         assertThat(persistedAgentTool.computerUse()).isEmpty
         assertThat(persistedAgentTool.automations())
             .contains(JsonValue.from(mapOf("type" to "automations")))
+        assertThat(persistedAgentTool.memory()).isEmpty
+        assertThat(persistedAgentTool.history()).isEmpty
     }
 
     @Test
     fun ofAutomationsRoundtrip() {
         val jsonMapper = jsonMapper()
         val persistedAgentTool = PersistedAgentTool.ofAutomations()
+
+        val roundtrippedPersistedAgentTool =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(persistedAgentTool),
+                jacksonTypeRef<PersistedAgentTool>(),
+            )
+
+        assertThat(roundtrippedPersistedAgentTool).isEqualTo(persistedAgentTool)
+    }
+
+    @Test
+    fun ofMemory() {
+        val memory =
+            PersistedAgentTool.Memory.builder()
+                .instructions("instructions")
+                .storeId("store_id")
+                .memoryStoreId("memory_store_id")
+                .build()
+
+        val persistedAgentTool = PersistedAgentTool.ofMemory(memory)
+
+        assertThat(persistedAgentTool.function()).isEmpty
+        assertThat(persistedAgentTool.toolSearch()).isEmpty
+        assertThat(persistedAgentTool.programmaticToolCalling()).isEmpty
+        assertThat(persistedAgentTool.mcp()).isEmpty
+        assertThat(persistedAgentTool.webSearch()).isEmpty
+        assertThat(persistedAgentTool.computerUse()).isEmpty
+        assertThat(persistedAgentTool.automations()).isEmpty
+        assertThat(persistedAgentTool.memory()).contains(memory)
+        assertThat(persistedAgentTool.history()).isEmpty
+    }
+
+    @Test
+    fun ofMemoryRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val persistedAgentTool =
+            PersistedAgentTool.ofMemory(
+                PersistedAgentTool.Memory.builder()
+                    .instructions("instructions")
+                    .storeId("store_id")
+                    .memoryStoreId("memory_store_id")
+                    .build()
+            )
+
+        val roundtrippedPersistedAgentTool =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(persistedAgentTool),
+                jacksonTypeRef<PersistedAgentTool>(),
+            )
+
+        assertThat(roundtrippedPersistedAgentTool).isEqualTo(persistedAgentTool)
+    }
+
+    @Test
+    fun ofHistory() {
+        val history = PersistedAgentTool.History.builder().storeId("store_id").build()
+
+        val persistedAgentTool = PersistedAgentTool.ofHistory(history)
+
+        assertThat(persistedAgentTool.function()).isEmpty
+        assertThat(persistedAgentTool.toolSearch()).isEmpty
+        assertThat(persistedAgentTool.programmaticToolCalling()).isEmpty
+        assertThat(persistedAgentTool.mcp()).isEmpty
+        assertThat(persistedAgentTool.webSearch()).isEmpty
+        assertThat(persistedAgentTool.computerUse()).isEmpty
+        assertThat(persistedAgentTool.automations()).isEmpty
+        assertThat(persistedAgentTool.memory()).isEmpty
+        assertThat(persistedAgentTool.history()).contains(history)
+    }
+
+    @Test
+    fun ofHistoryRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val persistedAgentTool =
+            PersistedAgentTool.ofHistory(
+                PersistedAgentTool.History.builder().storeId("store_id").build()
+            )
 
         val roundtrippedPersistedAgentTool =
             jsonMapper.readValue(

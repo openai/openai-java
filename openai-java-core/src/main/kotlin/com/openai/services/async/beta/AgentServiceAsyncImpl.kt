@@ -31,6 +31,10 @@ import com.openai.services.async.beta.agents.AutomationServiceAsync
 import com.openai.services.async.beta.agents.AutomationServiceAsyncImpl
 import com.openai.services.async.beta.agents.EnvironmentServiceAsync
 import com.openai.services.async.beta.agents.EnvironmentServiceAsyncImpl
+import com.openai.services.async.beta.agents.HistoryStoreServiceAsync
+import com.openai.services.async.beta.agents.HistoryStoreServiceAsyncImpl
+import com.openai.services.async.beta.agents.MemoryStoreServiceAsync
+import com.openai.services.async.beta.agents.MemoryStoreServiceAsyncImpl
 import com.openai.services.async.beta.agents.SessionServiceAsync
 import com.openai.services.async.beta.agents.SessionServiceAsyncImpl
 import com.openai.services.async.beta.agents.VaultServiceAsync
@@ -63,6 +67,14 @@ class AgentServiceAsyncImpl internal constructor(private val clientOptions: Clie
 
     private val sessions: SessionServiceAsync by lazy { SessionServiceAsyncImpl(clientOptions) }
 
+    private val historyStores: HistoryStoreServiceAsync by lazy {
+        HistoryStoreServiceAsyncImpl(clientOptions)
+    }
+
+    private val memoryStores: MemoryStoreServiceAsync by lazy {
+        MemoryStoreServiceAsyncImpl(clientOptions)
+    }
+
     override fun withRawResponse(): AgentServiceAsync.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): AgentServiceAsync =
@@ -75,6 +87,10 @@ class AgentServiceAsyncImpl internal constructor(private val clientOptions: Clie
     override fun vaults(): VaultServiceAsync = vaults
 
     override fun sessions(): SessionServiceAsync = sessions
+
+    override fun historyStores(): HistoryStoreServiceAsync = historyStores
+
+    override fun memoryStores(): MemoryStoreServiceAsync = memoryStores
 
     override fun create(
         params: AgentCreateParams,
@@ -133,6 +149,14 @@ class AgentServiceAsyncImpl internal constructor(private val clientOptions: Clie
             SessionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val historyStores: HistoryStoreServiceAsync.WithRawResponse by lazy {
+            HistoryStoreServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val memoryStores: MemoryStoreServiceAsync.WithRawResponse by lazy {
+            MemoryStoreServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): AgentServiceAsync.WithRawResponse =
@@ -147,6 +171,10 @@ class AgentServiceAsyncImpl internal constructor(private val clientOptions: Clie
         override fun vaults(): VaultServiceAsync.WithRawResponse = vaults
 
         override fun sessions(): SessionServiceAsync.WithRawResponse = sessions
+
+        override fun historyStores(): HistoryStoreServiceAsync.WithRawResponse = historyStores
+
+        override fun memoryStores(): MemoryStoreServiceAsync.WithRawResponse = memoryStores
 
         private val createHandler: Handler<Agent> = jsonHandler<Agent>(clientOptions.jsonMapper)
 

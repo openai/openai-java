@@ -37,6 +37,8 @@ internal class AgentToolTest {
         assertThat(agentTool.webSearch()).isEmpty
         assertThat(agentTool.computerUse()).isEmpty
         assertThat(agentTool.automations()).isEmpty
+        assertThat(agentTool.memory()).isEmpty
+        assertThat(agentTool.history()).isEmpty
     }
 
     @Test
@@ -79,6 +81,8 @@ internal class AgentToolTest {
         assertThat(agentTool.webSearch()).isEmpty
         assertThat(agentTool.computerUse()).isEmpty
         assertThat(agentTool.automations()).isEmpty
+        assertThat(agentTool.memory()).isEmpty
+        assertThat(agentTool.history()).isEmpty
     }
 
     @Test
@@ -123,6 +127,8 @@ internal class AgentToolTest {
         assertThat(agentTool.webSearch()).isEmpty
         assertThat(agentTool.computerUse()).isEmpty
         assertThat(agentTool.automations()).isEmpty
+        assertThat(agentTool.memory()).isEmpty
+        assertThat(agentTool.history()).isEmpty
     }
 
     @Test
@@ -179,6 +185,8 @@ internal class AgentToolTest {
         assertThat(agentTool.webSearch()).contains(webSearch)
         assertThat(agentTool.computerUse()).isEmpty
         assertThat(agentTool.automations()).isEmpty
+        assertThat(agentTool.memory()).isEmpty
+        assertThat(agentTool.history()).isEmpty
     }
 
     @Test
@@ -222,6 +230,8 @@ internal class AgentToolTest {
         assertThat(agentTool.webSearch()).isEmpty
         assertThat(agentTool.computerUse()).contains(computerUse)
         assertThat(agentTool.automations()).isEmpty
+        assertThat(agentTool.memory()).isEmpty
+        assertThat(agentTool.history()).isEmpty
     }
 
     @Test
@@ -251,12 +261,86 @@ internal class AgentToolTest {
         assertThat(agentTool.webSearch()).isEmpty
         assertThat(agentTool.computerUse()).isEmpty
         assertThat(agentTool.automations()).contains(JsonValue.from(mapOf("type" to "automations")))
+        assertThat(agentTool.memory()).isEmpty
+        assertThat(agentTool.history()).isEmpty
     }
 
     @Test
     fun ofAutomationsRoundtrip() {
         val jsonMapper = jsonMapper()
         val agentTool = AgentTool.ofAutomations()
+
+        val roundtrippedAgentTool =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(agentTool),
+                jacksonTypeRef<AgentTool>(),
+            )
+
+        assertThat(roundtrippedAgentTool).isEqualTo(agentTool)
+    }
+
+    @Test
+    fun ofMemory() {
+        val memory =
+            AgentTool.Memory.builder()
+                .instructions("instructions")
+                .storeId("store_id")
+                .memoryStoreId("memory_store_id")
+                .build()
+
+        val agentTool = AgentTool.ofMemory(memory)
+
+        assertThat(agentTool.function()).isEmpty
+        assertThat(agentTool.programmaticToolCalling()).isEmpty
+        assertThat(agentTool.mcp()).isEmpty
+        assertThat(agentTool.webSearch()).isEmpty
+        assertThat(agentTool.computerUse()).isEmpty
+        assertThat(agentTool.automations()).isEmpty
+        assertThat(agentTool.memory()).contains(memory)
+        assertThat(agentTool.history()).isEmpty
+    }
+
+    @Test
+    fun ofMemoryRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val agentTool =
+            AgentTool.ofMemory(
+                AgentTool.Memory.builder()
+                    .instructions("instructions")
+                    .storeId("store_id")
+                    .memoryStoreId("memory_store_id")
+                    .build()
+            )
+
+        val roundtrippedAgentTool =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(agentTool),
+                jacksonTypeRef<AgentTool>(),
+            )
+
+        assertThat(roundtrippedAgentTool).isEqualTo(agentTool)
+    }
+
+    @Test
+    fun ofHistory() {
+        val history = AgentTool.History.builder().storeId("store_id").build()
+
+        val agentTool = AgentTool.ofHistory(history)
+
+        assertThat(agentTool.function()).isEmpty
+        assertThat(agentTool.programmaticToolCalling()).isEmpty
+        assertThat(agentTool.mcp()).isEmpty
+        assertThat(agentTool.webSearch()).isEmpty
+        assertThat(agentTool.computerUse()).isEmpty
+        assertThat(agentTool.automations()).isEmpty
+        assertThat(agentTool.memory()).isEmpty
+        assertThat(agentTool.history()).contains(history)
+    }
+
+    @Test
+    fun ofHistoryRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val agentTool = AgentTool.ofHistory(AgentTool.History.builder().storeId("store_id").build())
 
         val roundtrippedAgentTool =
             jsonMapper.readValue(
