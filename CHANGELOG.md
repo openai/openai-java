@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.119.0](https://github.com/openai/openai-java/compare/v4.118.0...v4.119.0) (2026-12-05)
+
+
+### Features
+
+* **api:** group Completions usage and costs by completion window ([#1490](https://github.com/openai/openai-java/issues/1490)) ([2b6a3d8](https://github.com/openai/openai-java/commit/2b6a3d8a1ffdef8b00f4a77c6a25d9586f8bd7fb))
+
 ## [4.118.0](https://github.com/openai/openai-java/compare/v4.117.0...v4.118.0) (2026-12-05)
 
 
