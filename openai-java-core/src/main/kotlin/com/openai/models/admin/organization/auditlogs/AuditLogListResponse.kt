@@ -9518,6 +9518,9 @@ private constructor(
                 /** Alias for calling [provider] with `Provider.ofOci(oci)`. */
                 fun provider(oci: OciExternalStorageProvider) = provider(Provider.ofOci(oci))
 
+                /** Alias for calling [provider] with `Provider.ofCustomEndpoint()`. */
+                fun providerCustomEndpoint() = provider(Provider.ofCustomEndpoint())
+
                 fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                     this.additionalProperties.clear()
                     putAllAdditionalProperties(additionalProperties)
@@ -9598,6 +9601,7 @@ private constructor(
                 private val azure: AzureExternalStorageProvider? = null,
                 private val gcp: GcpExternalStorageProvider? = null,
                 private val oci: OciExternalStorageProvider? = null,
+                private val customEndpoint: JsonValue? = null,
                 private val _json: JsonValue? = null,
             ) {
 
@@ -9609,6 +9613,12 @@ private constructor(
 
                 fun oci(): Optional<OciExternalStorageProvider> = Optional.ofNullable(oci)
 
+                /**
+                 * Registration of a custom endpoint. The audit event records only the provider
+                 * type.
+                 */
+                fun customEndpoint(): Optional<JsonValue> = Optional.ofNullable(customEndpoint)
+
                 fun isAws(): Boolean = aws != null
 
                 fun isAzure(): Boolean = azure != null
@@ -9617,6 +9627,8 @@ private constructor(
 
                 fun isOci(): Boolean = oci != null
 
+                fun isCustomEndpoint(): Boolean = customEndpoint != null
+
                 fun asAws(): AwsExternalStorageProvider = aws.getOrThrow("aws")
 
                 fun asAzure(): AzureExternalStorageProvider = azure.getOrThrow("azure")
@@ -9624,6 +9636,12 @@ private constructor(
                 fun asGcp(): GcpExternalStorageProvider = gcp.getOrThrow("gcp")
 
                 fun asOci(): OciExternalStorageProvider = oci.getOrThrow("oci")
+
+                /**
+                 * Registration of a custom endpoint. The audit event records only the provider
+                 * type.
+                 */
+                fun asCustomEndpoint(): JsonValue = customEndpoint.getOrThrow("customEndpoint")
 
                 fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -9648,6 +9666,7 @@ private constructor(
                                 value.azure != null -> callbacks["azure"]
                                 value.gcp != null -> callbacks["gcp"]
                                 value.oci != null -> callbacks["oci"]
+                                value.customEndpoint != null -> callbacks["customEndpoint"]
                                 else -> null
                             }
                         if (callback != null) return callback(value)
@@ -9690,6 +9709,14 @@ private constructor(
                                 java.util.function.Function<in OciExternalStorageProvider, out T>
                         ) = apply { callbacks["oci"] = { value -> callback.apply(value.oci!!) } }
 
+                        fun onCustomEndpoint(
+                            callback: java.util.function.Function<in JsonValue, out T>
+                        ) = apply {
+                            callbacks["customEndpoint"] = { value ->
+                                callback.apply(value.customEndpoint!!)
+                            }
+                        }
+
                         /**
                          * Receives this union for both unknown and recognized-but-unregistered
                          * variants.
@@ -9713,6 +9740,7 @@ private constructor(
                         azure != null -> visitor.visitAzure(azure)
                         gcp != null -> visitor.visitGcp(gcp)
                         oci != null -> visitor.visitOci(oci)
+                        customEndpoint != null -> visitor.visitCustomEndpoint(customEndpoint)
                         else -> visitor.unknown(_json)
                     }
 
@@ -9788,6 +9816,16 @@ private constructor(
                             override fun visitOci(oci: OciExternalStorageProvider) {
                                 oci.validate()
                             }
+
+                            override fun visitCustomEndpoint(customEndpoint: JsonValue) {
+                                customEndpoint.let {
+                                    if (it != JsonValue.from(mapOf("type" to "custom_endpoint"))) {
+                                        throw OpenAIInvalidDataException(
+                                            "'customEndpoint' is invalid, received $it"
+                                        )
+                                    }
+                                }
+                            }
                         }
                     )
                     validated = true
@@ -9820,6 +9858,12 @@ private constructor(
 
                             override fun visitOci(oci: OciExternalStorageProvider) = oci.validity()
 
+                            override fun visitCustomEndpoint(customEndpoint: JsonValue) =
+                                customEndpoint.let {
+                                    if (it == JsonValue.from(mapOf("type" to "custom_endpoint"))) 1
+                                    else 0
+                                }
+
                             override fun unknown(json: JsonValue?) = 0
                         }
                     )
@@ -9834,17 +9878,25 @@ private constructor(
                         azure == other.azure &&
                         gcp == other.gcp &&
                         oci == other.oci &&
+                        customEndpoint == other.customEndpoint &&
                         (aws != null ||
                             azure != null ||
                             gcp != null ||
                             oci != null ||
+                            customEndpoint != null ||
                             _json == other._json)
                 }
 
                 override fun hashCode(): Int =
-                    if (aws == null && azure == null && gcp == null && oci == null)
+                    if (
+                        aws == null &&
+                            azure == null &&
+                            gcp == null &&
+                            oci == null &&
+                            customEndpoint == null
+                    )
                         Objects.hash(_json)
-                    else Objects.hash(aws, azure, gcp, oci)
+                    else Objects.hash(aws, azure, gcp, oci, customEndpoint)
 
                 override fun toString(): String =
                     when {
@@ -9852,6 +9904,7 @@ private constructor(
                         azure != null -> "Provider{azure=$azure}"
                         gcp != null -> "Provider{gcp=$gcp}"
                         oci != null -> "Provider{oci=$oci}"
+                        customEndpoint != null -> "Provider{customEndpoint=$customEndpoint}"
                         _json != null -> "Provider{_unknown=$_json}"
                         else -> throw IllegalStateException("Invalid Provider")
                     }
@@ -9866,6 +9919,16 @@ private constructor(
                     @JvmStatic fun ofGcp(gcp: GcpExternalStorageProvider) = Provider(gcp = gcp)
 
                     @JvmStatic fun ofOci(oci: OciExternalStorageProvider) = Provider(oci = oci)
+
+                    /**
+                     * Registration of a custom endpoint. The audit event records only the provider
+                     * type.
+                     */
+                    @JvmStatic
+                    fun ofCustomEndpoint() =
+                        Provider(
+                            customEndpoint = JsonValue.from(mapOf("type" to "custom_endpoint"))
+                        )
                 }
 
                 /**
@@ -9907,6 +9970,12 @@ private constructor(
                     fun visitGcp(gcp: GcpExternalStorageProvider): T
 
                     fun visitOci(oci: OciExternalStorageProvider): T
+
+                    /**
+                     * Registration of a custom endpoint. The audit event records only the provider
+                     * type.
+                     */
+                    fun visitCustomEndpoint(customEndpoint: JsonValue): T
 
                     /**
                      * Maps an unknown variant of [Provider] to a value of type [T].
@@ -9962,6 +10031,11 @@ private constructor(
                                     ?.let { Provider(oci = it, _json = json) }
                                     ?: Provider(_json = json)
                             }
+                            "custom_endpoint" -> {
+                                return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                                    ?.let { Provider(customEndpoint = it, _json = json) }
+                                    ?.takeIf { it.isValid() } ?: Provider(_json = json)
+                            }
                         }
 
                         return Provider(_json = json)
@@ -9980,6 +10054,8 @@ private constructor(
                             value.azure != null -> generator.writeObject(value.azure)
                             value.gcp != null -> generator.writeObject(value.gcp)
                             value.oci != null -> generator.writeObject(value.oci)
+                            value.customEndpoint != null ->
+                                generator.writeObject(value.customEndpoint)
                             value._json != null -> generator.writeObject(value._json)
                             else -> throw IllegalStateException("Invalid Provider")
                         }

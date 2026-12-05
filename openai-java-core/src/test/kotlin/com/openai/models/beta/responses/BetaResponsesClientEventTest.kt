@@ -141,6 +141,11 @@ internal class BetaResponsesClientEventTest {
                 )
                 .safetyIdentifier("safety-identifier-1234")
                 .serviceTier(BetaResponsesClientEvent.ResponseCreate.ServiceTier.AUTO)
+                .storageRouting(
+                    BetaResponsesClientEvent.ResponseCreate.StorageRouting.builder()
+                        .routingKey("x")
+                        .build()
+                )
                 .store(true)
                 .stream(true)
                 .streamId("stream_id")
@@ -327,6 +332,11 @@ internal class BetaResponsesClientEventTest {
                     )
                     .safetyIdentifier("safety-identifier-1234")
                     .serviceTier(BetaResponsesClientEvent.ResponseCreate.ServiceTier.AUTO)
+                    .storageRouting(
+                        BetaResponsesClientEvent.ResponseCreate.StorageRouting.builder()
+                            .routingKey("x")
+                            .build()
+                    )
                     .store(true)
                     .stream(true)
                     .streamId("stream_id")
