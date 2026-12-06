@@ -25,6 +25,21 @@ internal class AgentSessionSubagentCreatedEventTest {
                         .parentAgentId("parent_agent_id")
                         .sessionId("session_id")
                         .status(Subagent.Status.ACTIVE)
+                        .usage(
+                            TokenUsage.builder()
+                                .inputTokens(0L)
+                                .inputTokensDetails(
+                                    TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
+                                )
+                                .outputTokens(0L)
+                                .outputTokensDetails(
+                                    TokenUsage.OutputTokensDetails.builder()
+                                        .reasoningTokens(0L)
+                                        .build()
+                                )
+                                .totalTokens(0L)
+                                .build()
+                        )
                         .build()
                 )
                 .obfuscation("obfuscation")
@@ -43,6 +58,19 @@ internal class AgentSessionSubagentCreatedEventTest {
                     .parentAgentId("parent_agent_id")
                     .sessionId("session_id")
                     .status(Subagent.Status.ACTIVE)
+                    .usage(
+                        TokenUsage.builder()
+                            .inputTokens(0L)
+                            .inputTokensDetails(
+                                TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
+                            )
+                            .outputTokens(0L)
+                            .outputTokensDetails(
+                                TokenUsage.OutputTokensDetails.builder().reasoningTokens(0L).build()
+                            )
+                            .totalTokens(0L)
+                            .build()
+                    )
                     .build()
             )
         assertThat(agentSessionSubagentCreatedEvent.obfuscation()).contains("obfuscation")
