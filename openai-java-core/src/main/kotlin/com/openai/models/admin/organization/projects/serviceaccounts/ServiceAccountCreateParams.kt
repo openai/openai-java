@@ -35,40 +35,29 @@ private constructor(
 
     fun projectId(): Optional<String> = Optional.ofNullable(projectId)
 
-    /**
-     * The name of the service account being created.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun name(): String = body.name()
+    /** @see Body.name */
+    fun name(): java.util.Optional<String> = body.name()
 
-    /**
-     * Create the service account without default roles or an API key.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun createServiceAccountOnly(): Optional<Boolean> = body.createServiceAccountOnly()
+    /** @see Body.nameOrThrow */
+    fun nameOrThrow(): String = body.nameOrThrow()
 
-    /**
-     * Number of seconds until the initial API key expires. If omitted or null, the key does not
-     * expire unless the effective organization or project policy requires an expiration. When a
-     * policy sets a maximum lifetime, this value must be provided and must not exceed that limit. A
-     * non-null value cannot be used when `create_service_account_only` is true.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun expiresInSeconds(): Optional<Long> = body.expiresInSeconds()
+    /** @see Body.createServiceAccountOnly */
+    fun createServiceAccountOnly(): java.util.Optional<Boolean> = body.createServiceAccountOnly()
 
-    /**
-     * The monthly hard spend limit to set on the API key.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun spendLimit(): Optional<SpendLimit> = body.spendLimit()
+    /** @see Body.createServiceAccountOnlyOrThrow */
+    fun createServiceAccountOnlyOrThrow(): Boolean = body.createServiceAccountOnlyOrThrow()
+
+    /** @see Body.expiresInSeconds */
+    fun expiresInSeconds(): java.util.Optional<Long> = body.expiresInSeconds()
+
+    /** @see Body.expiresInSecondsOrThrow */
+    fun expiresInSecondsOrThrow(): Long = body.expiresInSecondsOrThrow()
+
+    /** @see Body.spendLimit */
+    fun spendLimit(): java.util.Optional<SpendLimit> = body.spendLimit()
+
+    /** @see Body.spendLimitOrThrow */
+    fun spendLimitOrThrow(): SpendLimit = body.spendLimitOrThrow()
 
     /**
      * Returns the raw JSON value of [name].
@@ -420,40 +409,66 @@ private constructor(
         ) : this(name, createServiceAccountOnly, expiresInSeconds, spendLimit, mutableMapOf())
 
         /**
-         * The name of the service account being created.
+         * The name of the service account being created. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun name(): String = name.getRequired("name")
+        fun name(): java.util.Optional<String> = name.getOptional("name")
 
         /**
-         * Create the service account without default roles or an API key.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun createServiceAccountOnly(): Optional<Boolean> =
+        fun nameOrThrow(): String = name.getRequired("name")
+
+        /**
+         * Create the service account without default roles or an API key. Returns empty if the JSON
+         * property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun createServiceAccountOnly(): java.util.Optional<Boolean> =
             createServiceAccountOnly.getOptional("create_service_account_only")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun createServiceAccountOnlyOrThrow(): Boolean =
+            createServiceAccountOnly.getRequired("create_service_account_only")
 
         /**
          * Number of seconds until the initial API key expires. If omitted or null, the key does not
          * expire unless the effective organization or project policy requires an expiration. When a
          * policy sets a maximum lifetime, this value must be provided and must not exceed that
          * limit. A non-null value cannot be used when `create_service_account_only` is true.
+         * Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun expiresInSeconds(): Optional<Long> = expiresInSeconds.getOptional("expires_in_seconds")
+        fun expiresInSeconds(): java.util.Optional<Long> =
+            expiresInSeconds.getOptional("expires_in_seconds")
 
         /**
-         * The monthly hard spend limit to set on the API key.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun spendLimit(): Optional<SpendLimit> = spendLimit.getOptional("spend_limit")
+        fun expiresInSecondsOrThrow(): Long = expiresInSeconds.getRequired("expires_in_seconds")
+
+        /**
+         * The monthly hard spend limit to set on the API key. Returns empty if the JSON property is
+         * missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun spendLimit(): java.util.Optional<SpendLimit> = spendLimit.getOptional("spend_limit")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun spendLimitOrThrow(): SpendLimit = spendLimit.getRequired("spend_limit")
 
         /**
          * Returns the raw JSON value of [name].
@@ -513,17 +528,13 @@ private constructor(
                 "spend_limit" to this.spendLimit,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -709,7 +720,7 @@ private constructor(
                 return@apply
             }
 
-            name()
+            nameOrThrow()
             createServiceAccountOnly()
             expiresInSeconds()
             spendLimit().ifPresent { it.validate() }
@@ -786,39 +797,68 @@ private constructor(
         ) : this(currency, interval, thresholdAmount, mutableMapOf())
 
         /**
-         * The currency for the threshold amount. Currently, only `USD` is supported.
+         * The currency for the threshold amount. Currently, only `USD` is supported. The schema
+         * requires this property. Returns empty if the JSON property is missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("USD")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("currency") @ExcludeMissing fun _currency(): JsonValue = currency
+        fun currency(): java.util.Optional<JsonValue> {
+            val raw = currency
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("USD")) ->
+                    throw OpenAIInvalidDataException("`currency` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun currencyOrThrow(): JsonValue = currency().orElseGet { currency.getRequired("currency") }
+
+        @JsonProperty("currency") @ExcludeMissing fun _currency(): JsonField<JsonValue> = currency
 
         /**
          * The time interval for evaluating spend against the threshold. Currently, only `month` is
-         * supported.
+         * supported. The schema requires this property. Returns empty if the JSON property is
+         * missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("month")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("interval") @ExcludeMissing fun _interval(): JsonValue = interval
+        fun interval(): java.util.Optional<JsonValue> {
+            val raw = interval
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("month")) ->
+                    throw OpenAIInvalidDataException("`interval` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
 
         /**
-         * The monthly hard spend limit amount, in USD cents.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun thresholdAmount(): Long = thresholdAmount.getRequired("threshold_amount")
+        fun intervalOrThrow(): JsonValue = interval().orElseGet { interval.getRequired("interval") }
+
+        @JsonProperty("interval") @ExcludeMissing fun _interval(): JsonField<JsonValue> = interval
+
+        /**
+         * The monthly hard spend limit amount, in USD cents. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun thresholdAmount(): java.util.Optional<Long> =
+            thresholdAmount.getOptional("threshold_amount")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun thresholdAmountOrThrow(): Long = thresholdAmount.getRequired("threshold_amount")
 
         /**
          * Returns the raw JSON value of [thresholdAmount].
@@ -851,17 +891,13 @@ private constructor(
                 "threshold_amount" to this.thresholdAmount,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -993,17 +1029,9 @@ private constructor(
                 return@apply
             }
 
-            _currency().let {
-                if (it != JsonValue.from("USD")) {
-                    throw OpenAIInvalidDataException("'currency' is invalid, received $it")
-                }
-            }
-            _interval().let {
-                if (it != JsonValue.from("month")) {
-                    throw OpenAIInvalidDataException("'interval' is invalid, received $it")
-                }
-            }
-            thresholdAmount()
+            currencyOrThrow()
+            intervalOrThrow()
+            thresholdAmountOrThrow()
             validated = true
         }
 

@@ -11,6 +11,7 @@ import com.openai.models.beta.agents.AgentText
 import com.openai.models.beta.agents.AgentTool
 import com.openai.models.beta.agents.MultiAgentConfig
 import com.openai.models.beta.agents.TokenUsage
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -131,7 +132,7 @@ internal class SessionListPageResponseTest {
                 .next("next")
                 .build()
 
-        assertThat(sessionListPageResponse.data())
+        assertThat(sessionListPageResponse.data().getOrNull())
             .containsExactly(
                 AgentSession.builder()
                     .id("id")
@@ -235,7 +236,7 @@ internal class SessionListPageResponseTest {
                     .review(AgentSession.Review.NONE)
                     .build()
             )
-        assertThat(sessionListPageResponse.hasMore()).isEqualTo(true)
+        assertThat(sessionListPageResponse.hasMore()).contains(true)
         assertThat(sessionListPageResponse.next()).contains("next")
 
         val jsonMapper = jsonMapper()

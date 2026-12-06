@@ -96,20 +96,20 @@ internal class PeriodicAutomationTest {
                 .pauseReason(PeriodicAutomation.PauseReason.TARGET_SESSION_FAILED)
                 .build()
 
-        assertThat(periodicAutomation.id()).isEqualTo("id")
-        assertThat(periodicAutomation.createdAt()).isEqualTo(0L)
-        assertThat(periodicAutomation.createdBy()).isEqualTo(AutomationCreatedBy.ofDeveloper())
-        assertThat(periodicAutomation.expression()).isEqualTo("expression")
+        assertThat(periodicAutomation.id()).contains("id")
+        assertThat(periodicAutomation.createdAt()).contains(0L)
+        assertThat(periodicAutomation.createdBy()).contains(AutomationCreatedBy.ofDeveloper())
+        assertThat(periodicAutomation.expression()).contains("expression")
         assertThat(periodicAutomation.metadata())
-            .isEqualTo(
+            .contains(
                 PeriodicAutomation.Metadata.builder()
                     .putAdditionalProperty("foo", JsonValue.from("string"))
                     .build()
             )
-        assertThat(periodicAutomation.name()).isEqualTo("name")
-        assertThat(periodicAutomation.status()).isEqualTo(PeriodicAutomation.Status.ACTIVE)
+        assertThat(periodicAutomation.name()).contains("name")
+        assertThat(periodicAutomation.status()).contains(PeriodicAutomation.Status.ACTIVE)
         assertThat(periodicAutomation.target())
-            .isEqualTo(
+            .contains(
                 AutomationTarget.ofNewSession(
                     AutomationTarget.NewSession.builder()
                         .agent(
@@ -174,9 +174,9 @@ internal class PeriodicAutomationTest {
                         .build()
                 )
             )
-        assertThat(periodicAutomation.timezone()).isEqualTo("timezone")
+        assertThat(periodicAutomation.timezone()).contains("timezone")
         assertThat(periodicAutomation.pauseReason())
-            .contains(PeriodicAutomation.PauseReason.TARGET_SESSION_FAILED)
+            .contains(JsonValue.from("target_session_failed"))
 
         val jsonMapper = jsonMapper()
 

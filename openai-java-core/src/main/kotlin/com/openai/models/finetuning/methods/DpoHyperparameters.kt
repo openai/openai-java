@@ -53,40 +53,59 @@ private constructor(
 
     /**
      * Number of examples in each batch. A larger batch size means that model parameters are updated
-     * less frequently, but with lower variance.
+     * less frequently, but with lower variance. Returns empty if the JSON property is missing or
+     * null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun batchSize(): Optional<BatchSize> = batchSize.getOptional("batch_size")
+    fun batchSize(): java.util.Optional<BatchSize> = batchSize.getOptional("batch_size")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun batchSizeOrThrow(): BatchSize = batchSize.getRequired("batch_size")
 
     /**
      * The beta value for the DPO method. A higher beta value will increase the weight of the
-     * penalty between the policy and reference model.
+     * penalty between the policy and reference model. Returns empty if the JSON property is missing
+     * or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun beta(): Optional<Beta> = beta.getOptional("beta")
+    fun beta(): java.util.Optional<Beta> = beta.getOptional("beta")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun betaOrThrow(): Beta = beta.getRequired("beta")
 
     /**
      * Scaling factor for the learning rate. A smaller learning rate may be useful to avoid
-     * overfitting.
+     * overfitting. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun learningRateMultiplier(): Optional<LearningRateMultiplier> =
+    fun learningRateMultiplier(): java.util.Optional<LearningRateMultiplier> =
         learningRateMultiplier.getOptional("learning_rate_multiplier")
 
     /**
-     * The number of epochs to train the model for. An epoch refers to one full cycle through the
-     * training dataset.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun nEpochs(): Optional<NEpochs> = nEpochs.getOptional("n_epochs")
+    fun learningRateMultiplierOrThrow(): LearningRateMultiplier =
+        learningRateMultiplier.getRequired("learning_rate_multiplier")
+
+    /**
+     * The number of epochs to train the model for. An epoch refers to one full cycle through the
+     * training dataset. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun nEpochs(): java.util.Optional<NEpochs> = nEpochs.getOptional("n_epochs")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun nEpochsOrThrow(): NEpochs = nEpochs.getRequired("n_epochs")
 
     /**
      * Returns the raw JSON value of [batchSize].
@@ -141,17 +160,13 @@ private constructor(
             "n_epochs" to this.nEpochs,
         )
 
-    /**
-     * Returns the legacy additional-properties view.
-     *
-     * @deprecated Use [_allProperties] to access both declared and additional JSON properties. This
-     *   accessor retains its legacy additional-properties behavior.
-     */
-    @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -502,9 +517,9 @@ private constructor(
          */
         interface Visitor<out T> {
 
-            fun visitAuto(auto: JsonValue): T
+            fun visitAuto(auto: JsonValue): T = unknown(JsonValue.from(auto))
 
-            fun visitInteger(integer: Long): T
+            fun visitInteger(integer: Long): T = unknown(JsonValue.from(integer))
 
             /**
              * Maps an unknown variant of [BatchSize] to a value of type [T].
@@ -513,6 +528,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -722,9 +739,9 @@ private constructor(
         /** An interface that defines how to map each variant of [Beta] to a value of type [T]. */
         interface Visitor<out T> {
 
-            fun visitAuto(auto: JsonValue): T
+            fun visitAuto(auto: JsonValue): T = unknown(JsonValue.from(auto))
 
-            fun visitNumber(number: Double): T
+            fun visitNumber(number: Double): T = unknown(JsonValue.from(number))
 
             /**
              * Maps an unknown variant of [Beta] to a value of type [T].
@@ -732,6 +749,8 @@ private constructor(
              * An instance of [Beta] can contain an unknown variant if it was deserialized from data
              * that doesn't match any known variant. For example, if the SDK is on an older version
              * than the API, then the API may respond with new variants that the SDK is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -944,9 +963,9 @@ private constructor(
          */
         interface Visitor<out T> {
 
-            fun visitAuto(auto: JsonValue): T
+            fun visitAuto(auto: JsonValue): T = unknown(JsonValue.from(auto))
 
-            fun visitNumber(number: Double): T
+            fun visitNumber(number: Double): T = unknown(JsonValue.from(number))
 
             /**
              * Maps an unknown variant of [LearningRateMultiplier] to a value of type [T].
@@ -955,6 +974,8 @@ private constructor(
              * deserialized from data that doesn't match any known variant. For example, if the SDK
              * is on an older version than the API, then the API may respond with new variants that
              * the SDK is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -1169,9 +1190,9 @@ private constructor(
          */
         interface Visitor<out T> {
 
-            fun visitAuto(auto: JsonValue): T
+            fun visitAuto(auto: JsonValue): T = unknown(JsonValue.from(auto))
 
-            fun visitInteger(integer: Long): T
+            fun visitInteger(integer: Long): T = unknown(JsonValue.from(integer))
 
             /**
              * Maps an unknown variant of [NEpochs] to a value of type [T].
@@ -1180,6 +1201,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */

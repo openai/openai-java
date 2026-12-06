@@ -59,13 +59,11 @@ private constructor(
      */
     fun include(): Optional<List<ResponseIncludable>> = Optional.ofNullable(include)
 
-    /**
-     * The items to add to the conversation. You may add up to 20 items at a time.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun items(): List<ResponseInputItem> = body.items()
+    /** @see Body.items */
+    fun items(): java.util.Optional<List<ResponseInputItem>> = body.items()
+
+    /** @see Body.itemsOrThrow */
+    fun itemsOrThrow(): List<ResponseInputItem> = body.itemsOrThrow()
 
     /**
      * Returns the raw JSON value of [items].
@@ -428,8 +426,13 @@ private constructor(
          */
         fun addItem(customToolCall: ResponseCustomToolCall) = apply { body.addItem(customToolCall) }
 
-        /** Alias for calling [addItem] with `ResponseInputItem.ofCompactionTrigger()`. */
-        fun addItemCompactionTrigger() = apply { body.addItemCompactionTrigger() }
+        /**
+         * Alias for calling [addItem] with
+         * `ResponseInputItem.ofCompactionTrigger(compactionTrigger)`.
+         */
+        fun addItem(compactionTrigger: ResponseInputItem.CompactionTrigger) = apply {
+            body.addItem(compactionTrigger)
+        }
 
         /** Alias for calling [addItem] with `ResponseInputItem.ofItemReference(itemReference)`. */
         fun addItem(itemReference: ResponseInputItem.ItemReference) = apply {
@@ -627,12 +630,18 @@ private constructor(
         ) : this(items, mutableMapOf())
 
         /**
-         * The items to add to the conversation. You may add up to 20 items at a time.
+         * The items to add to the conversation. You may add up to 20 items at a time. The schema
+         * requires this property. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun items(): List<ResponseInputItem> = items.getRequired("items")
+        fun items(): java.util.Optional<List<ResponseInputItem>> = items.getOptional("items")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun itemsOrThrow(): List<ResponseInputItem> = items.getRequired("items")
 
         /**
          * Returns the raw JSON value of [items].
@@ -659,17 +668,13 @@ private constructor(
         fun _allProperties(): Map<String, JsonValue> =
             collectAllProperties(additionalProperties, "items" to this.items)
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -986,8 +991,12 @@ private constructor(
             fun addItem(customToolCall: ResponseCustomToolCall) =
                 addItem(ResponseInputItem.ofCustomToolCall(customToolCall))
 
-            /** Alias for calling [addItem] with `ResponseInputItem.ofCompactionTrigger()`. */
-            fun addItemCompactionTrigger() = addItem(ResponseInputItem.ofCompactionTrigger())
+            /**
+             * Alias for calling [addItem] with
+             * `ResponseInputItem.ofCompactionTrigger(compactionTrigger)`.
+             */
+            fun addItem(compactionTrigger: ResponseInputItem.CompactionTrigger) =
+                addItem(ResponseInputItem.ofCompactionTrigger(compactionTrigger))
 
             /**
              * Alias for calling [addItem] with `ResponseInputItem.ofItemReference(itemReference)`.
@@ -1076,7 +1085,7 @@ private constructor(
                 return@apply
             }
 
-            items().forEach { it.validate() }
+            itemsOrThrow().forEach { it.validate() }
             validated = true
         }
 

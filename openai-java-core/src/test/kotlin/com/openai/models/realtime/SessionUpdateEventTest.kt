@@ -112,8 +112,8 @@ internal class SessionUpdateEventTest {
                 .build()
 
         assertThat(sessionUpdateEvent.session())
-            .isEqualTo(
-                SessionUpdateEvent.Session.ofRealtimeSessionCreateRequest(
+            .contains(
+                SessionUpdateEvent.Session.ofRealtime(
                     RealtimeSessionCreateRequest.builder()
                         .audio(
                             RealtimeAudioConfig.builder()

@@ -362,9 +362,10 @@ private constructor(
         /** An interface that defines how to map each variant of [Body] to a value of type [T]. */
         interface Visitor<out T> {
 
-            fun visitTitleUpdate(titleUpdate: TitleUpdate): T
+            fun visitTitleUpdate(titleUpdate: TitleUpdate): T = unknown(JsonValue.from(titleUpdate))
 
-            fun visitDescriptionUpdate(descriptionUpdate: DescriptionUpdate): T
+            fun visitDescriptionUpdate(descriptionUpdate: DescriptionUpdate): T =
+                unknown(JsonValue.from(descriptionUpdate))
 
             /**
              * Maps an unknown variant of [Body] to a value of type [T].
@@ -372,6 +373,8 @@ private constructor(
              * An instance of [Body] can contain an unknown variant if it was deserialized from data
              * that doesn't match any known variant. For example, if the SDK is on an older version
              * than the API, then the API may respond with new variants that the SDK is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -444,21 +447,32 @@ private constructor(
             ) : this(title, description, mutableMapOf())
 
             /**
-             * Organization display name, with at least one non-whitespace character.
+             * Organization display name, with at least one non-whitespace character. The schema
+             * requires this property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun title(): String = title.getRequired("title")
+            fun title(): java.util.Optional<String> = title.getOptional("title")
 
             /**
-             * Organization description. Send an empty string to clear it.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun description(): Optional<String> = description.getOptional("description")
+            fun titleOrThrow(): String = title.getRequired("title")
+
+            /**
+             * Organization description. Send an empty string to clear it. Returns empty if the JSON
+             * property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun description(): java.util.Optional<String> = description.getOptional("description")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun descriptionOrThrow(): String = description.getRequired("description")
 
             /**
              * Returns the raw JSON value of [title].
@@ -497,19 +511,13 @@ private constructor(
                     "description" to this.description,
                 )
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -625,7 +633,7 @@ private constructor(
                     return@apply
                 }
 
-                title()
+                titleOrThrow()
                 description()
                 validated = true
             }
@@ -687,21 +695,32 @@ private constructor(
             ) : this(description, title, mutableMapOf())
 
             /**
-             * Organization description. Send an empty string to clear it.
+             * Organization description. Send an empty string to clear it. The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun description(): String = description.getRequired("description")
+            fun description(): java.util.Optional<String> = description.getOptional("description")
 
             /**
-             * Organization display name, with at least one non-whitespace character.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun title(): Optional<String> = title.getOptional("title")
+            fun descriptionOrThrow(): String = description.getRequired("description")
+
+            /**
+             * Organization display name, with at least one non-whitespace character. Returns empty
+             * if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun title(): java.util.Optional<String> = title.getOptional("title")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun titleOrThrow(): String = title.getRequired("title")
 
             /**
              * Returns the raw JSON value of [description].
@@ -740,19 +759,13 @@ private constructor(
                     "title" to this.title,
                 )
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -868,7 +881,7 @@ private constructor(
                     return@apply
                 }
 
-                description()
+                descriptionOrThrow()
                 title()
                 validated = true
             }

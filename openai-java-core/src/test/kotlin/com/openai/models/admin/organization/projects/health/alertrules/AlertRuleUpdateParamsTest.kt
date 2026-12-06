@@ -110,7 +110,7 @@ internal class AlertRuleUpdateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.expectedVersion()).isEqualTo(1L)
+        assertThat(body.expectedVersionOrThrow()).isEqualTo(1L)
         assertThat(body.condition())
             .contains(
                 AlertRuleUpdateParams.Condition.ofErrorRate(
@@ -162,6 +162,6 @@ internal class AlertRuleUpdateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.expectedVersion()).isEqualTo(1L)
+        assertThat(body.expectedVersionOrThrow()).isEqualTo(1L)
     }
 }

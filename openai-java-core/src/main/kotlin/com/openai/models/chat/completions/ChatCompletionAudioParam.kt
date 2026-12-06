@@ -50,23 +50,33 @@ private constructor(
 
     /**
      * Specifies the output audio format. Must be one of `wav`, `mp3`, `flac`, `opus`, or `pcm16`.
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun format(): Format = format.getRequired("format")
+    fun format(): java.util.Optional<Format> = format.getOptional("format")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun formatOrThrow(): Format = format.getRequired("format")
 
     /**
      * The voice the model uses to respond. Supported built-in voices are `alloy`, `ash`, `ballad`,
      * `coral`, `echo`, `fable`, `nova`, `onyx`, `sage`, `shimmer`, `marin`, and `cedar`. You may
      * also provide a custom voice object with an `id`, for example `{ "id": "voice_1234" }`. Custom
      * voices must be created from audio samples. Voices created from text prompts are supported
-     * only in Live.
+     * only in Live. The schema requires this property. Returns empty if the JSON property is
+     * missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun voice(): Voice = voice.getRequired("voice")
+    fun voice(): java.util.Optional<Voice> = voice.getOptional("voice")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun voiceOrThrow(): Voice = voice.getRequired("voice")
 
     /**
      * Returns the raw JSON value of [format].
@@ -98,17 +108,13 @@ private constructor(
     fun _allProperties(): Map<String, JsonValue> =
         collectAllProperties(additionalProperties, "format" to this.format, "voice" to this.voice)
 
-    /**
-     * Returns the legacy additional-properties view.
-     *
-     * @deprecated Use [_allProperties] to access both declared and additional JSON properties. This
-     *   accessor retains its legacy additional-properties behavior.
-     */
-    @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -235,8 +241,8 @@ private constructor(
             return@apply
         }
 
-        format().validate()
-        voice().validate()
+        formatOrThrow().validate()
+        voiceOrThrow().validate()
         validated = true
     }
 
@@ -595,12 +601,13 @@ private constructor(
         /** An interface that defines how to map each variant of [Voice] to a value of type [T]. */
         interface Visitor<out T> {
 
-            fun visitString(string: String): T
+            fun visitString(string: String): T = unknown(JsonValue.from(string))
 
-            fun visitUnionMember1(unionMember1: UnionMember1): T
+            fun visitUnionMember1(unionMember1: UnionMember1): T =
+                unknown(JsonValue.from(unionMember1))
 
             /** Custom voice reference. */
-            fun visitId(id: Id): T
+            fun visitId(id: Id): T = unknown(JsonValue.from(id))
 
             /**
              * Maps an unknown variant of [Voice] to a value of type [T].
@@ -609,6 +616,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -870,13 +879,18 @@ private constructor(
             ) : this(id, mutableMapOf())
 
             /**
-             * The custom voice ID, e.g. `voice_1234`.
+             * The custom voice ID, e.g. `voice_1234`. The schema requires this property. Returns
+             * empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun id(): String = id.getRequired("id")
+            fun id(): java.util.Optional<String> = id.getOptional("id")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun idOrThrow(): String = id.getRequired("id")
 
             /**
              * Returns the raw JSON value of [id].
@@ -901,19 +915,13 @@ private constructor(
             fun _allProperties(): Map<String, JsonValue> =
                 collectAllProperties(additionalProperties, "id" to this.id)
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -1008,7 +1016,7 @@ private constructor(
                     return@apply
                 }
 
-                id()
+                idOrThrow()
                 validated = true
             }
 

@@ -20,11 +20,11 @@ internal class MemoryNoteMetadataTest {
                 .updatedAt(0L)
                 .build()
 
-        assertThat(memoryNoteMetadata.id()).isEqualTo("id")
-        assertThat(memoryNoteMetadata.createdAt()).isEqualTo(0L)
-        assertThat(memoryNoteMetadata.path()).isEqualTo("path")
-        assertThat(memoryNoteMetadata.revision()).isEqualTo(0L)
-        assertThat(memoryNoteMetadata.updatedAt()).isEqualTo(0L)
+        assertThat(memoryNoteMetadata.id()).contains("id")
+        assertThat(memoryNoteMetadata.createdAt()).contains(0L)
+        assertThat(memoryNoteMetadata.path()).contains("path")
+        assertThat(memoryNoteMetadata.revision()).contains(0L)
+        assertThat(memoryNoteMetadata.updatedAt()).contains(0L)
 
         val jsonMapper = jsonMapper()
 

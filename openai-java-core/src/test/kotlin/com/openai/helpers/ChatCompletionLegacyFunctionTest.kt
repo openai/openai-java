@@ -53,9 +53,10 @@ class ChatCompletionLegacyFunctionTest {
         accumulator.accumulate(chunk(1, finish = true))
         accumulator.accumulate(chunk(0, finish = true))
         val result = accumulator.chatCompletion()
-        val calls = result.choices().map { it.message().functionCall().get() }
-        assertThat(calls.map { it.name() }).containsExactly("get_weather", "lookup")
-        assertThat(calls.map { it.arguments() }).containsExactly("{\"city\":\"Paris\"}", "[1]")
+        val calls = result.choicesOrThrow().map { it.messageOrThrow().functionCall().get() }
+        assertThat(calls.map { it.nameOrThrow() }).containsExactly("get_weather", "lookup")
+        assertThat(calls.map { it.argumentsOrThrow() })
+            .containsExactly("{\"city\":\"Paris\"}", "[1]")
         assertThat(calls[0]._additionalProperties().keys)
             .containsExactlyInAnyOrder("first", "second")
         accumulator.accumulate(
@@ -73,8 +74,8 @@ class ChatCompletionLegacyFunctionTest {
                 )
                 .build()
         )
-        assertThat(accumulator.chatCompletion().choices()).isEqualTo(result.choices())
-        assertThat(accumulator.chatCompletion().usage().get().totalTokens()).isEqualTo(8)
+        assertThat(accumulator.chatCompletion().choicesOrThrow()).isEqualTo(result.choicesOrThrow())
+        assertThat(accumulator.chatCompletion().usage().get().totalTokensOrThrow()).isEqualTo(8)
         assertThat(result.usage()).isEmpty()
     }
 
@@ -87,12 +88,12 @@ class ChatCompletionLegacyFunctionTest {
         assertThat(
                 accumulator
                     .chatCompletion()
-                    .choices()
+                    .choicesOrThrow()
                     .single()
-                    .message()
+                    .messageOrThrow()
                     .functionCall()
                     .get()
-                    .arguments() == "x".repeat(20000)
+                    .argumentsOrThrow() == "x".repeat(20000)
             )
             .describedAs("all legacy argument fragments retained")
             .isTrue()

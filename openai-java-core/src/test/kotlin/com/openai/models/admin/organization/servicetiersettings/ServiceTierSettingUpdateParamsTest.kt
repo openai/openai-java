@@ -18,7 +18,7 @@ internal class ServiceTierSettingUpdateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.enabledTiers())
+        assertThat(body.enabledTiersOrThrow())
             .isEqualTo(ServiceTierSettingUpdateParams.EnabledTiers.ofAll())
     }
 }

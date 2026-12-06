@@ -43,29 +43,43 @@ private constructor(
 
     /**
      * The cumulative billable duration in whole seconds. When present, the active and paused
-     * breakdown adds up to this total.
+     * breakdown adds up to this total. The schema requires this property. Returns empty if the JSON
+     * property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun seconds(): Double = seconds.getRequired("seconds")
+    fun seconds(): java.util.Optional<Double> = seconds.getOptional("seconds")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun secondsOrThrow(): Double = seconds.getRequired("seconds")
 
     /**
      * The remaining billable seconds attributed to active audio and any unused prepaid duration.
+     * Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun activeSeconds(): Optional<Long> = activeSeconds.getOptional("active_seconds")
+    fun activeSeconds(): java.util.Optional<Long> = activeSeconds.getOptional("active_seconds")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun activeSecondsOrThrow(): Long = activeSeconds.getRequired("active_seconds")
 
     /**
      * Billable time attributed to paused inference at the configured rate, rounded down to whole
-     * seconds.
+     * seconds. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun pausedSeconds(): Optional<Long> = pausedSeconds.getOptional("paused_seconds")
+    fun pausedSeconds(): java.util.Optional<Long> = pausedSeconds.getOptional("paused_seconds")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun pausedSecondsOrThrow(): Long = pausedSeconds.getRequired("paused_seconds")
 
     /**
      * Returns the raw JSON value of [seconds].
@@ -113,17 +127,13 @@ private constructor(
             "paused_seconds" to this.pausedSeconds,
         )
 
-    /**
-     * Returns the legacy additional-properties view.
-     *
-     * @deprecated Use [_allProperties] to access both declared and additional JSON properties. This
-     *   accessor retains its legacy additional-properties behavior.
-     */
-    @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -259,7 +269,7 @@ private constructor(
             return@apply
         }
 
-        seconds()
+        secondsOrThrow()
         activeSeconds()
         pausedSeconds()
         validated = true

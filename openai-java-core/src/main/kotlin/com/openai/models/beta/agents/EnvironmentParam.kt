@@ -219,15 +219,15 @@ private constructor(
     interface Visitor<out T> {
 
         /** Runs the agent without an execution environment. */
-        fun visitNone(none: JsonValue): T
+        fun visitNone(none: JsonValue): T = unknown(JsonValue.from(none))
 
         /**
          * An existing OpenAI-hosted environment or new inline/template-based hosted configuration.
          */
-        fun visitOpenAIHosted(openaiHosted: OpenAIHosted): T
+        fun visitOpenAIHosted(openaiHosted: OpenAIHosted): T = unknown(JsonValue.from(openaiHosted))
 
         /** An application-hosted environment configured inline. */
-        fun visitSelfHosted(selfHosted: SelfHosted): T
+        fun visitSelfHosted(selfHosted: SelfHosted): T = unknown(JsonValue.from(selfHosted))
 
         /**
          * Maps an unknown variant of [EnvironmentParam] to a value of type [T].
@@ -236,6 +236,8 @@ private constructor(
          * from data that doesn't match any known variant. For example, if the SDK is on an older
          * version than the API, then the API may respond with new variants that the SDK is unaware
          * of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -360,120 +362,207 @@ private constructor(
         )
 
         /**
-         * The type of the object. Always `openai_hosted`.
+         * The type of the object. Always `openai_hosted`. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("openai_hosted")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("openai_hosted")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Directories that contain capabilities exposed to the agent. Defaults to an empty list.
+         * Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun capabilityDirectories(): Optional<List<String>> =
+        fun capabilityDirectories(): java.util.Optional<List<String>> =
             capabilityDirectories.getOptional("capability_directories")
 
         /**
-         * The hosted container size. Omission selects the medium tier.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun containerSize(): Optional<ContainerSize> = containerSize.getOptional("container_size")
+        fun capabilityDirectoriesOrThrow(): List<String> =
+            capabilityDirectories.getRequired("capability_directories")
+
+        /**
+         * The hosted container size. Omission selects the medium tier. Returns empty if the JSON
+         * property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun containerSize(): java.util.Optional<ContainerSize> =
+            containerSize.getOptional("container_size")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun containerSizeOrThrow(): ContainerSize = containerSize.getRequired("container_size")
 
         /**
          * Desktop provisioning. Omission or null inherits the template setting, or defaults to
-         * disabled.
+         * disabled. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun desktop(): Optional<Desktop> = desktop.getOptional("desktop")
+        fun desktop(): java.util.Optional<Desktop> = desktop.getOptional("desktop")
 
         /**
-         * Environment variables made available to the agent.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun env(): Optional<Env> = env.getOptional("env")
+        fun desktopOrThrow(): Desktop = desktop.getRequired("desktop")
+
+        /**
+         * Environment variables made available to the agent. Returns empty if the JSON property is
+         * missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun env(): java.util.Optional<Env> = env.getOptional("env")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun envOrThrow(): Env = env.getRequired("env")
 
         /**
          * An existing prewarmed environment. Cannot be combined with a template or inline
-         * configuration.
+         * configuration. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun environmentId(): Optional<String> = environmentId.getOptional("environment_id")
+        fun environmentId(): java.util.Optional<String> =
+            environmentId.getOptional("environment_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun environmentIdOrThrow(): String = environmentId.getRequired("environment_id")
 
         /**
          * A reusable hosted template applied before inline session configuration. Omitted fields
-         * inherit the template; network overrides cannot broaden its policy.
+         * inherit the template; network overrides cannot broaden its policy. Returns empty if the
+         * JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun environmentTemplateId(): Optional<String> =
+        fun environmentTemplateId(): java.util.Optional<String> =
             environmentTemplateId.getOptional("environment_template_id")
 
         /**
-         * Files available before the agent starts. Defaults to an empty list.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun files(): Optional<List<HostedEnvironmentFileParam>> = files.getOptional("files")
+        fun environmentTemplateIdOrThrow(): String =
+            environmentTemplateId.getRequired("environment_template_id")
+
+        /**
+         * Files available before the agent starts. Defaults to an empty list. Returns empty if the
+         * JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun files(): java.util.Optional<List<HostedEnvironmentFileParam>> =
+            files.getOptional("files")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun filesOrThrow(): List<HostedEnvironmentFileParam> = files.getRequired("files")
 
         /**
          * Network access policy for the environment. If omitted, the API version determines whether
-         * network access is enabled or disabled.
+         * network access is enabled or disabled. Returns empty if the JSON property is missing or
+         * null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun network(): Optional<Network> = network.getOptional("network")
+        fun network(): java.util.Optional<Network> = network.getOptional("network")
 
         /**
-         * Packages to install in the environment. Defaults to empty package lists.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun packages(): Optional<Packages> = packages.getOptional("packages")
+        fun networkOrThrow(): Network = network.getRequired("network")
 
         /**
-         * Plugins provided as inline ZIP archives. Defaults to an empty list.
+         * Packages to install in the environment. Defaults to empty package lists. Returns empty if
+         * the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun plugins(): Optional<List<HostedPluginParam>> = plugins.getOptional("plugins")
+        fun packages(): java.util.Optional<Packages> = packages.getOptional("packages")
 
         /**
-         * Ordered, confidential setup commands. Command bodies are never returned.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun setupCommands(): Optional<List<SetupCommandParam>> =
+        fun packagesOrThrow(): Packages = packages.getRequired("packages")
+
+        /**
+         * Plugins provided as inline ZIP archives. Defaults to an empty list. Returns empty if the
+         * JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun plugins(): java.util.Optional<List<HostedPluginParam>> = plugins.getOptional("plugins")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun pluginsOrThrow(): List<HostedPluginParam> = plugins.getRequired("plugins")
+
+        /**
+         * Ordered, confidential setup commands. Command bodies are never returned. Returns empty if
+         * the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun setupCommands(): java.util.Optional<List<SetupCommandParam>> =
             setupCommands.getOptional("setup_commands")
 
         /**
-         * Skills referenced by ID or provided as inline ZIP archives. Defaults to an empty list.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun skills(): Optional<List<HostedSkillParam>> = skills.getOptional("skills")
+        fun setupCommandsOrThrow(): List<SetupCommandParam> =
+            setupCommands.getRequired("setup_commands")
+
+        /**
+         * Skills referenced by ID or provided as inline ZIP archives. Defaults to an empty list.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun skills(): java.util.Optional<List<HostedSkillParam>> = skills.getOptional("skills")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun skillsOrThrow(): List<HostedSkillParam> = skills.getRequired("skills")
 
         /**
          * Returns the raw JSON value of [capabilityDirectories].
@@ -611,17 +700,13 @@ private constructor(
                 "skills" to this.skills,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -1044,11 +1129,7 @@ private constructor(
                 return@apply
             }
 
-            _type().let {
-                if (it != JsonValue.from("openai_hosted")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            typeOrThrow()
             capabilityDirectories()
             containerSize().ifPresent { it.validate() }
             desktop().ifPresent { it.validate() }
@@ -1261,13 +1342,18 @@ private constructor(
             ) : this(enabled, mutableMapOf())
 
             /**
-             * Whether to provision the desktop and its browser proxy.
+             * Whether to provision the desktop and its browser proxy. The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun enabled(): Boolean = enabled.getRequired("enabled")
+            fun enabled(): java.util.Optional<Boolean> = enabled.getOptional("enabled")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun enabledOrThrow(): Boolean = enabled.getRequired("enabled")
 
             /**
              * Returns the raw JSON value of [enabled].
@@ -1292,19 +1378,13 @@ private constructor(
             fun _allProperties(): Map<String, JsonValue> =
                 collectAllProperties(additionalProperties, "enabled" to this.enabled)
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -1400,7 +1480,7 @@ private constructor(
                     return@apply
                 }
 
-                enabled()
+                enabledOrThrow()
                 validated = true
             }
 
@@ -1457,18 +1537,12 @@ private constructor(
             fun _allProperties(): Map<String, JsonValue> =
                 collectAllProperties(additionalProperties)
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -1603,33 +1677,52 @@ private constructor(
             ) : this(access, allowedDomains, blockedDomains, mutableMapOf())
 
             /**
-             * The environment's network access mode.
+             * The environment's network access mode. The schema requires this property. Returns
+             * empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun access(): Access = access.getRequired("access")
+            fun access(): java.util.Optional<Access> = access.getOptional("access")
 
             /**
-             * Domains the environment may access when network access is restricted.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun allowedDomains(): Optional<List<String>> =
+            fun accessOrThrow(): Access = access.getRequired("access")
+
+            /**
+             * Domains the environment may access when network access is restricted. Returns empty
+             * if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun allowedDomains(): java.util.Optional<List<String>> =
                 allowedDomains.getOptional("allowed_domains")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun allowedDomainsOrThrow(): List<String> =
+                allowedDomains.getRequired("allowed_domains")
 
             /**
              * Domains blocked for both executor and browser when access is restricted. A nonempty
              * list requires `access: restricted` and cannot be combined with nonempty
-             * `allowed_domains`. Wildcard domains are not supported.
+             * `allowed_domains`. Wildcard domains are not supported. Returns empty if the JSON
+             * property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun blockedDomains(): Optional<List<String>> =
+            fun blockedDomains(): java.util.Optional<List<String>> =
                 blockedDomains.getOptional("blocked_domains")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun blockedDomainsOrThrow(): List<String> =
+                blockedDomains.getRequired("blocked_domains")
 
             /**
              * Returns the raw JSON value of [access].
@@ -1679,19 +1772,13 @@ private constructor(
                     "blocked_domains" to this.blockedDomains,
                 )
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -1866,7 +1953,7 @@ private constructor(
                     return@apply
                 }
 
-                access().validate()
+                accessOrThrow().validate()
                 allowedDomains()
                 blockedDomains()
                 validated = true
@@ -2095,28 +2182,46 @@ private constructor(
             ) : this(npm, python, system, mutableMapOf())
 
             /**
-             * npm packages to install globally. Defaults to an empty list.
+             * npm packages to install globally. Defaults to an empty list. Returns empty if the
+             * JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun npm(): Optional<List<String>> = npm.getOptional("npm")
+            fun npm(): java.util.Optional<List<String>> = npm.getOptional("npm")
 
             /**
-             * Python packages to install. Defaults to an empty list.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun python(): Optional<List<String>> = python.getOptional("python")
+            fun npmOrThrow(): List<String> = npm.getRequired("npm")
 
             /**
-             * System packages to install. Defaults to an empty list.
+             * Python packages to install. Defaults to an empty list. Returns empty if the JSON
+             * property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun system(): Optional<List<String>> = system.getOptional("system")
+            fun python(): java.util.Optional<List<String>> = python.getOptional("python")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun pythonOrThrow(): List<String> = python.getRequired("python")
+
+            /**
+             * System packages to install. Defaults to an empty list. Returns empty if the JSON
+             * property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun system(): java.util.Optional<List<String>> = system.getOptional("system")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun systemOrThrow(): List<String> = system.getRequired("system")
 
             /**
              * Returns the raw JSON value of [npm].
@@ -2160,19 +2265,13 @@ private constructor(
                     "system" to this.system,
                 )
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -2454,34 +2553,60 @@ private constructor(
         ) : this(type, workspaceDirectory, capabilityDirectories, mutableMapOf())
 
         /**
-         * The type of the object. Always `self_hosted`.
+         * The type of the object. Always `self_hosted`. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("self_hosted")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("self_hosted")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
 
         /**
-         * Absolute project directory inside the self-hosted environment.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun workspaceDirectory(): String = workspaceDirectory.getRequired("workspace_directory")
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * Absolute project directory inside the self-hosted environment. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun workspaceDirectory(): java.util.Optional<String> =
+            workspaceDirectory.getOptional("workspace_directory")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun workspaceDirectoryOrThrow(): String =
+            workspaceDirectory.getRequired("workspace_directory")
 
         /**
          * Directories that contain capabilities exposed to the agent. Defaults to an empty list.
+         * Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun capabilityDirectories(): Optional<List<String>> =
+        fun capabilityDirectories(): java.util.Optional<List<String>> =
             capabilityDirectories.getOptional("capability_directories")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun capabilityDirectoriesOrThrow(): List<String> =
+            capabilityDirectories.getRequired("capability_directories")
 
         /**
          * Returns the raw JSON value of [workspaceDirectory].
@@ -2524,17 +2649,13 @@ private constructor(
                 "capability_directories" to this.capabilityDirectories,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -2689,12 +2810,8 @@ private constructor(
                 return@apply
             }
 
-            _type().let {
-                if (it != JsonValue.from("self_hosted")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
-            workspaceDirectory()
+            typeOrThrow()
+            workspaceDirectoryOrThrow()
             capabilityDirectories()
             validated = true
         }

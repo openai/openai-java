@@ -52,7 +52,7 @@ internal class AgentSessionAccessProgramsTest {
                     selected,
                 )
             for (session in listOf(omitted, empty)) {
-                assertThat(session.accessPrograms().get().cyber())
+                assertThat(session.accessProgramsOrThrow().cyberOrThrow())
                     .isEqualTo(AgentSession.AccessPrograms.Cyber.DAYBREAK_BLUE)
             }
 
@@ -84,7 +84,7 @@ internal class AgentSessionAccessProgramsTest {
                     standard,
                     standard,
                 )
-            assertThat(explicit.accessPrograms().get().cyber())
+            assertThat(explicit.accessProgramsOrThrow().cyberOrThrow())
                 .isEqualTo(AgentSession.AccessPrograms.Cyber.STANDARD)
         } finally {
             client.close()

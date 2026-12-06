@@ -27,7 +27,7 @@ private constructor(
     private val id: JsonField<String>,
     private val createdAt: JsonField<Long>,
     private val object_: JsonValue,
-    private val output: JsonField<List<ResponseOutputItem>>,
+    private val output: JsonField<List<ResponseItem>>,
     private val usage: JsonField<ResponseUsage>,
     private val image: JsonField<Image>,
     private val safetyIdentifier: JsonField<String>,
@@ -42,7 +42,7 @@ private constructor(
         @JsonProperty("object") @ExcludeMissing object_: JsonValue = JsonMissing.of(),
         @JsonProperty("output")
         @ExcludeMissing
-        output: JsonField<List<ResponseOutputItem>> = JsonMissing.of(),
+        output: JsonField<List<ResponseItem>> = JsonMissing.of(),
         @JsonProperty("usage") @ExcludeMissing usage: JsonField<ResponseUsage> = JsonMissing.of(),
         @JsonProperty("image") @ExcludeMissing image: JsonField<Image> = JsonMissing.of(),
         @JsonProperty("safety_identifier")
@@ -64,72 +64,118 @@ private constructor(
     )
 
     /**
-     * The unique identifier for the compacted response.
+     * The unique identifier for the compacted response. The schema requires this property. Returns
+     * empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun id(): String = id.getRequired("id")
+    fun id(): java.util.Optional<String> = id.getOptional("id")
 
     /**
-     * Unix timestamp (in seconds) when the compacted conversation was created.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun createdAt(): Long = createdAt.getRequired("created_at")
+    fun idOrThrow(): String = id.getRequired("id")
 
     /**
-     * The object type. Always `response.compaction`.
+     * Unix timestamp (in seconds) when the compacted conversation was created. The schema requires
+     * this property. Returns empty if the JSON property is missing or null.
      *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("response.compaction")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    @JsonProperty("object") @ExcludeMissing fun _object_(): JsonValue = object_
+    fun createdAt(): java.util.Optional<Long> = createdAt.getOptional("created_at")
 
     /**
-     * The compacted list of output items. This is a list of all user messages, followed by a single
-     * compaction item.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun output(): List<ResponseOutputItem> = output.getRequired("output")
+    fun createdAtOrThrow(): Long = createdAt.getRequired("created_at")
 
     /**
-     * Token accounting for the compaction pass, including cached, reasoning, and total tokens.
+     * The object type. Always `response.compaction`. The schema requires this property. Returns
+     * empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun usage(): ResponseUsage = usage.getRequired("usage")
+    fun object_(): java.util.Optional<JsonValue> {
+        val raw = object_
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("response.compaction")) ->
+                throw OpenAIInvalidDataException("`object` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
 
     /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun image(): Optional<Image> = image.getOptional("image")
+    fun object_OrThrow(): JsonValue = object_().orElseGet { object_.getRequired("object") }
+
+    @JsonProperty("object") @ExcludeMissing fun _object_(): JsonField<JsonValue> = object_
 
     /**
-     * A stable identifier that was used for safety monitoring and abuse detection.
+     * The compacted list of output items. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun safetyIdentifier(): Optional<String> = safetyIdentifier.getOptional("safety_identifier")
+    fun output(): java.util.Optional<List<ResponseItem>> = output.getOptional("output")
 
     /**
-     * The service tier used for compaction, when reported.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun serviceTier(): Optional<String> = serviceTier.getOptional("service_tier")
+    fun outputOrThrow(): List<ResponseItem> = output.getRequired("output")
+
+    /**
+     * Token accounting for the compaction pass, including cached, reasoning, and total tokens. The
+     * schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun usage(): java.util.Optional<ResponseUsage> = usage.getOptional("usage")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun usageOrThrow(): ResponseUsage = usage.getRequired("usage")
+
+    /**
+     * Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun image(): java.util.Optional<Image> = image.getOptional("image")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun imageOrThrow(): Image = image.getRequired("image")
+
+    /**
+     * A stable identifier that was used for safety monitoring and abuse detection. Returns empty if
+     * the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun safetyIdentifier(): java.util.Optional<String> =
+        safetyIdentifier.getOptional("safety_identifier")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun safetyIdentifierOrThrow(): String = safetyIdentifier.getRequired("safety_identifier")
+
+    /**
+     * The service tier used for compaction, when reported. Returns empty if the JSON property is
+     * missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun serviceTier(): java.util.Optional<String> = serviceTier.getOptional("service_tier")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun serviceTierOrThrow(): String = serviceTier.getRequired("service_tier")
 
     /**
      * Returns the raw JSON value of [id].
@@ -150,9 +196,7 @@ private constructor(
      *
      * Unlike [output], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("output")
-    @ExcludeMissing
-    fun _output(): JsonField<List<ResponseOutputItem>> = output
+    @JsonProperty("output") @ExcludeMissing fun _output(): JsonField<List<ResponseItem>> = output
 
     /**
      * Returns the raw JSON value of [usage].
@@ -213,17 +257,13 @@ private constructor(
             "service_tier" to this.serviceTier,
         )
 
-    /**
-     * Returns the legacy additional-properties view.
-     *
-     * @deprecated Use [_allProperties] to access both declared and additional JSON properties. This
-     *   accessor retains its legacy additional-properties behavior.
-     */
-    @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -249,7 +289,7 @@ private constructor(
         private var id: JsonField<String>? = null
         private var createdAt: JsonField<Long>? = null
         private var object_: JsonValue = JsonValue.from("response.compaction")
-        private var output: JsonField<MutableList<ResponseOutputItem>>? = null
+        private var output: JsonField<MutableList<ResponseItem>>? = null
         private var usage: JsonField<ResponseUsage>? = null
         private var image: JsonField<Image> = JsonMissing.of()
         private var safetyIdentifier: JsonField<String> = JsonMissing.of()
@@ -305,196 +345,198 @@ private constructor(
          */
         fun object_(object_: JsonValue) = apply { this.object_ = object_ }
 
-        /**
-         * The compacted list of output items. This is a list of all user messages, followed by a
-         * single compaction item.
-         */
-        fun output(output: List<ResponseOutputItem>) = output(JsonField.of(output))
+        /** The compacted list of output items. */
+        fun output(output: List<ResponseItem>) = output(JsonField.of(output))
 
         /**
          * Sets [Builder.output] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.output] with a well-typed `List<ResponseOutputItem>`
-         * value instead. This method is primarily for setting the field to an undocumented or not
-         * yet supported value.
+         * You should usually call [Builder.output] with a well-typed `List<ResponseItem>` value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun output(output: JsonField<List<ResponseOutputItem>>) = apply {
+        fun output(output: JsonField<List<ResponseItem>>) = apply {
             this.output = output.map { it.toMutableList() }
         }
 
         /**
-         * Adds a single [ResponseOutputItem] to [Builder.output].
+         * Adds a single [ResponseItem] to [Builder.output].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addOutput(output: ResponseOutputItem) = apply {
+        fun addOutput(output: ResponseItem) = apply {
             this.output =
                 (this.output ?: JsonField.of(mutableListOf())).also {
                     checkKnown("output", it).add(output)
                 }
         }
 
-        /** Alias for calling [addOutput] with `ResponseOutputItem.ofMessage(message)`. */
-        fun addOutput(message: ResponseOutputMessage) =
-            addOutput(ResponseOutputItem.ofMessage(message))
+        /**
+         * Alias for calling [addOutput] with
+         * `ResponseItem.ofResponseInputMessageItem(responseInputMessageItem)`.
+         */
+        fun addOutput(responseInputMessageItem: ResponseInputMessageItem) =
+            addOutput(ResponseItem.ofResponseInputMessageItem(responseInputMessageItem))
 
         /**
-         * Alias for calling [addOutput] with `ResponseOutputItem.ofFileSearchCall(fileSearchCall)`.
+         * Alias for calling [addOutput] with
+         * `ResponseItem.ofResponseOutputMessage(responseOutputMessage)`.
          */
+        fun addOutput(responseOutputMessage: ResponseOutputMessage) =
+            addOutput(ResponseItem.ofResponseOutputMessage(responseOutputMessage))
+
+        /** Alias for calling [addOutput] with `ResponseItem.ofFileSearchCall(fileSearchCall)`. */
         fun addOutput(fileSearchCall: ResponseFileSearchToolCall) =
-            addOutput(ResponseOutputItem.ofFileSearchCall(fileSearchCall))
+            addOutput(ResponseItem.ofFileSearchCall(fileSearchCall))
 
-        /** Alias for calling [addOutput] with `ResponseOutputItem.ofFunctionCall(functionCall)`. */
-        fun addOutput(functionCall: ResponseFunctionToolCall) =
-            addOutput(ResponseOutputItem.ofFunctionCall(functionCall))
-
-        /**
-         * Alias for calling [addOutput] with
-         * `ResponseOutputItem.ofFunctionCallOutput(functionCallOutput)`.
-         */
-        fun addOutput(functionCallOutput: ResponseFunctionToolCallOutputItem) =
-            addOutput(ResponseOutputItem.ofFunctionCallOutput(functionCallOutput))
-
-        /**
-         * Alias for calling [addOutput] with `ResponseOutputItem.ofWebSearchCall(webSearchCall)`.
-         */
-        fun addOutput(webSearchCall: ResponseFunctionWebSearch) =
-            addOutput(ResponseOutputItem.ofWebSearchCall(webSearchCall))
-
-        /** Alias for calling [addOutput] with `ResponseOutputItem.ofComputerCall(computerCall)`. */
+        /** Alias for calling [addOutput] with `ResponseItem.ofComputerCall(computerCall)`. */
         fun addOutput(computerCall: ResponseComputerToolCall) =
-            addOutput(ResponseOutputItem.ofComputerCall(computerCall))
+            addOutput(ResponseItem.ofComputerCall(computerCall))
 
         /**
          * Alias for calling [addOutput] with
-         * `ResponseOutputItem.ofComputerCallOutput(computerCallOutput)`.
+         * `ResponseItem.ofComputerCallOutput(computerCallOutput)`.
          */
         fun addOutput(computerCallOutput: ResponseComputerToolCallOutputItem) =
-            addOutput(ResponseOutputItem.ofComputerCallOutput(computerCallOutput))
+            addOutput(ResponseItem.ofComputerCallOutput(computerCallOutput))
 
-        /** Alias for calling [addOutput] with `ResponseOutputItem.ofReasoning(reasoning)`. */
-        fun addOutput(reasoning: ResponseReasoningItem) =
-            addOutput(ResponseOutputItem.ofReasoning(reasoning))
+        /** Alias for calling [addOutput] with `ResponseItem.ofWebSearchCall(webSearchCall)`. */
+        fun addOutput(webSearchCall: ResponseFunctionWebSearch) =
+            addOutput(ResponseItem.ofWebSearchCall(webSearchCall))
 
-        /** Alias for calling [addOutput] with `ResponseOutputItem.ofProgram(program)`. */
-        fun addOutput(program: ResponseOutputItem.Program) =
-            addOutput(ResponseOutputItem.ofProgram(program))
-
-        /**
-         * Alias for calling [addOutput] with `ResponseOutputItem.ofProgramOutput(programOutput)`.
-         */
-        fun addOutput(programOutput: ResponseOutputItem.ProgramOutput) =
-            addOutput(ResponseOutputItem.ofProgramOutput(programOutput))
-
-        /**
-         * Alias for calling [addOutput] with `ResponseOutputItem.ofToolSearchCall(toolSearchCall)`.
-         */
-        fun addOutput(toolSearchCall: ResponseToolSearchCall) =
-            addOutput(ResponseOutputItem.ofToolSearchCall(toolSearchCall))
+        /** Alias for calling [addOutput] with `ResponseItem.ofFunctionCall(functionCall)`. */
+        fun addOutput(functionCall: ResponseFunctionToolCallItem) =
+            addOutput(ResponseItem.ofFunctionCall(functionCall))
 
         /**
          * Alias for calling [addOutput] with
-         * `ResponseOutputItem.ofToolSearchOutput(toolSearchOutput)`.
+         * `ResponseItem.ofFunctionCallOutput(functionCallOutput)`.
+         */
+        fun addOutput(functionCallOutput: ResponseFunctionToolCallOutputItem) =
+            addOutput(ResponseItem.ofFunctionCallOutput(functionCallOutput))
+
+        /** Alias for calling [addOutput] with `ResponseItem.ofToolSearchCall(toolSearchCall)`. */
+        fun addOutput(toolSearchCall: ResponseToolSearchCall) =
+            addOutput(ResponseItem.ofToolSearchCall(toolSearchCall))
+
+        /**
+         * Alias for calling [addOutput] with `ResponseItem.ofToolSearchOutput(toolSearchOutput)`.
          */
         fun addOutput(toolSearchOutput: ResponseToolSearchOutputItem) =
-            addOutput(ResponseOutputItem.ofToolSearchOutput(toolSearchOutput))
+            addOutput(ResponseItem.ofToolSearchOutput(toolSearchOutput))
+
+        /** Alias for calling [addOutput] with `ResponseItem.ofAdditionalTools(additionalTools)`. */
+        fun addOutput(additionalTools: ResponseItem.AdditionalTools) =
+            addOutput(ResponseItem.ofAdditionalTools(additionalTools))
 
         /**
          * Alias for calling [addOutput] with
-         * `ResponseOutputItem.ofAdditionalTools(additionalTools)`.
+         * `ResponseItem.ofConfigurationUpdate(configurationUpdate)`.
          */
-        fun addOutput(additionalTools: ResponseOutputItem.AdditionalTools) =
-            addOutput(ResponseOutputItem.ofAdditionalTools(additionalTools))
+        fun addOutput(configurationUpdate: ResponseConfigurationUpdateItem) =
+            addOutput(ResponseItem.ofConfigurationUpdate(configurationUpdate))
 
-        /** Alias for calling [addOutput] with `ResponseOutputItem.ofCompaction(compaction)`. */
+        /**
+         * Alias for calling [addOutput] with the following:
+         * ```java
+         * ResponseConfigurationUpdateItem.builder()
+         *     .id(id)
+         *     .build()
+         * ```
+         */
+        fun addConfigurationUpdateOutput(id: String) =
+            addOutput(ResponseConfigurationUpdateItem.builder().id(id).build())
+
+        /** Alias for calling [addOutput] with `ResponseItem.ofReasoning(reasoning)`. */
+        fun addOutput(reasoning: ResponseReasoningItem) =
+            addOutput(ResponseItem.ofReasoning(reasoning))
+
+        /** Alias for calling [addOutput] with `ResponseItem.ofProgram(program)`. */
+        fun addOutput(program: ResponseItem.Program) = addOutput(ResponseItem.ofProgram(program))
+
+        /** Alias for calling [addOutput] with `ResponseItem.ofProgramOutput(programOutput)`. */
+        fun addOutput(programOutput: ResponseItem.ProgramOutput) =
+            addOutput(ResponseItem.ofProgramOutput(programOutput))
+
+        /** Alias for calling [addOutput] with `ResponseItem.ofCompaction(compaction)`. */
         fun addOutput(compaction: ResponseCompactionItem) =
-            addOutput(ResponseOutputItem.ofCompaction(compaction))
+            addOutput(ResponseItem.ofCompaction(compaction))
 
         /**
          * Alias for calling [addOutput] with
-         * `ResponseOutputItem.ofImageGenerationCall(imageGenerationCall)`.
+         * `ResponseItem.ofImageGenerationCall(imageGenerationCall)`.
          */
-        fun addOutput(imageGenerationCall: ResponseOutputItem.ImageGenerationCall) =
-            addOutput(ResponseOutputItem.ofImageGenerationCall(imageGenerationCall))
+        fun addOutput(imageGenerationCall: ResponseItem.ImageGenerationCall) =
+            addOutput(ResponseItem.ofImageGenerationCall(imageGenerationCall))
 
         /**
          * Alias for calling [addOutput] with
-         * `ResponseOutputItem.ofCodeInterpreterCall(codeInterpreterCall)`.
+         * `ResponseItem.ofCodeInterpreterCall(codeInterpreterCall)`.
          */
         fun addOutput(codeInterpreterCall: ResponseCodeInterpreterToolCall) =
-            addOutput(ResponseOutputItem.ofCodeInterpreterCall(codeInterpreterCall))
+            addOutput(ResponseItem.ofCodeInterpreterCall(codeInterpreterCall))
 
-        /**
-         * Alias for calling [addOutput] with `ResponseOutputItem.ofLocalShellCall(localShellCall)`.
-         */
-        fun addOutput(localShellCall: ResponseOutputItem.LocalShellCall) =
-            addOutput(ResponseOutputItem.ofLocalShellCall(localShellCall))
+        /** Alias for calling [addOutput] with `ResponseItem.ofLocalShellCall(localShellCall)`. */
+        fun addOutput(localShellCall: ResponseItem.LocalShellCall) =
+            addOutput(ResponseItem.ofLocalShellCall(localShellCall))
 
         /**
          * Alias for calling [addOutput] with
-         * `ResponseOutputItem.ofLocalShellCallOutput(localShellCallOutput)`.
+         * `ResponseItem.ofLocalShellCallOutput(localShellCallOutput)`.
          */
-        fun addOutput(localShellCallOutput: ResponseOutputItem.LocalShellCallOutput) =
-            addOutput(ResponseOutputItem.ofLocalShellCallOutput(localShellCallOutput))
+        fun addOutput(localShellCallOutput: ResponseItem.LocalShellCallOutput) =
+            addOutput(ResponseItem.ofLocalShellCallOutput(localShellCallOutput))
 
-        /** Alias for calling [addOutput] with `ResponseOutputItem.ofShellCall(shellCall)`. */
+        /** Alias for calling [addOutput] with `ResponseItem.ofShellCall(shellCall)`. */
         fun addOutput(shellCall: ResponseFunctionShellToolCall) =
-            addOutput(ResponseOutputItem.ofShellCall(shellCall))
+            addOutput(ResponseItem.ofShellCall(shellCall))
 
-        /**
-         * Alias for calling [addOutput] with
-         * `ResponseOutputItem.ofShellCallOutput(shellCallOutput)`.
-         */
+        /** Alias for calling [addOutput] with `ResponseItem.ofShellCallOutput(shellCallOutput)`. */
         fun addOutput(shellCallOutput: ResponseFunctionShellToolCallOutput) =
-            addOutput(ResponseOutputItem.ofShellCallOutput(shellCallOutput))
+            addOutput(ResponseItem.ofShellCallOutput(shellCallOutput))
 
-        /**
-         * Alias for calling [addOutput] with `ResponseOutputItem.ofApplyPatchCall(applyPatchCall)`.
-         */
+        /** Alias for calling [addOutput] with `ResponseItem.ofApplyPatchCall(applyPatchCall)`. */
         fun addOutput(applyPatchCall: ResponseApplyPatchToolCall) =
-            addOutput(ResponseOutputItem.ofApplyPatchCall(applyPatchCall))
+            addOutput(ResponseItem.ofApplyPatchCall(applyPatchCall))
 
         /**
          * Alias for calling [addOutput] with
-         * `ResponseOutputItem.ofApplyPatchCallOutput(applyPatchCallOutput)`.
+         * `ResponseItem.ofApplyPatchCallOutput(applyPatchCallOutput)`.
          */
         fun addOutput(applyPatchCallOutput: ResponseApplyPatchToolCallOutput) =
-            addOutput(ResponseOutputItem.ofApplyPatchCallOutput(applyPatchCallOutput))
+            addOutput(ResponseItem.ofApplyPatchCallOutput(applyPatchCallOutput))
 
-        /** Alias for calling [addOutput] with `ResponseOutputItem.ofMcpCall(mcpCall)`. */
-        fun addOutput(mcpCall: ResponseOutputItem.McpCall) =
-            addOutput(ResponseOutputItem.ofMcpCall(mcpCall))
-
-        /** Alias for calling [addOutput] with `ResponseOutputItem.ofMcpListTools(mcpListTools)`. */
-        fun addOutput(mcpListTools: ResponseOutputItem.McpListTools) =
-            addOutput(ResponseOutputItem.ofMcpListTools(mcpListTools))
+        /** Alias for calling [addOutput] with `ResponseItem.ofMcpListTools(mcpListTools)`. */
+        fun addOutput(mcpListTools: ResponseItem.McpListTools) =
+            addOutput(ResponseItem.ofMcpListTools(mcpListTools))
 
         /**
          * Alias for calling [addOutput] with
-         * `ResponseOutputItem.ofMcpApprovalRequest(mcpApprovalRequest)`.
+         * `ResponseItem.ofMcpApprovalRequest(mcpApprovalRequest)`.
          */
-        fun addOutput(mcpApprovalRequest: ResponseOutputItem.McpApprovalRequest) =
-            addOutput(ResponseOutputItem.ofMcpApprovalRequest(mcpApprovalRequest))
+        fun addOutput(mcpApprovalRequest: ResponseItem.McpApprovalRequest) =
+            addOutput(ResponseItem.ofMcpApprovalRequest(mcpApprovalRequest))
 
         /**
          * Alias for calling [addOutput] with
-         * `ResponseOutputItem.ofMcpApprovalResponse(mcpApprovalResponse)`.
+         * `ResponseItem.ofMcpApprovalResponse(mcpApprovalResponse)`.
          */
-        fun addOutput(mcpApprovalResponse: ResponseOutputItem.McpApprovalResponse) =
-            addOutput(ResponseOutputItem.ofMcpApprovalResponse(mcpApprovalResponse))
+        fun addOutput(mcpApprovalResponse: ResponseItem.McpApprovalResponse) =
+            addOutput(ResponseItem.ofMcpApprovalResponse(mcpApprovalResponse))
 
-        /**
-         * Alias for calling [addOutput] with `ResponseOutputItem.ofCustomToolCall(customToolCall)`.
-         */
-        fun addOutput(customToolCall: ResponseCustomToolCall) =
-            addOutput(ResponseOutputItem.ofCustomToolCall(customToolCall))
+        /** Alias for calling [addOutput] with `ResponseItem.ofMcpCall(mcpCall)`. */
+        fun addOutput(mcpCall: ResponseItem.McpCall) = addOutput(ResponseItem.ofMcpCall(mcpCall))
+
+        /** Alias for calling [addOutput] with `ResponseItem.ofCustomToolCall(customToolCall)`. */
+        fun addOutput(customToolCall: ResponseCustomToolCallItem) =
+            addOutput(ResponseItem.ofCustomToolCall(customToolCall))
 
         /**
          * Alias for calling [addOutput] with
-         * `ResponseOutputItem.ofCustomToolCallOutput(customToolCallOutput)`.
+         * `ResponseItem.ofCustomToolCallOutput(customToolCallOutput)`.
          */
         fun addOutput(customToolCallOutput: ResponseCustomToolCallOutputItem) =
-            addOutput(ResponseOutputItem.ofCustomToolCallOutput(customToolCallOutput))
+            addOutput(ResponseItem.ofCustomToolCallOutput(customToolCallOutput))
 
         /**
          * Token accounting for the compaction pass, including cached, reasoning, and total tokens.
@@ -614,15 +656,11 @@ private constructor(
             return@apply
         }
 
-        id()
-        createdAt()
-        _object_().let {
-            if (it != JsonValue.from("response.compaction")) {
-                throw OpenAIInvalidDataException("'object_' is invalid, received $it")
-            }
-        }
-        output().forEach { it.validate() }
-        usage().validate()
+        idOrThrow()
+        createdAtOrThrow()
+        object_OrThrow()
+        outputOrThrow().forEach { it.validate() }
+        usageOrThrow().validate()
         image().ifPresent { it.validate() }
         safetyIdentifier()
         serviceTier()
@@ -668,12 +706,19 @@ private constructor(
         ) : this(contextCompression, mutableMapOf())
 
         /**
-         * Effective image context optimization policy.
+         * Effective image context optimization policy. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun contextCompression(): ContextCompression =
+        fun contextCompression(): java.util.Optional<ContextCompression> =
+            contextCompression.getOptional("context_compression")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun contextCompressionOrThrow(): ContextCompression =
             contextCompression.getRequired("context_compression")
 
         /**
@@ -705,17 +750,13 @@ private constructor(
                 "context_compression" to this.contextCompression,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -813,7 +854,7 @@ private constructor(
                 return@apply
             }
 
-            contextCompression().validate()
+            contextCompressionOrThrow().validate()
             validated = true
         }
 

@@ -7,8 +7,6 @@ import com.openai.core.Page
 import com.openai.core.checkRequired
 import com.openai.services.blocking.beta.agents.memorystores.NoteService
 import java.util.Objects
-import java.util.Optional
-import kotlin.jvm.optionals.getOrNull
 
 /** @see NoteService.list */
 class NoteListPage
@@ -18,22 +16,23 @@ private constructor(
     private val response: NoteListPageResponse,
 ) : Page<MemoryNoteMetadata> {
 
-    /**
-     * Delegates to [NoteListPageResponse], but gracefully handles missing data.
-     *
-     * @see NoteListPageResponse.data
-     */
-    fun data(): List<MemoryNoteMetadata> =
-        response._data().getOptional("data").getOrNull() ?: emptyList()
+    /** @see NoteListPageResponse.data */
+    fun data() = response.data()
 
-    /**
-     * Delegates to [NoteListPageResponse], but gracefully handles missing data.
-     *
-     * @see NoteListPageResponse.hasMore
-     */
-    fun hasMore(): Optional<Boolean> = response._hasMore().getOptional("has_more")
+    fun dataOrThrow(): List<MemoryNoteMetadata> =
+        data().orElseGet { response._data().getRequired("data") }
 
-    override fun items(): List<MemoryNoteMetadata> = data()
+    fun _data() = response._data()
+
+    /** @see NoteListPageResponse.hasMore */
+    fun hasMore() = response.hasMore()
+
+    fun hasMoreOrThrow(): Boolean =
+        hasMore().orElseGet { response._hasMore().getRequired("has_more") }
+
+    fun _hasMore() = response._hasMore()
+
+    override fun items(): List<MemoryNoteMetadata> = data().orElseGet { emptyList() }
 
     override fun hasNextPage(): Boolean = hasMore().orElse(true) && items().isNotEmpty()
 

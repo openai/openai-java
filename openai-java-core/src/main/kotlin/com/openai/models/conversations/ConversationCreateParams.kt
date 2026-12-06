@@ -46,33 +46,23 @@ private constructor(
     private val additionalQueryParams: QueryParams,
 ) : Params {
 
-    /**
-     * Initial items to include in the conversation context. You may add up to 20 items at a time.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun items(): Optional<List<ResponseInputItem>> = body.items()
+    /** @see Body.items */
+    fun items(): java.util.Optional<List<ResponseInputItem>> = body.items()
 
-    /**
-     * Set of 16 key-value pairs that can be attached to an object. This can be useful for storing
-     * additional information about the object in a structured format.
-     *
-     * Keys are strings with a maximum length of 64 characters. Values are strings with a maximum
-     * length of 512 characters.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun metadata(): Optional<Metadata> = body.metadata()
+    /** @see Body.itemsOrThrow */
+    fun itemsOrThrow(): List<ResponseInputItem> = body.itemsOrThrow()
 
-    /**
-     * A stable identifier used for safety monitoring and abuse detection.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun safetyIdentifier(): Optional<String> = body.safetyIdentifier()
+    /** @see Body.metadata */
+    fun metadata(): java.util.Optional<Metadata> = body.metadata()
+
+    /** @see Body.metadataOrThrow */
+    fun metadataOrThrow(): Metadata = body.metadataOrThrow()
+
+    /** @see Body.safetyIdentifier */
+    fun safetyIdentifier(): java.util.Optional<String> = body.safetyIdentifier()
+
+    /** @see Body.safetyIdentifierOrThrow */
+    fun safetyIdentifierOrThrow(): String = body.safetyIdentifierOrThrow()
 
     /**
      * Returns the raw JSON value of [items].
@@ -422,8 +412,13 @@ private constructor(
          */
         fun addItem(customToolCall: ResponseCustomToolCall) = apply { body.addItem(customToolCall) }
 
-        /** Alias for calling [addItem] with `ResponseInputItem.ofCompactionTrigger()`. */
-        fun addItemCompactionTrigger() = apply { body.addItemCompactionTrigger() }
+        /**
+         * Alias for calling [addItem] with
+         * `ResponseInputItem.ofCompactionTrigger(compactionTrigger)`.
+         */
+        fun addItem(compactionTrigger: ResponseInputItem.CompactionTrigger) = apply {
+            body.addItem(compactionTrigger)
+        }
 
         /** Alias for calling [addItem] with `ResponseInputItem.ofItemReference(itemReference)`. */
         fun addItem(itemReference: ResponseInputItem.ItemReference) = apply {
@@ -650,32 +645,49 @@ private constructor(
 
         /**
          * Initial items to include in the conversation context. You may add up to 20 items at a
-         * time.
+         * time. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun items(): Optional<List<ResponseInputItem>> = items.getOptional("items")
+        fun items(): java.util.Optional<List<ResponseInputItem>> = items.getOptional("items")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun itemsOrThrow(): List<ResponseInputItem> = items.getRequired("items")
 
         /**
          * Set of 16 key-value pairs that can be attached to an object. This can be useful for
          * storing additional information about the object in a structured format.
          *
          * Keys are strings with a maximum length of 64 characters. Values are strings with a
-         * maximum length of 512 characters.
+         * maximum length of 512 characters. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun metadata(): Optional<Metadata> = metadata.getOptional("metadata")
+        fun metadata(): java.util.Optional<Metadata> = metadata.getOptional("metadata")
 
         /**
-         * A stable identifier used for safety monitoring and abuse detection.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun safetyIdentifier(): Optional<String> = safetyIdentifier.getOptional("safety_identifier")
+        fun metadataOrThrow(): Metadata = metadata.getRequired("metadata")
+
+        /**
+         * A stable identifier used for safety monitoring and abuse detection. Returns empty if the
+         * JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun safetyIdentifier(): java.util.Optional<String> =
+            safetyIdentifier.getOptional("safety_identifier")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun safetyIdentifierOrThrow(): String = safetyIdentifier.getRequired("safety_identifier")
 
         /**
          * Returns the raw JSON value of [items].
@@ -724,17 +736,13 @@ private constructor(
                 "safety_identifier" to this.safetyIdentifier,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -1054,8 +1062,12 @@ private constructor(
             fun addItem(customToolCall: ResponseCustomToolCall) =
                 addItem(ResponseInputItem.ofCustomToolCall(customToolCall))
 
-            /** Alias for calling [addItem] with `ResponseInputItem.ofCompactionTrigger()`. */
-            fun addItemCompactionTrigger() = addItem(ResponseInputItem.ofCompactionTrigger())
+            /**
+             * Alias for calling [addItem] with
+             * `ResponseInputItem.ofCompactionTrigger(compactionTrigger)`.
+             */
+            fun addItem(compactionTrigger: ResponseInputItem.CompactionTrigger) =
+                addItem(ResponseInputItem.ofCompactionTrigger(compactionTrigger))
 
             /**
              * Alias for calling [addItem] with `ResponseInputItem.ofItemReference(itemReference)`.
@@ -1253,16 +1265,12 @@ private constructor(
          */
         fun _allProperties(): Map<String, JsonValue> = collectAllProperties(additionalProperties)
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 

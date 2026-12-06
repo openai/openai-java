@@ -35,13 +35,11 @@ private constructor(
 
     fun userId(): Optional<String> = Optional.ofNullable(userId)
 
-    /**
-     * `owner` or `member`
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun role(): Optional<String> = body.role()
+    /** @see Body.role */
+    fun role(): java.util.Optional<String> = body.role()
+
+    /** @see Body.roleOrThrow */
+    fun roleOrThrow(): String = body.roleOrThrow()
 
     /**
      * Returns the raw JSON value of [role].
@@ -286,12 +284,17 @@ private constructor(
         ) : this(role, mutableMapOf())
 
         /**
-         * `owner` or `member`
+         * `owner` or `member` Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun role(): Optional<String> = role.getOptional("role")
+        fun role(): java.util.Optional<String> = role.getOptional("role")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun roleOrThrow(): String = role.getRequired("role")
 
         /**
          * Returns the raw JSON value of [role].
@@ -316,17 +319,13 @@ private constructor(
         fun _allProperties(): Map<String, JsonValue> =
             collectAllProperties(additionalProperties, "role" to this.role)
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 

@@ -32,20 +32,30 @@ private constructor(
     ) : this(always, never, mutableMapOf())
 
     /**
-     * A filter that forces approval for matching tools.
+     * A filter that forces approval for matching tools. Returns empty if the JSON property is
+     * missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun always(): Optional<McpToolFilter> = always.getOptional("always")
+    fun always(): java.util.Optional<McpToolFilter> = always.getOptional("always")
 
     /**
-     * A filter that skips approval for matching tools.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun never(): Optional<McpToolFilter> = never.getOptional("never")
+    fun alwaysOrThrow(): McpToolFilter = always.getRequired("always")
+
+    /**
+     * A filter that skips approval for matching tools. Returns empty if the JSON property is
+     * missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun never(): java.util.Optional<McpToolFilter> = never.getOptional("never")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun neverOrThrow(): McpToolFilter = never.getRequired("never")
 
     /**
      * Returns the raw JSON value of [always].
@@ -77,17 +87,13 @@ private constructor(
     fun _allProperties(): Map<String, JsonValue> =
         collectAllProperties(additionalProperties, "always" to this.always, "never" to this.never)
 
-    /**
-     * Returns the legacy additional-properties view.
-     *
-     * @deprecated Use [_allProperties] to access both declared and additional JSON properties. This
-     *   accessor retains its legacy additional-properties behavior.
-     */
-    @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 

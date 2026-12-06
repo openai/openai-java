@@ -125,9 +125,9 @@ internal class AgentSessionIdleEventTest {
                 .obfuscation("obfuscation")
                 .build()
 
-        assertThat(agentSessionIdleEvent.eventId()).isEqualTo("event_id")
+        assertThat(agentSessionIdleEvent.eventId()).contains("event_id")
         assertThat(agentSessionIdleEvent.session())
-            .isEqualTo(
+            .contains(
                 AgentSession.builder()
                     .id("id")
                     .agent(

@@ -38,27 +38,50 @@ private constructor(
     ) : this(id, model, results, mutableMapOf())
 
     /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun id(): String = id.getRequired("id")
-
-    /**
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("omni-moderation-csam-latest")
-     * ```
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
      *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    @JsonProperty("model") @ExcludeMissing fun _model(): JsonValue = model
+    fun id(): java.util.Optional<String> = id.getOptional("id")
 
     /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun results(): List<CsamModeration> = results.getRequired("results")
+    fun idOrThrow(): String = id.getRequired("id")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun model(): java.util.Optional<JsonValue> {
+        val raw = model
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("omni-moderation-csam-latest")) ->
+                throw OpenAIInvalidDataException("`model` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun modelOrThrow(): JsonValue = model().orElseGet { model.getRequired("model") }
+
+    @JsonProperty("model") @ExcludeMissing fun _model(): JsonField<JsonValue> = model
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun results(): java.util.Optional<List<CsamModeration>> = results.getOptional("results")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun resultsOrThrow(): List<CsamModeration> = results.getRequired("results")
 
     /**
      * Returns the raw JSON value of [id].
@@ -97,17 +120,13 @@ private constructor(
             "results" to this.results,
         )
 
-    /**
-     * Returns the legacy additional-properties view.
-     *
-     * @deprecated Use [_allProperties] to access both declared and additional JSON properties. This
-     *   accessor retains its legacy additional-properties behavior.
-     */
-    @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -246,13 +265,9 @@ private constructor(
             return@apply
         }
 
-        id()
-        _model().let {
-            if (it != JsonValue.from("omni-moderation-csam-latest")) {
-                throw OpenAIInvalidDataException("'model' is invalid, received $it")
-            }
-        }
-        results().forEach { it.validate() }
+        idOrThrow()
+        modelOrThrow()
+        resultsOrThrow().forEach { it.validate() }
         validated = true
     }
 

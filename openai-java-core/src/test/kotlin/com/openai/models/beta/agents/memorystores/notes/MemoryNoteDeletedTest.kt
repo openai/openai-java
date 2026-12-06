@@ -13,8 +13,8 @@ internal class MemoryNoteDeletedTest {
     fun createAndRoundtrip() {
         val memoryNoteDeleted = MemoryNoteDeleted.builder().id("id").deleted(true).build()
 
-        assertThat(memoryNoteDeleted.id()).isEqualTo("id")
-        assertThat(memoryNoteDeleted.deleted()).isEqualTo(true)
+        assertThat(memoryNoteDeleted.id()).contains("id")
+        assertThat(memoryNoteDeleted.deleted()).contains(true)
 
         val jsonMapper = jsonMapper()
 

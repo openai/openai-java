@@ -44,7 +44,14 @@ internal class GraderRunResponseTest {
                                 .putAdditionalProperty("foo", JsonValue.from("bar"))
                                 .build()
                         )
-                        .tokenUsage(0L)
+                        .tokenUsage(
+                            GraderRunResponse.Metadata.TokenUsage.builder()
+                                .promptTokens(0L)
+                                .totalTokens(0L)
+                                .cachedTokens(0L)
+                                .completionTokens(0L)
+                                .build()
+                        )
                         .type("type")
                         .build()
                 )
@@ -62,7 +69,7 @@ internal class GraderRunResponseTest {
                 .build()
 
         assertThat(graderRunResponse.metadata())
-            .isEqualTo(
+            .contains(
                 GraderRunResponse.Metadata.builder()
                     .errors(
                         GraderRunResponse.Metadata.Errors.builder()
@@ -90,19 +97,26 @@ internal class GraderRunResponseTest {
                             .putAdditionalProperty("foo", JsonValue.from("bar"))
                             .build()
                     )
-                    .tokenUsage(0L)
+                    .tokenUsage(
+                        GraderRunResponse.Metadata.TokenUsage.builder()
+                            .promptTokens(0L)
+                            .totalTokens(0L)
+                            .cachedTokens(0L)
+                            .completionTokens(0L)
+                            .build()
+                    )
                     .type("type")
                     .build()
             )
         assertThat(graderRunResponse.modelGraderTokenUsagePerModel())
-            .isEqualTo(
+            .contains(
                 GraderRunResponse.ModelGraderTokenUsagePerModel.builder()
                     .putAdditionalProperty("foo", JsonValue.from("bar"))
                     .build()
             )
-        assertThat(graderRunResponse.reward()).isEqualTo(0.0)
+        assertThat(graderRunResponse.reward()).contains(0.0)
         assertThat(graderRunResponse.subRewards())
-            .isEqualTo(
+            .contains(
                 GraderRunResponse.SubRewards.builder()
                     .putAdditionalProperty("foo", JsonValue.from("bar"))
                     .build()

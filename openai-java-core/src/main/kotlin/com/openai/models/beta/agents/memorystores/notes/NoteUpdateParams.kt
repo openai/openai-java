@@ -35,17 +35,17 @@ private constructor(
 
     fun noteId(): Optional<String> = Optional.ofNullable(noteId)
 
-    /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun content(): String = body.content()
+    /** @see Body.content */
+    fun content(): java.util.Optional<String> = body.content()
 
-    /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun expectedRevision(): Long = body.expectedRevision()
+    /** @see Body.contentOrThrow */
+    fun contentOrThrow(): String = body.contentOrThrow()
+
+    /** @see Body.expectedRevision */
+    fun expectedRevision(): java.util.Optional<Long> = body.expectedRevision()
+
+    /** @see Body.expectedRevisionOrThrow */
+    fun expectedRevisionOrThrow(): Long = body.expectedRevisionOrThrow()
 
     /**
      * Returns the raw JSON value of [content].
@@ -318,16 +318,31 @@ private constructor(
         ) : this(content, expectedRevision, mutableMapOf())
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun content(): String = content.getRequired("content")
+        fun content(): java.util.Optional<String> = content.getOptional("content")
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun expectedRevision(): Long = expectedRevision.getRequired("expected_revision")
+        fun contentOrThrow(): String = content.getRequired("content")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun expectedRevision(): java.util.Optional<Long> =
+            expectedRevision.getOptional("expected_revision")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun expectedRevisionOrThrow(): Long = expectedRevision.getRequired("expected_revision")
 
         /**
          * Returns the raw JSON value of [content].
@@ -366,17 +381,13 @@ private constructor(
                 "expected_revision" to this.expectedRevision,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -489,8 +500,8 @@ private constructor(
                 return@apply
             }
 
-            content()
-            expectedRevision()
+            contentOrThrow()
+            expectedRevisionOrThrow()
             validated = true
         }
 

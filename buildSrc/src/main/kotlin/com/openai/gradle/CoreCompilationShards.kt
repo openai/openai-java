@@ -43,6 +43,10 @@ enum class CoreCompilationShard(val id: String) {
                 SERVICES_GENERAL -> listOf(CLIENT_BASE, MODELS_GENERAL, MODELS_EVALS)
             }
 
+    /** Published dependency added at this shard and inherited by downstream shards. */
+    val distributionDependency: CoreDistribution?
+        get() = if (this == RUNTIME) CoreDistribution.RUNTIME else null
+
     fun transitiveDependencies(): List<CoreCompilationShard> {
         val transitiveDependencies = linkedSetOf<CoreCompilationShard>()
 
@@ -186,6 +190,9 @@ object CoreCompilationShards {
             }
         }
 
+        if (path == "com/openai/responses/internal/ResponseStreamEventValidation.kt") {
+            return CoreCompilationShard.SERVICES_RESPONSES
+        }
         if (path.startsWith("com/openai/services/")) return serviceShardFor(path)
         if (path in clientBaseSources) return CoreCompilationShard.CLIENT_BASE
         if (path.startsWith("com/openai/auth/")) return CoreCompilationShard.CLIENT_BASE
@@ -196,7 +203,10 @@ object CoreCompilationShards {
             return CoreCompilationShard.CLIENT_BASE
         }
         // These helpers depend on both Responses and Chat models.
-        if (path == "com/openai/core/StructuredOutputs.kt") {
+        if (
+            path == "com/openai/core/StructuredOutputs.kt" ||
+                path == "com/openai/core/ChatStructuredOutputs.kt"
+        ) {
             return CoreCompilationShard.MODELS_COMMON
         }
 

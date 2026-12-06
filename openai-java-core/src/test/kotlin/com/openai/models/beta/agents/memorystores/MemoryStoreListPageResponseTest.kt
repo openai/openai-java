@@ -5,6 +5,7 @@ package com.openai.models.beta.agents.memorystores
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -30,7 +31,7 @@ internal class MemoryStoreListPageResponseTest {
                 .next("next")
                 .build()
 
-        assertThat(memoryStoreListPageResponse.data())
+        assertThat(memoryStoreListPageResponse.data().getOrNull())
             .containsExactly(
                 MemoryStore.builder()
                     .id("id")
@@ -43,7 +44,7 @@ internal class MemoryStoreListPageResponseTest {
                     .name("name")
                     .build()
             )
-        assertThat(memoryStoreListPageResponse.hasMore()).isEqualTo(true)
+        assertThat(memoryStoreListPageResponse.hasMore()).contains(true)
         assertThat(memoryStoreListPageResponse.next()).contains("next")
 
         val jsonMapper = jsonMapper()

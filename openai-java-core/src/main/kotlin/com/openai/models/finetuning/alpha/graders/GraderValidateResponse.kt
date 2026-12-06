@@ -46,12 +46,17 @@ private constructor(
     ) : this(grader, mutableMapOf())
 
     /**
-     * The grader used for the fine-tuning job.
+     * The grader used for the fine-tuning job. Returns empty if the JSON property is missing or
+     * null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun grader(): Optional<Grader> = grader.getOptional("grader")
+    fun grader(): java.util.Optional<Grader> = grader.getOptional("grader")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun graderOrThrow(): Grader = grader.getRequired("grader")
 
     /**
      * Returns the raw JSON value of [grader].
@@ -76,17 +81,13 @@ private constructor(
     fun _allProperties(): Map<String, JsonValue> =
         collectAllProperties(additionalProperties, "grader" to this.grader)
 
-    /**
-     * Returns the legacy additional-properties view.
-     *
-     * @deprecated Use [_allProperties] to access both declared and additional JSON properties. This
-     *   accessor retains its legacy additional-properties behavior.
-     */
-    @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -454,22 +455,25 @@ private constructor(
              * A StringCheckGrader object that performs a string comparison between input and
              * reference using a specified operation.
              */
-            fun visitStringCheck(stringCheck: StringCheckGrader): T
+            fun visitStringCheck(stringCheck: StringCheckGrader): T =
+                unknown(JsonValue.from(stringCheck))
 
             /** A TextSimilarityGrader object which grades text based on similarity metrics. */
-            fun visitTextSimilarity(textSimilarity: TextSimilarityGrader): T
+            fun visitTextSimilarity(textSimilarity: TextSimilarityGrader): T =
+                unknown(JsonValue.from(textSimilarity))
 
             /** A PythonGrader object that runs a python script on the input. */
-            fun visitPython(python: PythonGrader): T
+            fun visitPython(python: PythonGrader): T = unknown(JsonValue.from(python))
 
             /** A ScoreModelGrader object that uses a model to assign a score to the input. */
-            fun visitScoreModel(scoreModel: ScoreModelGrader): T
+            fun visitScoreModel(scoreModel: ScoreModelGrader): T =
+                unknown(JsonValue.from(scoreModel))
 
             /**
              * A MultiGrader object combines the output of multiple graders to produce a single
              * score.
              */
-            fun visitMulti(multi: MultiGrader): T
+            fun visitMulti(multi: MultiGrader): T = unknown(JsonValue.from(multi))
 
             /**
              * Maps an unknown variant of [Grader] to a value of type [T].
@@ -478,6 +482,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */

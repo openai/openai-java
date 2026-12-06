@@ -96,108 +96,173 @@ private constructor(
     )
 
     /**
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("mcp")
-     * ```
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
      *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("mcp")) -> throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
 
     /**
-     * The tool invocation context(s).
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun allowedCallers(): Optional<List<AllowedCaller>> =
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+    /**
+     * The tool invocation context(s). Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun allowedCallers(): java.util.Optional<List<AllowedCaller>> =
         allowedCallers.getOptional("allowed_callers")
 
     /**
-     * A list of MCP tool names that are allowed for this server.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun allowedTools(): Optional<AllowedTools> = allowedTools.getOptional("allowed_tools")
+    fun allowedCallersOrThrow(): List<AllowedCaller> = allowedCallers.getRequired("allowed_callers")
 
     /**
-     * This value is omitted from returned Live session data.
+     * A list of MCP tool names that are allowed for this server. Returns empty if the JSON property
+     * is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun authorization(): Optional<String> = authorization.getOptional("authorization")
+    fun allowedTools(): java.util.Optional<AllowedTools> = allowedTools.getOptional("allowed_tools")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun allowedToolsOrThrow(): AllowedTools = allowedTools.getRequired("allowed_tools")
+
+    /**
+     * This value is omitted from returned Live session data. Returns empty if the JSON property is
+     * missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun authorization(): java.util.Optional<String> = authorization.getOptional("authorization")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun authorizationOrThrow(): String = authorization.getRequired("authorization")
 
     /**
      * The ID of a built-in MCP connector. This field is deprecated for models released after
      * September 1, 2026. Use `server_url` to connect to a remote MCP server, or `tunnel_id` to
-     * connect to a local MCP server.
+     * connect to a local MCP server. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
     @Deprecated("deprecated")
-    fun connectorId(): Optional<String> = connectorId.getOptional("connector_id")
+    fun connectorId(): java.util.Optional<String> = connectorId.getOptional("connector_id")
 
     /**
-     * Whether this MCP tool should be deferred and discovered via tool search.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun deferLoading(): Optional<Boolean> = deferLoading.getOptional("defer_loading")
+    @Deprecated("deprecated")
+    fun connectorIdOrThrow(): String = connectorId.getRequired("connector_id")
 
     /**
-     * Optional HTTP headers to send when connecting to the MCP server.
+     * Whether this MCP tool should be deferred and discovered via tool search. Returns empty if the
+     * JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun headers(): Optional<Headers> = headers.getOptional("headers")
+    fun deferLoading(): java.util.Optional<Boolean> = deferLoading.getOptional("defer_loading")
 
     /**
-     * Controls which MCP tools require explicit user approval before execution.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun requireApproval(): Optional<RequireApproval> =
+    fun deferLoadingOrThrow(): Boolean = deferLoading.getRequired("defer_loading")
+
+    /**
+     * Optional HTTP headers to send when connecting to the MCP server. Returns empty if the JSON
+     * property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun headers(): java.util.Optional<Headers> = headers.getOptional("headers")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun headersOrThrow(): Headers = headers.getRequired("headers")
+
+    /**
+     * Controls which MCP tools require explicit user approval before execution. Returns empty if
+     * the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun requireApproval(): java.util.Optional<RequireApproval> =
         requireApproval.getOptional("require_approval")
 
     /**
-     * An optional human-readable description of the MCP server.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun serverDescription(): Optional<String> = serverDescription.getOptional("server_description")
+    fun requireApprovalOrThrow(): RequireApproval = requireApproval.getRequired("require_approval")
 
     /**
-     * A label used to identify the MCP server.
+     * An optional human-readable description of the MCP server. Returns empty if the JSON property
+     * is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun serverLabel(): Optional<String> = serverLabel.getOptional("server_label")
+    fun serverDescription(): java.util.Optional<String> =
+        serverDescription.getOptional("server_description")
 
     /**
-     * The URL of the MCP server to connect to.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun serverUrl(): Optional<String> = serverUrl.getOptional("server_url")
+    fun serverDescriptionOrThrow(): String = serverDescription.getRequired("server_description")
 
     /**
-     * The Secure MCP Tunnel ID to use instead of a direct server URL.
+     * A label used to identify the MCP server. Returns empty if the JSON property is missing or
+     * null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun tunnelId(): Optional<String> = tunnelId.getOptional("tunnel_id")
+    fun serverLabel(): java.util.Optional<String> = serverLabel.getOptional("server_label")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun serverLabelOrThrow(): String = serverLabel.getRequired("server_label")
+
+    /**
+     * The URL of the MCP server to connect to. Returns empty if the JSON property is missing or
+     * null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun serverUrl(): java.util.Optional<String> = serverUrl.getOptional("server_url")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun serverUrlOrThrow(): String = serverUrl.getRequired("server_url")
+
+    /**
+     * The Secure MCP Tunnel ID to use instead of a direct server URL. Returns empty if the JSON
+     * property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun tunnelId(): java.util.Optional<String> = tunnelId.getOptional("tunnel_id")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun tunnelIdOrThrow(): String = tunnelId.getRequired("tunnel_id")
 
     /**
      * Returns the raw JSON value of [allowedCallers].
@@ -324,17 +389,13 @@ private constructor(
             "tunnel_id" to this.tunnelId,
         )
 
-    /**
-     * Returns the legacy additional-properties view.
-     *
-     * @deprecated Use [_allProperties] to access both declared and additional JSON properties. This
-     *   accessor retains its legacy additional-properties behavior.
-     */
-    @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -682,11 +743,7 @@ private constructor(
             return@apply
         }
 
-        _type().let {
-            if (it != JsonValue.from("mcp")) {
-                throw OpenAIInvalidDataException("'type' is invalid, received $it")
-            }
-        }
+        typeOrThrow()
         allowedCallers().ifPresent { it.forEach { it.validate() } }
         allowedTools().ifPresent { it.validate() }
         authorization()
@@ -1021,9 +1078,10 @@ private constructor(
          */
         interface Visitor<out T> {
 
-            fun visitStrings(strings: List<String>): T
+            fun visitStrings(strings: List<String>): T = unknown(JsonValue.from(strings))
 
-            fun visitMcpToolFilter(mcpToolFilter: McpToolFilter): T
+            fun visitMcpToolFilter(mcpToolFilter: McpToolFilter): T =
+                unknown(JsonValue.from(mcpToolFilter))
 
             /**
              * Maps an unknown variant of [AllowedTools] to a value of type [T].
@@ -1032,6 +1090,8 @@ private constructor(
              * from data that doesn't match any known variant. For example, if the SDK is on an
              * older version than the API, then the API may respond with new variants that the SDK
              * is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -1105,16 +1165,12 @@ private constructor(
          */
         fun _allProperties(): Map<String, JsonValue> = collectAllProperties(additionalProperties)
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -1397,12 +1453,14 @@ private constructor(
          */
         interface Visitor<out T> {
 
-            fun visitMcpRequireApprovalFilter(mcpRequireApprovalFilter: McpRequireApprovalFilter): T
+            fun visitMcpRequireApprovalFilter(
+                mcpRequireApprovalFilter: McpRequireApprovalFilter
+            ): T = unknown(JsonValue.from(mcpRequireApprovalFilter))
 
             /** Default approval behavior for MCP tool calls. */
             fun visitLiveMcpRequireApprovalApiEnum(
                 liveMcpRequireApprovalApiEnum: LiveMcpRequireApprovalApiEnum
-            ): T
+            ): T = unknown(JsonValue.from(liveMcpRequireApprovalApiEnum))
 
             /**
              * Maps an unknown variant of [RequireApproval] to a value of type [T].
@@ -1411,6 +1469,8 @@ private constructor(
              * deserialized from data that doesn't match any known variant. For example, if the SDK
              * is on an older version than the API, then the API may respond with new variants that
              * the SDK is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */

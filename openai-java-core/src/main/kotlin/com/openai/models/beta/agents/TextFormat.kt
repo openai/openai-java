@@ -188,10 +188,10 @@ private constructor(
     interface Visitor<out T> {
 
         /** Generates ordinary text without a structured-output constraint. */
-        fun visitText(text: JsonValue): T
+        fun visitText(text: JsonValue): T = unknown(JsonValue.from(text))
 
         /** Constrains generated text to a JSON Schema. */
-        fun visitJsonSchema(jsonSchema: JsonSchema): T
+        fun visitJsonSchema(jsonSchema: JsonSchema): T = unknown(JsonValue.from(jsonSchema))
 
         /**
          * Maps an unknown variant of [TextFormat] to a value of type [T].
@@ -199,6 +199,8 @@ private constructor(
          * An instance of [TextFormat] can contain an unknown variant if it was deserialized from
          * data that doesn't match any known variant. For example, if the SDK is on an older version
          * than the API, then the API may respond with new variants that the SDK is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -262,25 +264,42 @@ private constructor(
         ) : this(schema, type, mutableMapOf())
 
         /**
-         * The JSON Schema that generated text must match.
+         * The JSON Schema that generated text must match. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun schema(): Schema = schema.getRequired("schema")
+        fun schema(): java.util.Optional<Schema> = schema.getOptional("schema")
 
         /**
-         * The type of the object. Always `json_schema`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("json_schema")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun schemaOrThrow(): Schema = schema.getRequired("schema")
+
+        /**
+         * The type of the object. Always `json_schema`. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("json_schema")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [schema].
@@ -305,17 +324,13 @@ private constructor(
         fun _allProperties(): Map<String, JsonValue> =
             collectAllProperties(additionalProperties, "schema" to this.schema, "type" to this.type)
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -427,12 +442,8 @@ private constructor(
                 return@apply
             }
 
-            schema().validate()
-            _type().let {
-                if (it != JsonValue.from("json_schema")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            schemaOrThrow().validate()
+            typeOrThrow()
             validated = true
         }
 
@@ -474,18 +485,12 @@ private constructor(
             fun _allProperties(): Map<String, JsonValue> =
                 collectAllProperties(additionalProperties)
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 

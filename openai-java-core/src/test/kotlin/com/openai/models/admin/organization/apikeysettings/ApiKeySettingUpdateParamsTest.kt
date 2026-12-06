@@ -49,7 +49,7 @@ internal class ApiKeySettingUpdateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.creation())
+        assertThat(body.creationOrThrow())
             .isEqualTo(
                 ApiKeySettingUpdateParams.Creation.builder()
                     .serviceAccountKeys(
@@ -83,7 +83,7 @@ internal class ApiKeySettingUpdateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.creation())
+        assertThat(body.creationOrThrow())
             .isEqualTo(
                 ApiKeySettingUpdateParams.Creation.builder()
                     .userOwnedProjectKeys(

@@ -18,8 +18,8 @@ internal class CustomEndpointProviderTest {
                 .signingSecret("signing_secret")
                 .build()
 
-        assertThat(customEndpointProvider.endpointUrl()).isEqualTo("endpoint_url")
-        assertThat(customEndpointProvider.signingSecretHint()).isEqualTo("signing_secret_hint")
+        assertThat(customEndpointProvider.endpointUrl()).contains("endpoint_url")
+        assertThat(customEndpointProvider.signingSecretHint()).contains("signing_secret_hint")
         assertThat(customEndpointProvider.signingSecret()).contains("signing_secret")
 
         val jsonMapper = jsonMapper()

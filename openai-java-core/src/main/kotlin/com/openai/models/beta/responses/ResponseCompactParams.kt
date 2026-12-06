@@ -52,115 +52,68 @@ private constructor(
 
     fun betas(): Optional<List<Beta>> = Optional.ofNullable(betas)
 
-    /**
-     * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide range of
-     * models with different capabilities, performance characteristics, and price points. Refer to
-     * the [model guide](https://developers.openai.com/api/docs/models) to browse and compare
-     * available models.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun model(): Optional<Model> = body.model()
+    /** @see Body.model */
+    fun model(): java.util.Optional<Model> = body.model()
 
-    /**
-     * Request level image options.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun image(): Optional<Image> = body.image()
+    /** @see Body.modelOrThrow */
+    fun modelOrThrow(): Model = body.modelOrThrow()
 
-    /**
-     * Text, image, or file inputs to the model, used to generate a response
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun input(): Optional<Input> = body.input()
+    /** @see Body.image */
+    fun image(): java.util.Optional<Image> = body.image()
 
-    /**
-     * A system (or developer) message inserted into the model's context. When used along with
-     * `previous_response_id`, the instructions from a previous response will not be carried over to
-     * the next response. This makes it simple to swap out system (or developer) messages in new
-     * responses.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    @Deprecated("deprecated") fun instructions(): Optional<String> = body.instructions()
+    /** @see Body.imageOrThrow */
+    fun imageOrThrow(): Image = body.imageOrThrow()
 
-    /**
-     * The unique ID of the previous response to the model. Use this to create multi-turn
-     * conversations. Learn more about
-     * [conversation state](https://developers.openai.com/api/docs/guides/conversation-state).
-     * Cannot be used in conjunction with `conversation`.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun previousResponseId(): Optional<String> = body.previousResponseId()
+    /** @see Body.input */
+    fun input(): java.util.Optional<Input> = body.input()
 
-    /**
-     * A key to use when reading from or writing to the prompt cache.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun promptCacheKey(): Optional<String> = body.promptCacheKey()
+    /** @see Body.inputOrThrow */
+    fun inputOrThrow(): Input = body.inputOrThrow()
 
-    /**
-     * Options for prompt caching. Supported for `gpt-5.6` and later models. By default, OpenAI
-     * automatically chooses one implicit cache breakpoint. You can add explicit breakpoints to
-     * content blocks with `prompt_cache_breakpoint`. Each request can write up to four breakpoints.
-     * For cache matching, OpenAI considers up to the latest 80 breakpoints in the conversation,
-     * without a content-block lookback limit. Set `mode` to `explicit` to disable the implicit
-     * breakpoint. The `ttl` defaults to `30m`. Supported lifetimes depend on the API. See the
-     * [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching) for
-     * current details.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun promptCacheOptions(): Optional<PromptCacheOptions> = body.promptCacheOptions()
+    /** @see Body.instructions */
+    @Deprecated("deprecated") fun instructions(): java.util.Optional<String> = body.instructions()
 
-    /**
-     * How long to retain a prompt cache entry created by this request.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
+    /** @see Body.instructionsOrThrow */
+    @Deprecated("deprecated") fun instructionsOrThrow(): String = body.instructionsOrThrow()
+
+    /** @see Body.previousResponseId */
+    fun previousResponseId(): java.util.Optional<String> = body.previousResponseId()
+
+    /** @see Body.previousResponseIdOrThrow */
+    fun previousResponseIdOrThrow(): String = body.previousResponseIdOrThrow()
+
+    /** @see Body.promptCacheKey */
+    fun promptCacheKey(): java.util.Optional<String> = body.promptCacheKey()
+
+    /** @see Body.promptCacheKeyOrThrow */
+    fun promptCacheKeyOrThrow(): String = body.promptCacheKeyOrThrow()
+
+    /** @see Body.promptCacheOptions */
+    fun promptCacheOptions(): java.util.Optional<PromptCacheOptions> = body.promptCacheOptions()
+
+    /** @see Body.promptCacheOptionsOrThrow */
+    fun promptCacheOptionsOrThrow(): PromptCacheOptions = body.promptCacheOptionsOrThrow()
+
+    /** @see Body.promptCacheRetention */
     @Deprecated("deprecated")
-    fun promptCacheRetention(): Optional<PromptCacheRetention> = body.promptCacheRetention()
+    fun promptCacheRetention(): java.util.Optional<PromptCacheRetention> =
+        body.promptCacheRetention()
 
-    /**
-     * A stable identifier used for safety monitoring and abuse detection.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun safetyIdentifier(): Optional<String> = body.safetyIdentifier()
+    /** @see Body.promptCacheRetentionOrThrow */
+    @Deprecated("deprecated")
+    fun promptCacheRetentionOrThrow(): PromptCacheRetention = body.promptCacheRetentionOrThrow()
 
-    /**
-     * Specifies the processing type used for serving the request. - If set to 'auto', then the
-     * request will be processed with the service tier configured in the Project settings. Unless
-     * otherwise configured, the Project will use 'default'. - If set to 'default', then the request
-     * will be processed with the standard pricing and performance for the selected model. - If set
-     * to '[flex](https://developers.openai.com/api/docs/guides/flex-processing)', then the request
-     * will be processed with the Flex Processing service tier. - To opt-in to
-     * [Fast mode](https://developers.openai.com/api/docs/guides/fast-mode) at the request level,
-     * include the `service_tier=fast` or `service_tier=priority` parameter for Responses or Chat
-     * Completions. For models with a dedicated Fast tier, either value resolves to
-     * `service_tier=fast`; for other models, either value resolves to `service_tier=priority`. -
-     * When not set, the default behavior is 'auto'. When the `service_tier` parameter is set, the
-     * response body will include the `service_tier` value based on the processing mode actually
-     * used to serve the request. This response value may be different from the value set in the
-     * parameter.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun serviceTier(): Optional<ServiceTier> = body.serviceTier()
+    /** @see Body.safetyIdentifier */
+    fun safetyIdentifier(): java.util.Optional<String> = body.safetyIdentifier()
+
+    /** @see Body.safetyIdentifierOrThrow */
+    fun safetyIdentifierOrThrow(): String = body.safetyIdentifierOrThrow()
+
+    /** @see Body.serviceTier */
+    fun serviceTier(): java.util.Optional<ServiceTier> = body.serviceTier()
+
+    /** @see Body.serviceTierOrThrow */
+    fun serviceTierOrThrow(): ServiceTier = body.serviceTierOrThrow()
 
     /**
      * Returns the raw JSON value of [model].
@@ -756,60 +709,97 @@ private constructor(
          * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide range
          * of models with different capabilities, performance characteristics, and price points.
          * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
-         * compare available models.
+         * compare available models. The schema requires this property. Returns empty if the JSON
+         * property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun model(): Optional<Model> = model.getOptional("model")
+        fun model(): java.util.Optional<Model> = model.getOptional("model")
 
         /**
-         * Request level image options.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun image(): Optional<Image> = image.getOptional("image")
+        fun modelOrThrow(): Model = model.getRequired("model")
 
         /**
-         * Text, image, or file inputs to the model, used to generate a response
+         * Request level image options. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun input(): Optional<Input> = input.getOptional("input")
+        fun image(): java.util.Optional<Image> = image.getOptional("image")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun imageOrThrow(): Image = image.getRequired("image")
+
+        /**
+         * Text, image, or file inputs to the model, used to generate a response Returns empty if
+         * the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun input(): java.util.Optional<Input> = input.getOptional("input")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun inputOrThrow(): Input = input.getRequired("input")
 
         /**
          * A system (or developer) message inserted into the model's context. When used along with
          * `previous_response_id`, the instructions from a previous response will not be carried
          * over to the next response. This makes it simple to swap out system (or developer)
-         * messages in new responses.
+         * messages in new responses. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
         @Deprecated("deprecated")
-        fun instructions(): Optional<String> = instructions.getOptional("instructions")
+        fun instructions(): java.util.Optional<String> = instructions.getOptional("instructions")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        @Deprecated("deprecated")
+        fun instructionsOrThrow(): String = instructions.getRequired("instructions")
 
         /**
          * The unique ID of the previous response to the model. Use this to create multi-turn
          * conversations. Learn more about
          * [conversation state](https://developers.openai.com/api/docs/guides/conversation-state).
-         * Cannot be used in conjunction with `conversation`.
+         * Cannot be used in conjunction with `conversation`. Returns empty if the JSON property is
+         * missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun previousResponseId(): Optional<String> =
+        fun previousResponseId(): java.util.Optional<String> =
             previousResponseId.getOptional("previous_response_id")
 
         /**
-         * A key to use when reading from or writing to the prompt cache.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun promptCacheKey(): Optional<String> = promptCacheKey.getOptional("prompt_cache_key")
+        fun previousResponseIdOrThrow(): String =
+            previousResponseId.getRequired("previous_response_id")
+
+        /**
+         * A key to use when reading from or writing to the prompt cache. Returns empty if the JSON
+         * property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun promptCacheKey(): java.util.Optional<String> =
+            promptCacheKey.getOptional("prompt_cache_key")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun promptCacheKeyOrThrow(): String = promptCacheKey.getRequired("prompt_cache_key")
 
         /**
          * Options for prompt caching. Supported for `gpt-5.6` and later models. By default, OpenAI
@@ -820,31 +810,52 @@ private constructor(
          * the implicit breakpoint. The `ttl` defaults to `30m`. Supported lifetimes depend on the
          * API. See the
          * [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching) for
-         * current details.
+         * current details. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun promptCacheOptions(): Optional<PromptCacheOptions> =
+        fun promptCacheOptions(): java.util.Optional<PromptCacheOptions> =
             promptCacheOptions.getOptional("prompt_cache_options")
 
         /**
-         * How long to retain a prompt cache entry created by this request.
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun promptCacheOptionsOrThrow(): PromptCacheOptions =
+            promptCacheOptions.getRequired("prompt_cache_options")
+
+        /**
+         * How long to retain a prompt cache entry created by this request. Returns empty if the
+         * JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
         @Deprecated("deprecated")
-        fun promptCacheRetention(): Optional<PromptCacheRetention> =
+        fun promptCacheRetention(): java.util.Optional<PromptCacheRetention> =
             promptCacheRetention.getOptional("prompt_cache_retention")
 
         /**
-         * A stable identifier used for safety monitoring and abuse detection.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun safetyIdentifier(): Optional<String> = safetyIdentifier.getOptional("safety_identifier")
+        @Deprecated("deprecated")
+        fun promptCacheRetentionOrThrow(): PromptCacheRetention =
+            promptCacheRetention.getRequired("prompt_cache_retention")
+
+        /**
+         * A stable identifier used for safety monitoring and abuse detection. Returns empty if the
+         * JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun safetyIdentifier(): java.util.Optional<String> =
+            safetyIdentifier.getOptional("safety_identifier")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun safetyIdentifierOrThrow(): String = safetyIdentifier.getRequired("safety_identifier")
 
         /**
          * Specifies the processing type used for serving the request. - If set to 'auto', then the
@@ -861,12 +872,18 @@ private constructor(
          * `service_tier=priority`. - When not set, the default behavior is 'auto'. When the
          * `service_tier` parameter is set, the response body will include the `service_tier` value
          * based on the processing mode actually used to serve the request. This response value may
-         * be different from the value set in the parameter.
+         * be different from the value set in the parameter. Returns empty if the JSON property is
+         * missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun serviceTier(): Optional<ServiceTier> = serviceTier.getOptional("service_tier")
+        fun serviceTier(): java.util.Optional<ServiceTier> = serviceTier.getOptional("service_tier")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun serviceTierOrThrow(): ServiceTier = serviceTier.getRequired("service_tier")
 
         /**
          * Returns the raw JSON value of [model].
@@ -988,17 +1005,13 @@ private constructor(
                 "service_tier" to this.serviceTier,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -1853,12 +1866,6 @@ private constructor(
             val GPT_4_1106_PREVIEW = of("gpt-4-1106-preview")
 
             @Deprecated(
-                "Announced shutdown date: 2024-12-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-            )
-            @JvmField
-            val GPT_4_VISION_PREVIEW = of("gpt-4-vision-preview")
-
-            @Deprecated(
                 "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             @JvmField
@@ -1913,12 +1920,6 @@ private constructor(
             val GPT_3_5_TURBO_0301 = of("gpt-3.5-turbo-0301")
 
             @Deprecated(
-                "Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-            )
-            @JvmField
-            val GPT_3_5_TURBO_0613 = of("gpt-3.5-turbo-0613")
-
-            @Deprecated(
                 "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             @JvmField
@@ -1929,12 +1930,6 @@ private constructor(
             )
             @JvmField
             val GPT_3_5_TURBO_0125 = of("gpt-3.5-turbo-0125")
-
-            @Deprecated(
-                "Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-            )
-            @JvmField
-            val GPT_3_5_TURBO_16K_0613 = of("gpt-3.5-turbo-16k-0613")
 
             @Deprecated(
                 "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -2304,10 +2299,6 @@ private constructor(
             )
             GPT_4_1106_PREVIEW,
             @Deprecated(
-                "Announced shutdown date: 2024-12-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-            )
-            GPT_4_VISION_PREVIEW,
-            @Deprecated(
                 "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             GPT_4,
@@ -2344,10 +2335,6 @@ private constructor(
             )
             GPT_3_5_TURBO_0301,
             @Deprecated(
-                "Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-            )
-            GPT_3_5_TURBO_0613,
-            @Deprecated(
                 "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             GPT_3_5_TURBO_1106,
@@ -2355,10 +2342,6 @@ private constructor(
                 "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             GPT_3_5_TURBO_0125,
-            @Deprecated(
-                "Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-            )
-            GPT_3_5_TURBO_16K_0613,
             @Deprecated(
                 "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
@@ -2693,10 +2676,6 @@ private constructor(
             )
             GPT_4_1106_PREVIEW,
             @Deprecated(
-                "Announced shutdown date: 2024-12-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-            )
-            GPT_4_VISION_PREVIEW,
-            @Deprecated(
                 "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             GPT_4,
@@ -2733,10 +2712,6 @@ private constructor(
             )
             GPT_3_5_TURBO_0301,
             @Deprecated(
-                "Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-            )
-            GPT_3_5_TURBO_0613,
-            @Deprecated(
                 "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             GPT_3_5_TURBO_1106,
@@ -2744,10 +2719,6 @@ private constructor(
                 "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             GPT_3_5_TURBO_0125,
-            @Deprecated(
-                "Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-            )
-            GPT_3_5_TURBO_16K_0613,
             @Deprecated(
                 "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
@@ -2908,7 +2879,6 @@ private constructor(
                 GPT_4_0125_PREVIEW -> Value.GPT_4_0125_PREVIEW
                 GPT_4_TURBO_PREVIEW -> Value.GPT_4_TURBO_PREVIEW
                 GPT_4_1106_PREVIEW -> Value.GPT_4_1106_PREVIEW
-                GPT_4_VISION_PREVIEW -> Value.GPT_4_VISION_PREVIEW
                 GPT_4 -> Value.GPT_4
                 GPT_4_0314 -> Value.GPT_4_0314
                 GPT_4_0613 -> Value.GPT_4_0613
@@ -2918,10 +2888,8 @@ private constructor(
                 GPT_3_5_TURBO -> Value.GPT_3_5_TURBO
                 GPT_3_5_TURBO_16K -> Value.GPT_3_5_TURBO_16K
                 GPT_3_5_TURBO_0301 -> Value.GPT_3_5_TURBO_0301
-                GPT_3_5_TURBO_0613 -> Value.GPT_3_5_TURBO_0613
                 GPT_3_5_TURBO_1106 -> Value.GPT_3_5_TURBO_1106
                 GPT_3_5_TURBO_0125 -> Value.GPT_3_5_TURBO_0125
-                GPT_3_5_TURBO_16K_0613 -> Value.GPT_3_5_TURBO_16K_0613
                 O1_PRO -> Value.O1_PRO
                 O1_PRO_2025_03_19 -> Value.O1_PRO_2025_03_19
                 O3_PRO -> Value.O3_PRO
@@ -3041,7 +3009,6 @@ private constructor(
                 GPT_4_0125_PREVIEW -> Known.GPT_4_0125_PREVIEW
                 GPT_4_TURBO_PREVIEW -> Known.GPT_4_TURBO_PREVIEW
                 GPT_4_1106_PREVIEW -> Known.GPT_4_1106_PREVIEW
-                GPT_4_VISION_PREVIEW -> Known.GPT_4_VISION_PREVIEW
                 GPT_4 -> Known.GPT_4
                 GPT_4_0314 -> Known.GPT_4_0314
                 GPT_4_0613 -> Known.GPT_4_0613
@@ -3051,10 +3018,8 @@ private constructor(
                 GPT_3_5_TURBO -> Known.GPT_3_5_TURBO
                 GPT_3_5_TURBO_16K -> Known.GPT_3_5_TURBO_16K
                 GPT_3_5_TURBO_0301 -> Known.GPT_3_5_TURBO_0301
-                GPT_3_5_TURBO_0613 -> Known.GPT_3_5_TURBO_0613
                 GPT_3_5_TURBO_1106 -> Known.GPT_3_5_TURBO_1106
                 GPT_3_5_TURBO_0125 -> Known.GPT_3_5_TURBO_0125
-                GPT_3_5_TURBO_16K_0613 -> Known.GPT_3_5_TURBO_16K_0613
                 O1_PRO -> Known.O1_PRO
                 O1_PRO_2025_03_19 -> Known.O1_PRO_2025_03_19
                 O3_PRO -> Known.O3_PRO
@@ -3164,13 +3129,19 @@ private constructor(
         /**
          * Controls image context optimization. Defaults to `auto`, which uses the model, transport,
          * and input to select a policy. Use `enabled` to require compression support or `disabled`
-         * to turn it off.
+         * to turn it off. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun contextCompression(): Optional<ContextCompression> =
+        fun contextCompression(): java.util.Optional<ContextCompression> =
             contextCompression.getOptional("context_compression")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun contextCompressionOrThrow(): ContextCompression =
+            contextCompression.getRequired("context_compression")
 
         /**
          * Returns the raw JSON value of [contextCompression].
@@ -3201,17 +3172,13 @@ private constructor(
                 "context_compression" to this.contextCompression,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -3655,12 +3622,14 @@ private constructor(
         interface Visitor<out T> {
 
             /** A text input to the model, equivalent to a text input with the `user` role. */
-            fun visitString(string: String): T
+            fun visitString(string: String): T = unknown(JsonValue.from(string))
 
             /**
              * A list of one or many input items to the model, containing different content types.
              */
-            fun visitBetaResponseInputItems(betaResponseInputItems: List<BetaResponseInputItem>): T
+            fun visitBetaResponseInputItems(
+                betaResponseInputItems: List<BetaResponseInputItem>
+            ): T = unknown(JsonValue.from(betaResponseInputItems))
 
             /**
              * Maps an unknown variant of [Input] to a value of type [T].
@@ -3669,6 +3638,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -3753,22 +3724,34 @@ private constructor(
          * `implicit`. With `implicit`, OpenAI creates one implicit breakpoint and writes up to the
          * latest three explicit breakpoints in the request. With `explicit`, OpenAI does not create
          * an implicit breakpoint and writes up to the latest four explicit breakpoints. If there
-         * are no explicit breakpoints, the request does not use prompt caching.
+         * are no explicit breakpoints, the request does not use prompt caching. Returns empty if
+         * the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun mode(): Optional<Mode> = mode.getOptional("mode")
+        fun mode(): java.util.Optional<Mode> = mode.getOptional("mode")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun modeOrThrow(): Mode = mode.getRequired("mode")
 
         /**
          * The minimum lifetime applied to every implicit and explicit cache breakpoint written by
          * the request. Defaults to `30m`, which is currently the only supported value. The backend
-         * may retain cache entries for longer.
+         * may retain cache entries for longer. Returns empty if the JSON property is missing or
+         * null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun ttl(): Optional<Ttl> = ttl.getOptional("ttl")
+        fun ttl(): java.util.Optional<Ttl> = ttl.getOptional("ttl")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun ttlOrThrow(): Ttl = ttl.getRequired("ttl")
 
         /**
          * Returns the raw JSON value of [mode].
@@ -3800,17 +3783,13 @@ private constructor(
         fun _allProperties(): Map<String, JsonValue> =
             collectAllProperties(additionalProperties, "mode" to this.mode, "ttl" to this.ttl)
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 

@@ -4,6 +4,7 @@ package com.openai.models.live
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import com.openai.models.decisions.DecisionChoiceOption
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -57,7 +58,13 @@ internal class SessionResourceTest {
                         .decisions(
                             DecisionTrigger.Decisions.builder()
                                 .addQuestion(
-                                    DecisionTrigger.Decisions.Question.Predicate.builder()
+                                    DecisionQuestion.Choice.builder()
+                                        .addChoice(
+                                            DecisionChoiceOption.builder()
+                                                .value("string")
+                                                .description("description")
+                                                .build()
+                                        )
                                         .instructions("string")
                                         .name("name")
                                         .build()
@@ -69,9 +76,9 @@ internal class SessionResourceTest {
                 )
                 .build()
 
-        assertThat(sessionResource.id()).isEqualTo("id")
-        assertThat(sessionResource.expiresAt()).isEqualTo(0L)
-        assertThat(sessionResource.model()).isEqualTo(SessionResource.Model.GPT_LIVE_1_1)
+        assertThat(sessionResource.id()).contains("id")
+        assertThat(sessionResource.expiresAt()).contains(0L)
+        assertThat(sessionResource.model()).contains(SessionResource.Model.GPT_LIVE_1_1)
         assertThat(sessionResource.audio())
             .contains(
                 SessionResource.Audio.builder()
@@ -123,7 +130,13 @@ internal class SessionResourceTest {
                     .decisions(
                         DecisionTrigger.Decisions.builder()
                             .addQuestion(
-                                DecisionTrigger.Decisions.Question.Predicate.builder()
+                                DecisionQuestion.Choice.builder()
+                                    .addChoice(
+                                        DecisionChoiceOption.builder()
+                                            .value("string")
+                                            .description("description")
+                                            .build()
+                                    )
                                     .instructions("string")
                                     .name("name")
                                     .build()

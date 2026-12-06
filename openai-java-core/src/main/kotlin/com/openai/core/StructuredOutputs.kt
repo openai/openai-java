@@ -16,10 +16,6 @@ import com.github.victools.jsonschema.generator.SchemaGeneratorConfigBuilder
 import com.github.victools.jsonschema.module.jackson.JacksonModule
 import com.github.victools.jsonschema.module.swagger2.Swagger2Module
 import com.openai.errors.OpenAIInvalidDataException
-import com.openai.models.FunctionDefinition
-import com.openai.models.ResponseFormatJsonSchema
-import com.openai.models.chat.completions.ChatCompletionFunctionTool
-import com.openai.models.chat.completions.ChatCompletionTool
 import com.openai.models.responses.FunctionTool
 import com.openai.models.responses.ResponseFormatTextJsonSchemaConfig
 import com.openai.models.responses.ResponseTextConfig
@@ -35,30 +31,19 @@ private val MAPPER =
         .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
         .build()
 
-/**
- * Builds a response format using a JSON schema derived from the structure of an arbitrary Java
- * class.
- */
-@JvmSynthetic
-internal fun responseFormatFromClass(
-    type: Class<*>,
-    localValidation: JsonSchemaLocalValidation = JsonSchemaLocalValidation.YES,
-): ResponseFormatJsonSchema =
-    ResponseFormatJsonSchema.builder()
-        .jsonSchema(
-            ResponseFormatJsonSchema.JsonSchema.builder()
-                .name("json-schema-from-${type.simpleName}")
-                .schema(
-                    JsonValue.fromJsonNode(
-                        validateSchema(extractSchema(type), type, localValidation)
-                    )
-                )
-                // Ensure the model's output strictly adheres to this JSON schema. This is the
-                // essential "ON switch" for Structured Outputs.
-                .strict(true)
-                .build()
+private val swaggerAnnotationsAvailable =
+    try {
+        val loader = JsonSchemaLocalValidation::class.java.classLoader
+        Class.forName("io.swagger.v3.oas.annotations.media.Schema", false, loader)
+        Class.forName(
+            "com.github.victools.jsonschema.module.swagger2.Swagger2Module",
+            false,
+            loader,
         )
-        .build()
+        true
+    } catch (_: ClassNotFoundException) {
+        false
+    }
 
 /**
  * Validates the given JSON schema with respect to OpenAI's JSON schema restrictions.
@@ -139,34 +124,6 @@ internal fun extractFunctionInfo(
 }
 
 /**
- * Creates a Chat Completions API tool defining a function whose input parameters are derived from
- * the fields of a class.
- */
-@JvmSynthetic
-internal fun functionToolFromClass(
-    parametersType: Class<*>,
-    localValidation: JsonSchemaLocalValidation = JsonSchemaLocalValidation.YES,
-): ChatCompletionTool {
-    val functionInfo = extractFunctionInfo(parametersType, localValidation)
-
-    return ChatCompletionTool.ofFunction(
-        ChatCompletionFunctionTool.builder()
-            .function(
-                FunctionDefinition.builder()
-                    .name(functionInfo.name)
-                    .apply { functionInfo.description?.let(::description) }
-                    .parameters(JsonValue.fromJsonNode(functionInfo.schema))
-                    // OpenAI: "Setting strict to true will ensure function calls reliably adhere to
-                    // the function schema, instead of being best effort. We recommend always
-                    // enabling strict mode."
-                    .strict(true)
-                    .build()
-            )
-            .build()
-    )
-}
-
-/**
  * Creates a Responses API function tool defining a function whose input parameters are derived from
  * the fields of a class.
  */
@@ -204,9 +161,10 @@ internal fun extractSchema(type: Class<*>): ObjectNode {
             // Use `JacksonModule` to support the use of Jackson annotations to set property and
             // class names and descriptions and to mark fields with `@JsonIgnore`.
             .with(JacksonModule())
-            // Use `Swagger2Module` to support OpenAPI Swagger 2 `@Schema` annotations to set
-            // property constraints (e.g., a `"pattern"` constraint for a string property).
-            .with(Swagger2Module())
+
+    if (swaggerAnnotationsAvailable) {
+        configBuilder.with(Swagger2Module())
+    }
 
     configBuilder
         .forFields()

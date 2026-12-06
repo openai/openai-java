@@ -21,11 +21,11 @@ internal class OrganizationProfileTest {
                 .title("title")
                 .build()
 
-        assertThat(organizationProfile.id()).isEqualTo("id")
-        assertThat(organizationProfile.createdAt()).isEqualTo(0L)
+        assertThat(organizationProfile.id()).contains("id")
+        assertThat(organizationProfile.createdAt()).contains(0L)
         assertThat(organizationProfile.description()).contains("description")
         assertThat(organizationProfile.name()).contains("name")
-        assertThat(organizationProfile.personal()).isEqualTo(true)
+        assertThat(organizationProfile.personal()).contains(true)
         assertThat(organizationProfile.title()).contains("title")
 
         val jsonMapper = jsonMapper()

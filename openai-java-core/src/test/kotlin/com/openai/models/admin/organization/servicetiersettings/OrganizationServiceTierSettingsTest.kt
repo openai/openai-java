@@ -15,7 +15,7 @@ internal class OrganizationServiceTierSettingsTest {
             OrganizationServiceTierSettings.builder().enabledTiersAll().build()
 
         assertThat(organizationServiceTierSettings.enabledTiers())
-            .isEqualTo(OrganizationServiceTierSettings.EnabledTiers.ofAll())
+            .contains(OrganizationServiceTierSettings.EnabledTiers.ofAll())
 
         val jsonMapper = jsonMapper()
 

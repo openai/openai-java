@@ -125,9 +125,9 @@ internal class AgentSessionBudgetReachedEventTest {
                 .obfuscation("obfuscation")
                 .build()
 
-        assertThat(agentSessionBudgetReachedEvent.eventId()).isEqualTo("event_id")
+        assertThat(agentSessionBudgetReachedEvent.eventId()).contains("event_id")
         assertThat(agentSessionBudgetReachedEvent.session())
-            .isEqualTo(
+            .contains(
                 AgentSession.builder()
                     .id("id")
                     .agent(

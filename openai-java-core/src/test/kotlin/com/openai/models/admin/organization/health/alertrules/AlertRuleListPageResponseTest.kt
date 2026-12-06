@@ -4,6 +4,7 @@ package com.openai.models.admin.organization.health.alertrules
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -61,7 +62,7 @@ internal class AlertRuleListPageResponseTest {
                 .next("next")
                 .build()
 
-        assertThat(alertRuleListPageResponse.data())
+        assertThat(alertRuleListPageResponse.data().getOrNull())
             .containsExactly(
                 HealthAlertRule.builder()
                     .id("id")
@@ -106,7 +107,7 @@ internal class AlertRuleListPageResponseTest {
                     .version(0L)
                     .build()
             )
-        assertThat(alertRuleListPageResponse.hasMore()).isEqualTo(true)
+        assertThat(alertRuleListPageResponse.hasMore()).contains(true)
         assertThat(alertRuleListPageResponse.next()).contains("next")
 
         val jsonMapper = jsonMapper()

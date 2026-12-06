@@ -32,16 +32,16 @@ public final class ResponsesConversationExample {
 
         for (int i = 0; i < 4; i++) {
             var response = client.responses().create(createParams);
-            response.output().stream()
+            response.outputOrThrow().stream()
                     .flatMap(item -> item.message().stream())
-                    .flatMap(message -> message.content().stream())
+                    .flatMap(message -> message.contentOrThrow().stream())
                     .flatMap(content -> content.outputText().stream())
-                    .forEach(outputText -> System.out.println(outputText.text()));
+                    .forEach(outputText -> System.out.println(outputText.textOrThrow()));
 
             System.out.println("\n-----------------------------------\n");
 
             // Retain reasoning and tool-call items alongside assistant messages.
-            inputItems.addAll(ResponseInputItems.toInputItems(response.output()));
+            inputItems.addAll(ResponseInputItems.toInputItems(response.outputOrThrow()));
             inputItems.add(ResponseInputItem.ofEasyInputMessage(EasyInputMessage.builder()
                     .role(EasyInputMessage.Role.USER)
                     .content("But why?" + "?".repeat(i))

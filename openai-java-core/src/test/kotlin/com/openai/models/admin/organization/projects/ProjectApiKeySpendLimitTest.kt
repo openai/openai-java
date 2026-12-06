@@ -22,12 +22,12 @@ internal class ProjectApiKeySpendLimitTest {
                 .build()
 
         assertThat(projectApiKeySpendLimit.enforcement())
-            .isEqualTo(
+            .contains(
                 ProjectApiKeySpendLimit.Enforcement.builder()
                     .status(ProjectApiKeySpendLimit.Enforcement.Status.INACTIVE)
                     .build()
             )
-        assertThat(projectApiKeySpendLimit.thresholdAmount()).isEqualTo(0L)
+        assertThat(projectApiKeySpendLimit.thresholdAmount()).contains(0L)
 
         val jsonMapper = jsonMapper()
 

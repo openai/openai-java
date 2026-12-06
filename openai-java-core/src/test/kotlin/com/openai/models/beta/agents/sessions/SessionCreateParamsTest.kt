@@ -164,7 +164,7 @@ internal class SessionCreateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.environment()).isEqualTo(EnvironmentParam.ofNone())
+        assertThat(body.environmentOrThrow()).isEqualTo(EnvironmentParam.ofNone())
         assertThat(body.accessPrograms())
             .contains(
                 SessionCreateParams.AccessPrograms.builder()
@@ -242,6 +242,6 @@ internal class SessionCreateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.environment()).isEqualTo(EnvironmentParam.ofNone())
+        assertThat(body.environmentOrThrow()).isEqualTo(EnvironmentParam.ofNone())
     }
 }

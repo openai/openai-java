@@ -45,7 +45,7 @@ internal class NoteUpdateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.content()).isEqualTo("content")
-        assertThat(body.expectedRevision()).isEqualTo(0L)
+        assertThat(body.contentOrThrow()).isEqualTo("content")
+        assertThat(body.expectedRevisionOrThrow()).isEqualTo(0L)
     }
 }

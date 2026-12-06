@@ -96,7 +96,7 @@ class ResponsesWebSocketLifecycleTest {
                             collecting.countDown()
                             (if (stream == null) connection.finalResponse()
                                 else stream.finalResponse())
-                                .id()
+                                .idOrThrow()
                         }
                     assertThat(collecting.await(3, TimeUnit.SECONDS)).isTrue()
                     val finalDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3)
@@ -427,28 +427,27 @@ class ResponsesWebSocketLifecycleTest {
 
     @Test
     fun `close can interrupt a transport send`() {
-        val entered = CountDownLatch(1)
+        val entered = CompletableFuture<Void>()
         val released = CountDownLatch(1)
-        val writer = Executors.newSingleThreadExecutor()
+        val closer = Executors.newSingleThreadExecutor()
         try {
             val transport =
                 CallbackTransport(
                     onSend = {
-                        entered.countDown()
+                        entered.complete(null)
                         check(released.await(5, TimeUnit.SECONDS))
                     },
                     onClose = { released.countDown() },
                 )
             connection(transport).use { connection ->
-                val sent = writer.submit { connection.send(command()) }
-                assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue()
-                connection.close()
-                sent.get(5, TimeUnit.SECONDS)
+                val closed = entered.thenRunAsync({ connection.close() }, closer)
+                connection.send(command())
+                closed.get(5, TimeUnit.SECONDS)
             }
         } finally {
             released.countDown()
-            writer.shutdownNow()
-            assertThat(writer.awaitTermination(5, TimeUnit.SECONDS)).isTrue()
+            closer.shutdownNow()
+            assertThat(closer.awaitTermination(5, TimeUnit.SECONDS)).isTrue()
         }
     }
 
@@ -554,7 +553,7 @@ class ResponsesWebSocketLifecycleTest {
                     }
                     val result = received.get(5, TimeUnit.SECONDS)
                     if (terminal) {
-                        assertThat((result as com.openai.models.responses.Response).id())
+                        assertThat((result as com.openai.models.responses.Response).idOrThrow())
                             .isEqualTo("resp_claimed")
                     } else {
                         assertThat(result)

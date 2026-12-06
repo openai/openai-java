@@ -14,7 +14,6 @@ import com.openai.services.async.ContentProvenanceCheckServiceAsync
 import com.openai.services.async.ConversationServiceAsync
 import com.openai.services.async.DecisionServiceAsync
 import com.openai.services.async.EmbeddingServiceAsync
-import com.openai.services.async.EvalServiceAsync
 import com.openai.services.async.FileServiceAsync
 import com.openai.services.async.FineTuningServiceAsync
 import com.openai.services.async.GraderServiceAsync
@@ -28,7 +27,6 @@ import com.openai.services.async.SafetyServiceAsync
 import com.openai.services.async.SkillServiceAsync
 import com.openai.services.async.UploadServiceAsync
 import com.openai.services.async.VectorStoreServiceAsync
-import com.openai.services.async.VideoServiceAsync
 import com.openai.services.async.WebhookServiceAsync
 import java.util.function.Consumer
 
@@ -134,14 +132,9 @@ interface OpenAIClientAsync {
     /** Manage conversations and conversation items. */
     fun conversations(): ConversationServiceAsync
 
-    /** Manage and run evals in the OpenAI platform. */
-    fun evals(): EvalServiceAsync
-
     fun containers(): ContainerServiceAsync
 
     fun skills(): SkillServiceAsync
-
-    fun videos(): VideoServiceAsync
 
     /**
      * Closes this client, relinquishing any underlying resources.
@@ -233,13 +226,8 @@ interface OpenAIClientAsync {
         /** Manage conversations and conversation items. */
         fun conversations(): ConversationServiceAsync.WithRawResponse
 
-        /** Manage and run evals in the OpenAI platform. */
-        fun evals(): EvalServiceAsync.WithRawResponse
-
         fun containers(): ContainerServiceAsync.WithRawResponse
 
         fun skills(): SkillServiceAsync.WithRawResponse
-
-        fun videos(): VideoServiceAsync.WithRawResponse
     }
 }

@@ -7,7 +7,6 @@ import com.openai.core.PageAsync
 import com.openai.core.checkRequired
 import com.openai.services.async.beta.agents.MemoryStoreServiceAsync
 import java.util.Objects
-import java.util.Optional
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executor
 import kotlin.jvm.optionals.getOrNull
@@ -21,28 +20,29 @@ private constructor(
     private val response: MemoryStoreListPageResponse,
 ) : PageAsync<MemoryStore> {
 
-    /**
-     * Delegates to [MemoryStoreListPageResponse], but gracefully handles missing data.
-     *
-     * @see MemoryStoreListPageResponse.data
-     */
-    fun data(): List<MemoryStore> = response._data().getOptional("data").getOrNull() ?: emptyList()
+    /** @see MemoryStoreListPageResponse.data */
+    fun data() = response.data()
 
-    /**
-     * Delegates to [MemoryStoreListPageResponse], but gracefully handles missing data.
-     *
-     * @see MemoryStoreListPageResponse.hasMore
-     */
-    fun hasMore(): Optional<Boolean> = response._hasMore().getOptional("has_more")
+    fun dataOrThrow(): List<MemoryStore> = data().orElseGet { response._data().getRequired("data") }
 
-    /**
-     * Delegates to [MemoryStoreListPageResponse], but gracefully handles missing data.
-     *
-     * @see MemoryStoreListPageResponse.next
-     */
-    fun next(): Optional<String> = response._next().getOptional("next")
+    fun _data() = response._data()
 
-    override fun items(): List<MemoryStore> = data()
+    /** @see MemoryStoreListPageResponse.hasMore */
+    fun hasMore() = response.hasMore()
+
+    fun hasMoreOrThrow(): Boolean =
+        hasMore().orElseGet { response._hasMore().getRequired("has_more") }
+
+    fun _hasMore() = response._hasMore()
+
+    /** @see MemoryStoreListPageResponse.next */
+    fun next() = response.next()
+
+    fun nextOrThrow(): String = next().orElseGet { response._next().getRequired("next") }
+
+    fun _next() = response._next()
+
+    override fun items(): List<MemoryStore> = data().orElseGet { emptyList() }
 
     override fun hasNextPage(): Boolean = hasMore().orElse(items().isNotEmpty()) && next().isPresent
 

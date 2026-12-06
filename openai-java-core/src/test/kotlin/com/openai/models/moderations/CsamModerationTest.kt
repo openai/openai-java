@@ -37,11 +37,11 @@ internal class CsamModerationTest {
                 .build()
 
         assertThat(csamModeration.categories())
-            .isEqualTo(
+            .contains(
                 CsamModeration.Categories.builder().likelyCsam(true).likelyCsamGenAi(true).build()
             )
         assertThat(csamModeration.categoryAppliedInputTypes())
-            .isEqualTo(
+            .contains(
                 CsamModeration.CategoryAppliedInputTypes.builder()
                     .addLikelyCsam(CsamModeration.CategoryAppliedInputTypes.LikelyCsam.IMAGE)
                     .addLikelyCsamGenAi(
@@ -50,10 +50,10 @@ internal class CsamModerationTest {
                     .build()
             )
         assertThat(csamModeration.categoryScores())
-            .isEqualTo(
+            .contains(
                 CsamModeration.CategoryScores.builder().likelyCsam(0.0).likelyCsamGenAi(0.0).build()
             )
-        assertThat(csamModeration.flagged()).isEqualTo(true)
+        assertThat(csamModeration.flagged()).contains(true)
 
         val jsonMapper = jsonMapper()
 

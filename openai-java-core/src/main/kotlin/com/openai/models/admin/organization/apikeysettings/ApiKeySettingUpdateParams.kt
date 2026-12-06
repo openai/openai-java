@@ -32,11 +32,11 @@ private constructor(
     private val additionalQueryParams: QueryParams,
 ) : Params {
 
-    /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun creation(): Creation = body.creation()
+    /** @see Body.creation */
+    fun creation(): java.util.Optional<Creation> = body.creation()
+
+    /** @see Body.creationOrThrow */
+    fun creationOrThrow(): Creation = body.creationOrThrow()
 
     /**
      * Returns the raw JSON value of [creation].
@@ -260,10 +260,17 @@ private constructor(
         ) : this(creation, mutableMapOf())
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun creation(): Creation = creation.getRequired("creation")
+        fun creation(): java.util.Optional<Creation> = creation.getOptional("creation")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun creationOrThrow(): Creation = creation.getRequired("creation")
 
         /**
          * Returns the raw JSON value of [creation].
@@ -288,17 +295,13 @@ private constructor(
         fun _allProperties(): Map<String, JsonValue> =
             collectAllProperties(additionalProperties, "creation" to this.creation)
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -389,7 +392,7 @@ private constructor(
                 return@apply
             }
 
-            creation().validate()
+            creationOrThrow().validate()
             validated = true
         }
 
@@ -447,18 +450,34 @@ private constructor(
         ) : this(serviceAccountKeys, userOwnedProjectKeys, mutableMapOf())
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun serviceAccountKeys(): Optional<ServiceAccountKeys> =
+        fun serviceAccountKeys(): java.util.Optional<ServiceAccountKeys> =
             serviceAccountKeys.getOptional("service_account_keys")
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun userOwnedProjectKeys(): Optional<UserOwnedProjectKeys> =
+        fun serviceAccountKeysOrThrow(): ServiceAccountKeys =
+            serviceAccountKeys.getRequired("service_account_keys")
+
+        /**
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun userOwnedProjectKeys(): java.util.Optional<UserOwnedProjectKeys> =
             userOwnedProjectKeys.getOptional("user_owned_project_keys")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun userOwnedProjectKeysOrThrow(): UserOwnedProjectKeys =
+            userOwnedProjectKeys.getRequired("user_owned_project_keys")
 
         /**
          * Returns the raw JSON value of [serviceAccountKeys].
@@ -500,17 +519,13 @@ private constructor(
                 "user_owned_project_keys" to this.userOwnedProjectKeys,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -663,13 +678,18 @@ private constructor(
             ) : this(allowed, mutableMapOf())
 
             /**
-             * Whether new keys of this type can be created.
+             * Whether new keys of this type can be created. The schema requires this property.
+             * Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun allowed(): Boolean = allowed.getRequired("allowed")
+            fun allowed(): java.util.Optional<Boolean> = allowed.getOptional("allowed")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun allowedOrThrow(): Boolean = allowed.getRequired("allowed")
 
             /**
              * Returns the raw JSON value of [allowed].
@@ -694,19 +714,13 @@ private constructor(
             fun _allProperties(): Map<String, JsonValue> =
                 collectAllProperties(additionalProperties, "allowed" to this.allowed)
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -805,7 +819,7 @@ private constructor(
                     return@apply
                 }
 
-                allowed()
+                allowedOrThrow()
                 validated = true
             }
 
@@ -858,13 +872,18 @@ private constructor(
             ) : this(allowed, mutableMapOf())
 
             /**
-             * Whether new keys of this type can be created.
+             * Whether new keys of this type can be created. The schema requires this property.
+             * Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun allowed(): Boolean = allowed.getRequired("allowed")
+            fun allowed(): java.util.Optional<Boolean> = allowed.getOptional("allowed")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun allowedOrThrow(): Boolean = allowed.getRequired("allowed")
 
             /**
              * Returns the raw JSON value of [allowed].
@@ -889,19 +908,13 @@ private constructor(
             fun _allProperties(): Map<String, JsonValue> =
                 collectAllProperties(additionalProperties, "allowed" to this.allowed)
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -1000,7 +1013,7 @@ private constructor(
                     return@apply
                 }
 
-                allowed()
+                allowedOrThrow()
                 validated = true
             }
 

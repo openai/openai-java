@@ -36,20 +36,29 @@ private constructor(
     ) : this(readOnly, toolNames, mutableMapOf())
 
     /**
-     * Whether to allow only read-only tools for matching entries.
+     * Whether to allow only read-only tools for matching entries. Returns empty if the JSON
+     * property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun readOnly(): Optional<Boolean> = readOnly.getOptional("read_only")
+    fun readOnly(): java.util.Optional<Boolean> = readOnly.getOptional("read_only")
 
     /**
-     * A list of tool names to match against.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun toolNames(): Optional<List<String>> = toolNames.getOptional("tool_names")
+    fun readOnlyOrThrow(): Boolean = readOnly.getRequired("read_only")
+
+    /**
+     * A list of tool names to match against. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun toolNames(): java.util.Optional<List<String>> = toolNames.getOptional("tool_names")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun toolNamesOrThrow(): List<String> = toolNames.getRequired("tool_names")
 
     /**
      * Returns the raw JSON value of [readOnly].
@@ -87,17 +96,13 @@ private constructor(
             "tool_names" to this.toolNames,
         )
 
-    /**
-     * Returns the legacy additional-properties view.
-     *
-     * @deprecated Use [_allProperties] to access both declared and additional JSON properties. This
-     *   accessor retains its legacy additional-properties behavior.
-     */
-    @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 

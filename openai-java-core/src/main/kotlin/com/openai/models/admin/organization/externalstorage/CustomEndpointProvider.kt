@@ -42,35 +42,64 @@ private constructor(
     ) : this(endpointUrl, signingSecretHint, type, signingSecret, mutableMapOf())
 
     /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun endpointUrl(): String = endpointUrl.getRequired("endpoint_url")
-
-    /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun signingSecretHint(): String = signingSecretHint.getRequired("signing_secret_hint")
-
-    /**
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("custom_endpoint")
-     * ```
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
      *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+    fun endpointUrl(): java.util.Optional<String> = endpointUrl.getOptional("endpoint_url")
 
     /**
-     * Returned only when creating a custom endpoint. Save it when you create the endpoint.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun signingSecret(): Optional<String> = signingSecret.getOptional("signing_secret")
+    fun endpointUrlOrThrow(): String = endpointUrl.getRequired("endpoint_url")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun signingSecretHint(): java.util.Optional<String> =
+        signingSecretHint.getOptional("signing_secret_hint")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun signingSecretHintOrThrow(): String = signingSecretHint.getRequired("signing_secret_hint")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("custom_endpoint")) ->
+                throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+    /**
+     * Returned only when creating a custom endpoint. Save it when you create the endpoint. Returns
+     * empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun signingSecret(): java.util.Optional<String> = signingSecret.getOptional("signing_secret")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun signingSecretOrThrow(): String = signingSecret.getRequired("signing_secret")
 
     /**
      * Returns the raw JSON value of [endpointUrl].
@@ -122,17 +151,13 @@ private constructor(
             "signing_secret" to this.signingSecret,
         )
 
-    /**
-     * Returns the legacy additional-properties view.
-     *
-     * @deprecated Use [_allProperties] to access both declared and additional JSON properties. This
-     *   accessor retains its legacy additional-properties behavior.
-     */
-    @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -278,13 +303,9 @@ private constructor(
             return@apply
         }
 
-        endpointUrl()
-        signingSecretHint()
-        _type().let {
-            if (it != JsonValue.from("custom_endpoint")) {
-                throw OpenAIInvalidDataException("'type' is invalid, received $it")
-            }
-        }
+        endpointUrlOrThrow()
+        signingSecretHintOrThrow()
+        typeOrThrow()
         signingSecret()
         validated = true
     }

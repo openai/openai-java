@@ -63,49 +63,79 @@ private constructor(
     ) : this(type, vectorStoreIds, filters, maxNumResults, rankingOptions, mutableMapOf())
 
     /**
-     * The type of the file search tool. Always `file_search`.
+     * The type of the file search tool. Always `file_search`. The schema requires this property.
+     * Returns empty if the JSON property is missing or null.
      *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("file_search")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("file_search")) ->
+                throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
 
     /**
-     * The IDs of the vector stores to search.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun vectorStoreIds(): List<String> = vectorStoreIds.getRequired("vector_store_ids")
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
     /**
-     * A filter to apply.
+     * The IDs of the vector stores to search. The schema requires this property. Returns empty if
+     * the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun filters(): Optional<Filters> = filters.getOptional("filters")
+    fun vectorStoreIds(): java.util.Optional<List<String>> =
+        vectorStoreIds.getOptional("vector_store_ids")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun vectorStoreIdsOrThrow(): List<String> = vectorStoreIds.getRequired("vector_store_ids")
+
+    /**
+     * A filter to apply. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun filters(): java.util.Optional<Filters> = filters.getOptional("filters")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun filtersOrThrow(): Filters = filters.getRequired("filters")
 
     /**
      * The maximum number of results to return. This number should be between 1 and 50 inclusive.
+     * Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun maxNumResults(): Optional<Long> = maxNumResults.getOptional("max_num_results")
+    fun maxNumResults(): java.util.Optional<Long> = maxNumResults.getOptional("max_num_results")
 
     /**
-     * Ranking options for search.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun rankingOptions(): Optional<RankingOptions> = rankingOptions.getOptional("ranking_options")
+    fun maxNumResultsOrThrow(): Long = maxNumResults.getRequired("max_num_results")
+
+    /**
+     * Ranking options for search. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun rankingOptions(): java.util.Optional<RankingOptions> =
+        rankingOptions.getOptional("ranking_options")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun rankingOptionsOrThrow(): RankingOptions = rankingOptions.getRequired("ranking_options")
 
     /**
      * Returns the raw JSON value of [vectorStoreIds].
@@ -164,17 +194,13 @@ private constructor(
             "ranking_options" to this.rankingOptions,
         )
 
-    /**
-     * Returns the legacy additional-properties view.
-     *
-     * @deprecated Use [_allProperties] to access both declared and additional JSON properties. This
-     *   accessor retains its legacy additional-properties behavior.
-     */
-    @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -363,12 +389,8 @@ private constructor(
             return@apply
         }
 
-        _type().let {
-            if (it != JsonValue.from("file_search")) {
-                throw OpenAIInvalidDataException("'type' is invalid, received $it")
-            }
-        }
-        vectorStoreIds()
+        typeOrThrow()
+        vectorStoreIdsOrThrow()
         filters().ifPresent { it.validate() }
         maxNumResults()
         rankingOptions().ifPresent { it.validate() }
@@ -572,10 +594,12 @@ private constructor(
              * A filter used to compare a specified attribute key to a given value using a defined
              * comparison operation.
              */
-            fun visitComparisonFilter(comparisonFilter: ComparisonFilter): T
+            fun visitComparisonFilter(comparisonFilter: ComparisonFilter): T =
+                unknown(JsonValue.from(comparisonFilter))
 
             /** Combine multiple filters using `and` or `or`. */
-            fun visitCompoundFilter(compoundFilter: CompoundFilter): T
+            fun visitCompoundFilter(compoundFilter: CompoundFilter): T =
+                unknown(JsonValue.from(compoundFilter))
 
             /**
              * Maps an unknown variant of [Filters] to a value of type [T].
@@ -584,6 +608,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -659,13 +685,18 @@ private constructor(
             ) : this(key, type, value, mutableMapOf())
 
             /**
-             * The key to compare against the value.
+             * The key to compare against the value. The schema requires this property. Returns
+             * empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun key(): String = key.getRequired("key")
+            fun key(): java.util.Optional<String> = key.getOptional("key")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun keyOrThrow(): String = key.getRequired("key")
 
             /**
              * Specifies the comparison operator: `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `in`, `nin`.
@@ -676,23 +707,33 @@ private constructor(
              * - `lt`: less than
              * - `lte`: less than or equal
              * - `in`: in
-             * - `nin`: not in
+             * - `nin`: not in The schema requires this property. Returns empty if the JSON property
+             *   is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun type(): Type = type.getRequired("type")
+            fun type(): java.util.Optional<Type> = type.getOptional("type")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): Type = type.getRequired("type")
 
             /**
              * The value to compare against the attribute key; supports string, number, or boolean
-             * types.
+             * types. The schema requires this property. Returns empty if the JSON property is
+             * missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun value(): Value = value.getRequired("value")
+            fun value(): java.util.Optional<Value> = value.getOptional("value")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun valueOrThrow(): Value = value.getRequired("value")
 
             /**
              * Returns the raw JSON value of [key].
@@ -736,19 +777,13 @@ private constructor(
                     "value" to this.value,
                 )
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -912,9 +947,9 @@ private constructor(
                     return@apply
                 }
 
-                key()
-                type().validate()
-                value().validate()
+                keyOrThrow()
+                typeOrThrow().validate()
+                valueOrThrow().validate()
                 validated = true
             }
 
@@ -1333,15 +1368,15 @@ private constructor(
                  */
                 interface Visitor<out T> {
 
-                    fun visitString(string: String): T
+                    fun visitString(string: String): T = unknown(JsonValue.from(string))
 
-                    fun visitNumber(number: Double): T
+                    fun visitNumber(number: Double): T = unknown(JsonValue.from(number))
 
-                    fun visitBool(bool: Boolean): T
+                    fun visitBool(bool: Boolean): T = unknown(JsonValue.from(bool))
 
                     fun visitComparisonFilterValueItems(
                         comparisonFilterValueItems: List<ComparisonFilterValueItem>
-                    ): T
+                    ): T = unknown(JsonValue.from(comparisonFilterValueItems))
 
                     /**
                      * Maps an unknown variant of [Value] to a value of type [T].
@@ -1350,6 +1385,8 @@ private constructor(
                      * from data that doesn't match any known variant. For example, if the SDK is on
                      * an older version than the API, then the API may respond with new variants
                      * that the SDK is unaware of.
+                     *
+                     * Unhandled known JSON variants reach this method as JSON values.
                      *
                      * @throws OpenAIInvalidDataException in the default implementation.
                      */
@@ -1570,9 +1607,9 @@ private constructor(
                      */
                     interface Visitor<out T> {
 
-                        fun visitString(string: String): T
+                        fun visitString(string: String): T = unknown(JsonValue.from(string))
 
-                        fun visitNumber(number: Double): T
+                        fun visitNumber(number: Double): T = unknown(JsonValue.from(number))
 
                         /**
                          * Maps an unknown variant of [ComparisonFilterValueItem] to a value of type
@@ -1582,6 +1619,8 @@ private constructor(
                          * if it was deserialized from data that doesn't match any known variant.
                          * For example, if the SDK is on an older version than the API, then the API
                          * may respond with new variants that the SDK is unaware of.
+                         *
+                         * Unhandled known JSON variants reach this method as JSON values.
                          *
                          * @throws OpenAIInvalidDataException in the default implementation.
                          */
@@ -1689,22 +1728,32 @@ private constructor(
             ) : this(filters, type, mutableMapOf())
 
             /**
-             * Array of filters to combine. Items can be `ComparisonFilter` or `CompoundFilter`.
+             * Array of filters to combine. Items can be `ComparisonFilter` or `CompoundFilter`. The
+             * schema requires this property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun filters(): List<Filter> = filters.getRequired("filters")
+            fun filters(): java.util.Optional<List<Filter>> = filters.getOptional("filters")
 
             /**
-             * Type of operation: `and` or `or`.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun type(): Type = type.getRequired("type")
+            fun filtersOrThrow(): List<Filter> = filters.getRequired("filters")
+
+            /**
+             * Type of operation: `and` or `or`. The schema requires this property. Returns empty if
+             * the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<Type> = type.getOptional("type")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): Type = type.getRequired("type")
 
             /**
              * Returns the raw JSON value of [filters].
@@ -1742,19 +1791,13 @@ private constructor(
                     "type" to this.type,
                 )
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -1893,8 +1936,8 @@ private constructor(
                     return@apply
                 }
 
-                filters().forEach { it.validate() }
-                type().validate()
+                filtersOrThrow().forEach { it.validate() }
+                typeOrThrow().validate()
                 validated = true
             }
 
@@ -2090,9 +2133,10 @@ private constructor(
                      * A filter used to compare a specified attribute key to a given value using a
                      * defined comparison operation.
                      */
-                    fun visitComparison(comparison: ComparisonFilter): T
+                    fun visitComparison(comparison: ComparisonFilter): T =
+                        unknown(JsonValue.from(comparison))
 
-                    fun visitJsonValue(jsonValue: JsonValue): T
+                    fun visitJsonValue(jsonValue: JsonValue): T = unknown(JsonValue.from(jsonValue))
 
                     /**
                      * Maps an unknown variant of [Filter] to a value of type [T].
@@ -2101,6 +2145,8 @@ private constructor(
                      * from data that doesn't match any known variant. For example, if the SDK is on
                      * an older version than the API, then the API may respond with new variants
                      * that the SDK is unaware of.
+                     *
+                     * Unhandled known JSON variants reach this method as JSON values.
                      *
                      * @throws OpenAIInvalidDataException in the default implementation.
                      */
@@ -2182,13 +2228,18 @@ private constructor(
                     ) : this(key, type, value, mutableMapOf())
 
                     /**
-                     * The key to compare against the value.
+                     * The key to compare against the value. The schema requires this property.
+                     * Returns empty if the JSON property is missing or null.
                      *
-                     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type
-                     *   or is unexpectedly missing or null (e.g. if the server responded with an
-                     *   unexpected value).
+                     * @throws OpenAIInvalidDataException if the value has an unexpected type.
                      */
-                    fun key(): String = key.getRequired("key")
+                    fun key(): java.util.Optional<String> = key.getOptional("key")
+
+                    /**
+                     * Returns the value or throws [OpenAIInvalidDataException] if it is missing,
+                     * null, or invalid.
+                     */
+                    fun keyOrThrow(): String = key.getRequired("key")
 
                     /**
                      * Specifies the comparison operator: `eq`, `ne`, `gt`, `gte`, `lt`, `lte`,
@@ -2200,23 +2251,33 @@ private constructor(
                      * - `lt`: less than
                      * - `lte`: less than or equal
                      * - `in`: in
-                     * - `nin`: not in
+                     * - `nin`: not in The schema requires this property. Returns empty if the JSON
+                     *   property is missing or null.
                      *
-                     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type
-                     *   or is unexpectedly missing or null (e.g. if the server responded with an
-                     *   unexpected value).
+                     * @throws OpenAIInvalidDataException if the value has an unexpected type.
                      */
-                    fun type(): Type = type.getRequired("type")
+                    fun type(): java.util.Optional<Type> = type.getOptional("type")
+
+                    /**
+                     * Returns the value or throws [OpenAIInvalidDataException] if it is missing,
+                     * null, or invalid.
+                     */
+                    fun typeOrThrow(): Type = type.getRequired("type")
 
                     /**
                      * The value to compare against the attribute key; supports string, number, or
-                     * boolean types.
+                     * boolean types. The schema requires this property. Returns empty if the JSON
+                     * property is missing or null.
                      *
-                     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type
-                     *   or is unexpectedly missing or null (e.g. if the server responded with an
-                     *   unexpected value).
+                     * @throws OpenAIInvalidDataException if the value has an unexpected type.
                      */
-                    fun value(): Value = value.getRequired("value")
+                    fun value(): java.util.Optional<Value> = value.getOptional("value")
+
+                    /**
+                     * Returns the value or throws [OpenAIInvalidDataException] if it is missing,
+                     * null, or invalid.
+                     */
+                    fun valueOrThrow(): Value = value.getRequired("value")
 
                     /**
                      * Returns the raw JSON value of [key].
@@ -2263,20 +2324,14 @@ private constructor(
                             "value" to this.value,
                         )
 
-                    /**
-                     * Returns the legacy additional-properties view.
-                     *
-                     * @deprecated Use [_allProperties] to access both declared and additional JSON
-                     *   properties. This accessor retains its legacy additional-properties
-                     *   behavior.
-                     */
-                    @Deprecated(
-                        "Use _allProperties() to access both declared and additional JSON properties."
-                    )
+                    @JvmSynthetic
+                    internal fun _additionalProperties(): Map<String, JsonValue> =
+                        Collections.unmodifiableMap(additionalProperties)
+
                     @JsonAnyGetter
                     @ExcludeMissing
-                    fun _additionalProperties(): Map<String, JsonValue> =
-                        Collections.unmodifiableMap(additionalProperties)
+                    private fun additionalProperties(): Map<String, JsonValue> =
+                        additionalProperties
 
                     fun toBuilder() = Builder().from(this)
 
@@ -2443,9 +2498,9 @@ private constructor(
                             return@apply
                         }
 
-                        key()
-                        type().validate()
-                        value().validate()
+                        keyOrThrow()
+                        typeOrThrow().validate()
+                        valueOrThrow().validate()
                         validated = true
                     }
 
@@ -2880,15 +2935,15 @@ private constructor(
                          */
                         interface Visitor<out T> {
 
-                            fun visitString(string: String): T
+                            fun visitString(string: String): T = unknown(JsonValue.from(string))
 
-                            fun visitNumber(number: Double): T
+                            fun visitNumber(number: Double): T = unknown(JsonValue.from(number))
 
-                            fun visitBool(bool: Boolean): T
+                            fun visitBool(bool: Boolean): T = unknown(JsonValue.from(bool))
 
                             fun visitComparisonFilterValueItems(
                                 comparisonFilterValueItems: List<ComparisonFilterValueItem>
-                            ): T
+                            ): T = unknown(JsonValue.from(comparisonFilterValueItems))
 
                             /**
                              * Maps an unknown variant of [Value] to a value of type [T].
@@ -2897,6 +2952,8 @@ private constructor(
                              * deserialized from data that doesn't match any known variant. For
                              * example, if the SDK is on an older version than the API, then the API
                              * may respond with new variants that the SDK is unaware of.
+                             *
+                             * Unhandled known JSON variants reach this method as JSON values.
                              *
                              * @throws OpenAIInvalidDataException in the default implementation.
                              */
@@ -3129,9 +3186,9 @@ private constructor(
                              */
                             interface Visitor<out T> {
 
-                                fun visitString(string: String): T
+                                fun visitString(string: String): T = unknown(JsonValue.from(string))
 
-                                fun visitNumber(number: Double): T
+                                fun visitNumber(number: Double): T = unknown(JsonValue.from(number))
 
                                 /**
                                  * Maps an unknown variant of [ComparisonFilterValueItem] to a value
@@ -3142,6 +3199,8 @@ private constructor(
                                  * known variant. For example, if the SDK is on an older version
                                  * than the API, then the API may respond with new variants that the
                                  * SDK is unaware of.
+                                 *
+                                 * Unhandled known JSON variants reach this method as JSON values.
                                  *
                                  * @throws OpenAIInvalidDataException in the default implementation.
                                  */
@@ -3429,29 +3488,49 @@ private constructor(
 
         /**
          * Weights that control how reciprocal rank fusion balances semantic embedding matches
-         * versus sparse keyword matches when hybrid search is enabled.
+         * versus sparse keyword matches when hybrid search is enabled. Returns empty if the JSON
+         * property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun hybridSearch(): Optional<HybridSearch> = hybridSearch.getOptional("hybrid_search")
+        fun hybridSearch(): java.util.Optional<HybridSearch> =
+            hybridSearch.getOptional("hybrid_search")
 
         /**
-         * The ranker to use for the file search.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun ranker(): Optional<Ranker> = ranker.getOptional("ranker")
+        fun hybridSearchOrThrow(): HybridSearch = hybridSearch.getRequired("hybrid_search")
+
+        /**
+         * The ranker to use for the file search. Returns empty if the JSON property is missing or
+         * null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun ranker(): java.util.Optional<Ranker> = ranker.getOptional("ranker")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun rankerOrThrow(): Ranker = ranker.getRequired("ranker")
 
         /**
          * The score threshold for the file search, a number between 0 and 1. Numbers closer to 1
          * will attempt to return only the most relevant results, but may return fewer results.
+         * Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun scoreThreshold(): Optional<Double> = scoreThreshold.getOptional("score_threshold")
+        fun scoreThreshold(): java.util.Optional<Double> =
+            scoreThreshold.getOptional("score_threshold")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun scoreThresholdOrThrow(): Double = scoreThreshold.getRequired("score_threshold")
 
         /**
          * Returns the raw JSON value of [hybridSearch].
@@ -3501,17 +3580,13 @@ private constructor(
                 "score_threshold" to this.scoreThreshold,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -3683,22 +3758,33 @@ private constructor(
             ) : this(embeddingWeight, textWeight, mutableMapOf())
 
             /**
-             * The weight of the embedding in the reciprocal ranking fusion.
+             * The weight of the embedding in the reciprocal ranking fusion. The schema requires
+             * this property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun embeddingWeight(): Double = embeddingWeight.getRequired("embedding_weight")
+            fun embeddingWeight(): java.util.Optional<Double> =
+                embeddingWeight.getOptional("embedding_weight")
 
             /**
-             * The weight of the text in the reciprocal ranking fusion.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun textWeight(): Double = textWeight.getRequired("text_weight")
+            fun embeddingWeightOrThrow(): Double = embeddingWeight.getRequired("embedding_weight")
+
+            /**
+             * The weight of the text in the reciprocal ranking fusion. The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun textWeight(): java.util.Optional<Double> = textWeight.getOptional("text_weight")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun textWeightOrThrow(): Double = textWeight.getRequired("text_weight")
 
             /**
              * Returns the raw JSON value of [embeddingWeight].
@@ -3740,19 +3826,13 @@ private constructor(
                     "text_weight" to this.textWeight,
                 )
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -3873,8 +3953,8 @@ private constructor(
                     return@apply
                 }
 
-                embeddingWeight()
-                textWeight()
+                embeddingWeightOrThrow()
+                textWeightOrThrow()
                 validated = true
             }
 

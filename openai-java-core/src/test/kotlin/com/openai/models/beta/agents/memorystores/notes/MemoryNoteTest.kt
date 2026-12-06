@@ -21,12 +21,12 @@ internal class MemoryNoteTest {
                 .updatedAt(0L)
                 .build()
 
-        assertThat(memoryNote.id()).isEqualTo("id")
-        assertThat(memoryNote.content()).isEqualTo("content")
-        assertThat(memoryNote.createdAt()).isEqualTo(0L)
-        assertThat(memoryNote.path()).isEqualTo("path")
-        assertThat(memoryNote.revision()).isEqualTo(0L)
-        assertThat(memoryNote.updatedAt()).isEqualTo(0L)
+        assertThat(memoryNote.id()).contains("id")
+        assertThat(memoryNote.content()).contains("content")
+        assertThat(memoryNote.createdAt()).contains(0L)
+        assertThat(memoryNote.path()).contains("path")
+        assertThat(memoryNote.revision()).contains(0L)
+        assertThat(memoryNote.updatedAt()).contains(0L)
 
         val jsonMapper = jsonMapper()
 

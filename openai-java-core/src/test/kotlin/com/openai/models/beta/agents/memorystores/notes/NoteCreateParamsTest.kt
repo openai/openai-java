@@ -29,7 +29,7 @@ internal class NoteCreateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.content()).isEqualTo("content")
-        assertThat(body.path()).isEqualTo("path")
+        assertThat(body.contentOrThrow()).isEqualTo("content")
+        assertThat(body.pathOrThrow()).isEqualTo("path")
     }
 }

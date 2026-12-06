@@ -148,7 +148,7 @@ internal class EventCreateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.events())
+        assertThat(body.eventsOrThrow())
             .containsExactly(
                 AgentSessionInputParam.ofAgentSessionInputMcpApprovalRequestResult(
                     AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult.builder()
@@ -196,7 +196,7 @@ internal class EventCreateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.events())
+        assertThat(body.eventsOrThrow())
             .containsExactly(
                 AgentSessionInputParam.ofAgentSessionInputMcpApprovalRequestResult(
                     AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult.builder()

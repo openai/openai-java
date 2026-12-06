@@ -52,12 +52,17 @@ private constructor(
     ) : this(key, type, value, mutableMapOf())
 
     /**
-     * The key to compare against the value.
+     * The key to compare against the value. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun key(): String = key.getRequired("key")
+    fun key(): java.util.Optional<String> = key.getOptional("key")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun keyOrThrow(): String = key.getRequired("key")
 
     /**
      * Specifies the comparison operator: `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `in`, `nin`.
@@ -68,20 +73,30 @@ private constructor(
      * - `lt`: less than
      * - `lte`: less than or equal
      * - `in`: in
-     * - `nin`: not in
+     * - `nin`: not in The schema requires this property. Returns empty if the JSON property is
+     *   missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun type(): Type = type.getRequired("type")
+    fun type(): java.util.Optional<Type> = type.getOptional("type")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun typeOrThrow(): Type = type.getRequired("type")
 
     /**
      * The value to compare against the attribute key; supports string, number, or boolean types.
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun value(): Value = value.getRequired("value")
+    fun value(): java.util.Optional<Value> = value.getOptional("value")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun valueOrThrow(): Value = value.getRequired("value")
 
     /**
      * Returns the raw JSON value of [key].
@@ -125,17 +140,13 @@ private constructor(
             "value" to this.value,
         )
 
-    /**
-     * Returns the legacy additional-properties view.
-     *
-     * @deprecated Use [_allProperties] to access both declared and additional JSON properties. This
-     *   accessor retains its legacy additional-properties behavior.
-     */
-    @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -290,9 +301,9 @@ private constructor(
             return@apply
         }
 
-        key()
-        type().validate()
-        value().validate()
+        keyOrThrow()
+        typeOrThrow().validate()
+        valueOrThrow().validate()
         validated = true
     }
 
@@ -698,15 +709,15 @@ private constructor(
         /** An interface that defines how to map each variant of [Value] to a value of type [T]. */
         interface Visitor<out T> {
 
-            fun visitString(string: String): T
+            fun visitString(string: String): T = unknown(JsonValue.from(string))
 
-            fun visitNumber(number: Double): T
+            fun visitNumber(number: Double): T = unknown(JsonValue.from(number))
 
-            fun visitBool(bool: Boolean): T
+            fun visitBool(bool: Boolean): T = unknown(JsonValue.from(bool))
 
             fun visitComparisonFilterValueItems(
                 comparisonFilterValueItems: List<ComparisonFilterValueItem>
-            ): T
+            ): T = unknown(JsonValue.from(comparisonFilterValueItems))
 
             /**
              * Maps an unknown variant of [Value] to a value of type [T].
@@ -715,6 +726,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -926,9 +939,9 @@ private constructor(
              */
             interface Visitor<out T> {
 
-                fun visitString(string: String): T
+                fun visitString(string: String): T = unknown(JsonValue.from(string))
 
-                fun visitNumber(number: Double): T
+                fun visitNumber(number: Double): T = unknown(JsonValue.from(number))
 
                 /**
                  * Maps an unknown variant of [ComparisonFilterValueItem] to a value of type [T].
@@ -937,6 +950,8 @@ private constructor(
                  * was deserialized from data that doesn't match any known variant. For example, if
                  * the SDK is on an older version than the API, then the API may respond with new
                  * variants that the SDK is unaware of.
+                 *
+                 * Unhandled known JSON variants reach this method as JSON values.
                  *
                  * @throws OpenAIInvalidDataException in the default implementation.
                  */

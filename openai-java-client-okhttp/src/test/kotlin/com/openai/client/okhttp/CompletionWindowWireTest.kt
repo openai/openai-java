@@ -41,7 +41,7 @@ internal class CompletionWindowWireTest {
                 .build()
         val usage = client.admin().organization().usage()
         val first = usage.costs(params)
-        val costs = first.data().single().results().map { it.asOrganizationCosts() }
+        val costs = first.dataOrThrow().single().resultsOrThrow().map { it.asOrganizationCosts() }
         assertThat(costs.map { it.completionWindow().get().validate().asString() })
             .containsExactlyElementsOf(windows)
         assertThat(costs.first().model()).contains("billed-model")
@@ -51,11 +51,11 @@ internal class CompletionWindowWireTest {
         assertThat(costs.first().quantity()).contains(2.0)
         assertThat(costs.first().quantityUnit().get().asString()).isEqualTo("tokens")
         assertThat(costs.sumOf { it.amount().get().value().get() }).isEqualTo(6.0)
-        assertThat(first.hasMore()).isTrue()
+        assertThat(first.hasMoreOrThrow()).isTrue()
         assertThat(first.nextPage()).contains("next-page")
         val second = usage.costs(params.toBuilder().page(first.nextPage().get()).build())
-        assertThat(second.hasMore()).isFalse()
-        assertThat(second.data().single().results()).isEmpty()
+        assertThat(second.hasMoreOrThrow()).isFalse()
+        assertThat(second.dataOrThrow().single().resultsOrThrow()).isEmpty()
         assertPageRequests(
             server,
             "/v1/organization/costs",
@@ -92,18 +92,20 @@ internal class CompletionWindowWireTest {
         val usage = client.admin().organization().usage()
         val first = usage.completions(params)
         val completions =
-            first.data().single().results().map { it.asOrganizationUsageCompletions() }
+            first.dataOrThrow().single().resultsOrThrow().map {
+                it.asOrganizationUsageCompletions()
+            }
         assertThat(completions.map { it.completionWindow().get().validate().asString() })
             .containsExactlyElementsOf(windows)
-        assertThat(completions.sumOf { it.inputTokens() }).isEqualTo(303L)
-        assertThat(completions.sumOf { it.outputTokens() }).isEqualTo(63L)
-        assertThat(completions.sumOf { it.numModelRequests() }).isEqualTo(6L)
+        assertThat(completions.sumOf { it.inputTokensOrThrow() }).isEqualTo(303L)
+        assertThat(completions.sumOf { it.outputTokensOrThrow() }).isEqualTo(63L)
+        assertThat(completions.sumOf { it.numModelRequestsOrThrow() }).isEqualTo(6L)
         assertThat(completions.first().model()).contains("usage-model")
-        assertThat(first.hasMore()).isTrue()
+        assertThat(first.hasMoreOrThrow()).isTrue()
         assertThat(first.nextPage()).contains("next-page")
         val second = usage.completions(params.toBuilder().page(first.nextPage().get()).build())
-        assertThat(second.hasMore()).isFalse()
-        assertThat(second.data().single().results()).isEmpty()
+        assertThat(second.hasMoreOrThrow()).isFalse()
+        assertThat(second.dataOrThrow().single().resultsOrThrow()).isEmpty()
         assertPageRequests(
             server,
             "/v1/organization/usage/completions",
@@ -137,9 +139,9 @@ internal class CompletionWindowWireTest {
         val costs =
             usage
                 .costs(UsageCostsParams.builder().startTime(1795651200L).build())
-                .data()
+                .dataOrThrow()
                 .single()
-                .results()
+                .resultsOrThrow()
                 .map { it.asOrganizationCosts() }
         assertThat(costs.map { it.completionWindow() }).allSatisfy { assertThat(it).isEmpty() }
         assertThat(costs[0]._completionWindow().isNull()).isTrue()
@@ -147,9 +149,9 @@ internal class CompletionWindowWireTest {
         val completions =
             usage
                 .completions(UsageCompletionsParams.builder().startTime(1795651200L).build())
-                .data()
+                .dataOrThrow()
                 .single()
-                .results()
+                .resultsOrThrow()
                 .map { it.asOrganizationUsageCompletions() }
         assertThat(completions.map { it.completionWindow() }).allSatisfy {
             assertThat(it).isEmpty()

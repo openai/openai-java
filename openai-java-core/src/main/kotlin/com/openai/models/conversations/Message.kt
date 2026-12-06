@@ -62,62 +62,97 @@ private constructor(
     ) : this(id, content, role, status, type, phase, mutableMapOf())
 
     /**
-     * The unique ID of the message.
+     * The unique ID of the message. The schema requires this property. Returns empty if the JSON
+     * property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun id(): String = id.getRequired("id")
+    fun id(): java.util.Optional<String> = id.getOptional("id")
 
     /**
-     * The content of the message
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun content(): List<Content> = content.getRequired("content")
+    fun idOrThrow(): String = id.getRequired("id")
+
+    /**
+     * The content of the message The schema requires this property. Returns empty if the JSON
+     * property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun content(): java.util.Optional<List<Content>> = content.getOptional("content")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun contentOrThrow(): List<Content> = content.getRequired("content")
 
     /**
      * The role of the message. One of `unknown`, `user`, `assistant`, `system`, `critic`,
-     * `discriminator`, `developer`, or `tool`.
+     * `discriminator`, `developer`, or `tool`. The schema requires this property. Returns empty if
+     * the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun role(): Role = role.getRequired("role")
+    fun role(): java.util.Optional<Role> = role.getOptional("role")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun roleOrThrow(): Role = role.getRequired("role")
 
     /**
      * The status of item. One of `in_progress`, `completed`, or `incomplete`. Populated when items
-     * are returned via API.
+     * are returned via API. The schema requires this property. Returns empty if the JSON property
+     * is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun status(): Status = status.getRequired("status")
+    fun status(): java.util.Optional<Status> = status.getOptional("status")
 
     /**
-     * The type of the message. Always set to `message`.
-     *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("message")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+    fun statusOrThrow(): Status = status.getRequired("status")
+
+    /**
+     * The type of the message. Always set to `message`. The schema requires this property. Returns
+     * empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("message")) ->
+                throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
     /**
      * Labels an `assistant` message as intermediate commentary (`commentary`) or the final answer
      * (`final_answer`). For models like `gpt-5.3-codex` and beyond, when sending follow-up
      * requests, preserve and resend phase on all assistant messages — dropping it can degrade
-     * performance. Not used for user messages.
+     * performance. Not used for user messages. Returns empty if the JSON property is missing or
+     * null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun phase(): Optional<Phase> = phase.getOptional("phase")
+    fun phase(): java.util.Optional<Phase> = phase.getOptional("phase")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun phaseOrThrow(): Phase = phase.getRequired("phase")
 
     /**
      * Returns the raw JSON value of [id].
@@ -178,17 +213,13 @@ private constructor(
             "phase" to this.phase,
         )
 
-    /**
-     * Returns the legacy additional-properties view.
-     *
-     * @deprecated Use [_allProperties] to access both declared and additional JSON properties. This
-     *   accessor retains its legacy additional-properties behavior.
-     */
-    @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -488,15 +519,11 @@ private constructor(
             return@apply
         }
 
-        id()
-        content().forEach { it.validate() }
-        role().validate()
-        status().validate()
-        _type().let {
-            if (it != JsonValue.from("message")) {
-                throw OpenAIInvalidDataException("'type' is invalid, received $it")
-            }
-        }
+        idOrThrow()
+        contentOrThrow().forEach { it.validate() }
+        roleOrThrow().validate()
+        statusOrThrow().validate()
+        typeOrThrow()
         phase().ifPresent { it.validate() }
         validated = true
     }
@@ -887,34 +914,39 @@ private constructor(
         interface Visitor<out T> {
 
             /** A text input to the model. */
-            fun visitInputText(inputText: ResponseInputText): T
+            fun visitInputText(inputText: ResponseInputText): T = unknown(JsonValue.from(inputText))
 
             /** A text output from the model. */
-            fun visitOutputText(outputText: ResponseOutputText): T
+            fun visitOutputText(outputText: ResponseOutputText): T =
+                unknown(JsonValue.from(outputText))
 
             /** A text content. */
-            fun visitText(text: TextContent): T
+            fun visitText(text: TextContent): T = unknown(JsonValue.from(text))
 
             /** A summary text from the model. */
-            fun visitSummaryText(summaryText: SummaryTextContent): T
+            fun visitSummaryText(summaryText: SummaryTextContent): T =
+                unknown(JsonValue.from(summaryText))
 
             /** Reasoning text from the model. */
-            fun visitReasoningText(reasoningText: ReasoningText): T
+            fun visitReasoningText(reasoningText: ReasoningText): T =
+                unknown(JsonValue.from(reasoningText))
 
             /** A refusal from the model. */
-            fun visitRefusal(refusal: ResponseOutputRefusal): T
+            fun visitRefusal(refusal: ResponseOutputRefusal): T = unknown(JsonValue.from(refusal))
 
             /**
              * An image input to the model. Learn about
              * [image inputs](https://developers.openai.com/api/docs/guides/images-vision).
              */
-            fun visitInputImage(inputImage: ResponseInputImage): T
+            fun visitInputImage(inputImage: ResponseInputImage): T =
+                unknown(JsonValue.from(inputImage))
 
             /** A screenshot of a computer. */
-            fun visitComputerScreenshot(computerScreenshot: ComputerScreenshotContent): T
+            fun visitComputerScreenshot(computerScreenshot: ComputerScreenshotContent): T =
+                unknown(JsonValue.from(computerScreenshot))
 
             /** A file input to the model. */
-            fun visitInputFile(inputFile: ResponseInputFile): T
+            fun visitInputFile(inputFile: ResponseInputFile): T = unknown(JsonValue.from(inputFile))
 
             /**
              * Maps an unknown variant of [Content] to a value of type [T].
@@ -923,6 +955,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -1029,26 +1063,42 @@ private constructor(
             ) : this(text, type, mutableMapOf())
 
             /**
-             * The reasoning text from the model.
+             * The reasoning text from the model. The schema requires this property. Returns empty
+             * if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun text(): String = text.getRequired("text")
+            fun text(): java.util.Optional<String> = text.getOptional("text")
 
             /**
-             * The type of the reasoning text. Always `reasoning_text`.
-             *
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("reasoning_text")
-             * ```
-             *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun textOrThrow(): String = text.getRequired("text")
+
+            /**
+             * The type of the reasoning text. Always `reasoning_text`. The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("reasoning_text")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
             /**
              * Returns the raw JSON value of [text].
@@ -1073,19 +1123,13 @@ private constructor(
             fun _allProperties(): Map<String, JsonValue> =
                 collectAllProperties(additionalProperties, "text" to this.text, "type" to this.type)
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -1201,12 +1245,8 @@ private constructor(
                     return@apply
                 }
 
-                text()
-                _type().let {
-                    if (it != JsonValue.from("reasoning_text")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
+                textOrThrow()
+                typeOrThrow()
                 validated = true
             }
 

@@ -38,6 +38,7 @@ internal class WebhookTestParamsTest {
 
         val body = params._body()
 
-        assertThat(body.eventType()).isEqualTo(WebhookTestParams.EventType.HEALTH_ALERT_TRIGGERED)
+        assertThat(body.eventTypeOrThrow())
+            .isEqualTo(WebhookTestParams.EventType.HEALTH_ALERT_TRIGGERED)
     }
 }

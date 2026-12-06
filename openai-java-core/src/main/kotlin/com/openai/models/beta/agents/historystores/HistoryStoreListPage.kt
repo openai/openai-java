@@ -7,7 +7,6 @@ import com.openai.core.Page
 import com.openai.core.checkRequired
 import com.openai.services.blocking.beta.agents.HistoryStoreService
 import java.util.Objects
-import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /** @see HistoryStoreService.list */
@@ -18,28 +17,30 @@ private constructor(
     private val response: HistoryStoreListPageResponse,
 ) : Page<HistoryStore> {
 
-    /**
-     * Delegates to [HistoryStoreListPageResponse], but gracefully handles missing data.
-     *
-     * @see HistoryStoreListPageResponse.data
-     */
-    fun data(): List<HistoryStore> = response._data().getOptional("data").getOrNull() ?: emptyList()
+    /** @see HistoryStoreListPageResponse.data */
+    fun data() = response.data()
 
-    /**
-     * Delegates to [HistoryStoreListPageResponse], but gracefully handles missing data.
-     *
-     * @see HistoryStoreListPageResponse.hasMore
-     */
-    fun hasMore(): Optional<Boolean> = response._hasMore().getOptional("has_more")
+    fun dataOrThrow(): List<HistoryStore> =
+        data().orElseGet { response._data().getRequired("data") }
 
-    /**
-     * Delegates to [HistoryStoreListPageResponse], but gracefully handles missing data.
-     *
-     * @see HistoryStoreListPageResponse.next
-     */
-    fun next(): Optional<String> = response._next().getOptional("next")
+    fun _data() = response._data()
 
-    override fun items(): List<HistoryStore> = data()
+    /** @see HistoryStoreListPageResponse.hasMore */
+    fun hasMore() = response.hasMore()
+
+    fun hasMoreOrThrow(): Boolean =
+        hasMore().orElseGet { response._hasMore().getRequired("has_more") }
+
+    fun _hasMore() = response._hasMore()
+
+    /** @see HistoryStoreListPageResponse.next */
+    fun next() = response.next()
+
+    fun nextOrThrow(): String = next().orElseGet { response._next().getRequired("next") }
+
+    fun _next() = response._next()
+
+    override fun items(): List<HistoryStore> = data().orElseGet { emptyList() }
 
     override fun hasNextPage(): Boolean = hasMore().orElse(items().isNotEmpty()) && next().isPresent
 

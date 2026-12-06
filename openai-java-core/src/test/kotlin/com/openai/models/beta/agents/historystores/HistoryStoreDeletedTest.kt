@@ -13,8 +13,8 @@ internal class HistoryStoreDeletedTest {
     fun createAndRoundtrip() {
         val historyStoreDeleted = HistoryStoreDeleted.builder().id("id").deleted(true).build()
 
-        assertThat(historyStoreDeleted.id()).isEqualTo("id")
-        assertThat(historyStoreDeleted.deleted()).isEqualTo(true)
+        assertThat(historyStoreDeleted.id()).contains("id")
+        assertThat(historyStoreDeleted.deleted()).contains(true)
 
         val jsonMapper = jsonMapper()
 

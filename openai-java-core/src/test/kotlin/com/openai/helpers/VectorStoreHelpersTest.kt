@@ -79,7 +79,7 @@ internal class VectorStoreHelpersTest {
                     .client(client)
                     .pollInterval(Duration.ofMillis(1))
                     .build()
-            assertThat(helper.pollFile(retrieve()).status().toString()).isEqualTo(status)
+            assertThat(helper.pollFile(retrieve()).statusOrThrow().toString()).isEqualTo(status)
         }
         verify(2, getRequestedFor(urlEqualTo(filePath)))
     }
@@ -103,7 +103,8 @@ internal class VectorStoreHelpersTest {
                     )
                     .putAdditionalHeader("X-Test", "retained")
                     .build()
-            assertThat(helper.createFileAndPoll(params).status().toString()).isEqualTo("completed")
+            assertThat(helper.createFileAndPoll(params).statusOrThrow().toString())
+                .isEqualTo("completed")
         }
         verify(
             postRequestedFor(urlEqualTo("/vector_stores/vs_test/files"))
@@ -125,7 +126,7 @@ internal class VectorStoreHelpersTest {
                     .client(client)
                     .build()
                     .createBatchAndPoll(createBatch())
-            assertThat(result.status().toString()).isEqualTo("completed")
+            assertThat(result.statusOrThrow().toString()).isEqualTo("completed")
         }
         verify(0, getRequestedFor(urlMatching(".*")))
     }
@@ -144,7 +145,7 @@ internal class VectorStoreHelpersTest {
                             .batchId("batch_test")
                             .build()
                     )
-            assertThat(result.status().toString()).isEqualTo("failed")
+            assertThat(result.statusOrThrow().toString()).isEqualTo("failed")
         }
     }
 
@@ -203,7 +204,7 @@ internal class VectorStoreHelpersTest {
                         .pollInterval(Duration.ofMillis(1))
                         .build()
                         .pollFile(retrieve())
-                        .status()
+                        .statusOrThrow()
                         .toString()
                 )
                 .isEqualTo("completed")
@@ -239,7 +240,7 @@ internal class VectorStoreHelpersTest {
                     .maxConcurrency(2)
                     .build()
                     .uploadAndPoll(createBatch(), paths)
-            assertThat(result.status().toString()).isEqualTo("completed")
+            assertThat(result.statusOrThrow().toString()).isEqualTo("completed")
         }
         verify(2, postRequestedFor(urlEqualTo("/files")))
         verify(
@@ -332,7 +333,7 @@ internal class VectorStoreHelpersTest {
                         .build()
                         .pollFileAsync(retrieve(), executor)
                         .get(5, TimeUnit.SECONDS)
-                assertThat(result.status().toString()).isEqualTo("completed")
+                assertThat(result.statusOrThrow().toString()).isEqualTo("completed")
             }
             assertThat(executor.isShutdown).isFalse()
         } finally {
@@ -456,7 +457,7 @@ internal class VectorStoreHelpersTest {
                     .client(client)
                     .build()
                     .uploadAndPoll(params, listOf(path))
-            assertThat(result.status().toString()).isEqualTo("completed")
+            assertThat(result.statusOrThrow().toString()).isEqualTo("completed")
         }
         verify(1, postRequestedFor(urlEqualTo("/files")))
         verify(

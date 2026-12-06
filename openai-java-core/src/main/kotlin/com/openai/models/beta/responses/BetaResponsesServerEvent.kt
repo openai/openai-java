@@ -442,228 +442,213 @@ private constructor(
      * `response.create` event supplied a `stream_id`.
      */
     fun streamId(): Optional<String> {
-        val value = streamIdField()
+        val value = _streamId()
         return if (value.isMissing() || value.isNull()) Optional.empty()
         else Optional.of(value.asStringOrThrow())
     }
 
-    private fun streamIdField(): JsonField<String> =
+    fun streamIdOrThrow(): String =
+        streamId().orElseThrow { OpenAIInvalidDataException("`stream_id` is missing or null") }
+
+    fun _streamId(): JsonField<String> =
         _json?.asObject()?.getOrNull()?.get("stream_id")
             ?: when {
                 responseAudioDelta != null ->
-                    responseAudioDelta._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseAudioDelta._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseAudioDone != null ->
-                    responseAudioDone._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseAudioDone._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseAudioTranscriptDelta != null ->
-                    responseAudioTranscriptDelta._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseAudioTranscriptDelta._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseAudioTranscriptDone != null ->
-                    responseAudioTranscriptDone._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseAudioTranscriptDone._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseCodeInterpreterCallCodeDelta != null ->
-                    responseCodeInterpreterCallCodeDelta._additionalProperties()["stream_id"]
+                    responseCodeInterpreterCallCodeDelta._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseCodeInterpreterCallCodeDone != null ->
-                    responseCodeInterpreterCallCodeDone._additionalProperties()["stream_id"]
+                    responseCodeInterpreterCallCodeDone._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseCodeInterpreterCallCompleted != null ->
-                    responseCodeInterpreterCallCompleted._additionalProperties()["stream_id"]
+                    responseCodeInterpreterCallCompleted._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseCodeInterpreterCallInProgress != null ->
-                    responseCodeInterpreterCallInProgress._additionalProperties()["stream_id"]
+                    responseCodeInterpreterCallInProgress._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseCodeInterpreterCallInterpreting != null ->
-                    responseCodeInterpreterCallInterpreting._additionalProperties()["stream_id"]
+                    responseCodeInterpreterCallInterpreting._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseCompactionCompacting != null ->
-                    responseCompactionCompacting._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseCompactionCompacting._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseCompleted != null ->
-                    responseCompleted._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseCompleted._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseContentPartAdded != null ->
-                    responseContentPartAdded._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseContentPartAdded._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseContentPartDone != null ->
-                    responseContentPartDone._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseContentPartDone._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseCreated != null ->
-                    responseCreated._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseCreated._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseFileSearchCallCompleted != null ->
-                    responseFileSearchCallCompleted._additionalProperties()["stream_id"]
+                    responseFileSearchCallCompleted._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseFileSearchCallInProgress != null ->
-                    responseFileSearchCallInProgress._additionalProperties()["stream_id"]
+                    responseFileSearchCallInProgress._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseFileSearchCallSearching != null ->
-                    responseFileSearchCallSearching._additionalProperties()["stream_id"]
+                    responseFileSearchCallSearching._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseFunctionCallArgumentsDelta != null ->
-                    responseFunctionCallArgumentsDelta._additionalProperties()["stream_id"]
+                    responseFunctionCallArgumentsDelta._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseFunctionCallArgumentsDone != null ->
-                    responseFunctionCallArgumentsDone._additionalProperties()["stream_id"]
+                    responseFunctionCallArgumentsDone._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseShellCallCommandAdded != null ->
-                    responseShellCallCommandAdded._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseShellCallCommandAdded._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseShellCallCommandDelta != null ->
-                    responseShellCallCommandDelta._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseShellCallCommandDelta._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseShellCallCommandDone != null ->
-                    responseShellCallCommandDone._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseShellCallCommandDone._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseShellCallOutputContentDelta != null ->
-                    responseShellCallOutputContentDelta._additionalProperties()["stream_id"]
+                    responseShellCallOutputContentDelta._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseShellCallOutputContentDone != null ->
-                    responseShellCallOutputContentDone._additionalProperties()["stream_id"]
+                    responseShellCallOutputContentDone._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseInProgress != null ->
-                    responseInProgress._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseInProgress._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseFailed != null ->
-                    responseFailed._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseFailed._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseIncomplete != null ->
-                    responseIncomplete._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseIncomplete._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseOutputItemAdded != null ->
-                    responseOutputItemAdded._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseOutputItemAdded._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseOutputItemDone != null ->
-                    responseOutputItemDone._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseOutputItemDone._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseReasoningSummaryPartAdded != null ->
-                    responseReasoningSummaryPartAdded._additionalProperties()["stream_id"]
+                    responseReasoningSummaryPartAdded._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseReasoningSummaryPartDone != null ->
-                    responseReasoningSummaryPartDone._additionalProperties()["stream_id"]
+                    responseReasoningSummaryPartDone._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseReasoningSummaryTextDelta != null ->
-                    responseReasoningSummaryTextDelta._additionalProperties()["stream_id"]
+                    responseReasoningSummaryTextDelta._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseReasoningSummaryTextDone != null ->
-                    responseReasoningSummaryTextDone._additionalProperties()["stream_id"]
+                    responseReasoningSummaryTextDone._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseReasoningTextDelta != null ->
-                    responseReasoningTextDelta._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseReasoningTextDelta._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseReasoningTextDone != null ->
-                    responseReasoningTextDone._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseReasoningTextDone._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseRefusalDelta != null ->
-                    responseRefusalDelta._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseRefusalDelta._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseRefusalDone != null ->
-                    responseRefusalDone._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseRefusalDone._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseOutputTextDelta != null ->
-                    responseOutputTextDelta._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseOutputTextDelta._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseOutputTextDone != null ->
-                    responseOutputTextDone._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseOutputTextDone._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseWebSearchCallCompleted != null ->
-                    responseWebSearchCallCompleted._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseWebSearchCallCompleted._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseWebSearchCallInProgress != null ->
-                    responseWebSearchCallInProgress._additionalProperties()["stream_id"]
+                    responseWebSearchCallInProgress._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseWebSearchCallSearching != null ->
-                    responseWebSearchCallSearching._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseWebSearchCallSearching._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseImageGenerationCallCompleted != null ->
-                    responseImageGenerationCallCompleted._additionalProperties()["stream_id"]
+                    responseImageGenerationCallCompleted._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseImageGenerationCallGenerating != null ->
-                    responseImageGenerationCallGenerating._additionalProperties()["stream_id"]
+                    responseImageGenerationCallGenerating._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseImageGenerationCallInProgress != null ->
-                    responseImageGenerationCallInProgress._additionalProperties()["stream_id"]
+                    responseImageGenerationCallInProgress._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseImageGenerationCallPartialImage != null ->
-                    responseImageGenerationCallPartialImage._additionalProperties()["stream_id"]
+                    responseImageGenerationCallPartialImage._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseMcpCallArgumentsDelta != null ->
-                    responseMcpCallArgumentsDelta._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseMcpCallArgumentsDelta._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseMcpCallArgumentsDone != null ->
-                    responseMcpCallArgumentsDone._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseMcpCallArgumentsDone._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseMcpCallCompleted != null ->
-                    responseMcpCallCompleted._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseMcpCallCompleted._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseMcpCallFailed != null ->
-                    responseMcpCallFailed._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseMcpCallFailed._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseMcpCallInProgress != null ->
-                    responseMcpCallInProgress._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseMcpCallInProgress._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseMcpListToolsCompleted != null ->
-                    responseMcpListToolsCompleted._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseMcpListToolsCompleted._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseMcpListToolsFailed != null ->
-                    responseMcpListToolsFailed._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseMcpListToolsFailed._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseMcpListToolsInProgress != null ->
-                    responseMcpListToolsInProgress._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseMcpListToolsInProgress._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseOutputTextAnnotationAdded != null ->
-                    responseOutputTextAnnotationAdded._additionalProperties()["stream_id"]
+                    responseOutputTextAnnotationAdded._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseQueued != null ->
-                    responseQueued._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseQueued._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseCustomToolCallInputDelta != null ->
-                    responseCustomToolCallInputDelta._additionalProperties()["stream_id"]
+                    responseCustomToolCallInputDelta._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseCustomToolCallInputDone != null ->
-                    responseCustomToolCallInputDone._additionalProperties()["stream_id"]
+                    responseCustomToolCallInputDone._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 error != null -> error._streamId()
@@ -3257,8 +3242,7 @@ private constructor(
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
          *
-         * Recognized variants also reach this method when their visit method is not overridden.
-         * This allows existing visitors to handle variants added by newer SDK versions.
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -4033,58 +4017,100 @@ private constructor(
         ) : this(error, type, agent, sequenceNumber, status, streamId, mutableMapOf())
 
         /**
-         * Details about the error.
+         * Details about the error. The schema requires this property. Returns empty if the JSON
+         * property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun error(): Error = error.getRequired("error")
+        fun error(): java.util.Optional<Error> = error.getOptional("error")
 
         /**
-         * The type of the event. Always `error`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("error")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun errorOrThrow(): Error = error.getRequired("error")
 
         /**
-         * The agent that owns this multi-agent streaming event.
+         * The type of the event. Always `error`. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun agent(): Optional<Agent> = agent.getOptional("agent")
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("error")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
 
         /**
-         * The sequence number of an error emitted by the response stream.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun sequenceNumber(): Optional<Long> = sequenceNumber.getOptional("sequence_number")
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
-         * The HTTP status code associated with a WebSocket protocol error.
+         * The agent that owns this multi-agent streaming event. Returns empty if the JSON property
+         * is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun status(): Optional<Long> = status.getOptional("status")
+        fun agent(): java.util.Optional<Agent> = agent.getOptional("agent")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun agentOrThrow(): Agent = agent.getRequired("agent")
+
+        /**
+         * The sequence number of an error emitted by the response stream. Returns empty if the JSON
+         * property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun sequenceNumber(): java.util.Optional<Long> =
+            sequenceNumber.getOptional("sequence_number")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun sequenceNumberOrThrow(): Long = sequenceNumber.getRequired("sequence_number")
+
+        /**
+         * The HTTP status code associated with a WebSocket protocol error. Returns empty if the
+         * JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun status(): java.util.Optional<Long> = status.getOptional("status")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun statusOrThrow(): Long = status.getRequired("status")
 
         /**
          * The WebSocket lane that emitted this event. This field is present when the originating
-         * `response.create` event supplied a `stream_id`.
+         * `response.create` event supplied a `stream_id`. Returns empty if the JSON property is
+         * missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun streamId(): Optional<String> = streamId.getOptional("stream_id")
+        fun streamId(): java.util.Optional<String> = streamId.getOptional("stream_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun streamIdOrThrow(): String = streamId.getRequired("stream_id")
 
         /**
          * Returns the raw JSON value of [error].
@@ -4148,17 +4174,13 @@ private constructor(
                 "stream_id" to this.streamId,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -4338,12 +4360,8 @@ private constructor(
                 return@apply
             }
 
-            error().validate()
-            _type().let {
-                if (it != JsonValue.from("error")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            errorOrThrow().validate()
+            typeOrThrow()
             agent().ifPresent { it.validate() }
             sequenceNumber()
             status()
@@ -4404,52 +4422,88 @@ private constructor(
             ) : this(code, message, param, type, headers, misalignment, mutableMapOf())
 
             /**
-             * The error code that was emitted, if any.
+             * The error code that was emitted, if any. The schema requires this property. Returns
+             * empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun code(): Optional<String> = code.getOptional("code")
+            fun code(): java.util.Optional<String> = code.getOptional("code")
 
             /**
-             * The human-readable error message that was emitted.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun message(): String = message.getRequired("message")
+            fun codeOrThrow(): String = code.getRequired("code")
 
             /**
-             * The parameter name that was associated with the error, if any.
+             * The human-readable error message that was emitted. The schema requires this property.
+             * Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun param(): Optional<String> = param.getOptional("param")
+            fun message(): java.util.Optional<String> = message.getOptional("message")
 
             /**
-             * The error type that was emitted.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun type(): String = type.getRequired("type")
+            fun messageOrThrow(): String = message.getRequired("message")
 
             /**
-             * The response headers that were emitted with the error, if any.
+             * The parameter name that was associated with the error, if any. The schema requires
+             * this property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun headers(): Optional<Headers> = headers.getOptional("headers")
+            fun param(): java.util.Optional<String> = param.getOptional("param")
 
             /**
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun misalignment(): Optional<Misalignment> = misalignment.getOptional("misalignment")
+            fun paramOrThrow(): String = param.getRequired("param")
+
+            /**
+             * The error type that was emitted. The schema requires this property. Returns empty if
+             * the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<String> = type.getOptional("type")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): String = type.getRequired("type")
+
+            /**
+             * The response headers that were emitted with the error, if any. Returns empty if the
+             * JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun headers(): java.util.Optional<Headers> = headers.getOptional("headers")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun headersOrThrow(): Headers = headers.getRequired("headers")
+
+            /**
+             * Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun misalignment(): java.util.Optional<Misalignment> =
+                misalignment.getOptional("misalignment")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun misalignmentOrThrow(): Misalignment = misalignment.getRequired("misalignment")
 
             /**
              * Returns the raw JSON value of [code].
@@ -4520,19 +4574,13 @@ private constructor(
                     "misalignment" to this.misalignment,
                 )
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -4721,9 +4769,9 @@ private constructor(
                 }
 
                 code()
-                message()
+                messageOrThrow()
                 param()
-                type()
+                typeOrThrow()
                 headers().ifPresent { it.validate() }
                 misalignment().ifPresent { it.validate() }
                 validated = true
@@ -4771,18 +4819,12 @@ private constructor(
                 fun _allProperties(): Map<String, JsonValue> =
                     collectAllProperties(additionalProperties)
 
-                /**
-                 * Returns the legacy additional-properties view.
-                 *
-                 * @deprecated Use [_allProperties] to access both declared and additional JSON
-                 *   properties. This accessor retains its legacy additional-properties behavior.
-                 */
-                @Deprecated(
-                    "Use _allProperties() to access both declared and additional JSON properties."
-                )
+                @JvmSynthetic
+                internal fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+
                 @JsonAnyGetter
                 @ExcludeMissing
-                fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+                private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
                 fun toBuilder() = Builder().from(this)
 
@@ -4919,37 +4961,63 @@ private constructor(
                 ) : this(detailedExplanation, errorType, reviewTarget, steer, mutableMapOf())
 
                 /**
-                 * The public explanation for this block.
+                 * The public explanation for this block. Returns empty if the JSON property is
+                 * missing or null.
                  *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g.
-                 *   if the server responded with an unexpected value).
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
                  */
-                fun detailedExplanation(): Optional<String> =
+                fun detailedExplanation(): java.util.Optional<String> =
                     detailedExplanation.getOptional("detailed_explanation")
 
                 /**
-                 * An optional classification; clients must accept additional values.
-                 *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g.
-                 *   if the server responded with an unexpected value).
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
                  */
-                fun errorType(): Optional<ErrorType> = errorType.getOptional("error_type")
+                fun detailedExplanationOrThrow(): String =
+                    detailedExplanation.getRequired("detailed_explanation")
+
+                /**
+                 * An optional classification; clients must accept additional values. Returns empty
+                 * if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun errorType(): java.util.Optional<ErrorType> = errorType.getOptional("error_type")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun errorTypeOrThrow(): ErrorType = errorType.getRequired("error_type")
 
                 /**
                  * An opaque target for explicitly continuing this review, or null when unavailable.
+                 * Returns empty if the JSON property is missing or null.
                  *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g.
-                 *   if the server responded with an unexpected value).
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
                  */
-                fun reviewTarget(): Optional<String> = reviewTarget.getOptional("review_target")
+                fun reviewTarget(): java.util.Optional<String> =
+                    reviewTarget.getOptional("review_target")
 
                 /**
-                 * An optional public continuation instruction.
-                 *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g.
-                 *   if the server responded with an unexpected value).
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
                  */
-                fun steer(): Optional<Steer> = steer.getOptional("steer")
+                fun reviewTargetOrThrow(): String = reviewTarget.getRequired("review_target")
+
+                /**
+                 * An optional public continuation instruction. Returns empty if the JSON property
+                 * is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun steer(): java.util.Optional<Steer> = steer.getOptional("steer")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun steerOrThrow(): Steer = steer.getRequired("steer")
 
                 /**
                  * Returns the raw JSON value of [detailedExplanation].
@@ -5011,19 +5079,13 @@ private constructor(
                         "steer" to this.steer,
                     )
 
-                /**
-                 * Returns the legacy additional-properties view.
-                 *
-                 * @deprecated Use [_allProperties] to access both declared and additional JSON
-                 *   properties. This accessor retains its legacy additional-properties behavior.
-                 */
-                @Deprecated(
-                    "Use _allProperties() to access both declared and additional JSON properties."
-                )
+                @JvmSynthetic
+                internal fun _additionalProperties(): Map<String, JsonValue> =
+                    Collections.unmodifiableMap(additionalProperties)
+
                 @JsonAnyGetter
                 @ExcludeMissing
-                fun _additionalProperties(): Map<String, JsonValue> =
-                    Collections.unmodifiableMap(additionalProperties)
+                private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
                 fun toBuilder() = Builder().from(this)
 
@@ -5393,13 +5455,18 @@ private constructor(
                     ) : this(message, mutableMapOf())
 
                     /**
-                     * The public continuation instruction.
+                     * The public continuation instruction. The schema requires this property.
+                     * Returns empty if the JSON property is missing or null.
                      *
-                     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type
-                     *   or is unexpectedly missing or null (e.g. if the server responded with an
-                     *   unexpected value).
+                     * @throws OpenAIInvalidDataException if the value has an unexpected type.
                      */
-                    fun message(): String = message.getRequired("message")
+                    fun message(): java.util.Optional<String> = message.getOptional("message")
+
+                    /**
+                     * Returns the value or throws [OpenAIInvalidDataException] if it is missing,
+                     * null, or invalid.
+                     */
+                    fun messageOrThrow(): String = message.getRequired("message")
 
                     /**
                      * Returns the raw JSON value of [message].
@@ -5427,20 +5494,14 @@ private constructor(
                     fun _allProperties(): Map<String, JsonValue> =
                         collectAllProperties(additionalProperties, "message" to this.message)
 
-                    /**
-                     * Returns the legacy additional-properties view.
-                     *
-                     * @deprecated Use [_allProperties] to access both declared and additional JSON
-                     *   properties. This accessor retains its legacy additional-properties
-                     *   behavior.
-                     */
-                    @Deprecated(
-                        "Use _allProperties() to access both declared and additional JSON properties."
-                    )
+                    @JvmSynthetic
+                    internal fun _additionalProperties(): Map<String, JsonValue> =
+                        Collections.unmodifiableMap(additionalProperties)
+
                     @JsonAnyGetter
                     @ExcludeMissing
-                    fun _additionalProperties(): Map<String, JsonValue> =
-                        Collections.unmodifiableMap(additionalProperties)
+                    private fun additionalProperties(): Map<String, JsonValue> =
+                        additionalProperties
 
                     fun toBuilder() = Builder().from(this)
 
@@ -5540,7 +5601,7 @@ private constructor(
                             return@apply
                         }
 
-                        message()
+                        messageOrThrow()
                         validated = true
                     }
 
@@ -5659,13 +5720,18 @@ private constructor(
             ) : this(agentName, mutableMapOf())
 
             /**
-             * The canonical name of the agent that produced this item.
+             * The canonical name of the agent that produced this item. The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun agentName(): String = agentName.getRequired("agent_name")
+            fun agentName(): java.util.Optional<String> = agentName.getOptional("agent_name")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun agentNameOrThrow(): String = agentName.getRequired("agent_name")
 
             /**
              * Returns the raw JSON value of [agentName].
@@ -5693,19 +5759,13 @@ private constructor(
             fun _allProperties(): Map<String, JsonValue> =
                 collectAllProperties(additionalProperties, "agent_name" to this.agentName)
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -5804,7 +5864,7 @@ private constructor(
                     return@apply
                 }
 
-                agentName()
+                agentNameOrThrow()
                 validated = true
             }
 

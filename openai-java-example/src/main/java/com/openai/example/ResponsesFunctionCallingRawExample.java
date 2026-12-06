@@ -76,25 +76,25 @@ public final class ResponsesFunctionCallingRawExample {
 
         Response response = client.responses().create(createParamsBuilder.build());
         List<ResponseInputItem> toolOutputs = new ArrayList<>();
-        response.output().forEach(item -> {
+        response.outputOrThrow().forEach(item -> {
             if (item.isFunctionCall()) {
                 ResponseFunctionToolCall functionCall = item.asFunctionCall();
 
                 toolOutputs.add(ResponseInputItem.ofFunctionCallOutput(ResponseInputItem.FunctionCallOutput.builder()
-                        .callId(functionCall.callId())
+                        .callId(functionCall.callIdOrThrow())
                         .output(callFunction(functionCall))
                         .build()));
             }
         });
 
         // Continue from the stored response so tool results retain their reasoning context.
-        createParamsBuilder.previousResponseId(response.id()).inputOfResponse(toolOutputs);
+        createParamsBuilder.previousResponseId(response.idOrThrow()).inputOfResponse(toolOutputs);
 
-        client.responses().create(createParamsBuilder.build()).output().stream()
+        client.responses().create(createParamsBuilder.build()).outputOrThrow().stream()
                 .flatMap(item -> item.message().stream())
-                .flatMap(message -> message.content().stream())
+                .flatMap(message -> message.contentOrThrow().stream())
                 .flatMap(content -> content.outputText().stream())
-                .forEach(outputText -> System.out.println(outputText.text()));
+                .forEach(outputText -> System.out.println(outputText.textOrThrow()));
     }
 
     private static String callFunction(ResponseFunctionToolCall function) {
@@ -102,7 +102,7 @@ public final class ResponsesFunctionCallingRawExample {
         JsonValue arguments;
 
         try {
-            arguments = JsonValue.from(mapper.readTree(function.arguments()));
+            arguments = JsonValue.from(mapper.readTree(function.argumentsOrThrow()));
         } catch (JsonProcessingException e) {
             throw new IllegalArgumentException("Bad function arguments", e);
         }
@@ -110,7 +110,7 @@ public final class ResponsesFunctionCallingRawExample {
         String sdkName = ((JsonObject) arguments).values().get("name").asStringOrThrow();
         Object result;
 
-        switch (function.name()) {
+        switch (function.nameOrThrow()) {
             case "get-sdk-quality":
                 result = new SdkQuality(sdkName, sdkName.contains("OpenAI") ? "It's robust and polished!" : "*shrug*");
                 break;
@@ -120,7 +120,7 @@ public final class ResponsesFunctionCallingRawExample {
                 break;
 
             default:
-                throw new IllegalArgumentException("Unknown function: " + function.name());
+                throw new IllegalArgumentException("Unknown function: " + function.nameOrThrow());
         }
 
         try {

@@ -50,23 +50,39 @@ private constructor(
     /**
      * Additional service tiers that requests in this organization can use. Use `"all"` to allow
      * current and future tiers, or `[]` to allow only Standard. Project settings and tier
-     * eligibility still apply.
+     * eligibility still apply. The schema requires this property. Returns empty if the JSON
+     * property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun enabledTiers(): EnabledTiers = enabledTiers.getRequired("enabled_tiers")
+    fun enabledTiers(): java.util.Optional<EnabledTiers> = enabledTiers.getOptional("enabled_tiers")
 
     /**
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("organization.service_tier_settings")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    @JsonProperty("object") @ExcludeMissing fun _object_(): JsonValue = object_
+    fun enabledTiersOrThrow(): EnabledTiers = enabledTiers.getRequired("enabled_tiers")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun object_(): java.util.Optional<JsonValue> {
+        val raw = object_
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("organization.service_tier_settings")) ->
+                throw OpenAIInvalidDataException("`object` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun object_OrThrow(): JsonValue = object_().orElseGet { object_.getRequired("object") }
+
+    @JsonProperty("object") @ExcludeMissing fun _object_(): JsonField<JsonValue> = object_
 
     /**
      * Returns the raw JSON value of [enabledTiers].
@@ -97,17 +113,13 @@ private constructor(
             "object" to this.object_,
         )
 
-    /**
-     * Returns the legacy additional-properties view.
-     *
-     * @deprecated Use [_allProperties] to access both declared and additional JSON properties. This
-     *   accessor retains its legacy additional-properties behavior.
-     */
-    @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -238,12 +250,8 @@ private constructor(
             return@apply
         }
 
-        enabledTiers().validate()
-        _object_().let {
-            if (it != JsonValue.from("organization.service_tier_settings")) {
-                throw OpenAIInvalidDataException("'object_' is invalid, received $it")
-            }
-        }
+        enabledTiersOrThrow().validate()
+        object_OrThrow()
         validated = true
     }
 
@@ -436,11 +444,11 @@ private constructor(
          */
         interface Visitor<out T> {
 
-            fun visitAll(all: JsonValue): T
+            fun visitAll(all: JsonValue): T = unknown(JsonValue.from(all))
 
             fun visitProjectOptionalService(
                 projectOptionalService: List<ProjectOptionalServiceTier>
-            ): T
+            ): T = unknown(JsonValue.from(projectOptionalService))
 
             /**
              * Maps an unknown variant of [EnabledTiers] to a value of type [T].
@@ -449,6 +457,8 @@ private constructor(
              * from data that doesn't match any known variant. For example, if the SDK is on an
              * older version than the API, then the API may respond with new variants that the SDK
              * is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */

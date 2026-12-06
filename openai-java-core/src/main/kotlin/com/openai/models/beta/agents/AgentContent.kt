@@ -185,10 +185,10 @@ private constructor(
     interface Visitor<out T> {
 
         /** A text content part produced by the agent. */
-        fun visitOutputText(outputText: OutputText): T
+        fun visitOutputText(outputText: OutputText): T = unknown(JsonValue.from(outputText))
 
         /** Encrypted content exchanged between agents. */
-        fun visitEncrypted(encrypted: EncryptedContent): T
+        fun visitEncrypted(encrypted: EncryptedContent): T = unknown(JsonValue.from(encrypted))
 
         /**
          * Maps an unknown variant of [AgentContent] to a value of type [T].
@@ -196,6 +196,8 @@ private constructor(
          * An instance of [AgentContent] can contain an unknown variant if it was deserialized from
          * data that doesn't match any known variant. For example, if the SDK is on an older version
          * than the API, then the API may respond with new variants that the SDK is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -261,25 +263,43 @@ private constructor(
         ) : this(encryptedContent, type, mutableMapOf())
 
         /**
-         * The encrypted content payload.
+         * The encrypted content payload. The schema requires this property. Returns empty if the
+         * JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun encryptedContent(): String = encryptedContent.getRequired("encrypted_content")
+        fun encryptedContent(): java.util.Optional<String> =
+            encryptedContent.getOptional("encrypted_content")
 
         /**
-         * The content type. Always `encrypted_content`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("encrypted_content")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun encryptedContentOrThrow(): String = encryptedContent.getRequired("encrypted_content")
+
+        /**
+         * The content type. Always `encrypted_content`. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("encrypted_content")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [encryptedContent].
@@ -311,17 +331,13 @@ private constructor(
                 "type" to this.type,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -436,12 +452,8 @@ private constructor(
                 return@apply
             }
 
-            encryptedContent()
-            _type().let {
-                if (it != JsonValue.from("encrypted_content")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            encryptedContentOrThrow()
+            typeOrThrow()
             validated = true
         }
 

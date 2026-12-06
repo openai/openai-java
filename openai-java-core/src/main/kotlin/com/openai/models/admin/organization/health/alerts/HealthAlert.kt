@@ -83,70 +83,126 @@ private constructor(
     )
 
     /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun id(): String = id.getRequired("id")
-
-    /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun alertRuleId(): String = alertRuleId.getRequired("alert_rule_id")
-
-    /**
-     * Initial notification persistence, in Unix seconds.
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun createdAt(): Long = createdAt.getRequired("created_at")
+    fun id(): java.util.Optional<String> = id.getOptional("id")
 
     /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun dimensions(): Dimensions = dimensions.getRequired("dimensions")
+    fun idOrThrow(): String = id.getRequired("id")
 
     /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun measurement(): Measurement = measurement.getRequired("measurement")
-
-    /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun object_(): Object = object_.getRequired("object")
-
-    /**
-     * Evaluated transition time, in Unix seconds.
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun occurredAt(): Long = occurredAt.getRequired("occurred_at")
+    fun alertRuleId(): java.util.Optional<String> = alertRuleId.getOptional("alert_rule_id")
 
     /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun type(): Type = type.getRequired("type")
+    fun alertRuleIdOrThrow(): String = alertRuleId.getRequired("alert_rule_id")
 
     /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun window(): Window = window.getRequired("window")
-
-    /**
-     * Present only on legacy notifications.
+     * Initial notification persistence, in Unix seconds. The schema requires this property. Returns
+     * empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun groupBy(): Optional<List<String>> = groupBy.getOptional("group_by")
+    fun createdAt(): java.util.Optional<Long> = createdAt.getOptional("created_at")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun createdAtOrThrow(): Long = createdAt.getRequired("created_at")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun dimensions(): java.util.Optional<Dimensions> = dimensions.getOptional("dimensions")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun dimensionsOrThrow(): Dimensions = dimensions.getRequired("dimensions")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun measurement(): java.util.Optional<Measurement> = measurement.getOptional("measurement")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun measurementOrThrow(): Measurement = measurement.getRequired("measurement")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun object_(): java.util.Optional<Object> = object_.getOptional("object")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun object_OrThrow(): Object = object_.getRequired("object")
+
+    /**
+     * Evaluated transition time, in Unix seconds. The schema requires this property. Returns empty
+     * if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun occurredAt(): java.util.Optional<Long> = occurredAt.getOptional("occurred_at")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun occurredAtOrThrow(): Long = occurredAt.getRequired("occurred_at")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun type(): java.util.Optional<Type> = type.getOptional("type")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun typeOrThrow(): Type = type.getRequired("type")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun window(): java.util.Optional<Window> = window.getOptional("window")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun windowOrThrow(): Window = window.getRequired("window")
+
+    /**
+     * Present only on legacy notifications. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun groupBy(): java.util.Optional<List<String>> = groupBy.getOptional("group_by")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun groupByOrThrow(): List<String> = groupBy.getRequired("group_by")
 
     /**
      * Returns the raw JSON value of [id].
@@ -252,17 +308,13 @@ private constructor(
             "group_by" to this.groupBy,
         )
 
-    /**
-     * Returns the legacy additional-properties view.
-     *
-     * @deprecated Use [_allProperties] to access both declared and additional JSON properties. This
-     *   accessor retains its legacy additional-properties behavior.
-     */
-    @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -534,15 +586,15 @@ private constructor(
             return@apply
         }
 
-        id()
-        alertRuleId()
-        createdAt()
-        dimensions().validate()
-        measurement().validate()
-        object_().validate()
-        occurredAt()
-        type().validate()
-        window().validate()
+        idOrThrow()
+        alertRuleIdOrThrow()
+        createdAtOrThrow()
+        dimensionsOrThrow().validate()
+        measurementOrThrow().validate()
+        object_OrThrow().validate()
+        occurredAtOrThrow()
+        typeOrThrow().validate()
+        windowOrThrow().validate()
         groupBy()
         validated = true
     }
@@ -602,37 +654,71 @@ private constructor(
         ) : this(model, projectId, serviceTier, httpStatus, observabilityTag, mutableMapOf())
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun model(): Optional<String> = model.getOptional("model")
+        fun model(): java.util.Optional<String> = model.getOptional("model")
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun projectId(): Optional<String> = projectId.getOptional("project_id")
+        fun modelOrThrow(): String = model.getRequired("model")
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun serviceTier(): Optional<String> = serviceTier.getOptional("service_tier")
+        fun projectId(): java.util.Optional<String> = projectId.getOptional("project_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun projectIdOrThrow(): String = projectId.getRequired("project_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun serviceTier(): java.util.Optional<String> = serviceTier.getOptional("service_tier")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun serviceTierOrThrow(): String = serviceTier.getRequired("service_tier")
 
         /**
          * Independently evaluated 4xx or 5xx code. Omitted for legacy aggregate snapshots and other
-         * alert types.
+         * alert types. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun httpStatus(): Optional<Long> = httpStatus.getOptional("http_status")
+        fun httpStatus(): java.util.Optional<Long> = httpStatus.getOptional("http_status")
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun observabilityTag(): Optional<String> = observabilityTag.getOptional("observability_tag")
+        fun httpStatusOrThrow(): Long = httpStatus.getRequired("http_status")
+
+        /**
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun observabilityTag(): java.util.Optional<String> =
+            observabilityTag.getOptional("observability_tag")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun observabilityTagOrThrow(): String = observabilityTag.getRequired("observability_tag")
 
         /**
          * Returns the raw JSON value of [model].
@@ -697,17 +783,13 @@ private constructor(
                 "observability_tag" to this.observabilityTag,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -1150,13 +1232,16 @@ private constructor(
          */
         interface Visitor<out T> {
 
-            fun visitErrorRate(errorRate: ErrorRate): T
+            fun visitErrorRate(errorRate: ErrorRate): T = unknown(JsonValue.from(errorRate))
 
-            fun visitPromptCacheHitRate(promptCacheHitRate: PromptCacheHitRate): T
+            fun visitPromptCacheHitRate(promptCacheHitRate: PromptCacheHitRate): T =
+                unknown(JsonValue.from(promptCacheHitRate))
 
-            fun visitRateLimitUtilization(rateLimitUtilization: RateLimitUtilization): T
+            fun visitRateLimitUtilization(rateLimitUtilization: RateLimitUtilization): T =
+                unknown(JsonValue.from(rateLimitUtilization))
 
-            fun visitServiceTierFallbackRate(serviceTierFallbackRate: ServiceTierFallbackRate): T
+            fun visitServiceTierFallbackRate(serviceTierFallbackRate: ServiceTierFallbackRate): T =
+                unknown(JsonValue.from(serviceTierFallbackRate))
 
             /**
              * Maps an unknown variant of [Measurement] to a value of type [T].
@@ -1165,6 +1250,8 @@ private constructor(
              * from data that doesn't match any known variant. For example, if the SDK is on an
              * older version than the API, then the API may respond with new variants that the SDK
              * is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -1255,47 +1342,84 @@ private constructor(
 
             /**
              * Requests with dimensions.http_status for per-status rules; all 5xx errors for legacy
-             * aggregate snapshots.
+             * aggregate snapshots. The schema requires this property. Returns empty if the JSON
+             * property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun errorCount(): Long = errorCount.getRequired("error_count")
+            fun errorCount(): java.util.Optional<Long> = errorCount.getOptional("error_count")
 
             /**
-             * All matching requests, including successes and other HTTP statuses.
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun errorCountOrThrow(): Long = errorCount.getRequired("error_count")
+
+            /**
+             * All matching requests, including successes and other HTTP statuses. The schema
+             * requires this property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun requestCount(): Long = requestCount.getRequired("request_count")
+            fun requestCount(): java.util.Optional<Long> = requestCount.getOptional("request_count")
 
             /**
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun threshold(): Double = threshold.getRequired("threshold")
+            fun requestCountOrThrow(): Long = requestCount.getRequired("request_count")
 
             /**
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("error_rate")
-             * ```
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
              *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun threshold(): java.util.Optional<Double> = threshold.getOptional("threshold")
 
             /**
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun value(): Double = value.getRequired("value")
+            fun thresholdOrThrow(): Double = threshold.getRequired("threshold")
+
+            /**
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("error_rate")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+            /**
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun value(): java.util.Optional<Double> = value.getOptional("value")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun valueOrThrow(): Double = value.getRequired("value")
 
             /**
              * Returns the raw JSON value of [errorCount].
@@ -1357,19 +1481,13 @@ private constructor(
                     "value" to this.value,
                 )
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -1539,15 +1657,11 @@ private constructor(
                     return@apply
                 }
 
-                errorCount()
-                requestCount()
-                threshold()
-                _type().let {
-                    if (it != JsonValue.from("error_rate")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
-                value()
+                errorCountOrThrow()
+                requestCountOrThrow()
+                thresholdOrThrow()
+                typeOrThrow()
+                valueOrThrow()
                 validated = true
             }
 
@@ -1624,44 +1738,87 @@ private constructor(
             ) : this(cachedInputTokenCount, inputTokenCount, threshold, type, value, mutableMapOf())
 
             /**
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun cachedInputTokenCount(): Long =
+            fun cachedInputTokenCount(): java.util.Optional<Long> =
+                cachedInputTokenCount.getOptional("cached_input_token_count")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun cachedInputTokenCountOrThrow(): Long =
                 cachedInputTokenCount.getRequired("cached_input_token_count")
 
             /**
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
-             */
-            fun inputTokenCount(): Long = inputTokenCount.getRequired("input_token_count")
-
-            /**
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
-             */
-            fun threshold(): Double = threshold.getRequired("threshold")
-
-            /**
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("prompt_cache_hit_rate")
-             * ```
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
              *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun inputTokenCount(): java.util.Optional<Long> =
+                inputTokenCount.getOptional("input_token_count")
 
             /**
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun value(): Double = value.getRequired("value")
+            fun inputTokenCountOrThrow(): Long = inputTokenCount.getRequired("input_token_count")
+
+            /**
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun threshold(): java.util.Optional<Double> = threshold.getOptional("threshold")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun thresholdOrThrow(): Double = threshold.getRequired("threshold")
+
+            /**
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("prompt_cache_hit_rate")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+            /**
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun value(): java.util.Optional<Double> = value.getOptional("value")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun valueOrThrow(): Double = value.getRequired("value")
 
             /**
              * Returns the raw JSON value of [cachedInputTokenCount].
@@ -1723,19 +1880,13 @@ private constructor(
                     "value" to this.value,
                 )
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -1904,15 +2055,11 @@ private constructor(
                     return@apply
                 }
 
-                cachedInputTokenCount()
-                inputTokenCount()
-                threshold()
-                _type().let {
-                    if (it != JsonValue.from("prompt_cache_hit_rate")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
-                value()
+                cachedInputTokenCountOrThrow()
+                inputTokenCountOrThrow()
+                thresholdOrThrow()
+                typeOrThrow()
+                valueOrThrow()
                 validated = true
             }
 
@@ -2008,56 +2155,101 @@ private constructor(
             )
 
             /**
-             * Configured consecutive breaching minutes required to trigger.
+             * Configured consecutive breaching minutes required to trigger. The schema requires
+             * this property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun consecutiveMinutes(): Long = consecutiveMinutes.getRequired("consecutive_minutes")
+            fun consecutiveMinutes(): java.util.Optional<Long> =
+                consecutiveMinutes.getOptional("consecutive_minutes")
 
             /**
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun metric(): Metric = metric.getRequired("metric")
+            fun consecutiveMinutesOrThrow(): Long =
+                consecutiveMinutes.getRequired("consecutive_minutes")
 
             /**
-             * Enforced quota scope, which can be shared by multiple models.
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun rateLimitScope(): String = rateLimitScope.getRequired("rate_limit_scope")
+            fun metric(): java.util.Optional<Metric> = metric.getOptional("metric")
 
             /**
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun threshold(): Double = threshold.getRequired("threshold")
+            fun metricOrThrow(): Metric = metric.getRequired("metric")
 
             /**
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("rate_limit_utilization")
-             * ```
+             * Enforced quota scope, which can be shared by multiple models. The schema requires
+             * this property. Returns empty if the JSON property is missing or null.
              *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun rateLimitScope(): java.util.Optional<String> =
+                rateLimitScope.getOptional("rate_limit_scope")
 
             /**
-             * Peak utilization of the enforced bucket in the evaluated minute.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun value(): Double = value.getRequired("value")
+            fun rateLimitScopeOrThrow(): String = rateLimitScope.getRequired("rate_limit_scope")
+
+            /**
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun threshold(): java.util.Optional<Double> = threshold.getOptional("threshold")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun thresholdOrThrow(): Double = threshold.getRequired("threshold")
+
+            /**
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("rate_limit_utilization")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+            /**
+             * Peak utilization of the enforced bucket in the evaluated minute. The schema requires
+             * this property. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun value(): java.util.Optional<Double> = value.getOptional("value")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun valueOrThrow(): Double = value.getRequired("value")
 
             /**
              * Returns the raw JSON value of [consecutiveMinutes].
@@ -2127,19 +2319,13 @@ private constructor(
                     "value" to this.value,
                 )
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -2327,16 +2513,12 @@ private constructor(
                     return@apply
                 }
 
-                consecutiveMinutes()
-                metric().validate()
-                rateLimitScope()
-                threshold()
-                _type().let {
-                    if (it != JsonValue.from("rate_limit_utilization")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
-                value()
+                consecutiveMinutesOrThrow()
+                metricOrThrow().validate()
+                rateLimitScopeOrThrow()
+                thresholdOrThrow()
+                typeOrThrow()
+                valueOrThrow()
                 validated = true
             }
 
@@ -2576,59 +2758,101 @@ private constructor(
             )
 
             /**
-             * Eligible routing attempts in the evaluated window.
+             * Eligible routing attempts in the evaluated window. The schema requires this property.
+             * Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun eligibleAttemptCount(): Long =
+            fun eligibleAttemptCount(): java.util.Optional<Long> =
+                eligibleAttemptCount.getOptional("eligible_attempt_count")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun eligibleAttemptCountOrThrow(): Long =
                 eligibleAttemptCount.getRequired("eligible_attempt_count")
 
             /**
-             * Eligible attempts downgraded to standard due to capacity.
+             * Eligible attempts downgraded to standard due to capacity. The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun fallbackCount(): Long = fallbackCount.getRequired("fallback_count")
+            fun fallbackCount(): java.util.Optional<Long> =
+                fallbackCount.getOptional("fallback_count")
 
             /**
-             * Effective requested service tier.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun sourceTier(): SourceTier = sourceTier.getRequired("source_tier")
+            fun fallbackCountOrThrow(): Long = fallbackCount.getRequired("fallback_count")
 
             /**
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Effective requested service tier. The schema requires this property. Returns empty if
+             * the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun threshold(): Double = threshold.getRequired("threshold")
+            fun sourceTier(): java.util.Optional<SourceTier> = sourceTier.getOptional("source_tier")
 
             /**
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("service_tier_fallback_rate")
-             * ```
-             *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun sourceTierOrThrow(): SourceTier = sourceTier.getRequired("source_tier")
 
             /**
-             * Fallback count divided by eligible attempt count.
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun value(): Double = value.getRequired("value")
+            fun threshold(): java.util.Optional<Double> = threshold.getOptional("threshold")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun thresholdOrThrow(): Double = threshold.getRequired("threshold")
+
+            /**
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("service_tier_fallback_rate")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+            /**
+             * Fallback count divided by eligible attempt count. The schema requires this property.
+             * Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun value(): java.util.Optional<Double> = value.getOptional("value")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun valueOrThrow(): Double = value.getRequired("value")
 
             /**
              * Returns the raw JSON value of [eligibleAttemptCount].
@@ -2701,19 +2925,13 @@ private constructor(
                     "value" to this.value,
                 )
 
-            /**
-             * Returns the legacy additional-properties view.
-             *
-             * @deprecated Use [_allProperties] to access both declared and additional JSON
-             *   properties. This accessor retains its legacy additional-properties behavior.
-             */
-            @Deprecated(
-                "Use _allProperties() to access both declared and additional JSON properties."
-            )
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -2905,16 +3123,12 @@ private constructor(
                     return@apply
                 }
 
-                eligibleAttemptCount()
-                fallbackCount()
-                sourceTier().validate()
-                threshold()
-                _type().let {
-                    if (it != JsonValue.from("service_tier_fallback_rate")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
-                value()
+                eligibleAttemptCountOrThrow()
+                fallbackCountOrThrow()
+                sourceTierOrThrow().validate()
+                thresholdOrThrow()
+                typeOrThrow()
+                valueOrThrow()
                 validated = true
             }
 
@@ -3397,20 +3611,32 @@ private constructor(
         ) : this(endedAt, startedAt, mutableMapOf())
 
         /**
-         * Exclusive window end, in Unix seconds.
+         * Exclusive window end, in Unix seconds. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun endedAt(): Long = endedAt.getRequired("ended_at")
+        fun endedAt(): java.util.Optional<Long> = endedAt.getOptional("ended_at")
 
         /**
-         * Inclusive window start, in Unix seconds.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun startedAt(): Long = startedAt.getRequired("started_at")
+        fun endedAtOrThrow(): Long = endedAt.getRequired("ended_at")
+
+        /**
+         * Inclusive window start, in Unix seconds. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun startedAt(): java.util.Optional<Long> = startedAt.getOptional("started_at")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun startedAtOrThrow(): Long = startedAt.getRequired("started_at")
 
         /**
          * Returns the raw JSON value of [endedAt].
@@ -3446,17 +3672,13 @@ private constructor(
                 "started_at" to this.startedAt,
             )
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -3568,8 +3790,8 @@ private constructor(
                 return@apply
             }
 
-            endedAt()
-            startedAt()
+            endedAtOrThrow()
+            startedAtOrThrow()
             validated = true
         }
 

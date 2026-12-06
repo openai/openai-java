@@ -5,6 +5,7 @@ package com.openai.models.beta.agents.historystores
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -30,7 +31,7 @@ internal class HistoryStoreListPageResponseTest {
                 .next("next")
                 .build()
 
-        assertThat(historyStoreListPageResponse.data())
+        assertThat(historyStoreListPageResponse.data().getOrNull())
             .containsExactly(
                 HistoryStore.builder()
                     .id("id")
@@ -43,7 +44,7 @@ internal class HistoryStoreListPageResponseTest {
                     .name("name")
                     .build()
             )
-        assertThat(historyStoreListPageResponse.hasMore()).isEqualTo(true)
+        assertThat(historyStoreListPageResponse.hasMore()).contains(true)
         assertThat(historyStoreListPageResponse.next()).contains("next")
 
         val jsonMapper = jsonMapper()

@@ -7,7 +7,7 @@ into typed `ResponseInputItem` values without modifying the original models:
 import com.openai.helpers.ResponseInputItems;
 import com.openai.models.ChatModel;
 
-history.addAll(ResponseInputItems.toInputItems(response.output()));
+history.addAll(ResponseInputItems.toInputItems(response.outputOrThrow()));
 var next = client.responses().create(
     ResponseCreateParams.builder()
         .model(ChatModel.GPT_6_2_SOL)

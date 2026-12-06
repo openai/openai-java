@@ -62,8 +62,10 @@ internal class OrganizationSettingsResponseTest {
                     )
                     val settings = organization.apiKeySettings().retrieve().creation().orElse(null)
                     if (hasValues) {
-                        assertThat(settings?.serviceAccountKeys()?.allowed()).isEqualTo(true)
-                        assertThat(settings?.userOwnedProjectKeys()?.allowed()).isEqualTo(false)
+                        assertThat(settings?.serviceAccountKeysOrThrow()?.allowedOrThrow())
+                            .isEqualTo(true)
+                        assertThat(settings?.userOwnedProjectKeysOrThrow()?.allowedOrThrow())
+                            .isEqualTo(false)
                     } else {
                         assertThat(settings).isNull()
                     }

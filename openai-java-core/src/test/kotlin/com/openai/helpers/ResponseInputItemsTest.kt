@@ -40,7 +40,7 @@ internal class ResponseInputItemsTest {
         assertThat(history[0].reasoning().get().encryptedContent()).contains("opaque")
         assertThat(history[1].responseOutputMessage().get().phase().get().toString())
             .isEqualTo("commentary")
-        assertThat(history[2].functionCall().get().callId()).isEqualTo("call_1")
+        assertThat(history[2].functionCall().get().callIdOrThrow()).isEqualTo("call_1")
         history.add(
             input("""{"type":"function_call_output","call_id":"call_1","output":"sunny"}""")
         )
@@ -112,12 +112,13 @@ internal class ResponseInputItemsTest {
             )
         for (item in listOf(reference, input("""{"id":"msg_1"$suffix}"""))) {
             val normalized = ResponseInputItems.toInputItem(item).get()
-            assertThat(normalized.itemReference().get().id()).isEqualTo("msg_1")
+            assertThat(normalized.itemReference().get().idOrThrow()).isEqualTo("msg_1")
             assertThat(json(normalized)).isEqualTo(json(item))
         }
         val message = input("""{"role":"user","content":"hello"$suffix}""")
         val normalized = ResponseInputItems.toInputItem(message).get()
-        assertThat(normalized.easyInputMessage().get().content().asTextInput()).isEqualTo("hello")
+        assertThat(normalized.easyInputMessage().get().contentOrThrow().asTextInput())
+            .isEqualTo("hello")
         assertThat(json(normalized)).isEqualTo(json(message))
     }
 

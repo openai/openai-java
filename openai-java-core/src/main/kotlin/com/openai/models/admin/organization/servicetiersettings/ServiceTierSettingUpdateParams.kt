@@ -46,15 +46,11 @@ private constructor(
     private val additionalQueryParams: QueryParams,
 ) : Params {
 
-    /**
-     * Additional service tiers that requests in this organization can use. Use `"all"` to allow
-     * current and future tiers, or `[]` to allow only Standard. Project settings and tier
-     * eligibility still apply.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun enabledTiers(): EnabledTiers = body.enabledTiers()
+    /** @see Body.enabledTiers */
+    fun enabledTiers(): java.util.Optional<EnabledTiers> = body.enabledTiers()
+
+    /** @see Body.enabledTiersOrThrow */
+    fun enabledTiersOrThrow(): EnabledTiers = body.enabledTiersOrThrow()
 
     /**
      * Returns the raw JSON value of [enabledTiers].
@@ -299,12 +295,19 @@ private constructor(
         /**
          * Additional service tiers that requests in this organization can use. Use `"all"` to allow
          * current and future tiers, or `[]` to allow only Standard. Project settings and tier
-         * eligibility still apply.
+         * eligibility still apply. The schema requires this property. Returns empty if the JSON
+         * property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun enabledTiers(): EnabledTiers = enabledTiers.getRequired("enabled_tiers")
+        fun enabledTiers(): java.util.Optional<EnabledTiers> =
+            enabledTiers.getOptional("enabled_tiers")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun enabledTiersOrThrow(): EnabledTiers = enabledTiers.getRequired("enabled_tiers")
 
         /**
          * Returns the raw JSON value of [enabledTiers].
@@ -332,17 +335,13 @@ private constructor(
         fun _allProperties(): Map<String, JsonValue> =
             collectAllProperties(additionalProperties, "enabled_tiers" to this.enabledTiers)
 
-        /**
-         * Returns the legacy additional-properties view.
-         *
-         * @deprecated Use [_allProperties] to access both declared and additional JSON properties.
-         *   This accessor retains its legacy additional-properties behavior.
-         */
-        @Deprecated("Use _allProperties() to access both declared and additional JSON properties.")
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -454,7 +453,7 @@ private constructor(
                 return@apply
             }
 
-            enabledTiers().validate()
+            enabledTiersOrThrow().validate()
             validated = true
         }
 
@@ -664,11 +663,11 @@ private constructor(
          */
         interface Visitor<out T> {
 
-            fun visitAll(all: JsonValue): T
+            fun visitAll(all: JsonValue): T = unknown(JsonValue.from(all))
 
             fun visitProjectOptionalService(
                 projectOptionalService: List<ProjectOptionalServiceTier>
-            ): T
+            ): T = unknown(JsonValue.from(projectOptionalService))
 
             /**
              * Maps an unknown variant of [EnabledTiers] to a value of type [T].
@@ -677,6 +676,8 @@ private constructor(
              * from data that doesn't match any known variant. For example, if the SDK is on an
              * older version than the API, then the API may respond with new variants that the SDK
              * is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */

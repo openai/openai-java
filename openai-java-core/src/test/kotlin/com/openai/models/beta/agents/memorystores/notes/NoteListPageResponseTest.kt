@@ -4,6 +4,7 @@ package com.openai.models.beta.agents.memorystores.notes
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -27,7 +28,7 @@ internal class NoteListPageResponseTest {
                 .lastId("last_id")
                 .build()
 
-        assertThat(noteListPageResponse.data())
+        assertThat(noteListPageResponse.data().getOrNull())
             .containsExactly(
                 MemoryNoteMetadata.builder()
                     .id("id")
@@ -38,7 +39,7 @@ internal class NoteListPageResponseTest {
                     .build()
             )
         assertThat(noteListPageResponse.firstId()).contains("first_id")
-        assertThat(noteListPageResponse.hasMore()).isEqualTo(true)
+        assertThat(noteListPageResponse.hasMore()).contains(true)
         assertThat(noteListPageResponse.lastId()).contains("last_id")
 
         val jsonMapper = jsonMapper()

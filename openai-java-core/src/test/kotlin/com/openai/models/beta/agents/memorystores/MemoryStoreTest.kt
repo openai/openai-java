@@ -24,8 +24,8 @@ internal class MemoryStoreTest {
                 .name("name")
                 .build()
 
-        assertThat(memoryStore.id()).isEqualTo("id")
-        assertThat(memoryStore.createdAt()).isEqualTo(0L)
+        assertThat(memoryStore.id()).contains("id")
+        assertThat(memoryStore.createdAt()).contains(0L)
         assertThat(memoryStore.metadata())
             .contains(
                 MemoryStore.Metadata.builder()

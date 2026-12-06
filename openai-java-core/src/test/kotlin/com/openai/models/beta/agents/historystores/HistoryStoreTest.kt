@@ -24,8 +24,8 @@ internal class HistoryStoreTest {
                 .name("name")
                 .build()
 
-        assertThat(historyStore.id()).isEqualTo("id")
-        assertThat(historyStore.createdAt()).isEqualTo(0L)
+        assertThat(historyStore.id()).contains("id")
+        assertThat(historyStore.createdAt()).contains(0L)
         assertThat(historyStore.metadata())
             .contains(
                 HistoryStore.Metadata.builder()

@@ -7,7 +7,6 @@ import com.openai.core.PageAsync
 import com.openai.core.checkRequired
 import com.openai.services.async.admin.organization.health.AlertRuleServiceAsync
 import java.util.Objects
-import java.util.Optional
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executor
 import kotlin.jvm.optionals.getOrNull
@@ -21,29 +20,30 @@ private constructor(
     private val response: AlertRuleListPageResponse,
 ) : PageAsync<HealthAlertRule> {
 
-    /**
-     * Delegates to [AlertRuleListPageResponse], but gracefully handles missing data.
-     *
-     * @see AlertRuleListPageResponse.data
-     */
-    fun data(): List<HealthAlertRule> =
-        response._data().getOptional("data").getOrNull() ?: emptyList()
+    /** @see AlertRuleListPageResponse.data */
+    fun data() = response.data()
 
-    /**
-     * Delegates to [AlertRuleListPageResponse], but gracefully handles missing data.
-     *
-     * @see AlertRuleListPageResponse.hasMore
-     */
-    fun hasMore(): Optional<Boolean> = response._hasMore().getOptional("has_more")
+    fun dataOrThrow(): List<HealthAlertRule> =
+        data().orElseGet { response._data().getRequired("data") }
 
-    /**
-     * Delegates to [AlertRuleListPageResponse], but gracefully handles missing data.
-     *
-     * @see AlertRuleListPageResponse.next
-     */
-    fun next(): Optional<String> = response._next().getOptional("next")
+    fun _data() = response._data()
 
-    override fun items(): List<HealthAlertRule> = data()
+    /** @see AlertRuleListPageResponse.hasMore */
+    fun hasMore() = response.hasMore()
+
+    fun hasMoreOrThrow(): Boolean =
+        hasMore().orElseGet { response._hasMore().getRequired("has_more") }
+
+    fun _hasMore() = response._hasMore()
+
+    /** @see AlertRuleListPageResponse.next */
+    fun next() = response.next()
+
+    fun nextOrThrow(): String = next().orElseGet { response._next().getRequired("next") }
+
+    fun _next() = response._next()
+
+    override fun items(): List<HealthAlertRule> = data().orElseGet { emptyList() }
 
     override fun hasNextPage(): Boolean = hasMore().orElse(items().isNotEmpty()) && next().isPresent
 

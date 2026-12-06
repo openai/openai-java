@@ -27,9 +27,9 @@ internal class WebhookCreateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.eventTypes())
+        assertThat(body.eventTypesOrThrow())
             .containsExactly(WebhookCreateParams.EventType.HEALTH_ALERT_TRIGGERED)
-        assertThat(body.name()).isEqualTo("x")
-        assertThat(body.url()).isEqualTo("https://")
+        assertThat(body.nameOrThrow()).isEqualTo("x")
+        assertThat(body.urlOrThrow()).isEqualTo("https://")
     }
 }
