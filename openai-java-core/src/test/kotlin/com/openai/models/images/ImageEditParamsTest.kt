@@ -22,6 +22,7 @@ internal class ImageEditParamsTest {
             .markup("Example data".byteInputStream())
             .mask("Example data".byteInputStream())
             .model(ImageModel.GPT_IMAGE_2_6_FLARE)
+            .moderation(ImageEditParams.Moderation.AUTO)
             .n(1L)
             .outputCompression(100L)
             .outputFormat(ImageEditParams.OutputFormat.PNG)
@@ -58,6 +59,7 @@ internal class ImageEditParamsTest {
                 .markup("Example data".byteInputStream())
                 .mask("Example data".byteInputStream())
                 .model(ImageModel.GPT_IMAGE_2_6_FLARE)
+                .moderation(ImageEditParams.Moderation.AUTO)
                 .n(1L)
                 .outputCompression(100L)
                 .outputFormat(ImageEditParams.OutputFormat.PNG)
@@ -109,6 +111,7 @@ internal class ImageEditParamsTest {
                         "markup" to MultipartField.of("Example data".byteInputStream()),
                         "mask" to MultipartField.of("Example data".byteInputStream()),
                         "model" to MultipartField.of(ImageModel.GPT_IMAGE_2_6_FLARE),
+                        "moderation" to MultipartField.of(ImageEditParams.Moderation.AUTO),
                         "n" to MultipartField.of(1L),
                         "output_compression" to MultipartField.of(100L),
                         "output_format" to MultipartField.of(ImageEditParams.OutputFormat.PNG),
