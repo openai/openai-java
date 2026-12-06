@@ -4963,7 +4963,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/images/ImageEditParams.kt": {
       "mode": "100644",
-      "sha256": "b5715d35063589828acd1621eccacbaad5c9b089ee72a4e458c373de31321a2b"
+      "sha256": "e242ef266dfd51b55aea562a24011c3b7c8aac8be217edcda030919aae7824e8"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/images/ImageEditPartialImageEvent.kt": {
       "mode": "100644",
@@ -13703,7 +13703,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/images/ImageEditParamsTest.kt": {
       "mode": "100644",
-      "sha256": "95e01dfc13ae86a917a80aa993c9eee592e3001e23d338e5a664bd694665a728"
+      "sha256": "3dc5f591f5daca71ad6defaf20df479e4dd8074787c278f1cb15d27f9e9f2b78"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/images/ImageEditPartialImageEventTest.kt": {
       "mode": "100644",
@@ -15839,11 +15839,11 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/services/async/ImageServiceAsyncStreamingServerContractTest.kt": {
       "mode": "100644",
-      "sha256": "c80df297bbcadd7e44f040cef0f64623eda44bc6329aa5d9d758b2b83c00e329"
+      "sha256": "d7cf590018f0af93e04a5743db177f709b85018226547f69aefb1ac9f6c8a7e4"
     },
     "openai-java-core/src/test/kotlin/com/openai/services/async/ImageServiceAsyncTest.kt": {
       "mode": "100644",
-      "sha256": "e0a0cba086ad222f710324756898d391c4e4809087fd30b5eb5b1ef91322d5f3"
+      "sha256": "a955df309b6e3e9ce3197c80d8c4904a5dc04efa091f72b9454352b083786bf8"
     },
     "openai-java-core/src/test/kotlin/com/openai/services/async/LiveServiceAsyncTest.kt": {
       "mode": "100644",
@@ -16683,11 +16683,11 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/services/blocking/ImageServiceStreamingServerContractTest.kt": {
       "mode": "100644",
-      "sha256": "3a8dd0701a683fcf79e1b9abdc286ebd742ec844923b324a25332247b52e5774"
+      "sha256": "b47e14af3bbeabdb5fb4a434b6dbae6b0364c6251e4c2eed84b7799bb2e13eb1"
     },
     "openai-java-core/src/test/kotlin/com/openai/services/blocking/ImageServiceTest.kt": {
       "mode": "100644",
-      "sha256": "46042a2f0740a4bbce13eaa1da70553fc868b421f52110d7d68c7409807a5a57"
+      "sha256": "ac9933c3c63ffc2e3bcd9dc2698f79d911457bbf510f95fb42401f45568f8e14"
     },
     "openai-java-core/src/test/kotlin/com/openai/services/blocking/LiveServiceTest.kt": {
       "mode": "100644",
