@@ -18,6 +18,11 @@ internal class SessionCreateParamsTest {
     fun create() {
         SessionCreateParams.builder()
             .environmentNone()
+            .accessPrograms(
+                SessionCreateParams.AccessPrograms.builder()
+                    .cyber(SessionCreateParams.AccessPrograms.Cyber.STANDARD)
+                    .build()
+            )
             .agent(
                 SessionCreateParams.Agent.builder()
                     .compaction(SessionCreateParams.Agent.Compaction.builder().async(true).build())
@@ -86,6 +91,11 @@ internal class SessionCreateParamsTest {
         val params =
             SessionCreateParams.builder()
                 .environmentNone()
+                .accessPrograms(
+                    SessionCreateParams.AccessPrograms.builder()
+                        .cyber(SessionCreateParams.AccessPrograms.Cyber.STANDARD)
+                        .build()
+                )
                 .agent(
                     SessionCreateParams.Agent.builder()
                         .compaction(
@@ -155,6 +165,12 @@ internal class SessionCreateParamsTest {
         val body = params._body()
 
         assertThat(body.environment()).isEqualTo(EnvironmentParam.ofNone())
+        assertThat(body.accessPrograms())
+            .contains(
+                SessionCreateParams.AccessPrograms.builder()
+                    .cyber(SessionCreateParams.AccessPrograms.Cyber.STANDARD)
+                    .build()
+            )
         assertThat(body.agent())
             .contains(
                 SessionCreateParams.Agent.builder()

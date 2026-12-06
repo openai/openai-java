@@ -109,6 +109,11 @@ internal class AgentSessionCreatedEventTest {
                                 .build()
                         )
                         .addVaultId("string")
+                        .accessPrograms(
+                            AgentSession.AccessPrograms.builder()
+                                .cyber(AgentSession.AccessPrograms.Cyber.STANDARD)
+                                .build()
+                        )
                         .promptCacheOptions(
                             AgentSession.PromptCacheOptions.builder()
                                 .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -212,6 +217,11 @@ internal class AgentSessionCreatedEventTest {
                             .build()
                     )
                     .addVaultId("string")
+                    .accessPrograms(
+                        AgentSession.AccessPrograms.builder()
+                            .cyber(AgentSession.AccessPrograms.Cyber.STANDARD)
+                            .build()
+                    )
                     .promptCacheOptions(
                         AgentSession.PromptCacheOptions.builder()
                             .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
