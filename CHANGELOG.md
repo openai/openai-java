@@ -1,5 +1,30 @@
 # Changelog
 
+## [5.0.0](https://github.com/openai/openai-java/compare/v4.119.0...v5.0.0) (2026-12-06)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** Recompile callers against the SDK v5 APIs. Kotlin consumers require Kotlin 2.3 or later. See the [v5 migration guide](https://github.com/openai/openai-java/blob/v5.0.0/docs/v5-migration/README.md) for code and dependency changes.
+    - Generated required getters such as response.id() now return Optional; use idOrThrow() for required reads. Replace the removed _additionalProperties() with _allProperties().
+    - Replace removed Live delegation Tool and ToolChoice visitors with Handler and match().
+    - Remove retired Assistants, Threads, Videos and Evals bindings, /v1/videos Batch inputs, three chat-model constants and six image-model constants. Use Responses and Conversations for Assistants and Threads, and Promptfoo for Evals. Follow the migration guide for Videos.
+    - Declare Swagger annotations in applications that use them. Choose the full SDK or `openai-java-responses` and align versions with the BOM. The Responses package installs OkHttp and accepts a custom transport through `ClientOptions`.
+    - Use ResponseItem for compacted GA history and BetaResponseItem for beta. Update named grader maps, Live and Realtime types, union visitor unknown handling, Optional exception headers, and typed deletion results.
+    - Permit new enum names in minor releases. Keep a default or else branch when switching on value(); known() rejects unfamiliar strings.
+
+### Features
+
+* **api:** add moderation options to image edits ([#1495](https://github.com/openai/openai-java/issues/1495)) ([906dcc9](https://github.com/openai/openai-java/commit/906dcc97a8927cc5afbe12a5a3a4a58df1d66424))
+* **api:** add subagent token usage ([#1487](https://github.com/openai/openai-java/issues/1487)) ([012cdc2](https://github.com/openai/openai-java/commit/012cdc23789ef1ea1ddb6e180e2231b554c42694))
+* **api:** release OpenAI SDK v5 ([#1472](https://github.com/openai/openai-java/issues/1472)) ([7f93303](https://github.com/openai/openai-java/commit/7f9330382f66c9cc420cb5f4b19d3f96ca804a84))
+* **api:** support cyber access programs on agent sessions ([#1492](https://github.com/openai/openai-java/issues/1492)) ([95db934](https://github.com/openai/openai-java/commit/95db934f2d49ffaee62a6042727855222d41d235))
+
+
+### Chores
+
+* activate the v5 generation checkpoint ([#1498](https://github.com/openai/openai-java/issues/1498)) ([a14eac2](https://github.com/openai/openai-java/commit/a14eac231a1dd534a7386f3db0351762addc1314))
+
 ## [4.119.0](https://github.com/openai/openai-java/compare/v4.118.0...v4.119.0) (2026-12-05)
 
 
