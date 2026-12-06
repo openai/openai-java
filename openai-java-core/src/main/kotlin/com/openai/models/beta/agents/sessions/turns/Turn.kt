@@ -162,7 +162,9 @@ private constructor(
     fun subagentId(): Optional<String> = subagentId.getOptional("subagent_id")
 
     /**
-     * Best-effort token usage for the turn, or null if unknown. Recorded usage may change.
+     * Best-effort token usage for the turn, or null if unknown. A root turn includes usage from
+     * subagent turns attributed to it. A subagent turn reports its own usage. Recorded usage may
+     * change.
      *
      * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -505,7 +507,11 @@ private constructor(
          */
         fun subagentId(subagentId: JsonField<String>) = apply { this.subagentId = subagentId }
 
-        /** Best-effort token usage for the turn, or null if unknown. Recorded usage may change. */
+        /**
+         * Best-effort token usage for the turn, or null if unknown. A root turn includes usage from
+         * subagent turns attributed to it. A subagent turn reports its own usage. Recorded usage
+         * may change.
+         */
         fun usage(usage: TokenUsage?) = usage(JsonField.ofNullable(usage))
 
         /** Alias for calling [Builder.usage] with `usage.orElse(null)`. */

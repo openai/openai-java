@@ -202,7 +202,8 @@ private constructor(
     fun status(): Status = status.getRequired("status")
 
     /**
-     * Best-effort token usage for the session, or null if unknown. Recorded usage may change.
+     * Best-effort token usage for the session, including its subagents, or null if unknown.
+     * Recorded usage may change.
      *
      * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -684,7 +685,8 @@ private constructor(
         fun status(status: JsonField<Status>) = apply { this.status = status }
 
         /**
-         * Best-effort token usage for the session, or null if unknown. Recorded usage may change.
+         * Best-effort token usage for the session, including its subagents, or null if unknown.
+         * Recorded usage may change.
          */
         fun usage(usage: TokenUsage?) = usage(JsonField.ofNullable(usage))
 
@@ -5913,7 +5915,8 @@ private constructor(
         ) : this(consumed, limit, mutableMapOf())
 
         /**
-         * Best-effort recorded spend floored to whole USD cents, or null when unavailable.
+         * Best-effort recorded spend for the session, including its subagents, floored to whole USD
+         * cents. Null when unavailable.
          *
          * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -5996,7 +5999,10 @@ private constructor(
                 additionalProperties = spendControl.additionalProperties.toMutableMap()
             }
 
-            /** Best-effort recorded spend floored to whole USD cents, or null when unavailable. */
+            /**
+             * Best-effort recorded spend for the session, including its subagents, floored to whole
+             * USD cents. Null when unavailable.
+             */
             fun consumed(consumed: Long?) = consumed(JsonField.ofNullable(consumed))
 
             /**
