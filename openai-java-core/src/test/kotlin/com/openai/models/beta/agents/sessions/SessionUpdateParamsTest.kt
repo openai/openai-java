@@ -14,6 +14,11 @@ internal class SessionUpdateParamsTest {
     fun create() {
         SessionUpdateParams.builder()
             .sessionId("session_id")
+            .accessPrograms(
+                SessionUpdateParams.AccessPrograms.builder()
+                    .cyber(SessionUpdateParams.AccessPrograms.Cyber.STANDARD)
+                    .build()
+            )
             .agent(
                 SessionUpdateParams.Agent.builder()
                     .model("model")
@@ -68,6 +73,11 @@ internal class SessionUpdateParamsTest {
         val params =
             SessionUpdateParams.builder()
                 .sessionId("session_id")
+                .accessPrograms(
+                    SessionUpdateParams.AccessPrograms.builder()
+                        .cyber(SessionUpdateParams.AccessPrograms.Cyber.STANDARD)
+                        .build()
+                )
                 .agent(
                     SessionUpdateParams.Agent.builder()
                         .model("model")
@@ -109,6 +119,12 @@ internal class SessionUpdateParamsTest {
 
         val body = params._body()
 
+        assertThat(body.accessPrograms())
+            .contains(
+                SessionUpdateParams.AccessPrograms.builder()
+                    .cyber(SessionUpdateParams.AccessPrograms.Cyber.STANDARD)
+                    .build()
+            )
         assertThat(body.agent())
             .contains(
                 SessionUpdateParams.Agent.builder()
