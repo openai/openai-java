@@ -2,8 +2,15 @@
 
 package com.openai.services.blocking.admin
 
+import com.google.errorprone.annotations.MustBeClosed
 import com.openai.core.ClientOptions
+import com.openai.core.RequestOptions
+import com.openai.core.http.HttpResponseFor
+import com.openai.models.admin.organization.OrganizationProfile
+import com.openai.models.admin.organization.OrganizationRetrieveParams
+import com.openai.models.admin.organization.OrganizationUpdateParams
 import com.openai.services.blocking.admin.organization.AdminApiKeyService
+import com.openai.services.blocking.admin.organization.ApiKeySettingService
 import com.openai.services.blocking.admin.organization.AuditLogService
 import com.openai.services.blocking.admin.organization.CertificateService
 import com.openai.services.blocking.admin.organization.DataRetentionService
@@ -14,6 +21,7 @@ import com.openai.services.blocking.admin.organization.HealthService
 import com.openai.services.blocking.admin.organization.InviteService
 import com.openai.services.blocking.admin.organization.ProjectService
 import com.openai.services.blocking.admin.organization.RoleService
+import com.openai.services.blocking.admin.organization.ServiceTierSettingService
 import com.openai.services.blocking.admin.organization.SpendAlertService
 import com.openai.services.blocking.admin.organization.SpendLimitService
 import com.openai.services.blocking.admin.organization.UsageService
@@ -83,6 +91,53 @@ interface OrganizationService {
 
     fun health(): HealthService =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
+    fun serviceTierSettings(): ServiceTierSettingService =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
+    fun apiKeySettings(): ApiKeySettingService =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
+    /** Retrieve the organization bound to the Admin API key. Requires organization.read. */
+    fun retrieve(): OrganizationProfile = retrieve(OrganizationRetrieveParams.none())
+
+    /** @see retrieve */
+    fun retrieve(
+        params: OrganizationRetrieveParams = OrganizationRetrieveParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): OrganizationProfile =
+        throw UnsupportedOperationException("Operation is not supported by this implementation")
+
+    /** @see retrieve */
+    fun retrieve(
+        params: OrganizationRetrieveParams = OrganizationRetrieveParams.none()
+    ): OrganizationProfile = retrieve(params, RequestOptions.none())
+
+    /** @see retrieve */
+    fun retrieve(requestOptions: RequestOptions): OrganizationProfile =
+        retrieve(OrganizationRetrieveParams.none(), requestOptions)
+
+    /** Update the organization bound to the Admin API key. Requires organization.write. */
+    fun update(params: OrganizationUpdateParams): OrganizationProfile =
+        update(params, RequestOptions.none())
+
+    /** @see update */
+    fun update(
+        params: OrganizationUpdateParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): OrganizationProfile =
+        throw UnsupportedOperationException("Operation is not supported by this implementation")
+
+    /** @see update */
+    fun update(
+        body: OrganizationUpdateParams.Body,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): OrganizationProfile =
+        update(OrganizationUpdateParams.builder().body(body).build(), requestOptions)
+
+    /** @see update */
+    fun update(body: OrganizationUpdateParams.Body): OrganizationProfile =
+        update(body, RequestOptions.none())
 
     /**
      * A view of [OrganizationService] that provides access to raw HTTP responses for each method.
@@ -178,5 +233,71 @@ interface OrganizationService {
             throw UnsupportedOperationException(
                 "Subservice is not supported by this implementation"
             )
+
+        fun serviceTierSettings(): ServiceTierSettingService.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
+        fun apiKeySettings(): ApiKeySettingService.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
+        /**
+         * Returns a raw HTTP response for `get /organization`, but is otherwise the same as
+         * [OrganizationService.retrieve].
+         */
+        @MustBeClosed
+        fun retrieve(): HttpResponseFor<OrganizationProfile> =
+            retrieve(OrganizationRetrieveParams.none())
+
+        /** @see retrieve */
+        @MustBeClosed
+        fun retrieve(
+            params: OrganizationRetrieveParams = OrganizationRetrieveParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<OrganizationProfile> =
+            throw UnsupportedOperationException("Operation is not supported by this implementation")
+
+        /** @see retrieve */
+        @MustBeClosed
+        fun retrieve(
+            params: OrganizationRetrieveParams = OrganizationRetrieveParams.none()
+        ): HttpResponseFor<OrganizationProfile> = retrieve(params, RequestOptions.none())
+
+        /** @see retrieve */
+        @MustBeClosed
+        fun retrieve(requestOptions: RequestOptions): HttpResponseFor<OrganizationProfile> =
+            retrieve(OrganizationRetrieveParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `post /organization`, but is otherwise the same as
+         * [OrganizationService.update].
+         */
+        @MustBeClosed
+        fun update(params: OrganizationUpdateParams): HttpResponseFor<OrganizationProfile> =
+            update(params, RequestOptions.none())
+
+        /** @see update */
+        @MustBeClosed
+        fun update(
+            params: OrganizationUpdateParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<OrganizationProfile> =
+            throw UnsupportedOperationException("Operation is not supported by this implementation")
+
+        /** @see update */
+        @MustBeClosed
+        fun update(
+            body: OrganizationUpdateParams.Body,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<OrganizationProfile> =
+            update(OrganizationUpdateParams.builder().body(body).build(), requestOptions)
+
+        /** @see update */
+        @MustBeClosed
+        fun update(body: OrganizationUpdateParams.Body): HttpResponseFor<OrganizationProfile> =
+            update(body, RequestOptions.none())
     }
 }

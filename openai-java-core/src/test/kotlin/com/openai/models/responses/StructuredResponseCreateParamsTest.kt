@@ -72,6 +72,8 @@ internal class StructuredResponseCreateParamsTest {
         private val METADATA = ResponseCreateParams.Metadata.builder().build()
         private val MODERATION = ResponseCreateParams.Moderation.builder().model(STRING).build()
         private val SERVICE_TIER = ResponseCreateParams.ServiceTier.AUTO
+        private val STORAGE_ROUTING =
+            ResponseCreateParams.StorageRouting.builder().routingKey(STRING).build()
         private val REASONING = Reasoning.builder().build()
         private val PROMPT = ResponsePrompt.builder().id("test-prompt-id").build()
         private val PROMPT_CACHE_OPTIONS = ResponseCreateParams.PromptCacheOptions.builder().build()
@@ -223,6 +225,9 @@ internal class StructuredResponseCreateParamsTest {
                 DelegationWriteTestCase("serviceTier", SERVICE_TIER),
                 DelegationWriteTestCase("serviceTier", OPTIONAL),
                 DelegationWriteTestCase("serviceTier", JSON_FIELD),
+                DelegationWriteTestCase("storageRouting", STORAGE_ROUTING),
+                DelegationWriteTestCase("storageRouting", Optional.of(STORAGE_ROUTING)),
+                DelegationWriteTestCase("storageRouting", JsonField.of(STORAGE_ROUTING)),
                 DelegationWriteTestCase("store", NULLABLE_BOOLEAN),
                 DelegationWriteTestCase("store", BOOLEAN),
                 DelegationWriteTestCase("store", OPTIONAL),

@@ -55,10 +55,16 @@ private constructor(
     fun endTime(): Optional<Long> = Optional.ofNullable(endTime)
 
     /**
-     * Group the usage data by the specified fields. Support fields include `project_id`, `user_id`,
-     * `api_key_id`, `model`, `batch`, `service_tier`, `api_source` or any combination of them. When
-     * grouped by `api_source`, results use `agents_api` for attributed Agents API activity and
-     * `unlabeled` for all other activity. Without source grouping, `api_source` is null.
+     * Group the usage data by the specified fields. Supported fields include `project_id`,
+     * `user_id`, `api_key_id`, `model`, `batch`, `service_tier`, `api_source`, `completion_window`
+     * or any combination of them. When grouped by `api_source`, results use `agents_api` for
+     * attributed Agents API activity and `unlabeled` for all other activity. Without source
+     * grouping, `api_source` is null. When grouped by `completion_window`, results use `2h`, `8h`,
+     * or `unlabeled` when no known or applicable window is available. Without window grouping,
+     * `completion_window` is null. Unlabeled does not imply Standard traffic. The field may be
+     * omitted when completion-window reporting is unavailable. Completion window is separate from
+     * `service_tier`; Batch's 24h window and legacy Flex scheduling are not included. Keep the same
+     * grouping and filters when following `next_page`.
      */
     fun groupBy(): Optional<List<GroupBy>> = Optional.ofNullable(groupBy)
 
@@ -199,11 +205,17 @@ private constructor(
         fun endTime(endTime: Optional<Long>) = endTime(endTime.getOrNull())
 
         /**
-         * Group the usage data by the specified fields. Support fields include `project_id`,
-         * `user_id`, `api_key_id`, `model`, `batch`, `service_tier`, `api_source` or any
-         * combination of them. When grouped by `api_source`, results use `agents_api` for
-         * attributed Agents API activity and `unlabeled` for all other activity. Without source
-         * grouping, `api_source` is null.
+         * Group the usage data by the specified fields. Supported fields include `project_id`,
+         * `user_id`, `api_key_id`, `model`, `batch`, `service_tier`, `api_source`,
+         * `completion_window` or any combination of them. When grouped by `api_source`, results use
+         * `agents_api` for attributed Agents API activity and `unlabeled` for all other activity.
+         * Without source grouping, `api_source` is null. When grouped by `completion_window`,
+         * results use `2h`, `8h`, or `unlabeled` when no known or applicable window is available.
+         * Without window grouping, `completion_window` is null. Unlabeled does not imply Standard
+         * traffic. The field may be omitted when completion-window reporting is unavailable.
+         * Completion window is separate from `service_tier`; Batch's 24h window and legacy Flex
+         * scheduling are not included. Keep the same grouping and filters when following
+         * `next_page`.
          */
         fun groupBy(groupBy: List<GroupBy>?) = apply { this.groupBy = groupBy?.toMutableList() }
 
@@ -616,6 +628,8 @@ private constructor(
 
             @JvmField val API_SOURCE = of("api_source")
 
+            @JvmField val COMPLETION_WINDOW = of("completion_window")
+
             @JvmStatic fun of(value: String) = GroupBy(JsonField.of(value))
         }
 
@@ -628,6 +642,7 @@ private constructor(
             BATCH,
             SERVICE_TIER,
             API_SOURCE,
+            COMPLETION_WINDOW,
         }
 
         /**
@@ -647,6 +662,7 @@ private constructor(
             BATCH,
             SERVICE_TIER,
             API_SOURCE,
+            COMPLETION_WINDOW,
             /** An enum member indicating that [GroupBy] was instantiated with an unknown value. */
             _UNKNOWN,
         }
@@ -667,6 +683,7 @@ private constructor(
                 BATCH -> Value.BATCH
                 SERVICE_TIER -> Value.SERVICE_TIER
                 API_SOURCE -> Value.API_SOURCE
+                COMPLETION_WINDOW -> Value.COMPLETION_WINDOW
                 else -> Value._UNKNOWN
             }
 
@@ -688,6 +705,7 @@ private constructor(
                 BATCH -> Known.BATCH
                 SERVICE_TIER -> Known.SERVICE_TIER
                 API_SOURCE -> Known.API_SOURCE
+                COMPLETION_WINDOW -> Known.COMPLETION_WINDOW
                 else -> throw OpenAIInvalidDataException("Unknown GroupBy: $value")
             }
 

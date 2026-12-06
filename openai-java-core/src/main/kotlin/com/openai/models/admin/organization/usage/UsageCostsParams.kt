@@ -45,11 +45,17 @@ private constructor(
 
     /**
      * Group the costs by the specified fields. Supported fields include `project_id`, `user_id`,
-     * `line_item`, `api_key_id`, and `api_source`. Support for combining `user_id` with
-     * `project_id` grouping or the `project_ids` filter depends on the organization and requested
-     * time range. Unsupported combinations return HTTP 400. When grouped by `api_source`, results
-     * use `agents_api` for attributed Agents API activity and `unlabeled` for all other activity.
-     * Without source grouping, `api_source` is null.
+     * `line_item`, `api_key_id`, `api_source`, and `completion_window`. Support for combining
+     * `user_id` with `project_id` grouping or the `project_ids` filter depends on the organization
+     * and requested time range. Unsupported combinations return HTTP 400. When grouped by
+     * `api_source`, results use `agents_api` for attributed Agents API activity and `unlabeled` for
+     * all other activity. Without source grouping, `api_source` is null. When grouped by
+     * `completion_window`, results use `2h`, `8h`, or `unlabeled` when no known or applicable
+     * window is available. Without window grouping, `completion_window` is null. Unlabeled does not
+     * imply Standard traffic. The field may be omitted when completion-window reporting is
+     * unavailable. Batch's 24h window and legacy Flex scheduling are not included. Existing line
+     * item names and exact-name filters are unchanged. Keep the same grouping and filters when
+     * following `next_page`.
      */
     fun groupBy(): Optional<List<GroupBy>> = Optional.ofNullable(groupBy)
 
@@ -168,11 +174,17 @@ private constructor(
 
         /**
          * Group the costs by the specified fields. Supported fields include `project_id`,
-         * `user_id`, `line_item`, `api_key_id`, and `api_source`. Support for combining `user_id`
-         * with `project_id` grouping or the `project_ids` filter depends on the organization and
-         * requested time range. Unsupported combinations return HTTP 400. When grouped by
-         * `api_source`, results use `agents_api` for attributed Agents API activity and `unlabeled`
-         * for all other activity. Without source grouping, `api_source` is null.
+         * `user_id`, `line_item`, `api_key_id`, `api_source`, and `completion_window`. Support for
+         * combining `user_id` with `project_id` grouping or the `project_ids` filter depends on the
+         * organization and requested time range. Unsupported combinations return HTTP 400. When
+         * grouped by `api_source`, results use `agents_api` for attributed Agents API activity and
+         * `unlabeled` for all other activity. Without source grouping, `api_source` is null. When
+         * grouped by `completion_window`, results use `2h`, `8h`, or `unlabeled` when no known or
+         * applicable window is available. Without window grouping, `completion_window` is null.
+         * Unlabeled does not imply Standard traffic. The field may be omitted when
+         * completion-window reporting is unavailable. Batch's 24h window and legacy Flex scheduling
+         * are not included. Existing line item names and exact-name filters are unchanged. Keep the
+         * same grouping and filters when following `next_page`.
          */
         fun groupBy(groupBy: List<GroupBy>?) = apply { this.groupBy = groupBy?.toMutableList() }
 
@@ -550,6 +562,8 @@ private constructor(
 
             @JvmField val API_SOURCE = of("api_source")
 
+            @JvmField val COMPLETION_WINDOW = of("completion_window")
+
             @JvmStatic fun of(value: String) = GroupBy(JsonField.of(value))
         }
 
@@ -560,6 +574,7 @@ private constructor(
             LINE_ITEM,
             API_KEY_ID,
             API_SOURCE,
+            COMPLETION_WINDOW,
         }
 
         /**
@@ -577,6 +592,7 @@ private constructor(
             LINE_ITEM,
             API_KEY_ID,
             API_SOURCE,
+            COMPLETION_WINDOW,
             /** An enum member indicating that [GroupBy] was instantiated with an unknown value. */
             _UNKNOWN,
         }
@@ -595,6 +611,7 @@ private constructor(
                 LINE_ITEM -> Value.LINE_ITEM
                 API_KEY_ID -> Value.API_KEY_ID
                 API_SOURCE -> Value.API_SOURCE
+                COMPLETION_WINDOW -> Value.COMPLETION_WINDOW
                 else -> Value._UNKNOWN
             }
 
@@ -614,6 +631,7 @@ private constructor(
                 LINE_ITEM -> Known.LINE_ITEM
                 API_KEY_ID -> Known.API_KEY_ID
                 API_SOURCE -> Known.API_SOURCE
+                COMPLETION_WINDOW -> Known.COMPLETION_WINDOW
                 else -> throw OpenAIInvalidDataException("Unknown GroupBy: $value")
             }
 

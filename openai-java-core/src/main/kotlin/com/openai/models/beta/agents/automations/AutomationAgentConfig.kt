@@ -501,6 +501,26 @@ private constructor(
         /** Alias for calling [addTool] with `AgentTool.ofAutomations()`. */
         fun addToolAutomations() = addTool(AgentTool.ofAutomations())
 
+        /** Alias for calling [addTool] with `AgentTool.ofMemory(memory)`. */
+        fun addTool(memory: AgentTool.Memory) = addTool(AgentTool.ofMemory(memory))
+
+        /** Alias for calling [addTool] with `AgentTool.ofHistory(history)`. */
+        fun addTool(history: AgentTool.History) = addTool(AgentTool.ofHistory(history))
+
+        /**
+         * Alias for calling [addTool] with the following:
+         * ```java
+         * AgentTool.History.builder()
+         *     .storeId(storeId)
+         *     .build()
+         * ```
+         */
+        fun addHistoryTool(storeId: String?) =
+            addTool(AgentTool.History.builder().storeId(storeId).build())
+
+        /** Alias for calling [addHistoryTool] with `storeId.orElse(null)`. */
+        fun addHistoryTool(storeId: Optional<String>) = addHistoryTool(storeId.getOrNull())
+
         /** The effective context compaction settings. */
         fun compaction(compaction: Compaction) = compaction(JsonField.of(compaction))
 

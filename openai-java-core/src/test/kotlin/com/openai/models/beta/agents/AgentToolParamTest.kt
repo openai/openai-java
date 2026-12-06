@@ -38,6 +38,8 @@ internal class AgentToolParamTest {
         assertThat(agentToolParam.webSearch()).isEmpty
         assertThat(agentToolParam.computerUse()).isEmpty
         assertThat(agentToolParam.automations()).isEmpty
+        assertThat(agentToolParam.memory()).isEmpty
+        assertThat(agentToolParam.history()).isEmpty
     }
 
     @Test
@@ -79,6 +81,8 @@ internal class AgentToolParamTest {
         assertThat(agentToolParam.webSearch()).isEmpty
         assertThat(agentToolParam.computerUse()).isEmpty
         assertThat(agentToolParam.automations()).isEmpty
+        assertThat(agentToolParam.memory()).isEmpty
+        assertThat(agentToolParam.history()).isEmpty
     }
 
     @Test
@@ -109,6 +113,8 @@ internal class AgentToolParamTest {
         assertThat(agentToolParam.webSearch()).isEmpty
         assertThat(agentToolParam.computerUse()).isEmpty
         assertThat(agentToolParam.automations()).isEmpty
+        assertThat(agentToolParam.memory()).isEmpty
+        assertThat(agentToolParam.history()).isEmpty
     }
 
     @Test
@@ -164,6 +170,8 @@ internal class AgentToolParamTest {
         assertThat(agentToolParam.webSearch()).isEmpty
         assertThat(agentToolParam.computerUse()).isEmpty
         assertThat(agentToolParam.automations()).isEmpty
+        assertThat(agentToolParam.memory()).isEmpty
+        assertThat(agentToolParam.history()).isEmpty
     }
 
     @Test
@@ -231,6 +239,8 @@ internal class AgentToolParamTest {
         assertThat(agentToolParam.webSearch()).contains(webSearch)
         assertThat(agentToolParam.computerUse()).isEmpty
         assertThat(agentToolParam.automations()).isEmpty
+        assertThat(agentToolParam.memory()).isEmpty
+        assertThat(agentToolParam.history()).isEmpty
     }
 
     @Test
@@ -275,6 +285,8 @@ internal class AgentToolParamTest {
         assertThat(agentToolParam.webSearch()).isEmpty
         assertThat(agentToolParam.computerUse()).contains(computerUse)
         assertThat(agentToolParam.automations()).isEmpty
+        assertThat(agentToolParam.memory()).isEmpty
+        assertThat(agentToolParam.history()).isEmpty
     }
 
     @Test
@@ -306,12 +318,84 @@ internal class AgentToolParamTest {
         assertThat(agentToolParam.computerUse()).isEmpty
         assertThat(agentToolParam.automations())
             .contains(JsonValue.from(mapOf("type" to "automations")))
+        assertThat(agentToolParam.memory()).isEmpty
+        assertThat(agentToolParam.history()).isEmpty
     }
 
     @Test
     fun ofAutomationsRoundtrip() {
         val jsonMapper = jsonMapper()
         val agentToolParam = AgentToolParam.ofAutomations()
+
+        val roundtrippedAgentToolParam =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(agentToolParam),
+                jacksonTypeRef<AgentToolParam>(),
+            )
+
+        assertThat(roundtrippedAgentToolParam).isEqualTo(agentToolParam)
+    }
+
+    @Test
+    fun ofMemory() {
+        val memory =
+            AgentToolParam.Memory.builder().instructions("instructions").storeId("store_id").build()
+
+        val agentToolParam = AgentToolParam.ofMemory(memory)
+
+        assertThat(agentToolParam.function()).isEmpty
+        assertThat(agentToolParam.toolSearch()).isEmpty
+        assertThat(agentToolParam.programmaticToolCalling()).isEmpty
+        assertThat(agentToolParam.mcp()).isEmpty
+        assertThat(agentToolParam.webSearch()).isEmpty
+        assertThat(agentToolParam.computerUse()).isEmpty
+        assertThat(agentToolParam.automations()).isEmpty
+        assertThat(agentToolParam.memory()).contains(memory)
+        assertThat(agentToolParam.history()).isEmpty
+    }
+
+    @Test
+    fun ofMemoryRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val agentToolParam =
+            AgentToolParam.ofMemory(
+                AgentToolParam.Memory.builder()
+                    .instructions("instructions")
+                    .storeId("store_id")
+                    .build()
+            )
+
+        val roundtrippedAgentToolParam =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(agentToolParam),
+                jacksonTypeRef<AgentToolParam>(),
+            )
+
+        assertThat(roundtrippedAgentToolParam).isEqualTo(agentToolParam)
+    }
+
+    @Test
+    fun ofHistory() {
+        val history = AgentToolParam.History.builder().storeId("store_id").build()
+
+        val agentToolParam = AgentToolParam.ofHistory(history)
+
+        assertThat(agentToolParam.function()).isEmpty
+        assertThat(agentToolParam.toolSearch()).isEmpty
+        assertThat(agentToolParam.programmaticToolCalling()).isEmpty
+        assertThat(agentToolParam.mcp()).isEmpty
+        assertThat(agentToolParam.webSearch()).isEmpty
+        assertThat(agentToolParam.computerUse()).isEmpty
+        assertThat(agentToolParam.automations()).isEmpty
+        assertThat(agentToolParam.memory()).isEmpty
+        assertThat(agentToolParam.history()).contains(history)
+    }
+
+    @Test
+    fun ofHistoryRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val agentToolParam =
+            AgentToolParam.ofHistory(AgentToolParam.History.builder().storeId("store_id").build())
 
         val roundtrippedAgentToolParam =
             jsonMapper.readValue(

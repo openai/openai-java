@@ -35,6 +35,7 @@ private constructor(
     private val parentAgentId: JsonField<String>,
     private val sessionId: JsonField<String>,
     private val status: JsonField<Status>,
+    private val usage: JsonField<TokenUsage>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -53,6 +54,7 @@ private constructor(
         parentAgentId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("session_id") @ExcludeMissing sessionId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
+        @JsonProperty("usage") @ExcludeMissing usage: JsonField<TokenUsage> = JsonMissing.of(),
     ) : this(
         id,
         closedAt,
@@ -63,6 +65,7 @@ private constructor(
         parentAgentId,
         sessionId,
         status,
+        usage,
         mutableMapOf(),
     )
 
@@ -200,6 +203,21 @@ private constructor(
     fun statusOrThrow(): Status = status.getRequired("status")
 
     /**
+     * Best-effort token usage across this subagent's own turns, including turns after a resume. On
+     * list and retrieve, null means a subtotal is unavailable. Nested subagents have their own
+     * subtotals. Session usage already includes these tokens. Returns empty if the JSON property is
+     * missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun usage(): java.util.Optional<TokenUsage> = usage.getOptional("usage")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun usageOrThrow(): TokenUsage = usage.getRequired("usage")
+
+    /**
      * Returns the raw JSON value of [id].
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
@@ -259,6 +277,13 @@ private constructor(
      */
     @JsonProperty("status") @ExcludeMissing fun _status(): JsonField<Status> = status
 
+    /**
+     * Returns the raw JSON value of [usage].
+     *
+     * Unlike [usage], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("usage") @ExcludeMissing fun _usage(): JsonField<TokenUsage> = usage
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -284,6 +309,7 @@ private constructor(
             "parent_agent_id" to this.parentAgentId,
             "session_id" to this.sessionId,
             "status" to this.status,
+            "usage" to this.usage,
         )
 
     @JvmSynthetic
@@ -325,6 +351,7 @@ private constructor(
         private var parentAgentId: JsonField<String>? = null
         private var sessionId: JsonField<String>? = null
         private var status: JsonField<Status>? = null
+        private var usage: JsonField<TokenUsage> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -338,6 +365,7 @@ private constructor(
             parentAgentId = subagent.parentAgentId
             sessionId = subagent.sessionId
             status = subagent.status
+            usage = subagent.usage
             additionalProperties = subagent.additionalProperties.toMutableMap()
         }
 
@@ -518,6 +546,25 @@ private constructor(
          */
         fun status(status: JsonField<Status>) = apply { this.status = status }
 
+        /**
+         * Best-effort token usage across this subagent's own turns, including turns after a resume.
+         * On list and retrieve, null means a subtotal is unavailable. Nested subagents have their
+         * own subtotals. Session usage already includes these tokens.
+         */
+        fun usage(usage: TokenUsage?) = usage(JsonField.ofNullable(usage))
+
+        /** Alias for calling [Builder.usage] with `usage.orElse(null)`. */
+        fun usage(usage: Optional<TokenUsage>) = usage(usage.getOrNull())
+
+        /**
+         * Sets [Builder.usage] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.usage] with a well-typed [TokenUsage] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun usage(usage: JsonField<TokenUsage>) = apply { this.usage = usage }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -566,6 +613,7 @@ private constructor(
                 checkRequired("parentAgentId", parentAgentId),
                 checkRequired("sessionId", sessionId),
                 checkRequired("status", status),
+                usage,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -594,6 +642,7 @@ private constructor(
         parentAgentIdOrThrow()
         sessionIdOrThrow()
         statusOrThrow().validate()
+        usage().ifPresent { it.validate() }
         validated = true
     }
 
@@ -620,7 +669,8 @@ private constructor(
             (if (openedAt.asKnown().isPresent) 1 else 0) +
             (if (parentAgentId.asKnown().isPresent) 1 else 0) +
             (if (sessionId.asKnown().isPresent) 1 else 0) +
-            (status.asKnown().getOrNull()?.validity() ?: 0)
+            (status.asKnown().getOrNull()?.validity() ?: 0) +
+            (usage.asKnown().getOrNull()?.validity() ?: 0)
 
     /** The object type. Always `agent.session.subagent`. */
     class Object @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
@@ -907,6 +957,7 @@ private constructor(
             parentAgentId == other.parentAgentId &&
             sessionId == other.sessionId &&
             status == other.status &&
+            usage == other.usage &&
             additionalProperties == other.additionalProperties
     }
 
@@ -921,6 +972,7 @@ private constructor(
             parentAgentId,
             sessionId,
             status,
+            usage,
             additionalProperties,
         )
     }
@@ -928,5 +980,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "Subagent{id=$id, closedAt=$closedAt, instructions=$instructions, name=$name, object_=$object_, openedAt=$openedAt, parentAgentId=$parentAgentId, sessionId=$sessionId, status=$status, additionalProperties=$additionalProperties}"
+        "Subagent{id=$id, closedAt=$closedAt, instructions=$instructions, name=$name, object_=$object_, openedAt=$openedAt, parentAgentId=$parentAgentId, sessionId=$sessionId, status=$status, usage=$usage, additionalProperties=$additionalProperties}"
 }

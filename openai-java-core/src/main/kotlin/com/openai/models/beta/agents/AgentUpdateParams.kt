@@ -453,6 +453,12 @@ private constructor(
         /** Alias for calling [addTool] with `PersistedAgentToolParam.ofAutomations()`. */
         fun addToolAutomations() = apply { body.addToolAutomations() }
 
+        /** Alias for calling [addTool] with `PersistedAgentToolParam.ofMemory(memory)`. */
+        fun addTool(memory: PersistedAgentToolParam.Memory) = apply { body.addTool(memory) }
+
+        /** Alias for calling [addTool] with `PersistedAgentToolParam.ofHistory(history)`. */
+        fun addTool(history: PersistedAgentToolParam.History) = apply { body.addTool(history) }
+
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
         }
@@ -1229,6 +1235,14 @@ private constructor(
 
             /** Alias for calling [addTool] with `PersistedAgentToolParam.ofAutomations()`. */
             fun addToolAutomations() = addTool(PersistedAgentToolParam.ofAutomations())
+
+            /** Alias for calling [addTool] with `PersistedAgentToolParam.ofMemory(memory)`. */
+            fun addTool(memory: PersistedAgentToolParam.Memory) =
+                addTool(PersistedAgentToolParam.ofMemory(memory))
+
+            /** Alias for calling [addTool] with `PersistedAgentToolParam.ofHistory(history)`. */
+            fun addTool(history: PersistedAgentToolParam.History) =
+                addTool(PersistedAgentToolParam.ofHistory(history))
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()

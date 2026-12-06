@@ -518,6 +518,9 @@ com.openai.models.responses.StructuredResponseCreateParams$Builder#safetyIdentif
 com.openai.models.responses.StructuredResponseCreateParams$Builder#serviceTier (Lcom/openai/core/JsonField;)Lcom/openai/models/responses/StructuredResponseCreateParams$Builder;
 com.openai.models.responses.StructuredResponseCreateParams$Builder#serviceTier (Lcom/openai/models/responses/ResponseCreateParams$ServiceTier;)Lcom/openai/models/responses/StructuredResponseCreateParams$Builder;
 com.openai.models.responses.StructuredResponseCreateParams$Builder#serviceTier (Ljava/util/Optional;)Lcom/openai/models/responses/StructuredResponseCreateParams$Builder;
+com.openai.models.responses.StructuredResponseCreateParams$Builder#storageRouting (Lcom/openai/core/JsonField;)Lcom/openai/models/responses/StructuredResponseCreateParams$Builder;
+com.openai.models.responses.StructuredResponseCreateParams$Builder#storageRouting (Lcom/openai/models/responses/ResponseCreateParams$StorageRouting;)Lcom/openai/models/responses/StructuredResponseCreateParams$Builder;
+com.openai.models.responses.StructuredResponseCreateParams$Builder#storageRouting (Ljava/util/Optional;)Lcom/openai/models/responses/StructuredResponseCreateParams$Builder;
 com.openai.models.responses.StructuredResponseCreateParams$Builder#store (Lcom/openai/core/JsonField;)Lcom/openai/models/responses/StructuredResponseCreateParams$Builder;
 com.openai.models.responses.StructuredResponseCreateParams$Builder#store (Ljava/lang/Boolean;)Lcom/openai/models/responses/StructuredResponseCreateParams$Builder;
 com.openai.models.responses.StructuredResponseCreateParams$Builder#store (Ljava/util/Optional;)Lcom/openai/models/responses/StructuredResponseCreateParams$Builder;

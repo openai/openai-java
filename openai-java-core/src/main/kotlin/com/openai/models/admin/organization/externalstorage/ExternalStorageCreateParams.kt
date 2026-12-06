@@ -147,6 +147,23 @@ private constructor(
         /** Alias for calling [provider] with `Provider.ofOci(oci)`. */
         fun provider(oci: Provider.Oci) = apply { body.provider(oci) }
 
+        /** Alias for calling [provider] with `Provider.ofCustomEndpoint(customEndpoint)`. */
+        fun provider(customEndpoint: Provider.CustomEndpoint) = apply {
+            body.provider(customEndpoint)
+        }
+
+        /**
+         * Alias for calling [provider] with the following:
+         * ```java
+         * Provider.CustomEndpoint.builder()
+         *     .endpointUrl(endpointUrl)
+         *     .build()
+         * ```
+         */
+        fun customEndpointProvider(endpointUrl: String) = apply {
+            body.customEndpointProvider(endpointUrl)
+        }
+
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
         }
@@ -441,6 +458,21 @@ private constructor(
             /** Alias for calling [provider] with `Provider.ofOci(oci)`. */
             fun provider(oci: Provider.Oci) = provider(Provider.ofOci(oci))
 
+            /** Alias for calling [provider] with `Provider.ofCustomEndpoint(customEndpoint)`. */
+            fun provider(customEndpoint: Provider.CustomEndpoint) =
+                provider(Provider.ofCustomEndpoint(customEndpoint))
+
+            /**
+             * Alias for calling [provider] with the following:
+             * ```java
+             * Provider.CustomEndpoint.builder()
+             *     .endpointUrl(endpointUrl)
+             *     .build()
+             * ```
+             */
+            fun customEndpointProvider(endpointUrl: String) =
+                provider(Provider.CustomEndpoint.builder().endpointUrl(endpointUrl).build())
+
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
                 putAllAdditionalProperties(additionalProperties)
@@ -550,6 +582,7 @@ private constructor(
         private val azure: Azure? = null,
         private val gcp: Gcp? = null,
         private val oci: Oci? = null,
+        private val customEndpoint: CustomEndpoint? = null,
         private val _json: JsonValue? = null,
     ) {
 
@@ -561,6 +594,8 @@ private constructor(
 
         fun oci(): Optional<Oci> = Optional.ofNullable(oci)
 
+        fun customEndpoint(): Optional<CustomEndpoint> = Optional.ofNullable(customEndpoint)
+
         fun isAws(): Boolean = aws != null
 
         fun isAzure(): Boolean = azure != null
@@ -569,6 +604,8 @@ private constructor(
 
         fun isOci(): Boolean = oci != null
 
+        fun isCustomEndpoint(): Boolean = customEndpoint != null
+
         fun asAws(): Aws = aws.getOrThrow("aws")
 
         fun asAzure(): Azure = azure.getOrThrow("azure")
@@ -576,6 +613,8 @@ private constructor(
         fun asGcp(): Gcp = gcp.getOrThrow("gcp")
 
         fun asOci(): Oci = oci.getOrThrow("oci")
+
+        fun asCustomEndpoint(): CustomEndpoint = customEndpoint.getOrThrow("customEndpoint")
 
         fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -599,6 +638,7 @@ private constructor(
                         value.azure != null -> callbacks["azure"]
                         value.gcp != null -> callbacks["gcp"]
                         value.oci != null -> callbacks["oci"]
+                        value.customEndpoint != null -> callbacks["customEndpoint"]
                         else -> null
                     }
                 if (callback != null) return callback(value)
@@ -631,6 +671,14 @@ private constructor(
                     callbacks["oci"] = { value -> callback.apply(value.oci!!) }
                 }
 
+                fun onCustomEndpoint(
+                    callback: java.util.function.Function<in CustomEndpoint, out T>
+                ) = apply {
+                    callbacks["customEndpoint"] = { value ->
+                        callback.apply(value.customEndpoint!!)
+                    }
+                }
+
                 /**
                  * Receives this union for both unknown and recognized-but-unregistered variants.
                  */
@@ -649,6 +697,7 @@ private constructor(
                 azure != null -> visitor.visitAzure(azure)
                 gcp != null -> visitor.visitGcp(gcp)
                 oci != null -> visitor.visitOci(oci)
+                customEndpoint != null -> visitor.visitCustomEndpoint(customEndpoint)
                 else -> visitor.unknown(_json)
             }
 
@@ -722,6 +771,10 @@ private constructor(
                     override fun visitOci(oci: Oci) {
                         oci.validate()
                     }
+
+                    override fun visitCustomEndpoint(customEndpoint: CustomEndpoint) {
+                        customEndpoint.validate()
+                    }
                 }
             )
             validated = true
@@ -753,6 +806,9 @@ private constructor(
 
                     override fun visitOci(oci: Oci) = oci.validity()
 
+                    override fun visitCustomEndpoint(customEndpoint: CustomEndpoint) =
+                        customEndpoint.validity()
+
                     override fun unknown(json: JsonValue?) = 0
                 }
             )
@@ -767,12 +823,21 @@ private constructor(
                 azure == other.azure &&
                 gcp == other.gcp &&
                 oci == other.oci &&
-                (aws != null || azure != null || gcp != null || oci != null || _json == other._json)
+                customEndpoint == other.customEndpoint &&
+                (aws != null ||
+                    azure != null ||
+                    gcp != null ||
+                    oci != null ||
+                    customEndpoint != null ||
+                    _json == other._json)
         }
 
         override fun hashCode(): Int =
-            if (aws == null && azure == null && gcp == null && oci == null) Objects.hash(_json)
-            else Objects.hash(aws, azure, gcp, oci)
+            if (
+                aws == null && azure == null && gcp == null && oci == null && customEndpoint == null
+            )
+                Objects.hash(_json)
+            else Objects.hash(aws, azure, gcp, oci, customEndpoint)
 
         override fun toString(): String =
             when {
@@ -780,6 +845,7 @@ private constructor(
                 azure != null -> "Provider{azure=$azure}"
                 gcp != null -> "Provider{gcp=$gcp}"
                 oci != null -> "Provider{oci=$oci}"
+                customEndpoint != null -> "Provider{customEndpoint=$customEndpoint}"
                 _json != null -> "Provider{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid Provider")
             }
@@ -793,6 +859,10 @@ private constructor(
             @JvmStatic fun ofGcp(gcp: Gcp) = Provider(gcp = gcp)
 
             @JvmStatic fun ofOci(oci: Oci) = Provider(oci = oci)
+
+            @JvmStatic
+            fun ofCustomEndpoint(customEndpoint: CustomEndpoint) =
+                Provider(customEndpoint = customEndpoint)
         }
 
         /**
@@ -832,6 +902,8 @@ private constructor(
             fun visitGcp(gcp: Gcp): T
 
             fun visitOci(oci: Oci): T
+
+            fun visitCustomEndpoint(customEndpoint: CustomEndpoint): T
 
             /**
              * Maps an unknown variant of [Provider] to a value of type [T].
@@ -875,6 +947,11 @@ private constructor(
                             Provider(oci = it, _json = json)
                         } ?: Provider(_json = json)
                     }
+                    "custom_endpoint" -> {
+                        return tryDeserialize(node, jacksonTypeRef<CustomEndpoint>())?.let {
+                            Provider(customEndpoint = it, _json = json)
+                        } ?: Provider(_json = json)
+                    }
                 }
 
                 return Provider(_json = json)
@@ -893,6 +970,7 @@ private constructor(
                     value.azure != null -> generator.writeObject(value.azure)
                     value.gcp != null -> generator.writeObject(value.gcp)
                     value.oci != null -> generator.writeObject(value.oci)
+                    value.customEndpoint != null -> generator.writeObject(value.customEndpoint)
                     value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid Provider")
                 }
@@ -2421,6 +2499,314 @@ private constructor(
 
             override fun toString() =
                 "Oci{bucket=$bucket, region=$region, tenancyOcid=$tenancyOcid, type=$type, additionalProperties=$additionalProperties}"
+        }
+
+        class CustomEndpoint
+        @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+        private constructor(
+            private val endpointUrl: JsonField<String>,
+            private val type: JsonValue,
+            private val geography: JsonField<String>,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+
+            @JsonCreator
+            private constructor(
+                @JsonProperty("endpoint_url")
+                @ExcludeMissing
+                endpointUrl: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+                @JsonProperty("geography")
+                @ExcludeMissing
+                geography: JsonField<String> = JsonMissing.of(),
+            ) : this(endpointUrl, type, geography, mutableMapOf())
+
+            /**
+             * The base URL for your storage endpoint. Use an absolute `https://` URL of up to 2,048
+             * characters without credentials, a query string, or a fragment. The schema requires
+             * this property. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun endpointUrl(): java.util.Optional<String> = endpointUrl.getOptional("endpoint_url")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun endpointUrlOrThrow(): String = endpointUrl.getRequired("endpoint_url")
+
+            /**
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("custom_endpoint")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+            /**
+             * Required for a global project. Defaults to the assigned geography for a regional
+             * project and must match it when supplied. Returns empty if the JSON property is
+             * missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun geography(): java.util.Optional<String> = geography.getOptional("geography")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun geographyOrThrow(): String = geography.getRequired("geography")
+
+            /**
+             * Returns the raw JSON value of [endpointUrl].
+             *
+             * Unlike [endpointUrl], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("endpoint_url")
+            @ExcludeMissing
+            fun _endpointUrl(): JsonField<String> = endpointUrl
+
+            /**
+             * Returns the raw JSON value of [geography].
+             *
+             * Unlike [geography], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("geography")
+            @ExcludeMissing
+            fun _geography(): JsonField<String> = geography
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "endpoint_url" to this.endpointUrl,
+                    "type" to this.type,
+                    "geography" to this.geography,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+
+                /**
+                 * Returns a mutable builder for constructing an instance of [CustomEndpoint].
+                 *
+                 * The following fields are required:
+                 * ```java
+                 * .endpointUrl()
+                 * ```
+                 */
+                @JvmStatic fun builder() = Builder()
+            }
+
+            /** A builder for [CustomEndpoint]. */
+            class Builder internal constructor() {
+
+                private var endpointUrl: JsonField<String>? = null
+                private var type: JsonValue = JsonValue.from("custom_endpoint")
+                private var geography: JsonField<String> = JsonMissing.of()
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                @JvmSynthetic
+                internal fun from(customEndpoint: CustomEndpoint) = apply {
+                    endpointUrl = customEndpoint.endpointUrl
+                    type = customEndpoint.type
+                    geography = customEndpoint.geography
+                    additionalProperties = customEndpoint.additionalProperties.toMutableMap()
+                }
+
+                /**
+                 * The base URL for your storage endpoint. Use an absolute `https://` URL of up to
+                 * 2,048 characters without credentials, a query string, or a fragment.
+                 */
+                fun endpointUrl(endpointUrl: String) = endpointUrl(JsonField.of(endpointUrl))
+
+                /**
+                 * Sets [Builder.endpointUrl] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.endpointUrl] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun endpointUrl(endpointUrl: JsonField<String>) = apply {
+                    this.endpointUrl = endpointUrl
+                }
+
+                /**
+                 * Sets the field to an arbitrary JSON value.
+                 *
+                 * It is usually unnecessary to call this method because the field defaults to the
+                 * following:
+                 * ```java
+                 * JsonValue.from("custom_endpoint")
+                 * ```
+                 *
+                 * This method is primarily for setting the field to an undocumented or not yet
+                 * supported value.
+                 */
+                fun type(type: JsonValue) = apply { this.type = type }
+
+                /**
+                 * Required for a global project. Defaults to the assigned geography for a regional
+                 * project and must match it when supplied.
+                 */
+                fun geography(geography: String) = geography(JsonField.of(geography))
+
+                /**
+                 * Sets [Builder.geography] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.geography] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun geography(geography: JsonField<String>) = apply { this.geography = geography }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                /**
+                 * Returns an immutable instance of [CustomEndpoint].
+                 *
+                 * Further updates to this [Builder] will not mutate the returned instance.
+                 *
+                 * The following fields are required:
+                 * ```java
+                 * .endpointUrl()
+                 * ```
+                 *
+                 * @throws IllegalStateException if any required field is unset.
+                 */
+                fun build(): CustomEndpoint =
+                    CustomEndpoint(
+                        checkRequired("endpointUrl", endpointUrl),
+                        type,
+                        geography,
+                        additionalProperties.toMutableMap(),
+                    )
+            }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): CustomEndpoint = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                endpointUrlOrThrow()
+                typeOrThrow()
+                geography()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: OpenAIInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic
+            internal fun validity(): Int =
+                (if (endpointUrl.asKnown().isPresent) 1 else 0) +
+                    type.let { if (it == JsonValue.from("custom_endpoint")) 1 else 0 } +
+                    (if (geography.asKnown().isPresent) 1 else 0)
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is CustomEndpoint &&
+                    endpointUrl == other.endpointUrl &&
+                    type == other.type &&
+                    geography == other.geography &&
+                    additionalProperties == other.additionalProperties
+            }
+
+            private val hashCode: Int by lazy {
+                Objects.hash(endpointUrl, type, geography, additionalProperties)
+            }
+
+            override fun hashCode(): Int = hashCode
+
+            override fun toString() =
+                "CustomEndpoint{endpointUrl=$endpointUrl, type=$type, geography=$geography, additionalProperties=$additionalProperties}"
         }
     }
 

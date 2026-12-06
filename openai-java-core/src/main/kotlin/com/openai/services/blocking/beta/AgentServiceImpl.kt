@@ -31,6 +31,10 @@ import com.openai.services.blocking.beta.agents.AutomationService
 import com.openai.services.blocking.beta.agents.AutomationServiceImpl
 import com.openai.services.blocking.beta.agents.EnvironmentService
 import com.openai.services.blocking.beta.agents.EnvironmentServiceImpl
+import com.openai.services.blocking.beta.agents.HistoryStoreService
+import com.openai.services.blocking.beta.agents.HistoryStoreServiceImpl
+import com.openai.services.blocking.beta.agents.MemoryStoreService
+import com.openai.services.blocking.beta.agents.MemoryStoreServiceImpl
 import com.openai.services.blocking.beta.agents.SessionService
 import com.openai.services.blocking.beta.agents.SessionServiceImpl
 import com.openai.services.blocking.beta.agents.VaultService
@@ -58,6 +62,12 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
 
     private val sessions: SessionService by lazy { SessionServiceImpl(clientOptions) }
 
+    private val historyStores: HistoryStoreService by lazy {
+        HistoryStoreServiceImpl(clientOptions)
+    }
+
+    private val memoryStores: MemoryStoreService by lazy { MemoryStoreServiceImpl(clientOptions) }
+
     override fun withRawResponse(): AgentService.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): AgentService =
@@ -70,6 +80,10 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
     override fun vaults(): VaultService = vaults
 
     override fun sessions(): SessionService = sessions
+
+    override fun historyStores(): HistoryStoreService = historyStores
+
+    override fun memoryStores(): MemoryStoreService = memoryStores
 
     override fun create(params: AgentCreateParams, requestOptions: RequestOptions): Agent =
         // post /agents
@@ -113,6 +127,14 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
             SessionServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val historyStores: HistoryStoreService.WithRawResponse by lazy {
+            HistoryStoreServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val memoryStores: MemoryStoreService.WithRawResponse by lazy {
+            MemoryStoreServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): AgentService.WithRawResponse =
@@ -127,6 +149,10 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun vaults(): VaultService.WithRawResponse = vaults
 
         override fun sessions(): SessionService.WithRawResponse = sessions
+
+        override fun historyStores(): HistoryStoreService.WithRawResponse = historyStores
+
+        override fun memoryStores(): MemoryStoreService.WithRawResponse = memoryStores
 
         private val createHandler: Handler<Agent> = jsonHandler<Agent>(clientOptions.jsonMapper)
 

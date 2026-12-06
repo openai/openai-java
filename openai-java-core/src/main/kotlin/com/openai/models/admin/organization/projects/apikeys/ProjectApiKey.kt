@@ -194,12 +194,12 @@ private constructor(
     fun redactedValueOrThrow(): String = redactedValue.getRequired("redacted_value")
 
     /**
-     * The Unix timestamp (in seconds) when the key was revoked, or null if unavailable.
+     * The Unix timestamp (in seconds) when the key was revoked, or null if unavailable. Returns
+     * empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun deletedAt(): Optional<Long> = deletedAt.getOptional("deleted_at")
+    fun deletedAt(): java.util.Optional<Long> = deletedAt.getOptional("deleted_at")
 
     /**
      * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
@@ -234,10 +234,11 @@ private constructor(
     fun spendLimitOrThrow(): ProjectApiKeySpendLimit = spendLimit.getRequired("spend_limit")
 
     /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun status(): Optional<Status> = status.getOptional("status")
+    fun status(): java.util.Optional<Status> = status.getOptional("status")
 
     /**
      * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
