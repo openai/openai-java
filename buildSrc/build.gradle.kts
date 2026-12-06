@@ -19,7 +19,7 @@ dependencies {
     implementation("com.vanniktech:gradle-maven-publish-plugin:0.37.0")
 
     // Resolve the compiler fixture's standard library before its offline TestKit invocation.
-    compatibilityTestDependencies("org.jetbrains.kotlin:kotlin-stdlib:2.2.21")
+    compatibilityTestDependencies("org.jetbrains.kotlin:kotlin-stdlib:2.4.21")
     compatibilityTestDependencies("org.jetbrains.kotlin:kotlin-build-tools-impl:2.2.21")
     compatibilityTestDependencies("org.jetbrains.kotlin:kotlin-scripting-compiler-embeddable:2.2.21")
     testImplementation(gradleTestKit())
