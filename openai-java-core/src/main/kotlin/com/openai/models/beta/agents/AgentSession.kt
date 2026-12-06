@@ -49,6 +49,7 @@ private constructor(
     private val status: JsonField<Status>,
     private val usage: JsonField<TokenUsage>,
     private val vaultIds: JsonField<List<String>>,
+    private val accessPrograms: JsonField<AccessPrograms>,
     private val promptCacheOptions: JsonField<PromptCacheOptions>,
     private val review: JsonField<Review>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -79,6 +80,9 @@ private constructor(
         @JsonProperty("vault_ids")
         @ExcludeMissing
         vaultIds: JsonField<List<String>> = JsonMissing.of(),
+        @JsonProperty("access_programs")
+        @ExcludeMissing
+        accessPrograms: JsonField<AccessPrograms> = JsonMissing.of(),
         @JsonProperty("prompt_cache_options")
         @ExcludeMissing
         promptCacheOptions: JsonField<PromptCacheOptions> = JsonMissing.of(),
@@ -97,6 +101,7 @@ private constructor(
         status,
         usage,
         vaultIds,
+        accessPrograms,
         promptCacheOptions,
         review,
         mutableMapOf(),
@@ -259,8 +264,9 @@ private constructor(
     fun statusOrThrow(): Status = status.getRequired("status")
 
     /**
-     * Best-effort token usage for the session, or null if unknown. Recorded usage may change. The
-     * schema requires this property. Returns empty if the JSON property is missing or null.
+     * Best-effort token usage for the session, including its subagents, or null if unknown.
+     * Recorded usage may change. The schema requires this property. Returns empty if the JSON
+     * property is missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
@@ -283,6 +289,20 @@ private constructor(
      * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
     fun vaultIdsOrThrow(): List<String> = vaultIds.getRequired("vault_ids")
+
+    /**
+     * Access programs explicitly selected for this session. Omitted when the session uses the model
+     * default. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun accessPrograms(): java.util.Optional<AccessPrograms> =
+        accessPrograms.getOptional("access_programs")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun accessProgramsOrThrow(): AccessPrograms = accessPrograms.getRequired("access_programs")
 
     /**
      * Default prompt cache lifetime for turns in this session, when configured. Returns empty if
@@ -406,6 +426,15 @@ private constructor(
     @JsonProperty("vault_ids") @ExcludeMissing fun _vaultIds(): JsonField<List<String>> = vaultIds
 
     /**
+     * Returns the raw JSON value of [accessPrograms].
+     *
+     * Unlike [accessPrograms], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("access_programs")
+    @ExcludeMissing
+    fun _accessPrograms(): JsonField<AccessPrograms> = accessPrograms
+
+    /**
      * Returns the raw JSON value of [promptCacheOptions].
      *
      * Unlike [promptCacheOptions], this method doesn't throw if the JSON field has an unexpected
@@ -451,6 +480,7 @@ private constructor(
             "status" to this.status,
             "usage" to this.usage,
             "vault_ids" to this.vaultIds,
+            "access_programs" to this.accessPrograms,
             "prompt_cache_options" to this.promptCacheOptions,
             "review" to this.review,
         )
@@ -503,6 +533,7 @@ private constructor(
         private var status: JsonField<Status>? = null
         private var usage: JsonField<TokenUsage>? = JsonNull.of()
         private var vaultIds: JsonField<MutableList<String>>? = null
+        private var accessPrograms: JsonField<AccessPrograms> = JsonMissing.of()
         private var promptCacheOptions: JsonField<PromptCacheOptions> = JsonMissing.of()
         private var review: JsonField<Review> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -522,6 +553,7 @@ private constructor(
             status = agentSession.status
             usage = agentSession.usage
             vaultIds = agentSession.vaultIds.map { it.toMutableList() }
+            accessPrograms = agentSession.accessPrograms
             promptCacheOptions = agentSession.promptCacheOptions
             review = agentSession.review
             additionalProperties = agentSession.additionalProperties.toMutableMap()
@@ -737,7 +769,8 @@ private constructor(
         fun status(status: JsonField<Status>) = apply { this.status = status }
 
         /**
-         * Best-effort token usage for the session, or null if unknown. Recorded usage may change.
+         * Best-effort token usage for the session, including its subagents, or null if unknown.
+         * Recorded usage may change.
          */
         fun usage(usage: TokenUsage?) = usage(JsonField.ofNullable(usage))
 
@@ -777,6 +810,24 @@ private constructor(
                 (vaultIds ?: JsonField.of(mutableListOf())).also {
                     checkKnown("vaultIds", it).add(vaultId)
                 }
+        }
+
+        /**
+         * Access programs explicitly selected for this session. Omitted when the session uses the
+         * model default.
+         */
+        fun accessPrograms(accessPrograms: AccessPrograms) =
+            accessPrograms(JsonField.of(accessPrograms))
+
+        /**
+         * Sets [Builder.accessPrograms] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.accessPrograms] with a well-typed [AccessPrograms] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun accessPrograms(accessPrograms: JsonField<AccessPrograms>) = apply {
+            this.accessPrograms = accessPrograms
         }
 
         /** Default prompt cache lifetime for turns in this session, when configured. */
@@ -868,6 +919,7 @@ private constructor(
                 checkRequired("status", status),
                 checkRequired("usage", usage),
                 checkRequired("vaultIds", vaultIds).map { it.toImmutable() },
+                accessPrograms,
                 promptCacheOptions,
                 review,
                 additionalProperties.toMutableMap(),
@@ -902,6 +954,7 @@ private constructor(
         statusOrThrow().validate()
         usage().ifPresent { it.validate() }
         vaultIdsOrThrow()
+        accessPrograms().ifPresent { it.validate() }
         promptCacheOptions().ifPresent { it.validate() }
         review().ifPresent { it.validate() }
         validated = true
@@ -935,6 +988,7 @@ private constructor(
             (status.asKnown().getOrNull()?.validity() ?: 0) +
             (usage.asKnown().getOrNull()?.validity() ?: 0) +
             (vaultIds.asKnown().getOrNull()?.size ?: 0) +
+            (accessPrograms.asKnown().getOrNull()?.validity() ?: 0) +
             (promptCacheOptions.asKnown().getOrNull()?.validity() ?: 0) +
             (review.asKnown().getOrNull()?.validity() ?: 0)
 
@@ -1523,6 +1577,26 @@ private constructor(
 
             /** Alias for calling [addTool] with `AgentTool.ofAutomations()`. */
             fun addToolAutomations() = addTool(AgentTool.ofAutomations())
+
+            /** Alias for calling [addTool] with `AgentTool.ofMemory(memory)`. */
+            fun addTool(memory: AgentTool.Memory) = addTool(AgentTool.ofMemory(memory))
+
+            /** Alias for calling [addTool] with `AgentTool.ofHistory(history)`. */
+            fun addTool(history: AgentTool.History) = addTool(AgentTool.ofHistory(history))
+
+            /**
+             * Alias for calling [addTool] with the following:
+             * ```java
+             * AgentTool.History.builder()
+             *     .storeId(storeId)
+             *     .build()
+             * ```
+             */
+            fun addHistoryTool(storeId: String?) =
+                addTool(AgentTool.History.builder().storeId(storeId).build())
+
+            /** Alias for calling [addHistoryTool] with `storeId.orElse(null)`. */
+            fun addHistoryTool(storeId: Optional<String>) = addHistoryTool(storeId.getOrNull())
 
             /** The effective context compaction settings. */
             fun compaction(compaction: Compaction) = compaction(JsonField.of(compaction))
@@ -6158,8 +6232,9 @@ private constructor(
         ) : this(consumed, limit, mutableMapOf())
 
         /**
-         * Best-effort recorded spend floored to whole USD cents, or null when unavailable. The
-         * schema requires this property. Returns empty if the JSON property is missing or null.
+         * Best-effort recorded spend for the session, including its subagents, floored to whole USD
+         * cents. Null when unavailable. The schema requires this property. Returns empty if the
+         * JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -6249,7 +6324,10 @@ private constructor(
                 additionalProperties = spendControl.additionalProperties.toMutableMap()
             }
 
-            /** Best-effort recorded spend floored to whole USD cents, or null when unavailable. */
+            /**
+             * Best-effort recorded spend for the session, including its subagents, floored to whole
+             * USD cents. Null when unavailable.
+             */
             fun consumed(consumed: Long?) = consumed(JsonField.ofNullable(consumed))
 
             /**
@@ -6564,6 +6642,341 @@ private constructor(
         override fun hashCode() = value.hashCode()
 
         override fun toString() = value.toString()
+    }
+
+    /**
+     * Access programs explicitly selected for this session. Omitted when the session uses the model
+     * default.
+     */
+    class AccessPrograms
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val cyber: JsonField<Cyber>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("cyber") @ExcludeMissing cyber: JsonField<Cyber> = JsonMissing.of()
+        ) : this(cyber, mutableMapOf())
+
+        /**
+         * The cyber access program explicitly selected for this session. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun cyber(): java.util.Optional<Cyber> = cyber.getOptional("cyber")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun cyberOrThrow(): Cyber = cyber.getRequired("cyber")
+
+        /**
+         * Returns the raw JSON value of [cyber].
+         *
+         * Unlike [cyber], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("cyber") @ExcludeMissing fun _cyber(): JsonField<Cyber> = cyber
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "cyber" to this.cyber)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of [AccessPrograms].
+             *
+             * The following fields are required:
+             * ```java
+             * .cyber()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [AccessPrograms]. */
+        class Builder internal constructor() {
+
+            private var cyber: JsonField<Cyber>? = null
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(accessPrograms: AccessPrograms) = apply {
+                cyber = accessPrograms.cyber
+                additionalProperties = accessPrograms.additionalProperties.toMutableMap()
+            }
+
+            /** The cyber access program explicitly selected for this session. */
+            fun cyber(cyber: Cyber) = cyber(JsonField.of(cyber))
+
+            /**
+             * Sets [Builder.cyber] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.cyber] with a well-typed [Cyber] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun cyber(cyber: JsonField<Cyber>) = apply { this.cyber = cyber }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [AccessPrograms].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .cyber()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): AccessPrograms =
+                AccessPrograms(checkRequired("cyber", cyber), additionalProperties.toMutableMap())
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): AccessPrograms = apply {
+            if (validated) {
+                return@apply
+            }
+
+            cyberOrThrow().validate()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = (cyber.asKnown().getOrNull()?.validity() ?: 0)
+
+        /** The cyber access program explicitly selected for this session. */
+        class Cyber @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+            /**
+             * Returns this class instance's raw value.
+             *
+             * This is usually only useful if this instance was deserialized from data that doesn't
+             * match any known member, and you want to know that value. For example, if the SDK is
+             * on an older version than the API, then the API may respond with new members that the
+             * SDK is unaware of.
+             */
+            @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+            companion object {
+
+                @JvmField val STANDARD = of("standard")
+
+                @JvmField val DAYBREAK_BLUE = of("daybreak_blue")
+
+                @JvmField val DAYBREAK_RED = of("daybreak_red")
+
+                @JvmStatic fun of(value: String) = Cyber(JsonField.of(value))
+            }
+
+            /** An enum containing [Cyber]'s known values. */
+            enum class Known {
+                STANDARD,
+                DAYBREAK_BLUE,
+                DAYBREAK_RED,
+            }
+
+            /**
+             * An enum containing [Cyber]'s known values, as well as an [_UNKNOWN] member.
+             *
+             * An instance of [Cyber] can contain an unknown value in a couple of cases:
+             * - It was deserialized from data that doesn't match any known member. For example, if
+             *   the SDK is on an older version than the API, then the API may respond with new
+             *   members that the SDK is unaware of.
+             * - It was constructed with an arbitrary value using the [of] method.
+             */
+            enum class Value {
+                STANDARD,
+                DAYBREAK_BLUE,
+                DAYBREAK_RED,
+                /**
+                 * An enum member indicating that [Cyber] was instantiated with an unknown value.
+                 */
+                _UNKNOWN,
+            }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value, or
+             * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+             *
+             * Use the [known] method instead if you're certain the value is always known or if you
+             * want to throw for the unknown case.
+             */
+            fun value(): Value =
+                when (this) {
+                    STANDARD -> Value.STANDARD
+                    DAYBREAK_BLUE -> Value.DAYBREAK_BLUE
+                    DAYBREAK_RED -> Value.DAYBREAK_RED
+                    else -> Value._UNKNOWN
+                }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value.
+             *
+             * Use the [value] method instead if you're uncertain the value is always known and
+             * don't want to throw for the unknown case.
+             *
+             * @throws OpenAIInvalidDataException if this class instance's value is a not a known
+             *   member.
+             */
+            fun known(): Known =
+                when (this) {
+                    STANDARD -> Known.STANDARD
+                    DAYBREAK_BLUE -> Known.DAYBREAK_BLUE
+                    DAYBREAK_RED -> Known.DAYBREAK_RED
+                    else -> throw OpenAIInvalidDataException("Unknown Cyber: $value")
+                }
+
+            /**
+             * Returns this class instance's primitive wire representation.
+             *
+             * This differs from the [toString] method because that method is primarily for
+             * debugging and generally doesn't throw.
+             *
+             * @throws OpenAIInvalidDataException if this class instance's value does not have the
+             *   expected primitive type.
+             */
+            fun asString(): String =
+                _value().asString().orElseThrow {
+                    OpenAIInvalidDataException("Value is not a String")
+                }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): Cyber = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                known()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: OpenAIInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is Cyber && value == other.value
+            }
+
+            override fun hashCode() = value.hashCode()
+
+            override fun toString() = value.toString()
+        }
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is AccessPrograms &&
+                cyber == other.cyber &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy { Objects.hash(cyber, additionalProperties) }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "AccessPrograms{cyber=$cyber, additionalProperties=$additionalProperties}"
     }
 
     /** Default prompt cache lifetime for turns in this session, when configured. */
@@ -7044,6 +7457,7 @@ private constructor(
             status == other.status &&
             usage == other.usage &&
             vaultIds == other.vaultIds &&
+            accessPrograms == other.accessPrograms &&
             promptCacheOptions == other.promptCacheOptions &&
             review == other.review &&
             additionalProperties == other.additionalProperties
@@ -7064,6 +7478,7 @@ private constructor(
             status,
             usage,
             vaultIds,
+            accessPrograms,
             promptCacheOptions,
             review,
             additionalProperties,
@@ -7073,5 +7488,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "AgentSession{id=$id, agent=$agent, createdAt=$createdAt, environment=$environment, error=$error, lastActiveAt=$lastActiveAt, metadata=$metadata, object_=$object_, requiredActions=$requiredActions, spendControl=$spendControl, status=$status, usage=$usage, vaultIds=$vaultIds, promptCacheOptions=$promptCacheOptions, review=$review, additionalProperties=$additionalProperties}"
+        "AgentSession{id=$id, agent=$agent, createdAt=$createdAt, environment=$environment, error=$error, lastActiveAt=$lastActiveAt, metadata=$metadata, object_=$object_, requiredActions=$requiredActions, spendControl=$spendControl, status=$status, usage=$usage, vaultIds=$vaultIds, accessPrograms=$accessPrograms, promptCacheOptions=$promptCacheOptions, review=$review, additionalProperties=$additionalProperties}"
 }

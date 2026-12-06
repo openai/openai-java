@@ -203,6 +203,12 @@ private constructor(
     /** @see Body.serviceTierOrThrow */
     fun serviceTierOrThrow(): ServiceTier = body.serviceTierOrThrow()
 
+    /** @see Body.storageRouting */
+    fun storageRouting(): java.util.Optional<StorageRouting> = body.storageRouting()
+
+    /** @see Body.storageRoutingOrThrow */
+    fun storageRoutingOrThrow(): StorageRouting = body.storageRoutingOrThrow()
+
     /** @see Body.store */
     fun store(): java.util.Optional<Boolean> = body.store()
 
@@ -438,6 +444,13 @@ private constructor(
      * Unlike [serviceTier], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _serviceTier(): JsonField<ServiceTier> = body._serviceTier()
+
+    /**
+     * Returns the raw JSON value of [storageRouting].
+     *
+     * Unlike [storageRouting], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _storageRouting(): JsonField<StorageRouting> = body._storageRouting()
 
     /**
      * Returns the raw JSON value of [store].
@@ -1174,6 +1187,26 @@ private constructor(
             body.serviceTier(serviceTier)
         }
 
+        /** Routing for customer-hosted PSP storage. */
+        fun storageRouting(storageRouting: StorageRouting?) = apply {
+            body.storageRouting(storageRouting)
+        }
+
+        /** Alias for calling [Builder.storageRouting] with `storageRouting.orElse(null)`. */
+        fun storageRouting(storageRouting: Optional<StorageRouting>) =
+            storageRouting(storageRouting.getOrNull())
+
+        /**
+         * Sets [Builder.storageRouting] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.storageRouting] with a well-typed [StorageRouting] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun storageRouting(storageRouting: JsonField<StorageRouting>) = apply {
+            body.storageRouting(storageRouting)
+        }
+
         /**
          * Whether to store the generated model response for later retrieval via API. Defaults to
          * true when omitted. If set to true, response data will be stored for at least 30 days,
@@ -1766,6 +1799,7 @@ private constructor(
         private val reasoning: JsonField<Reasoning>,
         private val safetyIdentifier: JsonField<String>,
         private val serviceTier: JsonField<ServiceTier>,
+        private val storageRouting: JsonField<StorageRouting>,
         private val store: JsonField<Boolean>,
         private val streamOptions: JsonField<StreamOptions>,
         private val temperature: JsonField<Double>,
@@ -1847,6 +1881,9 @@ private constructor(
             @JsonProperty("service_tier")
             @ExcludeMissing
             serviceTier: JsonField<ServiceTier> = JsonMissing.of(),
+            @JsonProperty("storage_routing")
+            @ExcludeMissing
+            storageRouting: JsonField<StorageRouting> = JsonMissing.of(),
             @JsonProperty("store") @ExcludeMissing store: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("stream_options")
             @ExcludeMissing
@@ -1896,6 +1933,7 @@ private constructor(
             reasoning,
             safetyIdentifier,
             serviceTier,
+            storageRouting,
             store,
             streamOptions,
             temperature,
@@ -2355,6 +2393,21 @@ private constructor(
         fun serviceTierOrThrow(): ServiceTier = serviceTier.getRequired("service_tier")
 
         /**
+         * Routing for customer-hosted PSP storage. Returns empty if the JSON property is missing or
+         * null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun storageRouting(): java.util.Optional<StorageRouting> =
+            storageRouting.getOptional("storage_routing")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun storageRoutingOrThrow(): StorageRouting = storageRouting.getRequired("storage_routing")
+
+        /**
          * Whether to store the generated model response for later retrieval via API. Defaults to
          * true when omitted. If set to true, response data will be stored for at least 30 days,
          * subject to the
@@ -2762,6 +2815,16 @@ private constructor(
         fun _serviceTier(): JsonField<ServiceTier> = serviceTier
 
         /**
+         * Returns the raw JSON value of [storageRouting].
+         *
+         * Unlike [storageRouting], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("storage_routing")
+        @ExcludeMissing
+        fun _storageRouting(): JsonField<StorageRouting> = storageRouting
+
+        /**
          * Returns the raw JSON value of [store].
          *
          * Unlike [store], this method doesn't throw if the JSON field has an unexpected type.
@@ -2886,6 +2949,7 @@ private constructor(
                 "reasoning" to this.reasoning,
                 "safety_identifier" to this.safetyIdentifier,
                 "service_tier" to this.serviceTier,
+                "storage_routing" to this.storageRouting,
                 "store" to this.store,
                 "stream_options" to this.streamOptions,
                 "temperature" to this.temperature,
@@ -2941,6 +3005,7 @@ private constructor(
             private var reasoning: JsonField<Reasoning> = JsonMissing.of()
             private var safetyIdentifier: JsonField<String> = JsonMissing.of()
             private var serviceTier: JsonField<ServiceTier> = JsonMissing.of()
+            private var storageRouting: JsonField<StorageRouting> = JsonMissing.of()
             private var store: JsonField<Boolean> = JsonMissing.of()
             private var streamOptions: JsonField<StreamOptions> = JsonMissing.of()
             private var temperature: JsonField<Double> = JsonMissing.of()
@@ -2979,6 +3044,7 @@ private constructor(
                 reasoning = body.reasoning
                 safetyIdentifier = body.safetyIdentifier
                 serviceTier = body.serviceTier
+                storageRouting = body.storageRouting
                 store = body.store
                 streamOptions = body.streamOptions
                 temperature = body.temperature
@@ -3629,6 +3695,25 @@ private constructor(
                 this.serviceTier = serviceTier
             }
 
+            /** Routing for customer-hosted PSP storage. */
+            fun storageRouting(storageRouting: StorageRouting?) =
+                storageRouting(JsonField.ofNullable(storageRouting))
+
+            /** Alias for calling [Builder.storageRouting] with `storageRouting.orElse(null)`. */
+            fun storageRouting(storageRouting: Optional<StorageRouting>) =
+                storageRouting(storageRouting.getOrNull())
+
+            /**
+             * Sets [Builder.storageRouting] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.storageRouting] with a well-typed [StorageRouting]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun storageRouting(storageRouting: JsonField<StorageRouting>) = apply {
+                this.storageRouting = storageRouting
+            }
+
             /**
              * Whether to store the generated model response for later retrieval via API. Defaults
              * to true when omitted. If set to true, response data will be stored for at least 30
@@ -4114,6 +4199,7 @@ private constructor(
                     reasoning,
                     safetyIdentifier,
                     serviceTier,
+                    storageRouting,
                     store,
                     streamOptions,
                     temperature,
@@ -4168,6 +4254,7 @@ private constructor(
             reasoning().ifPresent { it.validate() }
             safetyIdentifier()
             serviceTier().ifPresent { it.validate() }
+            storageRouting().ifPresent { it.validate() }
             store()
             streamOptions().ifPresent { it.validate() }
             temperature()
@@ -4221,6 +4308,7 @@ private constructor(
                 (reasoning.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (safetyIdentifier.asKnown().isPresent) 1 else 0) +
                 (serviceTier.asKnown().getOrNull()?.validity() ?: 0) +
+                (storageRouting.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (store.asKnown().isPresent) 1 else 0) +
                 (streamOptions.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (temperature.asKnown().isPresent) 1 else 0) +
@@ -4262,6 +4350,7 @@ private constructor(
                 reasoning == other.reasoning &&
                 safetyIdentifier == other.safetyIdentifier &&
                 serviceTier == other.serviceTier &&
+                storageRouting == other.storageRouting &&
                 store == other.store &&
                 streamOptions == other.streamOptions &&
                 temperature == other.temperature &&
@@ -4301,6 +4390,7 @@ private constructor(
                 reasoning,
                 safetyIdentifier,
                 serviceTier,
+                storageRouting,
                 store,
                 streamOptions,
                 temperature,
@@ -4318,7 +4408,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{accessPrograms=$accessPrograms, background=$background, backgroundOptions=$backgroundOptions, contextManagement=$contextManagement, conversation=$conversation, image=$image, include=$include, input=$input, instructions=$instructions, maxOutputTokens=$maxOutputTokens, maxToolCalls=$maxToolCalls, metadata=$metadata, model=$model, moderation=$moderation, multiAgent=$multiAgent, parallelToolCalls=$parallelToolCalls, previousResponseId=$previousResponseId, prompt=$prompt, promptCacheKey=$promptCacheKey, promptCacheOptions=$promptCacheOptions, promptCacheRetention=$promptCacheRetention, reasoning=$reasoning, safetyIdentifier=$safetyIdentifier, serviceTier=$serviceTier, store=$store, streamOptions=$streamOptions, temperature=$temperature, text=$text, toolChoice=$toolChoice, tools=$tools, topLogprobs=$topLogprobs, topP=$topP, truncation=$truncation, user=$user, additionalProperties=$additionalProperties}"
+            "Body{accessPrograms=$accessPrograms, background=$background, backgroundOptions=$backgroundOptions, contextManagement=$contextManagement, conversation=$conversation, image=$image, include=$include, input=$input, instructions=$instructions, maxOutputTokens=$maxOutputTokens, maxToolCalls=$maxToolCalls, metadata=$metadata, model=$model, moderation=$moderation, multiAgent=$multiAgent, parallelToolCalls=$parallelToolCalls, previousResponseId=$previousResponseId, prompt=$prompt, promptCacheKey=$promptCacheKey, promptCacheOptions=$promptCacheOptions, promptCacheRetention=$promptCacheRetention, reasoning=$reasoning, safetyIdentifier=$safetyIdentifier, serviceTier=$serviceTier, storageRouting=$storageRouting, store=$store, streamOptions=$streamOptions, temperature=$temperature, text=$text, toolChoice=$toolChoice, tools=$tools, topLogprobs=$topLogprobs, topP=$topP, truncation=$truncation, user=$user, additionalProperties=$additionalProperties}"
     }
 
     /** Domain-specific access programs to use for this request. */
@@ -11552,6 +11642,185 @@ private constructor(
         override fun hashCode() = value.hashCode()
 
         override fun toString() = value.toString()
+    }
+
+    /** Routing for customer-hosted PSP storage. */
+    class StorageRouting
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val routingKey: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("routing_key")
+            @ExcludeMissing
+            routingKey: JsonField<String> = JsonMissing.of()
+        ) : this(routingKey, mutableMapOf())
+
+        /**
+         * Customer-provided routing key for PSP storage. Returns empty if the JSON property is
+         * missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun routingKey(): java.util.Optional<String> = routingKey.getOptional("routing_key")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun routingKeyOrThrow(): String = routingKey.getRequired("routing_key")
+
+        /**
+         * Returns the raw JSON value of [routingKey].
+         *
+         * Unlike [routingKey], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("routing_key")
+        @ExcludeMissing
+        fun _routingKey(): JsonField<String> = routingKey
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "routing_key" to this.routingKey)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /** Returns a mutable builder for constructing an instance of [StorageRouting]. */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [StorageRouting]. */
+        class Builder internal constructor() {
+
+            private var routingKey: JsonField<String> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(storageRouting: StorageRouting) = apply {
+                routingKey = storageRouting.routingKey
+                additionalProperties = storageRouting.additionalProperties.toMutableMap()
+            }
+
+            /** Customer-provided routing key for PSP storage. */
+            fun routingKey(routingKey: String?) = routingKey(JsonField.ofNullable(routingKey))
+
+            /** Alias for calling [Builder.routingKey] with `routingKey.orElse(null)`. */
+            fun routingKey(routingKey: Optional<String>) = routingKey(routingKey.getOrNull())
+
+            /**
+             * Sets [Builder.routingKey] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.routingKey] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun routingKey(routingKey: JsonField<String>) = apply { this.routingKey = routingKey }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [StorageRouting].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             */
+            fun build(): StorageRouting =
+                StorageRouting(routingKey, additionalProperties.toMutableMap())
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): StorageRouting = apply {
+            if (validated) {
+                return@apply
+            }
+
+            routingKey()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = (if (routingKey.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is StorageRouting &&
+                routingKey == other.routingKey &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy { Objects.hash(routingKey, additionalProperties) }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "StorageRouting{routingKey=$routingKey, additionalProperties=$additionalProperties}"
     }
 
     /** Options for streaming responses. Only set this when you set `stream: true`. */

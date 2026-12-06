@@ -412,6 +412,21 @@ class StructuredResponseCreateParams<T : Any>(
             paramsBuilder.serviceTier(serviceTier)
         }
 
+        /** @see ResponseCreateParams.Builder.storageRouting */
+        fun storageRouting(storageRouting: ResponseCreateParams.StorageRouting?) = apply {
+            paramsBuilder.storageRouting(storageRouting)
+        }
+
+        /** @see ResponseCreateParams.Builder.storageRouting */
+        fun storageRouting(storageRouting: Optional<ResponseCreateParams.StorageRouting>) = apply {
+            paramsBuilder.storageRouting(storageRouting)
+        }
+
+        /** @see ResponseCreateParams.Builder.storageRouting */
+        fun storageRouting(storageRouting: JsonField<ResponseCreateParams.StorageRouting>) = apply {
+            paramsBuilder.storageRouting(storageRouting)
+        }
+
         /** @see ResponseCreateParams.Builder.store */
         fun store(store: Boolean?) = apply { paramsBuilder.store(store) }
 

@@ -225,8 +225,10 @@ private constructor(
     fun subagentIdOrThrow(): String = subagentId.getRequired("subagent_id")
 
     /**
-     * Best-effort token usage for the turn, or null if unknown. Recorded usage may change. The
-     * schema requires this property. Returns empty if the JSON property is missing or null.
+     * Best-effort token usage for the turn, or null if unknown. A root turn includes usage from
+     * subagent turns attributed to it. A subagent turn reports its own usage. Recorded usage may
+     * change. The schema requires this property. Returns empty if the JSON property is missing or
+     * null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
@@ -568,7 +570,11 @@ private constructor(
          */
         fun subagentId(subagentId: JsonField<String>) = apply { this.subagentId = subagentId }
 
-        /** Best-effort token usage for the turn, or null if unknown. Recorded usage may change. */
+        /**
+         * Best-effort token usage for the turn, or null if unknown. A root turn includes usage from
+         * subagent turns attributed to it. A subagent turn reports its own usage. Recorded usage
+         * may change.
+         */
         fun usage(usage: TokenUsage?) = usage(JsonField.ofNullable(usage))
 
         /** Alias for calling [Builder.usage] with `usage.orElse(null)`. */

@@ -158,6 +158,15 @@ private constructor(
     fun model(): Optional<ImageModel> = body.model()
 
     /**
+     * Controls content filtering for GPT Image edits. Use `auto` for standard filtering or `low`
+     * for less restrictive filtering.
+     *
+     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun moderation(): Optional<Moderation> = body.moderation()
+
+    /**
      * The number of images to generate. Must be between 1 and 10.
      *
      * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -336,6 +345,13 @@ private constructor(
      * Unlike [model], this method doesn't throw if the multipart field has an unexpected type.
      */
     fun _model(): MultipartField<ImageModel> = body._model()
+
+    /**
+     * Returns the raw multipart value of [moderation].
+     *
+     * Unlike [moderation], this method doesn't throw if the multipart field has an unexpected type.
+     */
+    fun _moderation(): MultipartField<Moderation> = body._moderation()
 
     /**
      * Returns the raw multipart value of [n].
@@ -754,6 +770,23 @@ private constructor(
          */
         fun model(value: String) = apply { body.model(value) }
 
+        /**
+         * Controls content filtering for GPT Image edits. Use `auto` for standard filtering or
+         * `low` for less restrictive filtering.
+         */
+        fun moderation(moderation: Moderation) = apply { body.moderation(moderation) }
+
+        /**
+         * Sets [Builder.moderation] to an arbitrary multipart value.
+         *
+         * You should usually call [Builder.moderation] with a well-typed [Moderation] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun moderation(moderation: MultipartField<Moderation>) = apply {
+            body.moderation(moderation)
+        }
+
         /** The number of images to generate. Must be between 1 and 10. */
         fun n(n: Long?) = apply { body.n(n) }
 
@@ -1142,6 +1175,7 @@ private constructor(
                 "markup" to _markup(),
                 "mask" to _mask(),
                 "model" to _model(),
+                "moderation" to _moderation(),
                 "n" to _n(),
                 "output_compression" to _outputCompression(),
                 "output_format" to _outputFormat(),
@@ -1171,6 +1205,7 @@ private constructor(
         private val markup: MultipartField<InputStream>,
         private val mask: MultipartField<InputStream>,
         private val model: MultipartField<ImageModel>,
+        private val moderation: MultipartField<Moderation>,
         private val n: MultipartField<Long>,
         private val outputCompression: MultipartField<Long>,
         private val outputFormat: MultipartField<OutputFormat>,
@@ -1303,6 +1338,15 @@ private constructor(
          *   server responded with an unexpected value).
          */
         fun model(): Optional<ImageModel> = model.value.getOptional("model")
+
+        /**
+         * Controls content filtering for GPT Image edits. Use `auto` for standard filtering or
+         * `low` for less restrictive filtering.
+         *
+         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun moderation(): Optional<Moderation> = moderation.value.getOptional("moderation")
 
         /**
          * The number of images to generate. Must be between 1 and 10.
@@ -1503,6 +1547,16 @@ private constructor(
         @JsonProperty("model") @ExcludeMissing fun _model(): MultipartField<ImageModel> = model
 
         /**
+         * Returns the raw multipart value of [moderation].
+         *
+         * Unlike [moderation], this method doesn't throw if the multipart field has an unexpected
+         * type.
+         */
+        @JsonProperty("moderation")
+        @ExcludeMissing
+        fun _moderation(): MultipartField<Moderation> = moderation
+
+        /**
          * Returns the raw multipart value of [n].
          *
          * Unlike [n], this method doesn't throw if the multipart field has an unexpected type.
@@ -1631,6 +1685,7 @@ private constructor(
             private var markup: MultipartField<InputStream> = MultipartField.of(null)
             private var mask: MultipartField<InputStream> = MultipartField.of(null)
             private var model: MultipartField<ImageModel> = MultipartField.of(null)
+            private var moderation: MultipartField<Moderation> = MultipartField.of(null)
             private var n: MultipartField<Long> = MultipartField.of(null)
             private var outputCompression: MultipartField<Long> = MultipartField.of(null)
             private var outputFormat: MultipartField<OutputFormat> = MultipartField.of(null)
@@ -1655,6 +1710,7 @@ private constructor(
                 markup = body.markup
                 mask = body.mask
                 model = body.model
+                moderation = body.moderation
                 n = body.n
                 outputCompression = body.outputCompression
                 outputFormat = body.outputFormat
@@ -1988,6 +2044,23 @@ private constructor(
              */
             fun model(value: String) = model(ImageModel.of(value))
 
+            /**
+             * Controls content filtering for GPT Image edits. Use `auto` for standard filtering or
+             * `low` for less restrictive filtering.
+             */
+            fun moderation(moderation: Moderation) = moderation(MultipartField.of(moderation))
+
+            /**
+             * Sets [Builder.moderation] to an arbitrary multipart value.
+             *
+             * You should usually call [Builder.moderation] with a well-typed [Moderation] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun moderation(moderation: MultipartField<Moderation>) = apply {
+                this.moderation = moderation
+            }
+
             /** The number of images to generate. Must be between 1 and 10. */
             fun n(n: Long?) = n(MultipartField.of(n))
 
@@ -2288,6 +2361,7 @@ private constructor(
                     markup,
                     mask,
                     model,
+                    moderation,
                     n,
                     outputCompression,
                     outputFormat,
@@ -2328,6 +2402,7 @@ private constructor(
             markup()
             mask()
             model().ifPresent { it.validate() }
+            moderation().ifPresent { it.validate() }
             n()
             outputCompression()
             outputFormat().ifPresent { it.validate() }
@@ -2365,6 +2440,7 @@ private constructor(
                 markup == other.markup &&
                 mask == other.mask &&
                 model == other.model &&
+                moderation == other.moderation &&
                 n == other.n &&
                 outputCompression == other.outputCompression &&
                 outputFormat == other.outputFormat &&
@@ -2390,6 +2466,7 @@ private constructor(
                 markup,
                 mask,
                 model,
+                moderation,
                 n,
                 outputCompression,
                 outputFormat,
@@ -2407,7 +2484,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{image=$image, prompt=$prompt, background=$background, complexity=$complexity, frameCount=$frameCount, frameDurationMs=$frameDurationMs, inputFidelity=$inputFidelity, markup=$markup, mask=$mask, model=$model, n=$n, outputCompression=$outputCompression, outputFormat=$outputFormat, partialImages=$partialImages, quality=$quality, responseFormat=$responseFormat, safetyIdentifier=$safetyIdentifier, size=$size, svg=$svg, user=$user, additionalProperties=$additionalProperties}"
+            "Body{image=$image, prompt=$prompt, background=$background, complexity=$complexity, frameCount=$frameCount, frameDurationMs=$frameDurationMs, inputFidelity=$inputFidelity, markup=$markup, mask=$mask, model=$model, moderation=$moderation, n=$n, outputCompression=$outputCompression, outputFormat=$outputFormat, partialImages=$partialImages, quality=$quality, responseFormat=$responseFormat, safetyIdentifier=$safetyIdentifier, size=$size, svg=$svg, user=$user, additionalProperties=$additionalProperties}"
     }
 
     /**
@@ -3032,6 +3109,146 @@ private constructor(
             }
 
             return other is InputFidelity && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
+
+    /**
+     * Controls content filtering for GPT Image edits. Use `auto` for standard filtering or `low`
+     * for less restrictive filtering.
+     */
+    class Moderation @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val AUTO = of("auto")
+
+            @JvmField val LOW = of("low")
+
+            @JvmStatic fun of(value: String) = Moderation(JsonField.of(value))
+        }
+
+        /** An enum containing [Moderation]'s known values. */
+        enum class Known {
+            AUTO,
+            LOW,
+        }
+
+        /**
+         * An enum containing [Moderation]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [Moderation] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            AUTO,
+            LOW,
+            /**
+             * An enum member indicating that [Moderation] was instantiated with an unknown value.
+             */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                AUTO -> Value.AUTO
+                LOW -> Value.LOW
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws OpenAIInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                AUTO -> Known.AUTO
+                LOW -> Known.LOW
+                else -> throw OpenAIInvalidDataException("Unknown Moderation: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws OpenAIInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow { OpenAIInvalidDataException("Value is not a String") }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Moderation = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Moderation && value == other.value
         }
 
         override fun hashCode() = value.hashCode()

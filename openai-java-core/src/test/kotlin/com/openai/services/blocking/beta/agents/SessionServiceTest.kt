@@ -31,6 +31,11 @@ internal class SessionServiceTest {
             sessionService.create(
                 SessionCreateParams.builder()
                     .environmentNone()
+                    .accessPrograms(
+                        SessionCreateParams.AccessPrograms.builder()
+                            .cyber(SessionCreateParams.AccessPrograms.Cyber.STANDARD)
+                            .build()
+                    )
                     .agent(
                         SessionCreateParams.Agent.builder()
                             .compaction(
@@ -139,6 +144,11 @@ internal class SessionServiceTest {
             sessionService.update(
                 SessionUpdateParams.builder()
                     .sessionId("session_id")
+                    .accessPrograms(
+                        SessionUpdateParams.AccessPrograms.builder()
+                            .cyber(SessionUpdateParams.AccessPrograms.Cyber.STANDARD)
+                            .build()
+                    )
                     .agent(
                         SessionUpdateParams.Agent.builder()
                             .model("model")

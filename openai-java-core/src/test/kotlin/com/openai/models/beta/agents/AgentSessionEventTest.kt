@@ -644,6 +644,11 @@ internal class AgentSessionEventTest {
                                 .build()
                         )
                         .addVaultId("string")
+                        .accessPrograms(
+                            AgentSession.AccessPrograms.builder()
+                                .cyber(AgentSession.AccessPrograms.Cyber.STANDARD)
+                                .build()
+                        )
                         .promptCacheOptions(
                             AgentSession.PromptCacheOptions.builder()
                                 .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -800,6 +805,11 @@ internal class AgentSessionEventTest {
                                     .build()
                             )
                             .addVaultId("string")
+                            .accessPrograms(
+                                AgentSession.AccessPrograms.builder()
+                                    .cyber(AgentSession.AccessPrograms.Cyber.STANDARD)
+                                    .build()
+                            )
                             .promptCacheOptions(
                                 AgentSession.PromptCacheOptions.builder()
                                     .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -1840,6 +1850,11 @@ internal class AgentSessionEventTest {
                                 .build()
                         )
                         .addVaultId("string")
+                        .accessPrograms(
+                            AgentSession.AccessPrograms.builder()
+                                .cyber(AgentSession.AccessPrograms.Cyber.STANDARD)
+                                .build()
+                        )
                         .promptCacheOptions(
                             AgentSession.PromptCacheOptions.builder()
                                 .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -1996,6 +2011,11 @@ internal class AgentSessionEventTest {
                                     .build()
                             )
                             .addVaultId("string")
+                            .accessPrograms(
+                                AgentSession.AccessPrograms.builder()
+                                    .cyber(AgentSession.AccessPrograms.Cyber.STANDARD)
+                                    .build()
+                            )
                             .promptCacheOptions(
                                 AgentSession.PromptCacheOptions.builder()
                                     .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -2116,6 +2136,11 @@ internal class AgentSessionEventTest {
                                 .build()
                         )
                         .addVaultId("string")
+                        .accessPrograms(
+                            AgentSession.AccessPrograms.builder()
+                                .cyber(AgentSession.AccessPrograms.Cyber.STANDARD)
+                                .build()
+                        )
                         .promptCacheOptions(
                             AgentSession.PromptCacheOptions.builder()
                                 .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -2272,6 +2297,11 @@ internal class AgentSessionEventTest {
                                     .build()
                             )
                             .addVaultId("string")
+                            .accessPrograms(
+                                AgentSession.AccessPrograms.builder()
+                                    .cyber(AgentSession.AccessPrograms.Cyber.STANDARD)
+                                    .build()
+                            )
                             .promptCacheOptions(
                                 AgentSession.PromptCacheOptions.builder()
                                     .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -2392,6 +2422,11 @@ internal class AgentSessionEventTest {
                                 .build()
                         )
                         .addVaultId("string")
+                        .accessPrograms(
+                            AgentSession.AccessPrograms.builder()
+                                .cyber(AgentSession.AccessPrograms.Cyber.STANDARD)
+                                .build()
+                        )
                         .promptCacheOptions(
                             AgentSession.PromptCacheOptions.builder()
                                 .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -2548,6 +2583,11 @@ internal class AgentSessionEventTest {
                                     .build()
                             )
                             .addVaultId("string")
+                            .accessPrograms(
+                                AgentSession.AccessPrograms.builder()
+                                    .cyber(AgentSession.AccessPrograms.Cyber.STANDARD)
+                                    .build()
+                            )
                             .promptCacheOptions(
                                 AgentSession.PromptCacheOptions.builder()
                                     .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -2668,6 +2708,11 @@ internal class AgentSessionEventTest {
                                 .build()
                         )
                         .addVaultId("string")
+                        .accessPrograms(
+                            AgentSession.AccessPrograms.builder()
+                                .cyber(AgentSession.AccessPrograms.Cyber.STANDARD)
+                                .build()
+                        )
                         .promptCacheOptions(
                             AgentSession.PromptCacheOptions.builder()
                                 .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -2824,6 +2869,11 @@ internal class AgentSessionEventTest {
                                     .build()
                             )
                             .addVaultId("string")
+                            .accessPrograms(
+                                AgentSession.AccessPrograms.builder()
+                                    .cyber(AgentSession.AccessPrograms.Cyber.STANDARD)
+                                    .build()
+                            )
                             .promptCacheOptions(
                                 AgentSession.PromptCacheOptions.builder()
                                     .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -2944,6 +2994,11 @@ internal class AgentSessionEventTest {
                                 .build()
                         )
                         .addVaultId("string")
+                        .accessPrograms(
+                            AgentSession.AccessPrograms.builder()
+                                .cyber(AgentSession.AccessPrograms.Cyber.STANDARD)
+                                .build()
+                        )
                         .promptCacheOptions(
                             AgentSession.PromptCacheOptions.builder()
                                 .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -3100,6 +3155,11 @@ internal class AgentSessionEventTest {
                                     .build()
                             )
                             .addVaultId("string")
+                            .accessPrograms(
+                                AgentSession.AccessPrograms.builder()
+                                    .cyber(AgentSession.AccessPrograms.Cyber.STANDARD)
+                                    .build()
+                            )
                             .promptCacheOptions(
                                 AgentSession.PromptCacheOptions.builder()
                                     .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -3529,6 +3589,21 @@ internal class AgentSessionEventTest {
                         .parentAgentId("parent_agent_id")
                         .sessionId("session_id")
                         .status(Subagent.Status.ACTIVE)
+                        .usage(
+                            TokenUsage.builder()
+                                .inputTokens(0L)
+                                .inputTokensDetails(
+                                    TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
+                                )
+                                .outputTokens(0L)
+                                .outputTokensDetails(
+                                    TokenUsage.OutputTokensDetails.builder()
+                                        .reasoningTokens(0L)
+                                        .build()
+                                )
+                                .totalTokens(0L)
+                                .build()
+                        )
                         .build()
                 )
                 .obfuscation("obfuscation")
@@ -3590,6 +3665,23 @@ internal class AgentSessionEventTest {
                             .parentAgentId("parent_agent_id")
                             .sessionId("session_id")
                             .status(Subagent.Status.ACTIVE)
+                            .usage(
+                                TokenUsage.builder()
+                                    .inputTokens(0L)
+                                    .inputTokensDetails(
+                                        TokenUsage.InputTokensDetails.builder()
+                                            .cachedTokens(0L)
+                                            .build()
+                                    )
+                                    .outputTokens(0L)
+                                    .outputTokensDetails(
+                                        TokenUsage.OutputTokensDetails.builder()
+                                            .reasoningTokens(0L)
+                                            .build()
+                                    )
+                                    .totalTokens(0L)
+                                    .build()
+                            )
                             .build()
                     )
                     .obfuscation("obfuscation")
@@ -3621,6 +3713,21 @@ internal class AgentSessionEventTest {
                         .parentAgentId("parent_agent_id")
                         .sessionId("session_id")
                         .status(Subagent.Status.ACTIVE)
+                        .usage(
+                            TokenUsage.builder()
+                                .inputTokens(0L)
+                                .inputTokensDetails(
+                                    TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
+                                )
+                                .outputTokens(0L)
+                                .outputTokensDetails(
+                                    TokenUsage.OutputTokensDetails.builder()
+                                        .reasoningTokens(0L)
+                                        .build()
+                                )
+                                .totalTokens(0L)
+                                .build()
+                        )
                         .build()
                 )
                 .obfuscation("obfuscation")
@@ -3682,6 +3789,23 @@ internal class AgentSessionEventTest {
                             .parentAgentId("parent_agent_id")
                             .sessionId("session_id")
                             .status(Subagent.Status.ACTIVE)
+                            .usage(
+                                TokenUsage.builder()
+                                    .inputTokens(0L)
+                                    .inputTokensDetails(
+                                        TokenUsage.InputTokensDetails.builder()
+                                            .cachedTokens(0L)
+                                            .build()
+                                    )
+                                    .outputTokens(0L)
+                                    .outputTokensDetails(
+                                        TokenUsage.OutputTokensDetails.builder()
+                                            .reasoningTokens(0L)
+                                            .build()
+                                    )
+                                    .totalTokens(0L)
+                                    .build()
+                            )
                             .build()
                     )
                     .obfuscation("obfuscation")
@@ -3713,6 +3837,21 @@ internal class AgentSessionEventTest {
                         .parentAgentId("parent_agent_id")
                         .sessionId("session_id")
                         .status(Subagent.Status.ACTIVE)
+                        .usage(
+                            TokenUsage.builder()
+                                .inputTokens(0L)
+                                .inputTokensDetails(
+                                    TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
+                                )
+                                .outputTokens(0L)
+                                .outputTokensDetails(
+                                    TokenUsage.OutputTokensDetails.builder()
+                                        .reasoningTokens(0L)
+                                        .build()
+                                )
+                                .totalTokens(0L)
+                                .build()
+                        )
                         .build()
                 )
                 .obfuscation("obfuscation")
@@ -3774,6 +3913,23 @@ internal class AgentSessionEventTest {
                             .parentAgentId("parent_agent_id")
                             .sessionId("session_id")
                             .status(Subagent.Status.ACTIVE)
+                            .usage(
+                                TokenUsage.builder()
+                                    .inputTokens(0L)
+                                    .inputTokensDetails(
+                                        TokenUsage.InputTokensDetails.builder()
+                                            .cachedTokens(0L)
+                                            .build()
+                                    )
+                                    .outputTokens(0L)
+                                    .outputTokensDetails(
+                                        TokenUsage.OutputTokensDetails.builder()
+                                            .reasoningTokens(0L)
+                                            .build()
+                                    )
+                                    .totalTokens(0L)
+                                    .build()
+                            )
                             .build()
                     )
                     .obfuscation("obfuscation")

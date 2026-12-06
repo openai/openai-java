@@ -1,5 +1,30 @@
 # Changelog
 
+## [4.119.0](https://github.com/openai/openai-java/compare/v4.118.0...v4.119.0) (2026-12-05)
+
+
+### Features
+
+* **api:** group Completions usage and costs by completion window ([#1490](https://github.com/openai/openai-java/issues/1490)) ([2b6a3d8](https://github.com/openai/openai-java/commit/2b6a3d8a1ffdef8b00f4a77c6a25d9586f8bd7fb))
+
+## [4.118.0](https://github.com/openai/openai-java/compare/v4.117.0...v4.118.0) (2026-12-05)
+
+
+### Features
+
+* **api:** add memory and history to beta agents ([#1486](https://github.com/openai/openai-java/issues/1486)) ([92d31e2](https://github.com/openai/openai-java/commit/92d31e212251cea1f5770fb11adf87d44cccf208))
+* **api:** add model and token category to organization costs ([#1463](https://github.com/openai/openai-java/issues/1463)) ([3e3bb01](https://github.com/openai/openai-java/commit/3e3bb01684607e0c4bc36102b9b293b787c3decb))
+* **api:** add organization profile and policy management ([#1488](https://github.com/openai/openai-java/issues/1488)) ([f51d344](https://github.com/openai/openai-java/commit/f51d3446af26285076ffc4303b895dce6c844489))
+* **api:** add project API key status filters ([#1482](https://github.com/openai/openai-java/issues/1482)) ([092839f](https://github.com/openai/openai-java/commit/092839f8d8d06eb04f7a893eabe5d46e8227a864))
+* **api:** support custom HTTPS providers for external storage. Existing bucket accessors and visitor implementations remain source-compatible. For a custom endpoint, `provider.aws()` returns an empty `Optional`. Handlers can register `onCustomEndpoint(...)` or `onDefault(...)`. ([#1489](https://github.com/openai/openai-java/issues/1489)) ([06066d5](https://github.com/openai/openai-java/commit/06066d51d1f272ffa009546e568f4e99f935ae9d))
+
+
+### Chores
+
+* **api:** clarify agent session deletion ([#1467](https://github.com/openai/openai-java/issues/1467)) ([d1f7c91](https://github.com/openai/openai-java/commit/d1f7c910022e3e6ea0584539337bbb66356ee0a9))
+* pin the reviewed v5 transition candidate ([#1481](https://github.com/openai/openai-java/issues/1481)) ([6206afb](https://github.com/openai/openai-java/commit/6206afb8d95ec1f52558800e03c04012454b4822))
+* refresh the v5 compatibility transition pin ([#1485](https://github.com/openai/openai-java/issues/1485)) ([1fc311b](https://github.com/openai/openai-java/commit/1fc311bcf283ab30204a3afbcda587f0a0825c5c))
+
 ## [4.117.0](https://github.com/openai/openai-java/compare/v4.116.0...v4.117.0) (2026-12-03)
 
 

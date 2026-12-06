@@ -62,6 +62,7 @@ internal class ImageServiceTest {
                     .markup("Example data".byteInputStream())
                     .mask("Example data".byteInputStream())
                     .model(ImageModel.GPT_IMAGE_2_6_FLARE)
+                    .moderation(ImageEditParams.Moderation.AUTO)
                     .n(1L)
                     .outputCompression(100L)
                     .outputFormat(ImageEditParams.OutputFormat.PNG)

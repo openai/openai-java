@@ -130,6 +130,9 @@ internal class ResponseServiceStreamingServerContractTest {
                     )
                     .safetyIdentifier("safety-identifier-1234")
                     .serviceTier(ResponseCreateParams.ServiceTier.AUTO)
+                    .storageRouting(
+                        ResponseCreateParams.StorageRouting.builder().routingKey("x").build()
+                    )
                     .store(true)
                     .streamOptions(
                         ResponseCreateParams.StreamOptions.builder()

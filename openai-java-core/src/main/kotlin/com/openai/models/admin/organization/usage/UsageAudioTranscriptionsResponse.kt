@@ -1570,6 +1570,7 @@ private constructor(
                 private val apiKeyId: JsonField<String>,
                 private val apiSource: JsonField<ApiSource>,
                 private val batch: JsonField<Boolean>,
+                private val completionWindow: JsonField<CompletionWindow>,
                 private val inputAudioTokens: JsonField<Long>,
                 private val inputCacheWrite12hTokens: JsonField<Long>,
                 private val inputCacheWrite30mTokens: JsonField<Long>,
@@ -1612,6 +1613,9 @@ private constructor(
                     @JsonProperty("batch")
                     @ExcludeMissing
                     batch: JsonField<Boolean> = JsonMissing.of(),
+                    @JsonProperty("completion_window")
+                    @ExcludeMissing
+                    completionWindow: JsonField<CompletionWindow> = JsonMissing.of(),
                     @JsonProperty("input_audio_tokens")
                     @ExcludeMissing
                     inputAudioTokens: JsonField<Long> = JsonMissing.of(),
@@ -1674,6 +1678,7 @@ private constructor(
                     apiKeyId,
                     apiSource,
                     batch,
+                    completionWindow,
                     inputAudioTokens,
                     inputCacheWrite12hTokens,
                     inputCacheWrite30mTokens,
@@ -1816,6 +1821,21 @@ private constructor(
                  * or invalid.
                  */
                 fun batchOrThrow(): Boolean = batch.getRequired("batch")
+
+                /**
+                 * Returns empty if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun completionWindow(): java.util.Optional<CompletionWindow> =
+                    completionWindow.getOptional("completion_window")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun completionWindowOrThrow(): CompletionWindow =
+                    completionWindow.getRequired("completion_window")
 
                 /**
                  * The aggregated number of uncached audio input tokens used. Returns empty if the
@@ -2160,6 +2180,16 @@ private constructor(
                 @JsonProperty("batch") @ExcludeMissing fun _batch(): JsonField<Boolean> = batch
 
                 /**
+                 * Returns the raw JSON value of [completionWindow].
+                 *
+                 * Unlike [completionWindow], this method doesn't throw if the JSON field has an
+                 * unexpected type.
+                 */
+                @JsonProperty("completion_window")
+                @ExcludeMissing
+                fun _completionWindow(): JsonField<CompletionWindow> = completionWindow
+
+                /**
                  * Returns the raw JSON value of [inputAudioTokens].
                  *
                  * Unlike [inputAudioTokens], this method doesn't throw if the JSON field has an
@@ -2358,6 +2388,7 @@ private constructor(
                         "api_key_id" to this.apiKeyId,
                         "api_source" to this.apiSource,
                         "batch" to this.batch,
+                        "completion_window" to this.completionWindow,
                         "input_audio_tokens" to this.inputAudioTokens,
                         "input_cache_write_12h_tokens" to this.inputCacheWrite12hTokens,
                         "input_cache_write_30m_tokens" to this.inputCacheWrite30mTokens,
@@ -2415,6 +2446,7 @@ private constructor(
                     private var apiKeyId: JsonField<String> = JsonMissing.of()
                     private var apiSource: JsonField<ApiSource> = JsonMissing.of()
                     private var batch: JsonField<Boolean> = JsonMissing.of()
+                    private var completionWindow: JsonField<CompletionWindow> = JsonMissing.of()
                     private var inputAudioTokens: JsonField<Long> = JsonMissing.of()
                     private var inputCacheWrite12hTokens: JsonField<Long> = JsonMissing.of()
                     private var inputCacheWrite30mTokens: JsonField<Long> = JsonMissing.of()
@@ -2446,6 +2478,7 @@ private constructor(
                         apiKeyId = organizationUsageCompletionsResult.apiKeyId
                         apiSource = organizationUsageCompletionsResult.apiSource
                         batch = organizationUsageCompletionsResult.batch
+                        completionWindow = organizationUsageCompletionsResult.completionWindow
                         inputAudioTokens = organizationUsageCompletionsResult.inputAudioTokens
                         inputCacheWrite12hTokens =
                             organizationUsageCompletionsResult.inputCacheWrite12hTokens
@@ -2604,6 +2637,27 @@ private constructor(
                      * not yet supported value.
                      */
                     fun batch(batch: JsonField<Boolean>) = apply { this.batch = batch }
+
+                    fun completionWindow(completionWindow: CompletionWindow?) =
+                        completionWindow(JsonField.ofNullable(completionWindow))
+
+                    /**
+                     * Alias for calling [Builder.completionWindow] with
+                     * `completionWindow.orElse(null)`.
+                     */
+                    fun completionWindow(completionWindow: Optional<CompletionWindow>) =
+                        completionWindow(completionWindow.getOrNull())
+
+                    /**
+                     * Sets [Builder.completionWindow] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.completionWindow] with a well-typed
+                     * [CompletionWindow] value instead. This method is primarily for setting the
+                     * field to an undocumented or not yet supported value.
+                     */
+                    fun completionWindow(completionWindow: JsonField<CompletionWindow>) = apply {
+                        this.completionWindow = completionWindow
+                    }
 
                     /** The aggregated number of uncached audio input tokens used. */
                     fun inputAudioTokens(inputAudioTokens: Long) =
@@ -2974,6 +3028,7 @@ private constructor(
                             apiKeyId,
                             apiSource,
                             batch,
+                            completionWindow,
                             inputAudioTokens,
                             inputCacheWrite12hTokens,
                             inputCacheWrite30mTokens,
@@ -3020,6 +3075,7 @@ private constructor(
                     apiKeyId()
                     apiSource().ifPresent { it.validate() }
                     batch()
+                    completionWindow().ifPresent { it.validate() }
                     inputAudioTokens()
                     inputCacheWrite12hTokens()
                     inputCacheWrite30mTokens()
@@ -3067,6 +3123,7 @@ private constructor(
                         (if (apiKeyId.asKnown().isPresent) 1 else 0) +
                         (apiSource.asKnown().getOrNull()?.validity() ?: 0) +
                         (if (batch.asKnown().isPresent) 1 else 0) +
+                        (completionWindow.asKnown().getOrNull()?.validity() ?: 0) +
                         (if (inputAudioTokens.asKnown().isPresent) 1 else 0) +
                         (if (inputCacheWrite12hTokens.asKnown().isPresent) 1 else 0) +
                         (if (inputCacheWrite30mTokens.asKnown().isPresent) 1 else 0) +
@@ -3237,6 +3294,159 @@ private constructor(
                     override fun toString() = value.toString()
                 }
 
+                class CompletionWindow
+                @JsonCreator
+                private constructor(private val value: JsonField<String>) : Enum {
+
+                    /**
+                     * Returns this class instance's raw value.
+                     *
+                     * This is usually only useful if this instance was deserialized from data that
+                     * doesn't match any known member, and you want to know that value. For example,
+                     * if the SDK is on an older version than the API, then the API may respond with
+                     * new members that the SDK is unaware of.
+                     */
+                    @com.fasterxml.jackson.annotation.JsonValue
+                    fun _value(): JsonField<String> = value
+
+                    companion object {
+
+                        @JvmField val _2H = of("2h")
+
+                        @JvmField val _8H = of("8h")
+
+                        @JvmField val UNLABELED = of("unlabeled")
+
+                        @JvmStatic fun of(value: String) = CompletionWindow(JsonField.of(value))
+                    }
+
+                    /** An enum containing [CompletionWindow]'s known values. */
+                    enum class Known {
+                        _2H,
+                        _8H,
+                        UNLABELED,
+                    }
+
+                    /**
+                     * An enum containing [CompletionWindow]'s known values, as well as an
+                     * [_UNKNOWN] member.
+                     *
+                     * An instance of [CompletionWindow] can contain an unknown value in a couple of
+                     * cases:
+                     * - It was deserialized from data that doesn't match any known member. For
+                     *   example, if the SDK is on an older version than the API, then the API may
+                     *   respond with new members that the SDK is unaware of.
+                     * - It was constructed with an arbitrary value using the [of] method.
+                     */
+                    enum class Value {
+                        _2H,
+                        _8H,
+                        UNLABELED,
+                        /**
+                         * An enum member indicating that [CompletionWindow] was instantiated with
+                         * an unknown value.
+                         */
+                        _UNKNOWN,
+                    }
+
+                    /**
+                     * Returns an enum member corresponding to this class instance's value, or
+                     * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                     *
+                     * Use the [known] method instead if you're certain the value is always known or
+                     * if you want to throw for the unknown case.
+                     */
+                    fun value(): Value =
+                        when (this) {
+                            _2H -> Value._2H
+                            _8H -> Value._8H
+                            UNLABELED -> Value.UNLABELED
+                            else -> Value._UNKNOWN
+                        }
+
+                    /**
+                     * Returns an enum member corresponding to this class instance's value.
+                     *
+                     * Use the [value] method instead if you're uncertain the value is always known
+                     * and don't want to throw for the unknown case.
+                     *
+                     * @throws OpenAIInvalidDataException if this class instance's value is a not a
+                     *   known member.
+                     */
+                    fun known(): Known =
+                        when (this) {
+                            _2H -> Known._2H
+                            _8H -> Known._8H
+                            UNLABELED -> Known.UNLABELED
+                            else ->
+                                throw OpenAIInvalidDataException("Unknown CompletionWindow: $value")
+                        }
+
+                    /**
+                     * Returns this class instance's primitive wire representation.
+                     *
+                     * This differs from the [toString] method because that method is primarily for
+                     * debugging and generally doesn't throw.
+                     *
+                     * @throws OpenAIInvalidDataException if this class instance's value does not
+                     *   have the expected primitive type.
+                     */
+                    fun asString(): String =
+                        _value().asString().orElseThrow {
+                            OpenAIInvalidDataException("Value is not a String")
+                        }
+
+                    private var validated: Boolean = false
+
+                    /**
+                     * Validates that the types of all values in this object match their expected
+                     * types recursively.
+                     *
+                     * This method is _not_ forwards compatible with new types from the API for
+                     * existing fields.
+                     *
+                     * @throws OpenAIInvalidDataException if any value type in this object doesn't
+                     *   match its expected type.
+                     */
+                    fun validate(): CompletionWindow = apply {
+                        if (validated) {
+                            return@apply
+                        }
+
+                        known()
+                        validated = true
+                    }
+
+                    fun isValid(): Boolean =
+                        try {
+                            validate()
+                            true
+                        } catch (e: OpenAIInvalidDataException) {
+                            false
+                        }
+
+                    /**
+                     * Returns a score indicating how many valid values are contained in this object
+                     * recursively.
+                     *
+                     * Used for best match union deserialization.
+                     */
+                    @JvmSynthetic
+                    internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+                    override fun equals(other: Any?): Boolean {
+                        if (this === other) {
+                            return true
+                        }
+
+                        return other is CompletionWindow && value == other.value
+                    }
+
+                    override fun hashCode() = value.hashCode()
+
+                    override fun toString() = value.toString()
+                }
+
                 override fun equals(other: Any?): Boolean {
                     if (this === other) {
                         return true
@@ -3250,6 +3460,7 @@ private constructor(
                         apiKeyId == other.apiKeyId &&
                         apiSource == other.apiSource &&
                         batch == other.batch &&
+                        completionWindow == other.completionWindow &&
                         inputAudioTokens == other.inputAudioTokens &&
                         inputCacheWrite12hTokens == other.inputCacheWrite12hTokens &&
                         inputCacheWrite30mTokens == other.inputCacheWrite30mTokens &&
@@ -3280,6 +3491,7 @@ private constructor(
                         apiKeyId,
                         apiSource,
                         batch,
+                        completionWindow,
                         inputAudioTokens,
                         inputCacheWrite12hTokens,
                         inputCacheWrite30mTokens,
@@ -3305,7 +3517,7 @@ private constructor(
                 override fun hashCode(): Int = hashCode
 
                 override fun toString() =
-                    "OrganizationUsageCompletionsResult{inputTokens=$inputTokens, numModelRequests=$numModelRequests, object_=$object_, outputTokens=$outputTokens, apiKeyId=$apiKeyId, apiSource=$apiSource, batch=$batch, inputAudioTokens=$inputAudioTokens, inputCacheWrite12hTokens=$inputCacheWrite12hTokens, inputCacheWrite30mTokens=$inputCacheWrite30mTokens, inputCacheWriteTokens=$inputCacheWriteTokens, inputCachedAudioTokens=$inputCachedAudioTokens, inputCachedImageTokens=$inputCachedImageTokens, inputCachedTextTokens=$inputCachedTextTokens, inputCachedTokens=$inputCachedTokens, inputImageTokens=$inputImageTokens, inputTextTokens=$inputTextTokens, inputUncachedTokens=$inputUncachedTokens, model=$model, outputAudioTokens=$outputAudioTokens, outputImageTokens=$outputImageTokens, outputTextTokens=$outputTextTokens, projectId=$projectId, serviceTier=$serviceTier, userId=$userId, additionalProperties=$additionalProperties}"
+                    "OrganizationUsageCompletionsResult{inputTokens=$inputTokens, numModelRequests=$numModelRequests, object_=$object_, outputTokens=$outputTokens, apiKeyId=$apiKeyId, apiSource=$apiSource, batch=$batch, completionWindow=$completionWindow, inputAudioTokens=$inputAudioTokens, inputCacheWrite12hTokens=$inputCacheWrite12hTokens, inputCacheWrite30mTokens=$inputCacheWrite30mTokens, inputCacheWriteTokens=$inputCacheWriteTokens, inputCachedAudioTokens=$inputCachedAudioTokens, inputCachedImageTokens=$inputCachedImageTokens, inputCachedTextTokens=$inputCachedTextTokens, inputCachedTokens=$inputCachedTokens, inputImageTokens=$inputImageTokens, inputTextTokens=$inputTextTokens, inputUncachedTokens=$inputUncachedTokens, model=$model, outputAudioTokens=$outputAudioTokens, outputImageTokens=$outputImageTokens, outputTextTokens=$outputTextTokens, projectId=$projectId, serviceTier=$serviceTier, userId=$userId, additionalProperties=$additionalProperties}"
             }
 
             /** The aggregated embeddings usage details of the specific time bucket. */
