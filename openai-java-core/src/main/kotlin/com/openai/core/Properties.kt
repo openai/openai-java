@@ -34,7 +34,12 @@ fun getOsName(): String {
 
 fun getOsVersion(): String = System.getProperty("os.version", "unknown") ?: "unknown"
 
+// The Gradle runtime build embeds its version here so it travels with the class when repackaged.
+private val embeddedPackageVersion: String? = null /* SDK_PACKAGE_VERSION */
+
 fun getPackageVersion(): String =
-    ClientOptions::class.java.`package`?.implementationVersion ?: "unknown"
+    embeddedPackageVersion
+        ?: ClientOptions::class.java.`package`?.implementationVersion
+        ?: "unknown"
 
 fun getJavaVersion(): String = System.getProperty("java.version", "unknown") ?: "unknown"
