@@ -193,11 +193,15 @@ static boolean isMessage(Item item) {
 
 `_additionalProperties()` is removed. Use `_allProperties()` instead:
 
-```java
-// Before
-JsonValue type = error._additionalProperties().get("type");
+**Before (v4)**
 
-// After
+```java
+JsonValue type = error._additionalProperties().get("type");
+```
+
+**After (v5)**
+
+```java
 JsonValue type = error._allProperties().get("type");
 ```
 

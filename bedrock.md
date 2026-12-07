@@ -47,9 +47,8 @@ ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
         .addUserMessage("Say hello from Amazon Bedrock Runtime")
         .build();
 
-client.chat().completions().create(params).choices().stream()
-        .flatMap(choice -> choice.message().content().stream())
-        .forEach(System.out::println);
+client.chat().completions().create(params).choicesOrThrow().forEach(choice ->
+        choice.messageOrThrow().content().ifPresent(System.out::println));
 ```
 
 Use the cross-region inference-profile identifier configured for your AWS account and region.

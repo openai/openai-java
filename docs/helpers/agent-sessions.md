@@ -22,7 +22,7 @@ AgentSessionStreamParams params = AgentSessionStreamParams.builder()
 
 try (StreamResponse<AgentSessionEvent> stream = client.beta().agents().sessions().stream(params)) {
     stream.stream().forEach(event -> event.turnOutputTextDelta()
-        .ifPresent(delta -> System.out.print(delta.delta())));
+        .ifPresent(delta -> System.out.print(delta.deltaOrThrow())));
 }
 ```
 
@@ -76,7 +76,7 @@ AgentSessionStreamParams params = AgentSessionStreamParams.builder()
 
 AsyncStreamResponse<AgentSessionEvent> stream = client.async().beta().agents().sessions().stream(params);
 stream.subscribe(event -> event.turnOutputTextDelta()
-    .ifPresent(delta -> System.out.print(delta.delta())));
+    .ifPresent(delta -> System.out.print(delta.deltaOrThrow())));
 stream.onCompleteFuture().join();
 ```
 
