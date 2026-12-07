@@ -1,14 +1,19 @@
 import com.openai.gradle.CoreCompilationDependencies
 import groovy.json.JsonOutput
+import org.apache.tools.ant.filters.ReplaceTokens
 
 plugins { id("openai.core-distribution") }
 
-val sdkVersion = version.toString()
-val sdkVersionLiteral = JsonOutput.toJson(sdkVersion).replace("$", "\\$")
 tasks.named<Sync>("selectCanonicalSources") {
+    val sdkVersion = project.version.toString()
     inputs.property("sdkVersion", sdkVersion)
+    val versionFilter = mapOf(
+        "beginToken" to "null /* ",
+        "endToken" to " */",
+        "tokens" to mapOf("SDK_PACKAGE_VERSION" to JsonOutput.toJson(sdkVersion).replace("$", "\\$")),
+    )
     filesMatching("com/openai/core/Properties.kt") {
-        filter { line -> line.replace("null /* SDK_PACKAGE_VERSION */", sdkVersionLiteral) }
+        filter(versionFilter, ReplaceTokens::class.java)
     }
 }
 
