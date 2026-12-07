@@ -196,7 +196,7 @@ internal class ClientOptionsTest {
 
     @Test
     fun build_reportsSdkVersionWithoutManifest() {
-        // Gradle loads the SDK from the classes and resources directories for this test.
+        // The test classpath has no SDK manifest and contains a decoy version resource.
         assertThat(ClientOptions::class.java.`package`.implementationVersion).isNull()
         val clientOptions =
             ClientOptions.builder()

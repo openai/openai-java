@@ -1,16 +1,16 @@
 import com.openai.gradle.CoreCompilationDependencies
+import groovy.json.JsonOutput
 
 plugins { id("openai.core-distribution") }
 
 val sdkVersion = version.toString()
-val generateSdkVersion = tasks.register<WriteProperties>("generateSdkVersion") {
-    destinationFile.set(
-        layout.buildDirectory.file("generated/sdkVersion/openai-java-runtime-version.properties")
-    )
-    property("version", sdkVersion)
+val sdkVersionLiteral = JsonOutput.toJson(sdkVersion).replace("$", "\\$")
+tasks.named<Sync>("selectCanonicalSources") {
+    inputs.property("sdkVersion", sdkVersion)
+    filesMatching("com/openai/core/Properties.kt") {
+        filter { line -> line.replace("null /* SDK_PACKAGE_VERSION */", sdkVersionLiteral) }
+    }
 }
-
-tasks.processResources { from(generateSdkVersion) }
 
 // Package the metadata traced from the neutral Responses caller in this runtime JAR.
 providers.gradleProperty("responsesGraalMetadataDir").orNull?.let { metadata ->
