@@ -20,7 +20,7 @@ Custom handshake headers inherit the client's defaults. `Sec-WebSocket-Extension
 
 Set `.putAdditionalProperty("generate", JsonValue.from(false))` on `ResponsesClientEvent.ResponseCreate.builder()` to warm up request state without model output (`JsonValue` is in `com.openai.core`). After receiving its terminal response, pass its ID to `previousResponseId(...)` on the next request over the same connection.
 
-Import the connection and its options from `com.openai.core.http`, `ChatModel` from `com.openai.models`, and protocol types from `com.openai.models.responses`. `receive()` returns the next typed `ResponsesServerEvent`, including protocol errors. Unknown event fields and event types retain their JSON representation. `finalResponse()` consumes events until a terminal response snapshot; failed and incomplete responses retain their status and details. A protocol error fails that helper without closing the connection.
+Import the connection, its options, and `ResponseWebSocketException` from `com.openai.core.http`, `ChatModel` from `com.openai.models`, and protocol types from `com.openai.models.responses`. `receive()` returns the next typed `ResponsesServerEvent`, including protocol errors. Unknown event fields and event types retain their JSON representation. `finalResponse()` consumes events until a terminal response snapshot; failed and incomplete responses retain their status and details. A protocol error fails that helper without closing the connection.
 
 Blocking `connect()`, `receive()`, `finalResponse()`, and `reconnect()` report checked failures through the SDK's unchecked `OpenAIException` hierarchy. `WebSocketHandshakeException` retains the HTTP status, and `ResponseWebSocketException` retains the protocol event. Other checked transport failures and interrupted waits become `OpenAIIoException` with the original cause; interruption preserves the thread's interrupt flag.
 
@@ -49,7 +49,7 @@ For Azure, Responses WebSocket connections require unified routing; `LEGACY` and
 
 This is the Responses protocol, separate from Realtime sessions. Each turn uses
 `response.create`; leave the HTTP-only `stream` and `background` fields unset.
-Continue with `previousResponseId(previous.id())` and only new input items. For
+Continue with `previousResponseId(previous.idOrThrow())` and only new input items. For
 example, return a tool result with its original call ID, optionally followed by a
 new message. The application executes tools and retains their results:
 
@@ -59,7 +59,7 @@ List<ResponseInputItem> input = Arrays.asList(
         .callId(callId).output("tool result").build()));
 connection.send(ResponsesClientEvent.ofResponseCreate(
     ResponsesClientEvent.ResponseCreate.builder()
-        .model(ChatModel.GPT_6_2_SOL).previousResponseId(previous.id())
+        .model(ChatModel.GPT_6_2_SOL).previousResponseId(previous.idOrThrow())
         .inputOfResponse(input).build()));
 ```
 
@@ -76,7 +76,7 @@ and wait for the fork's `response.in_progress` before advancing the source lane:
 try (ResponseConnection.Lane fork = connection.lane("fork")) {
     fork.send(ResponsesClientEvent.ofResponseCreate(
         ResponsesClientEvent.ResponseCreate.builder()
-            .model(ChatModel.GPT_6_2_SOL).store(false).previousResponseId(previous.id())
+            .model(ChatModel.GPT_6_2_SOL).store(false).previousResponseId(previous.idOrThrow())
             .input("Explore another approach.").build()));
     while (true) {
         ResponsesServerEvent event = fork.receive();
@@ -111,7 +111,7 @@ ID or prune its output. `JsonValue` preserves the complete output representation
 connection.send(ResponsesClientEvent.ofResponseCreate(
     ResponsesClientEvent.ResponseCreate.builder()
         .model(ChatModel.GPT_6_2_SOL)
-        .input(JsonValue.from(compacted.output()))
+        .input(JsonValue.from(compacted.outputOrThrow()))
         .build()));
 ```
 

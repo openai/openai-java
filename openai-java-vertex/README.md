@@ -27,7 +27,7 @@ try {
             .input("Say hello")
             .store(false)
             .build());
-    System.out.println(response.output());
+    System.out.println(response.outputOrThrow());
 } finally {
     client.close();
 }
