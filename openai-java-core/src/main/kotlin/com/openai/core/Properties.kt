@@ -2,6 +2,9 @@
 
 package com.openai.core
 
+import java.io.IOException
+import java.util.Properties as JavaProperties
+
 fun getOsArch(): String {
     val osArch = System.getProperty("os.arch")
 
@@ -34,7 +37,26 @@ fun getOsName(): String {
 
 fun getOsVersion(): String = System.getProperty("os.version", "unknown") ?: "unknown"
 
+// Repackaged JARs can drop the SDK manifest or replace it with the application's manifest.
+private val embeddedPackageVersion: String? by lazy {
+    try {
+        val resource =
+            ClientOptions::class.java.getResourceAsStream("/openai-java-runtime-version.properties")
+        resource?.use {
+            JavaProperties().apply { load(it) }.getProperty("version")?.takeIf(String::isNotBlank)
+        }
+    } catch (_: IOException) {
+        null
+    } catch (_: IllegalArgumentException) {
+        null
+    } catch (_: SecurityException) {
+        null
+    }
+}
+
 fun getPackageVersion(): String =
-    ClientOptions::class.java.`package`?.implementationVersion ?: "unknown"
+    embeddedPackageVersion
+        ?: ClientOptions::class.java.`package`?.implementationVersion
+        ?: "unknown"
 
 fun getJavaVersion(): String = System.getProperty("java.version", "unknown") ?: "unknown"

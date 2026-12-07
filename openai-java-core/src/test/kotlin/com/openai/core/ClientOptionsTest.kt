@@ -195,6 +195,21 @@ internal class ClientOptionsTest {
     }
 
     @Test
+    fun build_reportsSdkVersionWithoutManifest() {
+        // Gradle loads the SDK from the classes and resources directories for this test.
+        assertThat(ClientOptions::class.java.`package`.implementationVersion).isNull()
+        val clientOptions =
+            ClientOptions.builder()
+                .httpClient(httpClient)
+                .apiKey("test-key")
+                .disableTelemetry(false)
+                .build()
+
+        assertThat(clientOptions.headers.values("X-Stainless-Package-Version"))
+            .containsExactly(System.getProperty("expected.sdk.version"))
+    }
+
+    @Test
     fun toBuilder_preservesGeneratedHeaderRemovals() {
         val original =
             ClientOptions.builder()

@@ -2,6 +2,16 @@ import com.openai.gradle.CoreCompilationDependencies
 
 plugins { id("openai.core-distribution") }
 
+val sdkVersion = version.toString()
+val generateSdkVersion = tasks.register<WriteProperties>("generateSdkVersion") {
+    destinationFile.set(
+        layout.buildDirectory.file("generated/sdkVersion/openai-java-runtime-version.properties")
+    )
+    property("version", sdkVersion)
+}
+
+tasks.processResources { from(generateSdkVersion) }
+
 // Package the metadata traced from the neutral Responses caller in this runtime JAR.
 providers.gradleProperty("responsesGraalMetadataDir").orNull?.let { metadata ->
     tasks.named<Jar>("jar") {
