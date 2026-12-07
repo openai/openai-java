@@ -305,6 +305,7 @@ val testJacksonCompatibility by tasks.registering(Test::class) {
 }
 
 tasks.withType<Test>().configureEach {
+    systemProperty("expected.sdk.version", version.toString())
     jvmArgumentProviders.add(
         objects.newInstance<JavaAgentArgumentProvider>().apply {
             classpath.from(mockitoAgent)

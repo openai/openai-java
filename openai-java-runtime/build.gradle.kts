@@ -1,6 +1,21 @@
 import com.openai.gradle.CoreCompilationDependencies
+import groovy.json.JsonOutput
+import org.apache.tools.ant.filters.ReplaceTokens
 
 plugins { id("openai.core-distribution") }
+
+tasks.named<Sync>("selectCanonicalSources") {
+    val sdkVersion = project.version.toString()
+    inputs.property("sdkVersion", sdkVersion)
+    val versionFilter = mapOf(
+        "beginToken" to "null /* ",
+        "endToken" to " */",
+        "tokens" to mapOf("SDK_PACKAGE_VERSION" to JsonOutput.toJson(sdkVersion).replace("$", "\\$")),
+    )
+    filesMatching("com/openai/core/Properties.kt") {
+        filter(versionFilter, ReplaceTokens::class.java)
+    }
+}
 
 // Package the metadata traced from the neutral Responses caller in this runtime JAR.
 providers.gradleProperty("responsesGraalMetadataDir").orNull?.let { metadata ->
