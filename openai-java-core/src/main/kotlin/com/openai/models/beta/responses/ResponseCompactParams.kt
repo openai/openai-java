@@ -3127,9 +3127,12 @@ private constructor(
         ) : this(contextCompression, mutableMapOf())
 
         /**
-         * Controls image context optimization. Defaults to `auto`, which uses the model, transport,
-         * and input to select a policy. Use `enabled` to require compression support or `disabled`
-         * to turn it off. Returns empty if the JSON property is missing or null.
+         * Controls image context compression. The default, `auto`, depends on the model, transport,
+         * and input. WebSocket and HTTP requests can represent the same tool images differently,
+         * reducing prompt cache reuse. When replaying history with the same model, pass the
+         * `enabled` or `disabled` value from the earlier response's `image.context_compression`
+         * field, if present. Models that don't support compression reject `enabled`. Returns empty
+         * if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -3201,9 +3204,12 @@ private constructor(
             }
 
             /**
-             * Controls image context optimization. Defaults to `auto`, which uses the model,
-             * transport, and input to select a policy. Use `enabled` to require compression support
-             * or `disabled` to turn it off.
+             * Controls image context compression. The default, `auto`, depends on the model,
+             * transport, and input. WebSocket and HTTP requests can represent the same tool images
+             * differently, reducing prompt cache reuse. When replaying history with the same model,
+             * pass the `enabled` or `disabled` value from the earlier response's
+             * `image.context_compression` field, if present. Models that don't support compression
+             * reject `enabled`.
              */
             fun contextCompression(contextCompression: ContextCompression) =
                 contextCompression(JsonField.of(contextCompression))
@@ -3284,9 +3290,11 @@ private constructor(
         internal fun validity(): Int = (contextCompression.asKnown().getOrNull()?.validity() ?: 0)
 
         /**
-         * Controls image context optimization. Defaults to `auto`, which uses the model, transport,
-         * and input to select a policy. Use `enabled` to require compression support or `disabled`
-         * to turn it off.
+         * Controls image context compression. The default, `auto`, depends on the model, transport,
+         * and input. WebSocket and HTTP requests can represent the same tool images differently,
+         * reducing prompt cache reuse. When replaying history with the same model, pass the
+         * `enabled` or `disabled` value from the earlier response's `image.context_compression`
+         * field, if present. Models that don't support compression reject `enabled`.
          */
         class ContextCompression
         @JsonCreator
