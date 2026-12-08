@@ -32,6 +32,7 @@ internal class ImageEditCompletedEventTest {
                         .totalTokens(0L)
                         .build()
                 )
+                .model("model")
                 .safetyIdentifier("safety_identifier")
                 .build()
 
@@ -57,6 +58,7 @@ internal class ImageEditCompletedEventTest {
                     .totalTokens(0L)
                     .build()
             )
+        assertThat(imageEditCompletedEvent.model()).contains("model")
         assertThat(imageEditCompletedEvent.safetyIdentifier()).contains("safety_identifier")
 
         val jsonMapper = jsonMapper()

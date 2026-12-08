@@ -28,6 +28,7 @@ private constructor(
     private val created: JsonField<Long>,
     private val background: JsonField<Background>,
     private val data: JsonField<List<Image>>,
+    private val model: JsonField<String>,
     private val outputFormat: JsonField<OutputFormat>,
     private val quality: JsonField<Quality>,
     private val safetyIdentifier: JsonField<String>,
@@ -44,6 +45,7 @@ private constructor(
         @ExcludeMissing
         background: JsonField<Background> = JsonMissing.of(),
         @JsonProperty("data") @ExcludeMissing data: JsonField<List<Image>> = JsonMissing.of(),
+        @JsonProperty("model") @ExcludeMissing model: JsonField<String> = JsonMissing.of(),
         @JsonProperty("output_format")
         @ExcludeMissing
         outputFormat: JsonField<OutputFormat> = JsonMissing.of(),
@@ -58,6 +60,7 @@ private constructor(
         created,
         background,
         data,
+        model,
         outputFormat,
         quality,
         safetyIdentifier,
@@ -104,6 +107,21 @@ private constructor(
      * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
     fun dataOrThrow(): List<Image> = data.getRequired("data")
+
+    /**
+     * The image model ID for this request. For some model names, the API returns a dated version.
+     * For example, requesting `gpt-image-2` returns `gpt-image-2-2026-04-21`. Otherwise, the API
+     * returns the requested model ID or the endpoint’s default model ID. Returns empty if the JSON
+     * property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun model(): java.util.Optional<String> = model.getOptional("model")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun modelOrThrow(): String = model.getRequired("model")
 
     /**
      * The output format of the generated or edited image. Returns empty if the JSON property is
@@ -210,6 +228,13 @@ private constructor(
     @JsonProperty("data") @ExcludeMissing fun _data(): JsonField<List<Image>> = data
 
     /**
+     * Returns the raw JSON value of [model].
+     *
+     * Unlike [model], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("model") @ExcludeMissing fun _model(): JsonField<String> = model
+
+    /**
      * Returns the raw JSON value of [outputFormat].
      *
      * Unlike [outputFormat], this method doesn't throw if the JSON field has an unexpected type.
@@ -275,6 +300,7 @@ private constructor(
             "created" to this.created,
             "background" to this.background,
             "data" to this.data,
+            "model" to this.model,
             "output_format" to this.outputFormat,
             "quality" to this.quality,
             "safety_identifier" to this.safetyIdentifier,
@@ -312,6 +338,7 @@ private constructor(
         private var created: JsonField<Long>? = null
         private var background: JsonField<Background> = JsonMissing.of()
         private var data: JsonField<MutableList<Image>>? = null
+        private var model: JsonField<String> = JsonMissing.of()
         private var outputFormat: JsonField<OutputFormat> = JsonMissing.of()
         private var quality: JsonField<Quality> = JsonMissing.of()
         private var safetyIdentifier: JsonField<String> = JsonMissing.of()
@@ -325,6 +352,7 @@ private constructor(
             created = imagesResponse.created
             background = imagesResponse.background
             data = imagesResponse.data.map { it.toMutableList() }
+            model = imagesResponse.model
             outputFormat = imagesResponse.outputFormat
             quality = imagesResponse.quality
             safetyIdentifier = imagesResponse.safetyIdentifier
@@ -384,6 +412,21 @@ private constructor(
                     checkKnown("data", it).add(data)
                 }
         }
+
+        /**
+         * The image model ID for this request. For some model names, the API returns a dated
+         * version. For example, requesting `gpt-image-2` returns `gpt-image-2-2026-04-21`.
+         * Otherwise, the API returns the requested model ID or the endpoint’s default model ID.
+         */
+        fun model(model: String) = model(JsonField.of(model))
+
+        /**
+         * Sets [Builder.model] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.model] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun model(model: JsonField<String>) = apply { this.model = model }
 
         /** The output format of the generated or edited image. */
         fun outputFormat(outputFormat: OutputFormat) = outputFormat(JsonField.of(outputFormat))
@@ -513,6 +556,7 @@ private constructor(
                 checkRequired("created", created),
                 background,
                 (data ?: JsonMissing.of()).map { it.toImmutable() },
+                model,
                 outputFormat,
                 quality,
                 safetyIdentifier,
@@ -541,6 +585,7 @@ private constructor(
         createdOrThrow()
         background().ifPresent { it.validate() }
         data().ifPresent { it.forEach { it.validate() } }
+        model()
         outputFormat().ifPresent { it.validate() }
         quality().ifPresent { it.validate() }
         safetyIdentifier()
@@ -568,6 +613,7 @@ private constructor(
         (if (created.asKnown().isPresent) 1 else 0) +
             (background.asKnown().getOrNull()?.validity() ?: 0) +
             (data.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+            (if (model.asKnown().isPresent) 1 else 0) +
             (outputFormat.asKnown().getOrNull()?.validity() ?: 0) +
             (quality.asKnown().getOrNull()?.validity() ?: 0) +
             (if (safetyIdentifier.asKnown().isPresent) 1 else 0) +
@@ -2495,6 +2541,7 @@ private constructor(
             created == other.created &&
             background == other.background &&
             data == other.data &&
+            model == other.model &&
             outputFormat == other.outputFormat &&
             quality == other.quality &&
             safetyIdentifier == other.safetyIdentifier &&
@@ -2509,6 +2556,7 @@ private constructor(
             created,
             background,
             data,
+            model,
             outputFormat,
             quality,
             safetyIdentifier,
@@ -2522,5 +2570,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ImagesResponse{created=$created, background=$background, data=$data, outputFormat=$outputFormat, quality=$quality, safetyIdentifier=$safetyIdentifier, size=$size, svgUsage=$svgUsage, usage=$usage, additionalProperties=$additionalProperties}"
+        "ImagesResponse{created=$created, background=$background, data=$data, model=$model, outputFormat=$outputFormat, quality=$quality, safetyIdentifier=$safetyIdentifier, size=$size, svgUsage=$svgUsage, usage=$usage, additionalProperties=$additionalProperties}"
 }

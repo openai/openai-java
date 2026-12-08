@@ -31,6 +31,7 @@ private constructor(
     private val size: JsonField<Size>,
     private val type: JsonValue,
     private val usage: JsonField<Usage>,
+    private val model: JsonField<String>,
     private val safetyIdentifier: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -49,6 +50,7 @@ private constructor(
         @JsonProperty("size") @ExcludeMissing size: JsonField<Size> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
         @JsonProperty("usage") @ExcludeMissing usage: JsonField<Usage> = JsonMissing.of(),
+        @JsonProperty("model") @ExcludeMissing model: JsonField<String> = JsonMissing.of(),
         @JsonProperty("safety_identifier")
         @ExcludeMissing
         safetyIdentifier: JsonField<String> = JsonMissing.of(),
@@ -61,6 +63,7 @@ private constructor(
         size,
         type,
         usage,
+        model,
         safetyIdentifier,
         mutableMapOf(),
     )
@@ -180,6 +183,21 @@ private constructor(
     fun usageOrThrow(): Usage = usage.getRequired("usage")
 
     /**
+     * The image model ID for this request. For some model names, the API returns a dated version.
+     * For example, requesting `gpt-image-2` returns `gpt-image-2-2026-04-21`. Otherwise, the API
+     * returns the requested model ID or the endpoint’s default model ID. Returns empty if the JSON
+     * property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun model(): java.util.Optional<String> = model.getOptional("model")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun modelOrThrow(): String = model.getRequired("model")
+
+    /**
      * The effective safety identifier used for safety monitoring and abuse detection. This is the
      * non-empty `safety_identifier` from the request, or the deprecated `user` value when
      * `safety_identifier` is omitted, null, or empty. Returns empty if the JSON property is missing
@@ -249,6 +267,13 @@ private constructor(
     @JsonProperty("usage") @ExcludeMissing fun _usage(): JsonField<Usage> = usage
 
     /**
+     * Returns the raw JSON value of [model].
+     *
+     * Unlike [model], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("model") @ExcludeMissing fun _model(): JsonField<String> = model
+
+    /**
      * Returns the raw JSON value of [safetyIdentifier].
      *
      * Unlike [safetyIdentifier], this method doesn't throw if the JSON field has an unexpected
@@ -282,6 +307,7 @@ private constructor(
             "size" to this.size,
             "type" to this.type,
             "usage" to this.usage,
+            "model" to this.model,
             "safety_identifier" to this.safetyIdentifier,
         )
 
@@ -325,6 +351,7 @@ private constructor(
         private var size: JsonField<Size>? = null
         private var type: JsonValue = JsonValue.from("image_generation.completed")
         private var usage: JsonField<Usage>? = null
+        private var model: JsonField<String> = JsonMissing.of()
         private var safetyIdentifier: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -338,6 +365,7 @@ private constructor(
             size = imageGenCompletedEvent.size
             type = imageGenCompletedEvent.type
             usage = imageGenCompletedEvent.usage
+            model = imageGenCompletedEvent.model
             safetyIdentifier = imageGenCompletedEvent.safetyIdentifier
             additionalProperties = imageGenCompletedEvent.additionalProperties.toMutableMap()
         }
@@ -446,6 +474,21 @@ private constructor(
         fun usage(usage: JsonField<Usage>) = apply { this.usage = usage }
 
         /**
+         * The image model ID for this request. For some model names, the API returns a dated
+         * version. For example, requesting `gpt-image-2` returns `gpt-image-2-2026-04-21`.
+         * Otherwise, the API returns the requested model ID or the endpoint’s default model ID.
+         */
+        fun model(model: String) = model(JsonField.of(model))
+
+        /**
+         * Sets [Builder.model] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.model] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun model(model: JsonField<String>) = apply { this.model = model }
+
+        /**
          * The effective safety identifier used for safety monitoring and abuse detection. This is
          * the non-empty `safety_identifier` from the request, or the deprecated `user` value when
          * `safety_identifier` is omitted, null, or empty.
@@ -515,6 +558,7 @@ private constructor(
                 checkRequired("size", size),
                 type,
                 checkRequired("usage", usage),
+                model,
                 safetyIdentifier,
                 additionalProperties.toMutableMap(),
             )
@@ -543,6 +587,7 @@ private constructor(
         sizeOrThrow()
         typeOrThrow()
         usageOrThrow().validate()
+        model()
         safetyIdentifier()
         validated = true
     }
@@ -570,6 +615,7 @@ private constructor(
             (if (size.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("image_generation.completed")) 1 else 0 } +
             (usage.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (model.asKnown().isPresent) 1 else 0) +
             (if (safetyIdentifier.asKnown().isPresent) 1 else 0)
 
     /** The background setting for the generated image. */
@@ -1794,6 +1840,7 @@ private constructor(
             size == other.size &&
             type == other.type &&
             usage == other.usage &&
+            model == other.model &&
             safetyIdentifier == other.safetyIdentifier &&
             additionalProperties == other.additionalProperties
     }
@@ -1808,6 +1855,7 @@ private constructor(
             size,
             type,
             usage,
+            model,
             safetyIdentifier,
             additionalProperties,
         )
@@ -1816,5 +1864,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ImageGenCompletedEvent{b64Json=$b64Json, background=$background, createdAt=$createdAt, outputFormat=$outputFormat, quality=$quality, size=$size, type=$type, usage=$usage, safetyIdentifier=$safetyIdentifier, additionalProperties=$additionalProperties}"
+        "ImageGenCompletedEvent{b64Json=$b64Json, background=$background, createdAt=$createdAt, outputFormat=$outputFormat, quality=$quality, size=$size, type=$type, usage=$usage, model=$model, safetyIdentifier=$safetyIdentifier, additionalProperties=$additionalProperties}"
 }

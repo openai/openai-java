@@ -40927,6 +40927,9 @@ components:
               "quantity": 10000,
               "quantity_unit": "tokens"
           }
+    model:
+      description: The image model ID for this request. For some model names, the API returns a dated version. For example, requesting `gpt-image-2` returns `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or the endpoint’s default model ID.
+      type: string
     ImageModeration:
       type: string
       enum:
@@ -41025,24 +41028,6 @@ components:
       - created_at
       - updated_at
       additionalProperties: false
-    PersistedAgentToolResourceHistory:
-      type: object
-      properties:
-        type:
-          type: string
-          default: history
-          description: The type of the object. Always `history`.
-          const: history
-        store_id:
-          type:
-          - string
-          - 'null'
-          minLength: 0
-      required:
-      - type
-      - store_id
-      additionalProperties: false
-      description: Search, list, and read indexed session history.
     CreateFileRequest:
       type: object
       additionalProperties: false
@@ -44085,6 +44070,24 @@ components:
           $ref: '#/components/schemas/Error'
       required:
       - error
+    PersistedAgentToolResourceHistory:
+      type: object
+      properties:
+        type:
+          type: string
+          default: history
+          description: The type of the object. Always `history`.
+          const: history
+        store_id:
+          type:
+          - string
+          - 'null'
+          minLength: 0
+      required:
+      - type
+      - store_id
+      additionalProperties: false
+      description: Search, list, and read indexed session history.
     PersistedAgentToolResourceMemory:
       type: object
       properties:
@@ -44259,18 +44262,6 @@ components:
       - type
       additionalProperties: false
       description: Enables notes in a project-owned memory store.
-    DeletedMemoryResource:
-      type: object
-      properties:
-        id:
-          type: string
-          minLength: 0
-        deleted:
-          type: boolean
-      required:
-      - id
-      - deleted
-      additionalProperties: false
     EvalItem:
       type: object
       title: EvalItem
@@ -44374,6 +44365,18 @@ components:
       required:
       - type
       - image_url
+    DeletedMemoryResource:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 0
+        deleted:
+          type: boolean
+      required:
+      - id
+      - deleted
+      additionalProperties: false
     UpdateNoteParams:
       type: object
       properties:
@@ -44612,19 +44615,6 @@ components:
       - $ref: '#/components/schemas/BetaStorageRoutingParam'
         description: Routing for customer-hosted PSP storage.
       - type: 'null'
-    StorageRoutingParam:
-      properties:
-        routing_key:
-          anyOf:
-          - type: string
-            maxLength: 128
-            minLength: 1
-            description: Customer-provided routing key for PSP storage.
-          - type: 'null'
-      additionalProperties: false
-      type: object
-      required: []
-      description: Routing for customer-hosted PSP storage.
     FileExpirationAfter:
       type: object
       title: File expiration policy
@@ -46326,6 +46316,8 @@ components:
           - jpeg
         usage:
           $ref: '#/components/schemas/ImagesUsage'
+        model:
+          $ref: '#/components/schemas/model'
       required:
       - type
       - b64_json
@@ -46515,6 +46507,8 @@ components:
           - jpeg
         usage:
           $ref: '#/components/schemas/ImagesUsage'
+        model:
+          $ref: '#/components/schemas/model'
       required:
       - type
       - b64_json
@@ -46896,6 +46890,8 @@ components:
         svg_usage:
           $ref: '#/components/schemas/SvgUsage'
           description: Token usage for SVG authoring, separate from image rendering usage.
+        model:
+          $ref: '#/components/schemas/model'
       required:
       - created
       x-oaiMeta:
@@ -109715,6 +109711,19 @@ components:
       - $ref: '#/components/schemas/StorageRoutingParam'
         description: Routing for customer-hosted PSP storage.
       - type: 'null'
+    StorageRoutingParam:
+      properties:
+        routing_key:
+          anyOf:
+          - type: string
+            maxLength: 128
+            minLength: 1
+            description: Customer-provided routing key for PSP storage.
+          - type: 'null'
+      additionalProperties: false
+      type: object
+      required: []
+      description: Routing for customer-hosted PSP storage.
     LiveDecisionQuestionInputPart:
       discriminator:
         propertyName: type

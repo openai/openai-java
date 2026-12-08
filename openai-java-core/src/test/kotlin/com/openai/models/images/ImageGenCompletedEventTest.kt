@@ -32,6 +32,7 @@ internal class ImageGenCompletedEventTest {
                         .totalTokens(0L)
                         .build()
                 )
+                .model("model")
                 .safetyIdentifier("safety_identifier")
                 .build()
 
@@ -57,6 +58,7 @@ internal class ImageGenCompletedEventTest {
                     .totalTokens(0L)
                     .build()
             )
+        assertThat(imageGenCompletedEvent.model()).contains("model")
         assertThat(imageGenCompletedEvent.safetyIdentifier()).contains("safety_identifier")
 
         val jsonMapper = jsonMapper()

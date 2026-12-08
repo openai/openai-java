@@ -4419,7 +4419,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/images/ImageEditCompletedEvent.kt": {
       "mode": "100644",
-      "sha256": "2e30ca7fc4765b6c9de842f0c1c91d014678600a407104ebc308296fe95e30bf"
+      "sha256": "287e692dfeb6d10f98c001544c6e0ef7cc4b6695be18b5ba683faeb3e0a86748"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/images/ImageEditParams.kt": {
       "mode": "100644",
@@ -4435,7 +4435,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/images/ImageGenCompletedEvent.kt": {
       "mode": "100644",
-      "sha256": "e79847bfb2d77bfb04470dd333a49ecc5519cc34b96371e1b46a70ceb266c009"
+      "sha256": "ec8692b131bfdb9e57d3565f34dc2642599566f78e4134d698143181bd39d154"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/images/ImageGenPartialImageEvent.kt": {
       "mode": "100644",
@@ -4455,7 +4455,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/images/ImagesResponse.kt": {
       "mode": "100644",
-      "sha256": "967eee8e37bbf3ecdfe1212b9600ac0e312823065cde12b8fe99a8b79843e28b"
+      "sha256": "890ba5cab91c6e0a789dc18b8f76d5772e0df268cb61a84ec076fb9e68f86c19"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/AudioFormat.kt": {
       "mode": "100644",
@@ -12531,7 +12531,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/images/ImageEditCompletedEventTest.kt": {
       "mode": "100644",
-      "sha256": "ddcf4bd571f6aa42b92b794efa9a27be6f34232af83a6743437d55d3cd12fd8b"
+      "sha256": "fc8868a57461d38a6f9b06e8a9eddc46e2aeafd257ab418b28402d9fd294733a"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/images/ImageEditParamsTest.kt": {
       "mode": "100644",
@@ -12543,11 +12543,11 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/images/ImageEditStreamEventTest.kt": {
       "mode": "100644",
-      "sha256": "402bd65afdd55e72f6963c3dc338480b6802d56fdb656794ad3b22757038a136"
+      "sha256": "51c02d4bd6259c6af435b2120c5802985244543b464d91619c8190d9178e588d"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/images/ImageGenCompletedEventTest.kt": {
       "mode": "100644",
-      "sha256": "8b8b8abb7575becfbaf69569490abf5bb670d4c8456828261d88eb6b3fe6c1fd"
+      "sha256": "5493d162f5713c8b327ecd8cda9a9a3ca11e44c26a12851ab8ebbaab1d988e10"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/images/ImageGenPartialImageEventTest.kt": {
       "mode": "100644",
@@ -12555,7 +12555,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/images/ImageGenStreamEventTest.kt": {
       "mode": "100644",
-      "sha256": "5074b52963f9d1265390790ae16f7460d5aecc157eaa7593602d537f5e2e4c0d"
+      "sha256": "d71f40ea4b587a437fbef9657ab52186da6aa33df7019485b7a902872be882f9"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/images/ImageGenerateParamsTest.kt": {
       "mode": "100644",
@@ -12567,7 +12567,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/images/ImagesResponseTest.kt": {
       "mode": "100644",
-      "sha256": "0cb5f7edac7eb0df789652dbd1afda9b42e97da70be54d8c19e06e1cacefee63"
+      "sha256": "5f20d5f01b5be6fa8979beaa4446375937618d4ac2f3ad237cba584d3e032c67"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/live/AudioFormatTest.kt": {
       "mode": "100644",
