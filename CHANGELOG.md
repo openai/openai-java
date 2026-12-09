@@ -1,5 +1,31 @@
 # Changelog
 
+## [5.0.1](https://github.com/openai/openai-java/compare/v5.0.0...v5.0.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **client:** preserve the SDK version in repackaged JARs ([#1505](https://github.com/openai/openai-java/issues/1505)) ([e58ca0a](https://github.com/openai/openai-java/commit/e58ca0a365baf470a33180abe900e7b680025120))
+
+
+### Chores
+
+* **api:** clarify invite roles and image context compression ([#1510](https://github.com/openai/openai-java/issues/1510)) ([86a19f6](https://github.com/openai/openai-java/commit/86a19f668c29e67ea4de71457d0d75674f8ea9fd))
+* **api:** fix the Ruby ChatKit thread deletion example ([#1508](https://github.com/openai/openai-java/issues/1508)) ([e7c8d56](https://github.com/openai/openai-java/commit/e7c8d567e5993592b7f6fce8e7c0181f3a158240))
+* **api:** mask the signing secret in the external storage example ([#1507](https://github.com/openai/openai-java/issues/1507)) ([9909810](https://github.com/openai/openai-java/commit/9909810ad71dfe332c9c502c113ab86510d2bbc5))
+* **api:** use native constants for fixed schema values ([#1509](https://github.com/openai/openai-java/issues/1509)) ([d898ae4](https://github.com/openai/openai-java/commit/d898ae4ee0fd72840eddf9fd2141f2f318b58930))
+
+
+### Documentation
+
+* fix Java SDK v5 examples ([#1506](https://github.com/openai/openai-java/issues/1506)) ([ce9b9d6](https://github.com/openai/openai-java/commit/ce9b9d60f9d3befcabb8ee5c9d60a977eb42a814))
+
+
+### Build System
+
+* bump org.jetbrains.dokka in / ([#1433](https://github.com/openai/openai-java/issues/1433)) ([6f9dad4](https://github.com/openai/openai-java/commit/6f9dad446549c243bb46fbbcf3395bb69075b00b))
+* bump org.jetbrains.kotlin:kotlin-build-tools-impl in / ([#1502](https://github.com/openai/openai-java/issues/1502)) ([d984aee](https://github.com/openai/openai-java/commit/d984aee7780876ef75c8c8e7bbb84446707f60d6))
+
 ## [5.0.0](https://github.com/openai/openai-java/compare/v4.119.0...v5.0.0) (2026-12-06)
 
 
