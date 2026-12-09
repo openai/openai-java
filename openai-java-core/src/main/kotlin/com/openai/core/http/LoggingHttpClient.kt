@@ -273,6 +273,9 @@ private class LoggingHttpRequestBody(
 
     override fun <T> beforeTransport(action: () -> T): T = body.beforeMultipartTransport(action)
 
+    override fun registerCancellation(cancel: (Throwable) -> Unit): AutoCloseable? =
+        body.onUploadCancellation(cancel)
+
     private val charset by lazy { parseCharset(body.contentType()) }
 
     override fun writeTo(outputStream: OutputStream) {

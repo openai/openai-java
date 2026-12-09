@@ -9,11 +9,12 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.TimeUnit;
 
 public final class HttpOkHttpRuntimeProbe {
     private HttpOkHttpRuntimeProbe() {}
 
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) throws Exception {
         RuntimeProbe.requireNoFullClient();
         RuntimeProbe.requireResponsesClient();
         RuntimeProbe.requireAbsent("com.openai.responses.okhttp.OpenAIResponsesOkHttpClient");
@@ -26,15 +27,20 @@ public final class HttpOkHttpRuntimeProbe {
                     .baseUrl(server.baseUrl())
                     .addPathSegment("probe")
                     .build();
-            try (HttpResponse response = transport.execute(request)) {
-                if (response.statusCode() != 200
-                        || !"probe-id".equals(response.requestId().orElse(""))) {
-                    throw new IllegalStateException("OkHttp transport lost the fixture status or request ID");
-                }
-            }
+            verifyResponse(transport.execute(request));
+            verifyResponse(transport.executeAsync(request).get(10, TimeUnit.SECONDS));
         }
 
         System.out.printf("Exercised openai-java-http-okhttp on Java %s.%n", System.getProperty("java.version"));
+    }
+
+    private static void verifyResponse(HttpResponse response) {
+        try (HttpResponse received = response) {
+            if (received.statusCode() != 200
+                    || !"probe-id".equals(received.requestId().orElse(""))) {
+                throw new IllegalStateException("OkHttp transport lost the fixture status or request ID");
+            }
+        }
     }
 
     static final class LocalServer implements AutoCloseable {

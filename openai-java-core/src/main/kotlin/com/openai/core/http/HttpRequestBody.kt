@@ -58,4 +58,7 @@ interface HttpRequestBody : AutoCloseable {
 /** Internal coordination shared by a multipart body and SDK body wrappers. */
 internal interface MultipartTransportGuard {
     fun <T> beforeTransport(action: () -> T): T
+
+    /** Keep the call cancellable until the attempt fails or its response is closed. */
+    fun registerCancellation(cancel: (Throwable) -> Unit): AutoCloseable?
 }
