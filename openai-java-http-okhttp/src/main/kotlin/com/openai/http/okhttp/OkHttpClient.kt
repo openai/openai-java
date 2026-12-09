@@ -9,6 +9,7 @@ import com.openai.core.http.HttpRequest
 import com.openai.core.http.HttpRequestBody
 import com.openai.core.http.HttpResponse
 import com.openai.core.http.ProxyAuthenticator
+import com.openai.core.http.uploadCancellationRegistrar
 import com.openai.errors.OpenAIIoException
 import java.io.FilterInputStream
 import java.io.IOException
@@ -42,6 +43,14 @@ import okhttp3.Response
 import okio.BufferedSink
 import okio.buffer
 import okio.sink
+
+// A pinned 5.0.0 runtime has no registrar. Guard only the lookup, never the handler itself.
+private val onUploadCancellation: HttpRequestBody?.((Throwable) -> Unit) -> AutoCloseable? =
+    try {
+        uploadCancellationRegistrar
+    } catch (_: NoSuchMethodError) {
+        { _ -> null }
+    }
 
 class OkHttpClient
 private constructor(
@@ -133,15 +142,37 @@ private constructor(
     ): CompletableFuture<HttpResponse> {
         val future = CompletableFuture<HttpResponse>()
 
-        future.whenComplete { _, _ -> request.body?.close() }
+        future.whenComplete { _, failure ->
+            try {
+                request.body?.close()
+            } catch (closeFailure: Throwable) {
+                // Java 8 drops exceptions thrown by whenComplete on a cancelled future.
+                if (failure !is CancellationException) throw closeFailure
+                if (failure !== closeFailure) failure.addSuppressed(closeFailure)
+            }
+        }
         try {
             val call = newCall(request, requestOptions)
-            future.whenComplete { _, e -> if (e is CancellationException) call.cancel() }
+            val awaitingResponse = java.util.concurrent.atomic.AtomicBoolean(true)
+            val cancellationRegistration =
+                request.body.onUploadCancellation { failure ->
+                    // Even a losing completeExceptionally can run response readers inline.
+                    // Once onResponse owns completion, interrupt the read directly.
+                    if (awaitingResponse.getAndSet(false)) {
+                        future.completeExceptionally(failure)
+                    } else {
+                        call.cancel()
+                    }
+                }
+            future.whenComplete { _, failure ->
+                if (failure != null) cancellationRegistration?.close()
+                if (failure is CancellationException) call.cancel()
+            }
             call.enqueue(
                 object : Callback {
                     override fun onResponse(call: Call, response: Response) {
-                        val httpResponse = response.toHttpResponse(call)
-                        if (!future.complete(httpResponse)) {
+                        val httpResponse = response.toHttpResponse(call, cancellationRegistration)
+                        if (!awaitingResponse.getAndSet(false) || !future.complete(httpResponse)) {
                             httpResponse.close()
                         }
                     }
@@ -586,7 +617,10 @@ private fun RequestBody.toHttpRequestBody(): HttpRequestBody {
     }
 }
 
-private fun Response.toHttpResponse(call: Call? = null): HttpResponse {
+private fun Response.toHttpResponse(
+    call: Call? = null,
+    cancellationRegistration: AutoCloseable? = null,
+): HttpResponse {
     val headers = headers.toHeaders()
     // Proxy CONNECT authentication responses can be bodyless; headers must remain accessible.
     val input by lazy {
@@ -613,6 +647,7 @@ private fun Response.toHttpResponse(call: Call? = null): HttpResponse {
                     body!!.close()
                 } finally {
                     lock.unlock()
+                    cancellationRegistration?.close()
                 }
             }
         }

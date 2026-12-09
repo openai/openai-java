@@ -191,6 +191,7 @@ private constructor(
     private val closed = AtomicBoolean()
     private val cancellationLock = Any()
     private var cancelled = false
+    private var cancelTransport: ((Throwable) -> Unit)? = null
 
     override fun <T> beforeTransport(action: () -> T): T =
         synchronized(cancellationLock) {
@@ -198,16 +199,33 @@ private constructor(
             action()
         }
 
-    fun cancel(failure: Throwable) =
-        synchronized(cancellationLock) {
-            cancelled = true
-            // Cancellation is terminal: no transport can take ownership of direct parts later.
+    override fun registerCancellation(cancel: (Throwable) -> Unit): AutoCloseable {
+        beforeTransport { cancelTransport = cancel }
+        return AutoCloseable {
+            synchronized(cancellationLock) {
+                // A retry may already have registered the next attempt.
+                if (cancelTransport === cancel) cancelTransport = null
+            }
+        }
+    }
+
+    fun cancel(failure: Throwable) {
+        val abort =
+            synchronized(cancellationLock) {
+                cancelled = true
+                cancelTransport.also { cancelTransport = null }
+            }
+        // Run callbacks outside the lock and preserve the original cancellation for cleanup errors.
+        try {
+            abort?.invoke(failure)
+        } finally {
             try {
                 close()
             } catch (closeFailure: Throwable) {
                 if (closeFailure !== failure) failure.addSuppressed(closeFailure)
             }
         }
+    }
 
     private val boundaryBytes: ByteArray = boundary.toByteArray()
     private val contentType = "multipart/form-data; boundary=$boundary"
@@ -377,6 +395,16 @@ private constructor(
 @JvmSynthetic
 internal fun <T> HttpRequestBody?.beforeMultipartTransport(action: () -> T): T =
     if (this is MultipartTransportGuard) beforeTransport(action) else action()
+
+/** Let the transport look up this capability without running a cancellation handler. */
+@get:JvmSynthetic
+internal val uploadCancellationRegistrar: HttpRequestBody?.((Throwable) -> Unit) -> AutoCloseable?
+    get() = HttpRequestBody?::onUploadCancellation
+
+/** Register the active upload's cancellation handler. Closing the handle unregisters it. */
+@JvmSynthetic
+internal fun HttpRequestBody?.onUploadCancellation(cancel: (Throwable) -> Unit): AutoCloseable? =
+    (this as? MultipartTransportGuard)?.registerCancellation(cancel)
 
 @JvmSynthetic
 internal fun HttpRequestBody?.cancelMultipart(failure: Throwable) {
