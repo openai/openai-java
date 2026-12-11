@@ -1105,6 +1105,18 @@
       "mode": "100644",
       "sha256": "12b94effab2575d6933c622507efcf4d60c7579a9ef36e9197b3ed0b100269d7"
     },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/textwatermarking/ProjectTextWatermarking.kt": {
+      "mode": "100644",
+      "sha256": "62b23462daafa0be8952f239b926f74d2e3b72c7781c1d51125a31f115da2474"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/textwatermarking/TextWatermarkingRetrieveParams.kt": {
+      "mode": "100644",
+      "sha256": "11a061378bb7670a3f4b9b5663c060b29fbd80143db1c27375a11885ecb9c438"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/textwatermarking/TextWatermarkingUpdateParams.kt": {
+      "mode": "100644",
+      "sha256": "e06610eaf6a228e06cff31a307412f0f621363be423e01c5598d677b0204c833"
+    },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/users/ProjectUser.kt": {
       "mode": "100644",
       "sha256": "677f0b51e03919d03f5e2380af8d697c1748ead86276254501e9c26c524cf124"
@@ -1300,6 +1312,18 @@
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/spendlimit/SpendLimitUpdateParams.kt": {
       "mode": "100644",
       "sha256": "1b23c628db8eedb57a2a9b93df1724ec7bd4eea77eb44bb86d34fa3ab8a566ea"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/textwatermarking/OrganizationTextWatermarking.kt": {
+      "mode": "100644",
+      "sha256": "56e5884363ee3e00554637747d84fea5d9bcd4cad3070977883bc5adf29f398d"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/textwatermarking/TextWatermarkingRetrieveParams.kt": {
+      "mode": "100644",
+      "sha256": "9a4bafbc84cf4fcec825b00e4862c4d39b5d6173ddcdd52d7e51acff8def87a6"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/textwatermarking/TextWatermarkingUpdateParams.kt": {
+      "mode": "100644",
+      "sha256": "726d83cc0abc5e4f1c30adc18212a7b7878c5a5a3f261812fe9c545e317858b7"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/CostQuantityUnit.kt": {
       "mode": "100644",
@@ -6843,11 +6867,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/OrganizationServiceAsync.kt": {
       "mode": "100644",
-      "sha256": "16e840686cf73f83c4c1c7808e1fa3d1c2b48b06d12aa92465310452ac95859f"
+      "sha256": "3dca83f857d65e89366c7cc3bc72d0e5fcd2a766ea58043926f5bcd871b26292"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/OrganizationServiceAsyncImpl.kt": {
       "mode": "100644",
-      "sha256": "86db5d210f77a6867d29d333b0b240ccf6243875141b6e66b6f8cb51f991e58f"
+      "sha256": "7d77f6fedef81a31f670cdf3dcb8ac356a4bc7b0f9a27cff251a75f489f4c516"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/AdminApiKeyServiceAsync.kt": {
       "mode": "100644",
@@ -6931,11 +6955,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/ProjectServiceAsync.kt": {
       "mode": "100644",
-      "sha256": "cf5833d625e81313ab000c1f03dbbad1721eec601243a5e544441a1acaaf9446"
+      "sha256": "949b2ea6468e9f4f446713b5844d08d5f229f3c56df0d0bba7567409f2a4cdd3"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/ProjectServiceAsyncImpl.kt": {
       "mode": "100644",
-      "sha256": "6d37ed5370a515807dde80d407099b47a8f67c0ea040e0f145b68fc343bb2bf9"
+      "sha256": "5c804e03b5f528a4047e28f200088ce4853466cf50e94507174b7f16d388da59"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/RoleServiceAsync.kt": {
       "mode": "100644",
@@ -6968,6 +6992,14 @@
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/SpendLimitServiceAsyncImpl.kt": {
       "mode": "100644",
       "sha256": "11003c164def65ccf2ba8f910d52e1a87b80b5aea3e0561bbd59226f3a5b1df8"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/TextWatermarkingServiceAsync.kt": {
+      "mode": "100644",
+      "sha256": "d332913f1095621f373e392adf7127b724b4dfa8a4cb9ee1a2320672d1e2f174"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/TextWatermarkingServiceAsyncImpl.kt": {
+      "mode": "100644",
+      "sha256": "d9d983e6b9e346b95aca3080485922fb124d12434e6a6aa5f6e4cfae71ea4829"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/UsageServiceAsync.kt": {
       "mode": "100644",
@@ -7128,6 +7160,14 @@
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/projects/SpendLimitServiceAsyncImpl.kt": {
       "mode": "100644",
       "sha256": "9aa3d801e4538e4817225b7bbf47d1aa89904b2f6fe89e2d06ef8664f730618c"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/projects/TextWatermarkingServiceAsync.kt": {
+      "mode": "100644",
+      "sha256": "361a5048eb758d5f4c55126467fe3e2f60a2ea0bf2d78855f7f943084046d7fb"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/projects/TextWatermarkingServiceAsyncImpl.kt": {
+      "mode": "100644",
+      "sha256": "1819e3db16b51f12a00588b56414e59c3d1525eec8fdb305343b7781e8fc5101"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/projects/UserServiceAsync.kt": {
       "mode": "100644",
@@ -7923,11 +7963,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/OrganizationService.kt": {
       "mode": "100644",
-      "sha256": "1e9d8c3ef64a33e234ceef631a35fd4d2ba8c6ba968b4ced10605215fb943056"
+      "sha256": "4c1e7c5bb6a091edfbeddad8b05c351a13480152b8102b8b964544fcd24fb8d5"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/OrganizationServiceImpl.kt": {
       "mode": "100644",
-      "sha256": "fde96321e4b26de488885089833c6751b9ed19a1b50ca34e98922d6f08e4e6bb"
+      "sha256": "61ad37d742ebe1105eb5de8a2ea9fc4bea8c1026bc72b243086c819de6f85f2e"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/AdminApiKeyService.kt": {
       "mode": "100644",
@@ -8011,11 +8051,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/ProjectService.kt": {
       "mode": "100644",
-      "sha256": "cb05c7a99344bf85f44e461f9eccc51a7a26f4eec070748837e35d5758b6766e"
+      "sha256": "c4f05258135e90a968763869dae397d72a601b242ed0e5c9d6df20552e45a596"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/ProjectServiceImpl.kt": {
       "mode": "100644",
-      "sha256": "154be82b4f9611f1fc9adb523ad261953c22c61c5958cac3e931e2d25554d1dd"
+      "sha256": "c348fcd6318fc20326cd59a178f65d4c6e8969dbc888e99a9a6f01109f0cdc45"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/RoleService.kt": {
       "mode": "100644",
@@ -8048,6 +8088,14 @@
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/SpendLimitServiceImpl.kt": {
       "mode": "100644",
       "sha256": "ebbc8e5a8d291567b0c954971d780d03f2f030054c03870bf5984832d2d25987"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/TextWatermarkingService.kt": {
+      "mode": "100644",
+      "sha256": "80f4e08794ec1d68f7a37153038524d7c267c69cc0e1f136e0c4a635e317c957"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/TextWatermarkingServiceImpl.kt": {
+      "mode": "100644",
+      "sha256": "97b89e62421b0af32fb3aac217f1f30bb6949ca44696c1b0b31e834165caedf8"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/UsageService.kt": {
       "mode": "100644",
@@ -8208,6 +8256,14 @@
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/projects/SpendLimitServiceImpl.kt": {
       "mode": "100644",
       "sha256": "a5b348394dcc108eebb91223ff746d5b3b03626582808df9be35f15fa40d5554"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/projects/TextWatermarkingService.kt": {
+      "mode": "100644",
+      "sha256": "710c6978e4858ecc02d7f295ff4184bf46f9ebdc763106fea38c1de216c7605f"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/projects/TextWatermarkingServiceImpl.kt": {
+      "mode": "100644",
+      "sha256": "d553b38f2253b12c75e119a893a7b33774c1bade1a6c81383be324dc5db80938"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/projects/UserService.kt": {
       "mode": "100644",
@@ -9669,6 +9725,18 @@
       "mode": "100644",
       "sha256": "81a7618b30b3092c64d564d3ecf959df3bb01f41a6c21ecfc04db85b457f8ce9"
     },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/projects/textwatermarking/ProjectTextWatermarkingTest.kt": {
+      "mode": "100644",
+      "sha256": "60dfd5f9e342c507bc07cf8a4cbdee3fc94f389243d663ea6ca83231043053d4"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/projects/textwatermarking/TextWatermarkingRetrieveParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "9642025650c81a2304a6cbac525abf5b6ece36b6bfee62d1d50c642387e0d393"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/projects/textwatermarking/TextWatermarkingUpdateParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "7fc3df8646f55249e488626b2928a446ad81a928a10928f47ff768c4c61b0af7"
+    },
     "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/projects/users/ProjectUserTest.kt": {
       "mode": "100644",
       "sha256": "a351cd9c32c718c73c4ebbc3e2db16bcec3d7c5cc10730a55eaa1c2e11be1ab7"
@@ -9832,6 +9900,18 @@
     "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/spendlimit/SpendLimitUpdateParamsTest.kt": {
       "mode": "100644",
       "sha256": "0a779c4e5ed106292d74c25a25942355ff73a640e7709a3b2391e0c1791bdfa2"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/textwatermarking/OrganizationTextWatermarkingTest.kt": {
+      "mode": "100644",
+      "sha256": "a849dd2fb3e96e40f22b64af73d4a3be64c5d39503609b531a1b27cf42dd705f"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/textwatermarking/TextWatermarkingRetrieveParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "a21e3fc037c2e24a85f6a8a0515183bd149c44929699d1d73ca3986afa2f5c8e"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/textwatermarking/TextWatermarkingUpdateParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "3687a2bc9527fc48ff80099e5d85b2546ffc6efa713f76acc5e2a52d3eb6b42d"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/usage/UsageAudioSpeechesParamsTest.kt": {
       "mode": "100644",
@@ -14821,6 +14901,10 @@
       "mode": "100644",
       "sha256": "9ccb37da33b03abba93758b2d9efd0afed4b97c79524bad084eec4171bd44f53"
     },
+    "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/TextWatermarkingServiceAsyncTest.kt": {
+      "mode": "100644",
+      "sha256": "1250b2d1ac2e7aaaaacebd024a74dbe209ac4638bcd2e500846fd7cd8539d8d7"
+    },
     "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/UsageServiceAsyncTest.kt": {
       "mode": "100644",
       "sha256": "66626a1bd607d52375c64d1a08c55b63f1d3b507e121bb54263294cdb7a85bc1"
@@ -14944,6 +15028,10 @@
     "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/projects/SpendLimitServiceAsyncTest.kt": {
       "mode": "100644",
       "sha256": "63f584e9fbe121107bb0d806fec74579cada81a5f5f0e66c631162b4128a1897"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/projects/TextWatermarkingServiceAsyncTest.kt": {
+      "mode": "100644",
+      "sha256": "893bd384ff91810edcb98dd6d84cac53cdd35a506a903f0fe4f8a3ec26c0c9d3"
     },
     "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/projects/UserServiceAsyncPaginationContractTest.kt": {
       "mode": "100644",
@@ -15589,6 +15677,10 @@
       "mode": "100644",
       "sha256": "d582e5a2e5d34abaeddeca90f830fe43b1889c6dcfe8a0a5b831ee2dc3b2541b"
     },
+    "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/TextWatermarkingServiceTest.kt": {
+      "mode": "100644",
+      "sha256": "91738b0c1d5fd09b0152ae367acfc928fc65e0a0dacec98578121c3d48fa2f5a"
+    },
     "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/UsageServiceTest.kt": {
       "mode": "100644",
       "sha256": "9f5ed62d5ef9036da693dedc5e2d32463d0a1d6721bf3e79d880f41defd14f76"
@@ -15712,6 +15804,10 @@
     "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/projects/SpendLimitServiceTest.kt": {
       "mode": "100644",
       "sha256": "7cec4b5a8b0b15b501453f100401b98daf9030f23e3f593b11ba742cc2e8bff9"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/projects/TextWatermarkingServiceTest.kt": {
+      "mode": "100644",
+      "sha256": "49f8c82db3cbbc1b9daaccf8d83e3110a6c9614f8dc82577a6d9a92fd455c3e8"
     },
     "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/projects/UserServicePaginationContractTest.kt": {
       "mode": "100644",
