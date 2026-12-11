@@ -25,6 +25,7 @@ import com.openai.services.async.admin.organization.projects.ServiceAccountServi
 import com.openai.services.async.admin.organization.projects.ServiceTierSettingServiceAsync
 import com.openai.services.async.admin.organization.projects.SpendAlertServiceAsync
 import com.openai.services.async.admin.organization.projects.SpendLimitServiceAsync
+import com.openai.services.async.admin.organization.projects.TextWatermarkingServiceAsync
 import com.openai.services.async.admin.organization.projects.UserServiceAsync
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
@@ -83,6 +84,9 @@ interface ProjectServiceAsync {
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     fun health(): HealthServiceAsync =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
+    fun textWatermarking(): TextWatermarkingServiceAsync =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     /**
@@ -292,6 +296,11 @@ interface ProjectServiceAsync {
             )
 
         fun health(): HealthServiceAsync.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
+        fun textWatermarking(): TextWatermarkingServiceAsync.WithRawResponse =
             throw UnsupportedOperationException(
                 "Subservice is not supported by this implementation"
             )

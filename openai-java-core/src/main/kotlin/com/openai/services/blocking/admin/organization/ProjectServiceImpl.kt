@@ -51,6 +51,8 @@ import com.openai.services.blocking.admin.organization.projects.SpendAlertServic
 import com.openai.services.blocking.admin.organization.projects.SpendAlertServiceImpl
 import com.openai.services.blocking.admin.organization.projects.SpendLimitService
 import com.openai.services.blocking.admin.organization.projects.SpendLimitServiceImpl
+import com.openai.services.blocking.admin.organization.projects.TextWatermarkingService
+import com.openai.services.blocking.admin.organization.projects.TextWatermarkingServiceImpl
 import com.openai.services.blocking.admin.organization.projects.UserService
 import com.openai.services.blocking.admin.organization.projects.UserServiceImpl
 import java.util.function.Consumer
@@ -101,6 +103,10 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
 
     private val health: HealthService by lazy { HealthServiceImpl(clientOptions) }
 
+    private val textWatermarking: TextWatermarkingService by lazy {
+        TextWatermarkingServiceImpl(clientOptions)
+    }
+
     override fun withRawResponse(): ProjectService.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): ProjectService =
@@ -133,6 +139,8 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
     override fun certificates(): CertificateService = certificates
 
     override fun health(): HealthService = health
+
+    override fun textWatermarking(): TextWatermarkingService = textWatermarking
 
     override fun create(params: ProjectCreateParams, requestOptions: RequestOptions): Project =
         // post /organization/projects
@@ -216,6 +224,10 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
             HealthServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val textWatermarking: TextWatermarkingService.WithRawResponse by lazy {
+            TextWatermarkingServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): ProjectService.WithRawResponse =
@@ -252,6 +264,8 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
         override fun certificates(): CertificateService.WithRawResponse = certificates
 
         override fun health(): HealthService.WithRawResponse = health
+
+        override fun textWatermarking(): TextWatermarkingService.WithRawResponse = textWatermarking
 
         private val createHandler: Handler<Project> = jsonHandler<Project>(clientOptions.jsonMapper)
 

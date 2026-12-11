@@ -49,6 +49,8 @@ import com.openai.services.blocking.admin.organization.SpendAlertService
 import com.openai.services.blocking.admin.organization.SpendAlertServiceImpl
 import com.openai.services.blocking.admin.organization.SpendLimitService
 import com.openai.services.blocking.admin.organization.SpendLimitServiceImpl
+import com.openai.services.blocking.admin.organization.TextWatermarkingService
+import com.openai.services.blocking.admin.organization.TextWatermarkingServiceImpl
 import com.openai.services.blocking.admin.organization.UsageService
 import com.openai.services.blocking.admin.organization.UsageServiceImpl
 import com.openai.services.blocking.admin.organization.UserService
@@ -110,6 +112,10 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
         ApiKeySettingServiceImpl(clientOptions)
     }
 
+    private val textWatermarking: TextWatermarkingService by lazy {
+        TextWatermarkingServiceImpl(clientOptions)
+    }
+
     override fun withRawResponse(): OrganizationService.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): OrganizationService =
@@ -152,6 +158,8 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
     override fun serviceTierSettings(): ServiceTierSettingService = serviceTierSettings
 
     override fun apiKeySettings(): ApiKeySettingService = apiKeySettings
+
+    override fun textWatermarking(): TextWatermarkingService = textWatermarking
 
     override fun retrieve(
         params: OrganizationRetrieveParams,
@@ -246,6 +254,10 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
             ApiKeySettingServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val textWatermarking: TextWatermarkingService.WithRawResponse by lazy {
+            TextWatermarkingServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): OrganizationService.WithRawResponse =
@@ -291,6 +303,8 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
             serviceTierSettings
 
         override fun apiKeySettings(): ApiKeySettingService.WithRawResponse = apiKeySettings
+
+        override fun textWatermarking(): TextWatermarkingService.WithRawResponse = textWatermarking
 
         private val retrieveHandler: Handler<OrganizationProfile> =
             jsonHandler<OrganizationProfile>(clientOptions.jsonMapper)
