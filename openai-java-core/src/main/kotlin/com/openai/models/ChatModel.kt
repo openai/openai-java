@@ -24,6 +24,8 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
 
         @JvmField val GPT_6_2_ASTRA = of("gpt-6.2-astra")
 
+        @JvmField val GPT_6_3_ASTRA = of("gpt-6.3-astra")
+
         @JvmField val GPT_6_1_SOL = of("gpt-6.1-sol")
 
         @JvmField val GPT_6_2_SOL = of("gpt-6.2-sol")
@@ -483,6 +485,7 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
     enum class Known {
         GPT_6_ASTRA,
         GPT_6_2_ASTRA,
+        GPT_6_3_ASTRA,
         GPT_6_1_SOL,
         GPT_6_2_SOL,
         GPT_6_1_TERRA,
@@ -791,6 +794,7 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
     enum class Value {
         GPT_6_ASTRA,
         GPT_6_2_ASTRA,
+        GPT_6_3_ASTRA,
         GPT_6_1_SOL,
         GPT_6_2_SOL,
         GPT_6_1_TERRA,
@@ -1100,6 +1104,7 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
         when (this) {
             GPT_6_ASTRA -> Value.GPT_6_ASTRA
             GPT_6_2_ASTRA -> Value.GPT_6_2_ASTRA
+            GPT_6_3_ASTRA -> Value.GPT_6_3_ASTRA
             GPT_6_1_SOL -> Value.GPT_6_1_SOL
             GPT_6_2_SOL -> Value.GPT_6_2_SOL
             GPT_6_1_TERRA -> Value.GPT_6_1_TERRA
@@ -1202,6 +1207,7 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
         when (this) {
             GPT_6_ASTRA -> Known.GPT_6_ASTRA
             GPT_6_2_ASTRA -> Known.GPT_6_2_ASTRA
+            GPT_6_3_ASTRA -> Known.GPT_6_3_ASTRA
             GPT_6_1_SOL -> Known.GPT_6_1_SOL
             GPT_6_2_SOL -> Known.GPT_6_2_SOL
             GPT_6_1_TERRA -> Known.GPT_6_1_TERRA

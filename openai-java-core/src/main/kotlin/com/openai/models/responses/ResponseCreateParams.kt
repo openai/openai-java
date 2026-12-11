@@ -730,14 +730,12 @@ private constructor(
         fun addInclude(include: ResponseIncludable) = apply { body.addInclude(include) }
 
         /**
-         * Text, image, or file inputs to the model, used to generate a response.
-         *
-         * Learn more:
-         * - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-         * - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-         * - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-         * - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-         * - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+         * Text, image, file, audio, or video inputs used to generate a response. Audio parts are
+         * accepted only in a user message's content array. For each `input_audio` part, supply
+         * exactly one of `audio_url` (a base64 data URL) or `file_id` (an uploaded audio file).
+         * Remote audio URLs are not supported. For video, set the same `execution` on `video_read`
+         * and each new `input_video_reference`. Use `file_id` for server execution or `video_id`
+         * for client execution.
          */
         fun input(input: Input) = apply { body.input(input) }
 
@@ -755,6 +753,11 @@ private constructor(
         /** Alias for calling [input] with `Input.ofResponse(response)`. */
         fun inputOfResponse(response: List<ResponseInputItem>) = apply {
             body.inputOfResponse(response)
+        }
+
+        /** Alias for calling [input] with `Input.ofMediaInputItemList(mediaInputItemList)`. */
+        fun inputOfMediaInputItemList(mediaInputItemList: List<ResponseMediaInputItem>) = apply {
+            body.inputOfMediaInputItemList(mediaInputItemList)
         }
 
         /**
@@ -859,7 +862,7 @@ private constructor(
         fun metadata(metadata: JsonField<Metadata>) = apply { body.metadata(metadata) }
 
         /**
-         * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide range
+         * Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a wide range
          * of models with different capabilities, performance characteristics, and price points.
          * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
          * compare available models.
@@ -1484,6 +1487,9 @@ private constructor(
             codeInterpreterToolAuto: Tool.CodeInterpreter.Container.CodeInterpreterToolAuto
         ) = apply { body.addCodeInterpreterTool(codeInterpreterToolAuto) }
 
+        /** Alias for calling [addTool] with `Tool.ofClock(clock)`. */
+        fun addTool(clock: ClockTool) = apply { body.addTool(clock) }
+
         /** Alias for calling [addTool] with `Tool.ofProgrammaticToolCalling()`. */
         fun addToolProgrammaticToolCalling() = apply { body.addToolProgrammaticToolCalling() }
 
@@ -1522,6 +1528,21 @@ private constructor(
 
         /** Alias for calling [addTool] with `Tool.ofApplyPatch(applyPatch)`. */
         fun addTool(applyPatch: ApplyPatchTool) = apply { body.addTool(applyPatch) }
+
+        /** Alias for calling [addTool] with `Tool.ofVideoRead(videoRead)`. */
+        fun addTool(videoRead: ResponseVideoReadTool) = apply { body.addTool(videoRead) }
+
+        /**
+         * Alias for calling [addTool] with the following:
+         * ```java
+         * ResponseVideoReadTool.builder()
+         *     .execution(execution)
+         *     .build()
+         * ```
+         */
+        fun addVideoReadTool(execution: ResponseVideoReadTool.Execution) = apply {
+            body.addVideoReadTool(execution)
+        }
 
         /**
          * An integer between 0 and 20 specifying the maximum number of most likely tokens to return
@@ -2047,15 +2068,12 @@ private constructor(
         fun includeOrThrow(): List<ResponseIncludable> = include.getRequired("include")
 
         /**
-         * Text, image, or file inputs to the model, used to generate a response.
-         *
-         * Learn more:
-         * - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-         * - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-         * - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-         * - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-         * - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
-         *   Returns empty if the JSON property is missing or null.
+         * Text, image, file, audio, or video inputs used to generate a response. Audio parts are
+         * accepted only in a user message's content array. For each `input_audio` part, supply
+         * exactly one of `audio_url` (a base64 data URL) or `file_id` (an uploaded audio file).
+         * Remote audio URLs are not supported. For video, set the same `execution` on `video_read`
+         * and each new `input_video_reference`. Use `file_id` for server execution or `video_id`
+         * for client execution. Returns empty if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -2136,7 +2154,7 @@ private constructor(
         fun metadataOrThrow(): Metadata = metadata.getRequired("metadata")
 
         /**
-         * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide range
+         * Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a wide range
          * of models with different capabilities, performance characteristics, and price points.
          * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
          * compare available models. Returns empty if the JSON property is missing or null.
@@ -3193,15 +3211,12 @@ private constructor(
             }
 
             /**
-             * Text, image, or file inputs to the model, used to generate a response.
-             *
-             * Learn more:
-             * - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-             * - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-             * - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-             * - [Conversation
-             *   state](https://developers.openai.com/api/docs/guides/conversation-state)
-             * - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+             * Text, image, file, audio, or video inputs used to generate a response. Audio parts
+             * are accepted only in a user message's content array. For each `input_audio` part,
+             * supply exactly one of `audio_url` (a base64 data URL) or `file_id` (an uploaded audio
+             * file). Remote audio URLs are not supported. For video, set the same `execution` on
+             * `video_read` and each new `input_video_reference`. Use `file_id` for server execution
+             * or `video_id` for client execution.
              */
             fun input(input: Input) = input(JsonField.of(input))
 
@@ -3220,6 +3235,10 @@ private constructor(
             /** Alias for calling [input] with `Input.ofResponse(response)`. */
             fun inputOfResponse(response: List<ResponseInputItem>) =
                 input(Input.ofResponse(response))
+
+            /** Alias for calling [input] with `Input.ofMediaInputItemList(mediaInputItemList)`. */
+            fun inputOfMediaInputItemList(mediaInputItemList: List<ResponseMediaInputItem>) =
+                input(Input.ofMediaInputItemList(mediaInputItemList))
 
             /**
              * A system (or developer) message inserted into the model's context.
@@ -3326,7 +3345,7 @@ private constructor(
             fun metadata(metadata: JsonField<Metadata>) = apply { this.metadata = metadata }
 
             /**
-             * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide
+             * Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a wide
              * range of models with different capabilities, performance characteristics, and price
              * points. Refer to the [model guide](https://developers.openai.com/api/docs/models) to
              * browse and compare available models.
@@ -3907,6 +3926,9 @@ private constructor(
                     )
                 )
 
+            /** Alias for calling [addTool] with `Tool.ofClock(clock)`. */
+            fun addTool(clock: ClockTool) = addTool(Tool.ofClock(clock))
+
             /** Alias for calling [addTool] with `Tool.ofProgrammaticToolCalling()`. */
             fun addToolProgrammaticToolCalling() = addTool(Tool.ofProgrammaticToolCalling())
 
@@ -3945,6 +3967,20 @@ private constructor(
 
             /** Alias for calling [addTool] with `Tool.ofApplyPatch(applyPatch)`. */
             fun addTool(applyPatch: ApplyPatchTool) = addTool(Tool.ofApplyPatch(applyPatch))
+
+            /** Alias for calling [addTool] with `Tool.ofVideoRead(videoRead)`. */
+            fun addTool(videoRead: ResponseVideoReadTool) = addTool(Tool.ofVideoRead(videoRead))
+
+            /**
+             * Alias for calling [addTool] with the following:
+             * ```java
+             * ResponseVideoReadTool.builder()
+             *     .execution(execution)
+             *     .build()
+             * ```
+             */
+            fun addVideoReadTool(execution: ResponseVideoReadTool.Execution) =
+                addTool(ResponseVideoReadTool.builder().execution(execution).build())
 
             /**
              * An integer between 0 and 20 specifying the maximum number of most likely tokens to
@@ -5913,14 +5949,12 @@ private constructor(
     }
 
     /**
-     * Text, image, or file inputs to the model, used to generate a response.
-     *
-     * Learn more:
-     * - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-     * - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-     * - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-     * - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-     * - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+     * Text, image, file, audio, or video inputs used to generate a response. Audio parts are
+     * accepted only in a user message's content array. For each `input_audio` part, supply exactly
+     * one of `audio_url` (a base64 data URL) or `file_id` (an uploaded audio file). Remote audio
+     * URLs are not supported. For video, set the same `execution` on `video_read` and each new
+     * `input_video_reference`. Use `file_id` for server execution or `video_id` for client
+     * execution.
      */
     @JsonDeserialize(using = Input.Deserializer::class)
     @JsonSerialize(using = Input.Serializer::class)
@@ -5928,24 +5962,49 @@ private constructor(
     private constructor(
         private val text: String? = null,
         private val response: List<ResponseInputItem>? = null,
+        private val mediaInputItemList: List<ResponseMediaInputItem>? = null,
         private val _json: JsonValue? = null,
     ) {
 
-        /** A text input to the model, equivalent to a text input with the `user` role. */
         fun text(): Optional<String> = Optional.ofNullable(text)
 
-        /** A list of one or many input items to the model, containing different content types. */
+        /**
+         * A message input to the model with a role indicating instruction following hierarchy.
+         * Instructions given with the `developer` or `system` role take precedence over
+         * instructions given with the `user` role. Messages with the `assistant` role are presumed
+         * to have been generated by the model in previous interactions.
+         */
         fun response(): Optional<List<ResponseInputItem>> = Optional.ofNullable(response)
+
+        /**
+         * An input item for response creation or compaction, including user media and replay of
+         * client or hosted video reads.
+         */
+        fun mediaInputItemList(): Optional<List<ResponseMediaInputItem>> =
+            Optional.ofNullable(mediaInputItemList)
 
         fun isText(): Boolean = text != null
 
         fun isResponse(): Boolean = response != null
 
-        /** A text input to the model, equivalent to a text input with the `user` role. */
+        fun isMediaInputItemList(): Boolean = mediaInputItemList != null
+
         fun asText(): String = text.getOrThrow("text")
 
-        /** A list of one or many input items to the model, containing different content types. */
+        /**
+         * A message input to the model with a role indicating instruction following hierarchy.
+         * Instructions given with the `developer` or `system` role take precedence over
+         * instructions given with the `user` role. Messages with the `assistant` role are presumed
+         * to have been generated by the model in previous interactions.
+         */
         fun asResponse(): List<ResponseInputItem> = response.getOrThrow("response")
+
+        /**
+         * An input item for response creation or compaction, including user media and replay of
+         * client or hosted video reads.
+         */
+        fun asMediaInputItemList(): List<ResponseMediaInputItem> =
+            mediaInputItemList.getOrThrow("mediaInputItemList")
 
         fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -5982,6 +6041,7 @@ private constructor(
             when {
                 text != null -> visitor.visitText(text)
                 response != null -> visitor.visitResponse(response)
+                mediaInputItemList != null -> visitor.visitMediaInputItemList(mediaInputItemList)
                 else -> visitor.unknown(_json)
             }
 
@@ -6007,6 +6067,12 @@ private constructor(
 
                     override fun visitResponse(response: List<ResponseInputItem>) {
                         response.forEach { it.validate() }
+                    }
+
+                    override fun visitMediaInputItemList(
+                        mediaInputItemList: List<ResponseMediaInputItem>
+                    ) {
+                        mediaInputItemList.forEach { it.validate() }
                     }
                 }
             )
@@ -6036,6 +6102,10 @@ private constructor(
                     override fun visitResponse(response: List<ResponseInputItem>) =
                         response.sumOf { it.validity().toInt() }
 
+                    override fun visitMediaInputItemList(
+                        mediaInputItemList: List<ResponseMediaInputItem>
+                    ) = mediaInputItemList.sumOf { it.validity().toInt() }
+
                     override fun unknown(json: JsonValue?) = 0
                 }
             )
@@ -6048,45 +6118,69 @@ private constructor(
             return other is Input &&
                 text == other.text &&
                 response == other.response &&
-                (text != null || response != null || _json == other._json)
+                mediaInputItemList == other.mediaInputItemList &&
+                (text != null ||
+                    response != null ||
+                    mediaInputItemList != null ||
+                    _json == other._json)
         }
 
         override fun hashCode(): Int =
-            if (text == null && response == null) Objects.hash(_json)
-            else Objects.hash(text, response)
+            if (text == null && response == null && mediaInputItemList == null) Objects.hash(_json)
+            else Objects.hash(text, response, mediaInputItemList)
 
         override fun toString(): String =
             when {
                 text != null -> "Input{text=$text}"
                 response != null -> "Input{response=$response}"
+                mediaInputItemList != null -> "Input{mediaInputItemList=$mediaInputItemList}"
                 _json != null -> "Input{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid Input")
             }
 
         companion object {
 
-            /** A text input to the model, equivalent to a text input with the `user` role. */
             @JvmStatic fun ofText(text: String) = Input(text = text)
 
             /**
-             * A list of one or many input items to the model, containing different content types.
+             * A message input to the model with a role indicating instruction following hierarchy.
+             * Instructions given with the `developer` or `system` role take precedence over
+             * instructions given with the `user` role. Messages with the `assistant` role are
+             * presumed to have been generated by the model in previous interactions.
              */
             @JvmStatic
             fun ofResponse(response: List<ResponseInputItem>) =
                 Input(response = response.toImmutable())
+
+            /**
+             * An input item for response creation or compaction, including user media and replay of
+             * client or hosted video reads.
+             */
+            @JvmStatic
+            fun ofMediaInputItemList(mediaInputItemList: List<ResponseMediaInputItem>) =
+                Input(mediaInputItemList = mediaInputItemList.toImmutable())
         }
 
         /** An interface that defines how to map each variant of [Input] to a value of type [T]. */
         interface Visitor<out T> {
 
-            /** A text input to the model, equivalent to a text input with the `user` role. */
             fun visitText(text: String): T = unknown(JsonValue.from(text))
 
             /**
-             * A list of one or many input items to the model, containing different content types.
+             * A message input to the model with a role indicating instruction following hierarchy.
+             * Instructions given with the `developer` or `system` role take precedence over
+             * instructions given with the `user` role. Messages with the `assistant` role are
+             * presumed to have been generated by the model in previous interactions.
              */
             fun visitResponse(response: List<ResponseInputItem>): T =
                 unknown(JsonValue.from(response))
+
+            /**
+             * An input item for response creation or compaction, including user media and replay of
+             * client or hosted video reads.
+             */
+            fun visitMediaInputItemList(mediaInputItemList: List<ResponseMediaInputItem>): T =
+                unknown(JsonValue.from(mediaInputItemList))
 
             /**
              * Maps an unknown variant of [Input] to a value of type [T].
@@ -6110,6 +6204,19 @@ private constructor(
             override fun ObjectCodec.deserialize(node: JsonNode): Input {
                 val json = JsonValue.fromJsonNode(node)
 
+                if (node.isArray) {
+
+                    val items = ResponseMediaInputItem.Deserializer().deserializeList(this, node)
+                    if (items.all { it.isValid() }) {
+
+                        return if (items.all { it.isInput() }) {
+                            Input(response = items.map { it.asInput() }, _json = json)
+                        } else {
+                            Input(mediaInputItemList = items, _json = json)
+                        }
+                    }
+                }
+
                 val bestMatches =
                     sequenceOf(
                             tryDeserialize(node, jacksonTypeRef<String>())?.let {
@@ -6118,6 +6225,8 @@ private constructor(
                             tryDeserialize(node, jacksonTypeRef<List<ResponseInputItem>>())?.let {
                                 Input(response = it, _json = json)
                             },
+                            tryDeserialize(node, jacksonTypeRef<List<ResponseMediaInputItem>>())
+                                ?.let { Input(mediaInputItemList = it, _json = json) },
                         )
                         .filterNotNull()
                         .allMaxBy { it.validity() }
@@ -6145,6 +6254,8 @@ private constructor(
                 when {
                     value.text != null -> generator.writeObject(value.text)
                     value.response != null -> generator.writeObject(value.response)
+                    value.mediaInputItemList != null ->
+                        generator.writeObject(value.mediaInputItemList)
                     value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid Input")
                 }

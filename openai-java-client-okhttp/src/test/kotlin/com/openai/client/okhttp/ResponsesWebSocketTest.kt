@@ -1,6 +1,7 @@
 package com.openai.client.okhttp
 
 import com.fasterxml.jackson.databind.JsonNode
+import com.fasterxml.jackson.databind.node.ObjectNode
 import com.openai.core.http.ResponseWebSocketOptions
 import com.openai.core.http.WebSocketWriteNotAttempted
 import com.openai.core.jsonMapper
@@ -676,6 +677,65 @@ class ResponsesWebSocketTest {
                                 )
                                 .isEqualTo("response.completed")
                         }
+                    peer.await()
+                } finally {
+                    client.close()
+                }
+            }
+    }
+
+    @Test
+    fun `buffer commands and acknowledgments stay on the named lane`() {
+        val audio = """{"type":"input_audio","format":{"type":"audio/wav"}}"""
+        val commands =
+            listOf(
+                """{"type":"content_part_buffer.create","buffer_id":"b","content":$audio}""",
+                """{"type":"content_part_buffer.append","buffer_id":"b","data":"AA=="}""",
+                """{"type":"content_part_buffer.delete","buffer_id":"b"}""",
+            )
+        val acknowledgments =
+            listOf(
+                """{"type":"content_part_buffer.created","buffer_id":"b","stream_id":"voice","content":$audio,"expires_at":123}""",
+                """{"type":"content_part_buffer.appended","buffer_id":"b","stream_id":"voice","expires_at":123}""",
+                """{"type":"content_part_buffer.deleted","buffer_id":"b","stream_id":"voice"}""",
+            )
+        Peer { socket, _ ->
+                commands.forEachIndexed { i, command ->
+                    val expected = mapper.readTree(command) as ObjectNode
+                    expected.put("stream_id", "voice")
+                    assertThat(mapper.readTree(readMessage(socket))).isEqualTo(expected)
+                    send(socket, acknowledgments[i])
+                }
+                assertThat(socket.getInputStream().read()).isEqualTo(-1)
+            }
+            .use { peer ->
+                val client =
+                    OpenAIOkHttpClientAsync.builder().apiKey("fake-key").baseUrl(peer.url).build()
+                try {
+                    client.responses().connect().get(5, TimeUnit.SECONDS).use { connection ->
+                        connection.lane("voice").use { lane ->
+                            commands.forEachIndexed { i, command ->
+                                val conflict = mapper.readTree(command) as ObjectNode
+                                conflict.put("stream_id", "other")
+                                assertThatThrownBy {
+                                        lane.send(
+                                            mapper.treeToValue(
+                                                conflict,
+                                                ResponsesClientEvent::class.java,
+                                            )
+                                        )
+                                    }
+                                    .isInstanceOf(IllegalArgumentException::class.java)
+                                    .hasMessageContaining("stream_id")
+                                lane.send(
+                                    mapper.readValue(command, ResponsesClientEvent::class.java)
+                                )
+                                val ack = lane.receive().get(5, TimeUnit.SECONDS)
+                                assertThat(mapper.readTree(mapper.writeValueAsString(ack)))
+                                    .isEqualTo(mapper.readTree(acknowledgments[i]))
+                            }
+                        }
+                    }
                     peer.await()
                 } finally {
                     client.close()

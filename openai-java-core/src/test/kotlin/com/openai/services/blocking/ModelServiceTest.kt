@@ -20,7 +20,7 @@ internal class ModelServiceTest {
                 .build()
         val modelService = client.models()
 
-        val model = modelService.retrieve("gpt-6.2-astra")
+        val model = modelService.retrieve("gpt-6.3-astra")
 
         model.validate()
     }

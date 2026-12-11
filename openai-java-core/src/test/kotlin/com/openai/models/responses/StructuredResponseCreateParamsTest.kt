@@ -109,6 +109,7 @@ internal class StructuredResponseCreateParamsTest {
                 .type(WebSearchPreviewTool.Type.WEB_SEARCH_PREVIEW)
                 .build()
         private val COMPUTER_TOOL = ComputerTool.builder().build()
+        private val CLOCK_TOOL = ClockTool.builder().build()
         private val COMPUTER_USE_PREVIEW_TOOL =
             ComputerUsePreviewTool.builder()
                 .displayWidth(LONG)
@@ -147,6 +148,7 @@ internal class StructuredResponseCreateParamsTest {
                 DelegationWriteTestCase("input", PARAMS_INPUT),
                 DelegationWriteTestCase("input", JSON_FIELD),
                 DelegationWriteTestCase("input", STRING),
+                DelegationWriteTestCase("inputOfMediaInputItemList", LIST),
                 DelegationWriteTestCase("inputOfResponse", LIST),
                 DelegationWriteTestCase(
                     "accessPrograms",
@@ -261,11 +263,19 @@ internal class StructuredResponseCreateParamsTest {
                 DelegationWriteTestCase("addTool", FILE_SEARCH_TOOL),
                 DelegationWriteTestCase("addFileSearchTool", LIST),
                 DelegationWriteTestCase("addTool", COMPUTER_TOOL),
+                DelegationWriteTestCase("addTool", CLOCK_TOOL),
                 DelegationWriteTestCase("addTool", WEB_SEARCH_TOOL),
                 DelegationWriteTestCase("addTool", WEB_SEARCH_PREVIEW_TOOL),
                 DelegationWriteTestCase("addTool", APPLY_PATCH_TOOL),
                 DelegationWriteTestCase("addTool", COMPUTER_USE_PREVIEW_TOOL),
                 DelegationWriteTestCase("addTool", MCP_TOOL),
+                DelegationWriteTestCase(
+                    "addTool",
+                    ResponseVideoReadTool.builder()
+                        .execution(ResponseVideoReadTool.Execution.CLIENT)
+                        .build(),
+                ),
+                DelegationWriteTestCase("addVideoReadTool", ResponseVideoReadTool.Execution.CLIENT),
                 DelegationWriteTestCase("addMcpTool", STRING),
                 DelegationWriteTestCase("addTool", CODE_INTERPRETER_TOOL),
                 DelegationWriteTestCase("addCodeInterpreterTool", CODE_INTERPRETER_CONTAINER),

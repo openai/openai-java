@@ -56,7 +56,7 @@ internal class BetaResponseTest {
                         .putAdditionalProperty("foo", JsonValue.from("string"))
                         .build()
                 )
-                .model(BetaResponse.Model.GPT_6_2_ASTRA)
+                .model(BetaResponse.Model.GPT_6_3_ASTRA)
                 .addOutput(
                     BetaResponseOutputMessage.builder()
                         .id("id")
@@ -227,6 +227,18 @@ internal class BetaResponseTest {
                     BetaResponse.Reasoning.builder()
                         .context(BetaResponse.Reasoning.Context.AUTO)
                         .effort(BetaResponse.Reasoning.Effort.NONE)
+                        .experimental(
+                            BetaResponse.Reasoning.Experimental.builder()
+                                .persistent(
+                                    BetaResponse.Reasoning.Experimental.Persistent.builder()
+                                        .deadline(
+                                            BetaResponse.Reasoning.Experimental.Persistent.Deadline
+                                                ._24H
+                                        )
+                                        .build()
+                                )
+                                .build()
+                        )
                         .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                         .mode(BetaResponse.Reasoning.Mode.STANDARD)
                         .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -350,7 +362,7 @@ internal class BetaResponseTest {
                     .putAdditionalProperty("foo", JsonValue.from("string"))
                     .build()
             )
-        assertThat(betaResponse.model()).contains(BetaResponse.Model.GPT_6_2_ASTRA)
+        assertThat(betaResponse.model()).contains(BetaResponse.Model.GPT_6_3_ASTRA)
         assertThat(betaResponse.output().getOrNull())
             .containsExactly(
                 BetaResponseOutputItem.ofMessage(
@@ -531,6 +543,17 @@ internal class BetaResponseTest {
                 BetaResponse.Reasoning.builder()
                     .context(BetaResponse.Reasoning.Context.AUTO)
                     .effort(BetaResponse.Reasoning.Effort.NONE)
+                    .experimental(
+                        BetaResponse.Reasoning.Experimental.builder()
+                            .persistent(
+                                BetaResponse.Reasoning.Experimental.Persistent.builder()
+                                    .deadline(
+                                        BetaResponse.Reasoning.Experimental.Persistent.Deadline._24H
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
                     .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                     .mode(BetaResponse.Reasoning.Mode.STANDARD)
                     .summary(BetaResponse.Reasoning.Summary.AUTO)

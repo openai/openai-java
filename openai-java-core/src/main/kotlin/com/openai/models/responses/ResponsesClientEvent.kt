@@ -42,13 +42,19 @@ class ResponsesClientEvent
 private constructor(
     private val responseCreate: ResponseCreate? = null,
     private val responseSteer: ResponseSteerEvent? = null,
+    private val contentPartBufferCreate: ResponseContentPartBufferCreateEvent? = null,
+    private val contentPartBufferAppend: ResponseContentPartBufferAppendEvent? = null,
+    private val contentPartBufferDelete: ResponseContentPartBufferDeleteEvent? = null,
     private val _json: JsonValue? = null,
 ) {
 
     /**
      * Client event for creating a response over a persistent WebSocket connection. This payload
-     * uses the same top-level fields as `POST /v1/responses`, plus WebSocket-only envelope
-     * metadata.
+     * uses the same top-level fields as `POST /v1/responses`, plus WebSocket-only envelope metadata
+     * and content buffer references in user messages. A referenced buffer must belong to this
+     * connection and lane. The server consumes it once when accepting the request; no separate
+     * commit event is needed. Do not automatically resend a request after an error or connection
+     * loss when acceptance is uncertain.
      *
      * Notes:
      * - `stream` is implicit over WebSocket and should not be sent.
@@ -86,14 +92,49 @@ private constructor(
      */
     fun responseSteer(): Optional<ResponseSteerEvent> = Optional.ofNullable(responseSteer)
 
+    /**
+     * Create a temporary audio buffer on this connection and lane. Declare the actual source format
+     * and wait for `content_part_buffer.created` before appending. The buffer expires five minutes
+     * after creation or the last successful append. At most 16 buffers may be live on one
+     * connection. Live buffers and accepted in-flight buffered responses share a 64 MiB audio
+     * budget. Closing the connection discards its buffers. Each control event must fit within 512
+     * KiB of JSON.
+     */
+    fun contentPartBufferCreate(): Optional<ResponseContentPartBufferCreateEvent> =
+        Optional.ofNullable(contentPartBufferCreate)
+
+    /**
+     * Append successive chunks of one recording in order. Encode each chunk independently as
+     * standard base64, without a data URL prefix, and wait for `content_part_buffer.appended`
+     * before appending again or creating a response. Each append is limited to 256 KiB of decoded
+     * audio and 512 KiB of control-event JSON. The complete clip must be at most 20 minutes and fit
+     * within the 50 MiB data URL limit after base64 encoding, including its prefix. Do not replay
+     * an append after an error or connection loss when acceptance is uncertain.
+     */
+    fun contentPartBufferAppend(): Optional<ResponseContentPartBufferAppendEvent> =
+        Optional.ofNullable(contentPartBufferAppend)
+
+    /** Discard a live, unused audio buffer on this connection and lane. */
+    fun contentPartBufferDelete(): Optional<ResponseContentPartBufferDeleteEvent> =
+        Optional.ofNullable(contentPartBufferDelete)
+
     fun isResponseCreate(): Boolean = responseCreate != null
 
     fun isResponseSteer(): Boolean = responseSteer != null
 
+    fun isContentPartBufferCreate(): Boolean = contentPartBufferCreate != null
+
+    fun isContentPartBufferAppend(): Boolean = contentPartBufferAppend != null
+
+    fun isContentPartBufferDelete(): Boolean = contentPartBufferDelete != null
+
     /**
      * Client event for creating a response over a persistent WebSocket connection. This payload
-     * uses the same top-level fields as `POST /v1/responses`, plus WebSocket-only envelope
-     * metadata.
+     * uses the same top-level fields as `POST /v1/responses`, plus WebSocket-only envelope metadata
+     * and content buffer references in user messages. A referenced buffer must belong to this
+     * connection and lane. The server consumes it once when accepting the request; no separate
+     * commit event is needed. Do not automatically resend a request after an error or connection
+     * loss when acceptance is uncertain.
      *
      * Notes:
      * - `stream` is implicit over WebSocket and should not be sent.
@@ -131,6 +172,32 @@ private constructor(
      */
     fun asResponseSteer(): ResponseSteerEvent = responseSteer.getOrThrow("responseSteer")
 
+    /**
+     * Create a temporary audio buffer on this connection and lane. Declare the actual source format
+     * and wait for `content_part_buffer.created` before appending. The buffer expires five minutes
+     * after creation or the last successful append. At most 16 buffers may be live on one
+     * connection. Live buffers and accepted in-flight buffered responses share a 64 MiB audio
+     * budget. Closing the connection discards its buffers. Each control event must fit within 512
+     * KiB of JSON.
+     */
+    fun asContentPartBufferCreate(): ResponseContentPartBufferCreateEvent =
+        contentPartBufferCreate.getOrThrow("contentPartBufferCreate")
+
+    /**
+     * Append successive chunks of one recording in order. Encode each chunk independently as
+     * standard base64, without a data URL prefix, and wait for `content_part_buffer.appended`
+     * before appending again or creating a response. Each append is limited to 256 KiB of decoded
+     * audio and 512 KiB of control-event JSON. The complete clip must be at most 20 minutes and fit
+     * within the 50 MiB data URL limit after base64 encoding, including its prefix. Do not replay
+     * an append after an error or connection loss when acceptance is uncertain.
+     */
+    fun asContentPartBufferAppend(): ResponseContentPartBufferAppendEvent =
+        contentPartBufferAppend.getOrThrow("contentPartBufferAppend")
+
+    /** Discard a live, unused audio buffer on this connection and lane. */
+    fun asContentPartBufferDelete(): ResponseContentPartBufferDeleteEvent =
+        contentPartBufferDelete.getOrThrow("contentPartBufferDelete")
+
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
     /**
@@ -166,6 +233,12 @@ private constructor(
         when {
             responseCreate != null -> visitor.visitResponseCreate(responseCreate)
             responseSteer != null -> visitor.visitResponseSteer(responseSteer)
+            contentPartBufferCreate != null ->
+                visitor.visitContentPartBufferCreate(contentPartBufferCreate)
+            contentPartBufferAppend != null ->
+                visitor.visitContentPartBufferAppend(contentPartBufferAppend)
+            contentPartBufferDelete != null ->
+                visitor.visitContentPartBufferDelete(contentPartBufferDelete)
             else -> visitor.unknown(_json)
         }
 
@@ -192,6 +265,24 @@ private constructor(
 
                 override fun visitResponseSteer(responseSteer: ResponseSteerEvent) {
                     responseSteer.validate()
+                }
+
+                override fun visitContentPartBufferCreate(
+                    contentPartBufferCreate: ResponseContentPartBufferCreateEvent
+                ) {
+                    contentPartBufferCreate.validate()
+                }
+
+                override fun visitContentPartBufferAppend(
+                    contentPartBufferAppend: ResponseContentPartBufferAppendEvent
+                ) {
+                    contentPartBufferAppend.validate()
+                }
+
+                override fun visitContentPartBufferDelete(
+                    contentPartBufferDelete: ResponseContentPartBufferDeleteEvent
+                ) {
+                    contentPartBufferDelete.validate()
                 }
             }
         )
@@ -221,6 +312,18 @@ private constructor(
                 override fun visitResponseSteer(responseSteer: ResponseSteerEvent) =
                     responseSteer.validity()
 
+                override fun visitContentPartBufferCreate(
+                    contentPartBufferCreate: ResponseContentPartBufferCreateEvent
+                ) = contentPartBufferCreate.validity()
+
+                override fun visitContentPartBufferAppend(
+                    contentPartBufferAppend: ResponseContentPartBufferAppendEvent
+                ) = contentPartBufferAppend.validity()
+
+                override fun visitContentPartBufferDelete(
+                    contentPartBufferDelete: ResponseContentPartBufferDeleteEvent
+                ) = contentPartBufferDelete.validity()
+
                 override fun unknown(json: JsonValue?) = 0
             }
         )
@@ -233,17 +336,45 @@ private constructor(
         return other is ResponsesClientEvent &&
             responseCreate == other.responseCreate &&
             responseSteer == other.responseSteer &&
-            (responseCreate != null || responseSteer != null || _json == other._json)
+            contentPartBufferCreate == other.contentPartBufferCreate &&
+            contentPartBufferAppend == other.contentPartBufferAppend &&
+            contentPartBufferDelete == other.contentPartBufferDelete &&
+            (responseCreate != null ||
+                responseSteer != null ||
+                contentPartBufferCreate != null ||
+                contentPartBufferAppend != null ||
+                contentPartBufferDelete != null ||
+                _json == other._json)
     }
 
     override fun hashCode(): Int =
-        if (responseCreate == null && responseSteer == null) Objects.hash(_json)
-        else Objects.hash(responseCreate, responseSteer)
+        if (
+            responseCreate == null &&
+                responseSteer == null &&
+                contentPartBufferCreate == null &&
+                contentPartBufferAppend == null &&
+                contentPartBufferDelete == null
+        )
+            Objects.hash(_json)
+        else
+            Objects.hash(
+                responseCreate,
+                responseSteer,
+                contentPartBufferCreate,
+                contentPartBufferAppend,
+                contentPartBufferDelete,
+            )
 
     override fun toString(): String =
         when {
             responseCreate != null -> "ResponsesClientEvent{responseCreate=$responseCreate}"
             responseSteer != null -> "ResponsesClientEvent{responseSteer=$responseSteer}"
+            contentPartBufferCreate != null ->
+                "ResponsesClientEvent{contentPartBufferCreate=$contentPartBufferCreate}"
+            contentPartBufferAppend != null ->
+                "ResponsesClientEvent{contentPartBufferAppend=$contentPartBufferAppend}"
+            contentPartBufferDelete != null ->
+                "ResponsesClientEvent{contentPartBufferDelete=$contentPartBufferDelete}"
             _json != null -> "ResponsesClientEvent{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid ResponsesClientEvent")
         }
@@ -253,7 +384,10 @@ private constructor(
         /**
          * Client event for creating a response over a persistent WebSocket connection. This payload
          * uses the same top-level fields as `POST /v1/responses`, plus WebSocket-only envelope
-         * metadata.
+         * metadata and content buffer references in user messages. A referenced buffer must belong
+         * to this connection and lane. The server consumes it once when accepting the request; no
+         * separate commit event is needed. Do not automatically resend a request after an error or
+         * connection loss when acceptance is uncertain.
          *
          * Notes:
          * - `stream` is implicit over WebSocket and should not be sent.
@@ -294,6 +428,39 @@ private constructor(
         @JvmStatic
         fun ofResponseSteer(responseSteer: ResponseSteerEvent) =
             ResponsesClientEvent(responseSteer = responseSteer)
+
+        /**
+         * Create a temporary audio buffer on this connection and lane. Declare the actual source
+         * format and wait for `content_part_buffer.created` before appending. The buffer expires
+         * five minutes after creation or the last successful append. At most 16 buffers may be live
+         * on one connection. Live buffers and accepted in-flight buffered responses share a 64 MiB
+         * audio budget. Closing the connection discards its buffers. Each control event must fit
+         * within 512 KiB of JSON.
+         */
+        @JvmStatic
+        fun ofContentPartBufferCreate(
+            contentPartBufferCreate: ResponseContentPartBufferCreateEvent
+        ) = ResponsesClientEvent(contentPartBufferCreate = contentPartBufferCreate)
+
+        /**
+         * Append successive chunks of one recording in order. Encode each chunk independently as
+         * standard base64, without a data URL prefix, and wait for `content_part_buffer.appended`
+         * before appending again or creating a response. Each append is limited to 256 KiB of
+         * decoded audio and 512 KiB of control-event JSON. The complete clip must be at most 20
+         * minutes and fit within the 50 MiB data URL limit after base64 encoding, including its
+         * prefix. Do not replay an append after an error or connection loss when acceptance is
+         * uncertain.
+         */
+        @JvmStatic
+        fun ofContentPartBufferAppend(
+            contentPartBufferAppend: ResponseContentPartBufferAppendEvent
+        ) = ResponsesClientEvent(contentPartBufferAppend = contentPartBufferAppend)
+
+        /** Discard a live, unused audio buffer on this connection and lane. */
+        @JvmStatic
+        fun ofContentPartBufferDelete(
+            contentPartBufferDelete: ResponseContentPartBufferDeleteEvent
+        ) = ResponsesClientEvent(contentPartBufferDelete = contentPartBufferDelete)
     }
 
     /**
@@ -305,7 +472,10 @@ private constructor(
         /**
          * Client event for creating a response over a persistent WebSocket connection. This payload
          * uses the same top-level fields as `POST /v1/responses`, plus WebSocket-only envelope
-         * metadata.
+         * metadata and content buffer references in user messages. A referenced buffer must belong
+         * to this connection and lane. The server consumes it once when accepting the request; no
+         * separate commit event is needed. Do not automatically resend a request after an error or
+         * connection loss when acceptance is uncertain.
          *
          * Notes:
          * - `stream` is implicit over WebSocket and should not be sent.
@@ -346,6 +516,36 @@ private constructor(
             unknown(JsonValue.from(responseSteer))
 
         /**
+         * Create a temporary audio buffer on this connection and lane. Declare the actual source
+         * format and wait for `content_part_buffer.created` before appending. The buffer expires
+         * five minutes after creation or the last successful append. At most 16 buffers may be live
+         * on one connection. Live buffers and accepted in-flight buffered responses share a 64 MiB
+         * audio budget. Closing the connection discards its buffers. Each control event must fit
+         * within 512 KiB of JSON.
+         */
+        fun visitContentPartBufferCreate(
+            contentPartBufferCreate: ResponseContentPartBufferCreateEvent
+        ): T = unknown(JsonValue.from(contentPartBufferCreate))
+
+        /**
+         * Append successive chunks of one recording in order. Encode each chunk independently as
+         * standard base64, without a data URL prefix, and wait for `content_part_buffer.appended`
+         * before appending again or creating a response. Each append is limited to 256 KiB of
+         * decoded audio and 512 KiB of control-event JSON. The complete clip must be at most 20
+         * minutes and fit within the 50 MiB data URL limit after base64 encoding, including its
+         * prefix. Do not replay an append after an error or connection loss when acceptance is
+         * uncertain.
+         */
+        fun visitContentPartBufferAppend(
+            contentPartBufferAppend: ResponseContentPartBufferAppendEvent
+        ): T = unknown(JsonValue.from(contentPartBufferAppend))
+
+        /** Discard a live, unused audio buffer on this connection and lane. */
+        fun visitContentPartBufferDelete(
+            contentPartBufferDelete: ResponseContentPartBufferDeleteEvent
+        ): T = unknown(JsonValue.from(contentPartBufferDelete))
+
+        /**
          * Maps an unknown variant of [ResponsesClientEvent] to a value of type [T].
          *
          * An instance of [ResponsesClientEvent] can contain an unknown variant if it was
@@ -380,6 +580,30 @@ private constructor(
                         ResponsesClientEvent(responseSteer = it, _json = json)
                     } ?: ResponsesClientEvent(_json = json)
                 }
+                "content_part_buffer.create" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<ResponseContentPartBufferCreateEvent>(),
+                        )
+                        ?.let { ResponsesClientEvent(contentPartBufferCreate = it, _json = json) }
+                        ?: ResponsesClientEvent(_json = json)
+                }
+                "content_part_buffer.append" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<ResponseContentPartBufferAppendEvent>(),
+                        )
+                        ?.let { ResponsesClientEvent(contentPartBufferAppend = it, _json = json) }
+                        ?: ResponsesClientEvent(_json = json)
+                }
+                "content_part_buffer.delete" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<ResponseContentPartBufferDeleteEvent>(),
+                        )
+                        ?.let { ResponsesClientEvent(contentPartBufferDelete = it, _json = json) }
+                        ?: ResponsesClientEvent(_json = json)
+                }
             }
 
             return ResponsesClientEvent(_json = json)
@@ -396,6 +620,12 @@ private constructor(
             when {
                 value.responseCreate != null -> generator.writeObject(value.responseCreate)
                 value.responseSteer != null -> generator.writeObject(value.responseSteer)
+                value.contentPartBufferCreate != null ->
+                    generator.writeObject(value.contentPartBufferCreate)
+                value.contentPartBufferAppend != null ->
+                    generator.writeObject(value.contentPartBufferAppend)
+                value.contentPartBufferDelete != null ->
+                    generator.writeObject(value.contentPartBufferDelete)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid ResponsesClientEvent")
             }
@@ -404,8 +634,11 @@ private constructor(
 
     /**
      * Client event for creating a response over a persistent WebSocket connection. This payload
-     * uses the same top-level fields as `POST /v1/responses`, plus WebSocket-only envelope
-     * metadata.
+     * uses the same top-level fields as `POST /v1/responses`, plus WebSocket-only envelope metadata
+     * and content buffer references in user messages. A referenced buffer must belong to this
+     * connection and lane. The server consumes it once when accepting the request; no separate
+     * commit event is needed. Do not automatically resend a request after an error or connection
+     * loss when acceptance is uncertain.
      *
      * Notes:
      * - `stream` is implicit over WebSocket and should not be sent.
@@ -759,15 +992,9 @@ private constructor(
         fun includeOrThrow(): List<ResponseIncludable> = include.getRequired("include")
 
         /**
-         * Text, image, or file inputs to the model, used to generate a response.
-         *
-         * Learn more:
-         * - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-         * - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-         * - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-         * - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-         * - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
-         *   Returns empty if the JSON property is missing or null.
+         * Input for a response over WebSocket. User messages may reference temporary content
+         * buffers on this connection and lane. Returns empty if the JSON property is missing or
+         * null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -848,7 +1075,7 @@ private constructor(
         fun metadataOrThrow(): Metadata = metadata.getRequired("metadata")
 
         /**
-         * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide range
+         * Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a wide range
          * of models with different capabilities, performance characteristics, and price points.
          * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
          * compare available models. Returns empty if the JSON property is missing or null.
@@ -2004,15 +2231,8 @@ private constructor(
             }
 
             /**
-             * Text, image, or file inputs to the model, used to generate a response.
-             *
-             * Learn more:
-             * - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-             * - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-             * - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-             * - [Conversation
-             *   state](https://developers.openai.com/api/docs/guides/conversation-state)
-             * - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+             * Input for a response over WebSocket. User messages may reference temporary content
+             * buffers on this connection and lane.
              */
             fun input(input: Input) = input(JsonField.of(input))
 
@@ -2031,6 +2251,14 @@ private constructor(
             /** Alias for calling [input] with `Input.ofResponse(response)`. */
             fun inputOfResponse(response: List<ResponseInputItem>) =
                 input(Input.ofResponse(response))
+
+            /**
+             * Alias for calling [input] with
+             * `Input.ofWebSocketInputItemList(webSocketInputItemList)`.
+             */
+            fun inputOfWebSocketInputItemList(
+                webSocketInputItemList: List<ResponseWebsocketInputItem>
+            ) = input(Input.ofWebSocketInputItemList(webSocketInputItemList))
 
             /**
              * A system (or developer) message inserted into the model's context.
@@ -2137,7 +2365,7 @@ private constructor(
             fun metadata(metadata: JsonField<Metadata>) = apply { this.metadata = metadata }
 
             /**
-             * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide
+             * Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a wide
              * range of models with different capabilities, performance characteristics, and price
              * points. Refer to the [model guide](https://developers.openai.com/api/docs/models) to
              * browse and compare available models.
@@ -2765,6 +2993,9 @@ private constructor(
                     )
                 )
 
+            /** Alias for calling [addTool] with `Tool.ofClock(clock)`. */
+            fun addTool(clock: ClockTool) = addTool(Tool.ofClock(clock))
+
             /** Alias for calling [addTool] with `Tool.ofProgrammaticToolCalling()`. */
             fun addToolProgrammaticToolCalling() = addTool(Tool.ofProgrammaticToolCalling())
 
@@ -2803,6 +3034,20 @@ private constructor(
 
             /** Alias for calling [addTool] with `Tool.ofApplyPatch(applyPatch)`. */
             fun addTool(applyPatch: ApplyPatchTool) = addTool(Tool.ofApplyPatch(applyPatch))
+
+            /** Alias for calling [addTool] with `Tool.ofVideoRead(videoRead)`. */
+            fun addTool(videoRead: ResponseVideoReadTool) = addTool(Tool.ofVideoRead(videoRead))
+
+            /**
+             * Alias for calling [addTool] with the following:
+             * ```java
+             * ResponseVideoReadTool.builder()
+             *     .execution(execution)
+             *     .build()
+             * ```
+             */
+            fun addVideoReadTool(execution: ResponseVideoReadTool.Execution) =
+                addTool(ResponseVideoReadTool.builder().execution(execution).build())
 
             /**
              * An integer between 0 and 20 specifying the maximum number of most likely tokens to
@@ -4728,14 +4973,8 @@ private constructor(
         }
 
         /**
-         * Text, image, or file inputs to the model, used to generate a response.
-         *
-         * Learn more:
-         * - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-         * - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-         * - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-         * - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-         * - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+         * Input for a response over WebSocket. User messages may reference temporary content
+         * buffers on this connection and lane.
          */
         @JsonDeserialize(using = Input.Deserializer::class)
         @JsonSerialize(using = Input.Serializer::class)
@@ -4743,28 +4982,29 @@ private constructor(
         private constructor(
             private val text: String? = null,
             private val response: List<ResponseInputItem>? = null,
+            private val webSocketInputItemList: List<ResponseWebsocketInputItem>? = null,
             private val _json: JsonValue? = null,
         ) {
 
-            /** A text input to the model, equivalent to a text input with the `user` role. */
             fun text(): Optional<String> = Optional.ofNullable(text)
 
-            /**
-             * A list of one or many input items to the model, containing different content types.
-             */
             fun response(): Optional<List<ResponseInputItem>> = Optional.ofNullable(response)
+
+            fun webSocketInputItemList(): Optional<List<ResponseWebsocketInputItem>> =
+                Optional.ofNullable(webSocketInputItemList)
 
             fun isText(): Boolean = text != null
 
             fun isResponse(): Boolean = response != null
 
-            /** A text input to the model, equivalent to a text input with the `user` role. */
+            fun isWebSocketInputItemList(): Boolean = webSocketInputItemList != null
+
             fun asText(): String = text.getOrThrow("text")
 
-            /**
-             * A list of one or many input items to the model, containing different content types.
-             */
             fun asResponse(): List<ResponseInputItem> = response.getOrThrow("response")
+
+            fun asWebSocketInputItemList(): List<ResponseWebsocketInputItem> =
+                webSocketInputItemList.getOrThrow("webSocketInputItemList")
 
             fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -4802,6 +5042,8 @@ private constructor(
                 when {
                     text != null -> visitor.visitText(text)
                     response != null -> visitor.visitResponse(response)
+                    webSocketInputItemList != null ->
+                        visitor.visitWebSocketInputItemList(webSocketInputItemList)
                     else -> visitor.unknown(_json)
                 }
 
@@ -4828,6 +5070,12 @@ private constructor(
 
                         override fun visitResponse(response: List<ResponseInputItem>) {
                             response.forEach { it.validate() }
+                        }
+
+                        override fun visitWebSocketInputItemList(
+                            webSocketInputItemList: List<ResponseWebsocketInputItem>
+                        ) {
+                            webSocketInputItemList.forEach { it.validate() }
                         }
                     }
                 )
@@ -4857,6 +5105,10 @@ private constructor(
                         override fun visitResponse(response: List<ResponseInputItem>) =
                             response.sumOf { it.validity().toInt() }
 
+                        override fun visitWebSocketInputItemList(
+                            webSocketInputItemList: List<ResponseWebsocketInputItem>
+                        ) = webSocketInputItemList.sumOf { it.validity().toInt() }
+
                         override fun unknown(json: JsonValue?) = 0
                     }
                 )
@@ -4869,33 +5121,40 @@ private constructor(
                 return other is Input &&
                     text == other.text &&
                     response == other.response &&
-                    (text != null || response != null || _json == other._json)
+                    webSocketInputItemList == other.webSocketInputItemList &&
+                    (text != null ||
+                        response != null ||
+                        webSocketInputItemList != null ||
+                        _json == other._json)
             }
 
             override fun hashCode(): Int =
-                if (text == null && response == null) Objects.hash(_json)
-                else Objects.hash(text, response)
+                if (text == null && response == null && webSocketInputItemList == null)
+                    Objects.hash(_json)
+                else Objects.hash(text, response, webSocketInputItemList)
 
             override fun toString(): String =
                 when {
                     text != null -> "Input{text=$text}"
                     response != null -> "Input{response=$response}"
+                    webSocketInputItemList != null ->
+                        "Input{webSocketInputItemList=$webSocketInputItemList}"
                     _json != null -> "Input{_unknown=$_json}"
                     else -> throw IllegalStateException("Invalid Input")
                 }
 
             companion object {
 
-                /** A text input to the model, equivalent to a text input with the `user` role. */
                 @JvmStatic fun ofText(text: String) = Input(text = text)
 
-                /**
-                 * A list of one or many input items to the model, containing different content
-                 * types.
-                 */
                 @JvmStatic
                 fun ofResponse(response: List<ResponseInputItem>) =
                     Input(response = response.toImmutable())
+
+                @JvmStatic
+                fun ofWebSocketInputItemList(
+                    webSocketInputItemList: List<ResponseWebsocketInputItem>
+                ) = Input(webSocketInputItemList = webSocketInputItemList.toImmutable())
             }
 
             /**
@@ -4903,15 +5162,14 @@ private constructor(
              */
             interface Visitor<out T> {
 
-                /** A text input to the model, equivalent to a text input with the `user` role. */
                 fun visitText(text: String): T = unknown(JsonValue.from(text))
 
-                /**
-                 * A list of one or many input items to the model, containing different content
-                 * types.
-                 */
                 fun visitResponse(response: List<ResponseInputItem>): T =
                     unknown(JsonValue.from(response))
+
+                fun visitWebSocketInputItemList(
+                    webSocketInputItemList: List<ResponseWebsocketInputItem>
+                ): T = unknown(JsonValue.from(webSocketInputItemList))
 
                 /**
                  * Maps an unknown variant of [Input] to a value of type [T].
@@ -4935,6 +5193,20 @@ private constructor(
                 override fun ObjectCodec.deserialize(node: JsonNode): Input {
                     val json = JsonValue.fromJsonNode(node)
 
+                    if (node.isArray) {
+
+                        val items =
+                            ResponseWebsocketInputItem.Deserializer().deserializeList(this, node)
+                        if (items.all { it.isValid() }) {
+
+                            return if (items.all { it.isInput() }) {
+                                Input(response = items.map { it.asInput() }, _json = json)
+                            } else {
+                                Input(webSocketInputItemList = items, _json = json)
+                            }
+                        }
+                    }
+
                     val bestMatches =
                         sequenceOf(
                                 tryDeserialize(node, jacksonTypeRef<String>())?.let {
@@ -4942,6 +5214,11 @@ private constructor(
                                 },
                                 tryDeserialize(node, jacksonTypeRef<List<ResponseInputItem>>())
                                     ?.let { Input(response = it, _json = json) },
+                                tryDeserialize(
+                                        node,
+                                        jacksonTypeRef<List<ResponseWebsocketInputItem>>(),
+                                    )
+                                    ?.let { Input(webSocketInputItemList = it, _json = json) },
                             )
                             .filterNotNull()
                             .allMaxBy { it.validity() }
@@ -4969,6 +5246,8 @@ private constructor(
                     when {
                         value.text != null -> generator.writeObject(value.text)
                         value.response != null -> generator.writeObject(value.response)
+                        value.webSocketInputItemList != null ->
+                            generator.writeObject(value.webSocketInputItemList)
                         value._json != null -> generator.writeObject(value._json)
                         else -> throw IllegalStateException("Invalid Input")
                     }

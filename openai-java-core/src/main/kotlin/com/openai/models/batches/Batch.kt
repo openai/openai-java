@@ -366,7 +366,7 @@ private constructor(
     fun metadataOrThrow(): Metadata = metadata.getRequired("metadata")
 
     /**
-     * Model ID used to process the batch, like `gpt-6.2-astra`. OpenAI offers a wide range of
+     * Model ID used to process the batch, like `gpt-6.3-astra`. OpenAI offers a wide range of
      * models with different capabilities, performance characteristics, and price points. Refer to
      * the [model guide](https://developers.openai.com/api/docs/models) to browse and compare
      * available models. Returns empty if the JSON property is missing or null.
@@ -971,7 +971,7 @@ private constructor(
         fun metadata(metadata: JsonField<Metadata>) = apply { this.metadata = metadata }
 
         /**
-         * Model ID used to process the batch, like `gpt-6.2-astra`. OpenAI offers a wide range of
+         * Model ID used to process the batch, like `gpt-6.3-astra`. OpenAI offers a wide range of
          * models with different capabilities, performance characteristics, and price points. Refer
          * to the [model guide](https://developers.openai.com/api/docs/models) to browse and compare
          * available models.

@@ -7,11 +7,14 @@ import com.openai.core.PageAsync
 import com.openai.core.checkRequired
 import com.openai.models.beta.responses.BetaResponseApplyPatchToolCall
 import com.openai.models.beta.responses.BetaResponseApplyPatchToolCallOutput
+import com.openai.models.beta.responses.BetaResponseClockCall
+import com.openai.models.beta.responses.BetaResponseClockCallOutput
 import com.openai.models.beta.responses.BetaResponseCodeInterpreterToolCall
 import com.openai.models.beta.responses.BetaResponseCompactionItem
 import com.openai.models.beta.responses.BetaResponseComputerToolCall
 import com.openai.models.beta.responses.BetaResponseComputerToolCallOutputItem
 import com.openai.models.beta.responses.BetaResponseConfigurationUpdateItem
+import com.openai.models.beta.responses.BetaResponseCurrentTimeReminder
 import com.openai.models.beta.responses.BetaResponseCustomToolCallItem
 import com.openai.models.beta.responses.BetaResponseCustomToolCallOutputItem
 import com.openai.models.beta.responses.BetaResponseFileSearchToolCall
@@ -23,9 +26,14 @@ import com.openai.models.beta.responses.BetaResponseFunctionWebSearch
 import com.openai.models.beta.responses.BetaResponseInputMessageItem
 import com.openai.models.beta.responses.BetaResponseItem
 import com.openai.models.beta.responses.BetaResponseOutputMessage
+import com.openai.models.beta.responses.BetaResponseReasoningDeadline
 import com.openai.models.beta.responses.BetaResponseReasoningItem
 import com.openai.models.beta.responses.BetaResponseToolSearchCall
 import com.openai.models.beta.responses.BetaResponseToolSearchOutputItem
+import com.openai.models.beta.responses.BetaResponseVideoMetadataCall
+import com.openai.models.beta.responses.BetaResponseVideoMetadataCallOutput
+import com.openai.models.beta.responses.BetaResponseVideoReadCall
+import com.openai.models.beta.responses.BetaResponseVideoReadCallOutput
 import com.openai.services.async.beta.responses.InputItemServiceAsync
 import java.util.Objects
 import java.util.Optional
@@ -138,6 +146,22 @@ private constructor(
                                 reasoning: BetaResponseReasoningItem
                             ): Optional<String> = reasoning._id().getOptional("id")
 
+                            override fun visitReasoningDeadline(
+                                reasoningDeadline: BetaResponseReasoningDeadline
+                            ): Optional<String> = reasoningDeadline._id().getOptional("id")
+
+                            override fun visitCurrentTimeReminder(
+                                currentTimeReminder: BetaResponseCurrentTimeReminder
+                            ): Optional<String> = currentTimeReminder._id().getOptional("id")
+
+                            override fun visitClockCall(
+                                clockCall: BetaResponseClockCall
+                            ): Optional<String> = clockCall._id().getOptional("id")
+
+                            override fun visitClockCallOutput(
+                                clockCallOutput: BetaResponseClockCallOutput
+                            ): Optional<String> = clockCallOutput._id().getOptional("id")
+
                             override fun visitProgram(
                                 program: BetaResponseItem.Program
                             ): Optional<String> = program._id().getOptional("id")
@@ -205,6 +229,22 @@ private constructor(
                             override fun visitCustomToolCallOutput(
                                 customToolCallOutput: BetaResponseCustomToolCallOutputItem
                             ): Optional<String> = customToolCallOutput._id().getOptional("id")
+
+                            override fun visitVideoMetadataCall(
+                                videoMetadataCall: BetaResponseVideoMetadataCall
+                            ): Optional<String> = videoMetadataCall._id().getOptional("id")
+
+                            override fun visitVideoReadCall(
+                                videoReadCall: BetaResponseVideoReadCall
+                            ): Optional<String> = videoReadCall._id().getOptional("id")
+
+                            override fun visitVideoMetadataCallOutput(
+                                videoMetadataCallOutput: BetaResponseVideoMetadataCallOutput
+                            ): Optional<String> = videoMetadataCallOutput._id().getOptional("id")
+
+                            override fun visitVideoReadCallOutput(
+                                videoReadCallOutput: BetaResponseVideoReadCallOutput
+                            ): Optional<String> = videoReadCallOutput._id().getOptional("id")
                         }
                     )
             )

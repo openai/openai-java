@@ -266,6 +266,14 @@ private constructor(
          * setting the field to an undocumented or not yet supported value.
          */
         fun tools(tools: JsonField<List<com.openai.models.responses.Tool>>) = apply {
+            require(tools.asKnown().getOrNull()?.none { it.isClock() } != false) {
+                "Clock is not supported in tools here"
+            }
+
+            require(tools.asKnown().getOrNull()?.none { it.isVideoRead() } != false) {
+                "VideoRead is not supported in tools here"
+            }
+
             this.tools = tools.map { it.toMutableList() }
         }
 
@@ -275,6 +283,10 @@ private constructor(
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
         fun addTool(tool: com.openai.models.responses.Tool) = apply {
+            require(!tool.isClock()) { "Clock is not supported in tools here" }
+
+            require(!tool.isVideoRead()) { "VideoRead is not supported in tools here" }
+
             tools =
                 (tools ?: JsonField.of(mutableListOf())).also { checkKnown("tools", it).add(tool) }
         }

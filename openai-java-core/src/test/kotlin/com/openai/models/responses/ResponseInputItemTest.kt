@@ -1123,6 +1123,23 @@ internal class ResponseInputItemTest {
                 .reasoning(
                     ResponseConfigurationUpdateItemParam.Reasoning.builder()
                         .effort(ReasoningEffort.NONE)
+                        .experimental(
+                            ResponseConfigurationUpdateItemParam.Reasoning.Experimental.builder()
+                                .persistent(
+                                    ResponseConfigurationUpdateItemParam.Reasoning.Experimental
+                                        .Persistent
+                                        .builder()
+                                        .deadline(
+                                            ResponseConfigurationUpdateItemParam.Reasoning
+                                                .Experimental
+                                                .Persistent
+                                                .Deadline
+                                                ._24H
+                                        )
+                                        .build()
+                                )
+                                .build()
+                        )
                         .build()
                 )
                 .text(
@@ -1179,6 +1196,24 @@ internal class ResponseInputItemTest {
                     .reasoning(
                         ResponseConfigurationUpdateItemParam.Reasoning.builder()
                             .effort(ReasoningEffort.NONE)
+                            .experimental(
+                                ResponseConfigurationUpdateItemParam.Reasoning.Experimental
+                                    .builder()
+                                    .persistent(
+                                        ResponseConfigurationUpdateItemParam.Reasoning.Experimental
+                                            .Persistent
+                                            .builder()
+                                            .deadline(
+                                                ResponseConfigurationUpdateItemParam.Reasoning
+                                                    .Experimental
+                                                    .Persistent
+                                                    .Deadline
+                                                    ._24H
+                                            )
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .build()
                     )
                     .text(

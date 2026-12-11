@@ -32,6 +32,8 @@ internal class BetaResponseInputContentTest {
         assertThat(betaResponseInputContent.inputText()).contains(inputText)
         assertThat(betaResponseInputContent.inputImage()).isEmpty
         assertThat(betaResponseInputContent.inputFile()).isEmpty
+        assertThat(betaResponseInputContent.returnedInputAudio()).isEmpty
+        assertThat(betaResponseInputContent.inputVideoReference()).isEmpty
     }
 
     @Test
@@ -77,6 +79,8 @@ internal class BetaResponseInputContentTest {
         assertThat(betaResponseInputContent.inputText()).isEmpty
         assertThat(betaResponseInputContent.inputImage()).contains(inputImage)
         assertThat(betaResponseInputContent.inputFile()).isEmpty
+        assertThat(betaResponseInputContent.returnedInputAudio()).isEmpty
+        assertThat(betaResponseInputContent.inputVideoReference()).isEmpty
     }
 
     @Test
@@ -126,6 +130,8 @@ internal class BetaResponseInputContentTest {
         assertThat(betaResponseInputContent.inputText()).isEmpty
         assertThat(betaResponseInputContent.inputImage()).isEmpty
         assertThat(betaResponseInputContent.inputFile()).contains(inputFile)
+        assertThat(betaResponseInputContent.returnedInputAudio()).isEmpty
+        assertThat(betaResponseInputContent.inputVideoReference()).isEmpty
     }
 
     @Test
@@ -144,6 +150,106 @@ internal class BetaResponseInputContentTest {
                             .ttl(PromptCacheBreakpointTtl._30M)
                             .build()
                     )
+                    .build()
+            )
+
+        val roundtrippedBetaResponseInputContent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaResponseInputContent),
+                jacksonTypeRef<BetaResponseInputContent>(),
+            )
+
+        assertThat(roundtrippedBetaResponseInputContent).isEqualTo(betaResponseInputContent)
+    }
+
+    @Test
+    fun ofReturnedInputAudio() {
+        val returnedInputAudio =
+            BetaResponseReturnedInputAudio.builder()
+                .audioUrl("https://example.com")
+                .fileId("file_id")
+                .format(
+                    BetaResponseReturnedInputAudio.Format.builder()
+                        .type("type")
+                        .sampleRate(0L)
+                        .build()
+                )
+                .promptCacheBreakpoint(
+                    BetaResponseReturnedInputAudio.PromptCacheBreakpoint.builder()
+                        .ttl(PromptCacheBreakpointTtl._30M)
+                        .build()
+                )
+                .build()
+
+        val betaResponseInputContent =
+            BetaResponseInputContent.ofReturnedInputAudio(returnedInputAudio)
+
+        assertThat(betaResponseInputContent.inputText()).isEmpty
+        assertThat(betaResponseInputContent.inputImage()).isEmpty
+        assertThat(betaResponseInputContent.inputFile()).isEmpty
+        assertThat(betaResponseInputContent.returnedInputAudio()).contains(returnedInputAudio)
+        assertThat(betaResponseInputContent.inputVideoReference()).isEmpty
+    }
+
+    @Test
+    fun ofReturnedInputAudioRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaResponseInputContent =
+            BetaResponseInputContent.ofReturnedInputAudio(
+                BetaResponseReturnedInputAudio.builder()
+                    .audioUrl("https://example.com")
+                    .fileId("file_id")
+                    .format(
+                        BetaResponseReturnedInputAudio.Format.builder()
+                            .type("type")
+                            .sampleRate(0L)
+                            .build()
+                    )
+                    .promptCacheBreakpoint(
+                        BetaResponseReturnedInputAudio.PromptCacheBreakpoint.builder()
+                            .ttl(PromptCacheBreakpointTtl._30M)
+                            .build()
+                    )
+                    .build()
+            )
+
+        val roundtrippedBetaResponseInputContent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaResponseInputContent),
+                jacksonTypeRef<BetaResponseInputContent>(),
+            )
+
+        assertThat(roundtrippedBetaResponseInputContent).isEqualTo(betaResponseInputContent)
+    }
+
+    @Test
+    fun ofInputVideoReference() {
+        val inputVideoReference =
+            BetaResponseReturnedVideoReference.builder()
+                .execution(BetaResponseReturnedVideoReference.Execution.CLIENT)
+                .fileId("file_id")
+                .videoId("video_id")
+                .build()
+
+        val betaResponseInputContent =
+            BetaResponseInputContent.ofInputVideoReference(inputVideoReference)
+
+        assertThat(betaResponseInputContent.inputText()).isEmpty
+        assertThat(betaResponseInputContent.inputImage()).isEmpty
+        assertThat(betaResponseInputContent.inputFile()).isEmpty
+        assertThat(betaResponseInputContent.returnedInputAudio()).isEmpty
+        assertThat(betaResponseInputContent.inputVideoReference()).contains(inputVideoReference)
+    }
+
+    @Test
+    fun ofInputVideoReferenceRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaResponseInputContent =
+            BetaResponseInputContent.ofInputVideoReference(
+                BetaResponseReturnedVideoReference.builder()
+                    .execution(BetaResponseReturnedVideoReference.Execution.CLIENT)
+                    .fileId("file_id")
+                    .videoId("video_id")
                     .build()
             )
 

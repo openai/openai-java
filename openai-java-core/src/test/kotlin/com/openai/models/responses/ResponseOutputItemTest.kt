@@ -59,6 +59,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -79,6 +83,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -160,6 +168,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -180,6 +192,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -240,6 +256,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -260,6 +280,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -312,6 +336,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -332,6 +360,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -389,6 +421,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -409,6 +445,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -485,6 +525,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).contains(computerCall)
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -505,6 +549,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -585,6 +633,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).contains(computerCallOutput)
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -605,6 +657,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -663,6 +719,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).contains(reasoning)
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -683,6 +743,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -697,6 +761,261 @@ internal class ResponseOutputItemTest {
                     .encryptedContent("encrypted_content")
                     .status(ResponseReasoningItem.Status.IN_PROGRESS)
                     .build()
+            )
+
+        val roundtrippedResponseOutputItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(responseOutputItem),
+                jacksonTypeRef<ResponseOutputItem>(),
+            )
+
+        assertThat(roundtrippedResponseOutputItem).isEqualTo(responseOutputItem)
+    }
+
+    @Test
+    fun ofReasoningDeadline() {
+        val reasoningDeadline =
+            ResponseReasoningDeadline.builder()
+                .id("id")
+                .deadline("Z")
+                .reason(ResponseReasoningDeadline.Reason.ACTIVATED)
+                .build()
+
+        val responseOutputItem = ResponseOutputItem.ofReasoningDeadline(reasoningDeadline)
+
+        assertThat(responseOutputItem.message()).isEmpty
+        assertThat(responseOutputItem.fileSearchCall()).isEmpty
+        assertThat(responseOutputItem.functionCall()).isEmpty
+        assertThat(responseOutputItem.functionCallOutput()).isEmpty
+        assertThat(responseOutputItem.webSearchCall()).isEmpty
+        assertThat(responseOutputItem.computerCall()).isEmpty
+        assertThat(responseOutputItem.computerCallOutput()).isEmpty
+        assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).contains(reasoningDeadline)
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
+        assertThat(responseOutputItem.program()).isEmpty
+        assertThat(responseOutputItem.programOutput()).isEmpty
+        assertThat(responseOutputItem.toolSearchCall()).isEmpty
+        assertThat(responseOutputItem.toolSearchOutput()).isEmpty
+        assertThat(responseOutputItem.additionalTools()).isEmpty
+        assertThat(responseOutputItem.compaction()).isEmpty
+        assertThat(responseOutputItem.imageGenerationCall()).isEmpty
+        assertThat(responseOutputItem.codeInterpreterCall()).isEmpty
+        assertThat(responseOutputItem.localShellCall()).isEmpty
+        assertThat(responseOutputItem.localShellCallOutput()).isEmpty
+        assertThat(responseOutputItem.shellCall()).isEmpty
+        assertThat(responseOutputItem.shellCallOutput()).isEmpty
+        assertThat(responseOutputItem.applyPatchCall()).isEmpty
+        assertThat(responseOutputItem.applyPatchCallOutput()).isEmpty
+        assertThat(responseOutputItem.mcpCall()).isEmpty
+        assertThat(responseOutputItem.mcpListTools()).isEmpty
+        assertThat(responseOutputItem.mcpApprovalRequest()).isEmpty
+        assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
+        assertThat(responseOutputItem.customToolCall()).isEmpty
+        assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+    }
+
+    @Test
+    fun ofReasoningDeadlineRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val responseOutputItem =
+            ResponseOutputItem.ofReasoningDeadline(
+                ResponseReasoningDeadline.builder()
+                    .id("id")
+                    .deadline("Z")
+                    .reason(ResponseReasoningDeadline.Reason.ACTIVATED)
+                    .build()
+            )
+
+        val roundtrippedResponseOutputItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(responseOutputItem),
+                jacksonTypeRef<ResponseOutputItem>(),
+            )
+
+        assertThat(roundtrippedResponseOutputItem).isEqualTo(responseOutputItem)
+    }
+
+    @Test
+    fun ofCurrentTimeReminder() {
+        val currentTimeReminder =
+            ResponseCurrentTimeReminder.builder().id("id").currentTime("Z").build()
+
+        val responseOutputItem = ResponseOutputItem.ofCurrentTimeReminder(currentTimeReminder)
+
+        assertThat(responseOutputItem.message()).isEmpty
+        assertThat(responseOutputItem.fileSearchCall()).isEmpty
+        assertThat(responseOutputItem.functionCall()).isEmpty
+        assertThat(responseOutputItem.functionCallOutput()).isEmpty
+        assertThat(responseOutputItem.webSearchCall()).isEmpty
+        assertThat(responseOutputItem.computerCall()).isEmpty
+        assertThat(responseOutputItem.computerCallOutput()).isEmpty
+        assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).contains(currentTimeReminder)
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
+        assertThat(responseOutputItem.program()).isEmpty
+        assertThat(responseOutputItem.programOutput()).isEmpty
+        assertThat(responseOutputItem.toolSearchCall()).isEmpty
+        assertThat(responseOutputItem.toolSearchOutput()).isEmpty
+        assertThat(responseOutputItem.additionalTools()).isEmpty
+        assertThat(responseOutputItem.compaction()).isEmpty
+        assertThat(responseOutputItem.imageGenerationCall()).isEmpty
+        assertThat(responseOutputItem.codeInterpreterCall()).isEmpty
+        assertThat(responseOutputItem.localShellCall()).isEmpty
+        assertThat(responseOutputItem.localShellCallOutput()).isEmpty
+        assertThat(responseOutputItem.shellCall()).isEmpty
+        assertThat(responseOutputItem.shellCallOutput()).isEmpty
+        assertThat(responseOutputItem.applyPatchCall()).isEmpty
+        assertThat(responseOutputItem.applyPatchCallOutput()).isEmpty
+        assertThat(responseOutputItem.mcpCall()).isEmpty
+        assertThat(responseOutputItem.mcpListTools()).isEmpty
+        assertThat(responseOutputItem.mcpApprovalRequest()).isEmpty
+        assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
+        assertThat(responseOutputItem.customToolCall()).isEmpty
+        assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+    }
+
+    @Test
+    fun ofCurrentTimeReminderRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val responseOutputItem =
+            ResponseOutputItem.ofCurrentTimeReminder(
+                ResponseCurrentTimeReminder.builder().id("id").currentTime("Z").build()
+            )
+
+        val roundtrippedResponseOutputItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(responseOutputItem),
+                jacksonTypeRef<ResponseOutputItem>(),
+            )
+
+        assertThat(roundtrippedResponseOutputItem).isEqualTo(responseOutputItem)
+    }
+
+    @Test
+    fun ofClockCall() {
+        val clockCall = ResponseClockCall.builder().id("id").callId("call_id").build()
+
+        val responseOutputItem = ResponseOutputItem.ofClockCall(clockCall)
+
+        assertThat(responseOutputItem.message()).isEmpty
+        assertThat(responseOutputItem.fileSearchCall()).isEmpty
+        assertThat(responseOutputItem.functionCall()).isEmpty
+        assertThat(responseOutputItem.functionCallOutput()).isEmpty
+        assertThat(responseOutputItem.webSearchCall()).isEmpty
+        assertThat(responseOutputItem.computerCall()).isEmpty
+        assertThat(responseOutputItem.computerCallOutput()).isEmpty
+        assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).contains(clockCall)
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
+        assertThat(responseOutputItem.program()).isEmpty
+        assertThat(responseOutputItem.programOutput()).isEmpty
+        assertThat(responseOutputItem.toolSearchCall()).isEmpty
+        assertThat(responseOutputItem.toolSearchOutput()).isEmpty
+        assertThat(responseOutputItem.additionalTools()).isEmpty
+        assertThat(responseOutputItem.compaction()).isEmpty
+        assertThat(responseOutputItem.imageGenerationCall()).isEmpty
+        assertThat(responseOutputItem.codeInterpreterCall()).isEmpty
+        assertThat(responseOutputItem.localShellCall()).isEmpty
+        assertThat(responseOutputItem.localShellCallOutput()).isEmpty
+        assertThat(responseOutputItem.shellCall()).isEmpty
+        assertThat(responseOutputItem.shellCallOutput()).isEmpty
+        assertThat(responseOutputItem.applyPatchCall()).isEmpty
+        assertThat(responseOutputItem.applyPatchCallOutput()).isEmpty
+        assertThat(responseOutputItem.mcpCall()).isEmpty
+        assertThat(responseOutputItem.mcpListTools()).isEmpty
+        assertThat(responseOutputItem.mcpApprovalRequest()).isEmpty
+        assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
+        assertThat(responseOutputItem.customToolCall()).isEmpty
+        assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+    }
+
+    @Test
+    fun ofClockCallRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val responseOutputItem =
+            ResponseOutputItem.ofClockCall(
+                ResponseClockCall.builder().id("id").callId("call_id").build()
+            )
+
+        val roundtrippedResponseOutputItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(responseOutputItem),
+                jacksonTypeRef<ResponseOutputItem>(),
+            )
+
+        assertThat(roundtrippedResponseOutputItem).isEqualTo(responseOutputItem)
+    }
+
+    @Test
+    fun ofClockCallOutput() {
+        val clockCallOutput =
+            ResponseClockCallOutput.builder().id("id").callId("call_id").output("Z").build()
+
+        val responseOutputItem = ResponseOutputItem.ofClockCallOutput(clockCallOutput)
+
+        assertThat(responseOutputItem.message()).isEmpty
+        assertThat(responseOutputItem.fileSearchCall()).isEmpty
+        assertThat(responseOutputItem.functionCall()).isEmpty
+        assertThat(responseOutputItem.functionCallOutput()).isEmpty
+        assertThat(responseOutputItem.webSearchCall()).isEmpty
+        assertThat(responseOutputItem.computerCall()).isEmpty
+        assertThat(responseOutputItem.computerCallOutput()).isEmpty
+        assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).contains(clockCallOutput)
+        assertThat(responseOutputItem.program()).isEmpty
+        assertThat(responseOutputItem.programOutput()).isEmpty
+        assertThat(responseOutputItem.toolSearchCall()).isEmpty
+        assertThat(responseOutputItem.toolSearchOutput()).isEmpty
+        assertThat(responseOutputItem.additionalTools()).isEmpty
+        assertThat(responseOutputItem.compaction()).isEmpty
+        assertThat(responseOutputItem.imageGenerationCall()).isEmpty
+        assertThat(responseOutputItem.codeInterpreterCall()).isEmpty
+        assertThat(responseOutputItem.localShellCall()).isEmpty
+        assertThat(responseOutputItem.localShellCallOutput()).isEmpty
+        assertThat(responseOutputItem.shellCall()).isEmpty
+        assertThat(responseOutputItem.shellCallOutput()).isEmpty
+        assertThat(responseOutputItem.applyPatchCall()).isEmpty
+        assertThat(responseOutputItem.applyPatchCallOutput()).isEmpty
+        assertThat(responseOutputItem.mcpCall()).isEmpty
+        assertThat(responseOutputItem.mcpListTools()).isEmpty
+        assertThat(responseOutputItem.mcpApprovalRequest()).isEmpty
+        assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
+        assertThat(responseOutputItem.customToolCall()).isEmpty
+        assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+    }
+
+    @Test
+    fun ofClockCallOutputRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val responseOutputItem =
+            ResponseOutputItem.ofClockCallOutput(
+                ResponseClockCallOutput.builder().id("id").callId("call_id").output("Z").build()
             )
 
         val roundtrippedResponseOutputItem =
@@ -728,6 +1047,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).contains(program)
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -748,6 +1071,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -792,6 +1119,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).contains(programOutput)
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -812,6 +1143,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -858,6 +1193,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).contains(toolSearchCall)
@@ -878,6 +1217,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -945,6 +1288,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -965,6 +1312,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1048,6 +1399,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -1068,6 +1423,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1129,6 +1488,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -1149,6 +1512,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1224,6 +1591,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -1244,6 +1615,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1323,6 +1698,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -1343,6 +1722,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1400,6 +1783,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -1420,6 +1807,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1476,6 +1867,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -1496,6 +1891,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1549,6 +1948,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -1569,6 +1972,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1632,6 +2039,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -1652,6 +2063,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1713,6 +2128,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -1733,6 +2152,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1786,6 +2209,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -1806,6 +2233,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1858,6 +2289,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -1878,6 +2313,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1938,6 +2377,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -1958,6 +2401,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -2009,6 +2456,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -2029,6 +2480,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -2073,6 +2528,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -2093,6 +2552,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).contains(mcpApprovalResponse)
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -2140,6 +2603,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -2160,6 +2627,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).contains(customToolCall)
         assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -2209,6 +2680,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.computerCall()).isEmpty
         assertThat(responseOutputItem.computerCallOutput()).isEmpty
         assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
         assertThat(responseOutputItem.program()).isEmpty
         assertThat(responseOutputItem.programOutput()).isEmpty
         assertThat(responseOutputItem.toolSearchCall()).isEmpty
@@ -2229,6 +2704,10 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
         assertThat(responseOutputItem.customToolCall()).isEmpty
         assertThat(responseOutputItem.customToolCallOutput()).contains(customToolCallOutput)
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -2243,6 +2722,390 @@ internal class ResponseOutputItemTest {
                     .callerDirect()
                     .status(ResponseCustomToolCallOutputItem.Status.IN_PROGRESS)
                     .createdBy("created_by")
+                    .build()
+            )
+
+        val roundtrippedResponseOutputItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(responseOutputItem),
+                jacksonTypeRef<ResponseOutputItem>(),
+            )
+
+        assertThat(roundtrippedResponseOutputItem).isEqualTo(responseOutputItem)
+    }
+
+    @Test
+    fun ofVideoMetadataCall() {
+        val videoMetadataCall =
+            ResponseVideoMetadataCall.builder()
+                .id("id")
+                .callId("call_id")
+                .execution(ResponseVideoMetadataCall.Execution.CLIENT)
+                .fileId("file_id")
+                .videoId("video_id")
+                .build()
+
+        val responseOutputItem = ResponseOutputItem.ofVideoMetadataCall(videoMetadataCall)
+
+        assertThat(responseOutputItem.message()).isEmpty
+        assertThat(responseOutputItem.fileSearchCall()).isEmpty
+        assertThat(responseOutputItem.functionCall()).isEmpty
+        assertThat(responseOutputItem.functionCallOutput()).isEmpty
+        assertThat(responseOutputItem.webSearchCall()).isEmpty
+        assertThat(responseOutputItem.computerCall()).isEmpty
+        assertThat(responseOutputItem.computerCallOutput()).isEmpty
+        assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
+        assertThat(responseOutputItem.program()).isEmpty
+        assertThat(responseOutputItem.programOutput()).isEmpty
+        assertThat(responseOutputItem.toolSearchCall()).isEmpty
+        assertThat(responseOutputItem.toolSearchOutput()).isEmpty
+        assertThat(responseOutputItem.additionalTools()).isEmpty
+        assertThat(responseOutputItem.compaction()).isEmpty
+        assertThat(responseOutputItem.imageGenerationCall()).isEmpty
+        assertThat(responseOutputItem.codeInterpreterCall()).isEmpty
+        assertThat(responseOutputItem.localShellCall()).isEmpty
+        assertThat(responseOutputItem.localShellCallOutput()).isEmpty
+        assertThat(responseOutputItem.shellCall()).isEmpty
+        assertThat(responseOutputItem.shellCallOutput()).isEmpty
+        assertThat(responseOutputItem.applyPatchCall()).isEmpty
+        assertThat(responseOutputItem.applyPatchCallOutput()).isEmpty
+        assertThat(responseOutputItem.mcpCall()).isEmpty
+        assertThat(responseOutputItem.mcpListTools()).isEmpty
+        assertThat(responseOutputItem.mcpApprovalRequest()).isEmpty
+        assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
+        assertThat(responseOutputItem.customToolCall()).isEmpty
+        assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).contains(videoMetadataCall)
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+    }
+
+    @Test
+    fun ofVideoMetadataCallRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val responseOutputItem =
+            ResponseOutputItem.ofVideoMetadataCall(
+                ResponseVideoMetadataCall.builder()
+                    .id("id")
+                    .callId("call_id")
+                    .execution(ResponseVideoMetadataCall.Execution.CLIENT)
+                    .fileId("file_id")
+                    .videoId("video_id")
+                    .build()
+            )
+
+        val roundtrippedResponseOutputItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(responseOutputItem),
+                jacksonTypeRef<ResponseOutputItem>(),
+            )
+
+        assertThat(roundtrippedResponseOutputItem).isEqualTo(responseOutputItem)
+    }
+
+    @Test
+    fun ofVideoMetadataCallOutput() {
+        val videoMetadataCallOutput =
+            ResponseVideoMetadataCallOutput.builder()
+                .id("id")
+                .callId("call_id")
+                .execution(ResponseVideoMetadataCallOutput.Execution.CLIENT)
+                .output(
+                    ResponseVideoMetadata.builder()
+                        .durationSeconds(0.0)
+                        .hasAudio(true)
+                        .height(0L)
+                        .width(0L)
+                        .sourceFps(0.0)
+                        .build()
+                )
+                .build()
+
+        val responseOutputItem =
+            ResponseOutputItem.ofVideoMetadataCallOutput(videoMetadataCallOutput)
+
+        assertThat(responseOutputItem.message()).isEmpty
+        assertThat(responseOutputItem.fileSearchCall()).isEmpty
+        assertThat(responseOutputItem.functionCall()).isEmpty
+        assertThat(responseOutputItem.functionCallOutput()).isEmpty
+        assertThat(responseOutputItem.webSearchCall()).isEmpty
+        assertThat(responseOutputItem.computerCall()).isEmpty
+        assertThat(responseOutputItem.computerCallOutput()).isEmpty
+        assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
+        assertThat(responseOutputItem.program()).isEmpty
+        assertThat(responseOutputItem.programOutput()).isEmpty
+        assertThat(responseOutputItem.toolSearchCall()).isEmpty
+        assertThat(responseOutputItem.toolSearchOutput()).isEmpty
+        assertThat(responseOutputItem.additionalTools()).isEmpty
+        assertThat(responseOutputItem.compaction()).isEmpty
+        assertThat(responseOutputItem.imageGenerationCall()).isEmpty
+        assertThat(responseOutputItem.codeInterpreterCall()).isEmpty
+        assertThat(responseOutputItem.localShellCall()).isEmpty
+        assertThat(responseOutputItem.localShellCallOutput()).isEmpty
+        assertThat(responseOutputItem.shellCall()).isEmpty
+        assertThat(responseOutputItem.shellCallOutput()).isEmpty
+        assertThat(responseOutputItem.applyPatchCall()).isEmpty
+        assertThat(responseOutputItem.applyPatchCallOutput()).isEmpty
+        assertThat(responseOutputItem.mcpCall()).isEmpty
+        assertThat(responseOutputItem.mcpListTools()).isEmpty
+        assertThat(responseOutputItem.mcpApprovalRequest()).isEmpty
+        assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
+        assertThat(responseOutputItem.customToolCall()).isEmpty
+        assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).contains(videoMetadataCallOutput)
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+    }
+
+    @Test
+    fun ofVideoMetadataCallOutputRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val responseOutputItem =
+            ResponseOutputItem.ofVideoMetadataCallOutput(
+                ResponseVideoMetadataCallOutput.builder()
+                    .id("id")
+                    .callId("call_id")
+                    .execution(ResponseVideoMetadataCallOutput.Execution.CLIENT)
+                    .output(
+                        ResponseVideoMetadata.builder()
+                            .durationSeconds(0.0)
+                            .hasAudio(true)
+                            .height(0L)
+                            .width(0L)
+                            .sourceFps(0.0)
+                            .build()
+                    )
+                    .build()
+            )
+
+        val roundtrippedResponseOutputItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(responseOutputItem),
+                jacksonTypeRef<ResponseOutputItem>(),
+            )
+
+        assertThat(roundtrippedResponseOutputItem).isEqualTo(responseOutputItem)
+    }
+
+    @Test
+    fun ofVideoReadCall() {
+        val videoReadCall =
+            ResponseVideoReadCall.builder()
+                .id("id")
+                .callId("call_id")
+                .status(ResponseVideoReadCall.Status.IN_PROGRESS)
+                .compression(0.0)
+                .endSeconds(0.0)
+                .execution(ResponseVideoReadCall.Execution.CLIENT)
+                .fileId("file_id")
+                .frames(
+                    ResponseVideoFrameOptions.builder()
+                        .fps(1.0)
+                        .crop(
+                            ResponseVideoFrameOptions.Crop.builder()
+                                .height(1L)
+                                .width(1L)
+                                .x(0L)
+                                .y(0L)
+                                .build()
+                        )
+                        .size(ResponseVideoFrameOptions.Size.builder().height(1L).width(1L).build())
+                        .build()
+                )
+                .addModality(ResponseVideoReadCall.Modality.FRAMES)
+                .startSeconds(0.0)
+                .videoId("video_id")
+                .build()
+
+        val responseOutputItem = ResponseOutputItem.ofVideoReadCall(videoReadCall)
+
+        assertThat(responseOutputItem.message()).isEmpty
+        assertThat(responseOutputItem.fileSearchCall()).isEmpty
+        assertThat(responseOutputItem.functionCall()).isEmpty
+        assertThat(responseOutputItem.functionCallOutput()).isEmpty
+        assertThat(responseOutputItem.webSearchCall()).isEmpty
+        assertThat(responseOutputItem.computerCall()).isEmpty
+        assertThat(responseOutputItem.computerCallOutput()).isEmpty
+        assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
+        assertThat(responseOutputItem.program()).isEmpty
+        assertThat(responseOutputItem.programOutput()).isEmpty
+        assertThat(responseOutputItem.toolSearchCall()).isEmpty
+        assertThat(responseOutputItem.toolSearchOutput()).isEmpty
+        assertThat(responseOutputItem.additionalTools()).isEmpty
+        assertThat(responseOutputItem.compaction()).isEmpty
+        assertThat(responseOutputItem.imageGenerationCall()).isEmpty
+        assertThat(responseOutputItem.codeInterpreterCall()).isEmpty
+        assertThat(responseOutputItem.localShellCall()).isEmpty
+        assertThat(responseOutputItem.localShellCallOutput()).isEmpty
+        assertThat(responseOutputItem.shellCall()).isEmpty
+        assertThat(responseOutputItem.shellCallOutput()).isEmpty
+        assertThat(responseOutputItem.applyPatchCall()).isEmpty
+        assertThat(responseOutputItem.applyPatchCallOutput()).isEmpty
+        assertThat(responseOutputItem.mcpCall()).isEmpty
+        assertThat(responseOutputItem.mcpListTools()).isEmpty
+        assertThat(responseOutputItem.mcpApprovalRequest()).isEmpty
+        assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
+        assertThat(responseOutputItem.customToolCall()).isEmpty
+        assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).contains(videoReadCall)
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+    }
+
+    @Test
+    fun ofVideoReadCallRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val responseOutputItem =
+            ResponseOutputItem.ofVideoReadCall(
+                ResponseVideoReadCall.builder()
+                    .id("id")
+                    .callId("call_id")
+                    .status(ResponseVideoReadCall.Status.IN_PROGRESS)
+                    .compression(0.0)
+                    .endSeconds(0.0)
+                    .execution(ResponseVideoReadCall.Execution.CLIENT)
+                    .fileId("file_id")
+                    .frames(
+                        ResponseVideoFrameOptions.builder()
+                            .fps(1.0)
+                            .crop(
+                                ResponseVideoFrameOptions.Crop.builder()
+                                    .height(1L)
+                                    .width(1L)
+                                    .x(0L)
+                                    .y(0L)
+                                    .build()
+                            )
+                            .size(
+                                ResponseVideoFrameOptions.Size.builder()
+                                    .height(1L)
+                                    .width(1L)
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .addModality(ResponseVideoReadCall.Modality.FRAMES)
+                    .startSeconds(0.0)
+                    .videoId("video_id")
+                    .build()
+            )
+
+        val roundtrippedResponseOutputItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(responseOutputItem),
+                jacksonTypeRef<ResponseOutputItem>(),
+            )
+
+        assertThat(roundtrippedResponseOutputItem).isEqualTo(responseOutputItem)
+    }
+
+    @Test
+    fun ofVideoReadCallOutput() {
+        val videoReadCallOutput =
+            ResponseVideoReadCallOutput.builder()
+                .id("id")
+                .callId("call_id")
+                .execution(ResponseVideoReadCallOutput.Execution.CLIENT)
+                .status(ResponseVideoReadCallOutput.Status.IN_PROGRESS)
+                .output(
+                    ResponseVideoMedia.builder()
+                        .audio(
+                            ResponseVideoMedia.Audio.builder()
+                                .startSeconds(0.0)
+                                .audioUrl("audio_url")
+                                .build()
+                        )
+                        .addFrame(
+                            ResponseVideoMedia.Frame.builder()
+                                .timestampSeconds(0.0)
+                                .imageUrl("image_url")
+                                .build()
+                        )
+                        .build()
+                )
+                .build()
+
+        val responseOutputItem = ResponseOutputItem.ofVideoReadCallOutput(videoReadCallOutput)
+
+        assertThat(responseOutputItem.message()).isEmpty
+        assertThat(responseOutputItem.fileSearchCall()).isEmpty
+        assertThat(responseOutputItem.functionCall()).isEmpty
+        assertThat(responseOutputItem.functionCallOutput()).isEmpty
+        assertThat(responseOutputItem.webSearchCall()).isEmpty
+        assertThat(responseOutputItem.computerCall()).isEmpty
+        assertThat(responseOutputItem.computerCallOutput()).isEmpty
+        assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
+        assertThat(responseOutputItem.program()).isEmpty
+        assertThat(responseOutputItem.programOutput()).isEmpty
+        assertThat(responseOutputItem.toolSearchCall()).isEmpty
+        assertThat(responseOutputItem.toolSearchOutput()).isEmpty
+        assertThat(responseOutputItem.additionalTools()).isEmpty
+        assertThat(responseOutputItem.compaction()).isEmpty
+        assertThat(responseOutputItem.imageGenerationCall()).isEmpty
+        assertThat(responseOutputItem.codeInterpreterCall()).isEmpty
+        assertThat(responseOutputItem.localShellCall()).isEmpty
+        assertThat(responseOutputItem.localShellCallOutput()).isEmpty
+        assertThat(responseOutputItem.shellCall()).isEmpty
+        assertThat(responseOutputItem.shellCallOutput()).isEmpty
+        assertThat(responseOutputItem.applyPatchCall()).isEmpty
+        assertThat(responseOutputItem.applyPatchCallOutput()).isEmpty
+        assertThat(responseOutputItem.mcpCall()).isEmpty
+        assertThat(responseOutputItem.mcpListTools()).isEmpty
+        assertThat(responseOutputItem.mcpApprovalRequest()).isEmpty
+        assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
+        assertThat(responseOutputItem.customToolCall()).isEmpty
+        assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).contains(videoReadCallOutput)
+    }
+
+    @Test
+    fun ofVideoReadCallOutputRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val responseOutputItem =
+            ResponseOutputItem.ofVideoReadCallOutput(
+                ResponseVideoReadCallOutput.builder()
+                    .id("id")
+                    .callId("call_id")
+                    .execution(ResponseVideoReadCallOutput.Execution.CLIENT)
+                    .status(ResponseVideoReadCallOutput.Status.IN_PROGRESS)
+                    .output(
+                        ResponseVideoMedia.builder()
+                            .audio(
+                                ResponseVideoMedia.Audio.builder()
+                                    .startSeconds(0.0)
+                                    .audioUrl("audio_url")
+                                    .build()
+                            )
+                            .addFrame(
+                                ResponseVideoMedia.Frame.builder()
+                                    .timestampSeconds(0.0)
+                                    .imageUrl("image_url")
+                                    .build()
+                            )
+                            .build()
+                    )
                     .build()
             )
 

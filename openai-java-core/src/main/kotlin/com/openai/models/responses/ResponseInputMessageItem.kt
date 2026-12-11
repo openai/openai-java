@@ -21,6 +21,11 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
+/**
+ * A message input to the model with a role indicating instruction following hierarchy. Instructions
+ * given with the `developer` or `system` role take precedence over instructions given with the
+ * `user` role.
+ */
 class ResponseInputMessageItem
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
@@ -286,6 +291,20 @@ private constructor(
         /** Alias for calling [addContent] with `ResponseInputContent.ofInputFile(inputFile)`. */
         fun addContent(inputFile: ResponseInputFile) =
             addContent(ResponseInputContent.ofInputFile(inputFile))
+
+        /**
+         * Alias for calling [addContent] with
+         * `ResponseInputContent.ofReturnedInputAudio(returnedInputAudio)`.
+         */
+        fun addContent(returnedInputAudio: ResponseReturnedInputAudio) =
+            addContent(ResponseInputContent.ofReturnedInputAudio(returnedInputAudio))
+
+        /**
+         * Alias for calling [addContent] with
+         * `ResponseInputContent.ofInputVideoReference(inputVideoReference)`.
+         */
+        fun addContent(inputVideoReference: ResponseReturnedVideoReference) =
+            addContent(ResponseInputContent.ofInputVideoReference(inputVideoReference))
 
         /** The role of the message input. One of `user`, `system`, or `developer`. */
         fun role(role: Role) = role(JsonField.of(role))

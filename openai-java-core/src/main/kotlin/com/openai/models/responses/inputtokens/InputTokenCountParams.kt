@@ -33,6 +33,7 @@ import com.openai.models.Reasoning
 import com.openai.models.ResponseFormatJsonObject
 import com.openai.models.ResponseFormatText
 import com.openai.models.responses.ApplyPatchTool
+import com.openai.models.responses.ClockTool
 import com.openai.models.responses.ComputerTool
 import com.openai.models.responses.ComputerUsePreviewTool
 import com.openai.models.responses.CustomTool
@@ -44,6 +45,7 @@ import com.openai.models.responses.ResponseConversationParam
 import com.openai.models.responses.ResponseFormatTextConfig
 import com.openai.models.responses.ResponseFormatTextJsonSchemaConfig
 import com.openai.models.responses.ResponseInputItem
+import com.openai.models.responses.ResponseReplayInputItem
 import com.openai.models.responses.Tool
 import com.openai.models.responses.ToolChoiceAllowed
 import com.openai.models.responses.ToolChoiceApplyPatch
@@ -310,7 +312,7 @@ private constructor(
             body.conversation(responseConversationParam)
         }
 
-        /** Text, image, or file inputs to the model, used to generate a response */
+        /** The input items to count. */
         fun input(input: Input?) = apply { body.input(input) }
 
         /** Alias for calling [Builder.input] with `input.orElse(null)`. */
@@ -330,6 +332,11 @@ private constructor(
         /** Alias for calling [input] with `Input.ofResponseInputItems(responseInputItems)`. */
         fun inputOfResponseInputItems(responseInputItems: List<ResponseInputItem>) = apply {
             body.inputOfResponseInputItems(responseInputItems)
+        }
+
+        /** Alias for calling [input] with `Input.ofReplayItemList(replayItemList)`. */
+        fun inputOfReplayItemList(replayItemList: List<ResponseReplayInputItem>) = apply {
+            body.inputOfReplayItemList(replayItemList)
         }
 
         /**
@@ -635,6 +642,9 @@ private constructor(
             codeInterpreterToolAuto: Tool.CodeInterpreter.Container.CodeInterpreterToolAuto
         ) = apply { body.addCodeInterpreterTool(codeInterpreterToolAuto) }
 
+        /** Alias for calling [addTool] with `Tool.ofClock(clock)`. */
+        fun addTool(clock: ClockTool) = apply { body.addTool(clock) }
+
         /** Alias for calling [addTool] with `Tool.ofProgrammaticToolCalling()`. */
         fun addToolProgrammaticToolCalling() = apply { body.addToolProgrammaticToolCalling() }
 
@@ -915,8 +925,7 @@ private constructor(
         fun conversationOrThrow(): Conversation = conversation.getRequired("conversation")
 
         /**
-         * Text, image, or file inputs to the model, used to generate a response Returns empty if
-         * the JSON property is missing or null.
+         * The input items to count. Returns empty if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -1313,7 +1322,34 @@ private constructor(
             fun conversation(responseConversationParam: ResponseConversationParam) =
                 conversation(Conversation.ofResponseConversationParam(responseConversationParam))
 
-            /** Text, image, or file inputs to the model, used to generate a response */
+            // Replay helpers preserve some response items as raw JSON in the published list type.
+            private fun supportsRawHistoryItem(raw: JsonValue?): Boolean {
+                val fields = raw?.asObject()?.getOrNull() ?: return true
+                return when (fields["type"]?.asString()?.getOrNull()) {
+                    "video_metadata_call",
+                    "video_metadata_call_output",
+                    "video_read_call",
+                    "video_read_call_output" -> false
+                    "message",
+                    null ->
+                        fields["content"]?.asArray()?.getOrNull()?.none {
+                            it.asObject().getOrNull()?.get("type")?.asString()?.getOrNull() ==
+                                "input_video_reference"
+                        } != false
+                    else -> true
+                }
+            }
+
+            private fun supportsHistoryItem(item: ResponseInputItem): Boolean =
+                supportsRawHistoryItem(
+                    item._json().getOrNull()
+                        ?: when {
+                            item.isMessage() || item.isEasyInputMessage() -> JsonValue.from(item)
+                            else -> null
+                        }
+                )
+
+            /** The input items to count. */
             fun input(input: Input?) = input(JsonField.ofNullable(input))
 
             /** Alias for calling [Builder.input] with `input.orElse(null)`. */
@@ -1326,7 +1362,25 @@ private constructor(
              * method is primarily for setting the field to an undocumented or not yet supported
              * value.
              */
-            fun input(input: JsonField<Input>) = apply { this.input = input }
+            fun input(input: JsonField<Input>) = apply {
+                input.asKnown().getOrNull()?.let { value ->
+                    require(
+                        value.responseInputItems().getOrNull()?.all(::supportsHistoryItem) != false
+                    ) {
+                        "Video history is unavailable for input token counting"
+                    }
+
+                    require(
+                        value.replayItemList().getOrNull()?.all {
+                            it.input().getOrNull()?.let(::supportsHistoryItem)
+                                ?: supportsRawHistoryItem(it._json().getOrNull())
+                        } != false
+                    ) {
+                        "Video history is unavailable for input token counting"
+                    }
+                }
+                this.input = input
+            }
 
             /** Alias for calling [input] with `Input.ofString(string)`. */
             fun input(string: String) = input(Input.ofString(string))
@@ -1334,6 +1388,10 @@ private constructor(
             /** Alias for calling [input] with `Input.ofResponseInputItems(responseInputItems)`. */
             fun inputOfResponseInputItems(responseInputItems: List<ResponseInputItem>) =
                 input(Input.ofResponseInputItems(responseInputItems))
+
+            /** Alias for calling [input] with `Input.ofReplayItemList(replayItemList)`. */
+            fun inputOfReplayItemList(replayItemList: List<ResponseReplayInputItem>) =
+                input(Input.ofReplayItemList(replayItemList))
 
             /**
              * A system (or developer) message inserted into the model's context. When used along
@@ -1568,6 +1626,10 @@ private constructor(
              * supported value.
              */
             fun tools(tools: JsonField<List<Tool>>) = apply {
+                require(tools.asKnown().getOrNull()?.none { it.isVideoRead() } != false) {
+                    "VideoRead is not supported in tools here"
+                }
+
                 this.tools = tools.map { it.toMutableList() }
             }
 
@@ -1577,6 +1639,8 @@ private constructor(
              * @throws IllegalStateException if the field was previously set to a non-list.
              */
             fun addTool(tool: Tool) = apply {
+                require(!tool.isVideoRead()) { "VideoRead is not supported in tools here" }
+
                 tools =
                     (tools?.takeUnless { it.isMissing() } ?: JsonField.of(mutableListOf())).also {
                         checkKnown("tools", it).add(tool)
@@ -1658,6 +1722,9 @@ private constructor(
                         codeInterpreterToolAuto
                     )
                 )
+
+            /** Alias for calling [addTool] with `Tool.ofClock(clock)`. */
+            fun addTool(clock: ClockTool) = addTool(Tool.ofClock(clock))
 
             /** Alias for calling [addTool] with `Tool.ofProgrammaticToolCalling()`. */
             fun addToolProgrammaticToolCalling() = addTool(Tool.ofProgrammaticToolCalling())
@@ -2113,13 +2180,14 @@ private constructor(
         }
     }
 
-    /** Text, image, or file inputs to the model, used to generate a response */
+    /** The input items to count. */
     @JsonDeserialize(using = Input.Deserializer::class)
     @JsonSerialize(using = Input.Serializer::class)
     class Input
     private constructor(
         private val string: String? = null,
         private val responseInputItems: List<ResponseInputItem>? = null,
+        private val replayItemList: List<ResponseReplayInputItem>? = null,
         private val _json: JsonValue? = null,
     ) {
 
@@ -2130,9 +2198,14 @@ private constructor(
         fun responseInputItems(): Optional<List<ResponseInputItem>> =
             Optional.ofNullable(responseInputItems)
 
+        fun replayItemList(): Optional<List<ResponseReplayInputItem>> =
+            Optional.ofNullable(replayItemList)
+
         fun isString(): Boolean = string != null
 
         fun isResponseInputItems(): Boolean = responseInputItems != null
+
+        fun isReplayItemList(): Boolean = replayItemList != null
 
         /** A text input to the model, equivalent to a text input with the `user` role. */
         fun asString(): String = string.getOrThrow("string")
@@ -2140,6 +2213,9 @@ private constructor(
         /** A list of one or many input items to the model, containing different content types. */
         fun asResponseInputItems(): List<ResponseInputItem> =
             responseInputItems.getOrThrow("responseInputItems")
+
+        fun asReplayItemList(): List<ResponseReplayInputItem> =
+            replayItemList.getOrThrow("replayItemList")
 
         fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -2176,6 +2252,7 @@ private constructor(
             when {
                 string != null -> visitor.visitString(string)
                 responseInputItems != null -> visitor.visitResponseInputItems(responseInputItems)
+                replayItemList != null -> visitor.visitReplayItemList(replayItemList)
                 else -> visitor.unknown(_json)
             }
 
@@ -2203,6 +2280,12 @@ private constructor(
                         responseInputItems: List<ResponseInputItem>
                     ) {
                         responseInputItems.forEach { it.validate() }
+                    }
+
+                    override fun visitReplayItemList(
+                        replayItemList: List<ResponseReplayInputItem>
+                    ) {
+                        replayItemList.forEach { it.validate() }
                     }
                 }
             )
@@ -2233,6 +2316,10 @@ private constructor(
                         responseInputItems: List<ResponseInputItem>
                     ) = responseInputItems.sumOf { it.validity().toInt() }
 
+                    override fun visitReplayItemList(
+                        replayItemList: List<ResponseReplayInputItem>
+                    ) = replayItemList.sumOf { it.validity().toInt() }
+
                     override fun unknown(json: JsonValue?) = 0
                 }
             )
@@ -2245,17 +2332,23 @@ private constructor(
             return other is Input &&
                 string == other.string &&
                 responseInputItems == other.responseInputItems &&
-                (string != null || responseInputItems != null || _json == other._json)
+                replayItemList == other.replayItemList &&
+                (string != null ||
+                    responseInputItems != null ||
+                    replayItemList != null ||
+                    _json == other._json)
         }
 
         override fun hashCode(): Int =
-            if (string == null && responseInputItems == null) Objects.hash(_json)
-            else Objects.hash(string, responseInputItems)
+            if (string == null && responseInputItems == null && replayItemList == null)
+                Objects.hash(_json)
+            else Objects.hash(string, responseInputItems, replayItemList)
 
         override fun toString(): String =
             when {
                 string != null -> "Input{string=$string}"
                 responseInputItems != null -> "Input{responseInputItems=$responseInputItems}"
+                replayItemList != null -> "Input{replayItemList=$replayItemList}"
                 _json != null -> "Input{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid Input")
             }
@@ -2271,6 +2364,10 @@ private constructor(
             @JvmStatic
             fun ofResponseInputItems(responseInputItems: List<ResponseInputItem>) =
                 Input(responseInputItems = responseInputItems.toImmutable())
+
+            @JvmStatic
+            fun ofReplayItemList(replayItemList: List<ResponseReplayInputItem>) =
+                Input(replayItemList = replayItemList.toImmutable())
         }
 
         /** An interface that defines how to map each variant of [Input] to a value of type [T]. */
@@ -2284,6 +2381,9 @@ private constructor(
              */
             fun visitResponseInputItems(responseInputItems: List<ResponseInputItem>): T =
                 unknown(JsonValue.from(responseInputItems))
+
+            fun visitReplayItemList(replayItemList: List<ResponseReplayInputItem>): T =
+                unknown(JsonValue.from(replayItemList))
 
             /**
              * Maps an unknown variant of [Input] to a value of type [T].
@@ -2307,6 +2407,20 @@ private constructor(
             override fun ObjectCodec.deserialize(node: JsonNode): Input {
                 val json = JsonValue.fromJsonNode(node)
 
+                if (node.isArray) {
+
+                    val items =
+                        tryDeserialize(node, jacksonTypeRef<List<ResponseReplayInputItem>>())
+                    if (items != null && items.all { it.isValid() }) {
+
+                        return if (items.all { it.isInput() }) {
+                            Input(responseInputItems = items.map { it.asInput() }, _json = json)
+                        } else {
+                            Input(replayItemList = items, _json = json)
+                        }
+                    }
+                }
+
                 val bestMatches =
                     sequenceOf(
                             tryDeserialize(node, jacksonTypeRef<String>())?.let {
@@ -2315,6 +2429,8 @@ private constructor(
                             tryDeserialize(node, jacksonTypeRef<List<ResponseInputItem>>())?.let {
                                 Input(responseInputItems = it, _json = json)
                             },
+                            tryDeserialize(node, jacksonTypeRef<List<ResponseReplayInputItem>>())
+                                ?.let { Input(replayItemList = it, _json = json) },
                         )
                         .filterNotNull()
                         .allMaxBy { it.validity() }
@@ -2343,6 +2459,7 @@ private constructor(
                     value.string != null -> generator.writeObject(value.string)
                     value.responseInputItems != null ->
                         generator.writeObject(value.responseInputItems)
+                    value.replayItemList != null -> generator.writeObject(value.replayItemList)
                     value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid Input")
                 }

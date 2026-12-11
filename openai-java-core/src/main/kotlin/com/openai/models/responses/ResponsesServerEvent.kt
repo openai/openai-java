@@ -105,6 +105,9 @@ private constructor(
     private val responseSteerAccepted: ResponseSteerAcceptedEvent? = null,
     private val responseSteerPending: ResponseSteerPendingEvent? = null,
     private val responseSteerFailed: ResponseSteerFailedEvent? = null,
+    private val contentPartBufferCreated: ResponseContentPartBufferCreatedEvent? = null,
+    private val contentPartBufferAppended: ResponseContentPartBufferAppendedEvent? = null,
+    private val contentPartBufferDeleted: ResponseContentPartBufferDeletedEvent? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -404,6 +407,18 @@ private constructor(
     fun responseSteerFailed(): Optional<ResponseSteerFailedEvent> =
         Optional.ofNullable(responseSteerFailed)
 
+    /** Acknowledges buffer creation and reports its expiration time. */
+    fun contentPartBufferCreated(): Optional<ResponseContentPartBufferCreatedEvent> =
+        Optional.ofNullable(contentPartBufferCreated)
+
+    /** Acknowledges an append and reports the refreshed expiration time. */
+    fun contentPartBufferAppended(): Optional<ResponseContentPartBufferAppendedEvent> =
+        Optional.ofNullable(contentPartBufferAppended)
+
+    /** Acknowledges deletion of an unused audio buffer. */
+    fun contentPartBufferDeleted(): Optional<ResponseContentPartBufferDeletedEvent> =
+        Optional.ofNullable(contentPartBufferDeleted)
+
     /**
      * The WebSocket lane that emitted this event. This field is present when the originating
      * `response.create` event supplied a `stream_id`.
@@ -626,6 +641,12 @@ private constructor(
 
                 responseSteerFailed != null -> responseSteerFailed._streamId()
 
+                contentPartBufferCreated != null -> contentPartBufferCreated._streamId()
+
+                contentPartBufferAppended != null -> contentPartBufferAppended._streamId()
+
+                contentPartBufferDeleted != null -> contentPartBufferDeleted._streamId()
+
                 else -> JsonMissing.of()
             }
 
@@ -762,6 +783,12 @@ private constructor(
     fun isResponseSteerPending(): Boolean = responseSteerPending != null
 
     fun isResponseSteerFailed(): Boolean = responseSteerFailed != null
+
+    fun isContentPartBufferCreated(): Boolean = contentPartBufferCreated != null
+
+    fun isContentPartBufferAppended(): Boolean = contentPartBufferAppended != null
+
+    fun isContentPartBufferDeleted(): Boolean = contentPartBufferDeleted != null
 
     /** Emitted when there is a partial audio response. */
     fun asResponseAudioDelta(): ResponseAudioDeltaEvent =
@@ -1059,6 +1086,18 @@ private constructor(
     fun asResponseSteerFailed(): ResponseSteerFailedEvent =
         responseSteerFailed.getOrThrow("responseSteerFailed")
 
+    /** Acknowledges buffer creation and reports its expiration time. */
+    fun asContentPartBufferCreated(): ResponseContentPartBufferCreatedEvent =
+        contentPartBufferCreated.getOrThrow("contentPartBufferCreated")
+
+    /** Acknowledges an append and reports the refreshed expiration time. */
+    fun asContentPartBufferAppended(): ResponseContentPartBufferAppendedEvent =
+        contentPartBufferAppended.getOrThrow("contentPartBufferAppended")
+
+    /** Acknowledges deletion of an unused audio buffer. */
+    fun asContentPartBufferDeleted(): ResponseContentPartBufferDeletedEvent =
+        contentPartBufferDeleted.getOrThrow("contentPartBufferDeleted")
+
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
     /**
@@ -1223,6 +1262,12 @@ private constructor(
                 visitor.visitResponseSteerAccepted(responseSteerAccepted)
             responseSteerPending != null -> visitor.visitResponseSteerPending(responseSteerPending)
             responseSteerFailed != null -> visitor.visitResponseSteerFailed(responseSteerFailed)
+            contentPartBufferCreated != null ->
+                visitor.visitContentPartBufferCreated(contentPartBufferCreated)
+            contentPartBufferAppended != null ->
+                visitor.visitContentPartBufferAppended(contentPartBufferAppended)
+            contentPartBufferDeleted != null ->
+                visitor.visitContentPartBufferDeleted(contentPartBufferDeleted)
             else -> visitor.unknown(_json)
         }
 
@@ -1598,6 +1643,24 @@ private constructor(
                 ) {
                     responseSteerFailed.validate()
                 }
+
+                override fun visitContentPartBufferCreated(
+                    contentPartBufferCreated: ResponseContentPartBufferCreatedEvent
+                ) {
+                    contentPartBufferCreated.validate()
+                }
+
+                override fun visitContentPartBufferAppended(
+                    contentPartBufferAppended: ResponseContentPartBufferAppendedEvent
+                ) {
+                    contentPartBufferAppended.validate()
+                }
+
+                override fun visitContentPartBufferDeleted(
+                    contentPartBufferDeleted: ResponseContentPartBufferDeletedEvent
+                ) {
+                    contentPartBufferDeleted.validate()
+                }
             }
         )
         streamId()
@@ -1861,6 +1924,18 @@ private constructor(
                     responseSteerFailed: ResponseSteerFailedEvent
                 ) = responseSteerFailed.validity()
 
+                override fun visitContentPartBufferCreated(
+                    contentPartBufferCreated: ResponseContentPartBufferCreatedEvent
+                ) = contentPartBufferCreated.validity()
+
+                override fun visitContentPartBufferAppended(
+                    contentPartBufferAppended: ResponseContentPartBufferAppendedEvent
+                ) = contentPartBufferAppended.validity()
+
+                override fun visitContentPartBufferDeleted(
+                    contentPartBufferDeleted: ResponseContentPartBufferDeletedEvent
+                ) = contentPartBufferDeleted.validity()
+
                 override fun unknown(json: JsonValue?) = 0
             }
         )
@@ -1935,6 +2010,9 @@ private constructor(
             responseSteerAccepted == other.responseSteerAccepted &&
             responseSteerPending == other.responseSteerPending &&
             responseSteerFailed == other.responseSteerFailed &&
+            contentPartBufferCreated == other.contentPartBufferCreated &&
+            contentPartBufferAppended == other.contentPartBufferAppended &&
+            contentPartBufferDeleted == other.contentPartBufferDeleted &&
             (responseAudioDelta != null ||
                 responseAudioDone != null ||
                 responseAudioTranscriptDelta != null ||
@@ -1997,6 +2075,9 @@ private constructor(
                 responseSteerAccepted != null ||
                 responseSteerPending != null ||
                 responseSteerFailed != null ||
+                contentPartBufferCreated != null ||
+                contentPartBufferAppended != null ||
+                contentPartBufferDeleted != null ||
                 _json == other._json)
     }
 
@@ -2063,7 +2144,10 @@ private constructor(
                 error == null &&
                 responseSteerAccepted == null &&
                 responseSteerPending == null &&
-                responseSteerFailed == null
+                responseSteerFailed == null &&
+                contentPartBufferCreated == null &&
+                contentPartBufferAppended == null &&
+                contentPartBufferDeleted == null
         )
             Objects.hash(_json)
         else
@@ -2130,6 +2214,9 @@ private constructor(
                 responseSteerAccepted,
                 responseSteerPending,
                 responseSteerFailed,
+                contentPartBufferCreated,
+                contentPartBufferAppended,
+                contentPartBufferDeleted,
             )
 
     override fun toString(): String =
@@ -2254,6 +2341,12 @@ private constructor(
                 "ResponsesServerEvent{responseSteerPending=$responseSteerPending}"
             responseSteerFailed != null ->
                 "ResponsesServerEvent{responseSteerFailed=$responseSteerFailed}"
+            contentPartBufferCreated != null ->
+                "ResponsesServerEvent{contentPartBufferCreated=$contentPartBufferCreated}"
+            contentPartBufferAppended != null ->
+                "ResponsesServerEvent{contentPartBufferAppended=$contentPartBufferAppended}"
+            contentPartBufferDeleted != null ->
+                "ResponsesServerEvent{contentPartBufferDeleted=$contentPartBufferDeleted}"
             _json != null -> "ResponsesServerEvent{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid ResponsesServerEvent")
         }
@@ -2716,6 +2809,24 @@ private constructor(
         @JvmStatic
         fun ofResponseSteerFailed(responseSteerFailed: ResponseSteerFailedEvent) =
             ResponsesServerEvent(responseSteerFailed = responseSteerFailed)
+
+        /** Acknowledges buffer creation and reports its expiration time. */
+        @JvmStatic
+        fun ofContentPartBufferCreated(
+            contentPartBufferCreated: ResponseContentPartBufferCreatedEvent
+        ) = ResponsesServerEvent(contentPartBufferCreated = contentPartBufferCreated)
+
+        /** Acknowledges an append and reports the refreshed expiration time. */
+        @JvmStatic
+        fun ofContentPartBufferAppended(
+            contentPartBufferAppended: ResponseContentPartBufferAppendedEvent
+        ) = ResponsesServerEvent(contentPartBufferAppended = contentPartBufferAppended)
+
+        /** Acknowledges deletion of an unused audio buffer. */
+        @JvmStatic
+        fun ofContentPartBufferDeleted(
+            contentPartBufferDeleted: ResponseContentPartBufferDeletedEvent
+        ) = ResponsesServerEvent(contentPartBufferDeleted = contentPartBufferDeleted)
     }
 
     /**
@@ -3063,6 +3174,21 @@ private constructor(
          */
         fun visitResponseSteerFailed(responseSteerFailed: ResponseSteerFailedEvent): T =
             unknown(JsonValue.from(responseSteerFailed))
+
+        /** Acknowledges buffer creation and reports its expiration time. */
+        fun visitContentPartBufferCreated(
+            contentPartBufferCreated: ResponseContentPartBufferCreatedEvent
+        ): T = unknown(JsonValue.from(contentPartBufferCreated))
+
+        /** Acknowledges an append and reports the refreshed expiration time. */
+        fun visitContentPartBufferAppended(
+            contentPartBufferAppended: ResponseContentPartBufferAppendedEvent
+        ): T = unknown(JsonValue.from(contentPartBufferAppended))
+
+        /** Acknowledges deletion of an unused audio buffer. */
+        fun visitContentPartBufferDeleted(
+            contentPartBufferDeleted: ResponseContentPartBufferDeletedEvent
+        ): T = unknown(JsonValue.from(contentPartBufferDeleted))
 
         /**
          * Maps an unknown variant of [ResponsesServerEvent] to a value of type [T].
@@ -3590,6 +3716,30 @@ private constructor(
                         ResponsesServerEvent(responseSteerFailed = it, _json = json)
                     } ?: ResponsesServerEvent(_json = json)
                 }
+                "content_part_buffer.created" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<ResponseContentPartBufferCreatedEvent>(),
+                        )
+                        ?.let { ResponsesServerEvent(contentPartBufferCreated = it, _json = json) }
+                        ?: ResponsesServerEvent(_json = json)
+                }
+                "content_part_buffer.appended" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<ResponseContentPartBufferAppendedEvent>(),
+                        )
+                        ?.let { ResponsesServerEvent(contentPartBufferAppended = it, _json = json) }
+                        ?: ResponsesServerEvent(_json = json)
+                }
+                "content_part_buffer.deleted" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<ResponseContentPartBufferDeletedEvent>(),
+                        )
+                        ?.let { ResponsesServerEvent(contentPartBufferDeleted = it, _json = json) }
+                        ?: ResponsesServerEvent(_json = json)
+                }
             }
 
             return ResponsesServerEvent(_json = json)
@@ -3719,6 +3869,12 @@ private constructor(
                     generator.writeObject(value.responseSteerPending)
                 value.responseSteerFailed != null ->
                     generator.writeObject(value.responseSteerFailed)
+                value.contentPartBufferCreated != null ->
+                    generator.writeObject(value.contentPartBufferCreated)
+                value.contentPartBufferAppended != null ->
+                    generator.writeObject(value.contentPartBufferAppended)
+                value.contentPartBufferDeleted != null ->
+                    generator.writeObject(value.contentPartBufferDeleted)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid ResponsesServerEvent")
             }
@@ -3819,8 +3975,8 @@ private constructor(
 
         /**
          * The WebSocket lane that emitted this event. This field is present when the originating
-         * `response.create` event supplied a `stream_id`. Returns empty if the JSON property is
-         * missing or null.
+         * client event supplied a `stream_id`. Returns empty if the JSON property is missing or
+         * null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -3983,7 +4139,7 @@ private constructor(
 
             /**
              * The WebSocket lane that emitted this event. This field is present when the
-             * originating `response.create` event supplied a `stream_id`.
+             * originating client event supplied a `stream_id`.
              */
             fun streamId(streamId: String) = streamId(JsonField.of(streamId))
 
@@ -4092,6 +4248,7 @@ private constructor(
             private val message: JsonField<String>,
             private val param: JsonField<String>,
             private val type: JsonField<String>,
+            private val details: JsonField<Details>,
             private val headers: JsonField<Headers>,
             private val misalignment: JsonField<Misalignment>,
             private val additionalProperties: MutableMap<String, JsonValue>,
@@ -4105,13 +4262,16 @@ private constructor(
                 message: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("param") @ExcludeMissing param: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("type") @ExcludeMissing type: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("details")
+                @ExcludeMissing
+                details: JsonField<Details> = JsonMissing.of(),
                 @JsonProperty("headers")
                 @ExcludeMissing
                 headers: JsonField<Headers> = JsonMissing.of(),
                 @JsonProperty("misalignment")
                 @ExcludeMissing
                 misalignment: JsonField<Misalignment> = JsonMissing.of(),
-            ) : this(code, message, param, type, headers, misalignment, mutableMapOf())
+            ) : this(code, message, param, type, details, headers, misalignment, mutableMapOf())
 
             /**
              * The error code that was emitted, if any. The schema requires this property. Returns
@@ -4170,6 +4330,20 @@ private constructor(
             fun typeOrThrow(): String = type.getRequired("type")
 
             /**
+             * Optional context for a content buffer error. Returns empty if the JSON property is
+             * missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun details(): java.util.Optional<Details> = details.getOptional("details")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun detailsOrThrow(): Details = details.getRequired("details")
+
+            /**
              * The response headers that were emitted with the error, if any. Returns empty if the
              * JSON property is missing or null.
              *
@@ -4226,6 +4400,13 @@ private constructor(
             @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<String> = type
 
             /**
+             * Returns the raw JSON value of [details].
+             *
+             * Unlike [details], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("details") @ExcludeMissing fun _details(): JsonField<Details> = details
+
+            /**
              * Returns the raw JSON value of [headers].
              *
              * Unlike [headers], this method doesn't throw if the JSON field has an unexpected type.
@@ -4262,6 +4443,7 @@ private constructor(
                     "message" to this.message,
                     "param" to this.param,
                     "type" to this.type,
+                    "details" to this.details,
                     "headers" to this.headers,
                     "misalignment" to this.misalignment,
                 )
@@ -4299,6 +4481,7 @@ private constructor(
                 private var message: JsonField<String>? = null
                 private var param: JsonField<String>? = null
                 private var type: JsonField<String>? = null
+                private var details: JsonField<Details> = JsonMissing.of()
                 private var headers: JsonField<Headers> = JsonMissing.of()
                 private var misalignment: JsonField<Misalignment> = JsonMissing.of()
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -4309,6 +4492,7 @@ private constructor(
                     message = error.message
                     param = error.param
                     type = error.type
+                    details = error.details
                     headers = error.headers
                     misalignment = error.misalignment
                     additionalProperties = error.additionalProperties.toMutableMap()
@@ -4367,6 +4551,18 @@ private constructor(
                  * supported value.
                  */
                 fun type(type: JsonField<String>) = apply { this.type = type }
+
+                /** Optional context for a content buffer error. */
+                fun details(details: Details) = details(JsonField.of(details))
+
+                /**
+                 * Sets [Builder.details] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.details] with a well-typed [Details] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun details(details: JsonField<Details>) = apply { this.details = details }
 
                 /** The response headers that were emitted with the error, if any. */
                 fun headers(headers: Headers) = headers(JsonField.of(headers))
@@ -4437,6 +4633,7 @@ private constructor(
                         checkRequired("message", message),
                         checkRequired("param", param),
                         checkRequired("type", type),
+                        details,
                         headers,
                         misalignment,
                         additionalProperties.toMutableMap(),
@@ -4464,6 +4661,7 @@ private constructor(
                 messageOrThrow()
                 param()
                 typeOrThrow()
+                details().ifPresent { it.validate() }
                 headers().ifPresent { it.validate() }
                 misalignment().ifPresent { it.validate() }
                 validated = true
@@ -4489,8 +4687,243 @@ private constructor(
                     (if (message.asKnown().isPresent) 1 else 0) +
                     (if (param.asKnown().isPresent) 1 else 0) +
                     (if (type.asKnown().isPresent) 1 else 0) +
+                    (details.asKnown().getOrNull()?.validity() ?: 0) +
                     (headers.asKnown().getOrNull()?.validity() ?: 0) +
                     (misalignment.asKnown().getOrNull()?.validity() ?: 0)
+
+            /** Optional context for a content buffer error. */
+            class Details
+            @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+            private constructor(
+                private val bufferId: JsonField<String>,
+                private val expiresAt: JsonField<Long>,
+                private val additionalProperties: MutableMap<String, JsonValue>,
+            ) {
+
+                @JsonCreator
+                private constructor(
+                    @JsonProperty("buffer_id")
+                    @ExcludeMissing
+                    bufferId: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("expires_at")
+                    @ExcludeMissing
+                    expiresAt: JsonField<Long> = JsonMissing.of(),
+                ) : this(bufferId, expiresAt, mutableMapOf())
+
+                /**
+                 * The affected buffer, when known. Returns empty if the JSON property is missing or
+                 * null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun bufferId(): java.util.Optional<String> = bufferId.getOptional("buffer_id")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun bufferIdOrThrow(): String = bufferId.getRequired("buffer_id")
+
+                /**
+                 * Unix expiration timestamp, present only if the buffer remains live. Returns empty
+                 * if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun expiresAt(): java.util.Optional<Long> = expiresAt.getOptional("expires_at")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun expiresAtOrThrow(): Long = expiresAt.getRequired("expires_at")
+
+                /**
+                 * Returns the raw JSON value of [bufferId].
+                 *
+                 * Unlike [bufferId], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("buffer_id")
+                @ExcludeMissing
+                fun _bufferId(): JsonField<String> = bufferId
+
+                /**
+                 * Returns the raw JSON value of [expiresAt].
+                 *
+                 * Unlike [expiresAt], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("expires_at")
+                @ExcludeMissing
+                fun _expiresAt(): JsonField<Long> = expiresAt
+
+                @JsonAnySetter
+                private fun putAdditionalProperty(key: String, value: JsonValue) {
+                    additionalProperties.put(key, value)
+                }
+
+                /**
+                 * Returns an immutable snapshot of all present JSON properties, including declared
+                 * and additional properties.
+                 *
+                 * Keys use their JSON names. Declared properties take precedence over additional
+                 * properties with the same name. Missing properties are omitted, while explicit
+                 * nulls and unrecognized values are preserved.
+                 */
+                fun _allProperties(): Map<String, JsonValue> =
+                    collectAllProperties(
+                        additionalProperties,
+                        "buffer_id" to this.bufferId,
+                        "expires_at" to this.expiresAt,
+                    )
+
+                @JvmSynthetic
+                internal fun _additionalProperties(): Map<String, JsonValue> =
+                    Collections.unmodifiableMap(additionalProperties)
+
+                @JsonAnyGetter
+                @ExcludeMissing
+                private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+                fun toBuilder() = Builder().from(this)
+
+                companion object {
+
+                    /** Returns a mutable builder for constructing an instance of [Details]. */
+                    @JvmStatic fun builder() = Builder()
+                }
+
+                /** A builder for [Details]. */
+                class Builder internal constructor() {
+
+                    private var bufferId: JsonField<String> = JsonMissing.of()
+                    private var expiresAt: JsonField<Long> = JsonMissing.of()
+                    private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                    @JvmSynthetic
+                    internal fun from(details: Details) = apply {
+                        bufferId = details.bufferId
+                        expiresAt = details.expiresAt
+                        additionalProperties = details.additionalProperties.toMutableMap()
+                    }
+
+                    /** The affected buffer, when known. */
+                    fun bufferId(bufferId: String) = bufferId(JsonField.of(bufferId))
+
+                    /**
+                     * Sets [Builder.bufferId] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.bufferId] with a well-typed [String] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun bufferId(bufferId: JsonField<String>) = apply { this.bufferId = bufferId }
+
+                    /** Unix expiration timestamp, present only if the buffer remains live. */
+                    fun expiresAt(expiresAt: Long) = expiresAt(JsonField.of(expiresAt))
+
+                    /**
+                     * Sets [Builder.expiresAt] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.expiresAt] with a well-typed [Long] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun expiresAt(expiresAt: JsonField<Long>) = apply { this.expiresAt = expiresAt }
+
+                    fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                        this.additionalProperties.clear()
+                        putAllAdditionalProperties(additionalProperties)
+                    }
+
+                    fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                        additionalProperties.put(key, value)
+                    }
+
+                    fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                        apply {
+                            this.additionalProperties.putAll(additionalProperties)
+                        }
+
+                    fun removeAdditionalProperty(key: String) = apply {
+                        additionalProperties.remove(key)
+                    }
+
+                    fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                        keys.forEach(::removeAdditionalProperty)
+                    }
+
+                    /**
+                     * Returns an immutable instance of [Details].
+                     *
+                     * Further updates to this [Builder] will not mutate the returned instance.
+                     */
+                    fun build(): Details =
+                        Details(bufferId, expiresAt, additionalProperties.toMutableMap())
+                }
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws OpenAIInvalidDataException if any value type in this object doesn't match
+                 *   its expected type.
+                 */
+                fun validate(): Details = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    bufferId()
+                    expiresAt()
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: OpenAIInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                @JvmSynthetic
+                internal fun validity(): Int =
+                    (if (bufferId.asKnown().isPresent) 1 else 0) +
+                        (if (expiresAt.asKnown().isPresent) 1 else 0)
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is Details &&
+                        bufferId == other.bufferId &&
+                        expiresAt == other.expiresAt &&
+                        additionalProperties == other.additionalProperties
+                }
+
+                private val hashCode: Int by lazy {
+                    Objects.hash(bufferId, expiresAt, additionalProperties)
+                }
+
+                override fun hashCode(): Int = hashCode
+
+                override fun toString() =
+                    "Details{bufferId=$bufferId, expiresAt=$expiresAt, additionalProperties=$additionalProperties}"
+            }
 
             /** The response headers that were emitted with the error, if any. */
             class Headers
@@ -5373,6 +5806,7 @@ private constructor(
                     message == other.message &&
                     param == other.param &&
                     type == other.type &&
+                    details == other.details &&
                     headers == other.headers &&
                     misalignment == other.misalignment &&
                     additionalProperties == other.additionalProperties
@@ -5384,6 +5818,7 @@ private constructor(
                     message,
                     param,
                     type,
+                    details,
                     headers,
                     misalignment,
                     additionalProperties,
@@ -5393,7 +5828,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Error{code=$code, message=$message, param=$param, type=$type, headers=$headers, misalignment=$misalignment, additionalProperties=$additionalProperties}"
+                "Error{code=$code, message=$message, param=$param, type=$type, details=$details, headers=$headers, misalignment=$misalignment, additionalProperties=$additionalProperties}"
         }
 
         override fun equals(other: Any?): Boolean {

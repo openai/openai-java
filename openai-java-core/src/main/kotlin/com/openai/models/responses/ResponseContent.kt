@@ -36,6 +36,8 @@ private constructor(
     private val inputText: ResponseInputText? = null,
     private val inputImage: ResponseInputImage? = null,
     private val inputFile: ResponseInputFile? = null,
+    private val returnedInputAudio: ResponseReturnedInputAudio? = null,
+    private val returnedVideoReference: ResponseReturnedVideoReference? = null,
     private val outputText: ResponseOutputText? = null,
     private val outputRefusal: ResponseOutputRefusal? = null,
     private val reasoningText: ReasoningTextContent? = null,
@@ -54,6 +56,14 @@ private constructor(
     /** A file input to the model. */
     fun inputFile(): Optional<ResponseInputFile> = Optional.ofNullable(inputFile)
 
+    /** An audio input to the model. */
+    fun returnedInputAudio(): Optional<ResponseReturnedInputAudio> =
+        Optional.ofNullable(returnedInputAudio)
+
+    /** A stored video reference with its resolved execution mode and source ID. */
+    fun returnedVideoReference(): Optional<ResponseReturnedVideoReference> =
+        Optional.ofNullable(returnedVideoReference)
+
     /** A text output from the model. */
     fun outputText(): Optional<ResponseOutputText> = Optional.ofNullable(outputText)
 
@@ -68,6 +78,10 @@ private constructor(
     fun isInputImage(): Boolean = inputImage != null
 
     fun isInputFile(): Boolean = inputFile != null
+
+    fun isReturnedInputAudio(): Boolean = returnedInputAudio != null
+
+    fun isReturnedVideoReference(): Boolean = returnedVideoReference != null
 
     fun isOutputText(): Boolean = outputText != null
 
@@ -86,6 +100,14 @@ private constructor(
 
     /** A file input to the model. */
     fun asInputFile(): ResponseInputFile = inputFile.getOrThrow("inputFile")
+
+    /** An audio input to the model. */
+    fun asReturnedInputAudio(): ResponseReturnedInputAudio =
+        returnedInputAudio.getOrThrow("returnedInputAudio")
+
+    /** A stored video reference with its resolved execution mode and source ID. */
+    fun asReturnedVideoReference(): ResponseReturnedVideoReference =
+        returnedVideoReference.getOrThrow("returnedVideoReference")
 
     /** A text output from the model. */
     fun asOutputText(): ResponseOutputText = outputText.getOrThrow("outputText")
@@ -132,6 +154,9 @@ private constructor(
             inputText != null -> visitor.visitInputText(inputText)
             inputImage != null -> visitor.visitInputImage(inputImage)
             inputFile != null -> visitor.visitInputFile(inputFile)
+            returnedInputAudio != null -> visitor.visitReturnedInputAudio(returnedInputAudio)
+            returnedVideoReference != null ->
+                visitor.visitReturnedVideoReference(returnedVideoReference)
             outputText != null -> visitor.visitOutputText(outputText)
             outputRefusal != null -> visitor.visitOutputRefusal(outputRefusal)
             reasoningText != null -> visitor.visitReasoningText(reasoningText)
@@ -165,6 +190,18 @@ private constructor(
 
                 override fun visitInputFile(inputFile: ResponseInputFile) {
                     inputFile.validate()
+                }
+
+                override fun visitReturnedInputAudio(
+                    returnedInputAudio: ResponseReturnedInputAudio
+                ) {
+                    returnedInputAudio.validate()
+                }
+
+                override fun visitReturnedVideoReference(
+                    returnedVideoReference: ResponseReturnedVideoReference
+                ) {
+                    returnedVideoReference.validate()
                 }
 
                 override fun visitOutputText(outputText: ResponseOutputText) {
@@ -206,6 +243,14 @@ private constructor(
 
                 override fun visitInputFile(inputFile: ResponseInputFile) = inputFile.validity()
 
+                override fun visitReturnedInputAudio(
+                    returnedInputAudio: ResponseReturnedInputAudio
+                ) = returnedInputAudio.validity()
+
+                override fun visitReturnedVideoReference(
+                    returnedVideoReference: ResponseReturnedVideoReference
+                ) = returnedVideoReference.validity()
+
                 override fun visitOutputText(outputText: ResponseOutputText) = outputText.validity()
 
                 override fun visitOutputRefusal(outputRefusal: ResponseOutputRefusal) =
@@ -227,12 +272,16 @@ private constructor(
             inputText == other.inputText &&
             inputImage == other.inputImage &&
             inputFile == other.inputFile &&
+            returnedInputAudio == other.returnedInputAudio &&
+            returnedVideoReference == other.returnedVideoReference &&
             outputText == other.outputText &&
             outputRefusal == other.outputRefusal &&
             reasoningText == other.reasoningText &&
             (inputText != null ||
                 inputImage != null ||
                 inputFile != null ||
+                returnedInputAudio != null ||
+                returnedVideoReference != null ||
                 outputText != null ||
                 outputRefusal != null ||
                 reasoningText != null ||
@@ -244,19 +293,33 @@ private constructor(
             inputText == null &&
                 inputImage == null &&
                 inputFile == null &&
+                returnedInputAudio == null &&
+                returnedVideoReference == null &&
                 outputText == null &&
                 outputRefusal == null &&
                 reasoningText == null
         )
             Objects.hash(_json)
         else
-            Objects.hash(inputText, inputImage, inputFile, outputText, outputRefusal, reasoningText)
+            Objects.hash(
+                inputText,
+                inputImage,
+                inputFile,
+                returnedInputAudio,
+                returnedVideoReference,
+                outputText,
+                outputRefusal,
+                reasoningText,
+            )
 
     override fun toString(): String =
         when {
             inputText != null -> "ResponseContent{inputText=$inputText}"
             inputImage != null -> "ResponseContent{inputImage=$inputImage}"
             inputFile != null -> "ResponseContent{inputFile=$inputFile}"
+            returnedInputAudio != null -> "ResponseContent{returnedInputAudio=$returnedInputAudio}"
+            returnedVideoReference != null ->
+                "ResponseContent{returnedVideoReference=$returnedVideoReference}"
             outputText != null -> "ResponseContent{outputText=$outputText}"
             outputRefusal != null -> "ResponseContent{outputRefusal=$outputRefusal}"
             reasoningText != null -> "ResponseContent{reasoningText=$reasoningText}"
@@ -280,6 +343,16 @@ private constructor(
         /** A file input to the model. */
         @JvmStatic
         fun ofInputFile(inputFile: ResponseInputFile) = ResponseContent(inputFile = inputFile)
+
+        /** An audio input to the model. */
+        @JvmStatic
+        fun ofReturnedInputAudio(returnedInputAudio: ResponseReturnedInputAudio) =
+            ResponseContent(returnedInputAudio = returnedInputAudio)
+
+        /** A stored video reference with its resolved execution mode and source ID. */
+        @JvmStatic
+        fun ofReturnedVideoReference(returnedVideoReference: ResponseReturnedVideoReference) =
+            ResponseContent(returnedVideoReference = returnedVideoReference)
 
         /** A text output from the model. */
         @JvmStatic
@@ -313,6 +386,14 @@ private constructor(
 
         /** A file input to the model. */
         fun visitInputFile(inputFile: ResponseInputFile): T = unknown(JsonValue.from(inputFile))
+
+        /** An audio input to the model. */
+        fun visitReturnedInputAudio(returnedInputAudio: ResponseReturnedInputAudio): T =
+            unknown(JsonValue.from(returnedInputAudio))
+
+        /** A stored video reference with its resolved execution mode and source ID. */
+        fun visitReturnedVideoReference(returnedVideoReference: ResponseReturnedVideoReference): T =
+            unknown(JsonValue.from(returnedVideoReference))
 
         /** A text output from the model. */
         fun visitOutputText(outputText: ResponseOutputText): T = unknown(JsonValue.from(outputText))
@@ -358,6 +439,11 @@ private constructor(
                         tryDeserialize(node, jacksonTypeRef<ResponseInputFile>())?.let {
                             ResponseContent(inputFile = it, _json = json)
                         },
+                        tryDeserialize(node, jacksonTypeRef<ResponseReturnedInputAudio>())?.let {
+                            ResponseContent(returnedInputAudio = it, _json = json)
+                        },
+                        tryDeserialize(node, jacksonTypeRef<ResponseReturnedVideoReference>())
+                            ?.let { ResponseContent(returnedVideoReference = it, _json = json) },
                         tryDeserialize(node, jacksonTypeRef<ResponseOutputText>())?.let {
                             ResponseContent(outputText = it, _json = json)
                         },
@@ -394,6 +480,9 @@ private constructor(
                 value.inputText != null -> generator.writeObject(value.inputText)
                 value.inputImage != null -> generator.writeObject(value.inputImage)
                 value.inputFile != null -> generator.writeObject(value.inputFile)
+                value.returnedInputAudio != null -> generator.writeObject(value.returnedInputAudio)
+                value.returnedVideoReference != null ->
+                    generator.writeObject(value.returnedVideoReference)
                 value.outputText != null -> generator.writeObject(value.outputText)
                 value.outputRefusal != null -> generator.writeObject(value.outputRefusal)
                 value.reasoningText != null -> generator.writeObject(value.reasoningText)

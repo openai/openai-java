@@ -93,7 +93,7 @@ internal class ChatCompletionChunkTest {
                         .build()
                 )
                 .created(1694268190L)
-                .model("gpt-6.2-astra")
+                .model("gpt-6.3-astra")
                 .moderation(
                     ChatCompletionChunk.Moderation.builder()
                         .input(
@@ -281,7 +281,7 @@ internal class ChatCompletionChunkTest {
                     .build()
             )
         assertThat(chatCompletionChunk.created()).contains(1694268190L)
-        assertThat(chatCompletionChunk.model()).contains("gpt-6.2-astra")
+        assertThat(chatCompletionChunk.model()).contains("gpt-6.3-astra")
         assertThat(chatCompletionChunk.moderation())
             .contains(
                 ChatCompletionChunk.Moderation.builder()

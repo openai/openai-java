@@ -62,7 +62,7 @@ internal class ResponsesClientEventTest {
                         .putAdditionalProperty("foo", JsonValue.from("string"))
                         .build()
                 )
-                .model(ChatModel.GPT_6_2_ASTRA)
+                .model(ChatModel.GPT_6_3_ASTRA)
                 .moderation(
                     ResponsesClientEvent.ResponseCreate.Moderation.builder()
                         .model("model")
@@ -123,6 +123,15 @@ internal class ResponsesClientEventTest {
                     Reasoning.builder()
                         .context(Reasoning.Context.AUTO)
                         .effort(ReasoningEffort.NONE)
+                        .experimental(
+                            Reasoning.Experimental.builder()
+                                .persistent(
+                                    Reasoning.Experimental.Persistent.builder()
+                                        .deadline(Reasoning.Experimental.Persistent.Deadline._24H)
+                                        .build()
+                                )
+                                .build()
+                        )
                         .generateSummary(Reasoning.GenerateSummary.AUTO)
                         .mode(Reasoning.Mode.STANDARD)
                         .summary(Reasoning.Summary.AUTO)
@@ -181,6 +190,9 @@ internal class ResponsesClientEventTest {
 
         assertThat(responsesClientEvent.responseCreate()).contains(responseCreate)
         assertThat(responsesClientEvent.responseSteer()).isEmpty
+        assertThat(responsesClientEvent.contentPartBufferCreate()).isEmpty
+        assertThat(responsesClientEvent.contentPartBufferAppend()).isEmpty
+        assertThat(responsesClientEvent.contentPartBufferDelete()).isEmpty
     }
 
     @Test
@@ -232,7 +244,7 @@ internal class ResponsesClientEventTest {
                             .putAdditionalProperty("foo", JsonValue.from("string"))
                             .build()
                     )
-                    .model(ChatModel.GPT_6_2_ASTRA)
+                    .model(ChatModel.GPT_6_3_ASTRA)
                     .moderation(
                         ResponsesClientEvent.ResponseCreate.Moderation.builder()
                             .model("model")
@@ -297,6 +309,17 @@ internal class ResponsesClientEventTest {
                         Reasoning.builder()
                             .context(Reasoning.Context.AUTO)
                             .effort(ReasoningEffort.NONE)
+                            .experimental(
+                                Reasoning.Experimental.builder()
+                                    .persistent(
+                                        Reasoning.Experimental.Persistent.builder()
+                                            .deadline(
+                                                Reasoning.Experimental.Persistent.Deadline._24H
+                                            )
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .generateSummary(Reasoning.GenerateSummary.AUTO)
                             .mode(Reasoning.Mode.STANDARD)
                             .summary(Reasoning.Summary.AUTO)
@@ -373,6 +396,9 @@ internal class ResponsesClientEventTest {
 
         assertThat(responsesClientEvent.responseCreate()).isEmpty
         assertThat(responsesClientEvent.responseSteer()).contains(responseSteer)
+        assertThat(responsesClientEvent.contentPartBufferCreate()).isEmpty
+        assertThat(responsesClientEvent.contentPartBufferAppend()).isEmpty
+        assertThat(responsesClientEvent.contentPartBufferDelete()).isEmpty
     }
 
     @Test
@@ -383,6 +409,145 @@ internal class ResponsesClientEventTest {
                 ResponseSteerEvent.builder()
                     .input("string")
                     .previousResponseId("previous_response_id")
+                    .build()
+            )
+
+        val roundtrippedResponsesClientEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(responsesClientEvent),
+                jacksonTypeRef<ResponsesClientEvent>(),
+            )
+
+        assertThat(roundtrippedResponsesClientEvent).isEqualTo(responsesClientEvent)
+    }
+
+    @Test
+    fun ofContentPartBufferCreate() {
+        val contentPartBufferCreate =
+            ResponseContentPartBufferCreateEvent.builder()
+                .bufferId("x")
+                .content(
+                    ResponseContentPartBufferAudio.builder()
+                        .format(
+                            ResponseInputAudioFormat.EncodedAudioFormatParam.builder()
+                                .type(
+                                    ResponseInputAudioFormat.EncodedAudioFormatParam.Type.AUDIO_WAV
+                                )
+                                .build()
+                        )
+                        .build()
+                )
+                .streamId("stream_id")
+                .build()
+
+        val responsesClientEvent =
+            ResponsesClientEvent.ofContentPartBufferCreate(contentPartBufferCreate)
+
+        assertThat(responsesClientEvent.responseCreate()).isEmpty
+        assertThat(responsesClientEvent.responseSteer()).isEmpty
+        assertThat(responsesClientEvent.contentPartBufferCreate()).contains(contentPartBufferCreate)
+        assertThat(responsesClientEvent.contentPartBufferAppend()).isEmpty
+        assertThat(responsesClientEvent.contentPartBufferDelete()).isEmpty
+    }
+
+    @Test
+    fun ofContentPartBufferCreateRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val responsesClientEvent =
+            ResponsesClientEvent.ofContentPartBufferCreate(
+                ResponseContentPartBufferCreateEvent.builder()
+                    .bufferId("x")
+                    .content(
+                        ResponseContentPartBufferAudio.builder()
+                            .format(
+                                ResponseInputAudioFormat.EncodedAudioFormatParam.builder()
+                                    .type(
+                                        ResponseInputAudioFormat.EncodedAudioFormatParam.Type
+                                            .AUDIO_WAV
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .streamId("stream_id")
+                    .build()
+            )
+
+        val roundtrippedResponsesClientEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(responsesClientEvent),
+                jacksonTypeRef<ResponsesClientEvent>(),
+            )
+
+        assertThat(roundtrippedResponsesClientEvent).isEqualTo(responsesClientEvent)
+    }
+
+    @Test
+    fun ofContentPartBufferAppend() {
+        val contentPartBufferAppend =
+            ResponseContentPartBufferAppendEvent.builder()
+                .bufferId("x")
+                .data("U3RhaW5sZXNzIHJvY2tz")
+                .streamId("stream_id")
+                .build()
+
+        val responsesClientEvent =
+            ResponsesClientEvent.ofContentPartBufferAppend(contentPartBufferAppend)
+
+        assertThat(responsesClientEvent.responseCreate()).isEmpty
+        assertThat(responsesClientEvent.responseSteer()).isEmpty
+        assertThat(responsesClientEvent.contentPartBufferCreate()).isEmpty
+        assertThat(responsesClientEvent.contentPartBufferAppend()).contains(contentPartBufferAppend)
+        assertThat(responsesClientEvent.contentPartBufferDelete()).isEmpty
+    }
+
+    @Test
+    fun ofContentPartBufferAppendRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val responsesClientEvent =
+            ResponsesClientEvent.ofContentPartBufferAppend(
+                ResponseContentPartBufferAppendEvent.builder()
+                    .bufferId("x")
+                    .data("U3RhaW5sZXNzIHJvY2tz")
+                    .streamId("stream_id")
+                    .build()
+            )
+
+        val roundtrippedResponsesClientEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(responsesClientEvent),
+                jacksonTypeRef<ResponsesClientEvent>(),
+            )
+
+        assertThat(roundtrippedResponsesClientEvent).isEqualTo(responsesClientEvent)
+    }
+
+    @Test
+    fun ofContentPartBufferDelete() {
+        val contentPartBufferDelete =
+            ResponseContentPartBufferDeleteEvent.builder()
+                .bufferId("x")
+                .streamId("stream_id")
+                .build()
+
+        val responsesClientEvent =
+            ResponsesClientEvent.ofContentPartBufferDelete(contentPartBufferDelete)
+
+        assertThat(responsesClientEvent.responseCreate()).isEmpty
+        assertThat(responsesClientEvent.responseSteer()).isEmpty
+        assertThat(responsesClientEvent.contentPartBufferCreate()).isEmpty
+        assertThat(responsesClientEvent.contentPartBufferAppend()).isEmpty
+        assertThat(responsesClientEvent.contentPartBufferDelete()).contains(contentPartBufferDelete)
+    }
+
+    @Test
+    fun ofContentPartBufferDeleteRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val responsesClientEvent =
+            ResponsesClientEvent.ofContentPartBufferDelete(
+                ResponseContentPartBufferDeleteEvent.builder()
+                    .bufferId("x")
+                    .streamId("stream_id")
                     .build()
             )
 

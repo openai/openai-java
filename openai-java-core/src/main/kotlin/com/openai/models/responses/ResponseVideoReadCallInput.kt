@@ -1,0 +1,1018 @@
+// File generated from our OpenAPI spec by Castiron. See CONTRIBUTING.md for details.
+
+package com.openai.models.responses
+
+import com.fasterxml.jackson.annotation.JsonAnyGetter
+import com.fasterxml.jackson.annotation.JsonAnySetter
+import com.fasterxml.jackson.annotation.JsonCreator
+import com.fasterxml.jackson.annotation.JsonProperty
+import com.openai.core.Enum
+import com.openai.core.ExcludeMissing
+import com.openai.core.JsonField
+import com.openai.core.JsonMissing
+import com.openai.core.JsonValue
+import com.openai.core.checkKnown
+import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
+import com.openai.core.toImmutable
+import com.openai.errors.OpenAIInvalidDataException
+import java.util.Collections
+import java.util.Objects
+import java.util.Optional
+import kotlin.jvm.optionals.getOrNull
+
+/** A request to read an interval of video. Only completed calls can be replayed. */
+class ResponseVideoReadCallInput
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
+    private val id: JsonField<String>,
+    private val callId: JsonField<String>,
+    private val endSeconds: JsonField<Double>,
+    private val execution: JsonField<Execution>,
+    private val modalities: JsonField<List<Modality>>,
+    private val startSeconds: JsonField<Double>,
+    private val status: JsonValue,
+    private val type: JsonValue,
+    private val compression: JsonField<Double>,
+    private val fileId: JsonField<String>,
+    private val frames: JsonField<ResponseVideoFrameOptions>,
+    private val videoId: JsonField<String>,
+    private val additionalProperties: MutableMap<String, JsonValue>,
+) {
+
+    @JsonCreator
+    private constructor(
+        @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("call_id") @ExcludeMissing callId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("end_seconds")
+        @ExcludeMissing
+        endSeconds: JsonField<Double> = JsonMissing.of(),
+        @JsonProperty("execution")
+        @ExcludeMissing
+        execution: JsonField<Execution> = JsonMissing.of(),
+        @JsonProperty("modalities")
+        @ExcludeMissing
+        modalities: JsonField<List<Modality>> = JsonMissing.of(),
+        @JsonProperty("start_seconds")
+        @ExcludeMissing
+        startSeconds: JsonField<Double> = JsonMissing.of(),
+        @JsonProperty("status") @ExcludeMissing status: JsonValue = JsonMissing.of(),
+        @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+        @JsonProperty("compression")
+        @ExcludeMissing
+        compression: JsonField<Double> = JsonMissing.of(),
+        @JsonProperty("file_id") @ExcludeMissing fileId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("frames")
+        @ExcludeMissing
+        frames: JsonField<ResponseVideoFrameOptions> = JsonMissing.of(),
+        @JsonProperty("video_id") @ExcludeMissing videoId: JsonField<String> = JsonMissing.of(),
+    ) : this(
+        id,
+        callId,
+        endSeconds,
+        execution,
+        modalities,
+        startSeconds,
+        status,
+        type,
+        compression,
+        fileId,
+        frames,
+        videoId,
+        mutableMapOf(),
+    )
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun id(): java.util.Optional<String> = id.getOptional("id")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun idOrThrow(): String = id.getRequired("id")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun callId(): java.util.Optional<String> = callId.getOptional("call_id")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun callIdOrThrow(): String = callId.getRequired("call_id")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun endSeconds(): java.util.Optional<Double> = endSeconds.getOptional("end_seconds")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun endSecondsOrThrow(): Double = endSeconds.getRequired("end_seconds")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun execution(): java.util.Optional<Execution> = execution.getOptional("execution")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun executionOrThrow(): Execution = execution.getRequired("execution")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun modalities(): java.util.Optional<List<Modality>> = modalities.getOptional("modalities")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun modalitiesOrThrow(): List<Modality> = modalities.getRequired("modalities")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun startSeconds(): java.util.Optional<Double> = startSeconds.getOptional("start_seconds")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun startSecondsOrThrow(): Double = startSeconds.getRequired("start_seconds")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun status(): java.util.Optional<JsonValue> {
+        val raw = status
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("completed")) ->
+                throw OpenAIInvalidDataException("`status` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun statusOrThrow(): JsonValue = status().orElseGet { status.getRequired("status") }
+
+    @JsonProperty("status") @ExcludeMissing fun _status(): JsonField<JsonValue> = status
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("video_read_call")) ->
+                throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+    /**
+     * Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun compression(): java.util.Optional<Double> = compression.getOptional("compression")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun compressionOrThrow(): Double = compression.getRequired("compression")
+
+    /**
+     * The uploaded video file ID for server execution, 1 to 64 UTF-8 bytes. Returns empty if the
+     * JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun fileId(): java.util.Optional<String> = fileId.getOptional("file_id")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun fileIdOrThrow(): String = fileId.getRequired("file_id")
+
+    /**
+     * Frame sampling, resizing, and crop options for a video read. Returns empty if the JSON
+     * property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun frames(): java.util.Optional<ResponseVideoFrameOptions> = frames.getOptional("frames")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun framesOrThrow(): ResponseVideoFrameOptions = frames.getRequired("frames")
+
+    /**
+     * The client video ID, 1 to 64 UTF-8 bytes. Returns empty if the JSON property is missing or
+     * null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun videoId(): java.util.Optional<String> = videoId.getOptional("video_id")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun videoIdOrThrow(): String = videoId.getRequired("video_id")
+
+    /**
+     * Returns the raw JSON value of [id].
+     *
+     * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [callId].
+     *
+     * Unlike [callId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("call_id") @ExcludeMissing fun _callId(): JsonField<String> = callId
+
+    /**
+     * Returns the raw JSON value of [endSeconds].
+     *
+     * Unlike [endSeconds], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("end_seconds") @ExcludeMissing fun _endSeconds(): JsonField<Double> = endSeconds
+
+    /**
+     * Returns the raw JSON value of [execution].
+     *
+     * Unlike [execution], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("execution") @ExcludeMissing fun _execution(): JsonField<Execution> = execution
+
+    /**
+     * Returns the raw JSON value of [modalities].
+     *
+     * Unlike [modalities], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("modalities")
+    @ExcludeMissing
+    fun _modalities(): JsonField<List<Modality>> = modalities
+
+    /**
+     * Returns the raw JSON value of [startSeconds].
+     *
+     * Unlike [startSeconds], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("start_seconds")
+    @ExcludeMissing
+    fun _startSeconds(): JsonField<Double> = startSeconds
+
+    /**
+     * Returns the raw JSON value of [compression].
+     *
+     * Unlike [compression], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("compression") @ExcludeMissing fun _compression(): JsonField<Double> = compression
+
+    /**
+     * Returns the raw JSON value of [fileId].
+     *
+     * Unlike [fileId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("file_id") @ExcludeMissing fun _fileId(): JsonField<String> = fileId
+
+    /**
+     * Returns the raw JSON value of [frames].
+     *
+     * Unlike [frames], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("frames")
+    @ExcludeMissing
+    fun _frames(): JsonField<ResponseVideoFrameOptions> = frames
+
+    /**
+     * Returns the raw JSON value of [videoId].
+     *
+     * Unlike [videoId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("video_id") @ExcludeMissing fun _videoId(): JsonField<String> = videoId
+
+    @JsonAnySetter
+    private fun putAdditionalProperty(key: String, value: JsonValue) {
+        additionalProperties.put(key, value)
+    }
+
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "id" to this.id,
+            "call_id" to this.callId,
+            "end_seconds" to this.endSeconds,
+            "execution" to this.execution,
+            "modalities" to this.modalities,
+            "start_seconds" to this.startSeconds,
+            "status" to this.status,
+            "type" to this.type,
+            "compression" to this.compression,
+            "file_id" to this.fileId,
+            "frames" to this.frames,
+            "video_id" to this.videoId,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
+    @JsonAnyGetter
+    @ExcludeMissing
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+    fun toBuilder() = Builder().from(this)
+
+    companion object {
+
+        /**
+         * Returns a mutable builder for constructing an instance of [ResponseVideoReadCallInput].
+         *
+         * The following fields are required:
+         * ```java
+         * .id()
+         * .callId()
+         * .endSeconds()
+         * .execution()
+         * .modalities()
+         * .startSeconds()
+         * ```
+         */
+        @JvmStatic fun builder() = Builder()
+    }
+
+    /** A builder for [ResponseVideoReadCallInput]. */
+    class Builder internal constructor() {
+
+        private var id: JsonField<String>? = null
+        private var callId: JsonField<String>? = null
+        private var endSeconds: JsonField<Double>? = null
+        private var execution: JsonField<Execution>? = null
+        private var modalities: JsonField<MutableList<Modality>>? = null
+        private var startSeconds: JsonField<Double>? = null
+        private var status: JsonValue = JsonValue.from("completed")
+        private var type: JsonValue = JsonValue.from("video_read_call")
+        private var compression: JsonField<Double> = JsonMissing.of()
+        private var fileId: JsonField<String> = JsonMissing.of()
+        private var frames: JsonField<ResponseVideoFrameOptions> = JsonMissing.of()
+        private var videoId: JsonField<String> = JsonMissing.of()
+        private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+        @JvmSynthetic
+        internal fun from(responseVideoReadCallInput: ResponseVideoReadCallInput) = apply {
+            id = responseVideoReadCallInput.id
+            callId = responseVideoReadCallInput.callId
+            endSeconds = responseVideoReadCallInput.endSeconds
+            execution = responseVideoReadCallInput.execution
+            modalities = responseVideoReadCallInput.modalities.map { it.toMutableList() }
+            startSeconds = responseVideoReadCallInput.startSeconds
+            status = responseVideoReadCallInput.status
+            type = responseVideoReadCallInput.type
+            compression = responseVideoReadCallInput.compression
+            fileId = responseVideoReadCallInput.fileId
+            frames = responseVideoReadCallInput.frames
+            videoId = responseVideoReadCallInput.videoId
+            additionalProperties = responseVideoReadCallInput.additionalProperties.toMutableMap()
+        }
+
+        fun id(id: String) = id(JsonField.of(id))
+
+        /**
+         * Sets [Builder.id] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.id] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun id(id: JsonField<String>) = apply { this.id = id }
+
+        fun callId(callId: String) = callId(JsonField.of(callId))
+
+        /**
+         * Sets [Builder.callId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.callId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun callId(callId: JsonField<String>) = apply { this.callId = callId }
+
+        fun endSeconds(endSeconds: Double) = endSeconds(JsonField.of(endSeconds))
+
+        /**
+         * Sets [Builder.endSeconds] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.endSeconds] with a well-typed [Double] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun endSeconds(endSeconds: JsonField<Double>) = apply { this.endSeconds = endSeconds }
+
+        fun execution(execution: Execution) = execution(JsonField.of(execution))
+
+        /**
+         * Sets [Builder.execution] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.execution] with a well-typed [Execution] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun execution(execution: JsonField<Execution>) = apply { this.execution = execution }
+
+        fun modalities(modalities: List<Modality>) = modalities(JsonField.of(modalities))
+
+        /**
+         * Sets [Builder.modalities] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.modalities] with a well-typed `List<Modality>` value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun modalities(modalities: JsonField<List<Modality>>) = apply {
+            this.modalities = modalities.map { it.toMutableList() }
+        }
+
+        /**
+         * Adds a single [Modality] to [modalities].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addModality(modality: Modality) = apply {
+            modalities =
+                (modalities ?: JsonField.of(mutableListOf())).also {
+                    checkKnown("modalities", it).add(modality)
+                }
+        }
+
+        fun startSeconds(startSeconds: Double) = startSeconds(JsonField.of(startSeconds))
+
+        /**
+         * Sets [Builder.startSeconds] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.startSeconds] with a well-typed [Double] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun startSeconds(startSeconds: JsonField<Double>) = apply {
+            this.startSeconds = startSeconds
+        }
+
+        /**
+         * Sets the field to an arbitrary JSON value.
+         *
+         * It is usually unnecessary to call this method because the field defaults to the
+         * following:
+         * ```java
+         * JsonValue.from("completed")
+         * ```
+         *
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun status(status: JsonValue) = apply { this.status = status }
+
+        /**
+         * Sets the field to an arbitrary JSON value.
+         *
+         * It is usually unnecessary to call this method because the field defaults to the
+         * following:
+         * ```java
+         * JsonValue.from("video_read_call")
+         * ```
+         *
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun type(type: JsonValue) = apply { this.type = type }
+
+        fun compression(compression: Double?) = compression(JsonField.ofNullable(compression))
+
+        /**
+         * Alias for [Builder.compression].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun compression(compression: Double) = compression(compression as Double?)
+
+        /** Alias for calling [Builder.compression] with `compression.orElse(null)`. */
+        fun compression(compression: Optional<Double>) = compression(compression.getOrNull())
+
+        /**
+         * Sets [Builder.compression] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.compression] with a well-typed [Double] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun compression(compression: JsonField<Double>) = apply { this.compression = compression }
+
+        /** The uploaded video file ID for server execution, 1 to 64 UTF-8 bytes. */
+        fun fileId(fileId: String?) = fileId(JsonField.ofNullable(fileId))
+
+        /** Alias for calling [Builder.fileId] with `fileId.orElse(null)`. */
+        fun fileId(fileId: Optional<String>) = fileId(fileId.getOrNull())
+
+        /**
+         * Sets [Builder.fileId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.fileId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun fileId(fileId: JsonField<String>) = apply { this.fileId = fileId }
+
+        /** Frame sampling, resizing, and crop options for a video read. */
+        fun frames(frames: ResponseVideoFrameOptions?) = frames(JsonField.ofNullable(frames))
+
+        /** Alias for calling [Builder.frames] with `frames.orElse(null)`. */
+        fun frames(frames: Optional<ResponseVideoFrameOptions>) = frames(frames.getOrNull())
+
+        /**
+         * Sets [Builder.frames] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.frames] with a well-typed [ResponseVideoFrameOptions]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun frames(frames: JsonField<ResponseVideoFrameOptions>) = apply { this.frames = frames }
+
+        /** The client video ID, 1 to 64 UTF-8 bytes. */
+        fun videoId(videoId: String?) = videoId(JsonField.ofNullable(videoId))
+
+        /** Alias for calling [Builder.videoId] with `videoId.orElse(null)`. */
+        fun videoId(videoId: Optional<String>) = videoId(videoId.getOrNull())
+
+        /**
+         * Sets [Builder.videoId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.videoId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun videoId(videoId: JsonField<String>) = apply { this.videoId = videoId }
+
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
+
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
+
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
+
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
+
+        /**
+         * Returns an immutable instance of [ResponseVideoReadCallInput].
+         *
+         * Further updates to this [Builder] will not mutate the returned instance.
+         *
+         * The following fields are required:
+         * ```java
+         * .id()
+         * .callId()
+         * .endSeconds()
+         * .execution()
+         * .modalities()
+         * .startSeconds()
+         * ```
+         *
+         * @throws IllegalStateException if any required field is unset.
+         */
+        fun build(): ResponseVideoReadCallInput =
+            ResponseVideoReadCallInput(
+                checkRequired("id", id),
+                checkRequired("callId", callId),
+                checkRequired("endSeconds", endSeconds),
+                checkRequired("execution", execution),
+                checkRequired("modalities", modalities).map { it.toImmutable() },
+                checkRequired("startSeconds", startSeconds),
+                status,
+                type,
+                compression,
+                fileId,
+                frames,
+                videoId,
+                additionalProperties.toMutableMap(),
+            )
+    }
+
+    private var validated: Boolean = false
+
+    /**
+     * Validates that the types of all values in this object match their expected types recursively.
+     *
+     * This method is _not_ forwards compatible with new types from the API for existing fields.
+     *
+     * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+     *   expected type.
+     */
+    fun validate(): ResponseVideoReadCallInput = apply {
+        if (validated) {
+            return@apply
+        }
+
+        idOrThrow()
+        callIdOrThrow()
+        endSecondsOrThrow()
+        executionOrThrow().validate()
+        modalitiesOrThrow().forEach { it.validate() }
+        startSecondsOrThrow()
+        statusOrThrow()
+        typeOrThrow()
+        compression()
+        fileId()
+        frames().ifPresent { it.validate() }
+        videoId()
+        validated = true
+    }
+
+    fun isValid(): Boolean =
+        try {
+            validate()
+            true
+        } catch (e: OpenAIInvalidDataException) {
+            false
+        }
+
+    /**
+     * Returns a score indicating how many valid values are contained in this object recursively.
+     *
+     * Used for best match union deserialization.
+     */
+    @JvmSynthetic
+    internal fun validity(): Int =
+        (if (id.asKnown().isPresent) 1 else 0) +
+            (if (callId.asKnown().isPresent) 1 else 0) +
+            (if (endSeconds.asKnown().isPresent) 1 else 0) +
+            (execution.asKnown().getOrNull()?.validity() ?: 0) +
+            (modalities.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+            (if (startSeconds.asKnown().isPresent) 1 else 0) +
+            status.let { if (it == JsonValue.from("completed")) 1 else 0 } +
+            type.let { if (it == JsonValue.from("video_read_call")) 1 else 0 } +
+            (if (compression.asKnown().isPresent) 1 else 0) +
+            (if (fileId.asKnown().isPresent) 1 else 0) +
+            (frames.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (videoId.asKnown().isPresent) 1 else 0)
+
+    /** Where to read the video source. */
+    class Execution @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val CLIENT = of("client")
+
+            @JvmField val SERVER = of("server")
+
+            @JvmStatic fun of(value: String) = Execution(JsonField.of(value))
+        }
+
+        /** An enum containing [Execution]'s known values. */
+        enum class Known {
+            CLIENT,
+            SERVER,
+        }
+
+        /**
+         * An enum containing [Execution]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [Execution] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            CLIENT,
+            SERVER,
+            /**
+             * An enum member indicating that [Execution] was instantiated with an unknown value.
+             */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                CLIENT -> Value.CLIENT
+                SERVER -> Value.SERVER
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws OpenAIInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                CLIENT -> Known.CLIENT
+                SERVER -> Known.SERVER
+                else -> throw OpenAIInvalidDataException("Unknown Execution: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws OpenAIInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow { OpenAIInvalidDataException("Value is not a String") }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Execution = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Execution && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
+
+    class Modality @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val FRAMES = of("frames")
+
+            @JvmField val AUDIO = of("audio")
+
+            @JvmStatic fun of(value: String) = Modality(JsonField.of(value))
+        }
+
+        /** An enum containing [Modality]'s known values. */
+        enum class Known {
+            FRAMES,
+            AUDIO,
+        }
+
+        /**
+         * An enum containing [Modality]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [Modality] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            FRAMES,
+            AUDIO,
+            /** An enum member indicating that [Modality] was instantiated with an unknown value. */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                FRAMES -> Value.FRAMES
+                AUDIO -> Value.AUDIO
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws OpenAIInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                FRAMES -> Known.FRAMES
+                AUDIO -> Known.AUDIO
+                else -> throw OpenAIInvalidDataException("Unknown Modality: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws OpenAIInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow { OpenAIInvalidDataException("Value is not a String") }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Modality = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Modality && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) {
+            return true
+        }
+
+        return other is ResponseVideoReadCallInput &&
+            id == other.id &&
+            callId == other.callId &&
+            endSeconds == other.endSeconds &&
+            execution == other.execution &&
+            modalities == other.modalities &&
+            startSeconds == other.startSeconds &&
+            status == other.status &&
+            type == other.type &&
+            compression == other.compression &&
+            fileId == other.fileId &&
+            frames == other.frames &&
+            videoId == other.videoId &&
+            additionalProperties == other.additionalProperties
+    }
+
+    private val hashCode: Int by lazy {
+        Objects.hash(
+            id,
+            callId,
+            endSeconds,
+            execution,
+            modalities,
+            startSeconds,
+            status,
+            type,
+            compression,
+            fileId,
+            frames,
+            videoId,
+            additionalProperties,
+        )
+    }
+
+    override fun hashCode(): Int = hashCode
+
+    override fun toString() =
+        "ResponseVideoReadCallInput{id=$id, callId=$callId, endSeconds=$endSeconds, execution=$execution, modalities=$modalities, startSeconds=$startSeconds, status=$status, type=$type, compression=$compression, fileId=$fileId, frames=$frames, videoId=$videoId, additionalProperties=$additionalProperties}"
+}

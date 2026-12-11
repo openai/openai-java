@@ -391,8 +391,18 @@ private constructor(
         var detached: Detached? = null
         try {
             val raw = clientOptions.jsonMapper.valueToTree<ObjectNode>(event)
-            if (id != null && raw.path("type").asText() == "response.create") {
-                raw.put("stream_id", id)
+            if (id != null) {
+                when (raw.path("type").asText()) {
+                    "response.create" -> raw.put("stream_id", id)
+                    "content_part_buffer.create",
+                    "content_part_buffer.append",
+                    "content_part_buffer.delete" -> {
+                        require(!raw.has("stream_id") || raw.path("stream_id").asText() == id) {
+                            "The buffer command stream_id does not match its lane"
+                        }
+                        raw.put("stream_id", id)
+                    }
+                }
             }
             val text = clientOptions.jsonMapper.writeValueAsString(raw)
             require(utf8Size(text) <= maxMessageBytes) {

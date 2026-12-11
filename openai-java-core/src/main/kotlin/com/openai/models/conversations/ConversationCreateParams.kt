@@ -768,6 +768,43 @@ private constructor(
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
+            // Replay helpers preserve some response items as raw JSON in the published list type.
+            private fun supportsRawHistoryItem(raw: JsonValue?): Boolean {
+                val fields = raw?.asObject()?.getOrNull() ?: return true
+                return when (fields["type"]?.asString()?.getOrNull()) {
+                    "configuration_update",
+                    "reasoning_deadline",
+                    "current_time_reminder",
+                    "clock_call",
+                    "clock_call_output",
+                    "video_metadata_call",
+                    "video_metadata_call_output",
+                    "video_read_call",
+                    "video_read_call_output" -> false
+                    "message",
+                    null ->
+                        fields["content"]?.asArray()?.getOrNull()?.none {
+                            it.asObject().getOrNull()?.get("type")?.asString()?.getOrNull() ==
+                                "input_audio" ||
+                                it.asObject().getOrNull()?.get("type")?.asString()?.getOrNull() ==
+                                    "input_video_reference"
+                        } != false
+                    else -> true
+                }
+            }
+
+            private fun supportsHistoryItem(item: ResponseInputItem): Boolean =
+                supportsRawHistoryItem(
+                    item._json().getOrNull()
+                        ?: when {
+                            item.isEasyInputMessage() -> JsonValue.from(item)
+
+                            item.isMessage() -> JsonValue.from(item)
+
+                            else -> null
+                        }
+                )
+
             /**
              * Initial items to include in the conversation context. You may add up to 20 items at a
              * time.
@@ -785,6 +822,14 @@ private constructor(
              * not yet supported value.
              */
             fun items(items: JsonField<List<ResponseInputItem>>) = apply {
+                require(items.asKnown().getOrNull()?.none { it.isConfigurationUpdate() } != false) {
+                    "ConfigurationUpdate is not supported in items here"
+                }
+
+                require(items.asKnown().getOrNull()?.all(::supportsHistoryItem) != false) {
+                    "Unsupported conversation history item"
+                }
+
                 this.items = items.map { it.toMutableList() }
             }
 
@@ -794,6 +839,12 @@ private constructor(
              * @throws IllegalStateException if the field was previously set to a non-list.
              */
             fun addItem(item: ResponseInputItem) = apply {
+                require(!item.isConfigurationUpdate()) {
+                    "ConfigurationUpdate is not supported in items here"
+                }
+
+                require(supportsHistoryItem(item)) { "Unsupported conversation history item" }
+
                 items =
                     (items?.takeUnless { it.isMissing() } ?: JsonField.of(mutableListOf())).also {
                         checkKnown("items", it).add(item)

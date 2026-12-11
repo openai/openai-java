@@ -55,6 +55,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -72,6 +76,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -163,6 +171,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -180,6 +192,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -275,6 +291,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -292,6 +312,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -385,6 +409,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -402,6 +430,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -498,6 +530,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -515,6 +551,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -597,6 +637,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -614,6 +658,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -686,6 +734,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -703,6 +755,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -772,6 +828,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -789,6 +849,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -862,6 +926,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -879,6 +947,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -948,6 +1020,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -965,6 +1041,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1052,6 +1132,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -1069,6 +1153,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1154,6 +1242,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -1171,6 +1263,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1252,6 +1348,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -1269,6 +1369,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1368,6 +1472,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).contains(additionalTools)
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -1385,6 +1493,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1445,6 +1557,23 @@ internal class BetaResponseItemTest {
                 .reasoning(
                     BetaResponseConfigurationUpdateItem.Reasoning.builder()
                         .effort(BetaResponseConfigurationUpdateItem.Reasoning.Effort.NONE)
+                        .experimental(
+                            BetaResponseConfigurationUpdateItem.Reasoning.Experimental.builder()
+                                .persistent(
+                                    BetaResponseConfigurationUpdateItem.Reasoning.Experimental
+                                        .Persistent
+                                        .builder()
+                                        .deadline(
+                                            BetaResponseConfigurationUpdateItem.Reasoning
+                                                .Experimental
+                                                .Persistent
+                                                .Deadline
+                                                ._24H
+                                        )
+                                        .build()
+                                )
+                                .build()
+                        )
                         .build()
                 )
                 .text(BetaResponseConfigurationUpdateItem.Text.builder().formatText().build())
@@ -1468,6 +1597,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).contains(configurationUpdate)
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -1485,6 +1618,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1502,6 +1639,23 @@ internal class BetaResponseItemTest {
                     .reasoning(
                         BetaResponseConfigurationUpdateItem.Reasoning.builder()
                             .effort(BetaResponseConfigurationUpdateItem.Reasoning.Effort.NONE)
+                            .experimental(
+                                BetaResponseConfigurationUpdateItem.Reasoning.Experimental.builder()
+                                    .persistent(
+                                        BetaResponseConfigurationUpdateItem.Reasoning.Experimental
+                                            .Persistent
+                                            .builder()
+                                            .deadline(
+                                                BetaResponseConfigurationUpdateItem.Reasoning
+                                                    .Experimental
+                                                    .Persistent
+                                                    .Deadline
+                                                    ._24H
+                                            )
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .build()
                     )
                     .text(BetaResponseConfigurationUpdateItem.Text.builder().formatText().build())
@@ -1547,6 +1701,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).contains(reasoning)
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -1564,6 +1722,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1580,6 +1742,324 @@ internal class BetaResponseItemTest {
                     .addContent(BetaResponseReasoningItem.Content.builder().text("text").build())
                     .encryptedContent("encrypted_content")
                     .status(BetaResponseReasoningItem.Status.IN_PROGRESS)
+                    .build()
+            )
+
+        val roundtrippedBetaResponseItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaResponseItem),
+                jacksonTypeRef<BetaResponseItem>(),
+            )
+
+        assertThat(roundtrippedBetaResponseItem).isEqualTo(betaResponseItem)
+    }
+
+    @Test
+    fun ofReasoningDeadline() {
+        val reasoningDeadline =
+            BetaResponseReasoningDeadline.builder()
+                .id("id")
+                .deadline("Z")
+                .reason(BetaResponseReasoningDeadline.Reason.ACTIVATED)
+                .agent(
+                    BetaResponseReasoningDeadline.Agent.builder().agentName("agent_name").build()
+                )
+                .build()
+
+        val betaResponseItem = BetaResponseItem.ofReasoningDeadline(reasoningDeadline)
+
+        assertThat(betaResponseItem.betaResponseInputMessageItem()).isEmpty
+        assertThat(betaResponseItem.betaResponseOutputMessage()).isEmpty
+        assertThat(betaResponseItem.fileSearchCall()).isEmpty
+        assertThat(betaResponseItem.computerCall()).isEmpty
+        assertThat(betaResponseItem.computerCallOutput()).isEmpty
+        assertThat(betaResponseItem.webSearchCall()).isEmpty
+        assertThat(betaResponseItem.functionCall()).isEmpty
+        assertThat(betaResponseItem.functionCallOutput()).isEmpty
+        assertThat(betaResponseItem.agentMessage()).isEmpty
+        assertThat(betaResponseItem.multiAgentCall()).isEmpty
+        assertThat(betaResponseItem.multiAgentCallOutput()).isEmpty
+        assertThat(betaResponseItem.toolSearchCall()).isEmpty
+        assertThat(betaResponseItem.toolSearchOutput()).isEmpty
+        assertThat(betaResponseItem.additionalTools()).isEmpty
+        assertThat(betaResponseItem.configurationUpdate()).isEmpty
+        assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).contains(reasoningDeadline)
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
+        assertThat(betaResponseItem.program()).isEmpty
+        assertThat(betaResponseItem.programOutput()).isEmpty
+        assertThat(betaResponseItem.compaction()).isEmpty
+        assertThat(betaResponseItem.imageGenerationCall()).isEmpty
+        assertThat(betaResponseItem.codeInterpreterCall()).isEmpty
+        assertThat(betaResponseItem.localShellCall()).isEmpty
+        assertThat(betaResponseItem.localShellCallOutput()).isEmpty
+        assertThat(betaResponseItem.shellCall()).isEmpty
+        assertThat(betaResponseItem.shellCallOutput()).isEmpty
+        assertThat(betaResponseItem.applyPatchCall()).isEmpty
+        assertThat(betaResponseItem.applyPatchCallOutput()).isEmpty
+        assertThat(betaResponseItem.mcpListTools()).isEmpty
+        assertThat(betaResponseItem.mcpApprovalRequest()).isEmpty
+        assertThat(betaResponseItem.mcpApprovalResponse()).isEmpty
+        assertThat(betaResponseItem.mcpCall()).isEmpty
+        assertThat(betaResponseItem.customToolCall()).isEmpty
+        assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
+    }
+
+    @Test
+    fun ofReasoningDeadlineRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaResponseItem =
+            BetaResponseItem.ofReasoningDeadline(
+                BetaResponseReasoningDeadline.builder()
+                    .id("id")
+                    .deadline("Z")
+                    .reason(BetaResponseReasoningDeadline.Reason.ACTIVATED)
+                    .agent(
+                        BetaResponseReasoningDeadline.Agent.builder()
+                            .agentName("agent_name")
+                            .build()
+                    )
+                    .build()
+            )
+
+        val roundtrippedBetaResponseItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaResponseItem),
+                jacksonTypeRef<BetaResponseItem>(),
+            )
+
+        assertThat(roundtrippedBetaResponseItem).isEqualTo(betaResponseItem)
+    }
+
+    @Test
+    fun ofCurrentTimeReminder() {
+        val currentTimeReminder =
+            BetaResponseCurrentTimeReminder.builder()
+                .id("id")
+                .currentTime("Z")
+                .agent(
+                    BetaResponseCurrentTimeReminder.Agent.builder().agentName("agent_name").build()
+                )
+                .build()
+
+        val betaResponseItem = BetaResponseItem.ofCurrentTimeReminder(currentTimeReminder)
+
+        assertThat(betaResponseItem.betaResponseInputMessageItem()).isEmpty
+        assertThat(betaResponseItem.betaResponseOutputMessage()).isEmpty
+        assertThat(betaResponseItem.fileSearchCall()).isEmpty
+        assertThat(betaResponseItem.computerCall()).isEmpty
+        assertThat(betaResponseItem.computerCallOutput()).isEmpty
+        assertThat(betaResponseItem.webSearchCall()).isEmpty
+        assertThat(betaResponseItem.functionCall()).isEmpty
+        assertThat(betaResponseItem.functionCallOutput()).isEmpty
+        assertThat(betaResponseItem.agentMessage()).isEmpty
+        assertThat(betaResponseItem.multiAgentCall()).isEmpty
+        assertThat(betaResponseItem.multiAgentCallOutput()).isEmpty
+        assertThat(betaResponseItem.toolSearchCall()).isEmpty
+        assertThat(betaResponseItem.toolSearchOutput()).isEmpty
+        assertThat(betaResponseItem.additionalTools()).isEmpty
+        assertThat(betaResponseItem.configurationUpdate()).isEmpty
+        assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).contains(currentTimeReminder)
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
+        assertThat(betaResponseItem.program()).isEmpty
+        assertThat(betaResponseItem.programOutput()).isEmpty
+        assertThat(betaResponseItem.compaction()).isEmpty
+        assertThat(betaResponseItem.imageGenerationCall()).isEmpty
+        assertThat(betaResponseItem.codeInterpreterCall()).isEmpty
+        assertThat(betaResponseItem.localShellCall()).isEmpty
+        assertThat(betaResponseItem.localShellCallOutput()).isEmpty
+        assertThat(betaResponseItem.shellCall()).isEmpty
+        assertThat(betaResponseItem.shellCallOutput()).isEmpty
+        assertThat(betaResponseItem.applyPatchCall()).isEmpty
+        assertThat(betaResponseItem.applyPatchCallOutput()).isEmpty
+        assertThat(betaResponseItem.mcpListTools()).isEmpty
+        assertThat(betaResponseItem.mcpApprovalRequest()).isEmpty
+        assertThat(betaResponseItem.mcpApprovalResponse()).isEmpty
+        assertThat(betaResponseItem.mcpCall()).isEmpty
+        assertThat(betaResponseItem.customToolCall()).isEmpty
+        assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
+    }
+
+    @Test
+    fun ofCurrentTimeReminderRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaResponseItem =
+            BetaResponseItem.ofCurrentTimeReminder(
+                BetaResponseCurrentTimeReminder.builder()
+                    .id("id")
+                    .currentTime("Z")
+                    .agent(
+                        BetaResponseCurrentTimeReminder.Agent.builder()
+                            .agentName("agent_name")
+                            .build()
+                    )
+                    .build()
+            )
+
+        val roundtrippedBetaResponseItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaResponseItem),
+                jacksonTypeRef<BetaResponseItem>(),
+            )
+
+        assertThat(roundtrippedBetaResponseItem).isEqualTo(betaResponseItem)
+    }
+
+    @Test
+    fun ofClockCall() {
+        val clockCall =
+            BetaResponseClockCall.builder()
+                .id("id")
+                .callId("call_id")
+                .agent(BetaResponseClockCall.Agent.builder().agentName("agent_name").build())
+                .build()
+
+        val betaResponseItem = BetaResponseItem.ofClockCall(clockCall)
+
+        assertThat(betaResponseItem.betaResponseInputMessageItem()).isEmpty
+        assertThat(betaResponseItem.betaResponseOutputMessage()).isEmpty
+        assertThat(betaResponseItem.fileSearchCall()).isEmpty
+        assertThat(betaResponseItem.computerCall()).isEmpty
+        assertThat(betaResponseItem.computerCallOutput()).isEmpty
+        assertThat(betaResponseItem.webSearchCall()).isEmpty
+        assertThat(betaResponseItem.functionCall()).isEmpty
+        assertThat(betaResponseItem.functionCallOutput()).isEmpty
+        assertThat(betaResponseItem.agentMessage()).isEmpty
+        assertThat(betaResponseItem.multiAgentCall()).isEmpty
+        assertThat(betaResponseItem.multiAgentCallOutput()).isEmpty
+        assertThat(betaResponseItem.toolSearchCall()).isEmpty
+        assertThat(betaResponseItem.toolSearchOutput()).isEmpty
+        assertThat(betaResponseItem.additionalTools()).isEmpty
+        assertThat(betaResponseItem.configurationUpdate()).isEmpty
+        assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).contains(clockCall)
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
+        assertThat(betaResponseItem.program()).isEmpty
+        assertThat(betaResponseItem.programOutput()).isEmpty
+        assertThat(betaResponseItem.compaction()).isEmpty
+        assertThat(betaResponseItem.imageGenerationCall()).isEmpty
+        assertThat(betaResponseItem.codeInterpreterCall()).isEmpty
+        assertThat(betaResponseItem.localShellCall()).isEmpty
+        assertThat(betaResponseItem.localShellCallOutput()).isEmpty
+        assertThat(betaResponseItem.shellCall()).isEmpty
+        assertThat(betaResponseItem.shellCallOutput()).isEmpty
+        assertThat(betaResponseItem.applyPatchCall()).isEmpty
+        assertThat(betaResponseItem.applyPatchCallOutput()).isEmpty
+        assertThat(betaResponseItem.mcpListTools()).isEmpty
+        assertThat(betaResponseItem.mcpApprovalRequest()).isEmpty
+        assertThat(betaResponseItem.mcpApprovalResponse()).isEmpty
+        assertThat(betaResponseItem.mcpCall()).isEmpty
+        assertThat(betaResponseItem.customToolCall()).isEmpty
+        assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
+    }
+
+    @Test
+    fun ofClockCallRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaResponseItem =
+            BetaResponseItem.ofClockCall(
+                BetaResponseClockCall.builder()
+                    .id("id")
+                    .callId("call_id")
+                    .agent(BetaResponseClockCall.Agent.builder().agentName("agent_name").build())
+                    .build()
+            )
+
+        val roundtrippedBetaResponseItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaResponseItem),
+                jacksonTypeRef<BetaResponseItem>(),
+            )
+
+        assertThat(roundtrippedBetaResponseItem).isEqualTo(betaResponseItem)
+    }
+
+    @Test
+    fun ofClockCallOutput() {
+        val clockCallOutput =
+            BetaResponseClockCallOutput.builder()
+                .id("id")
+                .callId("call_id")
+                .output("Z")
+                .agent(BetaResponseClockCallOutput.Agent.builder().agentName("agent_name").build())
+                .build()
+
+        val betaResponseItem = BetaResponseItem.ofClockCallOutput(clockCallOutput)
+
+        assertThat(betaResponseItem.betaResponseInputMessageItem()).isEmpty
+        assertThat(betaResponseItem.betaResponseOutputMessage()).isEmpty
+        assertThat(betaResponseItem.fileSearchCall()).isEmpty
+        assertThat(betaResponseItem.computerCall()).isEmpty
+        assertThat(betaResponseItem.computerCallOutput()).isEmpty
+        assertThat(betaResponseItem.webSearchCall()).isEmpty
+        assertThat(betaResponseItem.functionCall()).isEmpty
+        assertThat(betaResponseItem.functionCallOutput()).isEmpty
+        assertThat(betaResponseItem.agentMessage()).isEmpty
+        assertThat(betaResponseItem.multiAgentCall()).isEmpty
+        assertThat(betaResponseItem.multiAgentCallOutput()).isEmpty
+        assertThat(betaResponseItem.toolSearchCall()).isEmpty
+        assertThat(betaResponseItem.toolSearchOutput()).isEmpty
+        assertThat(betaResponseItem.additionalTools()).isEmpty
+        assertThat(betaResponseItem.configurationUpdate()).isEmpty
+        assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).contains(clockCallOutput)
+        assertThat(betaResponseItem.program()).isEmpty
+        assertThat(betaResponseItem.programOutput()).isEmpty
+        assertThat(betaResponseItem.compaction()).isEmpty
+        assertThat(betaResponseItem.imageGenerationCall()).isEmpty
+        assertThat(betaResponseItem.codeInterpreterCall()).isEmpty
+        assertThat(betaResponseItem.localShellCall()).isEmpty
+        assertThat(betaResponseItem.localShellCallOutput()).isEmpty
+        assertThat(betaResponseItem.shellCall()).isEmpty
+        assertThat(betaResponseItem.shellCallOutput()).isEmpty
+        assertThat(betaResponseItem.applyPatchCall()).isEmpty
+        assertThat(betaResponseItem.applyPatchCallOutput()).isEmpty
+        assertThat(betaResponseItem.mcpListTools()).isEmpty
+        assertThat(betaResponseItem.mcpApprovalRequest()).isEmpty
+        assertThat(betaResponseItem.mcpApprovalResponse()).isEmpty
+        assertThat(betaResponseItem.mcpCall()).isEmpty
+        assertThat(betaResponseItem.customToolCall()).isEmpty
+        assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
+    }
+
+    @Test
+    fun ofClockCallOutputRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaResponseItem =
+            BetaResponseItem.ofClockCallOutput(
+                BetaResponseClockCallOutput.builder()
+                    .id("id")
+                    .callId("call_id")
+                    .output("Z")
+                    .agent(
+                        BetaResponseClockCallOutput.Agent.builder().agentName("agent_name").build()
+                    )
                     .build()
             )
 
@@ -1621,6 +2101,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).contains(program)
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -1638,6 +2122,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1694,6 +2182,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).contains(programOutput)
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -1711,6 +2203,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1768,6 +2264,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).contains(compaction)
@@ -1785,6 +2285,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1876,6 +2380,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -1893,6 +2401,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -1989,6 +2501,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -2006,6 +2522,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -2079,6 +2599,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -2096,6 +2620,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -2170,6 +2698,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -2187,6 +2719,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -2258,6 +2794,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -2275,6 +2815,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -2356,6 +2900,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -2373,6 +2921,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -2450,6 +3002,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -2467,6 +3023,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -2538,6 +3098,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -2555,6 +3119,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -2624,6 +3192,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -2641,6 +3213,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -2710,6 +3286,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -2727,6 +3307,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -2789,6 +3373,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -2806,6 +3394,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -2873,6 +3465,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -2890,6 +3486,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).contains(mcpCall)
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -2958,6 +3558,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -2975,6 +3579,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).contains(customToolCall)
         assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -3040,6 +3648,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.additionalTools()).isEmpty
         assertThat(betaResponseItem.configurationUpdate()).isEmpty
         assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
         assertThat(betaResponseItem.program()).isEmpty
         assertThat(betaResponseItem.programOutput()).isEmpty
         assertThat(betaResponseItem.compaction()).isEmpty
@@ -3057,6 +3669,10 @@ internal class BetaResponseItemTest {
         assertThat(betaResponseItem.mcpCall()).isEmpty
         assertThat(betaResponseItem.customToolCall()).isEmpty
         assertThat(betaResponseItem.customToolCallOutput()).contains(customToolCallOutput)
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
     }
 
     @Test
@@ -3076,6 +3692,444 @@ internal class BetaResponseItemTest {
                     .callerDirect()
                     .status(BetaResponseCustomToolCallOutputItem.Status.IN_PROGRESS)
                     .createdBy("created_by")
+                    .build()
+            )
+
+        val roundtrippedBetaResponseItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaResponseItem),
+                jacksonTypeRef<BetaResponseItem>(),
+            )
+
+        assertThat(roundtrippedBetaResponseItem).isEqualTo(betaResponseItem)
+    }
+
+    @Test
+    fun ofVideoMetadataCall() {
+        val videoMetadataCall =
+            BetaResponseVideoMetadataCall.builder()
+                .id("id")
+                .callId("call_id")
+                .execution(BetaResponseVideoMetadataCall.Execution.CLIENT)
+                .agent(
+                    BetaResponseVideoMetadataCall.Agent.builder().agentName("agent_name").build()
+                )
+                .fileId("file_id")
+                .videoId("video_id")
+                .build()
+
+        val betaResponseItem = BetaResponseItem.ofVideoMetadataCall(videoMetadataCall)
+
+        assertThat(betaResponseItem.betaResponseInputMessageItem()).isEmpty
+        assertThat(betaResponseItem.betaResponseOutputMessage()).isEmpty
+        assertThat(betaResponseItem.fileSearchCall()).isEmpty
+        assertThat(betaResponseItem.computerCall()).isEmpty
+        assertThat(betaResponseItem.computerCallOutput()).isEmpty
+        assertThat(betaResponseItem.webSearchCall()).isEmpty
+        assertThat(betaResponseItem.functionCall()).isEmpty
+        assertThat(betaResponseItem.functionCallOutput()).isEmpty
+        assertThat(betaResponseItem.agentMessage()).isEmpty
+        assertThat(betaResponseItem.multiAgentCall()).isEmpty
+        assertThat(betaResponseItem.multiAgentCallOutput()).isEmpty
+        assertThat(betaResponseItem.toolSearchCall()).isEmpty
+        assertThat(betaResponseItem.toolSearchOutput()).isEmpty
+        assertThat(betaResponseItem.additionalTools()).isEmpty
+        assertThat(betaResponseItem.configurationUpdate()).isEmpty
+        assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
+        assertThat(betaResponseItem.program()).isEmpty
+        assertThat(betaResponseItem.programOutput()).isEmpty
+        assertThat(betaResponseItem.compaction()).isEmpty
+        assertThat(betaResponseItem.imageGenerationCall()).isEmpty
+        assertThat(betaResponseItem.codeInterpreterCall()).isEmpty
+        assertThat(betaResponseItem.localShellCall()).isEmpty
+        assertThat(betaResponseItem.localShellCallOutput()).isEmpty
+        assertThat(betaResponseItem.shellCall()).isEmpty
+        assertThat(betaResponseItem.shellCallOutput()).isEmpty
+        assertThat(betaResponseItem.applyPatchCall()).isEmpty
+        assertThat(betaResponseItem.applyPatchCallOutput()).isEmpty
+        assertThat(betaResponseItem.mcpListTools()).isEmpty
+        assertThat(betaResponseItem.mcpApprovalRequest()).isEmpty
+        assertThat(betaResponseItem.mcpApprovalResponse()).isEmpty
+        assertThat(betaResponseItem.mcpCall()).isEmpty
+        assertThat(betaResponseItem.customToolCall()).isEmpty
+        assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).contains(videoMetadataCall)
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
+    }
+
+    @Test
+    fun ofVideoMetadataCallRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaResponseItem =
+            BetaResponseItem.ofVideoMetadataCall(
+                BetaResponseVideoMetadataCall.builder()
+                    .id("id")
+                    .callId("call_id")
+                    .execution(BetaResponseVideoMetadataCall.Execution.CLIENT)
+                    .agent(
+                        BetaResponseVideoMetadataCall.Agent.builder()
+                            .agentName("agent_name")
+                            .build()
+                    )
+                    .fileId("file_id")
+                    .videoId("video_id")
+                    .build()
+            )
+
+        val roundtrippedBetaResponseItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaResponseItem),
+                jacksonTypeRef<BetaResponseItem>(),
+            )
+
+        assertThat(roundtrippedBetaResponseItem).isEqualTo(betaResponseItem)
+    }
+
+    @Test
+    fun ofVideoReadCall() {
+        val videoReadCall =
+            BetaResponseVideoReadCall.builder()
+                .id("id")
+                .callId("call_id")
+                .status(BetaResponseVideoReadCall.Status.IN_PROGRESS)
+                .agent(BetaResponseVideoReadCall.Agent.builder().agentName("agent_name").build())
+                .compression(0.0)
+                .endSeconds(0.0)
+                .execution(BetaResponseVideoReadCall.Execution.CLIENT)
+                .fileId("file_id")
+                .frames(
+                    BetaResponseVideoFrameOptions.builder()
+                        .fps(1.0)
+                        .crop(
+                            BetaResponseVideoFrameOptions.Crop.builder()
+                                .height(1L)
+                                .width(1L)
+                                .x(0L)
+                                .y(0L)
+                                .build()
+                        )
+                        .size(
+                            BetaResponseVideoFrameOptions.Size.builder()
+                                .height(1L)
+                                .width(1L)
+                                .build()
+                        )
+                        .build()
+                )
+                .addModality(BetaResponseVideoReadCall.Modality.FRAMES)
+                .startSeconds(0.0)
+                .videoId("video_id")
+                .build()
+
+        val betaResponseItem = BetaResponseItem.ofVideoReadCall(videoReadCall)
+
+        assertThat(betaResponseItem.betaResponseInputMessageItem()).isEmpty
+        assertThat(betaResponseItem.betaResponseOutputMessage()).isEmpty
+        assertThat(betaResponseItem.fileSearchCall()).isEmpty
+        assertThat(betaResponseItem.computerCall()).isEmpty
+        assertThat(betaResponseItem.computerCallOutput()).isEmpty
+        assertThat(betaResponseItem.webSearchCall()).isEmpty
+        assertThat(betaResponseItem.functionCall()).isEmpty
+        assertThat(betaResponseItem.functionCallOutput()).isEmpty
+        assertThat(betaResponseItem.agentMessage()).isEmpty
+        assertThat(betaResponseItem.multiAgentCall()).isEmpty
+        assertThat(betaResponseItem.multiAgentCallOutput()).isEmpty
+        assertThat(betaResponseItem.toolSearchCall()).isEmpty
+        assertThat(betaResponseItem.toolSearchOutput()).isEmpty
+        assertThat(betaResponseItem.additionalTools()).isEmpty
+        assertThat(betaResponseItem.configurationUpdate()).isEmpty
+        assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
+        assertThat(betaResponseItem.program()).isEmpty
+        assertThat(betaResponseItem.programOutput()).isEmpty
+        assertThat(betaResponseItem.compaction()).isEmpty
+        assertThat(betaResponseItem.imageGenerationCall()).isEmpty
+        assertThat(betaResponseItem.codeInterpreterCall()).isEmpty
+        assertThat(betaResponseItem.localShellCall()).isEmpty
+        assertThat(betaResponseItem.localShellCallOutput()).isEmpty
+        assertThat(betaResponseItem.shellCall()).isEmpty
+        assertThat(betaResponseItem.shellCallOutput()).isEmpty
+        assertThat(betaResponseItem.applyPatchCall()).isEmpty
+        assertThat(betaResponseItem.applyPatchCallOutput()).isEmpty
+        assertThat(betaResponseItem.mcpListTools()).isEmpty
+        assertThat(betaResponseItem.mcpApprovalRequest()).isEmpty
+        assertThat(betaResponseItem.mcpApprovalResponse()).isEmpty
+        assertThat(betaResponseItem.mcpCall()).isEmpty
+        assertThat(betaResponseItem.customToolCall()).isEmpty
+        assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).contains(videoReadCall)
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
+    }
+
+    @Test
+    fun ofVideoReadCallRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaResponseItem =
+            BetaResponseItem.ofVideoReadCall(
+                BetaResponseVideoReadCall.builder()
+                    .id("id")
+                    .callId("call_id")
+                    .status(BetaResponseVideoReadCall.Status.IN_PROGRESS)
+                    .agent(
+                        BetaResponseVideoReadCall.Agent.builder().agentName("agent_name").build()
+                    )
+                    .compression(0.0)
+                    .endSeconds(0.0)
+                    .execution(BetaResponseVideoReadCall.Execution.CLIENT)
+                    .fileId("file_id")
+                    .frames(
+                        BetaResponseVideoFrameOptions.builder()
+                            .fps(1.0)
+                            .crop(
+                                BetaResponseVideoFrameOptions.Crop.builder()
+                                    .height(1L)
+                                    .width(1L)
+                                    .x(0L)
+                                    .y(0L)
+                                    .build()
+                            )
+                            .size(
+                                BetaResponseVideoFrameOptions.Size.builder()
+                                    .height(1L)
+                                    .width(1L)
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .addModality(BetaResponseVideoReadCall.Modality.FRAMES)
+                    .startSeconds(0.0)
+                    .videoId("video_id")
+                    .build()
+            )
+
+        val roundtrippedBetaResponseItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaResponseItem),
+                jacksonTypeRef<BetaResponseItem>(),
+            )
+
+        assertThat(roundtrippedBetaResponseItem).isEqualTo(betaResponseItem)
+    }
+
+    @Test
+    fun ofVideoMetadataCallOutput() {
+        val videoMetadataCallOutput =
+            BetaResponseVideoMetadataCallOutput.builder()
+                .id("id")
+                .callId("call_id")
+                .execution(BetaResponseVideoMetadataCallOutput.Execution.CLIENT)
+                .output(
+                    BetaResponseVideoMetadata.builder()
+                        .durationSeconds(0.0)
+                        .hasAudio(true)
+                        .height(0L)
+                        .width(0L)
+                        .sourceFps(0.0)
+                        .build()
+                )
+                .agent(
+                    BetaResponseVideoMetadataCallOutput.Agent.builder()
+                        .agentName("agent_name")
+                        .build()
+                )
+                .build()
+
+        val betaResponseItem = BetaResponseItem.ofVideoMetadataCallOutput(videoMetadataCallOutput)
+
+        assertThat(betaResponseItem.betaResponseInputMessageItem()).isEmpty
+        assertThat(betaResponseItem.betaResponseOutputMessage()).isEmpty
+        assertThat(betaResponseItem.fileSearchCall()).isEmpty
+        assertThat(betaResponseItem.computerCall()).isEmpty
+        assertThat(betaResponseItem.computerCallOutput()).isEmpty
+        assertThat(betaResponseItem.webSearchCall()).isEmpty
+        assertThat(betaResponseItem.functionCall()).isEmpty
+        assertThat(betaResponseItem.functionCallOutput()).isEmpty
+        assertThat(betaResponseItem.agentMessage()).isEmpty
+        assertThat(betaResponseItem.multiAgentCall()).isEmpty
+        assertThat(betaResponseItem.multiAgentCallOutput()).isEmpty
+        assertThat(betaResponseItem.toolSearchCall()).isEmpty
+        assertThat(betaResponseItem.toolSearchOutput()).isEmpty
+        assertThat(betaResponseItem.additionalTools()).isEmpty
+        assertThat(betaResponseItem.configurationUpdate()).isEmpty
+        assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
+        assertThat(betaResponseItem.program()).isEmpty
+        assertThat(betaResponseItem.programOutput()).isEmpty
+        assertThat(betaResponseItem.compaction()).isEmpty
+        assertThat(betaResponseItem.imageGenerationCall()).isEmpty
+        assertThat(betaResponseItem.codeInterpreterCall()).isEmpty
+        assertThat(betaResponseItem.localShellCall()).isEmpty
+        assertThat(betaResponseItem.localShellCallOutput()).isEmpty
+        assertThat(betaResponseItem.shellCall()).isEmpty
+        assertThat(betaResponseItem.shellCallOutput()).isEmpty
+        assertThat(betaResponseItem.applyPatchCall()).isEmpty
+        assertThat(betaResponseItem.applyPatchCallOutput()).isEmpty
+        assertThat(betaResponseItem.mcpListTools()).isEmpty
+        assertThat(betaResponseItem.mcpApprovalRequest()).isEmpty
+        assertThat(betaResponseItem.mcpApprovalResponse()).isEmpty
+        assertThat(betaResponseItem.mcpCall()).isEmpty
+        assertThat(betaResponseItem.customToolCall()).isEmpty
+        assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).contains(videoMetadataCallOutput)
+        assertThat(betaResponseItem.videoReadCallOutput()).isEmpty
+    }
+
+    @Test
+    fun ofVideoMetadataCallOutputRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaResponseItem =
+            BetaResponseItem.ofVideoMetadataCallOutput(
+                BetaResponseVideoMetadataCallOutput.builder()
+                    .id("id")
+                    .callId("call_id")
+                    .execution(BetaResponseVideoMetadataCallOutput.Execution.CLIENT)
+                    .output(
+                        BetaResponseVideoMetadata.builder()
+                            .durationSeconds(0.0)
+                            .hasAudio(true)
+                            .height(0L)
+                            .width(0L)
+                            .sourceFps(0.0)
+                            .build()
+                    )
+                    .agent(
+                        BetaResponseVideoMetadataCallOutput.Agent.builder()
+                            .agentName("agent_name")
+                            .build()
+                    )
+                    .build()
+            )
+
+        val roundtrippedBetaResponseItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaResponseItem),
+                jacksonTypeRef<BetaResponseItem>(),
+            )
+
+        assertThat(roundtrippedBetaResponseItem).isEqualTo(betaResponseItem)
+    }
+
+    @Test
+    fun ofVideoReadCallOutput() {
+        val videoReadCallOutput =
+            BetaResponseVideoReadCallOutput.builder()
+                .id("id")
+                .callId("call_id")
+                .execution(BetaResponseVideoReadCallOutput.Execution.CLIENT)
+                .status(BetaResponseVideoReadCallOutput.Status.IN_PROGRESS)
+                .agent(
+                    BetaResponseVideoReadCallOutput.Agent.builder().agentName("agent_name").build()
+                )
+                .output(
+                    BetaResponseVideoMedia.builder()
+                        .audio(
+                            BetaResponseVideoMedia.Audio.builder()
+                                .startSeconds(0.0)
+                                .audioUrl("audio_url")
+                                .build()
+                        )
+                        .addFrame(
+                            BetaResponseVideoMedia.Frame.builder()
+                                .timestampSeconds(0.0)
+                                .imageUrl("image_url")
+                                .build()
+                        )
+                        .build()
+                )
+                .build()
+
+        val betaResponseItem = BetaResponseItem.ofVideoReadCallOutput(videoReadCallOutput)
+
+        assertThat(betaResponseItem.betaResponseInputMessageItem()).isEmpty
+        assertThat(betaResponseItem.betaResponseOutputMessage()).isEmpty
+        assertThat(betaResponseItem.fileSearchCall()).isEmpty
+        assertThat(betaResponseItem.computerCall()).isEmpty
+        assertThat(betaResponseItem.computerCallOutput()).isEmpty
+        assertThat(betaResponseItem.webSearchCall()).isEmpty
+        assertThat(betaResponseItem.functionCall()).isEmpty
+        assertThat(betaResponseItem.functionCallOutput()).isEmpty
+        assertThat(betaResponseItem.agentMessage()).isEmpty
+        assertThat(betaResponseItem.multiAgentCall()).isEmpty
+        assertThat(betaResponseItem.multiAgentCallOutput()).isEmpty
+        assertThat(betaResponseItem.toolSearchCall()).isEmpty
+        assertThat(betaResponseItem.toolSearchOutput()).isEmpty
+        assertThat(betaResponseItem.additionalTools()).isEmpty
+        assertThat(betaResponseItem.configurationUpdate()).isEmpty
+        assertThat(betaResponseItem.reasoning()).isEmpty
+        assertThat(betaResponseItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseItem.clockCall()).isEmpty
+        assertThat(betaResponseItem.clockCallOutput()).isEmpty
+        assertThat(betaResponseItem.program()).isEmpty
+        assertThat(betaResponseItem.programOutput()).isEmpty
+        assertThat(betaResponseItem.compaction()).isEmpty
+        assertThat(betaResponseItem.imageGenerationCall()).isEmpty
+        assertThat(betaResponseItem.codeInterpreterCall()).isEmpty
+        assertThat(betaResponseItem.localShellCall()).isEmpty
+        assertThat(betaResponseItem.localShellCallOutput()).isEmpty
+        assertThat(betaResponseItem.shellCall()).isEmpty
+        assertThat(betaResponseItem.shellCallOutput()).isEmpty
+        assertThat(betaResponseItem.applyPatchCall()).isEmpty
+        assertThat(betaResponseItem.applyPatchCallOutput()).isEmpty
+        assertThat(betaResponseItem.mcpListTools()).isEmpty
+        assertThat(betaResponseItem.mcpApprovalRequest()).isEmpty
+        assertThat(betaResponseItem.mcpApprovalResponse()).isEmpty
+        assertThat(betaResponseItem.mcpCall()).isEmpty
+        assertThat(betaResponseItem.customToolCall()).isEmpty
+        assertThat(betaResponseItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCall()).isEmpty
+        assertThat(betaResponseItem.videoReadCall()).isEmpty
+        assertThat(betaResponseItem.videoMetadataCallOutput()).isEmpty
+        assertThat(betaResponseItem.videoReadCallOutput()).contains(videoReadCallOutput)
+    }
+
+    @Test
+    fun ofVideoReadCallOutputRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaResponseItem =
+            BetaResponseItem.ofVideoReadCallOutput(
+                BetaResponseVideoReadCallOutput.builder()
+                    .id("id")
+                    .callId("call_id")
+                    .execution(BetaResponseVideoReadCallOutput.Execution.CLIENT)
+                    .status(BetaResponseVideoReadCallOutput.Status.IN_PROGRESS)
+                    .agent(
+                        BetaResponseVideoReadCallOutput.Agent.builder()
+                            .agentName("agent_name")
+                            .build()
+                    )
+                    .output(
+                        BetaResponseVideoMedia.builder()
+                            .audio(
+                                BetaResponseVideoMedia.Audio.builder()
+                                    .startSeconds(0.0)
+                                    .audioUrl("audio_url")
+                                    .build()
+                            )
+                            .addFrame(
+                                BetaResponseVideoMedia.Frame.builder()
+                                    .timestampSeconds(0.0)
+                                    .imageUrl("image_url")
+                                    .build()
+                            )
+                            .build()
+                    )
                     .build()
             )
 

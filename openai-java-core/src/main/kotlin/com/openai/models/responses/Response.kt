@@ -323,7 +323,7 @@ private constructor(
     fun metadataOrThrow(): Metadata = metadata.getRequired("metadata")
 
     /**
-     * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide range of
+     * Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a wide range of
      * models with different capabilities, performance characteristics, and price points. Refer to
      * the [model guide](https://developers.openai.com/api/docs/models) to browse and compare
      * available models. The schema requires this property. Returns empty if the JSON property is
@@ -1491,7 +1491,7 @@ private constructor(
         fun metadata(metadata: JsonField<Metadata>) = apply { this.metadata = metadata }
 
         /**
-         * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide range
+         * Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a wide range
          * of models with different capabilities, performance characteristics, and price points.
          * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
          * compare available models.
@@ -1604,6 +1604,31 @@ private constructor(
         /** Alias for calling [addOutput] with `ResponseOutputItem.ofReasoning(reasoning)`. */
         fun addOutput(reasoning: ResponseReasoningItem) =
             addOutput(ResponseOutputItem.ofReasoning(reasoning))
+
+        /**
+         * Alias for calling [addOutput] with
+         * `ResponseOutputItem.ofReasoningDeadline(reasoningDeadline)`.
+         */
+        fun addOutput(reasoningDeadline: ResponseReasoningDeadline) =
+            addOutput(ResponseOutputItem.ofReasoningDeadline(reasoningDeadline))
+
+        /**
+         * Alias for calling [addOutput] with
+         * `ResponseOutputItem.ofCurrentTimeReminder(currentTimeReminder)`.
+         */
+        fun addOutput(currentTimeReminder: ResponseCurrentTimeReminder) =
+            addOutput(ResponseOutputItem.ofCurrentTimeReminder(currentTimeReminder))
+
+        /** Alias for calling [addOutput] with `ResponseOutputItem.ofClockCall(clockCall)`. */
+        fun addOutput(clockCall: ResponseClockCall) =
+            addOutput(ResponseOutputItem.ofClockCall(clockCall))
+
+        /**
+         * Alias for calling [addOutput] with
+         * `ResponseOutputItem.ofClockCallOutput(clockCallOutput)`.
+         */
+        fun addOutput(clockCallOutput: ResponseClockCallOutput) =
+            addOutput(ResponseOutputItem.ofClockCallOutput(clockCallOutput))
 
         /** Alias for calling [addOutput] with `ResponseOutputItem.ofProgram(program)`. */
         fun addOutput(program: ResponseOutputItem.Program) =
@@ -1724,6 +1749,33 @@ private constructor(
          */
         fun addOutput(customToolCallOutput: ResponseCustomToolCallOutputItem) =
             addOutput(ResponseOutputItem.ofCustomToolCallOutput(customToolCallOutput))
+
+        /**
+         * Alias for calling [addOutput] with
+         * `ResponseOutputItem.ofVideoMetadataCall(videoMetadataCall)`.
+         */
+        fun addOutput(videoMetadataCall: ResponseVideoMetadataCall) =
+            addOutput(ResponseOutputItem.ofVideoMetadataCall(videoMetadataCall))
+
+        /**
+         * Alias for calling [addOutput] with
+         * `ResponseOutputItem.ofVideoMetadataCallOutput(videoMetadataCallOutput)`.
+         */
+        fun addOutput(videoMetadataCallOutput: ResponseVideoMetadataCallOutput) =
+            addOutput(ResponseOutputItem.ofVideoMetadataCallOutput(videoMetadataCallOutput))
+
+        /**
+         * Alias for calling [addOutput] with `ResponseOutputItem.ofVideoReadCall(videoReadCall)`.
+         */
+        fun addOutput(videoReadCall: ResponseVideoReadCall) =
+            addOutput(ResponseOutputItem.ofVideoReadCall(videoReadCall))
+
+        /**
+         * Alias for calling [addOutput] with
+         * `ResponseOutputItem.ofVideoReadCallOutput(videoReadCallOutput)`.
+         */
+        fun addOutput(videoReadCallOutput: ResponseVideoReadCallOutput) =
+            addOutput(ResponseOutputItem.ofVideoReadCallOutput(videoReadCallOutput))
 
         /** Whether to allow the model to run tool calls in parallel. */
         fun parallelToolCalls(parallelToolCalls: Boolean) =
@@ -1928,6 +1980,9 @@ private constructor(
                 Tool.CodeInterpreter.Container.ofCodeInterpreterToolAuto(codeInterpreterToolAuto)
             )
 
+        /** Alias for calling [addTool] with `Tool.ofClock(clock)`. */
+        fun addTool(clock: ClockTool) = addTool(Tool.ofClock(clock))
+
         /** Alias for calling [addTool] with `Tool.ofProgrammaticToolCalling()`. */
         fun addToolProgrammaticToolCalling() = addTool(Tool.ofProgrammaticToolCalling())
 
@@ -1966,6 +2021,20 @@ private constructor(
 
         /** Alias for calling [addTool] with `Tool.ofApplyPatch(applyPatch)`. */
         fun addTool(applyPatch: ApplyPatchTool) = addTool(Tool.ofApplyPatch(applyPatch))
+
+        /** Alias for calling [addTool] with `Tool.ofVideoRead(videoRead)`. */
+        fun addTool(videoRead: ResponseVideoReadTool) = addTool(Tool.ofVideoRead(videoRead))
+
+        /**
+         * Alias for calling [addTool] with the following:
+         * ```java
+         * ResponseVideoReadTool.builder()
+         *     .execution(execution)
+         *     .build()
+         * ```
+         */
+        fun addVideoReadTool(execution: ResponseVideoReadTool.Execution) =
+            addTool(ResponseVideoReadTool.builder().execution(execution).build())
 
         /**
          * An alternative to sampling with temperature, called nucleus sampling, where the model
@@ -3280,6 +3349,8 @@ private constructor(
 
                 @JvmField val STEERED = of("steered")
 
+                @JvmField val REASONING_DEADLINE_EXCEEDED = of("reasoning_deadline_exceeded")
+
                 @JvmStatic fun of(value: String) = Reason(JsonField.of(value))
             }
 
@@ -3289,6 +3360,7 @@ private constructor(
                 MAX_MESSAGES,
                 CONTENT_FILTER,
                 STEERED,
+                REASONING_DEADLINE_EXCEEDED,
             }
 
             /**
@@ -3305,6 +3377,7 @@ private constructor(
                 MAX_MESSAGES,
                 CONTENT_FILTER,
                 STEERED,
+                REASONING_DEADLINE_EXCEEDED,
                 /**
                  * An enum member indicating that [Reason] was instantiated with an unknown value.
                  */
@@ -3324,6 +3397,7 @@ private constructor(
                     MAX_MESSAGES -> Value.MAX_MESSAGES
                     CONTENT_FILTER -> Value.CONTENT_FILTER
                     STEERED -> Value.STEERED
+                    REASONING_DEADLINE_EXCEEDED -> Value.REASONING_DEADLINE_EXCEEDED
                     else -> Value._UNKNOWN
                 }
 
@@ -3342,6 +3416,7 @@ private constructor(
                     MAX_MESSAGES -> Known.MAX_MESSAGES
                     CONTENT_FILTER -> Known.CONTENT_FILTER
                     STEERED -> Known.STEERED
+                    REASONING_DEADLINE_EXCEEDED -> Known.REASONING_DEADLINE_EXCEEDED
                     else -> throw OpenAIInvalidDataException("Unknown Reason: $value")
                 }
 

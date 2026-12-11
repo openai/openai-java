@@ -21,6 +21,11 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
+/**
+ * A message input to the model with a role indicating instruction following hierarchy. Instructions
+ * given with the `developer` or `system` role take precedence over instructions given with the
+ * `user` role.
+ */
 class BetaResponseInputMessageItem
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
@@ -317,6 +322,20 @@ private constructor(
          */
         fun addContent(inputFile: BetaResponseInputFile) =
             addContent(BetaResponseInputContent.ofInputFile(inputFile))
+
+        /**
+         * Alias for calling [addContent] with
+         * `BetaResponseInputContent.ofReturnedInputAudio(returnedInputAudio)`.
+         */
+        fun addContent(returnedInputAudio: BetaResponseReturnedInputAudio) =
+            addContent(BetaResponseInputContent.ofReturnedInputAudio(returnedInputAudio))
+
+        /**
+         * Alias for calling [addContent] with
+         * `BetaResponseInputContent.ofInputVideoReference(inputVideoReference)`.
+         */
+        fun addContent(inputVideoReference: BetaResponseReturnedVideoReference) =
+            addContent(BetaResponseInputContent.ofInputVideoReference(inputVideoReference))
 
         /** The role of the message input. One of `user`, `system`, or `developer`. */
         fun role(role: Role) = role(JsonField.of(role))

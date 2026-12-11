@@ -17,11 +17,14 @@ import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
 import com.openai.models.responses.ResponseApplyPatchToolCall
 import com.openai.models.responses.ResponseApplyPatchToolCallOutput
+import com.openai.models.responses.ResponseClockCall
+import com.openai.models.responses.ResponseClockCallOutput
 import com.openai.models.responses.ResponseCodeInterpreterToolCall
 import com.openai.models.responses.ResponseCompactionItem
 import com.openai.models.responses.ResponseComputerToolCall
 import com.openai.models.responses.ResponseComputerToolCallOutputItem
 import com.openai.models.responses.ResponseConfigurationUpdateItem
+import com.openai.models.responses.ResponseCurrentTimeReminder
 import com.openai.models.responses.ResponseCustomToolCallItem
 import com.openai.models.responses.ResponseCustomToolCallOutputItem
 import com.openai.models.responses.ResponseFileSearchToolCall
@@ -33,9 +36,14 @@ import com.openai.models.responses.ResponseFunctionWebSearch
 import com.openai.models.responses.ResponseInputMessageItem
 import com.openai.models.responses.ResponseItem
 import com.openai.models.responses.ResponseOutputMessage
+import com.openai.models.responses.ResponseReasoningDeadline
 import com.openai.models.responses.ResponseReasoningItem
 import com.openai.models.responses.ResponseToolSearchCall
 import com.openai.models.responses.ResponseToolSearchOutputItem
+import com.openai.models.responses.ResponseVideoMetadataCall
+import com.openai.models.responses.ResponseVideoMetadataCallOutput
+import com.openai.models.responses.ResponseVideoReadCall
+import com.openai.models.responses.ResponseVideoReadCallOutput
 import java.util.Collections
 import java.util.Objects
 import kotlin.jvm.optionals.getOrNull
@@ -336,6 +344,26 @@ private constructor(
         /** Alias for calling [addData] with `ResponseItem.ofReasoning(reasoning)`. */
         fun addData(reasoning: ResponseReasoningItem) = addData(ResponseItem.ofReasoning(reasoning))
 
+        /**
+         * Alias for calling [addData] with `ResponseItem.ofReasoningDeadline(reasoningDeadline)`.
+         */
+        fun addData(reasoningDeadline: ResponseReasoningDeadline) =
+            addData(ResponseItem.ofReasoningDeadline(reasoningDeadline))
+
+        /**
+         * Alias for calling [addData] with
+         * `ResponseItem.ofCurrentTimeReminder(currentTimeReminder)`.
+         */
+        fun addData(currentTimeReminder: ResponseCurrentTimeReminder) =
+            addData(ResponseItem.ofCurrentTimeReminder(currentTimeReminder))
+
+        /** Alias for calling [addData] with `ResponseItem.ofClockCall(clockCall)`. */
+        fun addData(clockCall: ResponseClockCall) = addData(ResponseItem.ofClockCall(clockCall))
+
+        /** Alias for calling [addData] with `ResponseItem.ofClockCallOutput(clockCallOutput)`. */
+        fun addData(clockCallOutput: ResponseClockCallOutput) =
+            addData(ResponseItem.ofClockCallOutput(clockCallOutput))
+
         /** Alias for calling [addData] with `ResponseItem.ofProgram(program)`. */
         fun addData(program: ResponseItem.Program) = addData(ResponseItem.ofProgram(program))
 
@@ -421,6 +449,30 @@ private constructor(
          */
         fun addData(customToolCallOutput: ResponseCustomToolCallOutputItem) =
             addData(ResponseItem.ofCustomToolCallOutput(customToolCallOutput))
+
+        /**
+         * Alias for calling [addData] with `ResponseItem.ofVideoMetadataCall(videoMetadataCall)`.
+         */
+        fun addData(videoMetadataCall: ResponseVideoMetadataCall) =
+            addData(ResponseItem.ofVideoMetadataCall(videoMetadataCall))
+
+        /** Alias for calling [addData] with `ResponseItem.ofVideoReadCall(videoReadCall)`. */
+        fun addData(videoReadCall: ResponseVideoReadCall) =
+            addData(ResponseItem.ofVideoReadCall(videoReadCall))
+
+        /**
+         * Alias for calling [addData] with
+         * `ResponseItem.ofVideoMetadataCallOutput(videoMetadataCallOutput)`.
+         */
+        fun addData(videoMetadataCallOutput: ResponseVideoMetadataCallOutput) =
+            addData(ResponseItem.ofVideoMetadataCallOutput(videoMetadataCallOutput))
+
+        /**
+         * Alias for calling [addData] with
+         * `ResponseItem.ofVideoReadCallOutput(videoReadCallOutput)`.
+         */
+        fun addData(videoReadCallOutput: ResponseVideoReadCallOutput) =
+            addData(ResponseItem.ofVideoReadCallOutput(videoReadCallOutput))
 
         /** The ID of the first item in the list. */
         fun firstId(firstId: String) = firstId(JsonField.of(firstId))
