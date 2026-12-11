@@ -15,6 +15,15 @@ internal class ReasoningTest {
             Reasoning.builder()
                 .context(Reasoning.Context.AUTO)
                 .effort(ReasoningEffort.NONE)
+                .experimental(
+                    Reasoning.Experimental.builder()
+                        .persistent(
+                            Reasoning.Experimental.Persistent.builder()
+                                .deadline(Reasoning.Experimental.Persistent.Deadline._24H)
+                                .build()
+                        )
+                        .build()
+                )
                 .generateSummary(Reasoning.GenerateSummary.AUTO)
                 .mode(Reasoning.Mode.STANDARD)
                 .summary(Reasoning.Summary.AUTO)
@@ -22,6 +31,16 @@ internal class ReasoningTest {
 
         assertThat(reasoning.context()).contains(Reasoning.Context.AUTO)
         assertThat(reasoning.effort()).contains(ReasoningEffort.NONE)
+        assertThat(reasoning.experimental())
+            .contains(
+                Reasoning.Experimental.builder()
+                    .persistent(
+                        Reasoning.Experimental.Persistent.builder()
+                            .deadline(Reasoning.Experimental.Persistent.Deadline._24H)
+                            .build()
+                    )
+                    .build()
+            )
         assertThat(reasoning.generateSummary()).contains(Reasoning.GenerateSummary.AUTO)
         assertThat(reasoning.mode()).contains(Reasoning.Mode.STANDARD)
         assertThat(reasoning.summary()).contains(Reasoning.Summary.AUTO)

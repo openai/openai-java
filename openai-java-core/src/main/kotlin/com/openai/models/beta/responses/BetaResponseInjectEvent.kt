@@ -372,6 +372,31 @@ private constructor(
         fun addInput(reasoning: BetaResponseReasoningItem) =
             addInput(BetaResponseInputItem.ofReasoning(reasoning))
 
+        /**
+         * Alias for calling [addInput] with
+         * `BetaResponseInputItem.ofReasoningDeadline(reasoningDeadline)`.
+         */
+        fun addInput(reasoningDeadline: BetaResponseReasoningDeadlineParam) =
+            addInput(BetaResponseInputItem.ofReasoningDeadline(reasoningDeadline))
+
+        /**
+         * Alias for calling [addInput] with
+         * `BetaResponseInputItem.ofCurrentTimeReminder(currentTimeReminder)`.
+         */
+        fun addInput(currentTimeReminder: BetaResponseCurrentTimeReminderParam) =
+            addInput(BetaResponseInputItem.ofCurrentTimeReminder(currentTimeReminder))
+
+        /** Alias for calling [addInput] with `BetaResponseInputItem.ofClockCall(clockCall)`. */
+        fun addInput(clockCall: BetaResponseClockCallParam) =
+            addInput(BetaResponseInputItem.ofClockCall(clockCall))
+
+        /**
+         * Alias for calling [addInput] with
+         * `BetaResponseInputItem.ofClockCallOutput(clockCallOutput)`.
+         */
+        fun addInput(clockCallOutput: BetaResponseClockCallOutputParam) =
+            addInput(BetaResponseInputItem.ofClockCallOutput(clockCallOutput))
+
         /** Alias for calling [addInput] with `BetaResponseInputItem.ofCompaction(compaction)`. */
         fun addInput(compaction: BetaResponseCompactionItemParam) =
             addInput(BetaResponseInputItem.ofCompaction(compaction))

@@ -1555,6 +1555,25 @@ private constructor(
                 }
             }
 
+            if (node.isObject && !node.hasNonNull("type")) {
+                sequenceOf(
+                        tryDeserialize(node, jacksonTypeRef<EasyInputMessage>())
+                            ?.takeIf { it.isValid() }
+                            ?.let { ResponseInputItem(easyInputMessage = it, _json = json) },
+                        tryDeserialize(node, jacksonTypeRef<Message>())
+                            ?.takeIf { it.isValid() }
+                            ?.let { ResponseInputItem(message = it, _json = json) },
+                        tryDeserialize(node, jacksonTypeRef<ItemReference>())
+                            ?.takeIf { it.isValid() }
+                            ?.let { ResponseInputItem(itemReference = it, _json = json) },
+                    )
+                    .filterNotNull()
+                    .maxByOrNull { it.validity() }
+                    ?.let {
+                        return it
+                    }
+            }
+
             return ResponseInputItem(_json = json)
         }
     }
@@ -1862,6 +1881,20 @@ private constructor(
              */
             fun addContent(inputFile: ResponseInputFile) =
                 addContent(ResponseInputContent.ofInputFile(inputFile))
+
+            /**
+             * Alias for calling [addContent] with
+             * `ResponseInputContent.ofReturnedInputAudio(returnedInputAudio)`.
+             */
+            fun addContent(returnedInputAudio: ResponseReturnedInputAudio) =
+                addContent(ResponseInputContent.ofReturnedInputAudio(returnedInputAudio))
+
+            /**
+             * Alias for calling [addContent] with
+             * `ResponseInputContent.ofInputVideoReference(inputVideoReference)`.
+             */
+            fun addContent(inputVideoReference: ResponseReturnedVideoReference) =
+                addContent(ResponseInputContent.ofInputVideoReference(inputVideoReference))
 
             /** The role of the message input. One of `user`, `system`, or `developer`. */
             fun role(role: Role) = role(JsonField.of(role))
@@ -5712,6 +5745,14 @@ private constructor(
              * supported value.
              */
             fun tools(tools: JsonField<List<Tool>>) = apply {
+                require(tools.asKnown().getOrNull()?.none { it.isClock() } != false) {
+                    "Clock is not supported in tools here"
+                }
+
+                require(tools.asKnown().getOrNull()?.none { it.isVideoRead() } != false) {
+                    "VideoRead is not supported in tools here"
+                }
+
                 this.tools = tools.map { it.toMutableList() }
             }
 
@@ -5721,6 +5762,10 @@ private constructor(
              * @throws IllegalStateException if the field was previously set to a non-list.
              */
             fun addTool(tool: Tool) = apply {
+                require(!tool.isClock()) { "Clock is not supported in tools here" }
+
+                require(!tool.isVideoRead()) { "VideoRead is not supported in tools here" }
+
                 tools =
                     (tools ?: JsonField.of(mutableListOf())).also {
                         checkKnown("tools", it).add(tool)

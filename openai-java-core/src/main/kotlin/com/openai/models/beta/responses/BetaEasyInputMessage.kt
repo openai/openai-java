@@ -56,7 +56,7 @@ private constructor(
     ) : this(content, role, phase, type, mutableMapOf())
 
     /**
-     * Text, image, or audio input to the model, used to generate a response. Can also contain
+     * Text, image, or file input to the model, used to generate a response. Can also contain
      * previous assistant responses. The schema requires this property. Returns empty if the JSON
      * property is missing or null.
      *
@@ -207,7 +207,7 @@ private constructor(
         }
 
         /**
-         * Text, image, or audio input to the model, used to generate a response. Can also contain
+         * Text, image, or file input to the model, used to generate a response. Can also contain
          * previous assistant responses.
          */
         fun content(content: Content) = content(JsonField.of(content))
@@ -360,7 +360,7 @@ private constructor(
             (type.asKnown().getOrNull()?.validity() ?: 0)
 
     /**
-     * Text, image, or audio input to the model, used to generate a response. Can also contain
+     * Text, image, or file input to the model, used to generate a response. Can also contain
      * previous assistant responses.
      */
     @JsonDeserialize(using = Content.Deserializer::class)

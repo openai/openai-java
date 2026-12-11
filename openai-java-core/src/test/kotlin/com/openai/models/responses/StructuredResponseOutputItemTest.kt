@@ -118,6 +118,18 @@ internal class StructuredResponseOutputItemTest {
                 .build()
         private val REASONING_ITEM =
             ResponseReasoningItem.builder().id(STRING).summary(listOf()).build()
+        private const val UTC_TIME = "2026-12-09T12:34:56.123456789Z"
+        private val REASONING_DEADLINE =
+            ResponseReasoningDeadline.builder()
+                .id(STRING)
+                .deadline(UTC_TIME)
+                .reason(ResponseReasoningDeadline.Reason.ACTIVATED)
+                .build()
+        private val CURRENT_TIME_REMINDER =
+            ResponseCurrentTimeReminder.builder().id(STRING).currentTime(UTC_TIME).build()
+        private val CLOCK_CALL = ResponseClockCall.builder().id(STRING).callId(STRING).build()
+        private val CLOCK_CALL_OUTPUT =
+            ResponseClockCallOutput.builder().id(STRING).callId(STRING).output(UTC_TIME).build()
         private val PROGRAM =
             ResponseOutputItem.Program.builder()
                 .id(STRING)
@@ -277,6 +289,10 @@ internal class StructuredResponseOutputItemTest {
                 DelegationReadTestCase("computerCall", OPTIONAL),
                 DelegationReadTestCase("computerCallOutput", OPTIONAL),
                 DelegationReadTestCase("reasoning", OPTIONAL),
+                DelegationReadTestCase("reasoningDeadline", OPTIONAL),
+                DelegationReadTestCase("currentTimeReminder", OPTIONAL),
+                DelegationReadTestCase("clockCall", OPTIONAL),
+                DelegationReadTestCase("clockCallOutput", OPTIONAL),
                 DelegationReadTestCase("program", OPTIONAL),
                 DelegationReadTestCase("programOutput", OPTIONAL),
                 DelegationReadTestCase("compaction", OPTIONAL),
@@ -292,9 +308,21 @@ internal class StructuredResponseOutputItemTest {
                 DelegationReadTestCase("mcpListTools", OPTIONAL),
                 DelegationReadTestCase("customToolCall", OPTIONAL),
                 DelegationReadTestCase("customToolCallOutput", OPTIONAL),
+                DelegationReadTestCase("videoMetadataCall", OPTIONAL),
+                DelegationReadTestCase("videoMetadataCallOutput", OPTIONAL),
+                DelegationReadTestCase("videoReadCall", OPTIONAL),
+                DelegationReadTestCase("videoReadCallOutput", OPTIONAL),
                 // `isMessage()` is a special case and has its own test function.
                 // For the Boolean functions, call each in turn with both `true` and `false` to
                 // ensure that a return value is not hard-coded.
+                DelegationReadTestCase("isVideoMetadataCall", true),
+                DelegationReadTestCase("isVideoMetadataCallOutput", true),
+                DelegationReadTestCase("isVideoMetadataCall", false),
+                DelegationReadTestCase("isVideoMetadataCallOutput", false),
+                DelegationReadTestCase("isVideoReadCall", true),
+                DelegationReadTestCase("isVideoReadCallOutput", true),
+                DelegationReadTestCase("isVideoReadCall", false),
+                DelegationReadTestCase("isVideoReadCallOutput", false),
                 DelegationReadTestCase("isFileSearchCall", true),
                 DelegationReadTestCase("isFileSearchCall", false),
                 DelegationReadTestCase("isFunctionCall", true),
@@ -315,6 +343,14 @@ internal class StructuredResponseOutputItemTest {
                 DelegationReadTestCase("isComputerCallOutput", false),
                 DelegationReadTestCase("isReasoning", true),
                 DelegationReadTestCase("isReasoning", false),
+                DelegationReadTestCase("isReasoningDeadline", true),
+                DelegationReadTestCase("isReasoningDeadline", false),
+                DelegationReadTestCase("isCurrentTimeReminder", true),
+                DelegationReadTestCase("isCurrentTimeReminder", false),
+                DelegationReadTestCase("isClockCall", true),
+                DelegationReadTestCase("isClockCall", false),
+                DelegationReadTestCase("isClockCallOutput", true),
+                DelegationReadTestCase("isClockCallOutput", false),
                 DelegationReadTestCase("isProgram", true),
                 DelegationReadTestCase("isProgram", false),
                 DelegationReadTestCase("isProgramOutput", true),
@@ -356,6 +392,10 @@ internal class StructuredResponseOutputItemTest {
                 DelegationReadTestCase("asComputerCall", COMPUTER_TOOL_CALL),
                 DelegationReadTestCase("asComputerCallOutput", COMPUTER_TOOL_CALL_OUTPUT),
                 DelegationReadTestCase("asReasoning", REASONING_ITEM),
+                DelegationReadTestCase("asReasoningDeadline", REASONING_DEADLINE),
+                DelegationReadTestCase("asCurrentTimeReminder", CURRENT_TIME_REMINDER),
+                DelegationReadTestCase("asClockCall", CLOCK_CALL),
+                DelegationReadTestCase("asClockCallOutput", CLOCK_CALL_OUTPUT),
                 DelegationReadTestCase("asProgram", PROGRAM),
                 DelegationReadTestCase("asProgramOutput", PROGRAM_OUTPUT),
                 DelegationReadTestCase("asCompaction", COMPACTION_ITEM),
@@ -372,6 +412,42 @@ internal class StructuredResponseOutputItemTest {
                 DelegationReadTestCase("asMcpCall", MCP_CALL),
                 DelegationReadTestCase("asMcpListTools", MCP_LIST_TOOLS),
                 DelegationReadTestCase("asCustomToolCall", CUSTOM_TOOL_CALL),
+                DelegationReadTestCase(
+                    "asVideoMetadataCallOutput",
+                    ResponseVideoMetadataCallOutput.builder()
+                        .id(STRING)
+                        .callId(STRING)
+                        .execution(ResponseVideoMetadataCallOutput.Execution.SERVER)
+                        .output(STRING)
+                        .build(),
+                ),
+                DelegationReadTestCase(
+                    "asVideoReadCallOutput",
+                    ResponseVideoReadCallOutput.builder()
+                        .id(STRING)
+                        .callId(STRING)
+                        .execution(ResponseVideoReadCallOutput.Execution.SERVER)
+                        .status(ResponseVideoReadCallOutput.Status.COMPLETED)
+                        .output(STRING)
+                        .build(),
+                ),
+                DelegationReadTestCase(
+                    "asVideoMetadataCall",
+                    ResponseVideoMetadataCall.builder()
+                        .id(STRING)
+                        .callId(STRING)
+                        .execution(ResponseVideoMetadataCall.Execution.CLIENT)
+                        .videoId(STRING)
+                        .build(),
+                ),
+                DelegationReadTestCase(
+                    "asVideoReadCall",
+                    ResponseVideoReadCall.builder()
+                        .id(STRING)
+                        .callId(STRING)
+                        .status(ResponseVideoReadCall.Status.COMPLETED)
+                        .build(),
+                ),
                 DelegationReadTestCase("asCustomToolCallOutput", CUSTOM_TOOL_CALL_OUTPUT),
                 DelegationReadTestCase("_json", OPTIONAL),
             )
@@ -381,6 +457,26 @@ internal class StructuredResponseOutputItemTest {
     // test case runs in its own instance of the test class).
     private val mockDelegate: ResponseOutputItem = mock(ResponseOutputItem::class.java)
     private val delegator = StructuredResponseOutputItem<X>(X::class.java, mockDelegate)
+
+    @Test
+    fun `structured timing items validate and dispatch to typed visitors`() {
+        val visitor = org.mockito.kotlin.mock<StructuredResponseOutputItem.Visitor<X, Unit>>()
+        listOf(
+                ResponseOutputItem.ofReasoningDeadline(REASONING_DEADLINE),
+                ResponseOutputItem.ofCurrentTimeReminder(CURRENT_TIME_REMINDER),
+                ResponseOutputItem.ofClockCall(CLOCK_CALL),
+                ResponseOutputItem.ofClockCallOutput(CLOCK_CALL_OUTPUT),
+            )
+            .forEach { item ->
+                StructuredResponseOutputItem(X::class.java, item).validate().accept(visitor)
+            }
+
+        verify(visitor).visitReasoningDeadline(REASONING_DEADLINE)
+        verify(visitor).visitCurrentTimeReminder(CURRENT_TIME_REMINDER)
+        verify(visitor).visitClockCall(CLOCK_CALL)
+        verify(visitor).visitClockCallOutput(CLOCK_CALL_OUTPUT)
+        verifyNoMoreInteractions(visitor)
+    }
 
     @Test
     fun allDelegateFunctionsExistInDelegator() {

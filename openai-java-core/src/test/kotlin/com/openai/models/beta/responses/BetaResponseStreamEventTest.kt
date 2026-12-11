@@ -1098,7 +1098,7 @@ internal class BetaResponseStreamEventTest {
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
                                 .build()
                         )
-                        .model(BetaResponse.Model.GPT_6_2_ASTRA)
+                        .model(BetaResponse.Model.GPT_6_3_ASTRA)
                         .addOutput(
                             BetaResponseOutputMessage.builder()
                                 .id("id")
@@ -1279,6 +1279,19 @@ internal class BetaResponseStreamEventTest {
                             BetaResponse.Reasoning.builder()
                                 .context(BetaResponse.Reasoning.Context.AUTO)
                                 .effort(BetaResponse.Reasoning.Effort.NONE)
+                                .experimental(
+                                    BetaResponse.Reasoning.Experimental.builder()
+                                        .persistent(
+                                            BetaResponse.Reasoning.Experimental.Persistent.builder()
+                                                .deadline(
+                                                    BetaResponse.Reasoning.Experimental.Persistent
+                                                        .Deadline
+                                                        ._24H
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+                                )
                                 .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                 .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                 .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -1478,7 +1491,7 @@ internal class BetaResponseStreamEventTest {
                                     .putAdditionalProperty("foo", JsonValue.from("string"))
                                     .build()
                             )
-                            .model(BetaResponse.Model.GPT_6_2_ASTRA)
+                            .model(BetaResponse.Model.GPT_6_3_ASTRA)
                             .addOutput(
                                 BetaResponseOutputMessage.builder()
                                     .id("id")
@@ -1669,6 +1682,21 @@ internal class BetaResponseStreamEventTest {
                                 BetaResponse.Reasoning.builder()
                                     .context(BetaResponse.Reasoning.Context.AUTO)
                                     .effort(BetaResponse.Reasoning.Effort.NONE)
+                                    .experimental(
+                                        BetaResponse.Reasoning.Experimental.builder()
+                                            .persistent(
+                                                BetaResponse.Reasoning.Experimental.Persistent
+                                                    .builder()
+                                                    .deadline(
+                                                        BetaResponse.Reasoning.Experimental
+                                                            .Persistent
+                                                            .Deadline
+                                                            ._24H
+                                                    )
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
                                     .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                     .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                     .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -2131,7 +2159,7 @@ internal class BetaResponseStreamEventTest {
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
                                 .build()
                         )
-                        .model(BetaResponse.Model.GPT_6_2_ASTRA)
+                        .model(BetaResponse.Model.GPT_6_3_ASTRA)
                         .addOutput(
                             BetaResponseOutputMessage.builder()
                                 .id("id")
@@ -2312,6 +2340,19 @@ internal class BetaResponseStreamEventTest {
                             BetaResponse.Reasoning.builder()
                                 .context(BetaResponse.Reasoning.Context.AUTO)
                                 .effort(BetaResponse.Reasoning.Effort.NONE)
+                                .experimental(
+                                    BetaResponse.Reasoning.Experimental.builder()
+                                        .persistent(
+                                            BetaResponse.Reasoning.Experimental.Persistent.builder()
+                                                .deadline(
+                                                    BetaResponse.Reasoning.Experimental.Persistent
+                                                        .Deadline
+                                                        ._24H
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+                                )
                                 .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                 .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                 .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -2511,7 +2552,7 @@ internal class BetaResponseStreamEventTest {
                                     .putAdditionalProperty("foo", JsonValue.from("string"))
                                     .build()
                             )
-                            .model(BetaResponse.Model.GPT_6_2_ASTRA)
+                            .model(BetaResponse.Model.GPT_6_3_ASTRA)
                             .addOutput(
                                 BetaResponseOutputMessage.builder()
                                     .id("id")
@@ -2702,6 +2743,21 @@ internal class BetaResponseStreamEventTest {
                                 BetaResponse.Reasoning.builder()
                                     .context(BetaResponse.Reasoning.Context.AUTO)
                                     .effort(BetaResponse.Reasoning.Effort.NONE)
+                                    .experimental(
+                                        BetaResponse.Reasoning.Experimental.builder()
+                                            .persistent(
+                                                BetaResponse.Reasoning.Experimental.Persistent
+                                                    .builder()
+                                                    .deadline(
+                                                        BetaResponse.Reasoning.Experimental
+                                                            .Persistent
+                                                            .Deadline
+                                                            ._24H
+                                                    )
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
                                     .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                     .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                     .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -4051,7 +4107,7 @@ internal class BetaResponseStreamEventTest {
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
                                 .build()
                         )
-                        .model(BetaResponse.Model.GPT_6_2_ASTRA)
+                        .model(BetaResponse.Model.GPT_6_3_ASTRA)
                         .addOutput(
                             BetaResponseOutputMessage.builder()
                                 .id("id")
@@ -4232,6 +4288,19 @@ internal class BetaResponseStreamEventTest {
                             BetaResponse.Reasoning.builder()
                                 .context(BetaResponse.Reasoning.Context.AUTO)
                                 .effort(BetaResponse.Reasoning.Effort.NONE)
+                                .experimental(
+                                    BetaResponse.Reasoning.Experimental.builder()
+                                        .persistent(
+                                            BetaResponse.Reasoning.Experimental.Persistent.builder()
+                                                .deadline(
+                                                    BetaResponse.Reasoning.Experimental.Persistent
+                                                        .Deadline
+                                                        ._24H
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+                                )
                                 .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                 .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                 .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -4432,7 +4501,7 @@ internal class BetaResponseStreamEventTest {
                                     .putAdditionalProperty("foo", JsonValue.from("string"))
                                     .build()
                             )
-                            .model(BetaResponse.Model.GPT_6_2_ASTRA)
+                            .model(BetaResponse.Model.GPT_6_3_ASTRA)
                             .addOutput(
                                 BetaResponseOutputMessage.builder()
                                     .id("id")
@@ -4623,6 +4692,21 @@ internal class BetaResponseStreamEventTest {
                                 BetaResponse.Reasoning.builder()
                                     .context(BetaResponse.Reasoning.Context.AUTO)
                                     .effort(BetaResponse.Reasoning.Effort.NONE)
+                                    .experimental(
+                                        BetaResponse.Reasoning.Experimental.builder()
+                                            .persistent(
+                                                BetaResponse.Reasoning.Experimental.Persistent
+                                                    .builder()
+                                                    .deadline(
+                                                        BetaResponse.Reasoning.Experimental
+                                                            .Persistent
+                                                            .Deadline
+                                                            ._24H
+                                                    )
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
                                     .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                     .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                     .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -4769,7 +4853,7 @@ internal class BetaResponseStreamEventTest {
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
                                 .build()
                         )
-                        .model(BetaResponse.Model.GPT_6_2_ASTRA)
+                        .model(BetaResponse.Model.GPT_6_3_ASTRA)
                         .addOutput(
                             BetaResponseOutputMessage.builder()
                                 .id("id")
@@ -4950,6 +5034,19 @@ internal class BetaResponseStreamEventTest {
                             BetaResponse.Reasoning.builder()
                                 .context(BetaResponse.Reasoning.Context.AUTO)
                                 .effort(BetaResponse.Reasoning.Effort.NONE)
+                                .experimental(
+                                    BetaResponse.Reasoning.Experimental.builder()
+                                        .persistent(
+                                            BetaResponse.Reasoning.Experimental.Persistent.builder()
+                                                .deadline(
+                                                    BetaResponse.Reasoning.Experimental.Persistent
+                                                        .Deadline
+                                                        ._24H
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+                                )
                                 .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                 .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                 .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -5149,7 +5246,7 @@ internal class BetaResponseStreamEventTest {
                                     .putAdditionalProperty("foo", JsonValue.from("string"))
                                     .build()
                             )
-                            .model(BetaResponse.Model.GPT_6_2_ASTRA)
+                            .model(BetaResponse.Model.GPT_6_3_ASTRA)
                             .addOutput(
                                 BetaResponseOutputMessage.builder()
                                     .id("id")
@@ -5340,6 +5437,21 @@ internal class BetaResponseStreamEventTest {
                                 BetaResponse.Reasoning.builder()
                                     .context(BetaResponse.Reasoning.Context.AUTO)
                                     .effort(BetaResponse.Reasoning.Effort.NONE)
+                                    .experimental(
+                                        BetaResponse.Reasoning.Experimental.builder()
+                                            .persistent(
+                                                BetaResponse.Reasoning.Experimental.Persistent
+                                                    .builder()
+                                                    .deadline(
+                                                        BetaResponse.Reasoning.Experimental
+                                                            .Persistent
+                                                            .Deadline
+                                                            ._24H
+                                                    )
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
                                     .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                     .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                     .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -5484,7 +5596,7 @@ internal class BetaResponseStreamEventTest {
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
                                 .build()
                         )
-                        .model(BetaResponse.Model.GPT_6_2_ASTRA)
+                        .model(BetaResponse.Model.GPT_6_3_ASTRA)
                         .addOutput(
                             BetaResponseOutputMessage.builder()
                                 .id("id")
@@ -5665,6 +5777,19 @@ internal class BetaResponseStreamEventTest {
                             BetaResponse.Reasoning.builder()
                                 .context(BetaResponse.Reasoning.Context.AUTO)
                                 .effort(BetaResponse.Reasoning.Effort.NONE)
+                                .experimental(
+                                    BetaResponse.Reasoning.Experimental.builder()
+                                        .persistent(
+                                            BetaResponse.Reasoning.Experimental.Persistent.builder()
+                                                .deadline(
+                                                    BetaResponse.Reasoning.Experimental.Persistent
+                                                        .Deadline
+                                                        ._24H
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+                                )
                                 .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                 .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                 .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -5865,7 +5990,7 @@ internal class BetaResponseStreamEventTest {
                                     .putAdditionalProperty("foo", JsonValue.from("string"))
                                     .build()
                             )
-                            .model(BetaResponse.Model.GPT_6_2_ASTRA)
+                            .model(BetaResponse.Model.GPT_6_3_ASTRA)
                             .addOutput(
                                 BetaResponseOutputMessage.builder()
                                     .id("id")
@@ -6056,6 +6181,21 @@ internal class BetaResponseStreamEventTest {
                                 BetaResponse.Reasoning.builder()
                                     .context(BetaResponse.Reasoning.Context.AUTO)
                                     .effort(BetaResponse.Reasoning.Effort.NONE)
+                                    .experimental(
+                                        BetaResponse.Reasoning.Experimental.builder()
+                                            .persistent(
+                                                BetaResponse.Reasoning.Experimental.Persistent
+                                                    .builder()
+                                                    .deadline(
+                                                        BetaResponse.Reasoning.Experimental
+                                                            .Persistent
+                                                            .Deadline
+                                                            ._24H
+                                                    )
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
                                     .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                     .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                     .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -9415,7 +9555,7 @@ internal class BetaResponseStreamEventTest {
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
                                 .build()
                         )
-                        .model(BetaResponse.Model.GPT_6_2_ASTRA)
+                        .model(BetaResponse.Model.GPT_6_3_ASTRA)
                         .addOutput(
                             BetaResponseOutputMessage.builder()
                                 .id("id")
@@ -9596,6 +9736,19 @@ internal class BetaResponseStreamEventTest {
                             BetaResponse.Reasoning.builder()
                                 .context(BetaResponse.Reasoning.Context.AUTO)
                                 .effort(BetaResponse.Reasoning.Effort.NONE)
+                                .experimental(
+                                    BetaResponse.Reasoning.Experimental.builder()
+                                        .persistent(
+                                            BetaResponse.Reasoning.Experimental.Persistent.builder()
+                                                .deadline(
+                                                    BetaResponse.Reasoning.Experimental.Persistent
+                                                        .Deadline
+                                                        ._24H
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+                                )
                                 .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                 .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                 .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -9795,7 +9948,7 @@ internal class BetaResponseStreamEventTest {
                                     .putAdditionalProperty("foo", JsonValue.from("string"))
                                     .build()
                             )
-                            .model(BetaResponse.Model.GPT_6_2_ASTRA)
+                            .model(BetaResponse.Model.GPT_6_3_ASTRA)
                             .addOutput(
                                 BetaResponseOutputMessage.builder()
                                     .id("id")
@@ -9986,6 +10139,21 @@ internal class BetaResponseStreamEventTest {
                                 BetaResponse.Reasoning.builder()
                                     .context(BetaResponse.Reasoning.Context.AUTO)
                                     .effort(BetaResponse.Reasoning.Effort.NONE)
+                                    .experimental(
+                                        BetaResponse.Reasoning.Experimental.builder()
+                                            .persistent(
+                                                BetaResponse.Reasoning.Experimental.Persistent
+                                                    .builder()
+                                                    .deadline(
+                                                        BetaResponse.Reasoning.Experimental
+                                                            .Persistent
+                                                            .Deadline
+                                                            ._24H
+                                                    )
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
                                     .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                     .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                     .summary(BetaResponse.Reasoning.Summary.AUTO)

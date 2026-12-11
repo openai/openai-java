@@ -226,7 +226,7 @@ internal class ServerEventTest {
                             SessionResource.Delegation.Responses.builder()
                                 .responses(
                                     ResponsesDelegationConfig.builder()
-                                        .model("gpt-6.2-astra")
+                                        .model("gpt-6.3-astra")
                                         .instructions(
                                             "Check restaurant availability. Ask before confirming a booking."
                                         )
@@ -363,7 +363,7 @@ internal class ServerEventTest {
                                 SessionResource.Delegation.Responses.builder()
                                     .responses(
                                         ResponsesDelegationConfig.builder()
-                                            .model("gpt-6.2-astra")
+                                            .model("gpt-6.3-astra")
                                             .instructions(
                                                 "Check restaurant availability. Ask before confirming a booking."
                                             )

@@ -22,6 +22,24 @@ internal class BetaResponseConfigurationUpdateItemParamTest {
                 .reasoning(
                     BetaResponseConfigurationUpdateItemParam.Reasoning.builder()
                         .effort(BetaResponseConfigurationUpdateItemParam.Reasoning.Effort.NONE)
+                        .experimental(
+                            BetaResponseConfigurationUpdateItemParam.Reasoning.Experimental
+                                .builder()
+                                .persistent(
+                                    BetaResponseConfigurationUpdateItemParam.Reasoning.Experimental
+                                        .Persistent
+                                        .builder()
+                                        .deadline(
+                                            BetaResponseConfigurationUpdateItemParam.Reasoning
+                                                .Experimental
+                                                .Persistent
+                                                .Deadline
+                                                ._24H
+                                        )
+                                        .build()
+                                )
+                                .build()
+                        )
                         .build()
                 )
                 .text(BetaResponseConfigurationUpdateItemParam.Text.builder().formatText().build())
@@ -38,6 +56,23 @@ internal class BetaResponseConfigurationUpdateItemParamTest {
             .contains(
                 BetaResponseConfigurationUpdateItemParam.Reasoning.builder()
                     .effort(BetaResponseConfigurationUpdateItemParam.Reasoning.Effort.NONE)
+                    .experimental(
+                        BetaResponseConfigurationUpdateItemParam.Reasoning.Experimental.builder()
+                            .persistent(
+                                BetaResponseConfigurationUpdateItemParam.Reasoning.Experimental
+                                    .Persistent
+                                    .builder()
+                                    .deadline(
+                                        BetaResponseConfigurationUpdateItemParam.Reasoning
+                                            .Experimental
+                                            .Persistent
+                                            .Deadline
+                                            ._24H
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
                     .build()
             )
         assertThat(betaResponseConfigurationUpdateItemParam.text())

@@ -26,6 +26,8 @@ private constructor(
     private val inputText: BetaResponseInputText? = null,
     private val inputImage: BetaResponseInputImage? = null,
     private val inputFile: BetaResponseInputFile? = null,
+    private val returnedInputAudio: BetaResponseReturnedInputAudio? = null,
+    private val inputVideoReference: BetaResponseReturnedVideoReference? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -41,11 +43,23 @@ private constructor(
     /** A file input to the model. */
     fun inputFile(): Optional<BetaResponseInputFile> = Optional.ofNullable(inputFile)
 
+    /** An audio input to the model. */
+    fun returnedInputAudio(): Optional<BetaResponseReturnedInputAudio> =
+        Optional.ofNullable(returnedInputAudio)
+
+    /** A stored video reference with its resolved execution mode and source ID. */
+    fun inputVideoReference(): Optional<BetaResponseReturnedVideoReference> =
+        Optional.ofNullable(inputVideoReference)
+
     fun isInputText(): Boolean = inputText != null
 
     fun isInputImage(): Boolean = inputImage != null
 
     fun isInputFile(): Boolean = inputFile != null
+
+    fun isReturnedInputAudio(): Boolean = returnedInputAudio != null
+
+    fun isInputVideoReference(): Boolean = inputVideoReference != null
 
     /** A text input to the model. */
     fun asInputText(): BetaResponseInputText = inputText.getOrThrow("inputText")
@@ -58,6 +72,14 @@ private constructor(
 
     /** A file input to the model. */
     fun asInputFile(): BetaResponseInputFile = inputFile.getOrThrow("inputFile")
+
+    /** An audio input to the model. */
+    fun asReturnedInputAudio(): BetaResponseReturnedInputAudio =
+        returnedInputAudio.getOrThrow("returnedInputAudio")
+
+    /** A stored video reference with its resolved execution mode and source ID. */
+    fun asInputVideoReference(): BetaResponseReturnedVideoReference =
+        inputVideoReference.getOrThrow("inputVideoReference")
 
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -95,6 +117,8 @@ private constructor(
             inputText != null -> visitor.visitInputText(inputText)
             inputImage != null -> visitor.visitInputImage(inputImage)
             inputFile != null -> visitor.visitInputFile(inputFile)
+            returnedInputAudio != null -> visitor.visitReturnedInputAudio(returnedInputAudio)
+            inputVideoReference != null -> visitor.visitInputVideoReference(inputVideoReference)
             else -> visitor.unknown(_json)
         }
 
@@ -126,6 +150,18 @@ private constructor(
                 override fun visitInputFile(inputFile: BetaResponseInputFile) {
                     inputFile.validate()
                 }
+
+                override fun visitReturnedInputAudio(
+                    returnedInputAudio: BetaResponseReturnedInputAudio
+                ) {
+                    returnedInputAudio.validate()
+                }
+
+                override fun visitInputVideoReference(
+                    inputVideoReference: BetaResponseReturnedVideoReference
+                ) {
+                    inputVideoReference.validate()
+                }
             }
         )
         validated = true
@@ -155,6 +191,14 @@ private constructor(
 
                 override fun visitInputFile(inputFile: BetaResponseInputFile) = inputFile.validity()
 
+                override fun visitReturnedInputAudio(
+                    returnedInputAudio: BetaResponseReturnedInputAudio
+                ) = returnedInputAudio.validity()
+
+                override fun visitInputVideoReference(
+                    inputVideoReference: BetaResponseReturnedVideoReference
+                ) = inputVideoReference.validity()
+
                 override fun unknown(json: JsonValue?) = 0
             }
         )
@@ -168,18 +212,36 @@ private constructor(
             inputText == other.inputText &&
             inputImage == other.inputImage &&
             inputFile == other.inputFile &&
-            (inputText != null || inputImage != null || inputFile != null || _json == other._json)
+            returnedInputAudio == other.returnedInputAudio &&
+            inputVideoReference == other.inputVideoReference &&
+            (inputText != null ||
+                inputImage != null ||
+                inputFile != null ||
+                returnedInputAudio != null ||
+                inputVideoReference != null ||
+                _json == other._json)
     }
 
     override fun hashCode(): Int =
-        if (inputText == null && inputImage == null && inputFile == null) Objects.hash(_json)
-        else Objects.hash(inputText, inputImage, inputFile)
+        if (
+            inputText == null &&
+                inputImage == null &&
+                inputFile == null &&
+                returnedInputAudio == null &&
+                inputVideoReference == null
+        )
+            Objects.hash(_json)
+        else Objects.hash(inputText, inputImage, inputFile, returnedInputAudio, inputVideoReference)
 
     override fun toString(): String =
         when {
             inputText != null -> "BetaResponseInputContent{inputText=$inputText}"
             inputImage != null -> "BetaResponseInputContent{inputImage=$inputImage}"
             inputFile != null -> "BetaResponseInputContent{inputFile=$inputFile}"
+            returnedInputAudio != null ->
+                "BetaResponseInputContent{returnedInputAudio=$returnedInputAudio}"
+            inputVideoReference != null ->
+                "BetaResponseInputContent{inputVideoReference=$inputVideoReference}"
             _json != null -> "BetaResponseInputContent{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid BetaResponseInputContent")
         }
@@ -203,6 +265,16 @@ private constructor(
         @JvmStatic
         fun ofInputFile(inputFile: BetaResponseInputFile) =
             BetaResponseInputContent(inputFile = inputFile)
+
+        /** An audio input to the model. */
+        @JvmStatic
+        fun ofReturnedInputAudio(returnedInputAudio: BetaResponseReturnedInputAudio) =
+            BetaResponseInputContent(returnedInputAudio = returnedInputAudio)
+
+        /** A stored video reference with its resolved execution mode and source ID. */
+        @JvmStatic
+        fun ofInputVideoReference(inputVideoReference: BetaResponseReturnedVideoReference) =
+            BetaResponseInputContent(inputVideoReference = inputVideoReference)
     }
 
     /**
@@ -223,6 +295,14 @@ private constructor(
 
         /** A file input to the model. */
         fun visitInputFile(inputFile: BetaResponseInputFile): T = unknown(JsonValue.from(inputFile))
+
+        /** An audio input to the model. */
+        fun visitReturnedInputAudio(returnedInputAudio: BetaResponseReturnedInputAudio): T =
+            unknown(JsonValue.from(returnedInputAudio))
+
+        /** A stored video reference with its resolved execution mode and source ID. */
+        fun visitInputVideoReference(inputVideoReference: BetaResponseReturnedVideoReference): T =
+            unknown(JsonValue.from(inputVideoReference))
 
         /**
          * Maps an unknown variant of [BetaResponseInputContent] to a value of type [T].
@@ -264,6 +344,19 @@ private constructor(
                         BetaResponseInputContent(inputFile = it, _json = json)
                     } ?: BetaResponseInputContent(_json = json)
                 }
+                "input_audio" -> {
+                    return tryDeserialize(node, jacksonTypeRef<BetaResponseReturnedInputAudio>())
+                        ?.let { BetaResponseInputContent(returnedInputAudio = it, _json = json) }
+                        ?: BetaResponseInputContent(_json = json)
+                }
+                "input_video_reference" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<BetaResponseReturnedVideoReference>(),
+                        )
+                        ?.let { BetaResponseInputContent(inputVideoReference = it, _json = json) }
+                        ?: BetaResponseInputContent(_json = json)
+                }
             }
 
             return BetaResponseInputContent(_json = json)
@@ -282,6 +375,9 @@ private constructor(
                 value.inputText != null -> generator.writeObject(value.inputText)
                 value.inputImage != null -> generator.writeObject(value.inputImage)
                 value.inputFile != null -> generator.writeObject(value.inputFile)
+                value.returnedInputAudio != null -> generator.writeObject(value.returnedInputAudio)
+                value.inputVideoReference != null ->
+                    generator.writeObject(value.inputVideoReference)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid BetaResponseInputContent")
             }

@@ -32,6 +32,8 @@ internal class ResponseContentTest {
         assertThat(responseContent.inputText()).contains(inputText)
         assertThat(responseContent.inputImage()).isEmpty
         assertThat(responseContent.inputFile()).isEmpty
+        assertThat(responseContent.returnedInputAudio()).isEmpty
+        assertThat(responseContent.returnedVideoReference()).isEmpty
         assertThat(responseContent.outputText()).isEmpty
         assertThat(responseContent.outputRefusal()).isEmpty
         assertThat(responseContent.reasoningText()).isEmpty
@@ -80,6 +82,8 @@ internal class ResponseContentTest {
         assertThat(responseContent.inputText()).isEmpty
         assertThat(responseContent.inputImage()).contains(inputImage)
         assertThat(responseContent.inputFile()).isEmpty
+        assertThat(responseContent.returnedInputAudio()).isEmpty
+        assertThat(responseContent.returnedVideoReference()).isEmpty
         assertThat(responseContent.outputText()).isEmpty
         assertThat(responseContent.outputRefusal()).isEmpty
         assertThat(responseContent.reasoningText()).isEmpty
@@ -132,6 +136,8 @@ internal class ResponseContentTest {
         assertThat(responseContent.inputText()).isEmpty
         assertThat(responseContent.inputImage()).isEmpty
         assertThat(responseContent.inputFile()).contains(inputFile)
+        assertThat(responseContent.returnedInputAudio()).isEmpty
+        assertThat(responseContent.returnedVideoReference()).isEmpty
         assertThat(responseContent.outputText()).isEmpty
         assertThat(responseContent.outputRefusal()).isEmpty
         assertThat(responseContent.reasoningText()).isEmpty
@@ -153,6 +159,107 @@ internal class ResponseContentTest {
                             .ttl(PromptCacheBreakpointTtl._30M)
                             .build()
                     )
+                    .build()
+            )
+
+        val roundtrippedResponseContent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(responseContent),
+                jacksonTypeRef<ResponseContent>(),
+            )
+
+        assertThat(roundtrippedResponseContent).isEqualTo(responseContent)
+    }
+
+    @Test
+    fun ofReturnedInputAudio() {
+        val returnedInputAudio =
+            ResponseReturnedInputAudio.builder()
+                .audioUrl("https://example.com")
+                .fileId("file_id")
+                .format(
+                    ResponseReturnedInputAudio.Format.builder().type("type").sampleRate(0L).build()
+                )
+                .promptCacheBreakpoint(
+                    ResponseReturnedInputAudio.PromptCacheBreakpoint.builder()
+                        .ttl(PromptCacheBreakpointTtl._30M)
+                        .build()
+                )
+                .build()
+
+        val responseContent = ResponseContent.ofReturnedInputAudio(returnedInputAudio)
+
+        assertThat(responseContent.inputText()).isEmpty
+        assertThat(responseContent.inputImage()).isEmpty
+        assertThat(responseContent.inputFile()).isEmpty
+        assertThat(responseContent.returnedInputAudio()).contains(returnedInputAudio)
+        assertThat(responseContent.returnedVideoReference()).isEmpty
+        assertThat(responseContent.outputText()).isEmpty
+        assertThat(responseContent.outputRefusal()).isEmpty
+        assertThat(responseContent.reasoningText()).isEmpty
+    }
+
+    @Test
+    fun ofReturnedInputAudioRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val responseContent =
+            ResponseContent.ofReturnedInputAudio(
+                ResponseReturnedInputAudio.builder()
+                    .audioUrl("https://example.com")
+                    .fileId("file_id")
+                    .format(
+                        ResponseReturnedInputAudio.Format.builder()
+                            .type("type")
+                            .sampleRate(0L)
+                            .build()
+                    )
+                    .promptCacheBreakpoint(
+                        ResponseReturnedInputAudio.PromptCacheBreakpoint.builder()
+                            .ttl(PromptCacheBreakpointTtl._30M)
+                            .build()
+                    )
+                    .build()
+            )
+
+        val roundtrippedResponseContent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(responseContent),
+                jacksonTypeRef<ResponseContent>(),
+            )
+
+        assertThat(roundtrippedResponseContent).isEqualTo(responseContent)
+    }
+
+    @Test
+    fun ofReturnedVideoReference() {
+        val returnedVideoReference =
+            ResponseReturnedVideoReference.builder()
+                .execution(ResponseReturnedVideoReference.Execution.CLIENT)
+                .fileId("file_id")
+                .videoId("video_id")
+                .build()
+
+        val responseContent = ResponseContent.ofReturnedVideoReference(returnedVideoReference)
+
+        assertThat(responseContent.inputText()).isEmpty
+        assertThat(responseContent.inputImage()).isEmpty
+        assertThat(responseContent.inputFile()).isEmpty
+        assertThat(responseContent.returnedInputAudio()).isEmpty
+        assertThat(responseContent.returnedVideoReference()).contains(returnedVideoReference)
+        assertThat(responseContent.outputText()).isEmpty
+        assertThat(responseContent.outputRefusal()).isEmpty
+        assertThat(responseContent.reasoningText()).isEmpty
+    }
+
+    @Test
+    fun ofReturnedVideoReferenceRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val responseContent =
+            ResponseContent.ofReturnedVideoReference(
+                ResponseReturnedVideoReference.builder()
+                    .execution(ResponseReturnedVideoReference.Execution.CLIENT)
+                    .fileId("file_id")
+                    .videoId("video_id")
                     .build()
             )
 
@@ -198,6 +305,8 @@ internal class ResponseContentTest {
         assertThat(responseContent.inputText()).isEmpty
         assertThat(responseContent.inputImage()).isEmpty
         assertThat(responseContent.inputFile()).isEmpty
+        assertThat(responseContent.returnedInputAudio()).isEmpty
+        assertThat(responseContent.returnedVideoReference()).isEmpty
         assertThat(responseContent.outputText()).contains(outputText)
         assertThat(responseContent.outputRefusal()).isEmpty
         assertThat(responseContent.reasoningText()).isEmpty
@@ -252,6 +361,8 @@ internal class ResponseContentTest {
         assertThat(responseContent.inputText()).isEmpty
         assertThat(responseContent.inputImage()).isEmpty
         assertThat(responseContent.inputFile()).isEmpty
+        assertThat(responseContent.returnedInputAudio()).isEmpty
+        assertThat(responseContent.returnedVideoReference()).isEmpty
         assertThat(responseContent.outputText()).isEmpty
         assertThat(responseContent.outputRefusal()).contains(outputRefusal)
         assertThat(responseContent.reasoningText()).isEmpty
@@ -283,6 +394,8 @@ internal class ResponseContentTest {
         assertThat(responseContent.inputText()).isEmpty
         assertThat(responseContent.inputImage()).isEmpty
         assertThat(responseContent.inputFile()).isEmpty
+        assertThat(responseContent.returnedInputAudio()).isEmpty
+        assertThat(responseContent.returnedVideoReference()).isEmpty
         assertThat(responseContent.outputText()).isEmpty
         assertThat(responseContent.outputRefusal()).isEmpty
         assertThat(responseContent.reasoningText()).contains(reasoningText)

@@ -2,6 +2,10 @@
 
 package com.openai.models.responses
 
+import com.openai.core.JsonValue
+import com.openai.models.Reasoning
+import com.openai.models.ReasoningEffort
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -27,8 +31,46 @@ internal class ResponseCompactParamsTest {
                     .build()
             )
             .promptCacheRetention(ResponseCompactParams.PromptCacheRetention.IN_MEMORY)
+            .reasoning(
+                Reasoning.builder()
+                    .context(Reasoning.Context.AUTO)
+                    .effort(ReasoningEffort.NONE)
+                    .experimental(
+                        Reasoning.Experimental.builder()
+                            .persistent(
+                                Reasoning.Experimental.Persistent.builder()
+                                    .deadline(Reasoning.Experimental.Persistent.Deadline._24H)
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .generateSummary(Reasoning.GenerateSummary.AUTO)
+                    .mode(Reasoning.Mode.STANDARD)
+                    .summary(Reasoning.Summary.AUTO)
+                    .build()
+            )
             .safetyIdentifier("safety_identifier")
             .serviceTier(ResponseCompactParams.ServiceTier.AUTO)
+            .addTool(
+                FunctionTool.builder()
+                    .name("name")
+                    .parameters(
+                        FunctionTool.Parameters.builder()
+                            .putAdditionalProperty("foo", JsonValue.from("bar"))
+                            .build()
+                    )
+                    .strict(true)
+                    .addAllowedCaller(FunctionTool.AllowedCaller.DIRECT)
+                    .async(true)
+                    .deferLoading(true)
+                    .description("description")
+                    .outputSchema(
+                        FunctionTool.OutputSchema.builder()
+                            .putAdditionalProperty("foo", JsonValue.from("bar"))
+                            .build()
+                    )
+                    .build()
+            )
             .build()
     }
 
@@ -53,8 +95,46 @@ internal class ResponseCompactParamsTest {
                         .build()
                 )
                 .promptCacheRetention(ResponseCompactParams.PromptCacheRetention.IN_MEMORY)
+                .reasoning(
+                    Reasoning.builder()
+                        .context(Reasoning.Context.AUTO)
+                        .effort(ReasoningEffort.NONE)
+                        .experimental(
+                            Reasoning.Experimental.builder()
+                                .persistent(
+                                    Reasoning.Experimental.Persistent.builder()
+                                        .deadline(Reasoning.Experimental.Persistent.Deadline._24H)
+                                        .build()
+                                )
+                                .build()
+                        )
+                        .generateSummary(Reasoning.GenerateSummary.AUTO)
+                        .mode(Reasoning.Mode.STANDARD)
+                        .summary(Reasoning.Summary.AUTO)
+                        .build()
+                )
                 .safetyIdentifier("safety_identifier")
                 .serviceTier(ResponseCompactParams.ServiceTier.AUTO)
+                .addTool(
+                    FunctionTool.builder()
+                        .name("name")
+                        .parameters(
+                            FunctionTool.Parameters.builder()
+                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                .build()
+                        )
+                        .strict(true)
+                        .addAllowedCaller(FunctionTool.AllowedCaller.DIRECT)
+                        .async(true)
+                        .deferLoading(true)
+                        .description("description")
+                        .outputSchema(
+                            FunctionTool.OutputSchema.builder()
+                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                .build()
+                        )
+                        .build()
+                )
                 .build()
 
         val body = params._body()
@@ -79,8 +159,50 @@ internal class ResponseCompactParamsTest {
             )
         assertThat(body.promptCacheRetention())
             .contains(ResponseCompactParams.PromptCacheRetention.IN_MEMORY)
+        assertThat(body.reasoning())
+            .contains(
+                Reasoning.builder()
+                    .context(Reasoning.Context.AUTO)
+                    .effort(ReasoningEffort.NONE)
+                    .experimental(
+                        Reasoning.Experimental.builder()
+                            .persistent(
+                                Reasoning.Experimental.Persistent.builder()
+                                    .deadline(Reasoning.Experimental.Persistent.Deadline._24H)
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .generateSummary(Reasoning.GenerateSummary.AUTO)
+                    .mode(Reasoning.Mode.STANDARD)
+                    .summary(Reasoning.Summary.AUTO)
+                    .build()
+            )
         assertThat(body.safetyIdentifier()).contains("safety_identifier")
         assertThat(body.serviceTier()).contains(ResponseCompactParams.ServiceTier.AUTO)
+        assertThat(body.tools().getOrNull())
+            .containsExactly(
+                Tool.ofFunction(
+                    FunctionTool.builder()
+                        .name("name")
+                        .parameters(
+                            FunctionTool.Parameters.builder()
+                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                .build()
+                        )
+                        .strict(true)
+                        .addAllowedCaller(FunctionTool.AllowedCaller.DIRECT)
+                        .async(true)
+                        .deferLoading(true)
+                        .description("description")
+                        .outputSchema(
+                            FunctionTool.OutputSchema.builder()
+                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                .build()
+                        )
+                        .build()
+                )
+            )
     }
 
     @Test

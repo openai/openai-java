@@ -1065,6 +1065,22 @@ internal class ConversationItemTest {
                 .reasoning(
                     ResponseConfigurationUpdateItem.Reasoning.builder()
                         .effort(ReasoningEffort.NONE)
+                        .experimental(
+                            ResponseConfigurationUpdateItem.Reasoning.Experimental.builder()
+                                .persistent(
+                                    ResponseConfigurationUpdateItem.Reasoning.Experimental
+                                        .Persistent
+                                        .builder()
+                                        .deadline(
+                                            ResponseConfigurationUpdateItem.Reasoning.Experimental
+                                                .Persistent
+                                                .Deadline
+                                                ._24H
+                                        )
+                                        .build()
+                                )
+                                .build()
+                        )
                         .build()
                 )
                 .text(
@@ -1117,6 +1133,23 @@ internal class ConversationItemTest {
                     .reasoning(
                         ResponseConfigurationUpdateItem.Reasoning.builder()
                             .effort(ReasoningEffort.NONE)
+                            .experimental(
+                                ResponseConfigurationUpdateItem.Reasoning.Experimental.builder()
+                                    .persistent(
+                                        ResponseConfigurationUpdateItem.Reasoning.Experimental
+                                            .Persistent
+                                            .builder()
+                                            .deadline(
+                                                ResponseConfigurationUpdateItem.Reasoning
+                                                    .Experimental
+                                                    .Persistent
+                                                    .Deadline
+                                                    ._24H
+                                            )
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .build()
                     )
                     .text(

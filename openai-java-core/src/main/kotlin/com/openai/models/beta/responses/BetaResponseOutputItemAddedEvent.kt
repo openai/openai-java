@@ -298,6 +298,31 @@ private constructor(
         fun item(reasoning: BetaResponseReasoningItem) =
             item(BetaResponseOutputItem.ofReasoning(reasoning))
 
+        /**
+         * Alias for calling [item] with
+         * `BetaResponseOutputItem.ofReasoningDeadline(reasoningDeadline)`.
+         */
+        fun item(reasoningDeadline: BetaResponseReasoningDeadline) =
+            item(BetaResponseOutputItem.ofReasoningDeadline(reasoningDeadline))
+
+        /**
+         * Alias for calling [item] with
+         * `BetaResponseOutputItem.ofCurrentTimeReminder(currentTimeReminder)`.
+         */
+        fun item(currentTimeReminder: BetaResponseCurrentTimeReminder) =
+            item(BetaResponseOutputItem.ofCurrentTimeReminder(currentTimeReminder))
+
+        /** Alias for calling [item] with `BetaResponseOutputItem.ofClockCall(clockCall)`. */
+        fun item(clockCall: BetaResponseClockCall) =
+            item(BetaResponseOutputItem.ofClockCall(clockCall))
+
+        /**
+         * Alias for calling [item] with
+         * `BetaResponseOutputItem.ofClockCallOutput(clockCallOutput)`.
+         */
+        fun item(clockCallOutput: BetaResponseClockCallOutput) =
+            item(BetaResponseOutputItem.ofClockCallOutput(clockCallOutput))
+
         /** Alias for calling [item] with `BetaResponseOutputItem.ofProgram(program)`. */
         fun item(program: BetaResponseOutputItem.Program) =
             item(BetaResponseOutputItem.ofProgram(program))
@@ -417,6 +442,33 @@ private constructor(
          */
         fun item(customToolCallOutput: BetaResponseCustomToolCallOutputItem) =
             item(BetaResponseOutputItem.ofCustomToolCallOutput(customToolCallOutput))
+
+        /**
+         * Alias for calling [item] with
+         * `BetaResponseOutputItem.ofVideoMetadataCall(videoMetadataCall)`.
+         */
+        fun item(videoMetadataCall: BetaResponseVideoMetadataCall) =
+            item(BetaResponseOutputItem.ofVideoMetadataCall(videoMetadataCall))
+
+        /**
+         * Alias for calling [item] with
+         * `BetaResponseOutputItem.ofVideoMetadataCallOutput(videoMetadataCallOutput)`.
+         */
+        fun item(videoMetadataCallOutput: BetaResponseVideoMetadataCallOutput) =
+            item(BetaResponseOutputItem.ofVideoMetadataCallOutput(videoMetadataCallOutput))
+
+        /**
+         * Alias for calling [item] with `BetaResponseOutputItem.ofVideoReadCall(videoReadCall)`.
+         */
+        fun item(videoReadCall: BetaResponseVideoReadCall) =
+            item(BetaResponseOutputItem.ofVideoReadCall(videoReadCall))
+
+        /**
+         * Alias for calling [item] with
+         * `BetaResponseOutputItem.ofVideoReadCallOutput(videoReadCallOutput)`.
+         */
+        fun item(videoReadCallOutput: BetaResponseVideoReadCallOutput) =
+            item(BetaResponseOutputItem.ofVideoReadCallOutput(videoReadCallOutput))
 
         /** The index of the output item that was added. */
         fun outputIndex(outputIndex: Long) = outputIndex(JsonField.of(outputIndex))

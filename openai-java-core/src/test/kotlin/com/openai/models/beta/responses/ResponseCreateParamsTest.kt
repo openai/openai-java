@@ -50,7 +50,7 @@ internal class ResponseCreateParamsTest {
                     .putAdditionalProperty("foo", JsonValue.from("string"))
                     .build()
             )
-            .model(ResponseCreateParams.Model.GPT_6_2_ASTRA)
+            .model(ResponseCreateParams.Model.GPT_6_3_ASTRA)
             .moderation(
                 ResponseCreateParams.Moderation.builder()
                     .model("model")
@@ -103,6 +103,19 @@ internal class ResponseCreateParamsTest {
                 ResponseCreateParams.Reasoning.builder()
                     .context(ResponseCreateParams.Reasoning.Context.AUTO)
                     .effort(ResponseCreateParams.Reasoning.Effort.NONE)
+                    .experimental(
+                        ResponseCreateParams.Reasoning.Experimental.builder()
+                            .persistent(
+                                ResponseCreateParams.Reasoning.Experimental.Persistent.builder()
+                                    .deadline(
+                                        ResponseCreateParams.Reasoning.Experimental.Persistent
+                                            .Deadline
+                                            ._24H
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
                     .generateSummary(ResponseCreateParams.Reasoning.GenerateSummary.AUTO)
                     .mode(ResponseCreateParams.Reasoning.Mode.STANDARD)
                     .summary(ResponseCreateParams.Reasoning.Summary.AUTO)
@@ -191,7 +204,7 @@ internal class ResponseCreateParamsTest {
                         .putAdditionalProperty("foo", JsonValue.from("string"))
                         .build()
                 )
-                .model(ResponseCreateParams.Model.GPT_6_2_ASTRA)
+                .model(ResponseCreateParams.Model.GPT_6_3_ASTRA)
                 .moderation(
                     ResponseCreateParams.Moderation.builder()
                         .model("model")
@@ -248,6 +261,19 @@ internal class ResponseCreateParamsTest {
                     ResponseCreateParams.Reasoning.builder()
                         .context(ResponseCreateParams.Reasoning.Context.AUTO)
                         .effort(ResponseCreateParams.Reasoning.Effort.NONE)
+                        .experimental(
+                            ResponseCreateParams.Reasoning.Experimental.builder()
+                                .persistent(
+                                    ResponseCreateParams.Reasoning.Experimental.Persistent.builder()
+                                        .deadline(
+                                            ResponseCreateParams.Reasoning.Experimental.Persistent
+                                                .Deadline
+                                                ._24H
+                                        )
+                                        .build()
+                                )
+                                .build()
+                        )
                         .generateSummary(ResponseCreateParams.Reasoning.GenerateSummary.AUTO)
                         .mode(ResponseCreateParams.Reasoning.Mode.STANDARD)
                         .summary(ResponseCreateParams.Reasoning.Summary.AUTO)
@@ -352,7 +378,7 @@ internal class ResponseCreateParamsTest {
                         .putAdditionalProperty("foo", JsonValue.from("string"))
                         .build()
                 )
-                .model(ResponseCreateParams.Model.GPT_6_2_ASTRA)
+                .model(ResponseCreateParams.Model.GPT_6_3_ASTRA)
                 .moderation(
                     ResponseCreateParams.Moderation.builder()
                         .model("model")
@@ -409,6 +435,19 @@ internal class ResponseCreateParamsTest {
                     ResponseCreateParams.Reasoning.builder()
                         .context(ResponseCreateParams.Reasoning.Context.AUTO)
                         .effort(ResponseCreateParams.Reasoning.Effort.NONE)
+                        .experimental(
+                            ResponseCreateParams.Reasoning.Experimental.builder()
+                                .persistent(
+                                    ResponseCreateParams.Reasoning.Experimental.Persistent.builder()
+                                        .deadline(
+                                            ResponseCreateParams.Reasoning.Experimental.Persistent
+                                                .Deadline
+                                                ._24H
+                                        )
+                                        .build()
+                                )
+                                .build()
+                        )
                         .generateSummary(ResponseCreateParams.Reasoning.GenerateSummary.AUTO)
                         .mode(ResponseCreateParams.Reasoning.Mode.STANDARD)
                         .summary(ResponseCreateParams.Reasoning.Summary.AUTO)
@@ -506,7 +545,7 @@ internal class ResponseCreateParamsTest {
                     .putAdditionalProperty("foo", JsonValue.from("string"))
                     .build()
             )
-        assertThat(body.model()).contains(ResponseCreateParams.Model.GPT_6_2_ASTRA)
+        assertThat(body.model()).contains(ResponseCreateParams.Model.GPT_6_3_ASTRA)
         assertThat(body.moderation())
             .contains(
                 ResponseCreateParams.Moderation.builder()
@@ -565,6 +604,19 @@ internal class ResponseCreateParamsTest {
                 ResponseCreateParams.Reasoning.builder()
                     .context(ResponseCreateParams.Reasoning.Context.AUTO)
                     .effort(ResponseCreateParams.Reasoning.Effort.NONE)
+                    .experimental(
+                        ResponseCreateParams.Reasoning.Experimental.builder()
+                            .persistent(
+                                ResponseCreateParams.Reasoning.Experimental.Persistent.builder()
+                                    .deadline(
+                                        ResponseCreateParams.Reasoning.Experimental.Persistent
+                                            .Deadline
+                                            ._24H
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
                     .generateSummary(ResponseCreateParams.Reasoning.GenerateSummary.AUTO)
                     .mode(ResponseCreateParams.Reasoning.Mode.STANDARD)
                     .summary(ResponseCreateParams.Reasoning.Summary.AUTO)

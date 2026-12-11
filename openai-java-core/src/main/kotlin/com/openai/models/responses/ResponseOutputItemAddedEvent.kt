@@ -246,6 +246,29 @@ private constructor(
         /** Alias for calling [item] with `ResponseOutputItem.ofReasoning(reasoning)`. */
         fun item(reasoning: ResponseReasoningItem) = item(ResponseOutputItem.ofReasoning(reasoning))
 
+        /**
+         * Alias for calling [item] with
+         * `ResponseOutputItem.ofReasoningDeadline(reasoningDeadline)`.
+         */
+        fun item(reasoningDeadline: ResponseReasoningDeadline) =
+            item(ResponseOutputItem.ofReasoningDeadline(reasoningDeadline))
+
+        /**
+         * Alias for calling [item] with
+         * `ResponseOutputItem.ofCurrentTimeReminder(currentTimeReminder)`.
+         */
+        fun item(currentTimeReminder: ResponseCurrentTimeReminder) =
+            item(ResponseOutputItem.ofCurrentTimeReminder(currentTimeReminder))
+
+        /** Alias for calling [item] with `ResponseOutputItem.ofClockCall(clockCall)`. */
+        fun item(clockCall: ResponseClockCall) = item(ResponseOutputItem.ofClockCall(clockCall))
+
+        /**
+         * Alias for calling [item] with `ResponseOutputItem.ofClockCallOutput(clockCallOutput)`.
+         */
+        fun item(clockCallOutput: ResponseClockCallOutput) =
+            item(ResponseOutputItem.ofClockCallOutput(clockCallOutput))
+
         /** Alias for calling [item] with `ResponseOutputItem.ofProgram(program)`. */
         fun item(program: ResponseOutputItem.Program) = item(ResponseOutputItem.ofProgram(program))
 
@@ -350,6 +373,31 @@ private constructor(
          */
         fun item(customToolCallOutput: ResponseCustomToolCallOutputItem) =
             item(ResponseOutputItem.ofCustomToolCallOutput(customToolCallOutput))
+
+        /**
+         * Alias for calling [item] with
+         * `ResponseOutputItem.ofVideoMetadataCall(videoMetadataCall)`.
+         */
+        fun item(videoMetadataCall: ResponseVideoMetadataCall) =
+            item(ResponseOutputItem.ofVideoMetadataCall(videoMetadataCall))
+
+        /**
+         * Alias for calling [item] with
+         * `ResponseOutputItem.ofVideoMetadataCallOutput(videoMetadataCallOutput)`.
+         */
+        fun item(videoMetadataCallOutput: ResponseVideoMetadataCallOutput) =
+            item(ResponseOutputItem.ofVideoMetadataCallOutput(videoMetadataCallOutput))
+
+        /** Alias for calling [item] with `ResponseOutputItem.ofVideoReadCall(videoReadCall)`. */
+        fun item(videoReadCall: ResponseVideoReadCall) =
+            item(ResponseOutputItem.ofVideoReadCall(videoReadCall))
+
+        /**
+         * Alias for calling [item] with
+         * `ResponseOutputItem.ofVideoReadCallOutput(videoReadCallOutput)`.
+         */
+        fun item(videoReadCallOutput: ResponseVideoReadCallOutput) =
+            item(ResponseOutputItem.ofVideoReadCallOutput(videoReadCallOutput))
 
         /** The index of the output item that was added. */
         fun outputIndex(outputIndex: Long) = outputIndex(JsonField.of(outputIndex))

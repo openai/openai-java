@@ -51,6 +51,10 @@ private constructor(
     private val computerCall: BetaResponseComputerToolCall? = null,
     private val computerCallOutput: BetaResponseComputerToolCallOutputItem? = null,
     private val reasoning: BetaResponseReasoningItem? = null,
+    private val reasoningDeadline: BetaResponseReasoningDeadline? = null,
+    private val currentTimeReminder: BetaResponseCurrentTimeReminder? = null,
+    private val clockCall: BetaResponseClockCall? = null,
+    private val clockCallOutput: BetaResponseClockCallOutput? = null,
     private val program: Program? = null,
     private val programOutput: ProgramOutput? = null,
     private val toolSearchCall: BetaResponseToolSearchCall? = null,
@@ -71,6 +75,10 @@ private constructor(
     private val mcpApprovalResponse: McpApprovalResponse? = null,
     private val customToolCall: BetaResponseCustomToolCall? = null,
     private val customToolCallOutput: BetaResponseCustomToolCallOutputItem? = null,
+    private val videoMetadataCall: BetaResponseVideoMetadataCall? = null,
+    private val videoMetadataCallOutput: BetaResponseVideoMetadataCallOutput? = null,
+    private val videoReadCall: BetaResponseVideoReadCall? = null,
+    private val videoReadCallOutput: BetaResponseVideoReadCallOutput? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -127,6 +135,21 @@ private constructor(
      * [managing context](https://developers.openai.com/api/docs/guides/conversation-state).
      */
     fun reasoning(): Optional<BetaResponseReasoningItem> = Optional.ofNullable(reasoning)
+
+    /** The UTC deadline for the current turn of persistent reasoning. */
+    fun reasoningDeadline(): Optional<BetaResponseReasoningDeadline> =
+        Optional.ofNullable(reasoningDeadline)
+
+    /** A reminder of the current UTC time that the server supplied to the model. */
+    fun currentTimeReminder(): Optional<BetaResponseCurrentTimeReminder> =
+        Optional.ofNullable(currentTimeReminder)
+
+    /** A call to the hosted clock. The server provides the result automatically. */
+    fun clockCall(): Optional<BetaResponseClockCall> = Optional.ofNullable(clockCall)
+
+    /** The UTC time returned by the hosted clock for the matching `call_id`. */
+    fun clockCallOutput(): Optional<BetaResponseClockCallOutput> =
+        Optional.ofNullable(clockCallOutput)
 
     fun program(): Optional<Program> = Optional.ofNullable(program)
 
@@ -195,6 +218,21 @@ private constructor(
     fun customToolCallOutput(): Optional<BetaResponseCustomToolCallOutputItem> =
         Optional.ofNullable(customToolCallOutput)
 
+    /** A request to return the source video's metadata. */
+    fun videoMetadataCall(): Optional<BetaResponseVideoMetadataCall> =
+        Optional.ofNullable(videoMetadataCall)
+
+    /** Metadata returned in response to a video call. */
+    fun videoMetadataCallOutput(): Optional<BetaResponseVideoMetadataCallOutput> =
+        Optional.ofNullable(videoMetadataCallOutput)
+
+    /** A request to read an interval of video. */
+    fun videoReadCall(): Optional<BetaResponseVideoReadCall> = Optional.ofNullable(videoReadCall)
+
+    /** Frames, audio, or a diagnostic returned in response to a video read call. */
+    fun videoReadCallOutput(): Optional<BetaResponseVideoReadCallOutput> =
+        Optional.ofNullable(videoReadCallOutput)
+
     fun isMessage(): Boolean = message != null
 
     fun isFileSearchCall(): Boolean = fileSearchCall != null
@@ -216,6 +254,14 @@ private constructor(
     fun isComputerCallOutput(): Boolean = computerCallOutput != null
 
     fun isReasoning(): Boolean = reasoning != null
+
+    fun isReasoningDeadline(): Boolean = reasoningDeadline != null
+
+    fun isCurrentTimeReminder(): Boolean = currentTimeReminder != null
+
+    fun isClockCall(): Boolean = clockCall != null
+
+    fun isClockCallOutput(): Boolean = clockCallOutput != null
 
     fun isProgram(): Boolean = program != null
 
@@ -256,6 +302,14 @@ private constructor(
     fun isCustomToolCall(): Boolean = customToolCall != null
 
     fun isCustomToolCallOutput(): Boolean = customToolCallOutput != null
+
+    fun isVideoMetadataCall(): Boolean = videoMetadataCall != null
+
+    fun isVideoMetadataCallOutput(): Boolean = videoMetadataCallOutput != null
+
+    fun isVideoReadCall(): Boolean = videoReadCall != null
+
+    fun isVideoReadCallOutput(): Boolean = videoReadCallOutput != null
 
     /** An output message from the model. */
     fun asMessage(): BetaResponseOutputMessage = message.getOrThrow("message")
@@ -309,6 +363,21 @@ private constructor(
      * [managing context](https://developers.openai.com/api/docs/guides/conversation-state).
      */
     fun asReasoning(): BetaResponseReasoningItem = reasoning.getOrThrow("reasoning")
+
+    /** The UTC deadline for the current turn of persistent reasoning. */
+    fun asReasoningDeadline(): BetaResponseReasoningDeadline =
+        reasoningDeadline.getOrThrow("reasoningDeadline")
+
+    /** A reminder of the current UTC time that the server supplied to the model. */
+    fun asCurrentTimeReminder(): BetaResponseCurrentTimeReminder =
+        currentTimeReminder.getOrThrow("currentTimeReminder")
+
+    /** A call to the hosted clock. The server provides the result automatically. */
+    fun asClockCall(): BetaResponseClockCall = clockCall.getOrThrow("clockCall")
+
+    /** The UTC time returned by the hosted clock for the matching `call_id`. */
+    fun asClockCallOutput(): BetaResponseClockCallOutput =
+        clockCallOutput.getOrThrow("clockCallOutput")
 
     fun asProgram(): Program = program.getOrThrow("program")
 
@@ -378,6 +447,21 @@ private constructor(
     fun asCustomToolCallOutput(): BetaResponseCustomToolCallOutputItem =
         customToolCallOutput.getOrThrow("customToolCallOutput")
 
+    /** A request to return the source video's metadata. */
+    fun asVideoMetadataCall(): BetaResponseVideoMetadataCall =
+        videoMetadataCall.getOrThrow("videoMetadataCall")
+
+    /** Metadata returned in response to a video call. */
+    fun asVideoMetadataCallOutput(): BetaResponseVideoMetadataCallOutput =
+        videoMetadataCallOutput.getOrThrow("videoMetadataCallOutput")
+
+    /** A request to read an interval of video. */
+    fun asVideoReadCall(): BetaResponseVideoReadCall = videoReadCall.getOrThrow("videoReadCall")
+
+    /** Frames, audio, or a diagnostic returned in response to a video read call. */
+    fun asVideoReadCallOutput(): BetaResponseVideoReadCallOutput =
+        videoReadCallOutput.getOrThrow("videoReadCallOutput")
+
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
     /**
@@ -422,6 +506,10 @@ private constructor(
             computerCall != null -> visitor.visitComputerCall(computerCall)
             computerCallOutput != null -> visitor.visitComputerCallOutput(computerCallOutput)
             reasoning != null -> visitor.visitReasoning(reasoning)
+            reasoningDeadline != null -> visitor.visitReasoningDeadline(reasoningDeadline)
+            currentTimeReminder != null -> visitor.visitCurrentTimeReminder(currentTimeReminder)
+            clockCall != null -> visitor.visitClockCall(clockCall)
+            clockCallOutput != null -> visitor.visitClockCallOutput(clockCallOutput)
             program != null -> visitor.visitProgram(program)
             programOutput != null -> visitor.visitProgramOutput(programOutput)
             toolSearchCall != null -> visitor.visitToolSearchCall(toolSearchCall)
@@ -442,6 +530,11 @@ private constructor(
             mcpApprovalResponse != null -> visitor.visitMcpApprovalResponse(mcpApprovalResponse)
             customToolCall != null -> visitor.visitCustomToolCall(customToolCall)
             customToolCallOutput != null -> visitor.visitCustomToolCallOutput(customToolCallOutput)
+            videoMetadataCall != null -> visitor.visitVideoMetadataCall(videoMetadataCall)
+            videoMetadataCallOutput != null ->
+                visitor.visitVideoMetadataCallOutput(videoMetadataCallOutput)
+            videoReadCall != null -> visitor.visitVideoReadCall(videoReadCall)
+            videoReadCallOutput != null -> visitor.visitVideoReadCallOutput(videoReadCallOutput)
             else -> visitor.unknown(_json)
         }
 
@@ -508,6 +601,26 @@ private constructor(
 
                 override fun visitReasoning(reasoning: BetaResponseReasoningItem) {
                     reasoning.validate()
+                }
+
+                override fun visitReasoningDeadline(
+                    reasoningDeadline: BetaResponseReasoningDeadline
+                ) {
+                    reasoningDeadline.validate()
+                }
+
+                override fun visitCurrentTimeReminder(
+                    currentTimeReminder: BetaResponseCurrentTimeReminder
+                ) {
+                    currentTimeReminder.validate()
+                }
+
+                override fun visitClockCall(clockCall: BetaResponseClockCall) {
+                    clockCall.validate()
+                }
+
+                override fun visitClockCallOutput(clockCallOutput: BetaResponseClockCallOutput) {
+                    clockCallOutput.validate()
                 }
 
                 override fun visitProgram(program: Program) {
@@ -599,6 +712,28 @@ private constructor(
                 ) {
                     customToolCallOutput.validate()
                 }
+
+                override fun visitVideoMetadataCall(
+                    videoMetadataCall: BetaResponseVideoMetadataCall
+                ) {
+                    videoMetadataCall.validate()
+                }
+
+                override fun visitVideoMetadataCallOutput(
+                    videoMetadataCallOutput: BetaResponseVideoMetadataCallOutput
+                ) {
+                    videoMetadataCallOutput.validate()
+                }
+
+                override fun visitVideoReadCall(videoReadCall: BetaResponseVideoReadCall) {
+                    videoReadCall.validate()
+                }
+
+                override fun visitVideoReadCallOutput(
+                    videoReadCallOutput: BetaResponseVideoReadCallOutput
+                ) {
+                    videoReadCallOutput.validate()
+                }
             }
         )
         validated = true
@@ -653,6 +788,19 @@ private constructor(
 
                 override fun visitReasoning(reasoning: BetaResponseReasoningItem) =
                     reasoning.validity()
+
+                override fun visitReasoningDeadline(
+                    reasoningDeadline: BetaResponseReasoningDeadline
+                ) = reasoningDeadline.validity()
+
+                override fun visitCurrentTimeReminder(
+                    currentTimeReminder: BetaResponseCurrentTimeReminder
+                ) = currentTimeReminder.validity()
+
+                override fun visitClockCall(clockCall: BetaResponseClockCall) = clockCall.validity()
+
+                override fun visitClockCallOutput(clockCallOutput: BetaResponseClockCallOutput) =
+                    clockCallOutput.validity()
 
                 override fun visitProgram(program: Program) = program.validity()
 
@@ -716,6 +864,21 @@ private constructor(
                     customToolCallOutput: BetaResponseCustomToolCallOutputItem
                 ) = customToolCallOutput.validity()
 
+                override fun visitVideoMetadataCall(
+                    videoMetadataCall: BetaResponseVideoMetadataCall
+                ) = videoMetadataCall.validity()
+
+                override fun visitVideoMetadataCallOutput(
+                    videoMetadataCallOutput: BetaResponseVideoMetadataCallOutput
+                ) = videoMetadataCallOutput.validity()
+
+                override fun visitVideoReadCall(videoReadCall: BetaResponseVideoReadCall) =
+                    videoReadCall.validity()
+
+                override fun visitVideoReadCallOutput(
+                    videoReadCallOutput: BetaResponseVideoReadCallOutput
+                ) = videoReadCallOutput.validity()
+
                 override fun unknown(json: JsonValue?) = 0
             }
         )
@@ -737,6 +900,10 @@ private constructor(
             computerCall == other.computerCall &&
             computerCallOutput == other.computerCallOutput &&
             reasoning == other.reasoning &&
+            reasoningDeadline == other.reasoningDeadline &&
+            currentTimeReminder == other.currentTimeReminder &&
+            clockCall == other.clockCall &&
+            clockCallOutput == other.clockCallOutput &&
             program == other.program &&
             programOutput == other.programOutput &&
             toolSearchCall == other.toolSearchCall &&
@@ -757,6 +924,10 @@ private constructor(
             mcpApprovalResponse == other.mcpApprovalResponse &&
             customToolCall == other.customToolCall &&
             customToolCallOutput == other.customToolCallOutput &&
+            videoMetadataCall == other.videoMetadataCall &&
+            videoMetadataCallOutput == other.videoMetadataCallOutput &&
+            videoReadCall == other.videoReadCall &&
+            videoReadCallOutput == other.videoReadCallOutput &&
             (message != null ||
                 fileSearchCall != null ||
                 functionCall != null ||
@@ -768,6 +939,10 @@ private constructor(
                 computerCall != null ||
                 computerCallOutput != null ||
                 reasoning != null ||
+                reasoningDeadline != null ||
+                currentTimeReminder != null ||
+                clockCall != null ||
+                clockCallOutput != null ||
                 program != null ||
                 programOutput != null ||
                 toolSearchCall != null ||
@@ -788,6 +963,10 @@ private constructor(
                 mcpApprovalResponse != null ||
                 customToolCall != null ||
                 customToolCallOutput != null ||
+                videoMetadataCall != null ||
+                videoMetadataCallOutput != null ||
+                videoReadCall != null ||
+                videoReadCallOutput != null ||
                 _json == other._json)
     }
 
@@ -804,6 +983,10 @@ private constructor(
                 computerCall == null &&
                 computerCallOutput == null &&
                 reasoning == null &&
+                reasoningDeadline == null &&
+                currentTimeReminder == null &&
+                clockCall == null &&
+                clockCallOutput == null &&
                 program == null &&
                 programOutput == null &&
                 toolSearchCall == null &&
@@ -823,7 +1006,11 @@ private constructor(
                 mcpApprovalRequest == null &&
                 mcpApprovalResponse == null &&
                 customToolCall == null &&
-                customToolCallOutput == null
+                customToolCallOutput == null &&
+                videoMetadataCall == null &&
+                videoMetadataCallOutput == null &&
+                videoReadCall == null &&
+                videoReadCallOutput == null
         )
             Objects.hash(_json)
         else
@@ -839,6 +1026,10 @@ private constructor(
                 computerCall,
                 computerCallOutput,
                 reasoning,
+                reasoningDeadline,
+                currentTimeReminder,
+                clockCall,
+                clockCallOutput,
                 program,
                 programOutput,
                 toolSearchCall,
@@ -859,6 +1050,10 @@ private constructor(
                 mcpApprovalResponse,
                 customToolCall,
                 customToolCallOutput,
+                videoMetadataCall,
+                videoMetadataCallOutput,
+                videoReadCall,
+                videoReadCallOutput,
             )
 
     override fun toString(): String =
@@ -877,6 +1072,12 @@ private constructor(
             computerCallOutput != null ->
                 "BetaResponseOutputItem{computerCallOutput=$computerCallOutput}"
             reasoning != null -> "BetaResponseOutputItem{reasoning=$reasoning}"
+            reasoningDeadline != null ->
+                "BetaResponseOutputItem{reasoningDeadline=$reasoningDeadline}"
+            currentTimeReminder != null ->
+                "BetaResponseOutputItem{currentTimeReminder=$currentTimeReminder}"
+            clockCall != null -> "BetaResponseOutputItem{clockCall=$clockCall}"
+            clockCallOutput != null -> "BetaResponseOutputItem{clockCallOutput=$clockCallOutput}"
             program != null -> "BetaResponseOutputItem{program=$program}"
             programOutput != null -> "BetaResponseOutputItem{programOutput=$programOutput}"
             toolSearchCall != null -> "BetaResponseOutputItem{toolSearchCall=$toolSearchCall}"
@@ -904,6 +1105,13 @@ private constructor(
             customToolCall != null -> "BetaResponseOutputItem{customToolCall=$customToolCall}"
             customToolCallOutput != null ->
                 "BetaResponseOutputItem{customToolCallOutput=$customToolCallOutput}"
+            videoMetadataCall != null ->
+                "BetaResponseOutputItem{videoMetadataCall=$videoMetadataCall}"
+            videoMetadataCallOutput != null ->
+                "BetaResponseOutputItem{videoMetadataCallOutput=$videoMetadataCallOutput}"
+            videoReadCall != null -> "BetaResponseOutputItem{videoReadCall=$videoReadCall}"
+            videoReadCallOutput != null ->
+                "BetaResponseOutputItem{videoReadCallOutput=$videoReadCallOutput}"
             _json != null -> "BetaResponseOutputItem{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid BetaResponseOutputItem")
         }
@@ -980,6 +1188,26 @@ private constructor(
         @JvmStatic
         fun ofReasoning(reasoning: BetaResponseReasoningItem) =
             BetaResponseOutputItem(reasoning = reasoning)
+
+        /** The UTC deadline for the current turn of persistent reasoning. */
+        @JvmStatic
+        fun ofReasoningDeadline(reasoningDeadline: BetaResponseReasoningDeadline) =
+            BetaResponseOutputItem(reasoningDeadline = reasoningDeadline)
+
+        /** A reminder of the current UTC time that the server supplied to the model. */
+        @JvmStatic
+        fun ofCurrentTimeReminder(currentTimeReminder: BetaResponseCurrentTimeReminder) =
+            BetaResponseOutputItem(currentTimeReminder = currentTimeReminder)
+
+        /** A call to the hosted clock. The server provides the result automatically. */
+        @JvmStatic
+        fun ofClockCall(clockCall: BetaResponseClockCall) =
+            BetaResponseOutputItem(clockCall = clockCall)
+
+        /** The UTC time returned by the hosted clock for the matching `call_id`. */
+        @JvmStatic
+        fun ofClockCallOutput(clockCallOutput: BetaResponseClockCallOutput) =
+            BetaResponseOutputItem(clockCallOutput = clockCallOutput)
 
         @JvmStatic fun ofProgram(program: Program) = BetaResponseOutputItem(program = program)
 
@@ -1074,6 +1302,27 @@ private constructor(
         @JvmStatic
         fun ofCustomToolCallOutput(customToolCallOutput: BetaResponseCustomToolCallOutputItem) =
             BetaResponseOutputItem(customToolCallOutput = customToolCallOutput)
+
+        /** A request to return the source video's metadata. */
+        @JvmStatic
+        fun ofVideoMetadataCall(videoMetadataCall: BetaResponseVideoMetadataCall) =
+            BetaResponseOutputItem(videoMetadataCall = videoMetadataCall)
+
+        /** Metadata returned in response to a video call. */
+        @JvmStatic
+        fun ofVideoMetadataCallOutput(
+            videoMetadataCallOutput: BetaResponseVideoMetadataCallOutput
+        ) = BetaResponseOutputItem(videoMetadataCallOutput = videoMetadataCallOutput)
+
+        /** A request to read an interval of video. */
+        @JvmStatic
+        fun ofVideoReadCall(videoReadCall: BetaResponseVideoReadCall) =
+            BetaResponseOutputItem(videoReadCall = videoReadCall)
+
+        /** Frames, audio, or a diagnostic returned in response to a video read call. */
+        @JvmStatic
+        fun ofVideoReadCallOutput(videoReadCallOutput: BetaResponseVideoReadCallOutput) =
+            BetaResponseOutputItem(videoReadCallOutput = videoReadCallOutput)
     }
 
     /**
@@ -1139,6 +1388,21 @@ private constructor(
          */
         fun visitReasoning(reasoning: BetaResponseReasoningItem): T =
             unknown(JsonValue.from(reasoning))
+
+        /** The UTC deadline for the current turn of persistent reasoning. */
+        fun visitReasoningDeadline(reasoningDeadline: BetaResponseReasoningDeadline): T =
+            unknown(JsonValue.from(reasoningDeadline))
+
+        /** A reminder of the current UTC time that the server supplied to the model. */
+        fun visitCurrentTimeReminder(currentTimeReminder: BetaResponseCurrentTimeReminder): T =
+            unknown(JsonValue.from(currentTimeReminder))
+
+        /** A call to the hosted clock. The server provides the result automatically. */
+        fun visitClockCall(clockCall: BetaResponseClockCall): T = unknown(JsonValue.from(clockCall))
+
+        /** The UTC time returned by the hosted clock for the matching `call_id`. */
+        fun visitClockCallOutput(clockCallOutput: BetaResponseClockCallOutput): T =
+            unknown(JsonValue.from(clockCallOutput))
 
         fun visitProgram(program: Program): T = unknown(JsonValue.from(program))
 
@@ -1216,6 +1480,23 @@ private constructor(
         fun visitCustomToolCallOutput(
             customToolCallOutput: BetaResponseCustomToolCallOutputItem
         ): T = unknown(JsonValue.from(customToolCallOutput))
+
+        /** A request to return the source video's metadata. */
+        fun visitVideoMetadataCall(videoMetadataCall: BetaResponseVideoMetadataCall): T =
+            unknown(JsonValue.from(videoMetadataCall))
+
+        /** Metadata returned in response to a video call. */
+        fun visitVideoMetadataCallOutput(
+            videoMetadataCallOutput: BetaResponseVideoMetadataCallOutput
+        ): T = unknown(JsonValue.from(videoMetadataCallOutput))
+
+        /** A request to read an interval of video. */
+        fun visitVideoReadCall(videoReadCall: BetaResponseVideoReadCall): T =
+            unknown(JsonValue.from(videoReadCall))
+
+        /** Frames, audio, or a diagnostic returned in response to a video read call. */
+        fun visitVideoReadCallOutput(videoReadCallOutput: BetaResponseVideoReadCallOutput): T =
+            unknown(JsonValue.from(videoReadCallOutput))
 
         /**
          * Maps an unknown variant of [BetaResponseOutputItem] to a value of type [T].
@@ -1302,6 +1583,26 @@ private constructor(
                     return tryDeserialize(node, jacksonTypeRef<BetaResponseReasoningItem>())?.let {
                         BetaResponseOutputItem(reasoning = it, _json = json)
                     } ?: BetaResponseOutputItem(_json = json)
+                }
+                "reasoning_deadline" -> {
+                    return tryDeserialize(node, jacksonTypeRef<BetaResponseReasoningDeadline>())
+                        ?.let { BetaResponseOutputItem(reasoningDeadline = it, _json = json) }
+                        ?: BetaResponseOutputItem(_json = json)
+                }
+                "current_time_reminder" -> {
+                    return tryDeserialize(node, jacksonTypeRef<BetaResponseCurrentTimeReminder>())
+                        ?.let { BetaResponseOutputItem(currentTimeReminder = it, _json = json) }
+                        ?: BetaResponseOutputItem(_json = json)
+                }
+                "clock_call" -> {
+                    return tryDeserialize(node, jacksonTypeRef<BetaResponseClockCall>())?.let {
+                        BetaResponseOutputItem(clockCall = it, _json = json)
+                    } ?: BetaResponseOutputItem(_json = json)
+                }
+                "clock_call_output" -> {
+                    return tryDeserialize(node, jacksonTypeRef<BetaResponseClockCallOutput>())
+                        ?.let { BetaResponseOutputItem(clockCallOutput = it, _json = json) }
+                        ?: BetaResponseOutputItem(_json = json)
                 }
                 "program" -> {
                     return tryDeserialize(node, jacksonTypeRef<Program>())?.let {
@@ -1415,6 +1716,29 @@ private constructor(
                         ?.let { BetaResponseOutputItem(customToolCallOutput = it, _json = json) }
                         ?: BetaResponseOutputItem(_json = json)
                 }
+                "video_metadata_call" -> {
+                    return tryDeserialize(node, jacksonTypeRef<BetaResponseVideoMetadataCall>())
+                        ?.let { BetaResponseOutputItem(videoMetadataCall = it, _json = json) }
+                        ?: BetaResponseOutputItem(_json = json)
+                }
+                "video_metadata_call_output" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<BetaResponseVideoMetadataCallOutput>(),
+                        )
+                        ?.let { BetaResponseOutputItem(videoMetadataCallOutput = it, _json = json) }
+                        ?: BetaResponseOutputItem(_json = json)
+                }
+                "video_read_call" -> {
+                    return tryDeserialize(node, jacksonTypeRef<BetaResponseVideoReadCall>())?.let {
+                        BetaResponseOutputItem(videoReadCall = it, _json = json)
+                    } ?: BetaResponseOutputItem(_json = json)
+                }
+                "video_read_call_output" -> {
+                    return tryDeserialize(node, jacksonTypeRef<BetaResponseVideoReadCallOutput>())
+                        ?.let { BetaResponseOutputItem(videoReadCallOutput = it, _json = json) }
+                        ?: BetaResponseOutputItem(_json = json)
+                }
             }
 
             return BetaResponseOutputItem(_json = json)
@@ -1442,6 +1766,11 @@ private constructor(
                 value.computerCall != null -> generator.writeObject(value.computerCall)
                 value.computerCallOutput != null -> generator.writeObject(value.computerCallOutput)
                 value.reasoning != null -> generator.writeObject(value.reasoning)
+                value.reasoningDeadline != null -> generator.writeObject(value.reasoningDeadline)
+                value.currentTimeReminder != null ->
+                    generator.writeObject(value.currentTimeReminder)
+                value.clockCall != null -> generator.writeObject(value.clockCall)
+                value.clockCallOutput != null -> generator.writeObject(value.clockCallOutput)
                 value.program != null -> generator.writeObject(value.program)
                 value.programOutput != null -> generator.writeObject(value.programOutput)
                 value.toolSearchCall != null -> generator.writeObject(value.toolSearchCall)
@@ -1468,6 +1797,12 @@ private constructor(
                 value.customToolCall != null -> generator.writeObject(value.customToolCall)
                 value.customToolCallOutput != null ->
                     generator.writeObject(value.customToolCallOutput)
+                value.videoMetadataCall != null -> generator.writeObject(value.videoMetadataCall)
+                value.videoMetadataCallOutput != null ->
+                    generator.writeObject(value.videoMetadataCallOutput)
+                value.videoReadCall != null -> generator.writeObject(value.videoReadCall)
+                value.videoReadCallOutput != null ->
+                    generator.writeObject(value.videoReadCallOutput)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid BetaResponseOutputItem")
             }
@@ -7825,6 +8160,14 @@ private constructor(
              * supported value.
              */
             fun tools(tools: JsonField<List<BetaTool>>) = apply {
+                require(tools.asKnown().getOrNull()?.none { it.isClock() } != false) {
+                    "Clock is not supported in tools here"
+                }
+
+                require(tools.asKnown().getOrNull()?.none { it.isVideoRead() } != false) {
+                    "VideoRead is not supported in tools here"
+                }
+
                 this.tools = tools.map { it.toMutableList() }
             }
 
@@ -7834,6 +8177,10 @@ private constructor(
              * @throws IllegalStateException if the field was previously set to a non-list.
              */
             fun addTool(tool: BetaTool) = apply {
+                require(!tool.isClock()) { "Clock is not supported in tools here" }
+
+                require(!tool.isVideoRead()) { "VideoRead is not supported in tools here" }
+
                 tools =
                     (tools ?: JsonField.of(mutableListOf())).also {
                         checkKnown("tools", it).add(tool)

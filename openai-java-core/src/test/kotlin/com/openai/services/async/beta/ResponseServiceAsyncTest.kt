@@ -71,7 +71,7 @@ internal class ResponseServiceAsyncTest {
                             .putAdditionalProperty("foo", JsonValue.from("string"))
                             .build()
                     )
-                    .model(ResponseCreateParams.Model.GPT_6_2_ASTRA)
+                    .model(ResponseCreateParams.Model.GPT_6_3_ASTRA)
                     .moderation(
                         ResponseCreateParams.Moderation.builder()
                             .model("model")
@@ -130,6 +130,21 @@ internal class ResponseServiceAsyncTest {
                         ResponseCreateParams.Reasoning.builder()
                             .context(ResponseCreateParams.Reasoning.Context.AUTO)
                             .effort(ResponseCreateParams.Reasoning.Effort.NONE)
+                            .experimental(
+                                ResponseCreateParams.Reasoning.Experimental.builder()
+                                    .persistent(
+                                        ResponseCreateParams.Reasoning.Experimental.Persistent
+                                            .builder()
+                                            .deadline(
+                                                ResponseCreateParams.Reasoning.Experimental
+                                                    .Persistent
+                                                    .Deadline
+                                                    ._24H
+                                            )
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .generateSummary(ResponseCreateParams.Reasoning.GenerateSummary.AUTO)
                             .mode(ResponseCreateParams.Reasoning.Mode.STANDARD)
                             .summary(ResponseCreateParams.Reasoning.Summary.AUTO)
@@ -285,8 +300,52 @@ internal class ResponseServiceAsyncTest {
                             .build()
                     )
                     .promptCacheRetention(ResponseCompactParams.PromptCacheRetention.IN_MEMORY)
+                    .reasoning(
+                        ResponseCompactParams.Reasoning.builder()
+                            .context(ResponseCompactParams.Reasoning.Context.AUTO)
+                            .effort(ResponseCompactParams.Reasoning.Effort.NONE)
+                            .experimental(
+                                ResponseCompactParams.Reasoning.Experimental.builder()
+                                    .persistent(
+                                        ResponseCompactParams.Reasoning.Experimental.Persistent
+                                            .builder()
+                                            .deadline(
+                                                ResponseCompactParams.Reasoning.Experimental
+                                                    .Persistent
+                                                    .Deadline
+                                                    ._24H
+                                            )
+                                            .build()
+                                    )
+                                    .build()
+                            )
+                            .generateSummary(ResponseCompactParams.Reasoning.GenerateSummary.AUTO)
+                            .mode(ResponseCompactParams.Reasoning.Mode.STANDARD)
+                            .summary(ResponseCompactParams.Reasoning.Summary.AUTO)
+                            .build()
+                    )
                     .safetyIdentifier("safety_identifier")
                     .serviceTier(ResponseCompactParams.ServiceTier.AUTO)
+                    .addTool(
+                        BetaFunctionTool.builder()
+                            .name("name")
+                            .parameters(
+                                BetaFunctionTool.Parameters.builder()
+                                    .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                    .build()
+                            )
+                            .strict(true)
+                            .addAllowedCaller(BetaFunctionTool.AllowedCaller.DIRECT)
+                            .async(true)
+                            .deferLoading(true)
+                            .description("description")
+                            .outputSchema(
+                                BetaFunctionTool.OutputSchema.builder()
+                                    .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                    .build()
+                            )
+                            .build()
+                    )
                     .build()
             )
 

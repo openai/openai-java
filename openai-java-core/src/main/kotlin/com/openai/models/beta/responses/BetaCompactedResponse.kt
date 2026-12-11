@@ -479,6 +479,30 @@ private constructor(
         fun addOutput(reasoning: BetaResponseReasoningItem) =
             addOutput(BetaResponseItem.ofReasoning(reasoning))
 
+        /**
+         * Alias for calling [addOutput] with
+         * `BetaResponseItem.ofReasoningDeadline(reasoningDeadline)`.
+         */
+        fun addOutput(reasoningDeadline: BetaResponseReasoningDeadline) =
+            addOutput(BetaResponseItem.ofReasoningDeadline(reasoningDeadline))
+
+        /**
+         * Alias for calling [addOutput] with
+         * `BetaResponseItem.ofCurrentTimeReminder(currentTimeReminder)`.
+         */
+        fun addOutput(currentTimeReminder: BetaResponseCurrentTimeReminder) =
+            addOutput(BetaResponseItem.ofCurrentTimeReminder(currentTimeReminder))
+
+        /** Alias for calling [addOutput] with `BetaResponseItem.ofClockCall(clockCall)`. */
+        fun addOutput(clockCall: BetaResponseClockCall) =
+            addOutput(BetaResponseItem.ofClockCall(clockCall))
+
+        /**
+         * Alias for calling [addOutput] with `BetaResponseItem.ofClockCallOutput(clockCallOutput)`.
+         */
+        fun addOutput(clockCallOutput: BetaResponseClockCallOutput) =
+            addOutput(BetaResponseItem.ofClockCallOutput(clockCallOutput))
+
         /** Alias for calling [addOutput] with `BetaResponseItem.ofProgram(program)`. */
         fun addOutput(program: BetaResponseItem.Program) =
             addOutput(BetaResponseItem.ofProgram(program))
@@ -575,6 +599,31 @@ private constructor(
          */
         fun addOutput(customToolCallOutput: BetaResponseCustomToolCallOutputItem) =
             addOutput(BetaResponseItem.ofCustomToolCallOutput(customToolCallOutput))
+
+        /**
+         * Alias for calling [addOutput] with
+         * `BetaResponseItem.ofVideoMetadataCall(videoMetadataCall)`.
+         */
+        fun addOutput(videoMetadataCall: BetaResponseVideoMetadataCall) =
+            addOutput(BetaResponseItem.ofVideoMetadataCall(videoMetadataCall))
+
+        /** Alias for calling [addOutput] with `BetaResponseItem.ofVideoReadCall(videoReadCall)`. */
+        fun addOutput(videoReadCall: BetaResponseVideoReadCall) =
+            addOutput(BetaResponseItem.ofVideoReadCall(videoReadCall))
+
+        /**
+         * Alias for calling [addOutput] with
+         * `BetaResponseItem.ofVideoMetadataCallOutput(videoMetadataCallOutput)`.
+         */
+        fun addOutput(videoMetadataCallOutput: BetaResponseVideoMetadataCallOutput) =
+            addOutput(BetaResponseItem.ofVideoMetadataCallOutput(videoMetadataCallOutput))
+
+        /**
+         * Alias for calling [addOutput] with
+         * `BetaResponseItem.ofVideoReadCallOutput(videoReadCallOutput)`.
+         */
+        fun addOutput(videoReadCallOutput: BetaResponseVideoReadCallOutput) =
+            addOutput(BetaResponseItem.ofVideoReadCallOutput(videoReadCallOutput))
 
         /**
          * Token accounting for the compaction pass, including cached, reasoning, and total tokens.

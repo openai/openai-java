@@ -451,6 +451,26 @@ private constructor(
         fun addOutput(reasoning: ResponseReasoningItem) =
             addOutput(ResponseItem.ofReasoning(reasoning))
 
+        /**
+         * Alias for calling [addOutput] with `ResponseItem.ofReasoningDeadline(reasoningDeadline)`.
+         */
+        fun addOutput(reasoningDeadline: ResponseReasoningDeadline) =
+            addOutput(ResponseItem.ofReasoningDeadline(reasoningDeadline))
+
+        /**
+         * Alias for calling [addOutput] with
+         * `ResponseItem.ofCurrentTimeReminder(currentTimeReminder)`.
+         */
+        fun addOutput(currentTimeReminder: ResponseCurrentTimeReminder) =
+            addOutput(ResponseItem.ofCurrentTimeReminder(currentTimeReminder))
+
+        /** Alias for calling [addOutput] with `ResponseItem.ofClockCall(clockCall)`. */
+        fun addOutput(clockCall: ResponseClockCall) = addOutput(ResponseItem.ofClockCall(clockCall))
+
+        /** Alias for calling [addOutput] with `ResponseItem.ofClockCallOutput(clockCallOutput)`. */
+        fun addOutput(clockCallOutput: ResponseClockCallOutput) =
+            addOutput(ResponseItem.ofClockCallOutput(clockCallOutput))
+
         /** Alias for calling [addOutput] with `ResponseItem.ofProgram(program)`. */
         fun addOutput(program: ResponseItem.Program) = addOutput(ResponseItem.ofProgram(program))
 
@@ -537,6 +557,30 @@ private constructor(
          */
         fun addOutput(customToolCallOutput: ResponseCustomToolCallOutputItem) =
             addOutput(ResponseItem.ofCustomToolCallOutput(customToolCallOutput))
+
+        /**
+         * Alias for calling [addOutput] with `ResponseItem.ofVideoMetadataCall(videoMetadataCall)`.
+         */
+        fun addOutput(videoMetadataCall: ResponseVideoMetadataCall) =
+            addOutput(ResponseItem.ofVideoMetadataCall(videoMetadataCall))
+
+        /** Alias for calling [addOutput] with `ResponseItem.ofVideoReadCall(videoReadCall)`. */
+        fun addOutput(videoReadCall: ResponseVideoReadCall) =
+            addOutput(ResponseItem.ofVideoReadCall(videoReadCall))
+
+        /**
+         * Alias for calling [addOutput] with
+         * `ResponseItem.ofVideoMetadataCallOutput(videoMetadataCallOutput)`.
+         */
+        fun addOutput(videoMetadataCallOutput: ResponseVideoMetadataCallOutput) =
+            addOutput(ResponseItem.ofVideoMetadataCallOutput(videoMetadataCallOutput))
+
+        /**
+         * Alias for calling [addOutput] with
+         * `ResponseItem.ofVideoReadCallOutput(videoReadCallOutput)`.
+         */
+        fun addOutput(videoReadCallOutput: ResponseVideoReadCallOutput) =
+            addOutput(ResponseItem.ofVideoReadCallOutput(videoReadCallOutput))
 
         /**
          * Token accounting for the compaction pass, including cached, reasoning, and total tokens.

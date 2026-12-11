@@ -96,6 +96,11 @@ class StructuredResponseCreateParams<T : Any>(
             paramsBuilder.inputOfResponse(response)
         }
 
+        /** @see ResponseCreateParams.Builder.inputOfMediaInputItemList */
+        fun inputOfMediaInputItemList(mediaInputItemList: List<ResponseMediaInputItem>) = apply {
+            paramsBuilder.inputOfMediaInputItemList(mediaInputItemList)
+        }
+
         /** @see ResponseCreateParams.Builder.model */
         fun model(model: ResponsesModel) = apply { paramsBuilder.model(model) }
 
@@ -569,6 +574,9 @@ class StructuredResponseCreateParams<T : Any>(
         fun addTool(computer: ComputerTool) = apply { paramsBuilder.addTool(computer) }
 
         /** @see ResponseCreateParams.Builder.addTool */
+        fun addTool(clock: ClockTool) = apply { paramsBuilder.addTool(clock) }
+
+        /** @see ResponseCreateParams.Builder.addTool */
         fun addTool(webSearch: WebSearchTool) = apply { paramsBuilder.addTool(webSearch) }
 
         /** @see ResponseCreateParams.Builder.addTool */
@@ -586,6 +594,14 @@ class StructuredResponseCreateParams<T : Any>(
 
         /** @see ResponseCreateParams.Builder.addTool */
         fun addTool(mcp: Tool.Mcp) = apply { paramsBuilder.addTool(mcp) }
+
+        /** @see ResponseCreateParams.Builder.addTool */
+        fun addTool(videoRead: ResponseVideoReadTool) = apply { paramsBuilder.addTool(videoRead) }
+
+        /** @see ResponseCreateParams.Builder.addVideoReadTool */
+        fun addVideoReadTool(execution: ResponseVideoReadTool.Execution) = apply {
+            paramsBuilder.addVideoReadTool(execution)
+        }
 
         /** @see ResponseCreateParams.Builder.addMcpTool */
         fun addMcpTool(serverLabel: String) = apply { paramsBuilder.addMcpTool(serverLabel) }

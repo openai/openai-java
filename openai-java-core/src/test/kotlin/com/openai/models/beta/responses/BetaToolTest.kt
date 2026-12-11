@@ -45,6 +45,7 @@ internal class BetaToolTest {
         assertThat(betaTool.webSearch()).isEmpty
         assertThat(betaTool.mcp()).isEmpty
         assertThat(betaTool.codeInterpreter()).isEmpty
+        assertThat(betaTool.clock()).isEmpty
         assertThat(betaTool.programmaticToolCalling()).isEmpty
         assertThat(betaTool.imageGeneration()).isEmpty
         assertThat(betaTool.localShell()).isEmpty
@@ -54,6 +55,7 @@ internal class BetaToolTest {
         assertThat(betaTool.toolSearch()).isEmpty
         assertThat(betaTool.webSearchPreview()).isEmpty
         assertThat(betaTool.applyPatch()).isEmpty
+        assertThat(betaTool.videoRead()).isEmpty
     }
 
     @Test
@@ -126,6 +128,7 @@ internal class BetaToolTest {
         assertThat(betaTool.webSearch()).isEmpty
         assertThat(betaTool.mcp()).isEmpty
         assertThat(betaTool.codeInterpreter()).isEmpty
+        assertThat(betaTool.clock()).isEmpty
         assertThat(betaTool.programmaticToolCalling()).isEmpty
         assertThat(betaTool.imageGeneration()).isEmpty
         assertThat(betaTool.localShell()).isEmpty
@@ -135,6 +138,7 @@ internal class BetaToolTest {
         assertThat(betaTool.toolSearch()).isEmpty
         assertThat(betaTool.webSearchPreview()).isEmpty
         assertThat(betaTool.applyPatch()).isEmpty
+        assertThat(betaTool.videoRead()).isEmpty
     }
 
     @Test
@@ -189,6 +193,7 @@ internal class BetaToolTest {
         assertThat(betaTool.webSearch()).isEmpty
         assertThat(betaTool.mcp()).isEmpty
         assertThat(betaTool.codeInterpreter()).isEmpty
+        assertThat(betaTool.clock()).isEmpty
         assertThat(betaTool.programmaticToolCalling()).isEmpty
         assertThat(betaTool.imageGeneration()).isEmpty
         assertThat(betaTool.localShell()).isEmpty
@@ -198,6 +203,7 @@ internal class BetaToolTest {
         assertThat(betaTool.toolSearch()).isEmpty
         assertThat(betaTool.webSearchPreview()).isEmpty
         assertThat(betaTool.applyPatch()).isEmpty
+        assertThat(betaTool.videoRead()).isEmpty
     }
 
     @Test
@@ -232,6 +238,7 @@ internal class BetaToolTest {
         assertThat(betaTool.webSearch()).isEmpty
         assertThat(betaTool.mcp()).isEmpty
         assertThat(betaTool.codeInterpreter()).isEmpty
+        assertThat(betaTool.clock()).isEmpty
         assertThat(betaTool.programmaticToolCalling()).isEmpty
         assertThat(betaTool.imageGeneration()).isEmpty
         assertThat(betaTool.localShell()).isEmpty
@@ -241,6 +248,7 @@ internal class BetaToolTest {
         assertThat(betaTool.toolSearch()).isEmpty
         assertThat(betaTool.webSearchPreview()).isEmpty
         assertThat(betaTool.applyPatch()).isEmpty
+        assertThat(betaTool.videoRead()).isEmpty
     }
 
     @Test
@@ -292,6 +300,7 @@ internal class BetaToolTest {
         assertThat(betaTool.webSearch()).contains(webSearch)
         assertThat(betaTool.mcp()).isEmpty
         assertThat(betaTool.codeInterpreter()).isEmpty
+        assertThat(betaTool.clock()).isEmpty
         assertThat(betaTool.programmaticToolCalling()).isEmpty
         assertThat(betaTool.imageGeneration()).isEmpty
         assertThat(betaTool.localShell()).isEmpty
@@ -301,6 +310,7 @@ internal class BetaToolTest {
         assertThat(betaTool.toolSearch()).isEmpty
         assertThat(betaTool.webSearchPreview()).isEmpty
         assertThat(betaTool.applyPatch()).isEmpty
+        assertThat(betaTool.videoRead()).isEmpty
     }
 
     @Test
@@ -364,6 +374,7 @@ internal class BetaToolTest {
         assertThat(betaTool.webSearch()).isEmpty
         assertThat(betaTool.mcp()).contains(mcp)
         assertThat(betaTool.codeInterpreter()).isEmpty
+        assertThat(betaTool.clock()).isEmpty
         assertThat(betaTool.programmaticToolCalling()).isEmpty
         assertThat(betaTool.imageGeneration()).isEmpty
         assertThat(betaTool.localShell()).isEmpty
@@ -373,6 +384,7 @@ internal class BetaToolTest {
         assertThat(betaTool.toolSearch()).isEmpty
         assertThat(betaTool.webSearchPreview()).isEmpty
         assertThat(betaTool.applyPatch()).isEmpty
+        assertThat(betaTool.videoRead()).isEmpty
     }
 
     @Test
@@ -425,6 +437,7 @@ internal class BetaToolTest {
         assertThat(betaTool.webSearch()).isEmpty
         assertThat(betaTool.mcp()).isEmpty
         assertThat(betaTool.codeInterpreter()).contains(codeInterpreter)
+        assertThat(betaTool.clock()).isEmpty
         assertThat(betaTool.programmaticToolCalling()).isEmpty
         assertThat(betaTool.imageGeneration()).isEmpty
         assertThat(betaTool.localShell()).isEmpty
@@ -434,6 +447,7 @@ internal class BetaToolTest {
         assertThat(betaTool.toolSearch()).isEmpty
         assertThat(betaTool.webSearchPreview()).isEmpty
         assertThat(betaTool.applyPatch()).isEmpty
+        assertThat(betaTool.videoRead()).isEmpty
     }
 
     @Test
@@ -457,6 +471,46 @@ internal class BetaToolTest {
     }
 
     @Test
+    fun ofClock() {
+        val clock = BetaClockTool.builder().build()
+
+        val betaTool = BetaTool.ofClock(clock)
+
+        assertThat(betaTool.function()).isEmpty
+        assertThat(betaTool.fileSearch()).isEmpty
+        assertThat(betaTool.computer()).isEmpty
+        assertThat(betaTool.computerUsePreview()).isEmpty
+        assertThat(betaTool.webSearch()).isEmpty
+        assertThat(betaTool.mcp()).isEmpty
+        assertThat(betaTool.codeInterpreter()).isEmpty
+        assertThat(betaTool.clock()).contains(clock)
+        assertThat(betaTool.programmaticToolCalling()).isEmpty
+        assertThat(betaTool.imageGeneration()).isEmpty
+        assertThat(betaTool.localShell()).isEmpty
+        assertThat(betaTool.shell()).isEmpty
+        assertThat(betaTool.custom()).isEmpty
+        assertThat(betaTool.namespace()).isEmpty
+        assertThat(betaTool.toolSearch()).isEmpty
+        assertThat(betaTool.webSearchPreview()).isEmpty
+        assertThat(betaTool.applyPatch()).isEmpty
+        assertThat(betaTool.videoRead()).isEmpty
+    }
+
+    @Test
+    fun ofClockRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaTool = BetaTool.ofClock(BetaClockTool.builder().build())
+
+        val roundtrippedBetaTool =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaTool),
+                jacksonTypeRef<BetaTool>(),
+            )
+
+        assertThat(roundtrippedBetaTool).isEqualTo(betaTool)
+    }
+
+    @Test
     fun ofProgrammaticToolCalling() {
         val betaTool = BetaTool.ofProgrammaticToolCalling()
 
@@ -467,6 +521,7 @@ internal class BetaToolTest {
         assertThat(betaTool.webSearch()).isEmpty
         assertThat(betaTool.mcp()).isEmpty
         assertThat(betaTool.codeInterpreter()).isEmpty
+        assertThat(betaTool.clock()).isEmpty
         assertThat(betaTool.programmaticToolCalling())
             .contains(JsonValue.from(mapOf("type" to "programmatic_tool_calling")))
         assertThat(betaTool.imageGeneration()).isEmpty
@@ -477,6 +532,7 @@ internal class BetaToolTest {
         assertThat(betaTool.toolSearch()).isEmpty
         assertThat(betaTool.webSearchPreview()).isEmpty
         assertThat(betaTool.applyPatch()).isEmpty
+        assertThat(betaTool.videoRead()).isEmpty
     }
 
     @Test
@@ -540,6 +596,7 @@ internal class BetaToolTest {
         assertThat(betaTool.webSearch()).isEmpty
         assertThat(betaTool.mcp()).isEmpty
         assertThat(betaTool.codeInterpreter()).isEmpty
+        assertThat(betaTool.clock()).isEmpty
         assertThat(betaTool.programmaticToolCalling()).isEmpty
         assertThat(betaTool.imageGeneration()).contains(imageGeneration)
         assertThat(betaTool.localShell()).isEmpty
@@ -549,6 +606,7 @@ internal class BetaToolTest {
         assertThat(betaTool.toolSearch()).isEmpty
         assertThat(betaTool.webSearchPreview()).isEmpty
         assertThat(betaTool.applyPatch()).isEmpty
+        assertThat(betaTool.videoRead()).isEmpty
     }
 
     @Test
@@ -613,6 +671,7 @@ internal class BetaToolTest {
         assertThat(betaTool.webSearch()).isEmpty
         assertThat(betaTool.mcp()).isEmpty
         assertThat(betaTool.codeInterpreter()).isEmpty
+        assertThat(betaTool.clock()).isEmpty
         assertThat(betaTool.programmaticToolCalling()).isEmpty
         assertThat(betaTool.imageGeneration()).isEmpty
         assertThat(betaTool.localShell()).contains(JsonValue.from(mapOf("type" to "local_shell")))
@@ -622,6 +681,7 @@ internal class BetaToolTest {
         assertThat(betaTool.toolSearch()).isEmpty
         assertThat(betaTool.webSearchPreview()).isEmpty
         assertThat(betaTool.applyPatch()).isEmpty
+        assertThat(betaTool.videoRead()).isEmpty
     }
 
     @Test
@@ -664,6 +724,7 @@ internal class BetaToolTest {
         assertThat(betaTool.webSearch()).isEmpty
         assertThat(betaTool.mcp()).isEmpty
         assertThat(betaTool.codeInterpreter()).isEmpty
+        assertThat(betaTool.clock()).isEmpty
         assertThat(betaTool.programmaticToolCalling()).isEmpty
         assertThat(betaTool.imageGeneration()).isEmpty
         assertThat(betaTool.localShell()).isEmpty
@@ -673,6 +734,7 @@ internal class BetaToolTest {
         assertThat(betaTool.toolSearch()).isEmpty
         assertThat(betaTool.webSearchPreview()).isEmpty
         assertThat(betaTool.applyPatch()).isEmpty
+        assertThat(betaTool.videoRead()).isEmpty
     }
 
     @Test
@@ -725,6 +787,7 @@ internal class BetaToolTest {
         assertThat(betaTool.webSearch()).isEmpty
         assertThat(betaTool.mcp()).isEmpty
         assertThat(betaTool.codeInterpreter()).isEmpty
+        assertThat(betaTool.clock()).isEmpty
         assertThat(betaTool.programmaticToolCalling()).isEmpty
         assertThat(betaTool.imageGeneration()).isEmpty
         assertThat(betaTool.localShell()).isEmpty
@@ -734,6 +797,7 @@ internal class BetaToolTest {
         assertThat(betaTool.toolSearch()).isEmpty
         assertThat(betaTool.webSearchPreview()).isEmpty
         assertThat(betaTool.applyPatch()).isEmpty
+        assertThat(betaTool.videoRead()).isEmpty
     }
 
     @Test
@@ -793,6 +857,7 @@ internal class BetaToolTest {
         assertThat(betaTool.webSearch()).isEmpty
         assertThat(betaTool.mcp()).isEmpty
         assertThat(betaTool.codeInterpreter()).isEmpty
+        assertThat(betaTool.clock()).isEmpty
         assertThat(betaTool.programmaticToolCalling()).isEmpty
         assertThat(betaTool.imageGeneration()).isEmpty
         assertThat(betaTool.localShell()).isEmpty
@@ -802,6 +867,7 @@ internal class BetaToolTest {
         assertThat(betaTool.toolSearch()).isEmpty
         assertThat(betaTool.webSearchPreview()).isEmpty
         assertThat(betaTool.applyPatch()).isEmpty
+        assertThat(betaTool.videoRead()).isEmpty
     }
 
     @Test
@@ -858,6 +924,7 @@ internal class BetaToolTest {
         assertThat(betaTool.webSearch()).isEmpty
         assertThat(betaTool.mcp()).isEmpty
         assertThat(betaTool.codeInterpreter()).isEmpty
+        assertThat(betaTool.clock()).isEmpty
         assertThat(betaTool.programmaticToolCalling()).isEmpty
         assertThat(betaTool.imageGeneration()).isEmpty
         assertThat(betaTool.localShell()).isEmpty
@@ -867,6 +934,7 @@ internal class BetaToolTest {
         assertThat(betaTool.toolSearch()).contains(toolSearch)
         assertThat(betaTool.webSearchPreview()).isEmpty
         assertThat(betaTool.applyPatch()).isEmpty
+        assertThat(betaTool.videoRead()).isEmpty
     }
 
     @Test
@@ -916,6 +984,7 @@ internal class BetaToolTest {
         assertThat(betaTool.webSearch()).isEmpty
         assertThat(betaTool.mcp()).isEmpty
         assertThat(betaTool.codeInterpreter()).isEmpty
+        assertThat(betaTool.clock()).isEmpty
         assertThat(betaTool.programmaticToolCalling()).isEmpty
         assertThat(betaTool.imageGeneration()).isEmpty
         assertThat(betaTool.localShell()).isEmpty
@@ -925,6 +994,7 @@ internal class BetaToolTest {
         assertThat(betaTool.toolSearch()).isEmpty
         assertThat(betaTool.webSearchPreview()).contains(webSearchPreview)
         assertThat(betaTool.applyPatch()).isEmpty
+        assertThat(betaTool.videoRead()).isEmpty
     }
 
     @Test
@@ -972,6 +1042,7 @@ internal class BetaToolTest {
         assertThat(betaTool.webSearch()).isEmpty
         assertThat(betaTool.mcp()).isEmpty
         assertThat(betaTool.codeInterpreter()).isEmpty
+        assertThat(betaTool.clock()).isEmpty
         assertThat(betaTool.programmaticToolCalling()).isEmpty
         assertThat(betaTool.imageGeneration()).isEmpty
         assertThat(betaTool.localShell()).isEmpty
@@ -981,6 +1052,7 @@ internal class BetaToolTest {
         assertThat(betaTool.toolSearch()).isEmpty
         assertThat(betaTool.webSearchPreview()).isEmpty
         assertThat(betaTool.applyPatch()).contains(applyPatch)
+        assertThat(betaTool.videoRead()).isEmpty
     }
 
     @Test
@@ -990,6 +1062,54 @@ internal class BetaToolTest {
             BetaTool.ofApplyPatch(
                 BetaApplyPatchTool.builder()
                     .addAllowedCaller(BetaApplyPatchTool.AllowedCaller.DIRECT)
+                    .build()
+            )
+
+        val roundtrippedBetaTool =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaTool),
+                jacksonTypeRef<BetaTool>(),
+            )
+
+        assertThat(roundtrippedBetaTool).isEqualTo(betaTool)
+    }
+
+    @Test
+    fun ofVideoRead() {
+        val videoRead =
+            BetaResponseVideoReadTool.builder()
+                .execution(BetaResponseVideoReadTool.Execution.CLIENT)
+                .build()
+
+        val betaTool = BetaTool.ofVideoRead(videoRead)
+
+        assertThat(betaTool.function()).isEmpty
+        assertThat(betaTool.fileSearch()).isEmpty
+        assertThat(betaTool.computer()).isEmpty
+        assertThat(betaTool.computerUsePreview()).isEmpty
+        assertThat(betaTool.webSearch()).isEmpty
+        assertThat(betaTool.mcp()).isEmpty
+        assertThat(betaTool.codeInterpreter()).isEmpty
+        assertThat(betaTool.clock()).isEmpty
+        assertThat(betaTool.programmaticToolCalling()).isEmpty
+        assertThat(betaTool.imageGeneration()).isEmpty
+        assertThat(betaTool.localShell()).isEmpty
+        assertThat(betaTool.shell()).isEmpty
+        assertThat(betaTool.custom()).isEmpty
+        assertThat(betaTool.namespace()).isEmpty
+        assertThat(betaTool.toolSearch()).isEmpty
+        assertThat(betaTool.webSearchPreview()).isEmpty
+        assertThat(betaTool.applyPatch()).isEmpty
+        assertThat(betaTool.videoRead()).contains(videoRead)
+    }
+
+    @Test
+    fun ofVideoReadRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaTool =
+            BetaTool.ofVideoRead(
+                BetaResponseVideoReadTool.builder()
+                    .execution(BetaResponseVideoReadTool.Execution.CLIENT)
                     .build()
             )
 

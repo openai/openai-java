@@ -22,6 +22,23 @@ internal class BetaResponseConfigurationUpdateItemTest {
                 .reasoning(
                     BetaResponseConfigurationUpdateItem.Reasoning.builder()
                         .effort(BetaResponseConfigurationUpdateItem.Reasoning.Effort.NONE)
+                        .experimental(
+                            BetaResponseConfigurationUpdateItem.Reasoning.Experimental.builder()
+                                .persistent(
+                                    BetaResponseConfigurationUpdateItem.Reasoning.Experimental
+                                        .Persistent
+                                        .builder()
+                                        .deadline(
+                                            BetaResponseConfigurationUpdateItem.Reasoning
+                                                .Experimental
+                                                .Persistent
+                                                .Deadline
+                                                ._24H
+                                        )
+                                        .build()
+                                )
+                                .build()
+                        )
                         .build()
                 )
                 .text(BetaResponseConfigurationUpdateItem.Text.builder().formatText().build())
@@ -36,6 +53,22 @@ internal class BetaResponseConfigurationUpdateItemTest {
             .contains(
                 BetaResponseConfigurationUpdateItem.Reasoning.builder()
                     .effort(BetaResponseConfigurationUpdateItem.Reasoning.Effort.NONE)
+                    .experimental(
+                        BetaResponseConfigurationUpdateItem.Reasoning.Experimental.builder()
+                            .persistent(
+                                BetaResponseConfigurationUpdateItem.Reasoning.Experimental
+                                    .Persistent
+                                    .builder()
+                                    .deadline(
+                                        BetaResponseConfigurationUpdateItem.Reasoning.Experimental
+                                            .Persistent
+                                            .Deadline
+                                            ._24H
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
                     .build()
             )
         assertThat(betaResponseConfigurationUpdateItem.text())

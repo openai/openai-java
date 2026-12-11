@@ -22,6 +22,7 @@ import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.Params
 import com.openai.core.allMaxBy
+import com.openai.core.checkKnown
 import com.openai.core.checkRequired
 import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
@@ -29,6 +30,7 @@ import com.openai.core.http.Headers
 import com.openai.core.http.QueryParams
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
+import com.openai.models.Reasoning
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
@@ -100,6 +102,12 @@ private constructor(
     @Deprecated("deprecated")
     fun promptCacheRetentionOrThrow(): PromptCacheRetention = body.promptCacheRetentionOrThrow()
 
+    /** @see Body.reasoning */
+    fun reasoning(): java.util.Optional<Reasoning> = body.reasoning()
+
+    /** @see Body.reasoningOrThrow */
+    fun reasoningOrThrow(): Reasoning = body.reasoningOrThrow()
+
     /** @see Body.safetyIdentifier */
     fun safetyIdentifier(): java.util.Optional<String> = body.safetyIdentifier()
 
@@ -111,6 +119,12 @@ private constructor(
 
     /** @see Body.serviceTierOrThrow */
     fun serviceTierOrThrow(): ServiceTier = body.serviceTierOrThrow()
+
+    /** @see Body.tools */
+    fun tools(): java.util.Optional<List<Tool>> = body.tools()
+
+    /** @see Body.toolsOrThrow */
+    fun toolsOrThrow(): List<Tool> = body.toolsOrThrow()
 
     /**
      * Returns the raw JSON value of [model].
@@ -173,6 +187,13 @@ private constructor(
     fun _promptCacheRetention(): JsonField<PromptCacheRetention> = body._promptCacheRetention()
 
     /**
+     * Returns the raw JSON value of [reasoning].
+     *
+     * Unlike [reasoning], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _reasoning(): JsonField<Reasoning> = body._reasoning()
+
+    /**
      * Returns the raw JSON value of [safetyIdentifier].
      *
      * Unlike [safetyIdentifier], this method doesn't throw if the JSON field has an unexpected
@@ -186,6 +207,13 @@ private constructor(
      * Unlike [serviceTier], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _serviceTier(): JsonField<ServiceTier> = body._serviceTier()
+
+    /**
+     * Returns the raw JSON value of [tools].
+     *
+     * Unlike [tools], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _tools(): JsonField<List<Tool>> = body._tools()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
@@ -239,7 +267,7 @@ private constructor(
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide range
+         * Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a wide range
          * of models with different capabilities, performance characteristics, and price points.
          * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
          * compare available models.
@@ -276,7 +304,14 @@ private constructor(
          */
         fun image(image: JsonField<Image>) = apply { body.image(image) }
 
-        /** Text, image, or file inputs to the model, used to generate a response */
+        /**
+         * Text, image, file, audio, or video inputs used to generate a response. Audio parts are
+         * accepted only in a user message's content array. For each `input_audio` part, supply
+         * exactly one of `audio_url` (a base64 data URL) or `file_id` (an uploaded audio file).
+         * Remote audio URLs are not supported. For video, set the same `execution` on `video_read`
+         * and each new `input_video_reference`. Use `file_id` for server execution or `video_id`
+         * for client execution.
+         */
         fun input(input: Input?) = apply { body.input(input) }
 
         /** Alias for calling [Builder.input] with `input.orElse(null)`. */
@@ -296,6 +331,11 @@ private constructor(
         /** Alias for calling [input] with `Input.ofResponseInputItems(responseInputItems)`. */
         fun inputOfResponseInputItems(responseInputItems: List<ResponseInputItem>) = apply {
             body.inputOfResponseInputItems(responseInputItems)
+        }
+
+        /** Alias for calling [input] with `Input.ofMediaInputItemList(mediaInputItemList)`. */
+        fun inputOfMediaInputItemList(mediaInputItemList: List<ResponseMediaInputItem>) = apply {
+            body.inputOfMediaInputItemList(mediaInputItemList)
         }
 
         /**
@@ -426,6 +466,21 @@ private constructor(
             body.promptCacheRetention(promptCacheRetention)
         }
 
+        /** Configuration options for reasoning behavior. */
+        fun reasoning(reasoning: Reasoning?) = apply { body.reasoning(reasoning) }
+
+        /** Alias for calling [Builder.reasoning] with `reasoning.orElse(null)`. */
+        fun reasoning(reasoning: Optional<Reasoning>) = reasoning(reasoning.getOrNull())
+
+        /**
+         * Sets [Builder.reasoning] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.reasoning] with a well-typed [Reasoning] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun reasoning(reasoning: JsonField<Reasoning>) = apply { body.reasoning(reasoning) }
+
         /** A stable identifier used for safety monitoring and abuse detection. */
         fun safetyIdentifier(safetyIdentifier: String?) = apply {
             body.safetyIdentifier(safetyIdentifier)
@@ -477,6 +532,156 @@ private constructor(
          */
         fun serviceTier(serviceTier: JsonField<ServiceTier>) = apply {
             body.serviceTier(serviceTier)
+        }
+
+        /** A list of tools that the model may call while generating the response. */
+        fun tools(tools: List<Tool>?) = apply { body.tools(tools) }
+
+        /** Alias for calling [Builder.tools] with `tools.orElse(null)`. */
+        fun tools(tools: Optional<List<Tool>>) = tools(tools.getOrNull())
+
+        /**
+         * Sets [Builder.tools] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.tools] with a well-typed `List<Tool>` value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun tools(tools: JsonField<List<Tool>>) = apply { body.tools(tools) }
+
+        /**
+         * Adds a single [Tool] to [tools].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addTool(tool: Tool) = apply { body.addTool(tool) }
+
+        /** Alias for calling [addTool] with `Tool.ofFunction(function)`. */
+        fun addTool(function: FunctionTool) = apply { body.addTool(function) }
+
+        /** Alias for calling [addTool] with `Tool.ofFileSearch(fileSearch)`. */
+        fun addTool(fileSearch: FileSearchTool) = apply { body.addTool(fileSearch) }
+
+        /**
+         * Alias for calling [addTool] with the following:
+         * ```java
+         * FileSearchTool.builder()
+         *     .vectorStoreIds(vectorStoreIds)
+         *     .build()
+         * ```
+         */
+        fun addFileSearchTool(vectorStoreIds: List<String>) = apply {
+            body.addFileSearchTool(vectorStoreIds)
+        }
+
+        /** Alias for calling [addTool] with `Tool.ofComputer(computer)`. */
+        fun addTool(computer: ComputerTool) = apply { body.addTool(computer) }
+
+        /** Alias for calling [addTool] with `Tool.ofComputerUsePreview(computerUsePreview)`. */
+        fun addTool(computerUsePreview: ComputerUsePreviewTool) = apply {
+            body.addTool(computerUsePreview)
+        }
+
+        /** Alias for calling [addTool] with `Tool.ofWebSearch(webSearch)`. */
+        fun addTool(webSearch: WebSearchTool) = apply { body.addTool(webSearch) }
+
+        /** Alias for calling [addTool] with `Tool.ofMcp(mcp)`. */
+        fun addTool(mcp: Tool.Mcp) = apply { body.addTool(mcp) }
+
+        /**
+         * Alias for calling [addTool] with the following:
+         * ```java
+         * Tool.Mcp.builder()
+         *     .serverLabel(serverLabel)
+         *     .build()
+         * ```
+         */
+        fun addMcpTool(serverLabel: String) = apply { body.addMcpTool(serverLabel) }
+
+        /** Alias for calling [addTool] with `Tool.ofCodeInterpreter(codeInterpreter)`. */
+        fun addTool(codeInterpreter: Tool.CodeInterpreter) = apply { body.addTool(codeInterpreter) }
+
+        /**
+         * Alias for calling [addTool] with the following:
+         * ```java
+         * Tool.CodeInterpreter.builder()
+         *     .container(container)
+         *     .build()
+         * ```
+         */
+        fun addCodeInterpreterTool(container: Tool.CodeInterpreter.Container) = apply {
+            body.addCodeInterpreterTool(container)
+        }
+
+        /**
+         * Alias for calling [addCodeInterpreterTool] with
+         * `Tool.CodeInterpreter.Container.ofString(string)`.
+         */
+        fun addCodeInterpreterTool(string: String) = apply { body.addCodeInterpreterTool(string) }
+
+        /**
+         * Alias for calling [addCodeInterpreterTool] with
+         * `Tool.CodeInterpreter.Container.ofCodeInterpreterToolAuto(codeInterpreterToolAuto)`.
+         */
+        fun addCodeInterpreterTool(
+            codeInterpreterToolAuto: Tool.CodeInterpreter.Container.CodeInterpreterToolAuto
+        ) = apply { body.addCodeInterpreterTool(codeInterpreterToolAuto) }
+
+        /** Alias for calling [addTool] with `Tool.ofClock(clock)`. */
+        fun addTool(clock: ClockTool) = apply { body.addTool(clock) }
+
+        /** Alias for calling [addTool] with `Tool.ofProgrammaticToolCalling()`. */
+        fun addToolProgrammaticToolCalling() = apply { body.addToolProgrammaticToolCalling() }
+
+        /** Alias for calling [addTool] with `Tool.ofImageGeneration(imageGeneration)`. */
+        fun addTool(imageGeneration: Tool.ImageGeneration) = apply { body.addTool(imageGeneration) }
+
+        /** Alias for calling [addTool] with `Tool.ofLocalShell()`. */
+        fun addToolLocalShell() = apply { body.addToolLocalShell() }
+
+        /** Alias for calling [addTool] with `Tool.ofShell(shell)`. */
+        fun addTool(shell: FunctionShellTool) = apply { body.addTool(shell) }
+
+        /** Alias for calling [addTool] with `Tool.ofCustom(custom)`. */
+        fun addTool(custom: CustomTool) = apply { body.addTool(custom) }
+
+        /**
+         * Alias for calling [addTool] with the following:
+         * ```java
+         * CustomTool.builder()
+         *     .name(name)
+         *     .build()
+         * ```
+         */
+        fun addCustomTool(name: String) = apply { body.addCustomTool(name) }
+
+        /** Alias for calling [addTool] with `Tool.ofNamespace(namespace)`. */
+        fun addTool(namespace: NamespaceTool) = apply { body.addTool(namespace) }
+
+        /** Alias for calling [addTool] with `Tool.ofSearch(search)`. */
+        fun addTool(search: ToolSearchTool) = apply { body.addTool(search) }
+
+        /** Alias for calling [addTool] with `Tool.ofWebSearchPreview(webSearchPreview)`. */
+        fun addTool(webSearchPreview: WebSearchPreviewTool) = apply {
+            body.addTool(webSearchPreview)
+        }
+
+        /** Alias for calling [addTool] with `Tool.ofApplyPatch(applyPatch)`. */
+        fun addTool(applyPatch: ApplyPatchTool) = apply { body.addTool(applyPatch) }
+
+        /** Alias for calling [addTool] with `Tool.ofVideoRead(videoRead)`. */
+        fun addTool(videoRead: ResponseVideoReadTool) = apply { body.addTool(videoRead) }
+
+        /**
+         * Alias for calling [addTool] with the following:
+         * ```java
+         * ResponseVideoReadTool.builder()
+         *     .execution(execution)
+         *     .build()
+         * ```
+         */
+        fun addVideoReadTool(execution: ResponseVideoReadTool.Execution) = apply {
+            body.addVideoReadTool(execution)
         }
 
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
@@ -633,8 +838,10 @@ private constructor(
         private val promptCacheKey: JsonField<String>,
         private val promptCacheOptions: JsonField<PromptCacheOptions>,
         private val promptCacheRetention: JsonField<PromptCacheRetention>,
+        private val reasoning: JsonField<Reasoning>,
         private val safetyIdentifier: JsonField<String>,
         private val serviceTier: JsonField<ServiceTier>,
+        private val tools: JsonField<List<Tool>>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -658,12 +865,16 @@ private constructor(
             @JsonProperty("prompt_cache_retention")
             @ExcludeMissing
             promptCacheRetention: JsonField<PromptCacheRetention> = JsonMissing.of(),
+            @JsonProperty("reasoning")
+            @ExcludeMissing
+            reasoning: JsonField<Reasoning> = JsonMissing.of(),
             @JsonProperty("safety_identifier")
             @ExcludeMissing
             safetyIdentifier: JsonField<String> = JsonMissing.of(),
             @JsonProperty("service_tier")
             @ExcludeMissing
             serviceTier: JsonField<ServiceTier> = JsonMissing.of(),
+            @JsonProperty("tools") @ExcludeMissing tools: JsonField<List<Tool>> = JsonMissing.of(),
         ) : this(
             model,
             image,
@@ -673,13 +884,15 @@ private constructor(
             promptCacheKey,
             promptCacheOptions,
             promptCacheRetention,
+            reasoning,
             safetyIdentifier,
             serviceTier,
+            tools,
             mutableMapOf(),
         )
 
         /**
-         * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide range
+         * Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a wide range
          * of models with different capabilities, performance characteristics, and price points.
          * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
          * compare available models. The schema requires this property. Returns empty if the JSON
@@ -709,8 +922,12 @@ private constructor(
         fun imageOrThrow(): Image = image.getRequired("image")
 
         /**
-         * Text, image, or file inputs to the model, used to generate a response Returns empty if
-         * the JSON property is missing or null.
+         * Text, image, file, audio, or video inputs used to generate a response. Audio parts are
+         * accepted only in a user message's content array. For each `input_audio` part, supply
+         * exactly one of `audio_url` (a base64 data URL) or `file_id` (an uploaded audio file).
+         * Remote audio URLs are not supported. For video, set the same `execution` on `video_read`
+         * and each new `input_video_reference`. Use `file_id` for server execution or `video_id`
+         * for client execution. Returns empty if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -816,6 +1033,20 @@ private constructor(
             promptCacheRetention.getRequired("prompt_cache_retention")
 
         /**
+         * Configuration options for reasoning behavior. Returns empty if the JSON property is
+         * missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun reasoning(): java.util.Optional<Reasoning> = reasoning.getOptional("reasoning")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun reasoningOrThrow(): Reasoning = reasoning.getRequired("reasoning")
+
+        /**
          * A stable identifier used for safety monitoring and abuse detection. Returns empty if the
          * JSON property is missing or null.
          *
@@ -857,6 +1088,20 @@ private constructor(
          * invalid.
          */
         fun serviceTierOrThrow(): ServiceTier = serviceTier.getRequired("service_tier")
+
+        /**
+         * A list of tools that the model may call while generating the response. Returns empty if
+         * the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun tools(): java.util.Optional<List<Tool>> = tools.getOptional("tools")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun toolsOrThrow(): List<Tool> = tools.getRequired("tools")
 
         /**
          * Returns the raw JSON value of [model].
@@ -932,6 +1177,15 @@ private constructor(
         fun _promptCacheRetention(): JsonField<PromptCacheRetention> = promptCacheRetention
 
         /**
+         * Returns the raw JSON value of [reasoning].
+         *
+         * Unlike [reasoning], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("reasoning")
+        @ExcludeMissing
+        fun _reasoning(): JsonField<Reasoning> = reasoning
+
+        /**
          * Returns the raw JSON value of [safetyIdentifier].
          *
          * Unlike [safetyIdentifier], this method doesn't throw if the JSON field has an unexpected
@@ -949,6 +1203,13 @@ private constructor(
         @JsonProperty("service_tier")
         @ExcludeMissing
         fun _serviceTier(): JsonField<ServiceTier> = serviceTier
+
+        /**
+         * Returns the raw JSON value of [tools].
+         *
+         * Unlike [tools], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("tools") @ExcludeMissing fun _tools(): JsonField<List<Tool>> = tools
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -974,8 +1235,10 @@ private constructor(
                 "prompt_cache_key" to this.promptCacheKey,
                 "prompt_cache_options" to this.promptCacheOptions,
                 "prompt_cache_retention" to this.promptCacheRetention,
+                "reasoning" to this.reasoning,
                 "safety_identifier" to this.safetyIdentifier,
                 "service_tier" to this.serviceTier,
+                "tools" to this.tools,
             )
 
         @JvmSynthetic
@@ -1012,8 +1275,10 @@ private constructor(
             private var promptCacheKey: JsonField<String> = JsonMissing.of()
             private var promptCacheOptions: JsonField<PromptCacheOptions> = JsonMissing.of()
             private var promptCacheRetention: JsonField<PromptCacheRetention> = JsonMissing.of()
+            private var reasoning: JsonField<Reasoning> = JsonMissing.of()
             private var safetyIdentifier: JsonField<String> = JsonMissing.of()
             private var serviceTier: JsonField<ServiceTier> = JsonMissing.of()
+            private var tools: JsonField<MutableList<Tool>>? = null
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
@@ -1026,13 +1291,15 @@ private constructor(
                 promptCacheKey = body.promptCacheKey
                 promptCacheOptions = body.promptCacheOptions
                 promptCacheRetention = body.promptCacheRetention
+                reasoning = body.reasoning
                 safetyIdentifier = body.safetyIdentifier
                 serviceTier = body.serviceTier
+                tools = body.tools.map { it.toMutableList() }
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
             /**
-             * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide
+             * Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a wide
              * range of models with different capabilities, performance characteristics, and price
              * points. Refer to the [model guide](https://developers.openai.com/api/docs/models) to
              * browse and compare available models.
@@ -1072,7 +1339,14 @@ private constructor(
              */
             fun image(image: JsonField<Image>) = apply { this.image = image }
 
-            /** Text, image, or file inputs to the model, used to generate a response */
+            /**
+             * Text, image, file, audio, or video inputs used to generate a response. Audio parts
+             * are accepted only in a user message's content array. For each `input_audio` part,
+             * supply exactly one of `audio_url` (a base64 data URL) or `file_id` (an uploaded audio
+             * file). Remote audio URLs are not supported. For video, set the same `execution` on
+             * `video_read` and each new `input_video_reference`. Use `file_id` for server execution
+             * or `video_id` for client execution.
+             */
             fun input(input: Input?) = input(JsonField.ofNullable(input))
 
             /** Alias for calling [Builder.input] with `input.orElse(null)`. */
@@ -1093,6 +1367,10 @@ private constructor(
             /** Alias for calling [input] with `Input.ofResponseInputItems(responseInputItems)`. */
             fun inputOfResponseInputItems(responseInputItems: List<ResponseInputItem>) =
                 input(Input.ofResponseInputItems(responseInputItems))
+
+            /** Alias for calling [input] with `Input.ofMediaInputItemList(mediaInputItemList)`. */
+            fun inputOfMediaInputItemList(mediaInputItemList: List<ResponseMediaInputItem>) =
+                input(Input.ofMediaInputItemList(mediaInputItemList))
 
             /**
              * A system (or developer) message inserted into the model's context. When used along
@@ -1225,6 +1503,21 @@ private constructor(
                     this.promptCacheRetention = promptCacheRetention
                 }
 
+            /** Configuration options for reasoning behavior. */
+            fun reasoning(reasoning: Reasoning?) = reasoning(JsonField.ofNullable(reasoning))
+
+            /** Alias for calling [Builder.reasoning] with `reasoning.orElse(null)`. */
+            fun reasoning(reasoning: Optional<Reasoning>) = reasoning(reasoning.getOrNull())
+
+            /**
+             * Sets [Builder.reasoning] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.reasoning] with a well-typed [Reasoning] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun reasoning(reasoning: JsonField<Reasoning>) = apply { this.reasoning = reasoning }
+
             /** A stable identifier used for safety monitoring and abuse detection. */
             fun safetyIdentifier(safetyIdentifier: String?) =
                 safetyIdentifier(JsonField.ofNullable(safetyIdentifier))
@@ -1281,6 +1574,167 @@ private constructor(
                 this.serviceTier = serviceTier
             }
 
+            /** A list of tools that the model may call while generating the response. */
+            fun tools(tools: List<Tool>?) = tools(JsonField.ofNullable(tools))
+
+            /** Alias for calling [Builder.tools] with `tools.orElse(null)`. */
+            fun tools(tools: Optional<List<Tool>>) = tools(tools.getOrNull())
+
+            /**
+             * Sets [Builder.tools] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.tools] with a well-typed `List<Tool>` value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun tools(tools: JsonField<List<Tool>>) = apply {
+                this.tools = tools.map { it.toMutableList() }
+            }
+
+            /**
+             * Adds a single [Tool] to [tools].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addTool(tool: Tool) = apply {
+                tools =
+                    (tools?.takeUnless { it.isMissing() } ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("tools", it).add(tool)
+                    }
+            }
+
+            /** Alias for calling [addTool] with `Tool.ofFunction(function)`. */
+            fun addTool(function: FunctionTool) = addTool(Tool.ofFunction(function))
+
+            /** Alias for calling [addTool] with `Tool.ofFileSearch(fileSearch)`. */
+            fun addTool(fileSearch: FileSearchTool) = addTool(Tool.ofFileSearch(fileSearch))
+
+            /**
+             * Alias for calling [addTool] with the following:
+             * ```java
+             * FileSearchTool.builder()
+             *     .vectorStoreIds(vectorStoreIds)
+             *     .build()
+             * ```
+             */
+            fun addFileSearchTool(vectorStoreIds: List<String>) =
+                addTool(FileSearchTool.builder().vectorStoreIds(vectorStoreIds).build())
+
+            /** Alias for calling [addTool] with `Tool.ofComputer(computer)`. */
+            fun addTool(computer: ComputerTool) = addTool(Tool.ofComputer(computer))
+
+            /** Alias for calling [addTool] with `Tool.ofComputerUsePreview(computerUsePreview)`. */
+            fun addTool(computerUsePreview: ComputerUsePreviewTool) =
+                addTool(Tool.ofComputerUsePreview(computerUsePreview))
+
+            /** Alias for calling [addTool] with `Tool.ofWebSearch(webSearch)`. */
+            fun addTool(webSearch: WebSearchTool) = addTool(Tool.ofWebSearch(webSearch))
+
+            /** Alias for calling [addTool] with `Tool.ofMcp(mcp)`. */
+            fun addTool(mcp: Tool.Mcp) = addTool(Tool.ofMcp(mcp))
+
+            /**
+             * Alias for calling [addTool] with the following:
+             * ```java
+             * Tool.Mcp.builder()
+             *     .serverLabel(serverLabel)
+             *     .build()
+             * ```
+             */
+            fun addMcpTool(serverLabel: String) =
+                addTool(Tool.Mcp.builder().serverLabel(serverLabel).build())
+
+            /** Alias for calling [addTool] with `Tool.ofCodeInterpreter(codeInterpreter)`. */
+            fun addTool(codeInterpreter: Tool.CodeInterpreter) =
+                addTool(Tool.ofCodeInterpreter(codeInterpreter))
+
+            /**
+             * Alias for calling [addTool] with the following:
+             * ```java
+             * Tool.CodeInterpreter.builder()
+             *     .container(container)
+             *     .build()
+             * ```
+             */
+            fun addCodeInterpreterTool(container: Tool.CodeInterpreter.Container) =
+                addTool(Tool.CodeInterpreter.builder().container(container).build())
+
+            /**
+             * Alias for calling [addCodeInterpreterTool] with
+             * `Tool.CodeInterpreter.Container.ofString(string)`.
+             */
+            fun addCodeInterpreterTool(string: String) =
+                addCodeInterpreterTool(Tool.CodeInterpreter.Container.ofString(string))
+
+            /**
+             * Alias for calling [addCodeInterpreterTool] with
+             * `Tool.CodeInterpreter.Container.ofCodeInterpreterToolAuto(codeInterpreterToolAuto)`.
+             */
+            fun addCodeInterpreterTool(
+                codeInterpreterToolAuto: Tool.CodeInterpreter.Container.CodeInterpreterToolAuto
+            ) =
+                addCodeInterpreterTool(
+                    Tool.CodeInterpreter.Container.ofCodeInterpreterToolAuto(
+                        codeInterpreterToolAuto
+                    )
+                )
+
+            /** Alias for calling [addTool] with `Tool.ofClock(clock)`. */
+            fun addTool(clock: ClockTool) = addTool(Tool.ofClock(clock))
+
+            /** Alias for calling [addTool] with `Tool.ofProgrammaticToolCalling()`. */
+            fun addToolProgrammaticToolCalling() = addTool(Tool.ofProgrammaticToolCalling())
+
+            /** Alias for calling [addTool] with `Tool.ofImageGeneration(imageGeneration)`. */
+            fun addTool(imageGeneration: Tool.ImageGeneration) =
+                addTool(Tool.ofImageGeneration(imageGeneration))
+
+            /** Alias for calling [addTool] with `Tool.ofLocalShell()`. */
+            fun addToolLocalShell() = addTool(Tool.ofLocalShell())
+
+            /** Alias for calling [addTool] with `Tool.ofShell(shell)`. */
+            fun addTool(shell: FunctionShellTool) = addTool(Tool.ofShell(shell))
+
+            /** Alias for calling [addTool] with `Tool.ofCustom(custom)`. */
+            fun addTool(custom: CustomTool) = addTool(Tool.ofCustom(custom))
+
+            /**
+             * Alias for calling [addTool] with the following:
+             * ```java
+             * CustomTool.builder()
+             *     .name(name)
+             *     .build()
+             * ```
+             */
+            fun addCustomTool(name: String) = addTool(CustomTool.builder().name(name).build())
+
+            /** Alias for calling [addTool] with `Tool.ofNamespace(namespace)`. */
+            fun addTool(namespace: NamespaceTool) = addTool(Tool.ofNamespace(namespace))
+
+            /** Alias for calling [addTool] with `Tool.ofSearch(search)`. */
+            fun addTool(search: ToolSearchTool) = addTool(Tool.ofSearch(search))
+
+            /** Alias for calling [addTool] with `Tool.ofWebSearchPreview(webSearchPreview)`. */
+            fun addTool(webSearchPreview: WebSearchPreviewTool) =
+                addTool(Tool.ofWebSearchPreview(webSearchPreview))
+
+            /** Alias for calling [addTool] with `Tool.ofApplyPatch(applyPatch)`. */
+            fun addTool(applyPatch: ApplyPatchTool) = addTool(Tool.ofApplyPatch(applyPatch))
+
+            /** Alias for calling [addTool] with `Tool.ofVideoRead(videoRead)`. */
+            fun addTool(videoRead: ResponseVideoReadTool) = addTool(Tool.ofVideoRead(videoRead))
+
+            /**
+             * Alias for calling [addTool] with the following:
+             * ```java
+             * ResponseVideoReadTool.builder()
+             *     .execution(execution)
+             *     .build()
+             * ```
+             */
+            fun addVideoReadTool(execution: ResponseVideoReadTool.Execution) =
+                addTool(ResponseVideoReadTool.builder().execution(execution).build())
+
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
                 putAllAdditionalProperties(additionalProperties)
@@ -1322,8 +1776,10 @@ private constructor(
                     promptCacheKey,
                     promptCacheOptions,
                     promptCacheRetention,
+                    reasoning,
                     safetyIdentifier,
                     serviceTier,
+                    (tools ?: JsonMissing.of()).map { it.toImmutable() },
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -1352,8 +1808,10 @@ private constructor(
             promptCacheKey()
             promptCacheOptions().ifPresent { it.validate() }
             promptCacheRetention().ifPresent { it.validate() }
+            reasoning().ifPresent { it.validate() }
             safetyIdentifier()
             serviceTier().ifPresent { it.validate() }
+            tools().ifPresent { it.forEach { it.validate() } }
             validated = true
         }
 
@@ -1381,8 +1839,10 @@ private constructor(
                 (if (promptCacheKey.asKnown().isPresent) 1 else 0) +
                 (promptCacheOptions.asKnown().getOrNull()?.validity() ?: 0) +
                 (promptCacheRetention.asKnown().getOrNull()?.validity() ?: 0) +
+                (reasoning.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (safetyIdentifier.asKnown().isPresent) 1 else 0) +
-                (serviceTier.asKnown().getOrNull()?.validity() ?: 0)
+                (serviceTier.asKnown().getOrNull()?.validity() ?: 0) +
+                (tools.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -1398,8 +1858,10 @@ private constructor(
                 promptCacheKey == other.promptCacheKey &&
                 promptCacheOptions == other.promptCacheOptions &&
                 promptCacheRetention == other.promptCacheRetention &&
+                reasoning == other.reasoning &&
                 safetyIdentifier == other.safetyIdentifier &&
                 serviceTier == other.serviceTier &&
+                tools == other.tools &&
                 additionalProperties == other.additionalProperties
         }
 
@@ -1413,8 +1875,10 @@ private constructor(
                 promptCacheKey,
                 promptCacheOptions,
                 promptCacheRetention,
+                reasoning,
                 safetyIdentifier,
                 serviceTier,
+                tools,
                 additionalProperties,
             )
         }
@@ -1422,11 +1886,11 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{model=$model, image=$image, input=$input, instructions=$instructions, previousResponseId=$previousResponseId, promptCacheKey=$promptCacheKey, promptCacheOptions=$promptCacheOptions, promptCacheRetention=$promptCacheRetention, safetyIdentifier=$safetyIdentifier, serviceTier=$serviceTier, additionalProperties=$additionalProperties}"
+            "Body{model=$model, image=$image, input=$input, instructions=$instructions, previousResponseId=$previousResponseId, promptCacheKey=$promptCacheKey, promptCacheOptions=$promptCacheOptions, promptCacheRetention=$promptCacheRetention, reasoning=$reasoning, safetyIdentifier=$safetyIdentifier, serviceTier=$serviceTier, tools=$tools, additionalProperties=$additionalProperties}"
     }
 
     /**
-     * Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a wide range of
+     * Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a wide range of
      * models with different capabilities, performance characteristics, and price points. Refer to
      * the [model guide](https://developers.openai.com/api/docs/models) to browse and compare
      * available models.
@@ -1448,6 +1912,8 @@ private constructor(
             @JvmField val GPT_6_ASTRA = of("gpt-6-astra")
 
             @JvmField val GPT_6_2_ASTRA = of("gpt-6.2-astra")
+
+            @JvmField val GPT_6_3_ASTRA = of("gpt-6.3-astra")
 
             @JvmField val GPT_6_1_SOL = of("gpt-6.1-sol")
 
@@ -2011,6 +2477,12 @@ private constructor(
 
             @JvmField val GPT_6_2_SOL_HEALTHCARE = of("gpt-6.2-sol-healthcare")
 
+            @JvmField val GPT_6_3_ASTRA_HEALTHCARE = of("gpt-6.3-astra-healthcare")
+
+            @JvmField val GPT_6_1_TERRA_HEALTHCARE = of("gpt-6.1-terra-healthcare")
+
+            @JvmField val GPT_6_LUNA_HEALTHCARE = of("gpt-6-luna-healthcare")
+
             @JvmStatic fun of(value: String) = Model(JsonField.of(value))
         }
 
@@ -2018,6 +2490,7 @@ private constructor(
         enum class Known {
             GPT_6_ASTRA,
             GPT_6_2_ASTRA,
+            GPT_6_3_ASTRA,
             GPT_6_1_SOL,
             GPT_6_2_SOL,
             GPT_6_1_TERRA,
@@ -2381,6 +2854,9 @@ private constructor(
             GPT_6_1_SOL_HEALTHCARE,
             GPT_6_2_ASTRA_HEALTHCARE,
             GPT_6_2_SOL_HEALTHCARE,
+            GPT_6_3_ASTRA_HEALTHCARE,
+            GPT_6_1_TERRA_HEALTHCARE,
+            GPT_6_LUNA_HEALTHCARE,
         }
 
         /**
@@ -2395,6 +2871,7 @@ private constructor(
         enum class Value {
             GPT_6_ASTRA,
             GPT_6_2_ASTRA,
+            GPT_6_3_ASTRA,
             GPT_6_1_SOL,
             GPT_6_2_SOL,
             GPT_6_1_TERRA,
@@ -2758,6 +3235,9 @@ private constructor(
             GPT_6_1_SOL_HEALTHCARE,
             GPT_6_2_ASTRA_HEALTHCARE,
             GPT_6_2_SOL_HEALTHCARE,
+            GPT_6_3_ASTRA_HEALTHCARE,
+            GPT_6_1_TERRA_HEALTHCARE,
+            GPT_6_LUNA_HEALTHCARE,
             /** An enum member indicating that [Model] was instantiated with an unknown value. */
             _UNKNOWN,
         }
@@ -2773,6 +3253,7 @@ private constructor(
             when (this) {
                 GPT_6_ASTRA -> Value.GPT_6_ASTRA
                 GPT_6_2_ASTRA -> Value.GPT_6_2_ASTRA
+                GPT_6_3_ASTRA -> Value.GPT_6_3_ASTRA
                 GPT_6_1_SOL -> Value.GPT_6_1_SOL
                 GPT_6_2_SOL -> Value.GPT_6_2_SOL
                 GPT_6_1_TERRA -> Value.GPT_6_1_TERRA
@@ -2887,6 +3368,9 @@ private constructor(
                 GPT_6_1_SOL_HEALTHCARE -> Value.GPT_6_1_SOL_HEALTHCARE
                 GPT_6_2_ASTRA_HEALTHCARE -> Value.GPT_6_2_ASTRA_HEALTHCARE
                 GPT_6_2_SOL_HEALTHCARE -> Value.GPT_6_2_SOL_HEALTHCARE
+                GPT_6_3_ASTRA_HEALTHCARE -> Value.GPT_6_3_ASTRA_HEALTHCARE
+                GPT_6_1_TERRA_HEALTHCARE -> Value.GPT_6_1_TERRA_HEALTHCARE
+                GPT_6_LUNA_HEALTHCARE -> Value.GPT_6_LUNA_HEALTHCARE
                 else -> Value._UNKNOWN
             }
 
@@ -2903,6 +3387,7 @@ private constructor(
             when (this) {
                 GPT_6_ASTRA -> Known.GPT_6_ASTRA
                 GPT_6_2_ASTRA -> Known.GPT_6_2_ASTRA
+                GPT_6_3_ASTRA -> Known.GPT_6_3_ASTRA
                 GPT_6_1_SOL -> Known.GPT_6_1_SOL
                 GPT_6_2_SOL -> Known.GPT_6_2_SOL
                 GPT_6_1_TERRA -> Known.GPT_6_1_TERRA
@@ -3017,6 +3502,9 @@ private constructor(
                 GPT_6_1_SOL_HEALTHCARE -> Known.GPT_6_1_SOL_HEALTHCARE
                 GPT_6_2_ASTRA_HEALTHCARE -> Known.GPT_6_2_ASTRA_HEALTHCARE
                 GPT_6_2_SOL_HEALTHCARE -> Known.GPT_6_2_SOL_HEALTHCARE
+                GPT_6_3_ASTRA_HEALTHCARE -> Known.GPT_6_3_ASTRA_HEALTHCARE
+                GPT_6_1_TERRA_HEALTHCARE -> Known.GPT_6_1_TERRA_HEALTHCARE
+                GPT_6_LUNA_HEALTHCARE -> Known.GPT_6_LUNA_HEALTHCARE
                 else -> throw OpenAIInvalidDataException("Unknown Model: $value")
             }
 
@@ -3434,33 +3922,53 @@ private constructor(
             "Image{contextCompression=$contextCompression, additionalProperties=$additionalProperties}"
     }
 
-    /** Text, image, or file inputs to the model, used to generate a response */
+    /**
+     * Text, image, file, audio, or video inputs used to generate a response. Audio parts are
+     * accepted only in a user message's content array. For each `input_audio` part, supply exactly
+     * one of `audio_url` (a base64 data URL) or `file_id` (an uploaded audio file). Remote audio
+     * URLs are not supported. For video, set the same `execution` on `video_read` and each new
+     * `input_video_reference`. Use `file_id` for server execution or `video_id` for client
+     * execution.
+     */
     @JsonDeserialize(using = Input.Deserializer::class)
     @JsonSerialize(using = Input.Serializer::class)
     class Input
     private constructor(
         private val string: String? = null,
         private val responseInputItems: List<ResponseInputItem>? = null,
+        private val mediaInputItemList: List<ResponseMediaInputItem>? = null,
         private val _json: JsonValue? = null,
     ) {
 
-        /** A text input to the model, equivalent to a text input with the `user` role. */
         fun string(): Optional<String> = Optional.ofNullable(string)
 
-        /** A list of one or many input items to the model, containing different content types. */
         fun responseInputItems(): Optional<List<ResponseInputItem>> =
             Optional.ofNullable(responseInputItems)
+
+        /**
+         * An input item for response creation or compaction, including user media and replay of
+         * client or hosted video reads.
+         */
+        fun mediaInputItemList(): Optional<List<ResponseMediaInputItem>> =
+            Optional.ofNullable(mediaInputItemList)
 
         fun isString(): Boolean = string != null
 
         fun isResponseInputItems(): Boolean = responseInputItems != null
 
-        /** A text input to the model, equivalent to a text input with the `user` role. */
+        fun isMediaInputItemList(): Boolean = mediaInputItemList != null
+
         fun asString(): String = string.getOrThrow("string")
 
-        /** A list of one or many input items to the model, containing different content types. */
         fun asResponseInputItems(): List<ResponseInputItem> =
             responseInputItems.getOrThrow("responseInputItems")
+
+        /**
+         * An input item for response creation or compaction, including user media and replay of
+         * client or hosted video reads.
+         */
+        fun asMediaInputItemList(): List<ResponseMediaInputItem> =
+            mediaInputItemList.getOrThrow("mediaInputItemList")
 
         fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -3497,6 +4005,7 @@ private constructor(
             when {
                 string != null -> visitor.visitString(string)
                 responseInputItems != null -> visitor.visitResponseInputItems(responseInputItems)
+                mediaInputItemList != null -> visitor.visitMediaInputItemList(mediaInputItemList)
                 else -> visitor.unknown(_json)
             }
 
@@ -3524,6 +4033,12 @@ private constructor(
                         responseInputItems: List<ResponseInputItem>
                     ) {
                         responseInputItems.forEach { it.validate() }
+                    }
+
+                    override fun visitMediaInputItemList(
+                        mediaInputItemList: List<ResponseMediaInputItem>
+                    ) {
+                        mediaInputItemList.forEach { it.validate() }
                     }
                 }
             )
@@ -3554,6 +4069,10 @@ private constructor(
                         responseInputItems: List<ResponseInputItem>
                     ) = responseInputItems.sumOf { it.validity().toInt() }
 
+                    override fun visitMediaInputItemList(
+                        mediaInputItemList: List<ResponseMediaInputItem>
+                    ) = mediaInputItemList.sumOf { it.validity().toInt() }
+
                     override fun unknown(json: JsonValue?) = 0
                 }
             )
@@ -3566,45 +4085,58 @@ private constructor(
             return other is Input &&
                 string == other.string &&
                 responseInputItems == other.responseInputItems &&
-                (string != null || responseInputItems != null || _json == other._json)
+                mediaInputItemList == other.mediaInputItemList &&
+                (string != null ||
+                    responseInputItems != null ||
+                    mediaInputItemList != null ||
+                    _json == other._json)
         }
 
         override fun hashCode(): Int =
-            if (string == null && responseInputItems == null) Objects.hash(_json)
-            else Objects.hash(string, responseInputItems)
+            if (string == null && responseInputItems == null && mediaInputItemList == null)
+                Objects.hash(_json)
+            else Objects.hash(string, responseInputItems, mediaInputItemList)
 
         override fun toString(): String =
             when {
                 string != null -> "Input{string=$string}"
                 responseInputItems != null -> "Input{responseInputItems=$responseInputItems}"
+                mediaInputItemList != null -> "Input{mediaInputItemList=$mediaInputItemList}"
                 _json != null -> "Input{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid Input")
             }
 
         companion object {
 
-            /** A text input to the model, equivalent to a text input with the `user` role. */
             @JvmStatic fun ofString(string: String) = Input(string = string)
 
-            /**
-             * A list of one or many input items to the model, containing different content types.
-             */
             @JvmStatic
             fun ofResponseInputItems(responseInputItems: List<ResponseInputItem>) =
                 Input(responseInputItems = responseInputItems.toImmutable())
+
+            /**
+             * An input item for response creation or compaction, including user media and replay of
+             * client or hosted video reads.
+             */
+            @JvmStatic
+            fun ofMediaInputItemList(mediaInputItemList: List<ResponseMediaInputItem>) =
+                Input(mediaInputItemList = mediaInputItemList.toImmutable())
         }
 
         /** An interface that defines how to map each variant of [Input] to a value of type [T]. */
         interface Visitor<out T> {
 
-            /** A text input to the model, equivalent to a text input with the `user` role. */
             fun visitString(string: String): T = unknown(JsonValue.from(string))
 
-            /**
-             * A list of one or many input items to the model, containing different content types.
-             */
             fun visitResponseInputItems(responseInputItems: List<ResponseInputItem>): T =
                 unknown(JsonValue.from(responseInputItems))
+
+            /**
+             * An input item for response creation or compaction, including user media and replay of
+             * client or hosted video reads.
+             */
+            fun visitMediaInputItemList(mediaInputItemList: List<ResponseMediaInputItem>): T =
+                unknown(JsonValue.from(mediaInputItemList))
 
             /**
              * Maps an unknown variant of [Input] to a value of type [T].
@@ -3628,6 +4160,19 @@ private constructor(
             override fun ObjectCodec.deserialize(node: JsonNode): Input {
                 val json = JsonValue.fromJsonNode(node)
 
+                if (node.isArray) {
+
+                    val items = ResponseMediaInputItem.Deserializer().deserializeList(this, node)
+                    if (items.all { it.isValid() }) {
+
+                        return if (items.all { it.isInput() }) {
+                            Input(responseInputItems = items.map { it.asInput() }, _json = json)
+                        } else {
+                            Input(mediaInputItemList = items, _json = json)
+                        }
+                    }
+                }
+
                 val bestMatches =
                     sequenceOf(
                             tryDeserialize(node, jacksonTypeRef<String>())?.let {
@@ -3636,6 +4181,8 @@ private constructor(
                             tryDeserialize(node, jacksonTypeRef<List<ResponseInputItem>>())?.let {
                                 Input(responseInputItems = it, _json = json)
                             },
+                            tryDeserialize(node, jacksonTypeRef<List<ResponseMediaInputItem>>())
+                                ?.let { Input(mediaInputItemList = it, _json = json) },
                         )
                         .filterNotNull()
                         .allMaxBy { it.validity() }
@@ -3664,6 +4211,8 @@ private constructor(
                     value.string != null -> generator.writeObject(value.string)
                     value.responseInputItems != null ->
                         generator.writeObject(value.responseInputItems)
+                    value.mediaInputItemList != null ->
+                        generator.writeObject(value.mediaInputItemList)
                     value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid Input")
                 }

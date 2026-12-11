@@ -42,7 +42,7 @@ internal class ChatCompletionServiceAsyncTest {
                             .name("name")
                             .build()
                     )
-                    .model(ChatModel.GPT_6_2_ASTRA)
+                    .model(ChatModel.GPT_6_3_ASTRA)
                     .audio(
                         ChatCompletionAudioParam.builder()
                             .format(ChatCompletionAudioParam.Format.WAV)

@@ -71,7 +71,7 @@ internal class ResponseServiceTest {
                             .putAdditionalProperty("foo", JsonValue.from("string"))
                             .build()
                     )
-                    .model("gpt-6.2-astra")
+                    .model("gpt-6.3-astra")
                     .moderation(
                         ResponseCreateParams.Moderation.builder()
                             .model("model")
@@ -124,6 +124,17 @@ internal class ResponseServiceTest {
                         Reasoning.builder()
                             .context(Reasoning.Context.AUTO)
                             .effort(ReasoningEffort.NONE)
+                            .experimental(
+                                Reasoning.Experimental.builder()
+                                    .persistent(
+                                        Reasoning.Experimental.Persistent.builder()
+                                            .deadline(
+                                                Reasoning.Experimental.Persistent.Deadline._24H
+                                            )
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .generateSummary(Reasoning.GenerateSummary.AUTO)
                             .mode(Reasoning.Mode.STANDARD)
                             .summary(Reasoning.Summary.AUTO)
@@ -261,8 +272,48 @@ internal class ResponseServiceTest {
                             .build()
                     )
                     .promptCacheRetention(ResponseCompactParams.PromptCacheRetention.IN_MEMORY)
+                    .reasoning(
+                        Reasoning.builder()
+                            .context(Reasoning.Context.AUTO)
+                            .effort(ReasoningEffort.NONE)
+                            .experimental(
+                                Reasoning.Experimental.builder()
+                                    .persistent(
+                                        Reasoning.Experimental.Persistent.builder()
+                                            .deadline(
+                                                Reasoning.Experimental.Persistent.Deadline._24H
+                                            )
+                                            .build()
+                                    )
+                                    .build()
+                            )
+                            .generateSummary(Reasoning.GenerateSummary.AUTO)
+                            .mode(Reasoning.Mode.STANDARD)
+                            .summary(Reasoning.Summary.AUTO)
+                            .build()
+                    )
                     .safetyIdentifier("safety_identifier")
                     .serviceTier(ResponseCompactParams.ServiceTier.AUTO)
+                    .addTool(
+                        FunctionTool.builder()
+                            .name("name")
+                            .parameters(
+                                FunctionTool.Parameters.builder()
+                                    .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                    .build()
+                            )
+                            .strict(true)
+                            .addAllowedCaller(FunctionTool.AllowedCaller.DIRECT)
+                            .async(true)
+                            .deferLoading(true)
+                            .description("description")
+                            .outputSchema(
+                                FunctionTool.OutputSchema.builder()
+                                    .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                    .build()
+                            )
+                            .build()
+                    )
                     .build()
             )
 

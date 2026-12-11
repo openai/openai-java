@@ -23,7 +23,7 @@ internal class ChatCompletionCreateParamsTest {
                     .name("name")
                     .build()
             )
-            .model(ChatModel.GPT_6_2_ASTRA)
+            .model(ChatModel.GPT_6_3_ASTRA)
             .audio(
                 ChatCompletionAudioParam.builder()
                     .format(ChatCompletionAudioParam.Format.WAV)
@@ -158,7 +158,7 @@ internal class ChatCompletionCreateParamsTest {
                         .name("name")
                         .build()
                 )
-                .model(ChatModel.GPT_6_2_ASTRA)
+                .model(ChatModel.GPT_6_3_ASTRA)
                 .audio(
                     ChatCompletionAudioParam.builder()
                         .format(ChatCompletionAudioParam.Format.WAV)
@@ -294,7 +294,7 @@ internal class ChatCompletionCreateParamsTest {
                         .build()
                 )
             )
-        assertThat(body.modelOrThrow()).isEqualTo(ChatModel.GPT_6_2_ASTRA)
+        assertThat(body.modelOrThrow()).isEqualTo(ChatModel.GPT_6_3_ASTRA)
         assertThat(body.audio())
             .contains(
                 ChatCompletionAudioParam.builder()
@@ -458,7 +458,7 @@ internal class ChatCompletionCreateParamsTest {
                         .content("Say hello in one sentence.")
                         .build()
                 )
-                .model(ChatModel.GPT_6_2_ASTRA)
+                .model(ChatModel.GPT_6_3_ASTRA)
                 .build()
 
         val body = params._body()
@@ -471,6 +471,6 @@ internal class ChatCompletionCreateParamsTest {
                         .build()
                 )
             )
-        assertThat(body.modelOrThrow()).isEqualTo(ChatModel.GPT_6_2_ASTRA)
+        assertThat(body.modelOrThrow()).isEqualTo(ChatModel.GPT_6_3_ASTRA)
     }
 }

@@ -44,6 +44,7 @@ private constructor(
     private val webSearch: BetaWebSearchTool? = null,
     private val mcp: Mcp? = null,
     private val codeInterpreter: CodeInterpreter? = null,
+    private val clock: BetaClockTool? = null,
     private val programmaticToolCalling: JsonValue? = null,
     private val imageGeneration: ImageGeneration? = null,
     private val localShell: JsonValue? = null,
@@ -53,6 +54,7 @@ private constructor(
     private val toolSearch: BetaToolSearchTool? = null,
     private val webSearchPreview: BetaWebSearchPreviewTool? = null,
     private val applyPatch: BetaApplyPatchTool? = null,
+    private val videoRead: BetaResponseVideoReadTool? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -96,6 +98,8 @@ private constructor(
     /** A tool that runs Python code to help generate a response to a prompt. */
     fun codeInterpreter(): Optional<CodeInterpreter> = Optional.ofNullable(codeInterpreter)
 
+    fun clock(): Optional<BetaClockTool> = Optional.ofNullable(clock)
+
     fun programmaticToolCalling(): Optional<JsonValue> =
         Optional.ofNullable(programmaticToolCalling)
 
@@ -130,6 +134,26 @@ private constructor(
     /** Allows the assistant to create, delete, or update files using unified diffs. */
     fun applyPatch(): Optional<BetaApplyPatchTool> = Optional.ofNullable(applyPatch)
 
+    /**
+     * Reads metadata, frames, and audio from video references in user messages. Supply this tool
+     * once. Set `execution` on the tool and each new reference to the same value. With `server`,
+     * supply a Files API `file_id` on the reference. The service performs reads and includes calls
+     * and their outputs in the response. With `client`, supply a local `video_id` and fulfill the
+     * returned calls. Hosted reads require unrestricted processing and cannot be combined with
+     * tools that require a client handoff. In the beta Responses API, hosted reads also cannot be
+     * combined with `multi_agent.enabled: true`. Both modes support response creation and
+     * compaction. Neither mode supports Conversations, signed assistant history, or input token
+     * counting. Background requests require `store: false` and inline history without
+     * `previous_response_id`. For client reads with `store: true`, send the matching tool outputs
+     * with `previous_response_id` set to the response that requested them. With stateless HTTP,
+     * replay prior input and response items in order before appending the tool outputs. For hosted
+     * replay, include the original video reference and completed calls with their matching results
+     * in order. On a WebSocket connection, use `previous_response_id` on that same connection to
+     * continue an unstored response. The combined inline image and audio data in `input`, including
+     * data URL prefixes and encoded bytes, must be less than 512 MiB per request.
+     */
+    fun videoRead(): Optional<BetaResponseVideoReadTool> = Optional.ofNullable(videoRead)
+
     fun isFunction(): Boolean = function != null
 
     fun isFileSearch(): Boolean = fileSearch != null
@@ -143,6 +167,8 @@ private constructor(
     fun isMcp(): Boolean = mcp != null
 
     fun isCodeInterpreter(): Boolean = codeInterpreter != null
+
+    fun isClock(): Boolean = clock != null
 
     fun isProgrammaticToolCalling(): Boolean = programmaticToolCalling != null
 
@@ -161,6 +187,8 @@ private constructor(
     fun isWebSearchPreview(): Boolean = webSearchPreview != null
 
     fun isApplyPatch(): Boolean = applyPatch != null
+
+    fun isVideoRead(): Boolean = videoRead != null
 
     /**
      * Defines a function in your own code the model can choose to call. Learn more about
@@ -202,6 +230,8 @@ private constructor(
     /** A tool that runs Python code to help generate a response to a prompt. */
     fun asCodeInterpreter(): CodeInterpreter = codeInterpreter.getOrThrow("codeInterpreter")
 
+    fun asClock(): BetaClockTool = clock.getOrThrow("clock")
+
     fun asProgrammaticToolCalling(): JsonValue =
         programmaticToolCalling.getOrThrow("programmaticToolCalling")
 
@@ -235,6 +265,26 @@ private constructor(
 
     /** Allows the assistant to create, delete, or update files using unified diffs. */
     fun asApplyPatch(): BetaApplyPatchTool = applyPatch.getOrThrow("applyPatch")
+
+    /**
+     * Reads metadata, frames, and audio from video references in user messages. Supply this tool
+     * once. Set `execution` on the tool and each new reference to the same value. With `server`,
+     * supply a Files API `file_id` on the reference. The service performs reads and includes calls
+     * and their outputs in the response. With `client`, supply a local `video_id` and fulfill the
+     * returned calls. Hosted reads require unrestricted processing and cannot be combined with
+     * tools that require a client handoff. In the beta Responses API, hosted reads also cannot be
+     * combined with `multi_agent.enabled: true`. Both modes support response creation and
+     * compaction. Neither mode supports Conversations, signed assistant history, or input token
+     * counting. Background requests require `store: false` and inline history without
+     * `previous_response_id`. For client reads with `store: true`, send the matching tool outputs
+     * with `previous_response_id` set to the response that requested them. With stateless HTTP,
+     * replay prior input and response items in order before appending the tool outputs. For hosted
+     * replay, include the original video reference and completed calls with their matching results
+     * in order. On a WebSocket connection, use `previous_response_id` on that same connection to
+     * continue an unstored response. The combined inline image and audio data in `input`, including
+     * data URL prefixes and encoded bytes, must be less than 512 MiB per request.
+     */
+    fun asVideoRead(): BetaResponseVideoReadTool = videoRead.getOrThrow("videoRead")
 
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -276,6 +326,7 @@ private constructor(
             webSearch != null -> visitor.visitWebSearch(webSearch)
             mcp != null -> visitor.visitMcp(mcp)
             codeInterpreter != null -> visitor.visitCodeInterpreter(codeInterpreter)
+            clock != null -> visitor.visitClock(clock)
             programmaticToolCalling != null ->
                 visitor.visitProgrammaticToolCalling(programmaticToolCalling)
             imageGeneration != null -> visitor.visitImageGeneration(imageGeneration)
@@ -286,6 +337,7 @@ private constructor(
             toolSearch != null -> visitor.visitToolSearch(toolSearch)
             webSearchPreview != null -> visitor.visitWebSearchPreview(webSearchPreview)
             applyPatch != null -> visitor.visitApplyPatch(applyPatch)
+            videoRead != null -> visitor.visitVideoRead(videoRead)
             else -> visitor.unknown(_json)
         }
 
@@ -336,6 +388,10 @@ private constructor(
                     codeInterpreter.validate()
                 }
 
+                override fun visitClock(clock: BetaClockTool) {
+                    clock.validate()
+                }
+
                 override fun visitProgrammaticToolCalling(programmaticToolCalling: JsonValue) {
                     programmaticToolCalling.let {
                         if (it != JsonValue.from(mapOf("type" to "programmatic_tool_calling"))) {
@@ -383,6 +439,10 @@ private constructor(
                 override fun visitApplyPatch(applyPatch: BetaApplyPatchTool) {
                     applyPatch.validate()
                 }
+
+                override fun visitVideoRead(videoRead: BetaResponseVideoReadTool) {
+                    videoRead.validate()
+                }
             }
         )
         validated = true
@@ -422,6 +482,8 @@ private constructor(
                 override fun visitCodeInterpreter(codeInterpreter: CodeInterpreter) =
                     codeInterpreter.validity()
 
+                override fun visitClock(clock: BetaClockTool) = clock.validity()
+
                 override fun visitProgrammaticToolCalling(programmaticToolCalling: JsonValue) =
                     programmaticToolCalling.let {
                         if (it == JsonValue.from(mapOf("type" to "programmatic_tool_calling"))) 1
@@ -449,6 +511,9 @@ private constructor(
 
                 override fun visitApplyPatch(applyPatch: BetaApplyPatchTool) = applyPatch.validity()
 
+                override fun visitVideoRead(videoRead: BetaResponseVideoReadTool) =
+                    videoRead.validity()
+
                 override fun unknown(json: JsonValue?) = 0
             }
         )
@@ -466,6 +531,7 @@ private constructor(
             webSearch == other.webSearch &&
             mcp == other.mcp &&
             codeInterpreter == other.codeInterpreter &&
+            clock == other.clock &&
             programmaticToolCalling == other.programmaticToolCalling &&
             imageGeneration == other.imageGeneration &&
             localShell == other.localShell &&
@@ -475,6 +541,7 @@ private constructor(
             toolSearch == other.toolSearch &&
             webSearchPreview == other.webSearchPreview &&
             applyPatch == other.applyPatch &&
+            videoRead == other.videoRead &&
             (function != null ||
                 fileSearch != null ||
                 computer != null ||
@@ -482,6 +549,7 @@ private constructor(
                 webSearch != null ||
                 mcp != null ||
                 codeInterpreter != null ||
+                clock != null ||
                 programmaticToolCalling != null ||
                 imageGeneration != null ||
                 localShell != null ||
@@ -491,6 +559,7 @@ private constructor(
                 toolSearch != null ||
                 webSearchPreview != null ||
                 applyPatch != null ||
+                videoRead != null ||
                 _json == other._json)
     }
 
@@ -503,6 +572,7 @@ private constructor(
                 webSearch == null &&
                 mcp == null &&
                 codeInterpreter == null &&
+                clock == null &&
                 programmaticToolCalling == null &&
                 imageGeneration == null &&
                 localShell == null &&
@@ -511,7 +581,8 @@ private constructor(
                 namespace == null &&
                 toolSearch == null &&
                 webSearchPreview == null &&
-                applyPatch == null
+                applyPatch == null &&
+                videoRead == null
         )
             Objects.hash(_json)
         else
@@ -523,6 +594,7 @@ private constructor(
                 webSearch,
                 mcp,
                 codeInterpreter,
+                clock,
                 programmaticToolCalling,
                 imageGeneration,
                 localShell,
@@ -532,6 +604,7 @@ private constructor(
                 toolSearch,
                 webSearchPreview,
                 applyPatch,
+                videoRead,
             )
 
     override fun toString(): String =
@@ -543,6 +616,7 @@ private constructor(
             webSearch != null -> "BetaTool{webSearch=$webSearch}"
             mcp != null -> "BetaTool{mcp=$mcp}"
             codeInterpreter != null -> "BetaTool{codeInterpreter=$codeInterpreter}"
+            clock != null -> "BetaTool{clock=$clock}"
             programmaticToolCalling != null ->
                 "BetaTool{programmaticToolCalling=$programmaticToolCalling}"
             imageGeneration != null -> "BetaTool{imageGeneration=$imageGeneration}"
@@ -553,6 +627,7 @@ private constructor(
             toolSearch != null -> "BetaTool{toolSearch=$toolSearch}"
             webSearchPreview != null -> "BetaTool{webSearchPreview=$webSearchPreview}"
             applyPatch != null -> "BetaTool{applyPatch=$applyPatch}"
+            videoRead != null -> "BetaTool{videoRead=$videoRead}"
             _json != null -> "BetaTool{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid BetaTool")
         }
@@ -604,6 +679,8 @@ private constructor(
         fun ofCodeInterpreter(codeInterpreter: CodeInterpreter) =
             BetaTool(codeInterpreter = codeInterpreter)
 
+        @JvmStatic fun ofClock(clock: BetaClockTool) = BetaTool(clock = clock)
+
         @JvmStatic
         fun ofProgrammaticToolCalling() =
             BetaTool(
@@ -647,6 +724,28 @@ private constructor(
         /** Allows the assistant to create, delete, or update files using unified diffs. */
         @JvmStatic
         fun ofApplyPatch(applyPatch: BetaApplyPatchTool) = BetaTool(applyPatch = applyPatch)
+
+        /**
+         * Reads metadata, frames, and audio from video references in user messages. Supply this
+         * tool once. Set `execution` on the tool and each new reference to the same value. With
+         * `server`, supply a Files API `file_id` on the reference. The service performs reads and
+         * includes calls and their outputs in the response. With `client`, supply a local
+         * `video_id` and fulfill the returned calls. Hosted reads require unrestricted processing
+         * and cannot be combined with tools that require a client handoff. In the beta Responses
+         * API, hosted reads also cannot be combined with `multi_agent.enabled: true`. Both modes
+         * support response creation and compaction. Neither mode supports Conversations, signed
+         * assistant history, or input token counting. Background requests require `store: false`
+         * and inline history without `previous_response_id`. For client reads with `store: true`,
+         * send the matching tool outputs with `previous_response_id` set to the response that
+         * requested them. With stateless HTTP, replay prior input and response items in order
+         * before appending the tool outputs. For hosted replay, include the original video
+         * reference and completed calls with their matching results in order. On a WebSocket
+         * connection, use `previous_response_id` on that same connection to continue an unstored
+         * response. The combined inline image and audio data in `input`, including data URL
+         * prefixes and encoded bytes, must be less than 512 MiB per request.
+         */
+        @JvmStatic
+        fun ofVideoRead(videoRead: BetaResponseVideoReadTool) = BetaTool(videoRead = videoRead)
     }
 
     /** An interface that defines how to map each variant of [BetaTool] to a value of type [T]. */
@@ -694,6 +793,8 @@ private constructor(
         fun visitCodeInterpreter(codeInterpreter: CodeInterpreter): T =
             unknown(JsonValue.from(codeInterpreter))
 
+        fun visitClock(clock: BetaClockTool): T = unknown(JsonValue.from(clock))
+
         fun visitProgrammaticToolCalling(programmaticToolCalling: JsonValue): T =
             unknown(JsonValue.from(programmaticToolCalling))
 
@@ -728,6 +829,28 @@ private constructor(
 
         /** Allows the assistant to create, delete, or update files using unified diffs. */
         fun visitApplyPatch(applyPatch: BetaApplyPatchTool): T = unknown(JsonValue.from(applyPatch))
+
+        /**
+         * Reads metadata, frames, and audio from video references in user messages. Supply this
+         * tool once. Set `execution` on the tool and each new reference to the same value. With
+         * `server`, supply a Files API `file_id` on the reference. The service performs reads and
+         * includes calls and their outputs in the response. With `client`, supply a local
+         * `video_id` and fulfill the returned calls. Hosted reads require unrestricted processing
+         * and cannot be combined with tools that require a client handoff. In the beta Responses
+         * API, hosted reads also cannot be combined with `multi_agent.enabled: true`. Both modes
+         * support response creation and compaction. Neither mode supports Conversations, signed
+         * assistant history, or input token counting. Background requests require `store: false`
+         * and inline history without `previous_response_id`. For client reads with `store: true`,
+         * send the matching tool outputs with `previous_response_id` set to the response that
+         * requested them. With stateless HTTP, replay prior input and response items in order
+         * before appending the tool outputs. For hosted replay, include the original video
+         * reference and completed calls with their matching results in order. On a WebSocket
+         * connection, use `previous_response_id` on that same connection to continue an unstored
+         * response. The combined inline image and audio data in `input`, including data URL
+         * prefixes and encoded bytes, must be less than 512 MiB per request.
+         */
+        fun visitVideoRead(videoRead: BetaResponseVideoReadTool): T =
+            unknown(JsonValue.from(videoRead))
 
         /**
          * Maps an unknown variant of [BetaTool] to a value of type [T].
@@ -782,6 +905,11 @@ private constructor(
                         BetaTool(codeInterpreter = it, _json = json)
                     } ?: BetaTool(_json = json)
                 }
+                "clock" -> {
+                    return tryDeserialize(node, jacksonTypeRef<BetaClockTool>())?.let {
+                        BetaTool(clock = it, _json = json)
+                    } ?: BetaTool(_json = json)
+                }
                 "programmatic_tool_calling" -> {
                     return tryDeserialize(node, jacksonTypeRef<JsonValue>())
                         ?.let { BetaTool(programmaticToolCalling = it, _json = json) }
@@ -820,6 +948,11 @@ private constructor(
                 "apply_patch" -> {
                     return tryDeserialize(node, jacksonTypeRef<BetaApplyPatchTool>())?.let {
                         BetaTool(applyPatch = it, _json = json)
+                    } ?: BetaTool(_json = json)
+                }
+                "video_read" -> {
+                    return tryDeserialize(node, jacksonTypeRef<BetaResponseVideoReadTool>())?.let {
+                        BetaTool(videoRead = it, _json = json)
                     } ?: BetaTool(_json = json)
                 }
             }
@@ -863,6 +996,7 @@ private constructor(
                 value.webSearch != null -> generator.writeObject(value.webSearch)
                 value.mcp != null -> generator.writeObject(value.mcp)
                 value.codeInterpreter != null -> generator.writeObject(value.codeInterpreter)
+                value.clock != null -> generator.writeObject(value.clock)
                 value.programmaticToolCalling != null ->
                     generator.writeObject(value.programmaticToolCalling)
                 value.imageGeneration != null -> generator.writeObject(value.imageGeneration)
@@ -873,6 +1007,7 @@ private constructor(
                 value.toolSearch != null -> generator.writeObject(value.toolSearch)
                 value.webSearchPreview != null -> generator.writeObject(value.webSearchPreview)
                 value.applyPatch != null -> generator.writeObject(value.applyPatch)
+                value.videoRead != null -> generator.writeObject(value.videoRead)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid BetaTool")
             }

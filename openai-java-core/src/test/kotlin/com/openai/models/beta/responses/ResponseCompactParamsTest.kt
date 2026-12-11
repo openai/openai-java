@@ -2,7 +2,9 @@
 
 package com.openai.models.beta.responses
 
+import com.openai.core.JsonValue
 import com.openai.core.http.Headers
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -29,8 +31,50 @@ internal class ResponseCompactParamsTest {
                     .build()
             )
             .promptCacheRetention(ResponseCompactParams.PromptCacheRetention.IN_MEMORY)
+            .reasoning(
+                ResponseCompactParams.Reasoning.builder()
+                    .context(ResponseCompactParams.Reasoning.Context.AUTO)
+                    .effort(ResponseCompactParams.Reasoning.Effort.NONE)
+                    .experimental(
+                        ResponseCompactParams.Reasoning.Experimental.builder()
+                            .persistent(
+                                ResponseCompactParams.Reasoning.Experimental.Persistent.builder()
+                                    .deadline(
+                                        ResponseCompactParams.Reasoning.Experimental.Persistent
+                                            .Deadline
+                                            ._24H
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .generateSummary(ResponseCompactParams.Reasoning.GenerateSummary.AUTO)
+                    .mode(ResponseCompactParams.Reasoning.Mode.STANDARD)
+                    .summary(ResponseCompactParams.Reasoning.Summary.AUTO)
+                    .build()
+            )
             .safetyIdentifier("safety_identifier")
             .serviceTier(ResponseCompactParams.ServiceTier.AUTO)
+            .addTool(
+                BetaFunctionTool.builder()
+                    .name("name")
+                    .parameters(
+                        BetaFunctionTool.Parameters.builder()
+                            .putAdditionalProperty("foo", JsonValue.from("bar"))
+                            .build()
+                    )
+                    .strict(true)
+                    .addAllowedCaller(BetaFunctionTool.AllowedCaller.DIRECT)
+                    .async(true)
+                    .deferLoading(true)
+                    .description("description")
+                    .outputSchema(
+                        BetaFunctionTool.OutputSchema.builder()
+                            .putAdditionalProperty("foo", JsonValue.from("bar"))
+                            .build()
+                    )
+                    .build()
+            )
             .build()
     }
 
@@ -56,8 +100,51 @@ internal class ResponseCompactParamsTest {
                         .build()
                 )
                 .promptCacheRetention(ResponseCompactParams.PromptCacheRetention.IN_MEMORY)
+                .reasoning(
+                    ResponseCompactParams.Reasoning.builder()
+                        .context(ResponseCompactParams.Reasoning.Context.AUTO)
+                        .effort(ResponseCompactParams.Reasoning.Effort.NONE)
+                        .experimental(
+                            ResponseCompactParams.Reasoning.Experimental.builder()
+                                .persistent(
+                                    ResponseCompactParams.Reasoning.Experimental.Persistent
+                                        .builder()
+                                        .deadline(
+                                            ResponseCompactParams.Reasoning.Experimental.Persistent
+                                                .Deadline
+                                                ._24H
+                                        )
+                                        .build()
+                                )
+                                .build()
+                        )
+                        .generateSummary(ResponseCompactParams.Reasoning.GenerateSummary.AUTO)
+                        .mode(ResponseCompactParams.Reasoning.Mode.STANDARD)
+                        .summary(ResponseCompactParams.Reasoning.Summary.AUTO)
+                        .build()
+                )
                 .safetyIdentifier("safety_identifier")
                 .serviceTier(ResponseCompactParams.ServiceTier.AUTO)
+                .addTool(
+                    BetaFunctionTool.builder()
+                        .name("name")
+                        .parameters(
+                            BetaFunctionTool.Parameters.builder()
+                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                .build()
+                        )
+                        .strict(true)
+                        .addAllowedCaller(BetaFunctionTool.AllowedCaller.DIRECT)
+                        .async(true)
+                        .deferLoading(true)
+                        .description("description")
+                        .outputSchema(
+                            BetaFunctionTool.OutputSchema.builder()
+                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                .build()
+                        )
+                        .build()
+                )
                 .build()
 
         val headers = params._headers()
@@ -98,8 +185,51 @@ internal class ResponseCompactParamsTest {
                         .build()
                 )
                 .promptCacheRetention(ResponseCompactParams.PromptCacheRetention.IN_MEMORY)
+                .reasoning(
+                    ResponseCompactParams.Reasoning.builder()
+                        .context(ResponseCompactParams.Reasoning.Context.AUTO)
+                        .effort(ResponseCompactParams.Reasoning.Effort.NONE)
+                        .experimental(
+                            ResponseCompactParams.Reasoning.Experimental.builder()
+                                .persistent(
+                                    ResponseCompactParams.Reasoning.Experimental.Persistent
+                                        .builder()
+                                        .deadline(
+                                            ResponseCompactParams.Reasoning.Experimental.Persistent
+                                                .Deadline
+                                                ._24H
+                                        )
+                                        .build()
+                                )
+                                .build()
+                        )
+                        .generateSummary(ResponseCompactParams.Reasoning.GenerateSummary.AUTO)
+                        .mode(ResponseCompactParams.Reasoning.Mode.STANDARD)
+                        .summary(ResponseCompactParams.Reasoning.Summary.AUTO)
+                        .build()
+                )
                 .safetyIdentifier("safety_identifier")
                 .serviceTier(ResponseCompactParams.ServiceTier.AUTO)
+                .addTool(
+                    BetaFunctionTool.builder()
+                        .name("name")
+                        .parameters(
+                            BetaFunctionTool.Parameters.builder()
+                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                .build()
+                        )
+                        .strict(true)
+                        .addAllowedCaller(BetaFunctionTool.AllowedCaller.DIRECT)
+                        .async(true)
+                        .deferLoading(true)
+                        .description("description")
+                        .outputSchema(
+                            BetaFunctionTool.OutputSchema.builder()
+                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                .build()
+                        )
+                        .build()
+                )
                 .build()
 
         val body = params._body()
@@ -124,8 +254,54 @@ internal class ResponseCompactParamsTest {
             )
         assertThat(body.promptCacheRetention())
             .contains(ResponseCompactParams.PromptCacheRetention.IN_MEMORY)
+        assertThat(body.reasoning())
+            .contains(
+                ResponseCompactParams.Reasoning.builder()
+                    .context(ResponseCompactParams.Reasoning.Context.AUTO)
+                    .effort(ResponseCompactParams.Reasoning.Effort.NONE)
+                    .experimental(
+                        ResponseCompactParams.Reasoning.Experimental.builder()
+                            .persistent(
+                                ResponseCompactParams.Reasoning.Experimental.Persistent.builder()
+                                    .deadline(
+                                        ResponseCompactParams.Reasoning.Experimental.Persistent
+                                            .Deadline
+                                            ._24H
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .generateSummary(ResponseCompactParams.Reasoning.GenerateSummary.AUTO)
+                    .mode(ResponseCompactParams.Reasoning.Mode.STANDARD)
+                    .summary(ResponseCompactParams.Reasoning.Summary.AUTO)
+                    .build()
+            )
         assertThat(body.safetyIdentifier()).contains("safety_identifier")
         assertThat(body.serviceTier()).contains(ResponseCompactParams.ServiceTier.AUTO)
+        assertThat(body.tools().getOrNull())
+            .containsExactly(
+                BetaTool.ofFunction(
+                    BetaFunctionTool.builder()
+                        .name("name")
+                        .parameters(
+                            BetaFunctionTool.Parameters.builder()
+                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                .build()
+                        )
+                        .strict(true)
+                        .addAllowedCaller(BetaFunctionTool.AllowedCaller.DIRECT)
+                        .async(true)
+                        .deferLoading(true)
+                        .description("description")
+                        .outputSchema(
+                            BetaFunctionTool.OutputSchema.builder()
+                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                .build()
+                        )
+                        .build()
+                )
+            )
     }
 
     @Test

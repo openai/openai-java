@@ -7,11 +7,14 @@ import com.openai.core.Page
 import com.openai.core.checkRequired
 import com.openai.models.responses.ResponseApplyPatchToolCall
 import com.openai.models.responses.ResponseApplyPatchToolCallOutput
+import com.openai.models.responses.ResponseClockCall
+import com.openai.models.responses.ResponseClockCallOutput
 import com.openai.models.responses.ResponseCodeInterpreterToolCall
 import com.openai.models.responses.ResponseCompactionItem
 import com.openai.models.responses.ResponseComputerToolCall
 import com.openai.models.responses.ResponseComputerToolCallOutputItem
 import com.openai.models.responses.ResponseConfigurationUpdateItem
+import com.openai.models.responses.ResponseCurrentTimeReminder
 import com.openai.models.responses.ResponseCustomToolCallItem
 import com.openai.models.responses.ResponseCustomToolCallOutputItem
 import com.openai.models.responses.ResponseFileSearchToolCall
@@ -23,9 +26,14 @@ import com.openai.models.responses.ResponseFunctionWebSearch
 import com.openai.models.responses.ResponseInputMessageItem
 import com.openai.models.responses.ResponseItem
 import com.openai.models.responses.ResponseOutputMessage
+import com.openai.models.responses.ResponseReasoningDeadline
 import com.openai.models.responses.ResponseReasoningItem
 import com.openai.models.responses.ResponseToolSearchCall
 import com.openai.models.responses.ResponseToolSearchOutputItem
+import com.openai.models.responses.ResponseVideoMetadataCall
+import com.openai.models.responses.ResponseVideoMetadataCallOutput
+import com.openai.models.responses.ResponseVideoReadCall
+import com.openai.models.responses.ResponseVideoReadCallOutput
 import com.openai.services.blocking.responses.InputItemService
 import java.util.Objects
 import java.util.Optional
@@ -122,6 +130,22 @@ private constructor(
                                 reasoning: ResponseReasoningItem
                             ): Optional<String> = reasoning._id().getOptional("id")
 
+                            override fun visitReasoningDeadline(
+                                reasoningDeadline: ResponseReasoningDeadline
+                            ): Optional<String> = reasoningDeadline._id().getOptional("id")
+
+                            override fun visitCurrentTimeReminder(
+                                currentTimeReminder: ResponseCurrentTimeReminder
+                            ): Optional<String> = currentTimeReminder._id().getOptional("id")
+
+                            override fun visitClockCall(
+                                clockCall: ResponseClockCall
+                            ): Optional<String> = clockCall._id().getOptional("id")
+
+                            override fun visitClockCallOutput(
+                                clockCallOutput: ResponseClockCallOutput
+                            ): Optional<String> = clockCallOutput._id().getOptional("id")
+
                             override fun visitProgram(
                                 program: ResponseItem.Program
                             ): Optional<String> = program._id().getOptional("id")
@@ -189,6 +213,22 @@ private constructor(
                             override fun visitCustomToolCallOutput(
                                 customToolCallOutput: ResponseCustomToolCallOutputItem
                             ): Optional<String> = customToolCallOutput._id().getOptional("id")
+
+                            override fun visitVideoMetadataCall(
+                                videoMetadataCall: ResponseVideoMetadataCall
+                            ): Optional<String> = videoMetadataCall._id().getOptional("id")
+
+                            override fun visitVideoReadCall(
+                                videoReadCall: ResponseVideoReadCall
+                            ): Optional<String> = videoReadCall._id().getOptional("id")
+
+                            override fun visitVideoMetadataCallOutput(
+                                videoMetadataCallOutput: ResponseVideoMetadataCallOutput
+                            ): Optional<String> = videoMetadataCallOutput._id().getOptional("id")
+
+                            override fun visitVideoReadCallOutput(
+                                videoReadCallOutput: ResponseVideoReadCallOutput
+                            ): Optional<String> = videoReadCallOutput._id().getOptional("id")
                         }
                     )
             )
