@@ -12,14 +12,14 @@ Use this artifact instead of adding AWS dependencies to the base OpenAI package 
 <!-- x-release-please-start-version -->
 
 ```kotlin
-implementation("com.openai:openai-java-bedrock:5.0.1")
+implementation("com.openai:openai-java-bedrock:5.1.0")
 ```
 
 ```xml
 <dependency>
   <groupId>com.openai</groupId>
   <artifactId>openai-java-bedrock</artifactId>
-  <version>5.0.1</version>
+  <version>5.1.0</version>
 </dependency>
 ```
 
