@@ -1,5 +1,27 @@
 # Changelog
 
+## [5.1.0](https://github.com/openai/openai-java/compare/v5.0.1...v5.1.0) (2026-12-11)
+
+
+### Features
+
+* **api:** add GPT-6.3 Astra to Responses and Chat Completions ([43b99aa](https://github.com/openai/openai-java/commit/43b99aaa8699887d3a94b7abdbba44bf5cfe8dc4))
+* **api:** add hosted and client-side video reads ([43b99aa](https://github.com/openai/openai-java/commit/43b99aaa8699887d3a94b7abdbba44bf5cfe8dc4))
+* **api:** add persistent reasoning and clock tools to Responses ([43b99aa](https://github.com/openai/openai-java/commit/43b99aaa8699887d3a94b7abdbba44bf5cfe8dc4))
+* **api:** add Responses audio inputs and WebSocket audio buffering ([43b99aa](https://github.com/openai/openai-java/commit/43b99aaa8699887d3a94b7abdbba44bf5cfe8dc4))
+* **api:** add three Healthcare models for Responses ([43b99aa](https://github.com/openai/openai-java/commit/43b99aaa8699887d3a94b7abdbba44bf5cfe8dc4))
+* **api:** expose image model IDs in responses ([#1511](https://github.com/openai/openai-java/issues/1511)) ([99020d6](https://github.com/openai/openai-java/commit/99020d6578cf5735c83dbb74a6d74db125037bb8))
+
+
+### Bug Fixes
+
+* cancel active HTTP calls when async uploads are canceled ([#1513](https://github.com/openai/openai-java/issues/1513)) ([7546338](https://github.com/openai/openai-java/commit/754633822e84de9e956c2ba584485dd8eaa1ca55))
+
+
+### Chores
+
+* **api:** use native constants for more fixed schema values ([#1514](https://github.com/openai/openai-java/issues/1514)) ([4d9f17c](https://github.com/openai/openai-java/commit/4d9f17c6594e5528fece22ed4522dc6a1d4df150))
+
 ## [5.0.1](https://github.com/openai/openai-java/compare/v5.0.0...v5.0.1) (2026-12-09)
 
 
