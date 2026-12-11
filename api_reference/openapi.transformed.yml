@@ -55872,11 +55872,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - summary_text
           description: The type of the object. Always `summary_text`.
           default: summary_text
-          x-stainless-const: true
+          const: summary_text
         text:
           type: string
           description: A summary of the reasoning output from the model so far.
@@ -70933,11 +70931,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - moderation_result
           description: The object type, which was always `moderation_result` for successful moderation results.
           default: moderation_result
-          x-stainless-const: true
+          const: moderation_result
         model:
           type: string
           description: The moderation model that produced this result.
@@ -70999,11 +70995,9 @@ components:
       properties:
         mode:
           type: string
-          enum:
-          - explicit
           description: The breakpoint mode. Always `explicit`.
           default: explicit
-          x-stainless-const: true
+          const: explicit
         ttl:
           type: string
           enum:
@@ -71062,11 +71056,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - skill_reference
           description: References a skill created with the /v1/skills endpoint.
           default: skill_reference
-          x-stainless-const: true
+          const: skill_reference
         skill_id:
           type: string
           maxLength: 64
@@ -71083,18 +71075,14 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - base64
           description: The type of the inline skill source. Must be `base64`.
           default: base64
-          x-stainless-const: true
+          const: base64
         media_type:
           type: string
-          enum:
-          - application/zip
           description: The media type of the inline skill payload. Must be `application/zip`.
           default: application/zip
-          x-stainless-const: true
+          const: application/zip
         data:
           type: string
           maxLength: 70254592
@@ -71110,11 +71098,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - inline
           description: Defines an inline skill for this request.
           default: inline
-          x-stainless-const: true
+          const: inline
         name:
           type: string
           description: The name of the skill.
@@ -71135,11 +71121,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - disabled
           description: Disable outbound network access. Always `disabled`.
           default: disabled
-          x-stainless-const: true
+          const: disabled
       type: object
       required:
       - type
@@ -71167,11 +71151,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - allowlist
           description: Allow outbound network access only to specified domains. Always `allowlist`.
           default: allowlist
-          x-stainless-const: true
+          const: allowlist
         allowed_domains:
           items:
             type: string
@@ -71230,11 +71212,9 @@ components:
       properties:
         mode:
           type: string
-          enum:
-          - explicit
           description: The breakpoint mode. Always `explicit`.
           default: explicit
-          x-stainless-const: true
+          const: explicit
         ttl:
           type: string
           enum:
@@ -71251,11 +71231,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - input_text
           description: The type of the input item. Always `input_text`.
           default: input_text
-          x-stainless-const: true
+          const: input_text
         text:
           type: string
           description: The text input to the model.
@@ -71272,11 +71250,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - file_citation
           description: The type of the file citation. Always `file_citation`.
           default: file_citation
-          x-stainless-const: true
+          const: file_citation
         file_id:
           type: string
           description: The ID of the file.
@@ -71298,11 +71274,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - url_citation
           description: The type of the URL citation. Always `url_citation`.
           default: url_citation
-          x-stainless-const: true
+          const: url_citation
         url:
           type: string
           format: uri
@@ -71329,11 +71303,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - container_file_citation
           description: The type of the container file citation. Always `container_file_citation`.
           default: container_file_citation
-          x-stainless-const: true
+          const: container_file_citation
         container_id:
           type: string
           description: The ID of the container file.
@@ -71411,11 +71383,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - output_text
           description: The type of the output text. Always `output_text`.
           default: output_text
-          x-stainless-const: true
+          const: output_text
         text:
           type: string
           description: The text output from the model.
@@ -71439,10 +71409,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - text
           default: text
-          x-stainless-const: true
+          const: text
         text:
           type: string
       type: object
@@ -71455,11 +71423,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - summary_text
           description: The type of the object. Always `summary_text`.
           default: summary_text
-          x-stainless-const: true
+          const: summary_text
         text:
           type: string
           description: A summary of the reasoning output from the model so far.
@@ -71473,11 +71439,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - reasoning_text
           description: The type of the reasoning text. Always `reasoning_text`.
           default: reasoning_text
-          x-stainless-const: true
+          const: reasoning_text
         text:
           type: string
           description: The reasoning text from the model.
@@ -71491,11 +71455,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - refusal
           description: The type of the refusal. Always `refusal`.
           default: refusal
-          x-stainless-const: true
+          const: refusal
         refusal:
           type: string
           description: The refusal explanation from the model.
@@ -71516,11 +71478,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - input_image
           description: The type of the input item. Always `input_image`.
           default: input_image
-          x-stainless-const: true
+          const: input_image
         image_url:
           anyOf:
           - type: string
@@ -71548,11 +71508,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - computer_screenshot
           description: Specifies the event type. For a computer screenshot, this property is always set to `computer_screenshot`.
           default: computer_screenshot
-          x-stainless-const: true
+          const: computer_screenshot
         image_url:
           anyOf:
           - type: string
@@ -71588,11 +71546,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - input_file
           description: The type of the input item. Always `input_file`.
           default: input_file
-          x-stainless-const: true
+          const: input_file
         file_id:
           anyOf:
           - type: string
@@ -71629,11 +71585,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - message
           description: The type of the message. Always set to `message`.
           default: message
-          x-stainless-const: true
+          const: message
         id:
           type: string
           description: The unique ID of the message.
@@ -71678,10 +71632,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - direct
           default: direct
-          x-stainless-const: true
+          const: direct
       type: object
       required:
       - type
@@ -71689,10 +71641,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - program
           default: program
-          x-stainless-const: true
+          const: program
         caller_id:
           type: string
           description: The call ID of the program item that produced this tool call.
@@ -71717,11 +71667,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - direct
           description: The caller type. Always `direct`.
           default: direct
-          x-stainless-const: true
+          const: direct
       type: object
       required:
       - type
@@ -71729,11 +71677,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - program
           description: The caller type. Always `program`.
           default: program
-          x-stainless-const: true
+          const: program
         caller_id:
           type: string
           maxLength: 64
@@ -71944,11 +71890,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - click
           description: Specifies the event type. For a click action, this property is always `click`.
           default: click
-          x-stainless-const: true
+          const: click
         button:
           $ref: '#/components/schemas/ClickButtonType'
           description: Indicates which mouse button was pressed during the click. One of `left`, `right`, `wheel`, `back`, or `forward`.
@@ -71977,11 +71921,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - double_click
           description: Specifies the event type. For a double click action, this property is always set to `double_click`.
           default: double_click
-          x-stainless-const: true
+          const: double_click
         x:
           type: integer
           description: The x-coordinate where the double click occurred.
@@ -72021,11 +71963,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - drag
           description: Specifies the event type. For a drag action, this property is always set to `drag`.
           default: drag
-          x-stainless-const: true
+          const: drag
         path:
           items:
             $ref: '#/components/schemas/CoordParam'
@@ -72055,11 +71995,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - keypress
           description: Specifies the event type. For a keypress action, this property is always set to `keypress`.
           default: keypress
-          x-stainless-const: true
+          const: keypress
         keys:
           items:
             type: string
@@ -72076,11 +72014,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - move
           description: Specifies the event type. For a move action, this property is always set to `move`.
           default: move
-          x-stainless-const: true
+          const: move
         x:
           type: integer
           description: The x-coordinate to move to.
@@ -72105,11 +72041,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - screenshot
           description: Specifies the event type. For a screenshot action, this property is always set to `screenshot`.
           default: screenshot
-          x-stainless-const: true
+          const: screenshot
       type: object
       required:
       - type
@@ -72119,11 +72053,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - scroll
           description: Specifies the event type. For a scroll action, this property is always set to `scroll`.
           default: scroll
-          x-stainless-const: true
+          const: scroll
         x:
           type: integer
           description: The x-coordinate where the scroll occurred.
@@ -72156,11 +72088,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - type
           description: Specifies the event type. For a type action, this property is always set to `type`.
           default: type
-          x-stainless-const: true
+          const: type
         text:
           type: string
           description: The text to type.
@@ -72174,11 +72104,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - wait
           description: Specifies the event type. For a wait action, this property is always set to `wait`.
           default: wait
-          x-stainless-const: true
+          const: wait
       type: object
       required:
       - type
@@ -72218,11 +72146,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - tool_search_call
           description: The type of the item. Always `tool_search_call`.
           default: tool_search_call
-          x-stainless-const: true
+          const: tool_search_call
         id:
           type: string
           description: The unique ID of the tool search call item.
@@ -72259,11 +72185,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - function
           description: The type of the function tool. Always `function`.
           default: function
-          x-stainless-const: true
+          const: function
         name:
           type: string
           description: The name of the function to call.
@@ -72351,11 +72275,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - file_search
           description: The type of the file search tool. Always `file_search`.
           default: file_search
-          x-stainless-const: true
+          const: file_search
         vector_store_ids:
           items:
             type: string
@@ -72382,11 +72304,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - computer
           description: The type of the computer tool. Always `computer`.
           default: computer
-          x-stainless-const: true
+          const: computer
       type: object
       required:
       - type
@@ -72404,11 +72324,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - computer_use_preview
           description: The type of the computer use tool. Always `computer_use_preview`.
           default: computer_use_preview
-          x-stainless-const: true
+          const: computer_use_preview
         environment:
           $ref: '#/components/schemas/ComputerEnvironment'
           description: The type of computer environment to control.
@@ -72449,11 +72367,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - programmatic_tool_calling
           description: The type of the tool. Always `programmatic_tool_calling`.
           default: programmatic_tool_calling
-          x-stainless-const: true
+          const: programmatic_tool_calling
       type: object
       required:
       - type
@@ -72512,11 +72428,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - container_auto
           description: Automatically creates a container for this request
           default: container_auto
-          x-stainless-const: true
+          const: container_auto
         file_ids:
           items:
             type: string
@@ -72569,11 +72483,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - local
           description: Use a local computer environment.
           default: local
-          x-stainless-const: true
+          const: local
         skills:
           items:
             $ref: '#/components/schemas/LocalSkillParam'
@@ -72587,11 +72499,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - container_reference
           description: References a container created with the /v1/containers endpoint
           default: container_reference
-          x-stainless-const: true
+          const: container_reference
         container_id:
           type: string
           description: The ID of the referenced container.
@@ -72604,11 +72514,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - shell
           description: The type of the shell tool. Always `shell`.
           default: shell
-          x-stainless-const: true
+          const: shell
         environment:
           anyOf:
           - discriminator:
@@ -72635,11 +72543,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - text
           description: Unconstrained text format. Always `text`.
           default: text
-          x-stainless-const: true
+          const: text
       type: object
       required:
       - type
@@ -72654,11 +72560,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - grammar
           description: Grammar format. Always `grammar`.
           default: grammar
-          x-stainless-const: true
+          const: grammar
         syntax:
           $ref: '#/components/schemas/GrammarSyntax1'
           description: The syntax of the grammar definition. One of `lark` or `regex`.
@@ -72676,11 +72580,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - custom
           description: The type of the custom tool. Always `custom`.
           default: custom
-          x-stainless-const: true
+          const: custom
         name:
           type: string
           description: The name of the custom tool, used to identify it in tool calls.
@@ -72740,10 +72642,8 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - function
           default: function
-          x-stainless-const: true
+          const: function
         async:
           type: boolean
           description: Whether the tool response can be returned asynchronously versus immediately returned on next response creation.
@@ -72774,11 +72674,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - namespace
           description: The type of the tool. Always `namespace`.
           default: namespace
-          x-stainless-const: true
+          const: namespace
         name:
           type: string
           minLength: 1
@@ -72809,11 +72707,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - tool_search
           description: The type of the tool. Always `tool_search`.
           default: tool_search
-          x-stainless-const: true
+          const: tool_search
         execution:
           $ref: '#/components/schemas/ToolSearchExecutionType'
           description: Whether tool search is executed by the server or by the client.
@@ -72836,11 +72732,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - approximate
           description: The type of location approximation. Always `approximate`.
           default: approximate
-          x-stainless-const: true
+          const: approximate
         country:
           anyOf:
           - type: string
@@ -72906,11 +72800,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - apply_patch
           description: The type of the tool. Always `apply_patch`.
           default: apply_patch
-          x-stainless-const: true
+          const: apply_patch
         allowed_callers:
           anyOf:
           - items:
@@ -72928,11 +72820,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - tool_search_output
           description: The type of the item. Always `tool_search_output`.
           default: tool_search_output
-          x-stainless-const: true
+          const: tool_search_output
         id:
           type: string
           description: The unique ID of the tool search output item.
@@ -72967,11 +72857,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - additional_tools
           description: The type of the item. Always `additional_tools`.
           default: additional_tools
-          x-stainless-const: true
+          const: additional_tools
         id:
           type: string
           description: The unique ID of the additional tools item.
@@ -72993,11 +72881,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - program
           description: The type of the item. Always `program`.
           default: program
-          x-stainless-const: true
+          const: program
         id:
           type: string
           description: The unique ID of the program item.
@@ -73026,11 +72912,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - program_output
           description: The type of the item. Always `program_output`.
           default: program_output
-          x-stainless-const: true
+          const: program_output
         id:
           type: string
           description: The unique ID of the program output item.
@@ -73054,11 +72938,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - compaction
           description: The type of the item. Always `compaction`.
           default: compaction
-          x-stainless-const: true
+          const: compaction
         id:
           type: string
           description: The unique ID of the compaction item.
@@ -73079,11 +72961,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - logs
           description: The type of the output. Always `logs`.
           default: logs
-          x-stainless-const: true
+          const: logs
         logs:
           type: string
           description: The logs output from the code interpreter.
@@ -73097,11 +72977,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - image
           description: The type of the output. Always `image`.
           default: image
-          x-stainless-const: true
+          const: image
         url:
           type: string
           format: uri
@@ -73188,11 +73066,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - local
           description: The environment type. Always `local`.
           default: local
-          x-stainless-const: true
+          const: local
       type: object
       required:
       - type
@@ -73202,11 +73078,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - container_reference
           description: The environment type. Always `container_reference`.
           default: container_reference
-          x-stainless-const: true
+          const: container_reference
         container_id:
           type: string
       type: object
@@ -73219,11 +73093,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - shell_call
           description: The type of the item. Always `shell_call`.
           default: shell_call
-          x-stainless-const: true
+          const: shell_call
         id:
           type: string
           description: The unique ID of the shell tool call. Populated when this item is returned via API.
@@ -73272,11 +73144,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - timeout
           description: The outcome type. Always `timeout`.
           default: timeout
-          x-stainless-const: true
+          const: timeout
       type: object
       required:
       - type
@@ -73286,11 +73156,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - exit
           description: The outcome type. Always `exit`.
           default: exit
-          x-stainless-const: true
+          const: exit
         exit_code:
           type: integer
           description: Exit code from the shell process.
@@ -73330,11 +73198,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - shell_call_output
           description: The type of the shell call output. Always `shell_call_output`.
           default: shell_call_output
-          x-stainless-const: true
+          const: shell_call_output
         id:
           type: string
           description: The unique ID of the shell call output. Populated when this item is returned via API.
@@ -73381,11 +73247,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - create_file
           description: Create a new file with the provided diff.
           default: create_file
-          x-stainless-const: true
+          const: create_file
         path:
           type: string
           description: Path of the file to create.
@@ -73403,11 +73267,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - delete_file
           description: Delete the specified file.
           default: delete_file
-          x-stainless-const: true
+          const: delete_file
         path:
           type: string
           description: Path of the file to delete.
@@ -73421,11 +73283,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - update_file
           description: Update an existing file with the provided diff.
           default: update_file
-          x-stainless-const: true
+          const: update_file
         path:
           type: string
           description: Path of the file to update.
@@ -73443,11 +73303,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - apply_patch_call
           description: The type of the item. Always `apply_patch_call`.
           default: apply_patch_call
-          x-stainless-const: true
+          const: apply_patch_call
         id:
           type: string
           description: The unique ID of the apply patch tool call. Populated when this item is returned via API.
@@ -73492,11 +73350,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - apply_patch_call_output
           description: The type of the item. Always `apply_patch_call_output`.
           default: apply_patch_call_output
-          x-stainless-const: true
+          const: apply_patch_call_output
         id:
           type: string
           description: The unique ID of the apply patch tool call output. Populated when this item is returned via API.
@@ -73531,10 +73387,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - mcp_protocol_error
           default: mcp_protocol_error
-          x-stainless-const: true
+          const: mcp_protocol_error
         code:
           type: integer
         message:
@@ -73548,10 +73402,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - mcp_tool_execution_error
           default: mcp_tool_execution_error
-          x-stainless-const: true
+          const: mcp_tool_execution_error
         content: {}
       type: object
       required:
@@ -73561,10 +73413,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - http_error
           default: http_error
-          x-stainless-const: true
+          const: http_error
         code:
           type: integer
         message:
@@ -73610,11 +73460,9 @@ components:
           description: The ID of the computer tool call that produced the output.
         type:
           type: string
-          enum:
-          - computer_call_output
           description: The type of the computer tool call output. Always `computer_call_output`.
           default: computer_call_output
-          x-stainless-const: true
+          const: computer_call_output
         output:
           $ref: '#/components/schemas/ComputerScreenshotImage'
           x-stainless-go-json: omitzero
@@ -73641,11 +73489,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - input_text
           description: The type of the input item. Always `input_text`.
           default: input_text
-          x-stainless-const: true
+          const: input_text
         text:
           type: string
           maxLength: 10485760
@@ -73665,11 +73511,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - input_image
           description: The type of the input item. Always `input_image`.
           default: input_image
-          x-stainless-const: true
+          const: input_image
         image_url:
           anyOf:
           - type: string
@@ -73708,11 +73552,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - input_file
           description: The type of the input item. Always `input_file`.
           default: input_file
-          x-stainless-const: true
+          const: input_file
         file_id:
           anyOf:
           - type: string
@@ -73766,11 +73608,9 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - function_call_output
           description: The type of the function tool call output. Always `function_call_output`.
           default: function_call_output
-          x-stainless-const: true
+          const: function_call_output
         output:
           description: Text, image, or file output of the function tool call.
           anyOf:
@@ -73822,11 +73662,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - file_citation
           description: The citation type. Always `file_citation`.
           default: file_citation
-          x-stainless-const: true
+          const: file_citation
         index:
           type: integer
           minimum: 0
@@ -73848,11 +73686,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - url_citation
           description: The citation type. Always `url_citation`.
           default: url_citation
-          x-stainless-const: true
+          const: url_citation
         start_index:
           type: integer
           minimum: 0
@@ -73879,11 +73715,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - container_file_citation
           description: The citation type. Always `container_file_citation`.
           default: container_file_citation
-          x-stainless-const: true
+          const: container_file_citation
         start_index:
           type: integer
           minimum: 0
@@ -73928,11 +73762,9 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - tool_search_call
           description: The item type. Always `tool_search_call`.
           default: tool_search_call
-          x-stainless-const: true
+          const: tool_search_call
         execution:
           $ref: '#/components/schemas/ToolSearchExecutionType'
           description: Whether tool search was executed by the server or by the client.
@@ -73971,10 +73803,8 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - function
           default: function
-          x-stainless-const: true
+          const: function
         async:
           type: boolean
           description: Whether the tool response can be returned asynchronously versus immediately returned on next response creation.
@@ -74005,11 +73835,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - namespace
           description: The type of the tool. Always `namespace`.
           default: namespace
-          x-stainless-const: true
+          const: namespace
         name:
           type: string
           minLength: 1
@@ -74053,11 +73881,9 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - tool_search_output
           description: The item type. Always `tool_search_output`.
           default: tool_search_output
-          x-stainless-const: true
+          const: tool_search_output
         execution:
           $ref: '#/components/schemas/ToolSearchExecutionType'
           description: Whether tool search was executed by the server or by the client.
@@ -74085,18 +73911,14 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - additional_tools
           description: The item type. Always `additional_tools`.
           default: additional_tools
-          x-stainless-const: true
+          const: additional_tools
         role:
           type: string
-          enum:
-          - developer
           description: The role that provided the additional tools. Only `developer` is supported.
           default: developer
-          x-stainless-const: true
+          const: developer
         tools:
           items:
             $ref: '#/components/schemas/Tool'
@@ -74117,11 +73939,9 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - compaction
           description: The type of the item. Always `compaction`.
           default: compaction
-          x-stainless-const: true
+          const: compaction
         encrypted_content:
           type: string
           maxLength: 104857600
@@ -74182,11 +74002,9 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - shell_call
           description: The type of the item. Always `shell_call`.
           default: shell_call
-          x-stainless-const: true
+          const: shell_call
         action:
           $ref: '#/components/schemas/FunctionShellActionParam'
           description: The shell commands and limits that describe how to run the tool call.
@@ -74216,11 +74034,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - timeout
           description: The outcome type. Always `timeout`.
           default: timeout
-          x-stainless-const: true
+          const: timeout
       type: object
       required:
       - type
@@ -74230,11 +74046,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - exit
           description: The outcome type. Always `exit`.
           default: exit
-          x-stainless-const: true
+          const: exit
         exit_code:
           type: integer
           description: The exit code returned by the shell process.
@@ -74292,11 +74106,9 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - shell_call_output
           description: The type of the item. Always `shell_call_output`.
           default: shell_call_output
-          x-stainless-const: true
+          const: shell_call_output
         output:
           items:
             $ref: '#/components/schemas/FunctionShellCallOutputContentParam'
@@ -74330,11 +74142,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - create_file
           description: The operation type. Always `create_file`.
           default: create_file
-          x-stainless-const: true
+          const: create_file
         path:
           type: string
           minLength: 1
@@ -74354,11 +74164,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - delete_file
           description: The operation type. Always `delete_file`.
           default: delete_file
-          x-stainless-const: true
+          const: delete_file
         path:
           type: string
           minLength: 1
@@ -74373,11 +74181,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - update_file
           description: The operation type. Always `update_file`.
           default: update_file
-          x-stainless-const: true
+          const: update_file
         path:
           type: string
           minLength: 1
@@ -74406,11 +74212,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - apply_patch_call
           description: The type of the item. Always `apply_patch_call`.
           default: apply_patch_call
-          x-stainless-const: true
+          const: apply_patch_call
         id:
           anyOf:
           - type: string
@@ -74452,11 +74256,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - apply_patch_call_output
           description: The type of the item. Always `apply_patch_call_output`.
           default: apply_patch_call_output
-          x-stainless-const: true
+          const: apply_patch_call_output
         id:
           anyOf:
           - type: string
@@ -74499,11 +74301,9 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - compaction_trigger
           description: The type of the item. Always `compaction_trigger`.
           default: compaction_trigger
-          x-stainless-const: true
+          const: compaction_trigger
       type: object
       required:
       - type
@@ -74538,11 +74338,9 @@ components:
           example: cm_123
         type:
           type: string
-          enum:
-          - program
           description: The item type. Always `program`.
           default: program
-          x-stainless-const: true
+          const: program
         call_id:
           type: string
           maxLength: 64
@@ -74576,11 +74374,9 @@ components:
           example: cmo_123
         type:
           type: string
-          enum:
-          - program_output
           description: The item type. Always `program_output`.
           default: program_output
-          x-stainless-const: true
+          const: program_output
         call_id:
           type: string
           maxLength: 64
@@ -74607,11 +74403,9 @@ components:
           description: The unique ID of the conversation.
         object:
           type: string
-          enum:
-          - conversation
           description: The object type, which is always `conversation`.
           default: conversation
-          x-stainless-const: true
+          const: conversation
         metadata:
           additionalProperties:
             type: string
@@ -76391,11 +76185,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - programmatic_tool_calling
           description: The tool to call. Always `programmatic_tool_calling`.
           default: programmatic_tool_calling
-          x-stainless-const: true
+          const: programmatic_tool_calling
       type: object
       required:
       - type
@@ -76403,11 +76195,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - apply_patch
           description: The tool to call. Always `apply_patch`.
           default: apply_patch
-          x-stainless-const: true
+          const: apply_patch
       type: object
       required:
       - type
@@ -76417,11 +76207,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - shell
           description: The tool to call. Always `shell`.
           default: shell
-          x-stainless-const: true
+          const: shell
       type: object
       required:
       - type
@@ -76546,19 +76334,15 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - reasoning
           default: reasoning
-          x-stainless-const: true
+          const: reasoning
         id:
           type: string
           description: The original reasoning item ID.
         action:
           type: string
-          enum:
-          - removed
           default: removed
-          x-stainless-const: true
+          const: removed
         reason:
           $ref: '#/components/schemas/InputRemovalReason'
       type: object
@@ -76678,10 +76462,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - cache_miss
           default: cache_miss
-          x-stainless-const: true
+          const: cache_miss
         reason:
           $ref: '#/components/schemas/CacheMissReasonTypeEnum'
           description: The reason prompt cache reuse did not occur.
@@ -76700,10 +76482,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - cache_hit
           default: cache_hit
-          x-stainless-const: true
+          const: cache_hit
       type: object
       required:
       - type
@@ -76711,10 +76491,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - comparison_response_not_found
           default: comparison_response_not_found
-          x-stainless-const: true
+          const: comparison_response_not_found
       type: object
       required:
       - type
@@ -76722,10 +76500,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - unavailable
           default: unavailable
-          x-stainless-const: true
+          const: unavailable
       type: object
       required:
       - type
@@ -76742,11 +76518,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - error
           description: The object type, which was always `error` for moderation failures.
           default: error
-          x-stainless-const: true
+          const: error
         code:
           type: string
           description: The error code.
@@ -76796,11 +76570,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - response.compaction.compacting
           description: The type of the event, always `response.compaction.compacting`.
           default: response.compaction.compacting
-          x-stainless-const: true
+          const: response.compaction.compacting
         sequence_number:
           type: integer
           description: The sequence number of the event that was emitted.
@@ -76822,11 +76594,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - response.shell_call_command.added
           description: The type of the event, always `response.shell_call_command.added`.
           default: response.shell_call_command.added
-          x-stainless-const: true
+          const: response.shell_call_command.added
         sequence_number:
           type: integer
           description: The sequence number of the event that was emitted.
@@ -76852,11 +76622,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - response.shell_call_command.delta
           description: The type of the event, always `response.shell_call_command.delta`.
           default: response.shell_call_command.delta
-          x-stainless-const: true
+          const: response.shell_call_command.delta
         sequence_number:
           type: integer
           description: The sequence number of the event that was emitted.
@@ -76885,11 +76653,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - response.shell_call_command.done
           description: The type of the event, always `response.shell_call_command.done`.
           default: response.shell_call_command.done
-          x-stainless-const: true
+          const: response.shell_call_command.done
         sequence_number:
           type: integer
           description: The sequence number of the event that was emitted.
@@ -76927,11 +76693,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - response.shell_call_output_content.delta
           description: The type of the event, always `response.shell_call_output_content.delta`.
           default: response.shell_call_output_content.delta
-          x-stainless-const: true
+          const: response.shell_call_output_content.delta
         sequence_number:
           type: integer
           description: The sequence number of the event that was emitted.
@@ -76962,11 +76726,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - response.shell_call_output_content.done
           description: The type of the event, always `response.shell_call_output_content.done`.
           default: response.shell_call_output_content.done
-          x-stainless-const: true
+          const: response.shell_call_output_content.done
         sequence_number:
           type: integer
           description: The sequence number of the event that was emitted.
@@ -77033,10 +76795,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - conversation.deleted
           default: conversation.deleted
-          x-stainless-const: true
+          const: conversation.deleted
         deleted:
           type: boolean
         id:
@@ -78674,11 +78434,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - c2pa
           description: The provenance signal type. Always `c2pa`.
           default: c2pa
-          x-stainless-const: true
+          const: c2pa
         outcome:
           $ref: '#/components/schemas/ProvenanceDetectionResultApi'
           description: |-
@@ -78714,11 +78472,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - synthid
           description: The provenance signal type. Always `synthid`.
           default: synthid
-          x-stainless-const: true
+          const: synthid
         outcome:
           $ref: '#/components/schemas/ProvenanceDetectionResultApi'
           description: |-
@@ -79330,10 +79086,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - response.input_tokens
           default: response.input_tokens
-          x-stainless-const: true
+          const: response.input_tokens
         input_tokens:
           type: integer
       type: object
@@ -79467,11 +79221,9 @@ components:
           description: The unique identifier for the compacted response.
         object:
           type: string
-          enum:
-          - response.compaction
           description: The object type. Always `response.compaction`.
           default: response.compaction
-          x-stainless-const: true
+          const: response.compaction
         output:
           items:
             $ref: '#/components/schemas/ItemResource'
@@ -79541,11 +79293,9 @@ components:
           description: Unique identifier for the skill.
         object:
           type: string
-          enum:
-          - skill
           description: The object type, which is `skill`.
           default: skill
-          x-stainless-const: true
+          const: skill
         name:
           type: string
           description: Name of the skill.
@@ -79574,10 +79324,9 @@ components:
     SkillListResource:
       properties:
         object:
-          x-stainless-const: true
-          default: list
-          description: The type of object returned, must be `list`.
           const: list
+          description: The type of object returned, must be `list`.
+          default: list
         data:
           items:
             $ref: '#/components/schemas/SkillResource'
@@ -79633,10 +79382,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - skill.deleted
           default: skill.deleted
-          x-stainless-const: true
+          const: skill.deleted
         deleted:
           type: boolean
         id:
@@ -79650,11 +79397,9 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - skill.version
           description: The object type, which is `skill.version`.
           default: skill.version
-          x-stainless-const: true
+          const: skill.version
         id:
           type: string
           description: Unique identifier for the skill version.
@@ -79686,10 +79431,9 @@ components:
     SkillVersionListResource:
       properties:
         object:
-          x-stainless-const: true
-          default: list
-          description: The type of object returned, must be `list`.
           const: list
+          description: The type of object returned, must be `list`.
+          default: list
         data:
           items:
             $ref: '#/components/schemas/SkillVersionResource'
@@ -79738,10 +79482,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - skill.version.deleted
           default: skill.version.deleted
-          x-stainless-const: true
+          const: skill.version.deleted
         deleted:
           type: boolean
         id:
@@ -95372,18 +95114,14 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - message
           description: The item type. Always `message`.
           default: message
-          x-stainless-const: true
+          const: message
         role:
           type: string
-          enum:
-          - user
           description: The message role. Always `user`.
           default: user
-          x-stainless-const: true
+          const: user
         content:
           description: The message content, as an array of content parts.
           anyOf:
@@ -95443,10 +95181,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - response.input_tokens
           default: response.input_tokens
-          x-stainless-const: true
+          const: response.input_tokens
         input_tokens:
           type: integer
       type: object
@@ -95551,11 +95287,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - shell
           description: The tool to call. Always `shell`.
           default: shell
-          x-stainless-const: true
+          const: shell
       type: object
       required:
       - type
@@ -95565,11 +95299,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - apply_patch
           description: The tool to call. Always `apply_patch`.
           default: apply_patch
-          x-stainless-const: true
+          const: apply_patch
       type: object
       required:
       - type
@@ -95579,11 +95311,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - programmatic_tool_calling
           description: The tool to call. Always `programmatic_tool_calling`.
           default: programmatic_tool_calling
-          x-stainless-const: true
+          const: programmatic_tool_calling
       type: object
       required:
       - type
@@ -96002,11 +95732,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - apply_patch
           description: The type of the tool. Always `apply_patch`.
           default: apply_patch
-          x-stainless-const: true
+          const: apply_patch
         allowed_callers:
           anyOf:
           - items:
@@ -96067,11 +95795,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - approximate
           description: The type of location approximation. Always `approximate`.
           default: approximate
-          x-stainless-const: true
+          const: approximate
         country:
           anyOf:
           - type: string
@@ -96099,11 +95825,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - tool_search
           description: The type of the tool. Always `tool_search`.
           default: tool_search
-          x-stainless-const: true
+          const: tool_search
         execution:
           $ref: '#/components/schemas/BetaToolSearchExecutionType'
           description: Whether tool search is executed by the server or by the client.
@@ -96135,11 +95859,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - namespace
           description: The type of the tool. Always `namespace`.
           default: namespace
-          x-stainless-const: true
+          const: namespace
         name:
           type: string
           minLength: 1
@@ -96170,11 +95892,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - custom
           description: The type of the custom tool. Always `custom`.
           default: custom
-          x-stainless-const: true
+          const: custom
         name:
           type: string
           description: The name of the custom tool, used to identify it in tool calls.
@@ -96212,11 +95932,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - grammar
           description: Grammar format. Always `grammar`.
           default: grammar
-          x-stainless-const: true
+          const: grammar
         syntax:
           $ref: '#/components/schemas/BetaGrammarSyntax1'
           description: The syntax of the grammar definition. One of `lark` or `regex`.
@@ -96239,11 +95957,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - text
           description: Unconstrained text format. Always `text`.
           default: text
-          x-stainless-const: true
+          const: text
       type: object
       required:
       - type
@@ -96271,10 +95987,8 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - function
           default: function
-          x-stainless-const: true
+          const: function
         async:
           type: boolean
           description: Whether the tool response can be returned asynchronously versus immediately returned on next response creation.
@@ -96305,11 +96019,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - shell
           description: The type of the shell tool. Always `shell`.
           default: shell
-          x-stainless-const: true
+          const: shell
         environment:
           anyOf:
           - discriminator:
@@ -96336,11 +96048,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - container_reference
           description: References a container created with the /v1/containers endpoint
           default: container_reference
-          x-stainless-const: true
+          const: container_reference
         container_id:
           type: string
           description: The ID of the referenced container.
@@ -96353,11 +96063,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - local
           description: Use a local computer environment.
           default: local
-          x-stainless-const: true
+          const: local
         skills:
           items:
             $ref: '#/components/schemas/BetaLocalSkillParam'
@@ -96387,11 +96095,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - container_auto
           description: Automatically creates a container for this request
           default: container_auto
-          x-stainless-const: true
+          const: container_auto
         file_ids:
           items:
             type: string
@@ -96428,11 +96134,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - inline
           description: Defines an inline skill for this request.
           default: inline
-          x-stainless-const: true
+          const: inline
         name:
           type: string
           description: The name of the skill.
@@ -96453,18 +96157,14 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - base64
           description: The type of the inline skill source. Must be `base64`.
           default: base64
-          x-stainless-const: true
+          const: base64
         media_type:
           type: string
-          enum:
-          - application/zip
           description: The media type of the inline skill payload. Must be `application/zip`.
           default: application/zip
-          x-stainless-const: true
+          const: application/zip
         data:
           type: string
           maxLength: 70254592
@@ -96480,11 +96180,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - skill_reference
           description: References a skill created with the /v1/skills endpoint.
           default: skill_reference
-          x-stainless-const: true
+          const: skill_reference
         skill_id:
           type: string
           maxLength: 64
@@ -96501,11 +96199,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - allowlist
           description: Allow outbound network access only to specified domains. Always `allowlist`.
           default: allowlist
-          x-stainless-const: true
+          const: allowlist
         allowed_domains:
           items:
             type: string
@@ -96546,11 +96242,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - disabled
           description: Disable outbound network access. Always `disabled`.
           default: disabled
-          x-stainless-const: true
+          const: disabled
       type: object
       required:
       - type
@@ -96802,11 +96496,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - programmatic_tool_calling
           description: The type of the tool. Always `programmatic_tool_calling`.
           default: programmatic_tool_calling
-          x-stainless-const: true
+          const: programmatic_tool_calling
       type: object
       required:
       - type
@@ -96845,11 +96537,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - auto
           description: Always `auto`.
           default: auto
-          x-stainless-const: true
+          const: auto
         file_ids:
           items:
             type: string
@@ -97117,11 +96807,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - computer_use_preview
           description: The type of the computer use tool. Always `computer_use_preview`.
           default: computer_use_preview
-          x-stainless-const: true
+          const: computer_use_preview
         environment:
           $ref: '#/components/schemas/BetaComputerEnvironment'
           description: The type of computer environment to control.
@@ -97151,11 +96839,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - computer
           description: The type of the computer tool. Always `computer`.
           default: computer
-          x-stainless-const: true
+          const: computer
       type: object
       required:
       - type
@@ -97165,11 +96851,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - file_search
           description: The type of the file search tool. Always `file_search`.
           default: file_search
-          x-stainless-const: true
+          const: file_search
         vector_store_ids:
           items:
             type: string
@@ -97304,11 +96988,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - function
           description: The type of the function tool. Always `function`.
           default: function
-          x-stainless-const: true
+          const: function
         name:
           type: string
           description: The name of the function to call.
@@ -97386,11 +97068,9 @@ components:
           example: cmo_123
         type:
           type: string
-          enum:
-          - program_output
           description: The item type. Always `program_output`.
           default: program_output
-          x-stainless-const: true
+          const: program_output
         call_id:
           type: string
           maxLength: 64
@@ -97438,11 +97118,9 @@ components:
           example: cm_123
         type:
           type: string
-          enum:
-          - program
           description: The item type. Always `program`.
           default: program
-          x-stainless-const: true
+          const: program
         call_id:
           type: string
           maxLength: 64
@@ -97502,11 +97180,9 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - compaction_trigger
           description: The type of the item. Always `compaction_trigger`.
           default: compaction_trigger
-          x-stainless-const: true
+          const: compaction_trigger
       type: object
       required:
       - type
@@ -97610,10 +97286,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - program
           default: program
-          x-stainless-const: true
+          const: program
         caller_id:
           type: string
           description: The call ID of the program item that produced this tool call.
@@ -97625,10 +97299,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - direct
           default: direct
-          x-stainless-const: true
+          const: direct
       type: object
       required:
       - type
@@ -97699,11 +97371,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - input_file
           description: The type of the input item. Always `input_file`.
           default: input_file
-          x-stainless-const: true
+          const: input_file
         file_id:
           anyOf:
           - type: string
@@ -97741,11 +97411,9 @@ components:
       properties:
         mode:
           type: string
-          enum:
-          - explicit
           description: The breakpoint mode. Always `explicit`.
           default: explicit
-          x-stainless-const: true
+          const: explicit
         ttl:
           type: string
           enum:
@@ -97762,11 +97430,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - input_image
           description: The type of the input item. Always `input_image`.
           default: input_image
-          x-stainless-const: true
+          const: input_image
         image_url:
           anyOf:
           - type: string
@@ -97801,11 +97467,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - input_text
           description: The type of the input item. Always `input_text`.
           default: input_text
-          x-stainless-const: true
+          const: input_text
         text:
           type: string
           description: The text input to the model.
@@ -97829,11 +97493,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - program
           description: The caller type. Always `program`.
           default: program
-          x-stainless-const: true
+          const: program
         caller_id:
           type: string
           maxLength: 64
@@ -97847,11 +97509,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - direct
           description: The caller type. Always `direct`.
           default: direct
-          x-stainless-const: true
+          const: direct
       type: object
       required:
       - type
@@ -97934,10 +97594,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - http_error
           default: http_error
-          x-stainless-const: true
+          const: http_error
         code:
           type: integer
         message:
@@ -97951,10 +97609,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - mcp_tool_execution_error
           default: mcp_tool_execution_error
-          x-stainless-const: true
+          const: mcp_tool_execution_error
         content: {}
       type: object
       required:
@@ -97964,10 +97620,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - mcp_protocol_error
           default: mcp_protocol_error
-          x-stainless-const: true
+          const: mcp_protocol_error
         code:
           type: integer
         message:
@@ -98135,11 +97789,9 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - apply_patch_call_output
           description: The type of the item. Always `apply_patch_call_output`.
           default: apply_patch_call_output
-          x-stainless-const: true
+          const: apply_patch_call_output
         id:
           anyOf:
           - type: string
@@ -98188,11 +97840,9 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - apply_patch_call
           description: The type of the item. Always `apply_patch_call`.
           default: apply_patch_call
-          x-stainless-const: true
+          const: apply_patch_call
         id:
           anyOf:
           - type: string
@@ -98236,11 +97886,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - update_file
           description: The operation type. Always `update_file`.
           default: update_file
-          x-stainless-const: true
+          const: update_file
         path:
           type: string
           minLength: 1
@@ -98260,11 +97908,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - delete_file
           description: The operation type. Always `delete_file`.
           default: delete_file
-          x-stainless-const: true
+          const: delete_file
         path:
           type: string
           minLength: 1
@@ -98279,11 +97925,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - create_file
           description: The operation type. Always `create_file`.
           default: create_file
-          x-stainless-const: true
+          const: create_file
         path:
           type: string
           minLength: 1
@@ -98331,11 +97975,9 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - shell_call_output
           description: The type of the item. Always `shell_call_output`.
           default: shell_call_output
-          x-stainless-const: true
+          const: shell_call_output
         output:
           items:
             $ref: '#/components/schemas/BetaFunctionShellCallOutputContentParam'
@@ -98398,11 +98040,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - exit
           description: The outcome type. Always `exit`.
           default: exit
-          x-stainless-const: true
+          const: exit
         exit_code:
           type: integer
           description: The exit code returned by the shell process.
@@ -98416,11 +98056,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - timeout
           description: The outcome type. Always `timeout`.
           default: timeout
-          x-stainless-const: true
+          const: timeout
       type: object
       required:
       - type
@@ -98451,11 +98089,9 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - shell_call
           description: The type of the item. Always `shell_call`.
           default: shell_call
-          x-stainless-const: true
+          const: shell_call
         action:
           $ref: '#/components/schemas/BetaFunctionShellActionParam'
           description: The shell commands and limits that describe how to run the tool call.
@@ -98692,11 +98328,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - image
           description: The type of the output. Always `image`.
           default: image
-          x-stainless-const: true
+          const: image
         url:
           type: string
           format: uri
@@ -98711,11 +98345,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - logs
           description: The type of the output. Always `logs`.
           default: logs
-          x-stainless-const: true
+          const: logs
         logs:
           type: string
           description: The logs output from the code interpreter.
@@ -98907,11 +98539,9 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - compaction
           description: The type of the item. Always `compaction`.
           default: compaction
-          x-stainless-const: true
+          const: compaction
         encrypted_content:
           type: string
           maxLength: 104857600
@@ -98988,11 +98618,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - reasoning_text
           description: The type of the reasoning text. Always `reasoning_text`.
           default: reasoning_text
-          x-stainless-const: true
+          const: reasoning_text
         text:
           type: string
           description: The reasoning text from the model.
@@ -99006,11 +98634,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - summary_text
           description: The type of the object. Always `summary_text`.
           default: summary_text
-          x-stainless-const: true
+          const: summary_text
         text:
           type: string
           description: A summary of the reasoning output from the model so far.
@@ -99081,18 +98707,14 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - additional_tools
           description: The item type. Always `additional_tools`.
           default: additional_tools
-          x-stainless-const: true
+          const: additional_tools
         role:
           type: string
-          enum:
-          - developer
           description: The role that provided the additional tools. Only `developer` is supported.
           default: developer
-          x-stainless-const: true
+          const: developer
         tools:
           items:
             $ref: '#/components/schemas/BetaTool'
@@ -99125,11 +98747,9 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - tool_search_output
           description: The item type. Always `tool_search_output`.
           default: tool_search_output
-          x-stainless-const: true
+          const: tool_search_output
         execution:
           $ref: '#/components/schemas/BetaToolSearchExecutionType'
           description: Whether tool search was executed by the server or by the client.
@@ -99179,11 +98799,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - namespace
           description: The type of the tool. Always `namespace`.
           default: namespace
-          x-stainless-const: true
+          const: namespace
         name:
           type: string
           minLength: 1
@@ -99233,10 +98851,8 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - function
           default: function
-          x-stainless-const: true
+          const: function
         async:
           type: boolean
           description: Whether the tool response can be returned asynchronously versus immediately returned on next response creation.
@@ -99285,11 +98901,9 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - tool_search_call
           description: The item type. Always `tool_search_call`.
           default: tool_search_call
-          x-stainless-const: true
+          const: tool_search_call
         execution:
           $ref: '#/components/schemas/BetaToolSearchExecutionType'
           description: Whether tool search was executed by the server or by the client.
@@ -99325,11 +98939,9 @@ components:
           description: The unique ID of the multi-agent call.
         type:
           type: string
-          enum:
-          - multi_agent_call_output
           description: The item type. Always `multi_agent_call_output`.
           default: multi_agent_call_output
-          x-stainless-const: true
+          const: multi_agent_call_output
         action:
           $ref: '#/components/schemas/BetaMultiAgentAction1'
           description: The multi-agent action that produced this result.
@@ -99349,11 +98961,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - output_text
           description: The content type. Always `output_text`.
           default: output_text
-          x-stainless-const: true
+          const: output_text
         text:
           type: string
           maxLength: 10485760
@@ -99376,11 +98986,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - container_file_citation
           description: The citation type. Always `container_file_citation`.
           default: container_file_citation
-          x-stainless-const: true
+          const: container_file_citation
         start_index:
           type: integer
           minimum: 0
@@ -99412,11 +99020,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - url_citation
           description: The citation type. Always `url_citation`.
           default: url_citation
-          x-stainless-const: true
+          const: url_citation
         start_index:
           type: integer
           minimum: 0
@@ -99443,11 +99049,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - file_citation
           description: The citation type. Always `file_citation`.
           default: file_citation
-          x-stainless-const: true
+          const: file_citation
         index:
           type: integer
           minimum: 0
@@ -99494,11 +99098,9 @@ components:
           description: The unique ID linking this call to its output.
         type:
           type: string
-          enum:
-          - multi_agent_call
           description: The item type. Always `multi_agent_call`.
           default: multi_agent_call
-          x-stainless-const: true
+          const: multi_agent_call
         action:
           $ref: '#/components/schemas/BetaMultiAgentAction1'
           description: The multi-agent action that was executed.
@@ -99527,11 +99129,9 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - agent_message
           description: The item type. Always `agent_message`.
           default: agent_message
-          x-stainless-const: true
+          const: agent_message
         author:
           type: string
           description: The sending agent identity.
@@ -99562,11 +99162,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - encrypted_content
           description: The type of the input item. Always `encrypted_content`.
           default: encrypted_content
-          x-stainless-const: true
+          const: encrypted_content
         encrypted_content:
           type: string
           maxLength: 10485760
@@ -99582,11 +99180,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - input_image
           description: The type of the input item. Always `input_image`.
           default: input_image
-          x-stainless-const: true
+          const: input_image
         image_url:
           anyOf:
           - type: string
@@ -99619,11 +99215,9 @@ components:
       properties:
         mode:
           type: string
-          enum:
-          - explicit
           description: The breakpoint mode. Always `explicit`.
           default: explicit
-          x-stainless-const: true
+          const: explicit
         ttl:
           type: string
           enum:
@@ -99647,11 +99241,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - input_text
           description: The type of the input item. Always `input_text`.
           default: input_text
-          x-stainless-const: true
+          const: input_text
         text:
           type: string
           maxLength: 10485760
@@ -99689,11 +99281,9 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - function_call_output
           description: The type of the function tool call output. Always `function_call_output`.
           default: function_call_output
-          x-stainless-const: true
+          const: function_call_output
         output:
           description: Text, image, or file output of the function tool call.
           anyOf:
@@ -99745,11 +99335,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - input_file
           description: The type of the input item. Always `input_file`.
           default: input_file
-          x-stainless-const: true
+          const: input_file
         file_id:
           anyOf:
           - type: string
@@ -100014,11 +99602,9 @@ components:
           description: The ID of the computer tool call that produced the output.
         type:
           type: string
-          enum:
-          - computer_call_output
           description: The type of the computer tool call output. Always `computer_call_output`.
           default: computer_call_output
-          x-stainless-const: true
+          const: computer_call_output
         output:
           $ref: '#/components/schemas/BetaComputerScreenshotImage'
           x-stainless-go-json: omitzero
@@ -100154,11 +99740,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - wait
           description: Specifies the event type. For a wait action, this property is always set to `wait`.
           default: wait
-          x-stainless-const: true
+          const: wait
       type: object
       required:
       - type
@@ -100168,11 +99752,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - type
           description: Specifies the event type. For a type action, this property is always set to `type`.
           default: type
-          x-stainless-const: true
+          const: type
         text:
           type: string
           description: The text to type.
@@ -100186,11 +99768,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - scroll
           description: Specifies the event type. For a scroll action, this property is always set to `scroll`.
           default: scroll
-          x-stainless-const: true
+          const: scroll
         x:
           type: integer
           description: The x-coordinate where the scroll occurred.
@@ -100223,11 +99803,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - screenshot
           description: Specifies the event type. For a screenshot action, this property is always set to `screenshot`.
           default: screenshot
-          x-stainless-const: true
+          const: screenshot
       type: object
       required:
       - type
@@ -100237,11 +99815,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - move
           description: Specifies the event type. For a move action, this property is always set to `move`.
           default: move
-          x-stainless-const: true
+          const: move
         x:
           type: integer
           description: The x-coordinate to move to.
@@ -100266,11 +99842,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - keypress
           description: Specifies the event type. For a keypress action, this property is always set to `keypress`.
           default: keypress
-          x-stainless-const: true
+          const: keypress
         keys:
           items:
             type: string
@@ -100287,11 +99861,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - drag
           description: Specifies the event type. For a drag action, this property is always set to `drag`.
           default: drag
-          x-stainless-const: true
+          const: drag
         path:
           items:
             $ref: '#/components/schemas/BetaCoordParam'
@@ -100335,11 +99907,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - double_click
           description: Specifies the event type. For a double click action, this property is always set to `double_click`.
           default: double_click
-          x-stainless-const: true
+          const: double_click
         x:
           type: integer
           description: The x-coordinate where the double click occurred.
@@ -100365,11 +99935,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - click
           description: Specifies the event type. For a click action, this property is always `click`.
           default: click
-          x-stainless-const: true
+          const: click
         button:
           $ref: '#/components/schemas/BetaClickButtonType'
           description: Indicates which mouse button was pressed during the click. One of `left`, `right`, `wheel`, `back`, or `forward`.
@@ -100564,11 +100132,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - refusal
           description: The type of the refusal. Always `refusal`.
           default: refusal
-          x-stainless-const: true
+          const: refusal
         refusal:
           type: string
           description: The refusal explanation from the model.
@@ -100582,11 +100148,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - output_text
           description: The type of the output text. Always `output_text`.
           default: output_text
-          x-stainless-const: true
+          const: output_text
         text:
           type: string
           description: The text output from the model.
@@ -100681,11 +100245,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - container_file_citation
           description: The type of the container file citation. Always `container_file_citation`.
           default: container_file_citation
-          x-stainless-const: true
+          const: container_file_citation
         container_id:
           type: string
           description: The ID of the container file.
@@ -100715,11 +100277,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - url_citation
           description: The type of the URL citation. Always `url_citation`.
           default: url_citation
-          x-stainless-const: true
+          const: url_citation
         url:
           type: string
           format: uri
@@ -100746,11 +100306,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - file_citation
           description: The type of the file citation. Always `file_citation`.
           default: file_citation
-          x-stainless-const: true
+          const: file_citation
         file_id:
           type: string
           description: The ID of the file.
@@ -101316,11 +100874,9 @@ components:
           description: The agent that produced this item.
         type:
           type: string
-          enum:
-          - apply_patch_call_output
           description: The type of the item. Always `apply_patch_call_output`.
           default: apply_patch_call_output
-          x-stainless-const: true
+          const: apply_patch_call_output
         id:
           type: string
           description: The unique ID of the apply patch tool call output. Populated when this item is returned via API.
@@ -101363,11 +100919,9 @@ components:
           description: The agent that produced this item.
         type:
           type: string
-          enum:
-          - apply_patch_call
           description: The type of the item. Always `apply_patch_call`.
           default: apply_patch_call
-          x-stainless-const: true
+          const: apply_patch_call
         id:
           type: string
           description: The unique ID of the apply patch tool call. Populated when this item is returned via API.
@@ -101407,11 +100961,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - update_file
           description: Update an existing file with the provided diff.
           default: update_file
-          x-stainless-const: true
+          const: update_file
         path:
           type: string
           description: Path of the file to update.
@@ -101429,11 +100981,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - delete_file
           description: Delete the specified file.
           default: delete_file
-          x-stainless-const: true
+          const: delete_file
         path:
           type: string
           description: Path of the file to delete.
@@ -101447,11 +100997,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - create_file
           description: Create a new file with the provided diff.
           default: create_file
-          x-stainless-const: true
+          const: create_file
         path:
           type: string
           description: Path of the file to create.
@@ -101477,11 +101025,9 @@ components:
           description: The agent that produced this item.
         type:
           type: string
-          enum:
-          - shell_call_output
           description: The type of the shell call output. Always `shell_call_output`.
           default: shell_call_output
-          x-stainless-const: true
+          const: shell_call_output
         id:
           type: string
           description: The unique ID of the shell call output. Populated when this item is returned via API.
@@ -101549,11 +101095,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - exit
           description: The outcome type. Always `exit`.
           default: exit
-          x-stainless-const: true
+          const: exit
         exit_code:
           type: integer
           description: Exit code from the shell process.
@@ -101567,11 +101111,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - timeout
           description: The outcome type. Always `timeout`.
           default: timeout
-          x-stainless-const: true
+          const: timeout
       type: object
       required:
       - type
@@ -101590,11 +101132,9 @@ components:
           description: The agent that produced this item.
         type:
           type: string
-          enum:
-          - shell_call
           description: The type of the item. Always `shell_call`.
           default: shell_call
-          x-stainless-const: true
+          const: shell_call
         id:
           type: string
           description: The unique ID of the shell tool call. Populated when this item is returned via API.
@@ -101637,11 +101177,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - container_reference
           description: The environment type. Always `container_reference`.
           default: container_reference
-          x-stainless-const: true
+          const: container_reference
         container_id:
           type: string
       type: object
@@ -101654,11 +101192,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - local
           description: The environment type. Always `local`.
           default: local
-          x-stainless-const: true
+          const: local
       type: object
       required:
       - type
@@ -101701,11 +101237,9 @@ components:
           description: The agent that produced this item.
         type:
           type: string
-          enum:
-          - compaction
           description: The type of the item. Always `compaction`.
           default: compaction
-          x-stainless-const: true
+          const: compaction
         id:
           type: string
           description: The unique ID of the compaction item.
@@ -101729,11 +101263,9 @@ components:
           description: The agent that produced this item.
         type:
           type: string
-          enum:
-          - program_output
           description: The type of the item. Always `program_output`.
           default: program_output
-          x-stainless-const: true
+          const: program_output
         id:
           type: string
           description: The unique ID of the program output item.
@@ -101765,11 +101297,9 @@ components:
           description: The agent that produced this item.
         type:
           type: string
-          enum:
-          - program
           description: The type of the item. Always `program`.
           default: program
-          x-stainless-const: true
+          const: program
         id:
           type: string
           description: The unique ID of the program item.
@@ -101839,11 +101369,9 @@ components:
           description: The agent that produced this item.
         type:
           type: string
-          enum:
-          - additional_tools
           description: The type of the item. Always `additional_tools`.
           default: additional_tools
-          x-stainless-const: true
+          const: additional_tools
         id:
           type: string
           description: The unique ID of the additional tools item.
@@ -101879,11 +101407,9 @@ components:
           description: The agent that produced this item.
         type:
           type: string
-          enum:
-          - tool_search_output
           description: The type of the item. Always `tool_search_output`.
           default: tool_search_output
-          x-stainless-const: true
+          const: tool_search_output
         id:
           type: string
           description: The unique ID of the tool search output item.
@@ -101921,11 +101447,9 @@ components:
           description: The agent that produced this item.
         type:
           type: string
-          enum:
-          - tool_search_call
           description: The type of the item. Always `tool_search_call`.
           default: tool_search_call
-          x-stainless-const: true
+          const: tool_search_call
         id:
           type: string
           description: The unique ID of the tool search call item.
@@ -101960,11 +101484,9 @@ components:
           description: The agent that produced this item.
         type:
           type: string
-          enum:
-          - multi_agent_call_output
           description: The type of the multi-agent result. Always `multi_agent_call_output`.
           default: multi_agent_call_output
-          x-stainless-const: true
+          const: multi_agent_call_output
         id:
           type: string
           description: The unique ID of the multi-agent call output item.
@@ -102003,11 +101525,9 @@ components:
           description: The agent that produced this item.
         type:
           type: string
-          enum:
-          - multi_agent_call
           description: The type of the multi-agent call. Always `multi_agent_call`.
           default: multi_agent_call
-          x-stainless-const: true
+          const: multi_agent_call
         id:
           type: string
           description: The unique ID of the multi-agent call item.
@@ -102035,11 +101555,9 @@ components:
           description: The agent that produced this item.
         type:
           type: string
-          enum:
-          - agent_message
           description: The type of the item. Always `agent_message`.
           default: agent_message
-          x-stainless-const: true
+          const: agent_message
         id:
           type: string
           description: The unique ID of the agent message.
@@ -102079,11 +101597,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - encrypted_content
           description: The type of the input item. Always `encrypted_content`.
           default: encrypted_content
-          x-stainless-const: true
+          const: encrypted_content
         encrypted_content:
           type: string
           description: Opaque encrypted content.
@@ -102098,11 +101614,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - computer_screenshot
           description: Specifies the event type. For a computer screenshot, this property is always set to `computer_screenshot`.
           default: computer_screenshot
-          x-stainless-const: true
+          const: computer_screenshot
         image_url:
           anyOf:
           - type: string
@@ -102132,10 +101646,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - text
           default: text
-          x-stainless-const: true
+          const: text
         text:
           type: string
       type: object
@@ -102341,11 +101853,9 @@ components:
           description: The unique identifier for the compacted response.
         object:
           type: string
-          enum:
-          - response.compaction
           description: The object type. Always `response.compaction`.
           default: response.compaction
-          x-stainless-const: true
+          const: response.compaction
         output:
           items:
             $ref: '#/components/schemas/BetaItemResource'
@@ -102512,11 +102022,9 @@ components:
           description: The agent that produced this item.
         type:
           type: string
-          enum:
-          - message
           description: The type of the message. Always set to `message`.
           default: message
-          x-stainless-const: true
+          const: message
         id:
           type: string
           description: The unique ID of the message.
@@ -102957,11 +102465,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - error
           description: The object type, which was always `error` for moderation failures.
           default: error
-          x-stainless-const: true
+          const: error
         code:
           type: string
           description: The error code.
@@ -102979,11 +102485,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - moderation_result
           description: The object type, which was always `moderation_result` for successful moderation results.
           default: moderation_result
-          x-stainless-const: true
+          const: moderation_result
         model:
           type: string
           description: The moderation model that produced this result.
@@ -103038,10 +102542,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - unavailable
           default: unavailable
-          x-stainless-const: true
+          const: unavailable
       type: object
       required:
       - type
@@ -103049,10 +102551,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - comparison_response_not_found
           default: comparison_response_not_found
-          x-stainless-const: true
+          const: comparison_response_not_found
       type: object
       required:
       - type
@@ -103060,10 +102560,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - cache_hit
           default: cache_hit
-          x-stainless-const: true
+          const: cache_hit
       type: object
       required:
       - type
@@ -103071,10 +102569,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - cache_miss
           default: cache_miss
-          x-stainless-const: true
+          const: cache_miss
         reason:
           $ref: '#/components/schemas/BetaCacheMissReasonTypeEnum'
           description: The reason prompt cache reuse did not occur.
@@ -103251,19 +102747,15 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - reasoning
           default: reasoning
-          x-stainless-const: true
+          const: reasoning
         id:
           type: string
           description: The original reasoning item ID.
         action:
           type: string
-          enum:
-          - removed
           default: removed
-          x-stainless-const: true
+          const: removed
         reason:
           $ref: '#/components/schemas/BetaInputRemovalReason'
       type: object
@@ -104919,11 +104411,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - response.shell_call_output_content.done
           description: The type of the event, always `response.shell_call_output_content.done`.
           default: response.shell_call_output_content.done
-          x-stainless-const: true
+          const: response.shell_call_output_content.done
         sequence_number:
           type: integer
           description: The sequence number of the event that was emitted.
@@ -104958,11 +104448,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - response.shell_call_output_content.delta
           description: The type of the event, always `response.shell_call_output_content.delta`.
           default: response.shell_call_output_content.delta
-          x-stainless-const: true
+          const: response.shell_call_output_content.delta
         sequence_number:
           type: integer
           description: The sequence number of the event that was emitted.
@@ -105008,11 +104496,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - response.shell_call_command.done
           description: The type of the event, always `response.shell_call_command.done`.
           default: response.shell_call_command.done
-          x-stainless-const: true
+          const: response.shell_call_command.done
         sequence_number:
           type: integer
           description: The sequence number of the event that was emitted.
@@ -105041,11 +104527,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - response.shell_call_command.delta
           description: The type of the event, always `response.shell_call_command.delta`.
           default: response.shell_call_command.delta
-          x-stainless-const: true
+          const: response.shell_call_command.delta
         sequence_number:
           type: integer
           description: The sequence number of the event that was emitted.
@@ -105077,11 +104561,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - response.shell_call_command.added
           description: The type of the event, always `response.shell_call_command.added`.
           default: response.shell_call_command.added
-          x-stainless-const: true
+          const: response.shell_call_command.added
         sequence_number:
           type: integer
           description: The sequence number of the event that was emitted.
@@ -105647,11 +105129,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - response.compaction.compacting
           description: The type of the event, always `response.compaction.compacting`.
           default: response.compaction.compacting
-          x-stainless-const: true
+          const: response.compaction.compacting
         sequence_number:
           type: integer
           description: The sequence number of the event that was emitted.
@@ -106420,18 +105900,14 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - message
           description: The item type. Always `message`.
           default: message
-          x-stainless-const: true
+          const: message
         role:
           type: string
-          enum:
-          - user
           description: The message role. Always `user`.
           default: user
-          x-stainless-const: true
+          const: user
         content:
           description: The message content, as an array of content parts.
           anyOf:
