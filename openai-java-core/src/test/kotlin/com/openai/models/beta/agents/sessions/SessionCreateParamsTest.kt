@@ -4,6 +4,7 @@ package com.openai.models.beta.agents.sessions
 
 import com.openai.core.JsonValue
 import com.openai.models.beta.agents.AgentReasoningParam
+import com.openai.models.beta.agents.AgentSessionExpirationParam
 import com.openai.models.beta.agents.AgentTextParam
 import com.openai.models.beta.agents.AgentToolParam
 import com.openai.models.beta.agents.EnvironmentParam
@@ -66,6 +67,7 @@ internal class SessionCreateParamsTest {
                     .build()
             )
             .agentId("agent_id")
+            .expiresAfter(AgentSessionExpirationParam.builder().minutes(1L).build())
             .input("string")
             .metadata(
                 SessionCreateParams.Metadata.builder()
@@ -143,6 +145,7 @@ internal class SessionCreateParamsTest {
                         .build()
                 )
                 .agentId("agent_id")
+                .expiresAfter(AgentSessionExpirationParam.builder().minutes(1L).build())
                 .input("string")
                 .metadata(
                     SessionCreateParams.Metadata.builder()
@@ -215,6 +218,8 @@ internal class SessionCreateParamsTest {
                     .build()
             )
         assertThat(body.agentId()).contains("agent_id")
+        assertThat(body.expiresAfter())
+            .contains(AgentSessionExpirationParam.builder().minutes(1L).build())
         assertThat(body.input()).contains(SessionCreateParams.Input.ofString("string"))
         assertThat(body.metadata())
             .contains(
