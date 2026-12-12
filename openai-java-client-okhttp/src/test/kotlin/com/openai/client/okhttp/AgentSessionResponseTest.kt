@@ -6,6 +6,7 @@ import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import com.openai.errors.OpenAIInvalidDataException
 import com.openai.models.beta.agents.AgentSession
+import com.openai.models.beta.agents.AgentSessionExpirationParam
 import com.openai.models.beta.agents.sessions.SessionCreateParams
 import com.openai.models.beta.agents.sessions.SessionUpdateParams
 import com.openai.models.beta.agents.sessions.turns.TurnRetrieveParams
@@ -18,6 +19,104 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
 internal class AgentSessionResponseTest {
+    @Test
+    fun serializesExpirationOnCreateAndUpdate() = withClient { client, server ->
+        val sessions = client.beta().agents().sessions()
+        val mapper = jsonMapper()
+        val create = creationParams()
+        val update =
+            SessionUpdateParams.builder()
+                .sessionId("session-probe")
+                .metadata(SessionUpdateParams.Metadata.builder().build())
+                .build()
+        val expiration = AgentSessionExpirationParam.builder().minutes(43200).build()
+        for ((createParams, updateParams, expected) in
+            listOf(
+                Triple(create, update, null),
+                Triple(
+                    create.toBuilder().expiresAfter(Optional.empty()).build(),
+                    update.toBuilder().expiresAfter(Optional.empty()).build(),
+                    "null",
+                ),
+                Triple(
+                    create.toBuilder().expiresAfter(expiration).build(),
+                    update.toBuilder().expiresAfter(expiration).build(),
+                    """{"anchor":"last_active_at","minutes":43200}""",
+                ),
+            )) {
+            server.enqueue(jsonResponse(sessionJson()))
+            sessions.create(createParams)
+            server.enqueue(jsonResponse(sessionJson()))
+            sessions.update(updateParams)
+
+            for (path in listOf("/agents/sessions", "/agents/sessions/session-probe")) {
+                val request = server.takeRequest(1, TimeUnit.SECONDS)!!
+                assertThat(request.method).isEqualTo("POST")
+                assertThat(request.path).isEqualTo(path)
+                val body = mapper.readTree(request.body.readUtf8())
+                if (expected == null) assertThat(body.has("expires_after")).isFalse()
+                else assertThat(body.path("expires_after")).isEqualTo(mapper.readTree(expected))
+            }
+        }
+    }
+
+    @Test
+    fun readsSessionExpiration() = withClient { client, server ->
+        for ((field, minutes) in
+            listOf(
+                """, "expires_after":{"anchor":"last_active_at","minutes":2719}""" to 2719L,
+                """, "expires_after":null""" to null,
+                "" to null,
+            )) {
+            server.enqueue(jsonResponse(sessionJson(field)))
+            val session = client.beta().agents().sessions().retrieve("session-probe").validate()
+            assertThat(server.takeRequest(1, TimeUnit.SECONDS)?.path)
+                .isEqualTo("/agents/sessions/session-probe")
+            assertThat(session.expiresAfter().map { it.minutesOrThrow() })
+                .isEqualTo(Optional.ofNullable(minutes))
+            if (minutes != null)
+                assertThat(session.expiresAfterOrThrow().anchorOrThrow())
+                    .isEqualTo(JsonValue.from("last_active_at"))
+        }
+    }
+
+    @Test
+    fun streamsFinalSessionSnapshotOnExpiration() = withClient { client, server ->
+        val sessions = client.beta().agents().sessions()
+        val snapshot =
+            sessionJson(""", "expires_after":{"anchor":"last_active_at","minutes":1}""")
+                .replace("\n", "")
+        val event =
+            """{"type":"agent.session.expired","event_id":"evt-expired","session":$snapshot}"""
+        for (creation in listOf(false, true)) {
+            server.enqueue(
+                MockResponse()
+                    .setHeader("Content-Type", "text/event-stream")
+                    .setBody("event: agent.session.expired\ndata: $event\n\n")
+            )
+            val stream =
+                if (creation) sessions.createStreaming(creationParams())
+                else sessions.events().streamStreaming("session-probe")
+            stream.use {
+                val events = it.stream().iterator()
+                val expired = events.next().asExpired().validate()
+                assertThat(expired.eventIdOrThrow()).isEqualTo("evt-expired")
+                val session = expired.sessionOrThrow()
+                assertThat(session.idOrThrow()).isEqualTo("session-probe")
+                assertThat(session.statusOrThrow()).isEqualTo(AgentSession.Status.IDLE)
+                assertThat(session.expiresAfterOrThrow().minutesOrThrow()).isEqualTo(1L)
+                assertThat(events.hasNext()).isFalse()
+            }
+        }
+    }
+
+    private fun creationParams() =
+        SessionCreateParams.builder()
+            .agentId("agent-probe")
+            .environmentNone()
+            .input("Question")
+            .build()
+
     @Test
     fun preservesSessionBuilderWithoutSpendControl() {
         val original = jsonMapper().readValue(sessionJson(), AgentSession::class.java)
@@ -315,7 +414,7 @@ internal class AgentSessionResponseTest {
     }
 
     private fun sessionJson(
-        cacheField: String = "",
+        extraField: String = "",
         requiredActions: String = "[]",
         spendControl: String = """{"limit":null,"consumed":null}""",
     ) =
@@ -344,7 +443,7 @@ internal class AgentSessionResponseTest {
           "environment": {"type": "none"},
           "vault_ids": [],
           "usage": null
-          $cacheField
+          $extraField
         }
         """
             .trimIndent()

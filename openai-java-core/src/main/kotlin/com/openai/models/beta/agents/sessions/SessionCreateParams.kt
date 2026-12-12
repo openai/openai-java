@@ -31,6 +31,7 @@ import com.openai.core.http.QueryParams
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
 import com.openai.models.beta.agents.AgentReasoningParam
+import com.openai.models.beta.agents.AgentSessionExpirationParam
 import com.openai.models.beta.agents.AgentSessionInputMessageParam
 import com.openai.models.beta.agents.AgentTextParam
 import com.openai.models.beta.agents.AgentToolParam
@@ -76,6 +77,12 @@ private constructor(
 
     /** @see Body.agentIdOrThrow */
     fun agentIdOrThrow(): String = body.agentIdOrThrow()
+
+    /** @see Body.expiresAfter */
+    fun expiresAfter(): java.util.Optional<AgentSessionExpirationParam> = body.expiresAfter()
+
+    /** @see Body.expiresAfterOrThrow */
+    fun expiresAfterOrThrow(): AgentSessionExpirationParam = body.expiresAfterOrThrow()
 
     /** @see Body.input */
     fun input(): java.util.Optional<Input> = body.input()
@@ -146,6 +153,13 @@ private constructor(
      * Unlike [agentId], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _agentId(): JsonField<String> = body._agentId()
+
+    /**
+     * Returns the raw JSON value of [expiresAfter].
+     *
+     * Unlike [expiresAfter], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _expiresAfter(): JsonField<AgentSessionExpirationParam> = body._expiresAfter()
 
     /**
      * Returns the raw JSON value of [input].
@@ -243,7 +257,7 @@ private constructor(
          * - [accessPrograms]
          * - [agent]
          * - [agentId]
-         * - [input]
+         * - [expiresAfter]
          * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
@@ -327,6 +341,29 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun agentId(agentId: JsonField<String>) = apply { body.agentId(agentId) }
+
+        /**
+         * Inactivity timeout. Send null to disable expiration. If session expiration is
+         * unavailable, omit this field. Even null is rejected.
+         */
+        fun expiresAfter(expiresAfter: AgentSessionExpirationParam?) = apply {
+            body.expiresAfter(expiresAfter)
+        }
+
+        /** Alias for calling [Builder.expiresAfter] with `expiresAfter.orElse(null)`. */
+        fun expiresAfter(expiresAfter: Optional<AgentSessionExpirationParam>) =
+            expiresAfter(expiresAfter.getOrNull())
+
+        /**
+         * Sets [Builder.expiresAfter] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.expiresAfter] with a well-typed
+         * [AgentSessionExpirationParam] value instead. This method is primarily for setting the
+         * field to an undocumented or not yet supported value.
+         */
+        fun expiresAfter(expiresAfter: JsonField<AgentSessionExpirationParam>) = apply {
+            body.expiresAfter(expiresAfter)
+        }
 
         /**
          * Initial input to submit when the session is created. A string is shorthand for a single
@@ -618,6 +655,7 @@ private constructor(
         private val accessPrograms: JsonField<AccessPrograms>,
         private val agent: JsonField<Agent>,
         private val agentId: JsonField<String>,
+        private val expiresAfter: JsonField<AgentSessionExpirationParam>,
         private val input: JsonField<Input>,
         private val metadata: JsonField<Metadata>,
         private val promptCacheOptions: JsonField<PromptCacheOptions>,
@@ -638,6 +676,9 @@ private constructor(
             accessPrograms: JsonField<AccessPrograms> = JsonMissing.of(),
             @JsonProperty("agent") @ExcludeMissing agent: JsonField<Agent> = JsonMissing.of(),
             @JsonProperty("agent_id") @ExcludeMissing agentId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("expires_after")
+            @ExcludeMissing
+            expiresAfter: JsonField<AgentSessionExpirationParam> = JsonMissing.of(),
             @JsonProperty("input") @ExcludeMissing input: JsonField<Input> = JsonMissing.of(),
             @JsonProperty("metadata")
             @ExcludeMissing
@@ -660,6 +701,7 @@ private constructor(
             accessPrograms,
             agent,
             agentId,
+            expiresAfter,
             input,
             metadata,
             promptCacheOptions,
@@ -728,6 +770,23 @@ private constructor(
          * invalid.
          */
         fun agentIdOrThrow(): String = agentId.getRequired("agent_id")
+
+        /**
+         * Inactivity timeout. Send null to disable expiration. If session expiration is
+         * unavailable, omit this field. Even null is rejected. Returns empty if the JSON property
+         * is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun expiresAfter(): java.util.Optional<AgentSessionExpirationParam> =
+            expiresAfter.getOptional("expires_after")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun expiresAfterOrThrow(): AgentSessionExpirationParam =
+            expiresAfter.getRequired("expires_after")
 
         /**
          * Initial input to submit when the session is created. A string is shorthand for a single
@@ -868,6 +927,16 @@ private constructor(
         @JsonProperty("agent_id") @ExcludeMissing fun _agentId(): JsonField<String> = agentId
 
         /**
+         * Returns the raw JSON value of [expiresAfter].
+         *
+         * Unlike [expiresAfter], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("expires_after")
+        @ExcludeMissing
+        fun _expiresAfter(): JsonField<AgentSessionExpirationParam> = expiresAfter
+
+        /**
          * Returns the raw JSON value of [input].
          *
          * Unlike [input], this method doesn't throw if the JSON field has an unexpected type.
@@ -947,6 +1016,7 @@ private constructor(
                 "access_programs" to this.accessPrograms,
                 "agent" to this.agent,
                 "agent_id" to this.agentId,
+                "expires_after" to this.expiresAfter,
                 "input" to this.input,
                 "metadata" to this.metadata,
                 "prompt_cache_options" to this.promptCacheOptions,
@@ -986,6 +1056,7 @@ private constructor(
             private var accessPrograms: JsonField<AccessPrograms> = JsonMissing.of()
             private var agent: JsonField<Agent> = JsonMissing.of()
             private var agentId: JsonField<String> = JsonMissing.of()
+            private var expiresAfter: JsonField<AgentSessionExpirationParam> = JsonMissing.of()
             private var input: JsonField<Input> = JsonMissing.of()
             private var metadata: JsonField<Metadata> = JsonMissing.of()
             private var promptCacheOptions: JsonField<PromptCacheOptions> = JsonMissing.of()
@@ -1001,6 +1072,7 @@ private constructor(
                 accessPrograms = body.accessPrograms
                 agent = body.agent
                 agentId = body.agentId
+                expiresAfter = body.expiresAfter
                 input = body.input
                 metadata = body.metadata
                 promptCacheOptions = body.promptCacheOptions
@@ -1098,6 +1170,28 @@ private constructor(
              * supported value.
              */
             fun agentId(agentId: JsonField<String>) = apply { this.agentId = agentId }
+
+            /**
+             * Inactivity timeout. Send null to disable expiration. If session expiration is
+             * unavailable, omit this field. Even null is rejected.
+             */
+            fun expiresAfter(expiresAfter: AgentSessionExpirationParam?) =
+                expiresAfter(JsonField.ofNullable(expiresAfter))
+
+            /** Alias for calling [Builder.expiresAfter] with `expiresAfter.orElse(null)`. */
+            fun expiresAfter(expiresAfter: Optional<AgentSessionExpirationParam>) =
+                expiresAfter(expiresAfter.getOrNull())
+
+            /**
+             * Sets [Builder.expiresAfter] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.expiresAfter] with a well-typed
+             * [AgentSessionExpirationParam] value instead. This method is primarily for setting the
+             * field to an undocumented or not yet supported value.
+             */
+            fun expiresAfter(expiresAfter: JsonField<AgentSessionExpirationParam>) = apply {
+                this.expiresAfter = expiresAfter
+            }
 
             /**
              * Initial input to submit when the session is created. A string is shorthand for a
@@ -1286,6 +1380,7 @@ private constructor(
                     accessPrograms,
                     agent,
                     agentId,
+                    expiresAfter,
                     input,
                     metadata,
                     promptCacheOptions,
@@ -1317,6 +1412,7 @@ private constructor(
             accessPrograms().ifPresent { it.validate() }
             agent().ifPresent { it.validate() }
             agentId()
+            expiresAfter().ifPresent { it.validate() }
             input().ifPresent { it.validate() }
             metadata().ifPresent { it.validate() }
             promptCacheOptions().ifPresent { it.validate() }
@@ -1347,6 +1443,7 @@ private constructor(
                 (accessPrograms.asKnown().getOrNull()?.validity() ?: 0) +
                 (agent.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (agentId.asKnown().isPresent) 1 else 0) +
+                (expiresAfter.asKnown().getOrNull()?.validity() ?: 0) +
                 (input.asKnown().getOrNull()?.validity() ?: 0) +
                 (metadata.asKnown().getOrNull()?.validity() ?: 0) +
                 (promptCacheOptions.asKnown().getOrNull()?.validity() ?: 0) +
@@ -1365,6 +1462,7 @@ private constructor(
                 accessPrograms == other.accessPrograms &&
                 agent == other.agent &&
                 agentId == other.agentId &&
+                expiresAfter == other.expiresAfter &&
                 input == other.input &&
                 metadata == other.metadata &&
                 promptCacheOptions == other.promptCacheOptions &&
@@ -1381,6 +1479,7 @@ private constructor(
                 accessPrograms,
                 agent,
                 agentId,
+                expiresAfter,
                 input,
                 metadata,
                 promptCacheOptions,
@@ -1395,7 +1494,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{environment=$environment, accessPrograms=$accessPrograms, agent=$agent, agentId=$agentId, input=$input, metadata=$metadata, promptCacheOptions=$promptCacheOptions, review=$review, spendControl=$spendControl, streamOptions=$streamOptions, vaultIds=$vaultIds, additionalProperties=$additionalProperties}"
+            "Body{environment=$environment, accessPrograms=$accessPrograms, agent=$agent, agentId=$agentId, expiresAfter=$expiresAfter, input=$input, metadata=$metadata, promptCacheOptions=$promptCacheOptions, review=$review, spendControl=$spendControl, streamOptions=$streamOptions, vaultIds=$vaultIds, additionalProperties=$additionalProperties}"
     }
 
     /** Cyber access program for all turns in this session. Omit to use the model default. */

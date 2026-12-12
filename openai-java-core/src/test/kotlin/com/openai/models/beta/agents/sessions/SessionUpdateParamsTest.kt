@@ -3,6 +3,7 @@
 package com.openai.models.beta.agents.sessions
 
 import com.openai.core.JsonValue
+import com.openai.models.beta.agents.AgentSessionExpirationParam
 import com.openai.models.beta.agents.AgentToolParam
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
@@ -43,6 +44,7 @@ internal class SessionUpdateParamsTest {
                     )
                     .build()
             )
+            .expiresAfter(AgentSessionExpirationParam.builder().minutes(1L).build())
             .metadata(
                 SessionUpdateParams.Metadata.builder()
                     .putAdditionalProperty("foo", JsonValue.from("string"))
@@ -102,6 +104,7 @@ internal class SessionUpdateParamsTest {
                         )
                         .build()
                 )
+                .expiresAfter(AgentSessionExpirationParam.builder().minutes(1L).build())
                 .metadata(
                     SessionUpdateParams.Metadata.builder()
                         .putAdditionalProperty("foo", JsonValue.from("string"))
@@ -150,6 +153,8 @@ internal class SessionUpdateParamsTest {
                     )
                     .build()
             )
+        assertThat(body.expiresAfter())
+            .contains(AgentSessionExpirationParam.builder().minutes(1L).build())
         assertThat(body.metadata())
             .contains(
                 SessionUpdateParams.Metadata.builder()

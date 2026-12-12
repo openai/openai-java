@@ -6,6 +6,7 @@ import com.openai.TestServerExtension
 import com.openai.client.okhttp.OpenAIOkHttpClient
 import com.openai.core.JsonValue
 import com.openai.models.beta.agents.AgentReasoningParam
+import com.openai.models.beta.agents.AgentSessionExpirationParam
 import com.openai.models.beta.agents.AgentTextParam
 import com.openai.models.beta.agents.AgentToolParam
 import com.openai.models.beta.agents.MultiAgentConfigParam
@@ -83,6 +84,7 @@ internal class SessionServiceTest {
                             .build()
                     )
                     .agentId("agent_id")
+                    .expiresAfter(AgentSessionExpirationParam.builder().minutes(1L).build())
                     .input("string")
                     .metadata(
                         SessionCreateParams.Metadata.builder()
@@ -173,6 +175,7 @@ internal class SessionServiceTest {
                             )
                             .build()
                     )
+                    .expiresAfter(AgentSessionExpirationParam.builder().minutes(1L).build())
                     .metadata(
                         SessionUpdateParams.Metadata.builder()
                             .putAdditionalProperty("foo", JsonValue.from("string"))

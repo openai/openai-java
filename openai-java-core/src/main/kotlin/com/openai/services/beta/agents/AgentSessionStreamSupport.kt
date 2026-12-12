@@ -114,6 +114,9 @@ private constructor(
 
     fun terminal(event: AgentSessionEvent) =
         event.isFailed() ||
+            (event.isExpired() &&
+                !sessionId.isNullOrEmpty() &&
+                event.asExpired().session().getOrNull()?.id()?.getOrNull() == sessionId) ||
             (sessionId?.isNotEmpty() == true &&
                 (turnId == null || turnEnded) &&
                 mapper.valueToTree<JsonNode>(event).let {

@@ -7,6 +7,7 @@ import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import com.openai.models.beta.agents.AgentReasoning
 import com.openai.models.beta.agents.AgentSession
+import com.openai.models.beta.agents.AgentSessionExpiration
 import com.openai.models.beta.agents.AgentText
 import com.openai.models.beta.agents.AgentTool
 import com.openai.models.beta.agents.MultiAgentConfig
@@ -120,6 +121,7 @@ internal class SessionListPageResponseTest {
                                 .cyber(AgentSession.AccessPrograms.Cyber.STANDARD)
                                 .build()
                         )
+                        .expiresAfter(AgentSessionExpiration.builder().minutes(1L).build())
                         .promptCacheOptions(
                             AgentSession.PromptCacheOptions.builder()
                                 .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -229,6 +231,7 @@ internal class SessionListPageResponseTest {
                             .cyber(AgentSession.AccessPrograms.Cyber.STANDARD)
                             .build()
                     )
+                    .expiresAfter(AgentSessionExpiration.builder().minutes(1L).build())
                     .promptCacheOptions(
                         AgentSession.PromptCacheOptions.builder()
                             .ttl(AgentSession.PromptCacheOptions.Ttl._30M)

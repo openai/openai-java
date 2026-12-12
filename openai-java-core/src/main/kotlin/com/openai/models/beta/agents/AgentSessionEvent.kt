@@ -37,6 +37,7 @@ private constructor(
     private val turnFailed: AgentSessionTurnFailedEvent? = null,
     private val turnCancelled: AgentSessionTurnCancelledEvent? = null,
     private val turnItemAdded: AgentSessionTurnItemAddedEvent? = null,
+    private val expired: AgentSessionExpiredEvent? = null,
     private val idle: AgentSessionIdleEvent? = null,
     private val budgetReached: AgentSessionBudgetReachedEvent? = null,
     private val inProgress: AgentSessionInProgressEvent? = null,
@@ -113,6 +114,9 @@ private constructor(
     /** Emitted when an item is added to a turn. */
     fun turnItemAdded(): Optional<AgentSessionTurnItemAddedEvent> =
         Optional.ofNullable(turnItemAdded)
+
+    /** Emitted before the stream closes when the session expires. */
+    fun expired(): Optional<AgentSessionExpiredEvent> = Optional.ofNullable(expired)
 
     /** Emitted when a session becomes idle. */
     fun idle(): Optional<AgentSessionIdleEvent> = Optional.ofNullable(idle)
@@ -220,6 +224,8 @@ private constructor(
 
     fun isTurnItemAdded(): Boolean = turnItemAdded != null
 
+    fun isExpired(): Boolean = expired != null
+
     fun isIdle(): Boolean = idle != null
 
     fun isBudgetReached(): Boolean = budgetReached != null
@@ -312,6 +318,9 @@ private constructor(
     /** Emitted when an item is added to a turn. */
     fun asTurnItemAdded(): AgentSessionTurnItemAddedEvent =
         turnItemAdded.getOrThrow("turnItemAdded")
+
+    /** Emitted before the stream closes when the session expires. */
+    fun asExpired(): AgentSessionExpiredEvent = expired.getOrThrow("expired")
 
     /** Emitted when a session becomes idle. */
     fun asIdle(): AgentSessionIdleEvent = idle.getOrThrow("idle")
@@ -440,6 +449,7 @@ private constructor(
             turnFailed != null -> visitor.visitTurnFailed(turnFailed)
             turnCancelled != null -> visitor.visitTurnCancelled(turnCancelled)
             turnItemAdded != null -> visitor.visitTurnItemAdded(turnItemAdded)
+            expired != null -> visitor.visitExpired(expired)
             idle != null -> visitor.visitIdle(idle)
             budgetReached != null -> visitor.visitBudgetReached(budgetReached)
             inProgress != null -> visitor.visitInProgress(inProgress)
@@ -546,6 +556,10 @@ private constructor(
 
                 override fun visitTurnItemAdded(turnItemAdded: AgentSessionTurnItemAddedEvent) {
                     turnItemAdded.validate()
+                }
+
+                override fun visitExpired(expired: AgentSessionExpiredEvent) {
+                    expired.validate()
                 }
 
                 override fun visitIdle(idle: AgentSessionIdleEvent) {
@@ -721,6 +735,8 @@ private constructor(
                 override fun visitTurnItemAdded(turnItemAdded: AgentSessionTurnItemAddedEvent) =
                     turnItemAdded.validity()
 
+                override fun visitExpired(expired: AgentSessionExpiredEvent) = expired.validity()
+
                 override fun visitIdle(idle: AgentSessionIdleEvent) = idle.validity()
 
                 override fun visitBudgetReached(budgetReached: AgentSessionBudgetReachedEvent) =
@@ -818,6 +834,7 @@ private constructor(
             turnFailed == other.turnFailed &&
             turnCancelled == other.turnCancelled &&
             turnItemAdded == other.turnItemAdded &&
+            expired == other.expired &&
             idle == other.idle &&
             budgetReached == other.budgetReached &&
             inProgress == other.inProgress &&
@@ -852,6 +869,7 @@ private constructor(
                 turnFailed != null ||
                 turnCancelled != null ||
                 turnItemAdded != null ||
+                expired != null ||
                 idle != null ||
                 budgetReached != null ||
                 inProgress != null ||
@@ -891,6 +909,7 @@ private constructor(
                 turnFailed == null &&
                 turnCancelled == null &&
                 turnItemAdded == null &&
+                expired == null &&
                 idle == null &&
                 budgetReached == null &&
                 inProgress == null &&
@@ -929,6 +948,7 @@ private constructor(
                 turnFailed,
                 turnCancelled,
                 turnItemAdded,
+                expired,
                 idle,
                 budgetReached,
                 inProgress,
@@ -970,6 +990,7 @@ private constructor(
             turnFailed != null -> "AgentSessionEvent{turnFailed=$turnFailed}"
             turnCancelled != null -> "AgentSessionEvent{turnCancelled=$turnCancelled}"
             turnItemAdded != null -> "AgentSessionEvent{turnItemAdded=$turnItemAdded}"
+            expired != null -> "AgentSessionEvent{expired=$expired}"
             idle != null -> "AgentSessionEvent{idle=$idle}"
             budgetReached != null -> "AgentSessionEvent{budgetReached=$budgetReached}"
             inProgress != null -> "AgentSessionEvent{inProgress=$inProgress}"
@@ -1073,6 +1094,10 @@ private constructor(
         @JvmStatic
         fun ofTurnItemAdded(turnItemAdded: AgentSessionTurnItemAddedEvent) =
             AgentSessionEvent(turnItemAdded = turnItemAdded)
+
+        /** Emitted before the stream closes when the session expires. */
+        @JvmStatic
+        fun ofExpired(expired: AgentSessionExpiredEvent) = AgentSessionEvent(expired = expired)
 
         /** Emitted when a session becomes idle. */
         @JvmStatic fun ofIdle(idle: AgentSessionIdleEvent) = AgentSessionEvent(idle = idle)
@@ -1242,6 +1267,9 @@ private constructor(
         /** Emitted when an item is added to a turn. */
         fun visitTurnItemAdded(turnItemAdded: AgentSessionTurnItemAddedEvent): T =
             unknown(JsonValue.from(turnItemAdded))
+
+        /** Emitted before the stream closes when the session expires. */
+        fun visitExpired(expired: AgentSessionExpiredEvent): T = unknown(JsonValue.from(expired))
 
         /** Emitted when a session becomes idle. */
         fun visitIdle(idle: AgentSessionIdleEvent): T = unknown(JsonValue.from(idle))
@@ -1431,6 +1459,11 @@ private constructor(
                         ?.let { AgentSessionEvent(turnItemAdded = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
                 }
+                "agent.session.expired" -> {
+                    return tryDeserialize(node, jacksonTypeRef<AgentSessionExpiredEvent>())?.let {
+                        AgentSessionEvent(expired = it, _json = json)
+                    } ?: AgentSessionEvent(_json = json)
+                }
                 "agent.session.idle" -> {
                     return tryDeserialize(node, jacksonTypeRef<AgentSessionIdleEvent>())?.let {
                         AgentSessionEvent(idle = it, _json = json)
@@ -1603,6 +1636,7 @@ private constructor(
                 value.turnFailed != null -> generator.writeObject(value.turnFailed)
                 value.turnCancelled != null -> generator.writeObject(value.turnCancelled)
                 value.turnItemAdded != null -> generator.writeObject(value.turnItemAdded)
+                value.expired != null -> generator.writeObject(value.expired)
                 value.idle != null -> generator.writeObject(value.idle)
                 value.budgetReached != null -> generator.writeObject(value.budgetReached)
                 value.inProgress != null -> generator.writeObject(value.inProgress)

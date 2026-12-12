@@ -50,6 +50,7 @@ private constructor(
     private val usage: JsonField<TokenUsage>,
     private val vaultIds: JsonField<List<String>>,
     private val accessPrograms: JsonField<AccessPrograms>,
+    private val expiresAfter: JsonField<AgentSessionExpiration>,
     private val promptCacheOptions: JsonField<PromptCacheOptions>,
     private val review: JsonField<Review>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -83,6 +84,9 @@ private constructor(
         @JsonProperty("access_programs")
         @ExcludeMissing
         accessPrograms: JsonField<AccessPrograms> = JsonMissing.of(),
+        @JsonProperty("expires_after")
+        @ExcludeMissing
+        expiresAfter: JsonField<AgentSessionExpiration> = JsonMissing.of(),
         @JsonProperty("prompt_cache_options")
         @ExcludeMissing
         promptCacheOptions: JsonField<PromptCacheOptions> = JsonMissing.of(),
@@ -102,6 +106,7 @@ private constructor(
         usage,
         vaultIds,
         accessPrograms,
+        expiresAfter,
         promptCacheOptions,
         review,
         mutableMapOf(),
@@ -305,6 +310,20 @@ private constructor(
     fun accessProgramsOrThrow(): AccessPrograms = accessPrograms.getRequired("access_programs")
 
     /**
+     * Inactivity timeout, or null if the session does not expire. Returns empty if the JSON
+     * property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun expiresAfter(): java.util.Optional<AgentSessionExpiration> =
+        expiresAfter.getOptional("expires_after")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun expiresAfterOrThrow(): AgentSessionExpiration = expiresAfter.getRequired("expires_after")
+
+    /**
      * Default prompt cache lifetime for turns in this session, when configured. Returns empty if
      * the JSON property is missing or null.
      *
@@ -435,6 +454,15 @@ private constructor(
     fun _accessPrograms(): JsonField<AccessPrograms> = accessPrograms
 
     /**
+     * Returns the raw JSON value of [expiresAfter].
+     *
+     * Unlike [expiresAfter], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("expires_after")
+    @ExcludeMissing
+    fun _expiresAfter(): JsonField<AgentSessionExpiration> = expiresAfter
+
+    /**
      * Returns the raw JSON value of [promptCacheOptions].
      *
      * Unlike [promptCacheOptions], this method doesn't throw if the JSON field has an unexpected
@@ -481,6 +509,7 @@ private constructor(
             "usage" to this.usage,
             "vault_ids" to this.vaultIds,
             "access_programs" to this.accessPrograms,
+            "expires_after" to this.expiresAfter,
             "prompt_cache_options" to this.promptCacheOptions,
             "review" to this.review,
         )
@@ -534,6 +563,7 @@ private constructor(
         private var usage: JsonField<TokenUsage>? = JsonNull.of()
         private var vaultIds: JsonField<MutableList<String>>? = null
         private var accessPrograms: JsonField<AccessPrograms> = JsonMissing.of()
+        private var expiresAfter: JsonField<AgentSessionExpiration> = JsonMissing.of()
         private var promptCacheOptions: JsonField<PromptCacheOptions> = JsonMissing.of()
         private var review: JsonField<Review> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -554,6 +584,7 @@ private constructor(
             usage = agentSession.usage
             vaultIds = agentSession.vaultIds.map { it.toMutableList() }
             accessPrograms = agentSession.accessPrograms
+            expiresAfter = agentSession.expiresAfter
             promptCacheOptions = agentSession.promptCacheOptions
             review = agentSession.review
             additionalProperties = agentSession.additionalProperties.toMutableMap()
@@ -830,6 +861,25 @@ private constructor(
             this.accessPrograms = accessPrograms
         }
 
+        /** Inactivity timeout, or null if the session does not expire. */
+        fun expiresAfter(expiresAfter: AgentSessionExpiration?) =
+            expiresAfter(JsonField.ofNullable(expiresAfter))
+
+        /** Alias for calling [Builder.expiresAfter] with `expiresAfter.orElse(null)`. */
+        fun expiresAfter(expiresAfter: Optional<AgentSessionExpiration>) =
+            expiresAfter(expiresAfter.getOrNull())
+
+        /**
+         * Sets [Builder.expiresAfter] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.expiresAfter] with a well-typed [AgentSessionExpiration]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun expiresAfter(expiresAfter: JsonField<AgentSessionExpiration>) = apply {
+            this.expiresAfter = expiresAfter
+        }
+
         /** Default prompt cache lifetime for turns in this session, when configured. */
         fun promptCacheOptions(promptCacheOptions: PromptCacheOptions?) =
             promptCacheOptions(JsonField.ofNullable(promptCacheOptions))
@@ -920,6 +970,7 @@ private constructor(
                 checkRequired("usage", usage),
                 checkRequired("vaultIds", vaultIds).map { it.toImmutable() },
                 accessPrograms,
+                expiresAfter,
                 promptCacheOptions,
                 review,
                 additionalProperties.toMutableMap(),
@@ -955,6 +1006,7 @@ private constructor(
         usage().ifPresent { it.validate() }
         vaultIdsOrThrow()
         accessPrograms().ifPresent { it.validate() }
+        expiresAfter().ifPresent { it.validate() }
         promptCacheOptions().ifPresent { it.validate() }
         review().ifPresent { it.validate() }
         validated = true
@@ -989,6 +1041,7 @@ private constructor(
             (usage.asKnown().getOrNull()?.validity() ?: 0) +
             (vaultIds.asKnown().getOrNull()?.size ?: 0) +
             (accessPrograms.asKnown().getOrNull()?.validity() ?: 0) +
+            (expiresAfter.asKnown().getOrNull()?.validity() ?: 0) +
             (promptCacheOptions.asKnown().getOrNull()?.validity() ?: 0) +
             (review.asKnown().getOrNull()?.validity() ?: 0)
 
@@ -7458,6 +7511,7 @@ private constructor(
             usage == other.usage &&
             vaultIds == other.vaultIds &&
             accessPrograms == other.accessPrograms &&
+            expiresAfter == other.expiresAfter &&
             promptCacheOptions == other.promptCacheOptions &&
             review == other.review &&
             additionalProperties == other.additionalProperties
@@ -7479,6 +7533,7 @@ private constructor(
             usage,
             vaultIds,
             accessPrograms,
+            expiresAfter,
             promptCacheOptions,
             review,
             additionalProperties,
@@ -7488,5 +7543,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "AgentSession{id=$id, agent=$agent, createdAt=$createdAt, environment=$environment, error=$error, lastActiveAt=$lastActiveAt, metadata=$metadata, object_=$object_, requiredActions=$requiredActions, spendControl=$spendControl, status=$status, usage=$usage, vaultIds=$vaultIds, accessPrograms=$accessPrograms, promptCacheOptions=$promptCacheOptions, review=$review, additionalProperties=$additionalProperties}"
+        "AgentSession{id=$id, agent=$agent, createdAt=$createdAt, environment=$environment, error=$error, lastActiveAt=$lastActiveAt, metadata=$metadata, object_=$object_, requiredActions=$requiredActions, spendControl=$spendControl, status=$status, usage=$usage, vaultIds=$vaultIds, accessPrograms=$accessPrograms, expiresAfter=$expiresAfter, promptCacheOptions=$promptCacheOptions, review=$review, additionalProperties=$additionalProperties}"
 }

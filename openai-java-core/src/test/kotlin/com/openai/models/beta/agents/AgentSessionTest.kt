@@ -104,6 +104,7 @@ internal class AgentSessionTest {
                         .cyber(AgentSession.AccessPrograms.Cyber.STANDARD)
                         .build()
                 )
+                .expiresAfter(AgentSessionExpiration.builder().minutes(1L).build())
                 .promptCacheOptions(
                     AgentSession.PromptCacheOptions.builder()
                         .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -203,6 +204,8 @@ internal class AgentSessionTest {
                     .cyber(AgentSession.AccessPrograms.Cyber.STANDARD)
                     .build()
             )
+        assertThat(agentSession.expiresAfter())
+            .contains(AgentSessionExpiration.builder().minutes(1L).build())
         assertThat(agentSession.promptCacheOptions())
             .contains(
                 AgentSession.PromptCacheOptions.builder()

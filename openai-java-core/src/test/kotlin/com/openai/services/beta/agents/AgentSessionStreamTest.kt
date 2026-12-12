@@ -542,6 +542,48 @@ internal class AgentSessionStreamTest {
         }
     }
 
+    private fun expired(id: String) =
+        """{"type":"agent.session.expired","event_id":"expired-$id","session":{"id":"$id","expires_after":{"anchor":"last_active_at","minutes":37}}}"""
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `only the matching session expiration ends the stream`(async: Boolean) {
+        val t = Transport(listOf(turn("created"), expired("other"), expired("s")))
+        val events = consume(t, async)
+
+        assertThat(events).hasSize(3)
+        val snapshot = events.last().asExpired().sessionOrThrow()
+        assertThat(snapshot.idOrThrow()).isEqualTo("s")
+        assertThat(snapshot.expiresAfter().get().minutesOrThrow()).isEqualTo(37L)
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `creation stream completes after session expiration`(async: Boolean) {
+        val t = Transport(listOf(creationEvents().first(), expired("s")))
+        val client = t.client()
+        val handlers = AgentToolHandlers.builder().build()
+        val events = mutableListOf<AgentSessionEvent>()
+        if (async)
+            client
+                .async()
+                .beta()
+                .agents()
+                .sessions()
+                .createStreaming(creationParams(), handlers)
+                .subscribe { events.add(it) }
+                .onCompleteFuture()
+                .get(ASYNC_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        else
+            client.beta().agents().sessions().createStreaming(creationParams(), handlers).use {
+                it.stream().forEach { event -> events.add(event) }
+            }
+
+        assertThat(events).hasSize(2)
+        assertThat(events.last().asExpired().sessionOrThrow().idOrThrow()).isEqualTo("s")
+        assertThat(t.liveResponses.get()).isZero()
+    }
+
     @ParameterizedTest
     @ValueSource(booleans = [false, true])
     fun lifecycleAndContext(async: Boolean) {
