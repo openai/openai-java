@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.2.0](https://github.com/openai/openai-java/compare/v5.1.0...v5.2.0) (2026-12-12)
+
+
+### Features
+
+* **api:** support agent session expiration ([#1518](https://github.com/openai/openai-java/issues/1518)) ([8d36cf4](https://github.com/openai/openai-java/commit/8d36cf44ccc99b6de10fca6896bddeb5ea075040))
+
 ## [5.1.0](https://github.com/openai/openai-java/compare/v5.0.1...v5.1.0) (2026-12-11)
 
 
