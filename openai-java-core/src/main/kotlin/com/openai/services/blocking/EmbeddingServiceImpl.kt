@@ -41,7 +41,9 @@ class EmbeddingServiceImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): CreateEmbeddingResponse =
         // post /embeddings
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         EmbeddingService.WithRawResponse {
@@ -60,6 +62,12 @@ class EmbeddingServiceImpl internal constructor(private val clientOptions: Clien
             jsonHandler<CreateEmbeddingResponse>(clientOptions.jsonMapper)
 
         override fun create(
+            params: EmbeddingCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<CreateEmbeddingResponse> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: EmbeddingCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<CreateEmbeddingResponse> {

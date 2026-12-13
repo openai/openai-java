@@ -6,6 +6,7 @@ import com.openai.errors.OpenAIIoException
 import java.time.Duration
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Assumptions.assumeTrue
@@ -112,6 +113,7 @@ internal class AuthenticatingHttpClientTest {
                     .execute(request, RequestOptions.builder().timeout(timeout).build())
             }
             .isInstanceOf(OpenAIIoException::class.java)
+            .hasCauseInstanceOf(TimeoutException::class.java)
         verifyNoInteractions(delegate)
     }
 

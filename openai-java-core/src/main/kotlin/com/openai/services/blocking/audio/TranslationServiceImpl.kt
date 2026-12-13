@@ -40,7 +40,9 @@ class TranslationServiceImpl internal constructor(private val clientOptions: Cli
         requestOptions: RequestOptions,
     ): TranslationCreateResponse =
         // post /audio/translations
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         TranslationService.WithRawResponse {
@@ -59,6 +61,12 @@ class TranslationServiceImpl internal constructor(private val clientOptions: Cli
 
         @Deprecated("deprecated")
         override fun create(
+            params: TranslationCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<TranslationCreateResponse> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: TranslationCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<TranslationCreateResponse> {

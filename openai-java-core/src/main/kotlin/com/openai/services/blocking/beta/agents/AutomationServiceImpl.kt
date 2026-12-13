@@ -60,46 +60,60 @@ class AutomationServiceImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): Automation =
         // post /agents/automations
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: AutomationRetrieveParams,
         requestOptions: RequestOptions,
     ): Automation =
         // get /agents/automations/{automation_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: AutomationUpdateParams,
         requestOptions: RequestOptions,
     ): Automation =
         // post /agents/automations/{automation_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(
         params: AutomationListParams,
         requestOptions: RequestOptions,
     ): AutomationListPage =
         // get /agents/automations
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: AutomationDeleteParams,
         requestOptions: RequestOptions,
     ): AutomationDeleted =
         // delete /agents/automations/{automation_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     override fun pause(params: AutomationPauseParams, requestOptions: RequestOptions): Automation =
         // post /agents/automations/{automation_id}/pause
-        withRawResponse().pause(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().pause(params, requestOptions).parse()
+        }
 
     override fun resume(
         params: AutomationResumeParams,
         requestOptions: RequestOptions,
     ): Automation =
         // post /agents/automations/{automation_id}/resume
-        withRawResponse().resume(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().resume(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         AutomationService.WithRawResponse {
@@ -124,6 +138,12 @@ class AutomationServiceImpl internal constructor(private val clientOptions: Clie
             jsonHandler<Automation>(clientOptions.jsonMapper)
 
         override fun create(
+            params: AutomationCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Automation> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: AutomationCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Automation> {
@@ -157,6 +177,12 @@ class AutomationServiceImpl internal constructor(private val clientOptions: Clie
             jsonHandler<Automation>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: AutomationRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Automation> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: AutomationRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Automation> {
@@ -194,6 +220,12 @@ class AutomationServiceImpl internal constructor(private val clientOptions: Clie
         override fun update(
             params: AutomationUpdateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<Automation> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: AutomationUpdateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<Automation> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -228,6 +260,12 @@ class AutomationServiceImpl internal constructor(private val clientOptions: Clie
             jsonHandler<AutomationListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: AutomationListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<AutomationListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: AutomationListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<AutomationListPage> {
@@ -269,6 +307,12 @@ class AutomationServiceImpl internal constructor(private val clientOptions: Clie
         override fun delete(
             params: AutomationDeleteParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<AutomationDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
+            params: AutomationDeleteParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<AutomationDeleted> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -305,6 +349,12 @@ class AutomationServiceImpl internal constructor(private val clientOptions: Clie
         override fun pause(
             params: AutomationPauseParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<Automation> =
+            requestOptions.observeCall(clientOptions) { pauseRaw(params, it) }
+
+        private fun pauseRaw(
+            params: AutomationPauseParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<Automation> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -339,6 +389,12 @@ class AutomationServiceImpl internal constructor(private val clientOptions: Clie
             jsonHandler<Automation>(clientOptions.jsonMapper)
 
         override fun resume(
+            params: AutomationResumeParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Automation> =
+            requestOptions.observeCall(clientOptions) { resumeRaw(params, it) }
+
+        private fun resumeRaw(
             params: AutomationResumeParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Automation> {

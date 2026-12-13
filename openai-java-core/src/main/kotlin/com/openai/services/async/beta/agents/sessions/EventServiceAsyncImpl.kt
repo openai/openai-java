@@ -53,17 +53,20 @@ class EventServiceAsyncImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): CompletableFuture<Void?> =
         // post /agents/sessions/{session_id}/events
-        // Keep cleanup upstream of the returned future so cancellation cannot skip it.
-        withRawResponse().create(params, requestOptions).thenApply { it.close() }.thenAccept {}
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            // Keep cleanup upstream of the returned future so cancellation cannot skip it.
+            withRawResponse().create(params, requestOptions).thenApply { it.close() }.thenAccept {}
+        }
 
     override fun streamStreaming(
         params: EventStreamParams,
         requestOptions: RequestOptions,
     ): AsyncStreamResponse<AgentSessionEvent> =
         // get /agents/sessions/{session_id}/events
-        withRawResponse()
-            .streamStreaming(params, requestOptions)
-            .thenApply { it.parse() }
+        requestOptions
+            .observeCallAsync(clientOptions) { requestOptions ->
+                withRawResponse().streamStreaming(params, requestOptions).thenApply { it.parse() }
+            }
             .toAsync(clientOptions.streamHandlerExecutor)
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -82,6 +85,12 @@ class EventServiceAsyncImpl internal constructor(private val clientOptions: Clie
         private val createHandler: Handler<Void?> = emptyHandler()
 
         override fun create(
+            params: EventCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponse> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: EventCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponse> {
@@ -119,6 +128,12 @@ class EventServiceAsyncImpl internal constructor(private val clientOptions: Clie
                 .mapJson<AgentSessionEvent>()
 
         override fun streamStreaming(
+            params: EventStreamParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<StreamResponse<AgentSessionEvent>>> =
+            requestOptions.observeCallAsync(clientOptions) { streamStreamingRaw(params, it) }
+
+        private fun streamStreamingRaw(
             params: EventStreamParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<StreamResponse<AgentSessionEvent>>> {

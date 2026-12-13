@@ -119,6 +119,9 @@ object CoreCompilationShards {
     private val clientBaseSources =
         setOf(
             "com/openai/core/ClientOptions.kt",
+            "com/openai/core/CallObservation.kt",
+            "com/openai/core/CallFinishedEvent.kt",
+            "com/openai/core/RetryEvent.kt",
             "com/openai/core/PrepareRequest.kt",
             "com/openai/core/Properties.kt",
             "com/openai/core/RequestOptions.kt",

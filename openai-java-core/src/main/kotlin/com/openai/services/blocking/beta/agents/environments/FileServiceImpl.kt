@@ -44,11 +44,15 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
 
     override fun create(params: FileCreateParams, requestOptions: RequestOptions): EnvironmentFile =
         // post /agents/environments/{environment_id}/files
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun list(params: FileListParams, requestOptions: RequestOptions): FileListPage =
         // get /agents/environments/{environment_id}/files
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         FileService.WithRawResponse {
@@ -67,6 +71,12 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<EnvironmentFile>(clientOptions.jsonMapper)
 
         override fun create(
+            params: FileCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<EnvironmentFile> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: FileCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<EnvironmentFile> {
@@ -103,6 +113,12 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<FileListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: FileListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FileListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: FileListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FileListPage> {

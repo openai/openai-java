@@ -39,7 +39,9 @@ class ModerationServiceAsyncImpl internal constructor(private val clientOptions:
         requestOptions: RequestOptions,
     ): CompletableFuture<ModerationCreateResponse> =
         // post /moderations
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ModerationServiceAsync.WithRawResponse {
@@ -58,6 +60,12 @@ class ModerationServiceAsyncImpl internal constructor(private val clientOptions:
             jsonHandler<ModerationCreateResponse>(clientOptions.jsonMapper)
 
         override fun create(
+            params: ModerationCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ModerationCreateResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ModerationCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ModerationCreateResponse>> {

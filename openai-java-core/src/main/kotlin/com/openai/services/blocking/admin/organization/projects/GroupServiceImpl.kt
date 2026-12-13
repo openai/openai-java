@@ -48,25 +48,33 @@ class GroupServiceImpl internal constructor(private val clientOptions: ClientOpt
 
     override fun create(params: GroupCreateParams, requestOptions: RequestOptions): ProjectGroup =
         // post /organization/projects/{project_id}/groups
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: GroupRetrieveParams,
         requestOptions: RequestOptions,
     ): ProjectGroup =
         // get /organization/projects/{project_id}/groups/{group_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun list(params: GroupListParams, requestOptions: RequestOptions): GroupListPage =
         // get /organization/projects/{project_id}/groups
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: GroupDeleteParams,
         requestOptions: RequestOptions,
     ): GroupDeleteResponse =
         // delete /organization/projects/{project_id}/groups/{group_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         GroupService.WithRawResponse {
@@ -91,6 +99,12 @@ class GroupServiceImpl internal constructor(private val clientOptions: ClientOpt
             jsonHandler<ProjectGroup>(clientOptions.jsonMapper)
 
         override fun create(
+            params: GroupCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ProjectGroup> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: GroupCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ProjectGroup> {
@@ -126,6 +140,12 @@ class GroupServiceImpl internal constructor(private val clientOptions: ClientOpt
             jsonHandler<ProjectGroup>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: GroupRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ProjectGroup> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: GroupRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ProjectGroup> {
@@ -168,6 +188,12 @@ class GroupServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun list(
             params: GroupListParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<GroupListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
+            params: GroupListParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<GroupListPage> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -207,6 +233,12 @@ class GroupServiceImpl internal constructor(private val clientOptions: ClientOpt
             jsonHandler<GroupDeleteResponse>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: GroupDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<GroupDeleteResponse> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: GroupDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<GroupDeleteResponse> {

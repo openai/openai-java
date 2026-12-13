@@ -35,7 +35,9 @@ class SpeechServiceAsyncImpl internal constructor(private val clientOptions: Cli
         requestOptions: RequestOptions,
     ): CompletableFuture<HttpResponse> =
         // post /audio/speech
-        withRawResponse().create(params, requestOptions)
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions)
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SpeechServiceAsync.WithRawResponse {
@@ -51,6 +53,12 @@ class SpeechServiceAsyncImpl internal constructor(private val clientOptions: Cli
             )
 
         override fun create(
+            params: SpeechCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponse> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: SpeechCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponse> {

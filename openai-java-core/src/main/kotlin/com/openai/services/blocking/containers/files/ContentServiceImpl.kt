@@ -34,7 +34,9 @@ class ContentServiceImpl internal constructor(private val clientOptions: ClientO
         requestOptions: RequestOptions,
     ): HttpResponse =
         // get /containers/{container_id}/files/{file_id}/content
-        withRawResponse().retrieve(params, requestOptions)
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions)
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ContentService.WithRawResponse {
@@ -50,6 +52,11 @@ class ContentServiceImpl internal constructor(private val clientOptions: ClientO
             )
 
         override fun retrieve(
+            params: ContentRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponse = requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ContentRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponse {

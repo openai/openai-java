@@ -46,21 +46,27 @@ class ModelServiceAsyncImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): CompletableFuture<Model> =
         // get /models/{model}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: ModelListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ModelListPageAsync> =
         // get /models
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: ModelDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ModelDeleted> =
         // delete /models/{model}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ModelServiceAsync.WithRawResponse {
@@ -78,6 +84,12 @@ class ModelServiceAsyncImpl internal constructor(private val clientOptions: Clie
         private val retrieveHandler: Handler<Model> = jsonHandler<Model>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: ModelRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Model>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ModelRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Model>> {
@@ -115,6 +127,12 @@ class ModelServiceAsyncImpl internal constructor(private val clientOptions: Clie
             jsonHandler<ModelListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: ModelListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ModelListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ModelListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ModelListPageAsync>> {
@@ -157,6 +175,12 @@ class ModelServiceAsyncImpl internal constructor(private val clientOptions: Clie
             jsonHandler<ModelDeleted>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: ModelDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ModelDeleted>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: ModelDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ModelDeleted>> {

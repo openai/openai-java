@@ -38,7 +38,9 @@ class AlertServiceImpl internal constructor(private val clientOptions: ClientOpt
         requestOptions: RequestOptions,
     ): HealthAlert =
         // get /organization/health/alerts/{alert_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         AlertService.WithRawResponse {
@@ -57,6 +59,12 @@ class AlertServiceImpl internal constructor(private val clientOptions: ClientOpt
             jsonHandler<HealthAlert>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: AlertRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<HealthAlert> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: AlertRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<HealthAlert> {

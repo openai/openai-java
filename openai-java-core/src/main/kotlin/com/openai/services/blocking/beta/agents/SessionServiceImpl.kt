@@ -105,14 +105,18 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
 
     override fun create(params: SessionCreateParams, requestOptions: RequestOptions): AgentSession =
         // post /agents/sessions
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun createStreaming(
         params: SessionCreateParams,
         requestOptions: RequestOptions,
     ): StreamResponse<AgentSessionEvent> =
         // post /agents/sessions
-        withRawResponse().createStreaming(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().createStreaming(params, requestOptions).parse()
+        }
 
     override fun createStreaming(
         params: SessionCreateParams,
@@ -129,22 +133,30 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         requestOptions: RequestOptions,
     ): AgentSession =
         // get /agents/sessions/{session_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(params: SessionUpdateParams, requestOptions: RequestOptions): AgentSession =
         // post /agents/sessions/{session_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(params: SessionListParams, requestOptions: RequestOptions): SessionListPage =
         // get /agents/sessions
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: SessionDeleteParams,
         requestOptions: RequestOptions,
     ): AgentSessionDeleted =
         // delete /agents/sessions/{session_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SessionService.WithRawResponse {
@@ -201,6 +213,12 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         override fun create(
             params: SessionCreateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<AgentSession> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
+            params: SessionCreateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<AgentSession> {
             val request =
                 HttpRequest.builder()
@@ -236,6 +254,12 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
                 .mapJson<AgentSessionEvent>()
 
         override fun createStreaming(
+            params: SessionCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<StreamResponse<AgentSessionEvent>> =
+            requestOptions.observeCall(clientOptions) { createStreamingRaw(params, it) }
+
+        private fun createStreamingRaw(
             params: SessionCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<StreamResponse<AgentSessionEvent>> {
@@ -291,6 +315,12 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         override fun retrieve(
             params: SessionRetrieveParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<AgentSession> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
+            params: SessionRetrieveParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<AgentSession> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -324,6 +354,12 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
             jsonHandler<AgentSession>(clientOptions.jsonMapper)
 
         override fun update(
+            params: SessionUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<AgentSession> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: SessionUpdateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<AgentSession> {
@@ -360,6 +396,12 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
             jsonHandler<SessionListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: SessionListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<SessionListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: SessionListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<SessionListPage> {
@@ -399,6 +441,12 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
             jsonHandler<AgentSessionDeleted>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: SessionDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<AgentSessionDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: SessionDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<AgentSessionDeleted> {

@@ -53,37 +53,51 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
 
     override fun create(params: JobCreateParams, requestOptions: RequestOptions): FineTuningJob =
         // post /fine_tuning/jobs
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: JobRetrieveParams,
         requestOptions: RequestOptions,
     ): FineTuningJob =
         // get /fine_tuning/jobs/{fine_tuning_job_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun list(params: JobListParams, requestOptions: RequestOptions): JobListPage =
         // get /fine_tuning/jobs
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun cancel(params: JobCancelParams, requestOptions: RequestOptions): FineTuningJob =
         // post /fine_tuning/jobs/{fine_tuning_job_id}/cancel
-        withRawResponse().cancel(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().cancel(params, requestOptions).parse()
+        }
 
     override fun listEvents(
         params: JobListEventsParams,
         requestOptions: RequestOptions,
     ): JobListEventsPage =
         // get /fine_tuning/jobs/{fine_tuning_job_id}/events
-        withRawResponse().listEvents(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().listEvents(params, requestOptions).parse()
+        }
 
     override fun pause(params: JobPauseParams, requestOptions: RequestOptions): FineTuningJob =
         // post /fine_tuning/jobs/{fine_tuning_job_id}/pause
-        withRawResponse().pause(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().pause(params, requestOptions).parse()
+        }
 
     override fun resume(params: JobResumeParams, requestOptions: RequestOptions): FineTuningJob =
         // post /fine_tuning/jobs/{fine_tuning_job_id}/resume
-        withRawResponse().resume(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().resume(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         JobService.WithRawResponse {
@@ -109,6 +123,12 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
             jsonHandler<FineTuningJob>(clientOptions.jsonMapper)
 
         override fun create(
+            params: JobCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FineTuningJob> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: JobCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FineTuningJob> {
@@ -143,6 +163,12 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
         override fun retrieve(
             params: JobRetrieveParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<FineTuningJob> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
+            params: JobRetrieveParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<FineTuningJob> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -175,6 +201,12 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
             jsonHandler<JobListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: JobListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<JobListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: JobListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<JobListPage> {
@@ -215,6 +247,12 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
         override fun cancel(
             params: JobCancelParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<FineTuningJob> =
+            requestOptions.observeCall(clientOptions) { cancelRaw(params, it) }
+
+        private fun cancelRaw(
+            params: JobCancelParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<FineTuningJob> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -248,6 +286,12 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
             jsonHandler<JobListEventsPageResponse>(clientOptions.jsonMapper)
 
         override fun listEvents(
+            params: JobListEventsParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<JobListEventsPage> =
+            requestOptions.observeCall(clientOptions) { listEventsRaw(params, it) }
+
+        private fun listEventsRaw(
             params: JobListEventsParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<JobListEventsPage> {
@@ -291,6 +335,12 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
         override fun pause(
             params: JobPauseParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<FineTuningJob> =
+            requestOptions.observeCall(clientOptions) { pauseRaw(params, it) }
+
+        private fun pauseRaw(
+            params: JobPauseParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<FineTuningJob> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -324,6 +374,12 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
             jsonHandler<FineTuningJob>(clientOptions.jsonMapper)
 
         override fun resume(
+            params: JobResumeParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FineTuningJob> =
+            requestOptions.observeCall(clientOptions) { resumeRaw(params, it) }
+
+        private fun resumeRaw(
             params: JobResumeParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FineTuningJob> {

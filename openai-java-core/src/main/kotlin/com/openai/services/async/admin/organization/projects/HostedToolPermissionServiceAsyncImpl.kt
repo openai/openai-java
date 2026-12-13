@@ -46,14 +46,18 @@ internal constructor(private val clientOptions: ClientOptions) : HostedToolPermi
         requestOptions: RequestOptions,
     ): CompletableFuture<ProjectHostedToolPermissions> =
         // get /organization/projects/{project_id}/hosted_tool_permissions
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: HostedToolPermissionUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ProjectHostedToolPermissions> =
         // post /organization/projects/{project_id}/hosted_tool_permissions
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         HostedToolPermissionServiceAsync.WithRawResponse {
@@ -72,6 +76,12 @@ internal constructor(private val clientOptions: ClientOptions) : HostedToolPermi
             jsonHandler<ProjectHostedToolPermissions>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: HostedToolPermissionRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ProjectHostedToolPermissions>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: HostedToolPermissionRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ProjectHostedToolPermissions>> {
@@ -114,6 +124,12 @@ internal constructor(private val clientOptions: ClientOptions) : HostedToolPermi
             jsonHandler<ProjectHostedToolPermissions>(clientOptions.jsonMapper)
 
         override fun update(
+            params: HostedToolPermissionUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ProjectHostedToolPermissions>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: HostedToolPermissionUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ProjectHostedToolPermissions>> {

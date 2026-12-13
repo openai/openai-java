@@ -80,49 +80,63 @@ class ResponseServiceImpl internal constructor(private val clientOptions: Client
         requestOptions: RequestOptions,
     ): BetaResponse =
         // post /responses?beta=true
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun createStreaming(
         params: ResponseCreateParams,
         requestOptions: RequestOptions,
     ): StreamResponse<BetaResponseStreamEvent> =
         // post /responses?beta=true
-        withRawResponse().createStreaming(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().createStreaming(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: ResponseRetrieveParams,
         requestOptions: RequestOptions,
     ): BetaResponse =
         // get /responses/{response_id}?beta=true
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun retrieveStreaming(
         params: ResponseRetrieveParams,
         requestOptions: RequestOptions,
     ): StreamResponse<BetaResponseStreamEvent> =
         // get /responses/{response_id}?beta=true
-        withRawResponse().retrieveStreaming(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieveStreaming(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: ResponseDeleteParams,
         requestOptions: RequestOptions,
     ): BetaResponseDeleteResponse =
         // delete /responses/{response_id}?beta=true
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     override fun cancel(
         params: ResponseCancelParams,
         requestOptions: RequestOptions,
     ): BetaResponse =
         // post /responses/{response_id}/cancel?beta=true
-        withRawResponse().cancel(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().cancel(params, requestOptions).parse()
+        }
 
     override fun compact(
         params: ResponseCompactParams,
         requestOptions: RequestOptions,
     ): BetaCompactedResponse =
         // post /responses/compact?beta=true
-        withRawResponse().compact(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().compact(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ResponseService.WithRawResponse {
@@ -157,6 +171,12 @@ class ResponseServiceImpl internal constructor(private val clientOptions: Client
         override fun create(
             params: ResponseCreateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<BetaResponse> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
+            params: ResponseCreateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<BetaResponse> {
             val request =
                 HttpRequest.builder()
@@ -188,6 +208,12 @@ class ResponseServiceImpl internal constructor(private val clientOptions: Client
             sseHandler(clientOptions.jsonMapper).mapJson<BetaResponseStreamEvent>()
 
         override fun createStreaming(
+            params: ResponseCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<StreamResponse<BetaResponseStreamEvent>> =
+            requestOptions.observeCall(clientOptions) { createStreamingRaw(params, it) }
+
+        private fun createStreamingRaw(
             params: ResponseCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<StreamResponse<BetaResponseStreamEvent>> {
@@ -242,6 +268,12 @@ class ResponseServiceImpl internal constructor(private val clientOptions: Client
         override fun retrieve(
             params: ResponseRetrieveParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<BetaResponse> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
+            params: ResponseRetrieveParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<BetaResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -275,6 +307,12 @@ class ResponseServiceImpl internal constructor(private val clientOptions: Client
             sseHandler(clientOptions.jsonMapper).mapJson<BetaResponseStreamEvent>()
 
         override fun retrieveStreaming(
+            params: ResponseRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<StreamResponse<BetaResponseStreamEvent>> =
+            requestOptions.observeCall(clientOptions) { retrieveStreamingRaw(params, it) }
+
+        private fun retrieveStreamingRaw(
             params: ResponseRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<StreamResponse<BetaResponseStreamEvent>> {
@@ -323,6 +361,12 @@ class ResponseServiceImpl internal constructor(private val clientOptions: Client
         override fun delete(
             params: ResponseDeleteParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<BetaResponseDeleteResponse> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
+            params: ResponseDeleteParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<BetaResponseDeleteResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -359,6 +403,12 @@ class ResponseServiceImpl internal constructor(private val clientOptions: Client
         override fun cancel(
             params: ResponseCancelParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<BetaResponse> =
+            requestOptions.observeCall(clientOptions) { cancelRaw(params, it) }
+
+        private fun cancelRaw(
+            params: ResponseCancelParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<BetaResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -393,6 +443,12 @@ class ResponseServiceImpl internal constructor(private val clientOptions: Client
             jsonHandler<BetaCompactedResponse>(clientOptions.jsonMapper)
 
         override fun compact(
+            params: ResponseCompactParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<BetaCompactedResponse> =
+            requestOptions.observeCall(clientOptions) { compactRaw(params, it) }
+
+        private fun compactRaw(
             params: ResponseCompactParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<BetaCompactedResponse> {

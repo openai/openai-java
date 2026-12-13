@@ -76,16 +76,23 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
         requestOptions: RequestOptions,
     ): CompletableFuture<Response> =
         // post /responses
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            // Keep parse and close upstream of the caller's cancellable future.
+            withRawResponse()
+                .create(params, requestOptions)
+                .thenApply { it.parse() }
+                .thenApply { it }
+        }
 
     override fun createStreaming(
         params: ResponseCreateParams,
         requestOptions: RequestOptions,
     ): AsyncStreamResponse<ResponseStreamEvent> =
         // post /responses
-        withRawResponse()
-            .createStreaming(params, requestOptions)
-            .thenApply { it.parse() }
+        requestOptions
+            .observeCallAsync(clientOptions) { requestOptions ->
+                withRawResponse().createStreaming(params, requestOptions).thenApply { it.parse() }
+            }
             .toAsync(clientOptions.streamHandlerExecutor)
 
     override fun retrieve(
@@ -93,16 +100,19 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
         requestOptions: RequestOptions,
     ): CompletableFuture<Response> =
         // get /responses/{response_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieveStreaming(
         params: ResponseRetrieveParams,
         requestOptions: RequestOptions,
     ): AsyncStreamResponse<ResponseStreamEvent> =
         // get /responses/{response_id}
-        withRawResponse()
-            .retrieveStreaming(params, requestOptions)
-            .thenApply { it.parse() }
+        requestOptions
+            .observeCallAsync(clientOptions) { requestOptions ->
+                withRawResponse().retrieveStreaming(params, requestOptions).thenApply { it.parse() }
+            }
             .toAsync(clientOptions.streamHandlerExecutor)
 
     override fun delete(
@@ -110,22 +120,31 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
         requestOptions: RequestOptions,
     ): CompletableFuture<ResponseDeleteResponse> =
         // delete /responses/{response_id}
-        // Keep parse and close upstream of the caller's cancellable future.
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }.thenApply { it }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            // Keep parse and close upstream of the caller's cancellable future.
+            withRawResponse()
+                .delete(params, requestOptions)
+                .thenApply { it.parse() }
+                .thenApply { it }
+        }
 
     override fun cancel(
         params: ResponseCancelParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Response> =
         // post /responses/{response_id}/cancel
-        withRawResponse().cancel(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().cancel(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun compact(
         params: ResponseCompactParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<CompactedResponse> =
         // post /responses/compact
-        withRawResponse().compact(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().compact(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ResponseServiceAsync.WithRawResponse {
@@ -158,6 +177,12 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
             jsonHandler<Response>(clientOptions.jsonMapper)
 
         override fun create(
+            params: ResponseCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Response>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ResponseCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Response>> {
@@ -193,6 +218,12 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
             sseHandler(clientOptions.jsonMapper).mapJson<ResponseStreamEvent>()
 
         override fun createStreaming(
+            params: ResponseCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<StreamResponse<ResponseStreamEvent>>> =
+            requestOptions.observeCallAsync(clientOptions) { createStreamingRaw(params, it) }
+
+        private fun createStreamingRaw(
             params: ResponseCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<StreamResponse<ResponseStreamEvent>>> {
@@ -249,6 +280,12 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
         override fun retrieve(
             params: ResponseRetrieveParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Response>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
+            params: ResponseRetrieveParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Response>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -284,6 +321,12 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
             sseHandler(clientOptions.jsonMapper).mapJson<ResponseStreamEvent>()
 
         override fun retrieveStreaming(
+            params: ResponseRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<StreamResponse<ResponseStreamEvent>>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveStreamingRaw(params, it) }
+
+        private fun retrieveStreamingRaw(
             params: ResponseRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<StreamResponse<ResponseStreamEvent>>> {
@@ -334,6 +377,12 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
         override fun delete(
             params: ResponseDeleteParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ResponseDeleteResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
+            params: ResponseDeleteParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ResponseDeleteResponse>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -372,6 +421,12 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
         override fun cancel(
             params: ResponseCancelParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Response>> =
+            requestOptions.observeCallAsync(clientOptions) { cancelRaw(params, it) }
+
+        private fun cancelRaw(
+            params: ResponseCancelParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Response>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -408,6 +463,12 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
             jsonHandler<CompactedResponse>(clientOptions.jsonMapper)
 
         override fun compact(
+            params: ResponseCompactParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<CompactedResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { compactRaw(params, it) }
+
+        private fun compactRaw(
             params: ResponseCompactParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<CompactedResponse>> {

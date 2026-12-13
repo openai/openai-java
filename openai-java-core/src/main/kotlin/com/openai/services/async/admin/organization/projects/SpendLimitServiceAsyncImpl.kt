@@ -43,21 +43,27 @@ class SpendLimitServiceAsyncImpl internal constructor(private val clientOptions:
         requestOptions: RequestOptions,
     ): CompletableFuture<ProjectSpendLimit> =
         // get /organization/projects/{project_id}/spend_limit
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: SpendLimitUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ProjectSpendLimit> =
         // post /organization/projects/{project_id}/spend_limit
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: SpendLimitDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ProjectSpendLimitDeleted> =
         // delete /organization/projects/{project_id}/spend_limit
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SpendLimitServiceAsync.WithRawResponse {
@@ -76,6 +82,12 @@ class SpendLimitServiceAsyncImpl internal constructor(private val clientOptions:
             jsonHandler<ProjectSpendLimit>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: SpendLimitRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ProjectSpendLimit>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: SpendLimitRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ProjectSpendLimit>> {
@@ -120,6 +132,12 @@ class SpendLimitServiceAsyncImpl internal constructor(private val clientOptions:
         override fun update(
             params: SpendLimitUpdateParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ProjectSpendLimit>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: SpendLimitUpdateParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ProjectSpendLimit>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -161,6 +179,12 @@ class SpendLimitServiceAsyncImpl internal constructor(private val clientOptions:
             jsonHandler<ProjectSpendLimitDeleted>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: SpendLimitDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ProjectSpendLimitDeleted>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: SpendLimitDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ProjectSpendLimitDeleted>> {

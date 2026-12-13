@@ -39,7 +39,9 @@ class CaseServiceAsyncImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): CompletableFuture<SafetyCase> =
         // get /safety/cases/{id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         CaseServiceAsync.WithRawResponse {
@@ -58,6 +60,12 @@ class CaseServiceAsyncImpl internal constructor(private val clientOptions: Clien
             jsonHandler<SafetyCase>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: CaseRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<SafetyCase>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: CaseRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<SafetyCase>> {

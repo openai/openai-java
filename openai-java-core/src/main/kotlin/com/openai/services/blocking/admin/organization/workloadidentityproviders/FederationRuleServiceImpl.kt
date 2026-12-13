@@ -47,7 +47,9 @@ class FederationRuleServiceImpl internal constructor(private val clientOptions: 
     ): FederationRule =
         // post
         // /organization/workload_identity_providers/{workload_identity_provider_id}/federation_rules
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: FederationRuleRetrieveParams,
@@ -55,7 +57,9 @@ class FederationRuleServiceImpl internal constructor(private val clientOptions: 
     ): FederationRule =
         // get
         // /organization/workload_identity_providers/{workload_identity_provider_id}/federation_rules/{workload_identity_federation_rule_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: FederationRuleUpdateParams,
@@ -63,7 +67,9 @@ class FederationRuleServiceImpl internal constructor(private val clientOptions: 
     ): FederationRule =
         // post
         // /organization/workload_identity_providers/{workload_identity_provider_id}/federation_rules/{workload_identity_federation_rule_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(
         params: FederationRuleListParams,
@@ -71,7 +77,9 @@ class FederationRuleServiceImpl internal constructor(private val clientOptions: 
     ): FederationRuleListPage =
         // get
         // /organization/workload_identity_providers/{workload_identity_provider_id}/federation_rules
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: FederationRuleDeleteParams,
@@ -79,7 +87,9 @@ class FederationRuleServiceImpl internal constructor(private val clientOptions: 
     ): FederationRuleDeleted =
         // delete
         // /organization/workload_identity_providers/{workload_identity_provider_id}/federation_rules/{workload_identity_federation_rule_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         FederationRuleService.WithRawResponse {
@@ -98,6 +108,12 @@ class FederationRuleServiceImpl internal constructor(private val clientOptions: 
             jsonHandler<FederationRule>(clientOptions.jsonMapper)
 
         override fun create(
+            params: FederationRuleCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FederationRule> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: FederationRuleCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FederationRule> {
@@ -143,6 +159,12 @@ class FederationRuleServiceImpl internal constructor(private val clientOptions: 
         override fun retrieve(
             params: FederationRuleRetrieveParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<FederationRule> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
+            params: FederationRuleRetrieveParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<FederationRule> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -184,6 +206,12 @@ class FederationRuleServiceImpl internal constructor(private val clientOptions: 
             jsonHandler<FederationRule>(clientOptions.jsonMapper)
 
         override fun update(
+            params: FederationRuleUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FederationRule> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: FederationRuleUpdateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FederationRule> {
@@ -228,6 +256,12 @@ class FederationRuleServiceImpl internal constructor(private val clientOptions: 
             jsonHandler<FederationRuleListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: FederationRuleListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FederationRuleListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: FederationRuleListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FederationRuleListPage> {
@@ -277,6 +311,12 @@ class FederationRuleServiceImpl internal constructor(private val clientOptions: 
             jsonHandler<FederationRuleDeleted>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: FederationRuleDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FederationRuleDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: FederationRuleDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FederationRuleDeleted> {

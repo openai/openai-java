@@ -1,6 +1,7 @@
 package com.openai.client.okhttp
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.openai.core.CallFinishedEvent
 import com.openai.core.RequestOptions
 import com.openai.core.http.Headers
 import com.openai.core.http.HttpClient
@@ -8,6 +9,7 @@ import com.openai.core.http.HttpRequest
 import com.openai.core.http.HttpResponse
 import com.openai.errors.OpenAIException
 import com.openai.errors.OpenAIInvalidDataException
+import com.openai.errors.UnexpectedStatusCodeException
 import com.openai.models.images.ImageEditParams
 import java.io.ByteArrayInputStream
 import java.io.FilterInputStream
@@ -15,6 +17,7 @@ import java.net.InetSocketAddress
 import java.net.Proxy
 import java.time.Duration
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
@@ -29,11 +32,57 @@ import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.junit.jupiter.api.parallel.Resources
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 
 @ResourceLock(Resources.SYSTEM_PROPERTIES)
 internal class X509WorkloadIdentityIntegrationTest {
 
     private val jsonMapper = ObjectMapper()
+
+    @Test
+    fun failedTokenExchangeDoesNotCountAsAnApiSend() {
+        for (async in listOf(false, true)) {
+            val identity = X509TestIdentity.create("denied identity")
+            X509TestPeer(AUTH_HOST, identity.root.certificate).use { authPeer ->
+                X509TestPeer(API_HOST, identity.root.certificate).use { apiPeer ->
+                    authPeer.enqueue(MockResponse().setResponseCode(403))
+                    val configuration =
+                        configuration(
+                                identity,
+                                listOf(
+                                    authPeer.serverRootCertificate,
+                                    apiPeer.serverRootCertificate,
+                                ),
+                            )
+                            .withTestProxies(authPeer.proxy, apiPeer.proxy)
+                    val calls = CopyOnWriteArrayList<CallFinishedEvent>()
+                    val client =
+                        OpenAIOkHttpClient.builder()
+                            .x509WorkloadIdentity(configuration)
+                            .maxRetries(0)
+                            .onCallFinished { calls.add(it) }
+                            .build()
+                    try {
+                        if (async) {
+                            assertThatThrownBy {
+                                    client.async().files().list().get(10, TimeUnit.SECONDS)
+                                }
+                                .hasCauseInstanceOf(UnexpectedStatusCodeException::class.java)
+                        } else {
+                            assertThatThrownBy { client.files().list() }
+                                .isInstanceOf(UnexpectedStatusCodeException::class.java)
+                        }
+                        assertThat(apiPeer.server.requestCount).isZero()
+                        assertThat(calls.single().attemptsSent).isZero()
+                        assertThat(calls.single().retriesSent()).isZero()
+                    } finally {
+                        client.close()
+                    }
+                }
+            }
+        }
+    }
 
     @Test
     fun telemetryCanBeDisabledOnClonedX509ApiClients() {
@@ -80,8 +129,9 @@ internal class X509WorkloadIdentityIntegrationTest {
         }
     }
 
-    @Test
-    fun cancelledUploadDoesNotStartAfterCertificateTokenExchange() {
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun cancelledCallsDoNotStartAfterCertificateTokenExchange(observe: Boolean) {
         val identity = X509TestIdentity.create("cancelled upload identity")
         val tokenStarted = CountDownLatch(1)
         val releaseToken = CountDownLatch(1)
@@ -126,13 +176,35 @@ internal class X509WorkloadIdentityIntegrationTest {
                         .maxRetries(0)
                         .build()
                 try {
+                    val calls = CopyOnWriteArrayList<CallFinishedEvent>()
+                    val options =
+                        if (observe)
+                            RequestOptions.builder().onCallFinished { calls.add(it) }.build()
+                        else RequestOptions.none()
                     val upload =
                         client
                             .images()
-                            .edit(ImageEditParams.builder().prompt("test").image(stream).build())
+                            .edit(
+                                ImageEditParams.builder().prompt("test").image(stream).build(),
+                                options,
+                            )
                     assertThat(tokenStarted.await(10, TimeUnit.SECONDS)).isTrue()
                     assertThat(upload.cancel(true)).isTrue()
+                    if (observe) {
+                        assertThat(calls.single().outcome)
+                            .isEqualTo(CallFinishedEvent.Outcome.CANCELLED)
+                        assertThat(calls.single().attemptsSent).isZero()
+                    }
                     assertThat(closes.get()).isEqualTo(1)
+                    // A regular GET shares the pending exchange but has no upload guard.
+                    val listing = client.files().list(options)
+                    assertThat(listing.cancel(false)).isTrue()
+                    if (observe) {
+                        assertThat(calls).hasSize(2)
+                        assertThat(calls.last().outcome)
+                            .isEqualTo(CallFinishedEvent.Outcome.CANCELLED)
+                        assertThat(calls.last().attemptsSent).isZero()
+                    }
                     val control = client.files().list()
                     releaseToken.countDown()
                     control.get(10, TimeUnit.SECONDS)
@@ -736,6 +808,7 @@ internal class X509WorkloadIdentityIntegrationTest {
     }
 
     private fun verifyRejectedTokenRecovery(async: Boolean) {
+        val calls = CopyOnWriteArrayList<CallFinishedEvent>()
         val identity = X509TestIdentity.create("rejected token certificate identity")
         X509TestPeer(AUTH_HOST, identity.root.certificate).use { authPeer ->
             X509TestPeer(API_HOST, identity.root.certificate).use { apiPeer ->
@@ -755,6 +828,7 @@ internal class X509WorkloadIdentityIntegrationTest {
                         OpenAIOkHttpClientAsync.builder()
                             .x509WorkloadIdentity(configuration)
                             .maxRetries(1)
+                            .onCallFinished { calls.add(it) }
                             .build()
                     try {
                         client.files().list().get(5, TimeUnit.SECONDS)
@@ -766,6 +840,7 @@ internal class X509WorkloadIdentityIntegrationTest {
                         OpenAIOkHttpClient.builder()
                             .x509WorkloadIdentity(configuration)
                             .maxRetries(1)
+                            .onCallFinished { calls.add(it) }
                             .build()
                     try {
                         client.files().list()
@@ -774,6 +849,8 @@ internal class X509WorkloadIdentityIntegrationTest {
                     }
                 }
 
+                assertThat(calls.single().attemptsSent).isEqualTo(2)
+                assertThat(calls.single().retriesSent()).isOne()
                 authPeer.takeRequest()
                 assertThat(authPeer.takeRequest().path).isEqualTo("/oauth/token")
                 assertThat(authPeer.takeRequest().path).isEqualTo("/oauth/token")

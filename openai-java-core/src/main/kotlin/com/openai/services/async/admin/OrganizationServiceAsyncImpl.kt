@@ -169,14 +169,18 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
         requestOptions: RequestOptions,
     ): CompletableFuture<OrganizationProfile> =
         // get /organization
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: OrganizationUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<OrganizationProfile> =
         // post /organization
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         OrganizationServiceAsync.WithRawResponse {
@@ -310,6 +314,12 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
         override fun retrieve(
             params: OrganizationRetrieveParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<OrganizationProfile>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
+            params: OrganizationRetrieveParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<OrganizationProfile>> {
             val request =
                 HttpRequest.builder()
@@ -342,6 +352,12 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
             jsonHandler<OrganizationProfile>(clientOptions.jsonMapper)
 
         override fun update(
+            params: OrganizationUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<OrganizationProfile>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: OrganizationUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<OrganizationProfile>> {

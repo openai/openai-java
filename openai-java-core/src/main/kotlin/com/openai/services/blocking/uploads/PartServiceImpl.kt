@@ -36,7 +36,9 @@ class PartServiceImpl internal constructor(private val clientOptions: ClientOpti
 
     override fun create(params: PartCreateParams, requestOptions: RequestOptions): UploadPart =
         // post /uploads/{upload_id}/parts
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         PartService.WithRawResponse {
@@ -55,6 +57,12 @@ class PartServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<UploadPart>(clientOptions.jsonMapper)
 
         override fun create(
+            params: PartCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<UploadPart> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: PartCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<UploadPart> {

@@ -20,9 +20,11 @@ import com.github.tomakehurst.wiremock.stubbing.Scenario
 import com.google.auth.oauth2.AccessToken
 import com.google.auth.oauth2.GoogleCredentials
 import com.openai.client.okhttp.VertexOpenAIOkHttpClient
+import com.openai.core.CallFinishedEvent
 import com.openai.core.DataResidency
 import com.openai.core.JsonValue
 import com.openai.core.RequestOptions
+import com.openai.core.RetryEvent
 import com.openai.core.jsonMapper
 import com.openai.errors.OpenAIIoException
 import com.openai.models.responses.FunctionTool
@@ -34,11 +36,14 @@ import java.net.Proxy
 import java.net.URI
 import java.time.Duration
 import java.util.Date
+import java.util.concurrent.CancellationException
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicInteger
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
@@ -290,6 +295,48 @@ internal class VertexClientTest {
     }
 
     @Test
+    fun credentialDeadlinesAreTimeoutRetriesWithoutApiSends(wmRuntimeInfo: WireMockRuntimeInfo) {
+        for (async in listOf(false, true)) {
+            val release = CountDownLatch(1)
+            val retries = CopyOnWriteArrayList<RetryEvent.Reason>()
+            val calls = CopyOnWriteArrayList<CallFinishedEvent>()
+            val client =
+                VertexOpenAIOkHttpClient.builder()
+                    .baseUrl("${wmRuntimeInfo.httpBaseUrl}$api")
+                    .tokenProvider {
+                        check(release.await(15, TimeUnit.SECONDS))
+                        "fake"
+                    }
+                    .maxRetries(1)
+                    .build()
+            try {
+                val options =
+                    RequestOptions.builder()
+                        .timeout(Duration.ofMillis(100))
+                        .onRetry { retries.add(it.reason) }
+                        .onCallFinished { calls.add(it) }
+                        .build()
+                assertThatThrownBy {
+                        if (async)
+                            client
+                                .async()
+                                .responses()
+                                .create(params(), options)
+                                .get(10, TimeUnit.SECONDS)
+                        else client.responses().create(params(), options)
+                    }
+                    .hasRootCauseInstanceOf(TimeoutException::class.java)
+                assertThat(retries).containsExactly(RetryEvent.Reason.TIMEOUT)
+                assertThat(calls.single().attemptsSent).isZero()
+                verify(0, postRequestedFor(urlPathEqualTo("$api/responses")))
+            } finally {
+                release.countDown()
+                client.close()
+            }
+        }
+    }
+
+    @Test
     fun timedOutCallbackIsInterruptedAndDoesNotDispatch(wmRuntimeInfo: WireMockRuntimeInfo) {
         val entered = CountDownLatch(1)
         val interrupted = CountDownLatch(1)
@@ -362,7 +409,9 @@ internal class VertexClientTest {
             assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue()
             client.close()
             assertThat(interrupted.await(5, TimeUnit.SECONDS)).isTrue()
-            assertThat(pending.isCompletedExceptionally).isTrue()
+            // The callback can be interrupted before cancellation reaches the response future.
+            assertThatThrownBy { pending.get(5, TimeUnit.SECONDS) }
+                .hasRootCauseInstanceOf(CancellationException::class.java)
             assertThat(executor.submit<String> { "available" }.get(5, TimeUnit.SECONDS))
                 .isEqualTo("available")
             verify(0, postRequestedFor(urlPathEqualTo("$api/responses")))

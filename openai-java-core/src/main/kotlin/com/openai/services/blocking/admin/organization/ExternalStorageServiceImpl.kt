@@ -46,35 +46,45 @@ class ExternalStorageServiceImpl internal constructor(private val clientOptions:
         requestOptions: RequestOptions,
     ): ExternalStorageConfiguration =
         // post /organization/external_storage
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: ExternalStorageRetrieveParams,
         requestOptions: RequestOptions,
     ): ExternalStorageConfiguration =
         // get /organization/external_storage/{external_storage_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun list(
         params: ExternalStorageListParams,
         requestOptions: RequestOptions,
     ): ExternalStorageListPage =
         // get /organization/external_storage
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: ExternalStorageDeleteParams,
         requestOptions: RequestOptions,
     ): ExternalStorageDeleted =
         // delete /organization/external_storage/{external_storage_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     override fun validate(
         params: ExternalStorageValidateParams,
         requestOptions: RequestOptions,
     ): ExternalStorageConfiguration =
         // post /organization/external_storage/{external_storage_id}/validate
-        withRawResponse().validate(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().validate(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ExternalStorageService.WithRawResponse {
@@ -93,6 +103,12 @@ class ExternalStorageServiceImpl internal constructor(private val clientOptions:
             jsonHandler<ExternalStorageConfiguration>(clientOptions.jsonMapper)
 
         override fun create(
+            params: ExternalStorageCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ExternalStorageConfiguration> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ExternalStorageCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ExternalStorageConfiguration> {
@@ -127,6 +143,12 @@ class ExternalStorageServiceImpl internal constructor(private val clientOptions:
         override fun retrieve(
             params: ExternalStorageRetrieveParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<ExternalStorageConfiguration> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
+            params: ExternalStorageRetrieveParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<ExternalStorageConfiguration> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -159,6 +181,12 @@ class ExternalStorageServiceImpl internal constructor(private val clientOptions:
             jsonHandler<ExternalStorageListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: ExternalStorageListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ExternalStorageListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ExternalStorageListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ExternalStorageListPage> {
@@ -199,6 +227,12 @@ class ExternalStorageServiceImpl internal constructor(private val clientOptions:
         override fun delete(
             params: ExternalStorageDeleteParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<ExternalStorageDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
+            params: ExternalStorageDeleteParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<ExternalStorageDeleted> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -232,6 +266,12 @@ class ExternalStorageServiceImpl internal constructor(private val clientOptions:
             jsonHandler<ExternalStorageConfiguration>(clientOptions.jsonMapper)
 
         override fun validate(
+            params: ExternalStorageValidateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ExternalStorageConfiguration> =
+            requestOptions.observeCall(clientOptions) { validateRaw(params, it) }
+
+        private fun validateRaw(
             params: ExternalStorageValidateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ExternalStorageConfiguration> {

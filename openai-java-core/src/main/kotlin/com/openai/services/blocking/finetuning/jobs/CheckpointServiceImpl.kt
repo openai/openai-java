@@ -40,7 +40,9 @@ class CheckpointServiceImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): CheckpointListPage =
         // get /fine_tuning/jobs/{fine_tuning_job_id}/checkpoints
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         CheckpointService.WithRawResponse {
@@ -59,6 +61,12 @@ class CheckpointServiceImpl internal constructor(private val clientOptions: Clie
             jsonHandler<CheckpointListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: CheckpointListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<CheckpointListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: CheckpointListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<CheckpointListPage> {

@@ -63,21 +63,27 @@ class EnvironmentServiceAsyncImpl internal constructor(private val clientOptions
         requestOptions: RequestOptions,
     ): CompletableFuture<EnvironmentInfo> =
         // post /agents/environments
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: EnvironmentRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<EnvironmentInfo> =
         // get /agents/environments/{environment_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: EnvironmentListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<EnvironmentListPageAsync> =
         // get /agents/environments
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         EnvironmentServiceAsync.WithRawResponse {
@@ -108,6 +114,12 @@ class EnvironmentServiceAsyncImpl internal constructor(private val clientOptions
             jsonHandler<EnvironmentInfo>(clientOptions.jsonMapper)
 
         override fun create(
+            params: EnvironmentCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<EnvironmentInfo>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: EnvironmentCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<EnvironmentInfo>> {
@@ -155,6 +167,12 @@ class EnvironmentServiceAsyncImpl internal constructor(private val clientOptions
         override fun retrieve(
             params: EnvironmentRetrieveParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<EnvironmentInfo>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
+            params: EnvironmentRetrieveParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<EnvironmentInfo>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -191,6 +209,12 @@ class EnvironmentServiceAsyncImpl internal constructor(private val clientOptions
             jsonHandler<EnvironmentListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: EnvironmentListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<EnvironmentListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: EnvironmentListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<EnvironmentListPageAsync>> {

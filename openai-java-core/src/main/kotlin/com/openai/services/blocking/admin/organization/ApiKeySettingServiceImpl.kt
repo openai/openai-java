@@ -38,14 +38,18 @@ class ApiKeySettingServiceImpl internal constructor(private val clientOptions: C
         requestOptions: RequestOptions,
     ): OrganizationApiKeySettings =
         // get /organization/api_key_settings
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: ApiKeySettingUpdateParams,
         requestOptions: RequestOptions,
     ): OrganizationApiKeySettings =
         // post /organization/api_key_settings
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ApiKeySettingService.WithRawResponse {
@@ -64,6 +68,12 @@ class ApiKeySettingServiceImpl internal constructor(private val clientOptions: C
             jsonHandler<OrganizationApiKeySettings>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: ApiKeySettingRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<OrganizationApiKeySettings> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ApiKeySettingRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<OrganizationApiKeySettings> {
@@ -95,6 +105,12 @@ class ApiKeySettingServiceImpl internal constructor(private val clientOptions: C
             jsonHandler<OrganizationApiKeySettings>(clientOptions.jsonMapper)
 
         override fun update(
+            params: ApiKeySettingUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<OrganizationApiKeySettings> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: ApiKeySettingUpdateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<OrganizationApiKeySettings> {

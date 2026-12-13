@@ -56,7 +56,9 @@ class LiveServiceAsyncImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): CompletableFuture<LiveCreateResponse> =
         // post /live/sessions
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         LiveServiceAsync.WithRawResponse {
@@ -93,6 +95,12 @@ class LiveServiceAsyncImpl internal constructor(private val clientOptions: Clien
             jsonHandler<LiveCreateResponse>(clientOptions.jsonMapper)
 
         override fun create(
+            params: LiveCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<LiveCreateResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: LiveCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<LiveCreateResponse>> {

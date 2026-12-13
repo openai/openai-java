@@ -54,8 +54,10 @@ class ImageServiceAsyncImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): CompletableFuture<ImagesResponse> =
         // post /images/variations
-        withRawResponse().createVariation(params, requestOptions).mapMultipartResponse {
-            it.parse()
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().createVariation(params, requestOptions).mapMultipartResponse {
+                it.parse()
+            }
         }
 
     override fun edit(
@@ -63,16 +65,21 @@ class ImageServiceAsyncImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): CompletableFuture<ImagesResponse> =
         // post /images/edits
-        withRawResponse().edit(params, requestOptions).mapMultipartResponse { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().edit(params, requestOptions).mapMultipartResponse { it.parse() }
+        }
 
     override fun editStreaming(
         params: ImageEditParams,
         requestOptions: RequestOptions,
     ): AsyncStreamResponse<ImageEditStreamEvent> =
         // post /images/edits
-        withRawResponse()
-            .editStreaming(params, requestOptions)
-            .mapMultipartResponse { it.parse() }
+        requestOptions
+            .observeCallAsync(clientOptions) { requestOptions ->
+                withRawResponse().editStreaming(params, requestOptions).mapMultipartResponse {
+                    it.parse()
+                }
+            }
             .toAsync(clientOptions.streamHandlerExecutor)
 
     override fun generate(
@@ -80,16 +87,19 @@ class ImageServiceAsyncImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): CompletableFuture<ImagesResponse> =
         // post /images/generations
-        withRawResponse().generate(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().generate(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun generateStreaming(
         params: ImageGenerateParams,
         requestOptions: RequestOptions,
     ): AsyncStreamResponse<ImageGenStreamEvent> =
         // post /images/generations
-        withRawResponse()
-            .generateStreaming(params, requestOptions)
-            .thenApply { it.parse() }
+        requestOptions
+            .observeCallAsync(clientOptions) { requestOptions ->
+                withRawResponse().generateStreaming(params, requestOptions).thenApply { it.parse() }
+            }
             .toAsync(clientOptions.streamHandlerExecutor)
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -110,6 +120,12 @@ class ImageServiceAsyncImpl internal constructor(private val clientOptions: Clie
 
         @Deprecated("deprecated")
         override fun createVariation(
+            params: ImageCreateVariationParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ImagesResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { createVariationRaw(params, it) }
+
+        private fun createVariationRaw(
             params: ImageCreateVariationParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ImagesResponse>> {
@@ -147,6 +163,12 @@ class ImageServiceAsyncImpl internal constructor(private val clientOptions: Clie
         override fun edit(
             params: ImageEditParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ImagesResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { editRaw(params, it) }
+
+        private fun editRaw(
+            params: ImageEditParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ImagesResponse>> {
             val request =
                 HttpRequest.builder()
@@ -180,6 +202,12 @@ class ImageServiceAsyncImpl internal constructor(private val clientOptions: Clie
             sseHandler(clientOptions.jsonMapper).mapJson<ImageEditStreamEvent>()
 
         override fun editStreaming(
+            params: ImageEditParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<StreamResponse<ImageEditStreamEvent>>> =
+            requestOptions.observeCallAsync(clientOptions) { editStreamingRaw(params, it) }
+
+        private fun editStreamingRaw(
             params: ImageEditParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<StreamResponse<ImageEditStreamEvent>>> {
@@ -232,6 +260,12 @@ class ImageServiceAsyncImpl internal constructor(private val clientOptions: Clie
         override fun generate(
             params: ImageGenerateParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ImagesResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { generateRaw(params, it) }
+
+        private fun generateRaw(
+            params: ImageGenerateParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ImagesResponse>> {
             val request =
                 HttpRequest.builder()
@@ -265,6 +299,12 @@ class ImageServiceAsyncImpl internal constructor(private val clientOptions: Clie
             sseHandler(clientOptions.jsonMapper).mapJson<ImageGenStreamEvent>()
 
         override fun generateStreaming(
+            params: ImageGenerateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<StreamResponse<ImageGenStreamEvent>>> =
+            requestOptions.observeCallAsync(clientOptions) { generateStreamingRaw(params, it) }
+
+        private fun generateStreamingRaw(
             params: ImageGenerateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<StreamResponse<ImageGenStreamEvent>>> {

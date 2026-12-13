@@ -38,7 +38,9 @@ class ClientSecretServiceAsyncImpl internal constructor(private val clientOption
         requestOptions: RequestOptions,
     ): CompletableFuture<RealtimeTranslationClientSecretCreateResponse> =
         // post /realtime/translations/client_secrets
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ClientSecretServiceAsync.WithRawResponse {
@@ -57,6 +59,12 @@ class ClientSecretServiceAsyncImpl internal constructor(private val clientOption
             jsonHandler<RealtimeTranslationClientSecretCreateResponse>(clientOptions.jsonMapper)
 
         override fun create(
+            params: ClientSecretCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<RealtimeTranslationClientSecretCreateResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ClientSecretCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<RealtimeTranslationClientSecretCreateResponse>> {

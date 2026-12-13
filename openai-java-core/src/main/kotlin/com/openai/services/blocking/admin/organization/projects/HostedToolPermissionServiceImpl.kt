@@ -42,14 +42,18 @@ internal constructor(private val clientOptions: ClientOptions) : HostedToolPermi
         requestOptions: RequestOptions,
     ): ProjectHostedToolPermissions =
         // get /organization/projects/{project_id}/hosted_tool_permissions
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: HostedToolPermissionUpdateParams,
         requestOptions: RequestOptions,
     ): ProjectHostedToolPermissions =
         // post /organization/projects/{project_id}/hosted_tool_permissions
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         HostedToolPermissionService.WithRawResponse {
@@ -68,6 +72,12 @@ internal constructor(private val clientOptions: ClientOptions) : HostedToolPermi
             jsonHandler<ProjectHostedToolPermissions>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: HostedToolPermissionRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ProjectHostedToolPermissions> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: HostedToolPermissionRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ProjectHostedToolPermissions> {
@@ -107,6 +117,12 @@ internal constructor(private val clientOptions: ClientOptions) : HostedToolPermi
             jsonHandler<ProjectHostedToolPermissions>(clientOptions.jsonMapper)
 
         override fun update(
+            params: HostedToolPermissionUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ProjectHostedToolPermissions> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: HostedToolPermissionUpdateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ProjectHostedToolPermissions> {

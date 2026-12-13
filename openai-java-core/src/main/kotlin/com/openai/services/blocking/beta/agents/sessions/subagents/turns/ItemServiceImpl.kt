@@ -41,7 +41,9 @@ class ItemServiceImpl internal constructor(private val clientOptions: ClientOpti
 
     override fun list(params: ItemListParams, requestOptions: RequestOptions): ItemListPage =
         // get /agents/sessions/{session_id}/subagents/{subagent_id}/turns/{turn_id}/items
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ItemService.WithRawResponse {
@@ -60,6 +62,12 @@ class ItemServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<ItemListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: ItemListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ItemListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ItemListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ItemListPage> {

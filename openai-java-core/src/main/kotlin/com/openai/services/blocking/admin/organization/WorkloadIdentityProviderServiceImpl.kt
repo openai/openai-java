@@ -59,35 +59,45 @@ internal constructor(private val clientOptions: ClientOptions) : WorkloadIdentit
         requestOptions: RequestOptions,
     ): WorkloadIdentityProvider =
         // post /organization/workload_identity_providers
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: WorkloadIdentityProviderRetrieveParams,
         requestOptions: RequestOptions,
     ): WorkloadIdentityProvider =
         // get /organization/workload_identity_providers/{workload_identity_provider_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: WorkloadIdentityProviderUpdateParams,
         requestOptions: RequestOptions,
     ): WorkloadIdentityProvider =
         // post /organization/workload_identity_providers/{workload_identity_provider_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(
         params: WorkloadIdentityProviderListParams,
         requestOptions: RequestOptions,
     ): WorkloadIdentityProviderListPage =
         // get /organization/workload_identity_providers
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: WorkloadIdentityProviderDeleteParams,
         requestOptions: RequestOptions,
     ): WorkloadIdentityProviderDeleted =
         // delete /organization/workload_identity_providers/{workload_identity_provider_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         WorkloadIdentityProviderService.WithRawResponse {
@@ -112,6 +122,12 @@ internal constructor(private val clientOptions: ClientOptions) : WorkloadIdentit
             jsonHandler<WorkloadIdentityProvider>(clientOptions.jsonMapper)
 
         override fun create(
+            params: WorkloadIdentityProviderCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<WorkloadIdentityProvider> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: WorkloadIdentityProviderCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<WorkloadIdentityProvider> {
@@ -144,6 +160,12 @@ internal constructor(private val clientOptions: ClientOptions) : WorkloadIdentit
             jsonHandler<WorkloadIdentityProvider>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: WorkloadIdentityProviderRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<WorkloadIdentityProvider> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: WorkloadIdentityProviderRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<WorkloadIdentityProvider> {
@@ -185,6 +207,12 @@ internal constructor(private val clientOptions: ClientOptions) : WorkloadIdentit
             jsonHandler<WorkloadIdentityProvider>(clientOptions.jsonMapper)
 
         override fun update(
+            params: WorkloadIdentityProviderUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<WorkloadIdentityProvider> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: WorkloadIdentityProviderUpdateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<WorkloadIdentityProvider> {
@@ -229,6 +257,12 @@ internal constructor(private val clientOptions: ClientOptions) : WorkloadIdentit
         override fun list(
             params: WorkloadIdentityProviderListParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<WorkloadIdentityProviderListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
+            params: WorkloadIdentityProviderListParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<WorkloadIdentityProviderListPage> {
             val request =
                 HttpRequest.builder()
@@ -265,6 +299,12 @@ internal constructor(private val clientOptions: ClientOptions) : WorkloadIdentit
             jsonHandler<WorkloadIdentityProviderDeleted>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: WorkloadIdentityProviderDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<WorkloadIdentityProviderDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: WorkloadIdentityProviderDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<WorkloadIdentityProviderDeleted> {

@@ -31,7 +31,9 @@ class SpeechServiceImpl internal constructor(private val clientOptions: ClientOp
 
     override fun create(params: SpeechCreateParams, requestOptions: RequestOptions): HttpResponse =
         // post /audio/speech
-        withRawResponse().create(params, requestOptions)
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions)
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SpeechService.WithRawResponse {
@@ -47,6 +49,11 @@ class SpeechServiceImpl internal constructor(private val clientOptions: ClientOp
             )
 
         override fun create(
+            params: SpeechCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponse = requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: SpeechCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponse {

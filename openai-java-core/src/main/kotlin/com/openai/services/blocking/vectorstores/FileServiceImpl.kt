@@ -51,36 +51,48 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
 
     override fun create(params: FileCreateParams, requestOptions: RequestOptions): VectorStoreFile =
         // post /vector_stores/{vector_store_id}/files
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: FileRetrieveParams,
         requestOptions: RequestOptions,
     ): VectorStoreFile =
         // get /vector_stores/{vector_store_id}/files/{file_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(params: FileUpdateParams, requestOptions: RequestOptions): VectorStoreFile =
         // post /vector_stores/{vector_store_id}/files/{file_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(params: FileListParams, requestOptions: RequestOptions): FileListPage =
         // get /vector_stores/{vector_store_id}/files
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: FileDeleteParams,
         requestOptions: RequestOptions,
     ): VectorStoreFileDeleted =
         // delete /vector_stores/{vector_store_id}/files/{file_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     override fun content(
         params: FileContentParams,
         requestOptions: RequestOptions,
     ): FileContentPage =
         // get /vector_stores/{vector_store_id}/files/{file_id}/content
-        withRawResponse().content(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().content(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         FileService.WithRawResponse {
@@ -99,6 +111,12 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<VectorStoreFile>(clientOptions.jsonMapper)
 
         override fun create(
+            params: FileCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<VectorStoreFile> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: FileCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<VectorStoreFile> {
@@ -135,6 +153,12 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<VectorStoreFile>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: FileRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<VectorStoreFile> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: FileRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<VectorStoreFile> {
@@ -177,6 +201,12 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun update(
             params: FileUpdateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<VectorStoreFile> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: FileUpdateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<VectorStoreFile> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -216,6 +246,12 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<FileListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: FileListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FileListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: FileListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FileListPage> {
@@ -260,6 +296,12 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun delete(
             params: FileDeleteParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<VectorStoreFileDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
+            params: FileDeleteParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<VectorStoreFileDeleted> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -299,6 +341,12 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<FileContentPageResponse>(clientOptions.jsonMapper)
 
         override fun content(
+            params: FileContentParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FileContentPage> =
+            requestOptions.observeCall(clientOptions) { contentRaw(params, it) }
+
+        private fun contentRaw(
             params: FileContentParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FileContentPage> {

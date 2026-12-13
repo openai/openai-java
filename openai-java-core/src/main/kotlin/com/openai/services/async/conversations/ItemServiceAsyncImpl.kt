@@ -47,28 +47,36 @@ class ItemServiceAsyncImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): CompletableFuture<ConversationItemList> =
         // post /conversations/{conversation_id}/items
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: ItemRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ConversationItem> =
         // get /conversations/{conversation_id}/items/{item_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: ItemListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ItemListPageAsync> =
         // get /conversations/{conversation_id}/items
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: ItemDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Conversation> =
         // delete /conversations/{conversation_id}/items/{item_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ItemServiceAsync.WithRawResponse {
@@ -87,6 +95,12 @@ class ItemServiceAsyncImpl internal constructor(private val clientOptions: Clien
             jsonHandler<ConversationItemList>(clientOptions.jsonMapper)
 
         override fun create(
+            params: ItemCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ConversationItemList>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ItemCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ConversationItemList>> {
@@ -125,6 +139,12 @@ class ItemServiceAsyncImpl internal constructor(private val clientOptions: Clien
             jsonHandler<ConversationItem>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: ItemRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ConversationItem>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ItemRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ConversationItem>> {
@@ -167,6 +187,12 @@ class ItemServiceAsyncImpl internal constructor(private val clientOptions: Clien
             jsonHandler<ConversationItemList>(clientOptions.jsonMapper)
 
         override fun list(
+            params: ItemListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ItemListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ItemListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ItemListPageAsync>> {
@@ -212,6 +238,12 @@ class ItemServiceAsyncImpl internal constructor(private val clientOptions: Clien
             jsonHandler<Conversation>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: ItemDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Conversation>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: ItemDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Conversation>> {

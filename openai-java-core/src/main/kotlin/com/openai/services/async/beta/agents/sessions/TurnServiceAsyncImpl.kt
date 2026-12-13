@@ -54,14 +54,18 @@ class TurnServiceAsyncImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): CompletableFuture<Turn> =
         // get /agents/sessions/{session_id}/turns/{turn_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: TurnListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<TurnListPageAsync> =
         // get /agents/sessions/{session_id}/turns
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         TurnServiceAsync.WithRawResponse {
@@ -85,6 +89,12 @@ class TurnServiceAsyncImpl internal constructor(private val clientOptions: Clien
         private val retrieveHandler: Handler<Turn> = jsonHandler<Turn>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: TurnRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Turn>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: TurnRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Turn>> {
@@ -129,6 +139,12 @@ class TurnServiceAsyncImpl internal constructor(private val clientOptions: Clien
             jsonHandler<TurnListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: TurnListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<TurnListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: TurnListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<TurnListPageAsync>> {

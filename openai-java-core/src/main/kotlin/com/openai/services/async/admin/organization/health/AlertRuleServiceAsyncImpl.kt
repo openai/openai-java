@@ -47,35 +47,45 @@ class AlertRuleServiceAsyncImpl internal constructor(private val clientOptions: 
         requestOptions: RequestOptions,
     ): CompletableFuture<HealthAlertRule> =
         // post /organization/health/alert_rules
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: AlertRuleRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<HealthAlertRule> =
         // get /organization/health/alert_rules/{alert_rule_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: AlertRuleUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<HealthAlertRule> =
         // post /organization/health/alert_rules/{alert_rule_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: AlertRuleListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<AlertRuleListPageAsync> =
         // get /organization/health/alert_rules
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: AlertRuleDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<DeletedHealthAlertRule> =
         // delete /organization/health/alert_rules/{alert_rule_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         AlertRuleServiceAsync.WithRawResponse {
@@ -94,6 +104,12 @@ class AlertRuleServiceAsyncImpl internal constructor(private val clientOptions: 
             jsonHandler<HealthAlertRule>(clientOptions.jsonMapper)
 
         override fun create(
+            params: AlertRuleCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<HealthAlertRule>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: AlertRuleCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<HealthAlertRule>> {
@@ -129,6 +145,12 @@ class AlertRuleServiceAsyncImpl internal constructor(private val clientOptions: 
             jsonHandler<HealthAlertRule>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: AlertRuleRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<HealthAlertRule>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: AlertRuleRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<HealthAlertRule>> {
@@ -168,6 +190,12 @@ class AlertRuleServiceAsyncImpl internal constructor(private val clientOptions: 
         override fun update(
             params: AlertRuleUpdateParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<HealthAlertRule>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: AlertRuleUpdateParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<HealthAlertRule>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -204,6 +232,12 @@ class AlertRuleServiceAsyncImpl internal constructor(private val clientOptions: 
             jsonHandler<AlertRuleListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: AlertRuleListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<AlertRuleListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: AlertRuleListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<AlertRuleListPageAsync>> {
@@ -246,6 +280,12 @@ class AlertRuleServiceAsyncImpl internal constructor(private val clientOptions: 
             jsonHandler<DeletedHealthAlertRule>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: AlertRuleDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<DeletedHealthAlertRule>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: AlertRuleDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<DeletedHealthAlertRule>> {

@@ -50,25 +50,33 @@ class UserServiceImpl internal constructor(private val clientOptions: ClientOpti
         requestOptions: RequestOptions,
     ): OrganizationUser =
         // get /organization/users/{user_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: UserUpdateParams,
         requestOptions: RequestOptions,
     ): OrganizationUser =
         // post /organization/users/{user_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(params: UserListParams, requestOptions: RequestOptions): UserListPage =
         // get /organization/users
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: UserDeleteParams,
         requestOptions: RequestOptions,
     ): UserDeleteResponse =
         // delete /organization/users/{user_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         UserService.WithRawResponse {
@@ -93,6 +101,12 @@ class UserServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<OrganizationUser>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: UserRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<OrganizationUser> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: UserRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<OrganizationUser> {
@@ -129,6 +143,12 @@ class UserServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun update(
             params: UserUpdateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<OrganizationUser> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: UserUpdateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<OrganizationUser> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -162,6 +182,12 @@ class UserServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<UserListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: UserListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<UserListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: UserListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<UserListPage> {
@@ -200,6 +226,12 @@ class UserServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<UserDeleteResponse>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: UserDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<UserDeleteResponse> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: UserDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<UserDeleteResponse> {

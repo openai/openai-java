@@ -56,23 +56,33 @@ class SkillServiceImpl internal constructor(private val clientOptions: ClientOpt
 
     override fun create(params: SkillCreateParams, requestOptions: RequestOptions): Skill =
         // post /skills
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(params: SkillRetrieveParams, requestOptions: RequestOptions): Skill =
         // get /skills/{skill_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(params: SkillUpdateParams, requestOptions: RequestOptions): Skill =
         // post /skills/{skill_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(params: SkillListParams, requestOptions: RequestOptions): SkillListPage =
         // get /skills
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(params: SkillDeleteParams, requestOptions: RequestOptions): DeletedSkill =
         // delete /skills/{skill_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SkillService.WithRawResponse {
@@ -104,6 +114,12 @@ class SkillServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun create(
             params: SkillCreateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<Skill> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
+            params: SkillCreateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<Skill> {
             val request =
                 HttpRequest.builder()
@@ -133,6 +149,12 @@ class SkillServiceImpl internal constructor(private val clientOptions: ClientOpt
         private val retrieveHandler: Handler<Skill> = jsonHandler<Skill>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: SkillRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Skill> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: SkillRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Skill> {
@@ -168,6 +190,12 @@ class SkillServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun update(
             params: SkillUpdateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<Skill> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: SkillUpdateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<Skill> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -201,6 +229,12 @@ class SkillServiceImpl internal constructor(private val clientOptions: ClientOpt
             jsonHandler<SkillList>(clientOptions.jsonMapper)
 
         override fun list(
+            params: SkillListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<SkillListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: SkillListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<SkillListPage> {
@@ -239,6 +273,12 @@ class SkillServiceImpl internal constructor(private val clientOptions: ClientOpt
             jsonHandler<DeletedSkill>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: SkillDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<DeletedSkill> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: SkillDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<DeletedSkill> {

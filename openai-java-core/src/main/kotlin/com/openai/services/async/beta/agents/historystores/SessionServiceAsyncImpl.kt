@@ -46,7 +46,9 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): CompletableFuture<SessionListPageAsync> =
         // get /agents/history_stores/{store_id}/sessions
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SessionServiceAsync.WithRawResponse {
@@ -65,6 +67,12 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
             jsonHandler<SessionListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: SessionListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<SessionListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: SessionListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<SessionListPageAsync>> {

@@ -56,35 +56,45 @@ internal constructor(private val clientOptions: ClientOptions) : ServiceAccountS
         requestOptions: RequestOptions,
     ): CompletableFuture<ServiceAccountCreateResponse> =
         // post /organization/projects/{project_id}/service_accounts
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: ServiceAccountRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ProjectServiceAccount> =
         // get /organization/projects/{project_id}/service_accounts/{service_account_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: ServiceAccountUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ProjectServiceAccount> =
         // post /organization/projects/{project_id}/service_accounts/{service_account_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: ServiceAccountListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ServiceAccountListPageAsync> =
         // get /organization/projects/{project_id}/service_accounts
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: ServiceAccountDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ServiceAccountDeleteResponse> =
         // delete /organization/projects/{project_id}/service_accounts/{service_account_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ServiceAccountServiceAsync.WithRawResponse {
@@ -109,6 +119,12 @@ internal constructor(private val clientOptions: ClientOptions) : ServiceAccountS
             jsonHandler<ServiceAccountCreateResponse>(clientOptions.jsonMapper)
 
         override fun create(
+            params: ServiceAccountCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ServiceAccountCreateResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ServiceAccountCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ServiceAccountCreateResponse>> {
@@ -154,6 +170,12 @@ internal constructor(private val clientOptions: ClientOptions) : ServiceAccountS
         override fun retrieve(
             params: ServiceAccountRetrieveParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ProjectServiceAccount>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
+            params: ServiceAccountRetrieveParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ProjectServiceAccount>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -195,6 +217,12 @@ internal constructor(private val clientOptions: ClientOptions) : ServiceAccountS
             jsonHandler<ProjectServiceAccount>(clientOptions.jsonMapper)
 
         override fun update(
+            params: ServiceAccountUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ProjectServiceAccount>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: ServiceAccountUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ProjectServiceAccount>> {
@@ -239,6 +267,12 @@ internal constructor(private val clientOptions: ClientOptions) : ServiceAccountS
             jsonHandler<ServiceAccountListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: ServiceAccountListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ServiceAccountListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ServiceAccountListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ServiceAccountListPageAsync>> {
@@ -289,6 +323,12 @@ internal constructor(private val clientOptions: ClientOptions) : ServiceAccountS
             jsonHandler<ServiceAccountDeleteResponse>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: ServiceAccountDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ServiceAccountDeleteResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: ServiceAccountDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ServiceAccountDeleteResponse>> {

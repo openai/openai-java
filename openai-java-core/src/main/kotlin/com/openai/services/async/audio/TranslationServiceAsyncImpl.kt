@@ -42,7 +42,9 @@ class TranslationServiceAsyncImpl internal constructor(private val clientOptions
         requestOptions: RequestOptions,
     ): CompletableFuture<TranslationCreateResponse> =
         // post /audio/translations
-        withRawResponse().create(params, requestOptions).mapMultipartResponse { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).mapMultipartResponse { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         TranslationServiceAsync.WithRawResponse {
@@ -61,6 +63,12 @@ class TranslationServiceAsyncImpl internal constructor(private val clientOptions
 
         @Deprecated("deprecated")
         override fun create(
+            params: TranslationCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<TranslationCreateResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: TranslationCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<TranslationCreateResponse>> {

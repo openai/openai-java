@@ -46,7 +46,9 @@ class ItemServiceAsyncImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): CompletableFuture<ItemListPageAsync> =
         // get /agents/sessions/{session_id}/items
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ItemServiceAsync.WithRawResponse {
@@ -65,6 +67,12 @@ class ItemServiceAsyncImpl internal constructor(private val clientOptions: Clien
             jsonHandler<ItemListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: ItemListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ItemListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ItemListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ItemListPageAsync>> {

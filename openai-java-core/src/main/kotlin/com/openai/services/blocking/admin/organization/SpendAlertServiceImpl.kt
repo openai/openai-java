@@ -46,35 +46,45 @@ class SpendAlertServiceImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): OrganizationSpendAlert =
         // post /organization/spend_alerts
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: SpendAlertRetrieveParams,
         requestOptions: RequestOptions,
     ): OrganizationSpendAlert =
         // get /organization/spend_alerts/{alert_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: SpendAlertUpdateParams,
         requestOptions: RequestOptions,
     ): OrganizationSpendAlert =
         // post /organization/spend_alerts/{alert_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(
         params: SpendAlertListParams,
         requestOptions: RequestOptions,
     ): SpendAlertListPage =
         // get /organization/spend_alerts
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: SpendAlertDeleteParams,
         requestOptions: RequestOptions,
     ): OrganizationSpendAlertDeleted =
         // delete /organization/spend_alerts/{alert_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SpendAlertService.WithRawResponse {
@@ -93,6 +103,12 @@ class SpendAlertServiceImpl internal constructor(private val clientOptions: Clie
             jsonHandler<OrganizationSpendAlert>(clientOptions.jsonMapper)
 
         override fun create(
+            params: SpendAlertCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<OrganizationSpendAlert> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: SpendAlertCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<OrganizationSpendAlert> {
@@ -125,6 +141,12 @@ class SpendAlertServiceImpl internal constructor(private val clientOptions: Clie
             jsonHandler<OrganizationSpendAlert>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: SpendAlertRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<OrganizationSpendAlert> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: SpendAlertRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<OrganizationSpendAlert> {
@@ -161,6 +183,12 @@ class SpendAlertServiceImpl internal constructor(private val clientOptions: Clie
         override fun update(
             params: SpendAlertUpdateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<OrganizationSpendAlert> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: SpendAlertUpdateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<OrganizationSpendAlert> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -194,6 +222,12 @@ class SpendAlertServiceImpl internal constructor(private val clientOptions: Clie
             jsonHandler<SpendAlertListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: SpendAlertListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<SpendAlertListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: SpendAlertListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<SpendAlertListPage> {
@@ -232,6 +266,12 @@ class SpendAlertServiceImpl internal constructor(private val clientOptions: Clie
             jsonHandler<OrganizationSpendAlertDeleted>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: SpendAlertDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<OrganizationSpendAlertDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: SpendAlertDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<OrganizationSpendAlertDeleted> {

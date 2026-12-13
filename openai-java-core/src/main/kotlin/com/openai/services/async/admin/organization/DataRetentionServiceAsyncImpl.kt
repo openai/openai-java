@@ -39,14 +39,18 @@ class DataRetentionServiceAsyncImpl internal constructor(private val clientOptio
         requestOptions: RequestOptions,
     ): CompletableFuture<OrganizationDataRetention> =
         // get /organization/data_retention
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: DataRetentionUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<OrganizationDataRetention> =
         // post /organization/data_retention
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         DataRetentionServiceAsync.WithRawResponse {
@@ -65,6 +69,12 @@ class DataRetentionServiceAsyncImpl internal constructor(private val clientOptio
             jsonHandler<OrganizationDataRetention>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: DataRetentionRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<OrganizationDataRetention>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: DataRetentionRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<OrganizationDataRetention>> {
@@ -99,6 +109,12 @@ class DataRetentionServiceAsyncImpl internal constructor(private val clientOptio
             jsonHandler<OrganizationDataRetention>(clientOptions.jsonMapper)
 
         override fun update(
+            params: DataRetentionUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<OrganizationDataRetention>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: DataRetentionUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<OrganizationDataRetention>> {

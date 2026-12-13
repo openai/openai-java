@@ -49,16 +49,21 @@ class TranscriptionServiceAsyncImpl internal constructor(private val clientOptio
         requestOptions: RequestOptions,
     ): CompletableFuture<TranscriptionCreateResponse> =
         // post /audio/transcriptions
-        withRawResponse().create(params, requestOptions).mapMultipartResponse { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).mapMultipartResponse { it.parse() }
+        }
 
     override fun createStreaming(
         params: TranscriptionCreateParams,
         requestOptions: RequestOptions,
     ): AsyncStreamResponse<TranscriptionStreamEvent> =
         // post /audio/transcriptions
-        withRawResponse()
-            .createStreaming(params, requestOptions)
-            .mapMultipartResponse { it.parse() }
+        requestOptions
+            .observeCallAsync(clientOptions) { requestOptions ->
+                withRawResponse().createStreaming(params, requestOptions).mapMultipartResponse {
+                    it.parse()
+                }
+            }
             .toAsync(clientOptions.streamHandlerExecutor)
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -77,6 +82,12 @@ class TranscriptionServiceAsyncImpl internal constructor(private val clientOptio
         private val createHandler = TranscriptionResponseHandler(clientOptions.jsonMapper)
 
         override fun create(
+            params: TranscriptionCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<TranscriptionCreateResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: TranscriptionCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<TranscriptionCreateResponse>> {
@@ -117,6 +128,12 @@ class TranscriptionServiceAsyncImpl internal constructor(private val clientOptio
             sseHandler(clientOptions.jsonMapper).mapJson<TranscriptionStreamEvent>()
 
         override fun createStreaming(
+            params: TranscriptionCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<StreamResponse<TranscriptionStreamEvent>>> =
+            requestOptions.observeCallAsync(clientOptions) { createStreamingRaw(params, it) }
+
+        private fun createStreamingRaw(
             params: TranscriptionCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<StreamResponse<TranscriptionStreamEvent>>> {

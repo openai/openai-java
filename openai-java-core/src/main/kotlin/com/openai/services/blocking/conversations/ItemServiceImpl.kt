@@ -45,22 +45,30 @@ class ItemServiceImpl internal constructor(private val clientOptions: ClientOpti
         requestOptions: RequestOptions,
     ): ConversationItemList =
         // post /conversations/{conversation_id}/items
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: ItemRetrieveParams,
         requestOptions: RequestOptions,
     ): ConversationItem =
         // get /conversations/{conversation_id}/items/{item_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun list(params: ItemListParams, requestOptions: RequestOptions): ItemListPage =
         // get /conversations/{conversation_id}/items
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(params: ItemDeleteParams, requestOptions: RequestOptions): Conversation =
         // delete /conversations/{conversation_id}/items/{item_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ItemService.WithRawResponse {
@@ -79,6 +87,12 @@ class ItemServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<ConversationItemList>(clientOptions.jsonMapper)
 
         override fun create(
+            params: ItemCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ConversationItemList> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ItemCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ConversationItemList> {
@@ -114,6 +128,12 @@ class ItemServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<ConversationItem>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: ItemRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ConversationItem> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ItemRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ConversationItem> {
@@ -155,6 +175,12 @@ class ItemServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun list(
             params: ItemListParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<ItemListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
+            params: ItemListParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<ItemListPage> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -194,6 +220,12 @@ class ItemServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<Conversation>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: ItemDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Conversation> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: ItemDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Conversation> {

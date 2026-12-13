@@ -56,28 +56,36 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
         requestOptions: RequestOptions,
     ): MemoryStore =
         // post /agents/memory_stores
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: MemoryStoreRetrieveParams,
         requestOptions: RequestOptions,
     ): MemoryStore =
         // get /agents/memory_stores/{store_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: MemoryStoreUpdateParams,
         requestOptions: RequestOptions,
     ): MemoryStore =
         // post /agents/memory_stores/{store_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(
         params: MemoryStoreListParams,
         requestOptions: RequestOptions,
     ): MemoryStoreListPage =
         // get /agents/memory_stores
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         MemoryStoreService.WithRawResponse {
@@ -102,6 +110,12 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
             jsonHandler<MemoryStore>(clientOptions.jsonMapper)
 
         override fun create(
+            params: MemoryStoreCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<MemoryStore> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: MemoryStoreCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<MemoryStore> {
@@ -135,6 +149,12 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
             jsonHandler<MemoryStore>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: MemoryStoreRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<MemoryStore> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: MemoryStoreRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<MemoryStore> {
@@ -172,6 +192,12 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
         override fun update(
             params: MemoryStoreUpdateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<MemoryStore> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: MemoryStoreUpdateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<MemoryStore> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -206,6 +232,12 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
             jsonHandler<MemoryStoreListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: MemoryStoreListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<MemoryStoreListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: MemoryStoreListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<MemoryStoreListPage> {

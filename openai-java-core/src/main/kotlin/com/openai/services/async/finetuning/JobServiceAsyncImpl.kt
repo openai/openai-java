@@ -60,49 +60,63 @@ class JobServiceAsyncImpl internal constructor(private val clientOptions: Client
         requestOptions: RequestOptions,
     ): CompletableFuture<FineTuningJob> =
         // post /fine_tuning/jobs
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: JobRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<FineTuningJob> =
         // get /fine_tuning/jobs/{fine_tuning_job_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: JobListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<JobListPageAsync> =
         // get /fine_tuning/jobs
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun cancel(
         params: JobCancelParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<FineTuningJob> =
         // post /fine_tuning/jobs/{fine_tuning_job_id}/cancel
-        withRawResponse().cancel(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().cancel(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun listEvents(
         params: JobListEventsParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<JobListEventsPageAsync> =
         // get /fine_tuning/jobs/{fine_tuning_job_id}/events
-        withRawResponse().listEvents(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().listEvents(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun pause(
         params: JobPauseParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<FineTuningJob> =
         // post /fine_tuning/jobs/{fine_tuning_job_id}/pause
-        withRawResponse().pause(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().pause(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun resume(
         params: JobResumeParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<FineTuningJob> =
         // post /fine_tuning/jobs/{fine_tuning_job_id}/resume
-        withRawResponse().resume(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().resume(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         JobServiceAsync.WithRawResponse {
@@ -128,6 +142,12 @@ class JobServiceAsyncImpl internal constructor(private val clientOptions: Client
             jsonHandler<FineTuningJob>(clientOptions.jsonMapper)
 
         override fun create(
+            params: JobCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<FineTuningJob>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: JobCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<FineTuningJob>> {
@@ -165,6 +185,12 @@ class JobServiceAsyncImpl internal constructor(private val clientOptions: Client
         override fun retrieve(
             params: JobRetrieveParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<FineTuningJob>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
+            params: JobRetrieveParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<FineTuningJob>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -200,6 +226,12 @@ class JobServiceAsyncImpl internal constructor(private val clientOptions: Client
             jsonHandler<JobListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: JobListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<JobListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: JobListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<JobListPageAsync>> {
@@ -244,6 +276,12 @@ class JobServiceAsyncImpl internal constructor(private val clientOptions: Client
         override fun cancel(
             params: JobCancelParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<FineTuningJob>> =
+            requestOptions.observeCallAsync(clientOptions) { cancelRaw(params, it) }
+
+        private fun cancelRaw(
+            params: JobCancelParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<FineTuningJob>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -280,6 +318,12 @@ class JobServiceAsyncImpl internal constructor(private val clientOptions: Client
             jsonHandler<JobListEventsPageResponse>(clientOptions.jsonMapper)
 
         override fun listEvents(
+            params: JobListEventsParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<JobListEventsPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listEventsRaw(params, it) }
+
+        private fun listEventsRaw(
             params: JobListEventsParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<JobListEventsPageAsync>> {
@@ -327,6 +371,12 @@ class JobServiceAsyncImpl internal constructor(private val clientOptions: Client
         override fun pause(
             params: JobPauseParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<FineTuningJob>> =
+            requestOptions.observeCallAsync(clientOptions) { pauseRaw(params, it) }
+
+        private fun pauseRaw(
+            params: JobPauseParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<FineTuningJob>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -363,6 +413,12 @@ class JobServiceAsyncImpl internal constructor(private val clientOptions: Client
             jsonHandler<FineTuningJob>(clientOptions.jsonMapper)
 
         override fun resume(
+            params: JobResumeParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<FineTuningJob>> =
+            requestOptions.observeCallAsync(clientOptions) { resumeRaw(params, it) }
+
+        private fun resumeRaw(
             params: JobResumeParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<FineTuningJob>> {

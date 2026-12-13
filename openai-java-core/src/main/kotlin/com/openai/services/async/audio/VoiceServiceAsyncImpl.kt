@@ -45,14 +45,18 @@ class VoiceServiceAsyncImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): CompletableFuture<Voice> =
         // post /audio/voices
-        withRawResponse().create(params, requestOptions).mapMultipartResponse { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).mapMultipartResponse { it.parse() }
+        }
 
     override fun delete(
         params: VoiceDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<VoiceDeleted> =
         // delete /audio/voices/{voice_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         VoiceServiceAsync.WithRawResponse {
@@ -70,6 +74,12 @@ class VoiceServiceAsyncImpl internal constructor(private val clientOptions: Clie
         private val createHandler: Handler<Voice> = jsonHandler<Voice>(clientOptions.jsonMapper)
 
         override fun create(
+            params: VoiceCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Voice>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: VoiceCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Voice>> {
@@ -105,6 +115,12 @@ class VoiceServiceAsyncImpl internal constructor(private val clientOptions: Clie
             jsonHandler<VoiceDeleted>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: VoiceDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<VoiceDeleted>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: VoiceDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<VoiceDeleted>> {

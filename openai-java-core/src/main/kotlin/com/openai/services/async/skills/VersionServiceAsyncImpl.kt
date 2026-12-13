@@ -54,28 +54,36 @@ class VersionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): CompletableFuture<SkillVersion> =
         // post /skills/{skill_id}/versions
-        withRawResponse().create(params, requestOptions).mapMultipartResponse { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).mapMultipartResponse { it.parse() }
+        }
 
     override fun retrieve(
         params: VersionRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<SkillVersion> =
         // get /skills/{skill_id}/versions/{version}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: VersionListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<VersionListPageAsync> =
         // get /skills/{skill_id}/versions
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: VersionDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<DeletedSkillVersion> =
         // delete /skills/{skill_id}/versions/{version}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         VersionServiceAsync.WithRawResponse {
@@ -100,6 +108,12 @@ class VersionServiceAsyncImpl internal constructor(private val clientOptions: Cl
             jsonHandler<SkillVersion>(clientOptions.jsonMapper)
 
         override fun create(
+            params: VersionCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<SkillVersion>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: VersionCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<SkillVersion>> {
@@ -138,6 +152,12 @@ class VersionServiceAsyncImpl internal constructor(private val clientOptions: Cl
             jsonHandler<SkillVersion>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: VersionRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<SkillVersion>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: VersionRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<SkillVersion>> {
@@ -180,6 +200,12 @@ class VersionServiceAsyncImpl internal constructor(private val clientOptions: Cl
             jsonHandler<SkillVersionList>(clientOptions.jsonMapper)
 
         override fun list(
+            params: VersionListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<VersionListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: VersionListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<VersionListPageAsync>> {
@@ -225,6 +251,12 @@ class VersionServiceAsyncImpl internal constructor(private val clientOptions: Cl
             jsonHandler<DeletedSkillVersion>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: VersionDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<DeletedSkillVersion>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: VersionDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<DeletedSkillVersion>> {

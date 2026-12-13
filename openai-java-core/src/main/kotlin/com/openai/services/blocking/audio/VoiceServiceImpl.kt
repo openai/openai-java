@@ -40,11 +40,15 @@ class VoiceServiceImpl internal constructor(private val clientOptions: ClientOpt
 
     override fun create(params: VoiceCreateParams, requestOptions: RequestOptions): Voice =
         // post /audio/voices
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun delete(params: VoiceDeleteParams, requestOptions: RequestOptions): VoiceDeleted =
         // delete /audio/voices/{voice_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         VoiceService.WithRawResponse {
@@ -62,6 +66,12 @@ class VoiceServiceImpl internal constructor(private val clientOptions: ClientOpt
         private val createHandler: Handler<Voice> = jsonHandler<Voice>(clientOptions.jsonMapper)
 
         override fun create(
+            params: VoiceCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Voice> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: VoiceCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Voice> {
@@ -94,6 +104,12 @@ class VoiceServiceImpl internal constructor(private val clientOptions: ClientOpt
             jsonHandler<VoiceDeleted>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: VoiceDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<VoiceDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: VoiceDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<VoiceDeleted> {

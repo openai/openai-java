@@ -18,6 +18,7 @@ import java.util.concurrent.ScheduledThreadPoolExecutor
 import java.util.concurrent.ThreadFactory
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.function.Supplier
 import okhttp3.HttpUrl
@@ -214,10 +215,10 @@ internal class VertexAuthenticator(
                     deadlineTimer.schedule(
                         {
                             if (cancelTask()) {
+                                val message =
+                                    "Timed out while obtaining Google credentials for Vertex."
                                 waiting.completeExceptionally(
-                                    OpenAIIoException(
-                                        "Timed out while obtaining Google credentials for Vertex."
-                                    )
+                                    OpenAIIoException(message, TimeoutException(message))
                                 )
                             }
                         },

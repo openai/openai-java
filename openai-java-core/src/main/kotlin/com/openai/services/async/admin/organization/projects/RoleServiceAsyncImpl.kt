@@ -47,35 +47,45 @@ class RoleServiceAsyncImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): CompletableFuture<Role> =
         // post /projects/{project_id}/roles
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: RoleRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Role> =
         // get /projects/{project_id}/roles/{role_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: RoleUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Role> =
         // post /projects/{project_id}/roles/{role_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: RoleListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<RoleListPageAsync> =
         // get /projects/{project_id}/roles
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: RoleDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<RoleDeleteResponse> =
         // delete /projects/{project_id}/roles/{role_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         RoleServiceAsync.WithRawResponse {
@@ -93,6 +103,12 @@ class RoleServiceAsyncImpl internal constructor(private val clientOptions: Clien
         private val createHandler: Handler<Role> = jsonHandler<Role>(clientOptions.jsonMapper)
 
         override fun create(
+            params: RoleCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Role>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: RoleCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Role>> {
@@ -130,6 +146,12 @@ class RoleServiceAsyncImpl internal constructor(private val clientOptions: Clien
         private val retrieveHandler: Handler<Role> = jsonHandler<Role>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: RoleRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Role>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: RoleRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Role>> {
@@ -171,6 +193,12 @@ class RoleServiceAsyncImpl internal constructor(private val clientOptions: Clien
         private val updateHandler: Handler<Role> = jsonHandler<Role>(clientOptions.jsonMapper)
 
         override fun update(
+            params: RoleUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Role>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: RoleUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Role>> {
@@ -216,6 +244,12 @@ class RoleServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun list(
             params: RoleListParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<RoleListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
+            params: RoleListParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<RoleListPageAsync>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -259,6 +293,12 @@ class RoleServiceAsyncImpl internal constructor(private val clientOptions: Clien
             jsonHandler<RoleDeleteResponse>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: RoleDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<RoleDeleteResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: RoleDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<RoleDeleteResponse>> {

@@ -43,14 +43,18 @@ internal constructor(private val clientOptions: ClientOptions) : ServiceTierSett
         requestOptions: RequestOptions,
     ): CompletableFuture<OrganizationServiceTierSettings> =
         // get /organization/service_tier_settings
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: ServiceTierSettingUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<OrganizationServiceTierSettings> =
         // post /organization/service_tier_settings
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ServiceTierSettingServiceAsync.WithRawResponse {
@@ -69,6 +73,12 @@ internal constructor(private val clientOptions: ClientOptions) : ServiceTierSett
             jsonHandler<OrganizationServiceTierSettings>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: ServiceTierSettingRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<OrganizationServiceTierSettings>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ServiceTierSettingRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<OrganizationServiceTierSettings>> {
@@ -103,6 +113,12 @@ internal constructor(private val clientOptions: ClientOptions) : ServiceTierSett
             jsonHandler<OrganizationServiceTierSettings>(clientOptions.jsonMapper)
 
         override fun update(
+            params: ServiceTierSettingUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<OrganizationServiceTierSettings>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: ServiceTierSettingUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<OrganizationServiceTierSettings>> {

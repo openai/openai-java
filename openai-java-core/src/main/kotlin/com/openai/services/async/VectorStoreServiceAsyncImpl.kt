@@ -70,42 +70,54 @@ class VectorStoreServiceAsyncImpl internal constructor(private val clientOptions
         requestOptions: RequestOptions,
     ): CompletableFuture<VectorStore> =
         // post /vector_stores
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: VectorStoreRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<VectorStore> =
         // get /vector_stores/{vector_store_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: VectorStoreUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<VectorStore> =
         // post /vector_stores/{vector_store_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: VectorStoreListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<VectorStoreListPageAsync> =
         // get /vector_stores
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: VectorStoreDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<VectorStoreDeleted> =
         // delete /vector_stores/{vector_store_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun search(
         params: VectorStoreSearchParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<VectorStoreSearchPageAsync> =
         // post /vector_stores/{vector_store_id}/search
-        withRawResponse().search(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().search(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         VectorStoreServiceAsync.WithRawResponse {
@@ -136,6 +148,12 @@ class VectorStoreServiceAsyncImpl internal constructor(private val clientOptions
             jsonHandler<VectorStore>(clientOptions.jsonMapper)
 
         override fun create(
+            params: VectorStoreCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<VectorStore>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: VectorStoreCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<VectorStore>> {
@@ -172,6 +190,12 @@ class VectorStoreServiceAsyncImpl internal constructor(private val clientOptions
             jsonHandler<VectorStore>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: VectorStoreRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<VectorStore>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: VectorStoreRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<VectorStore>> {
@@ -212,6 +236,12 @@ class VectorStoreServiceAsyncImpl internal constructor(private val clientOptions
         override fun update(
             params: VectorStoreUpdateParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<VectorStore>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: VectorStoreUpdateParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<VectorStore>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -249,6 +279,12 @@ class VectorStoreServiceAsyncImpl internal constructor(private val clientOptions
             jsonHandler<VectorStoreListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: VectorStoreListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<VectorStoreListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: VectorStoreListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<VectorStoreListPageAsync>> {
@@ -294,6 +330,12 @@ class VectorStoreServiceAsyncImpl internal constructor(private val clientOptions
         override fun delete(
             params: VectorStoreDeleteParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<VectorStoreDeleted>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
+            params: VectorStoreDeleteParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<VectorStoreDeleted>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -331,6 +373,12 @@ class VectorStoreServiceAsyncImpl internal constructor(private val clientOptions
             jsonHandler<VectorStoreSearchPageResponse>(clientOptions.jsonMapper)
 
         override fun search(
+            params: VectorStoreSearchParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<VectorStoreSearchPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { searchRaw(params, it) }
+
+        private fun searchRaw(
             params: VectorStoreSearchParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<VectorStoreSearchPageAsync>> {

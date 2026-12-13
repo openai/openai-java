@@ -1,22 +1,29 @@
 package com.openai.core.http
 
+import com.openai.core.CallFinishedEvent.StopReason
 import com.openai.core.DefaultSleeper
 import com.openai.core.RequestOptions
+import com.openai.core.RetryEvent.DelaySource
+import com.openai.core.RetryEvent.Reason
 import com.openai.core.Sleeper
 import com.openai.core.checkRequired
 import com.openai.errors.OpenAIIoException
 import com.openai.errors.OpenAIRetryableException
 import java.io.IOException
+import java.io.InterruptedIOException
+import java.net.SocketTimeoutException
 import java.time.Clock
 import java.time.Duration
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.util.UUID
+import java.util.concurrent.CancellationException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionException
 import java.util.concurrent.ThreadLocalRandom
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import java.util.function.Function
 import kotlin.math.min
 import kotlin.math.pow
@@ -88,33 +95,35 @@ private constructor(
                 modifiedRequest = setRetryCountHeader(modifiedRequest, retries)
             }
 
+            val observation = requestOptions.observation
             if (!isRetryable(modifiedRequest)) {
+                observation?.stopped(StopReason.NON_REPEATABLE_BODY)
                 return httpClient.execute(modifiedRequest, requestOptions)
             }
 
+            var reason = Reason.HTTP
             val response =
                 try {
                     val response = httpClient.execute(modifiedRequest, requestOptions)
-                    if (++retries > maxRetries || !shouldRetry(response)) {
+                    if (!shouldRetry(response, ++retries, requestOptions)) {
                         return response
                     }
 
                     response
                 } catch (throwable: Throwable) {
-                    if (++retries > maxRetries || !shouldRetry(throwable)) {
+                    if (!shouldRetry(throwable, ++retries, requestOptions)) {
                         throw throwable
                     }
-
+                    reason = retryReason(throwable)
                     null
                 }
 
-            val backoffDuration =
-                try {
-                    getRetryBackoffDuration(retries, response)
-                } finally {
-                    response?.close()
-                }
-            sleeper.sleep(backoffDuration)
+            val wait = planRetry(retries, response, reason, requestOptions)
+            try {
+                sleeper.sleep(wait)
+            } finally {
+                observation?.afterWait()
+            }
         }
     }
 
@@ -146,7 +155,9 @@ private constructor(
                 } catch (throwable: Throwable) {
                     CompletableFuture<HttpResponse>().also { it.completeExceptionally(throwable) }
                 }
+            val observation = requestOptions.observation
             if (!isRetryable(requestWithRetryCount)) {
+                observation?.stopped(StopReason.NON_REPEATABLE_BODY)
                 return responseFuture
             }
 
@@ -156,14 +167,21 @@ private constructor(
                         response: HttpResponse?,
                         throwable: Throwable?,
                     ): CompletableFuture<HttpResponse> {
+                        if (requestOptions.retryCancellation?.cancelled == true) {
+                            response?.close()
+                            throw CancellationException()
+                        }
                         if (response != null) {
-                            if (++retries > maxRetries || !shouldRetry(response)) {
+                            if (!shouldRetry(response, ++retries, requestOptions)) {
                                 return CompletableFuture.completedFuture(response)
                             }
                         } else {
                             if (
-                                ++retries > maxRetries ||
-                                    !shouldRetry(unwrapCompletionException(throwable!!))
+                                !shouldRetry(
+                                    unwrapCompletionException(throwable!!),
+                                    ++retries,
+                                    requestOptions,
+                                )
                             ) {
                                 val failedFuture = CompletableFuture<HttpResponse>()
                                 failedFuture.completeExceptionally(throwable)
@@ -171,13 +189,27 @@ private constructor(
                             }
                         }
 
-                        val backoffDuration =
+                        val reason =
+                            if (response != null) Reason.HTTP
+                            else retryReason(unwrapCompletionException(throwable!!))
+                        val delay = planRetry(retries, response, reason, requestOptions)
+                        val wait =
                             try {
-                                getRetryBackoffDuration(retries, response)
-                            } finally {
-                                response?.close()
+                                sleeper.sleepAsync(delay)
+                            } catch (failure: Throwable) {
+                                observation?.afterWait()
+                                throw failure
                             }
-                        return sleeper.sleepAsync(backoffDuration).thenCompose {
+                        observation?.track(wait)
+                        requestOptions.retryCancellation?.track(wait)
+                        val settled =
+                            if (observation == null) wait
+                            else wait.whenComplete { _, _ -> observation.afterWait() }
+                        return settled.thenCompose {
+                            // A custom sleeper can decline cancellation or finish concurrently.
+                            if (requestOptions.retryCancellation?.cancelled == true) {
+                                throw CancellationException()
+                            }
                             executeWithRetries(requestWithRetryCount, requestOptions)
                         }
                     }
@@ -229,6 +261,49 @@ private constructor(
             .build()
     }
 
+    private fun shouldRetry(
+        response: HttpResponse,
+        attempt: Int,
+        options: RequestOptions,
+    ): Boolean {
+        // At exhaustion the retry loop historically did not consult response headers.
+        // Keep that fast path and never let diagnostic reads affect the result.
+        if (attempt > maxRetries) {
+            options.observation?.let { observer ->
+                if (runCatching { shouldRetry(response) }.getOrDefault(false)) {
+                    observer.stopped(StopReason.MAX_RETRIES)
+                }
+            }
+            return false
+        }
+        return shouldRetry(response)
+    }
+
+    private fun shouldRetry(error: Throwable, attempt: Int, options: RequestOptions): Boolean {
+        if (!shouldRetry(error)) {
+            options.observation?.stopped(StopReason.NOT_RETRYABLE)
+            return false
+        }
+        if (attempt <= maxRetries) return true
+        options.observation?.stopped(StopReason.MAX_RETRIES)
+        return false
+    }
+
+    private fun retryReason(error: Throwable): Reason =
+        when {
+            error.isTimeout() || error.cause?.isTimeout() == true -> Reason.TIMEOUT
+            error is OpenAIRetryableException && error.headers().isPresent -> Reason.AUTHENTICATION
+            error is OpenAIRetryableException -> Reason.RETRYABLE_ERROR
+            else -> Reason.CONNECTION
+        }
+
+    // OkHttp reports a whole-call timeout as InterruptedIOException("timeout"). Other
+    // interruptions can have unrelated causes and must not be counted as timeouts.
+    private fun Throwable.isTimeout(): Boolean =
+        this is TimeoutException ||
+            this is SocketTimeoutException ||
+            (this is InterruptedIOException && message == "timeout")
+
     private fun shouldRetry(response: HttpResponse): Boolean {
         // Note: this is not a standard header
         val shouldRetryHeader = response.headers().values("X-Should-Retry").getOrNull(0)
@@ -262,40 +337,70 @@ private constructor(
             unwrapCompletionException(throwable.cause!!)
         else throwable
 
-    private fun getRetryBackoffDuration(retries: Int, response: HttpResponse?): Duration {
-        // About the Retry-After header:
-        // https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Retry-After
-        response
-            ?.headers()
-            ?.let { headers ->
-                headers
-                    .values("Retry-After-Ms")
-                    .getOrNull(0)
-                    ?.toFloatOrNull()
-                    ?.times(TimeUnit.MILLISECONDS.toNanos(1))
-                    ?: headers.values("Retry-After").getOrNull(0)?.let { retryAfter ->
-                        retryAfter.toFloatOrNull()?.times(TimeUnit.SECONDS.toNanos(1))
-                            ?: try {
-                                val now = OffsetDateTime.now(clock)
-                                val retryAt =
-                                    OffsetDateTime.parse(
-                                        retryAfter,
-                                        DateTimeFormatter.RFC_1123_DATE_TIME,
-                                    )
-                                Duration.between(now, retryAt)
-                                    .coerceIn(Duration.ZERO, MAX_RETRY_DELAY)
-                                    .toNanos()
-                            } catch (e: DateTimeParseException) {
-                                null
-                            }
-                    }
+    private class RetryDelay(
+        val planned: Duration,
+        val source: DelaySource,
+        val server: Duration? = null,
+    )
+
+    private fun planRetry(
+        retries: Int,
+        response: HttpResponse?,
+        reason: Reason,
+        options: RequestOptions,
+    ): Duration {
+        val delay =
+            try {
+                getRetryDelay(retries, response)
+            } finally {
+                response?.close()
             }
-            ?.let { retryAfterNanos ->
-                // Server-directed delays share the exponential-backoff ceiling.
-                return Duration.ofNanos(
-                    retryAfterNanos.toLong().coerceIn(0, MAX_RETRY_DELAY.toNanos())
-                )
+        options.observation?.beforeWait(
+            retries,
+            maxRetries,
+            reason,
+            delay.server,
+            delay.planned,
+            delay.source,
+        )
+        return delay.planned
+    }
+
+    private fun getRetryDelay(retries: Int, response: HttpResponse?): RetryDelay {
+        val headers = response?.headers()
+        fun numeric(raw: String, unit: TimeUnit, source: DelaySource): RetryDelay? {
+            val value = raw.toFloatOrNull() ?: return null
+            // Retain the retry policy's original float arithmetic and eight-second cap.
+            val nanos = (value * unit.toNanos(1)).toLong()
+            val hint =
+                raw.toDoubleOrNull()
+                    ?.times(unit.toNanos(1))
+                    ?.takeIf { it >= 0 && it < Long.MAX_VALUE }
+                    ?.let { Duration.ofNanos(it.toLong()) }
+            return RetryDelay(
+                Duration.ofNanos(nanos.coerceIn(0, MAX_RETRY_DELAY.toNanos())),
+                source,
+                hint,
+            )
+        }
+        headers?.values("Retry-After-Ms")?.firstOrNull()?.let { value ->
+            numeric(value, TimeUnit.MILLISECONDS, DelaySource.RETRY_AFTER_MS)?.let {
+                return it
             }
+        }
+        headers?.values("Retry-After")?.firstOrNull()?.let { value ->
+            numeric(value, TimeUnit.SECONDS, DelaySource.RETRY_AFTER)?.let {
+                return it
+            }
+            try {
+                val now = OffsetDateTime.now(clock)
+                val retryAt = OffsetDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME)
+                val hint = Duration.between(now, retryAt).coerceAtLeast(Duration.ZERO)
+                return RetryDelay(hint.coerceAtMost(MAX_RETRY_DELAY), DelaySource.RETRY_AFTER, hint)
+            } catch (_: DateTimeParseException) {
+                // Use local backoff if the server hint isn't a date either.
+            }
+        }
 
         // Apply exponential backoff, but not more than the max.
         val backoffSeconds = min(0.5 * 2.0.pow(retries - 1), MAX_RETRY_DELAY.seconds.toDouble())
@@ -303,7 +408,10 @@ private constructor(
         // Apply some jitter
         val jitter = 1.0 - 0.25 * ThreadLocalRandom.current().nextDouble()
 
-        return Duration.ofNanos((TimeUnit.SECONDS.toNanos(1) * backoffSeconds * jitter).toLong())
+        return RetryDelay(
+            Duration.ofNanos((TimeUnit.SECONDS.toNanos(1) * backoffSeconds * jitter).toLong()),
+            DelaySource.BACKOFF,
+        )
     }
 
     companion object {

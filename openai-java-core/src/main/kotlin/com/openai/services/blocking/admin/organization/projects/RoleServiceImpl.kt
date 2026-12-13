@@ -42,26 +42,36 @@ class RoleServiceImpl internal constructor(private val clientOptions: ClientOpti
 
     override fun create(params: RoleCreateParams, requestOptions: RequestOptions): Role =
         // post /projects/{project_id}/roles
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(params: RoleRetrieveParams, requestOptions: RequestOptions): Role =
         // get /projects/{project_id}/roles/{role_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(params: RoleUpdateParams, requestOptions: RequestOptions): Role =
         // post /projects/{project_id}/roles/{role_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(params: RoleListParams, requestOptions: RequestOptions): RoleListPage =
         // get /projects/{project_id}/roles
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: RoleDeleteParams,
         requestOptions: RequestOptions,
     ): RoleDeleteResponse =
         // delete /projects/{project_id}/roles/{role_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         RoleService.WithRawResponse {
@@ -79,6 +89,12 @@ class RoleServiceImpl internal constructor(private val clientOptions: ClientOpti
         private val createHandler: Handler<Role> = jsonHandler<Role>(clientOptions.jsonMapper)
 
         override fun create(
+            params: RoleCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Role> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: RoleCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Role> {
@@ -113,6 +129,12 @@ class RoleServiceImpl internal constructor(private val clientOptions: ClientOpti
         private val retrieveHandler: Handler<Role> = jsonHandler<Role>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: RoleRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Role> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: RoleRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Role> {
@@ -151,6 +173,12 @@ class RoleServiceImpl internal constructor(private val clientOptions: ClientOpti
         private val updateHandler: Handler<Role> = jsonHandler<Role>(clientOptions.jsonMapper)
 
         override fun update(
+            params: RoleUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Role> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: RoleUpdateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Role> {
@@ -193,6 +221,12 @@ class RoleServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun list(
             params: RoleListParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<RoleListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
+            params: RoleListParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<RoleListPage> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -232,6 +266,12 @@ class RoleServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<RoleDeleteResponse>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: RoleDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<RoleDeleteResponse> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: RoleDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<RoleDeleteResponse> {

@@ -37,7 +37,9 @@ class MessageServiceImpl internal constructor(private val clientOptions: ClientO
 
     override fun list(params: MessageListParams, requestOptions: RequestOptions): MessageListPage =
         // get /chat/completions/{completion_id}/messages
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         MessageService.WithRawResponse {
@@ -56,6 +58,12 @@ class MessageServiceImpl internal constructor(private val clientOptions: ClientO
             jsonHandler<MessageListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: MessageListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<MessageListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: MessageListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<MessageListPage> {

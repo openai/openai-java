@@ -59,14 +59,18 @@ class SubagentServiceImpl internal constructor(private val clientOptions: Client
         requestOptions: RequestOptions,
     ): Subagent =
         // get /agents/sessions/{session_id}/subagents/{subagent_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun list(
         params: SubagentListParams,
         requestOptions: RequestOptions,
     ): SubagentListPage =
         // get /agents/sessions/{session_id}/subagents
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SubagentService.WithRawResponse {
@@ -97,6 +101,12 @@ class SubagentServiceImpl internal constructor(private val clientOptions: Client
             jsonHandler<Subagent>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: SubagentRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Subagent> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: SubagentRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Subagent> {
@@ -138,6 +148,12 @@ class SubagentServiceImpl internal constructor(private val clientOptions: Client
             jsonHandler<SubagentListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: SubagentListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<SubagentListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: SubagentListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<SubagentListPage> {

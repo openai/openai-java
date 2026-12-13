@@ -87,23 +87,33 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
 
     override fun create(params: AgentCreateParams, requestOptions: RequestOptions): Agent =
         // post /agents
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(params: AgentRetrieveParams, requestOptions: RequestOptions): Agent =
         // get /agents/{agent_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(params: AgentUpdateParams, requestOptions: RequestOptions): Agent =
         // post /agents/{agent_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(params: AgentListParams, requestOptions: RequestOptions): AgentListPage =
         // get /agents
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(params: AgentDeleteParams, requestOptions: RequestOptions): AgentDeleted =
         // delete /agents/{agent_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         AgentService.WithRawResponse {
@@ -159,6 +169,12 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun create(
             params: AgentCreateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<Agent> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
+            params: AgentCreateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<Agent> {
             val request =
                 HttpRequest.builder()
@@ -189,6 +205,12 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
         private val retrieveHandler: Handler<Agent> = jsonHandler<Agent>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: AgentRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Agent> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: AgentRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Agent> {
@@ -225,6 +247,12 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun update(
             params: AgentUpdateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<Agent> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: AgentUpdateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<Agent> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -259,6 +287,12 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
             jsonHandler<AgentListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: AgentListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<AgentListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: AgentListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<AgentListPage> {
@@ -298,6 +332,12 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
             jsonHandler<AgentDeleted>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: AgentDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<AgentDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: AgentDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<AgentDeleted> {

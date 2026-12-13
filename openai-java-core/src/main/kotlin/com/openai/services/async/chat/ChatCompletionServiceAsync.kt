@@ -93,10 +93,31 @@ interface ChatCompletionServiceAsync {
     fun <T : Any> create(
         params: StructuredChatCompletionCreateParams<T>,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<StructuredChatCompletion<T>> =
-        create(params.rawParams, requestOptions).thenApply {
-            StructuredChatCompletion<T>(params.responseType, it)
+    ): CompletableFuture<StructuredChatCompletion<T>> {
+        val request = create(params.rawParams, requestOptions)
+        // Cancel the request before caller continuations can run on the structured result.
+        val result =
+            object : CompletableFuture<StructuredChatCompletion<T>>() {
+                override fun cancel(mayInterruptIfRunning: Boolean): Boolean {
+                    if (isDone) return isCancelled
+                    request.cancel(mayInterruptIfRunning)
+                    // The request may already be done while its result is still being mapped.
+                    return super.cancel(mayInterruptIfRunning)
+                }
+            }
+        request.whenComplete { value, failure ->
+            if (failure != null) {
+                result.completeExceptionally(failure)
+            } else {
+                try {
+                    result.complete(StructuredChatCompletion<T>(params.responseType, value))
+                } catch (error: Throwable) {
+                    result.completeExceptionally(error)
+                }
+            }
         }
+        return result
+    }
 
     /**
      * **Starting a new project?** We recommend trying

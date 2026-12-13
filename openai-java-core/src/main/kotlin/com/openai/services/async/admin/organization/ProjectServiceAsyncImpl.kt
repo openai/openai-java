@@ -148,35 +148,45 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): CompletableFuture<Project> =
         // post /organization/projects
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: ProjectRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Project> =
         // get /organization/projects/{project_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: ProjectUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Project> =
         // post /organization/projects/{project_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: ProjectListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ProjectListPageAsync> =
         // get /organization/projects
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun archive(
         params: ProjectArchiveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Project> =
         // post /organization/projects/{project_id}/archive
-        withRawResponse().archive(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().archive(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ProjectServiceAsync.WithRawResponse {
@@ -284,6 +294,12 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun create(
             params: ProjectCreateParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Project>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
+            params: ProjectCreateParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Project>> {
             val request =
                 HttpRequest.builder()
@@ -317,6 +333,12 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
             jsonHandler<Project>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: ProjectRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Project>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ProjectRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Project>> {
@@ -355,6 +377,12 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun update(
             params: ProjectUpdateParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Project>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: ProjectUpdateParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Project>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -391,6 +419,12 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
             jsonHandler<ProjectListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: ProjectListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ProjectListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ProjectListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ProjectListPageAsync>> {
@@ -433,6 +467,12 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
             jsonHandler<Project>(clientOptions.jsonMapper)
 
         override fun archive(
+            params: ProjectArchiveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Project>> =
+            requestOptions.observeCallAsync(clientOptions) { archiveRaw(params, it) }
+
+        private fun archiveRaw(
             params: ProjectArchiveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Project>> {

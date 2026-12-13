@@ -63,49 +63,63 @@ class AutomationServiceAsyncImpl internal constructor(private val clientOptions:
         requestOptions: RequestOptions,
     ): CompletableFuture<Automation> =
         // post /agents/automations
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: AutomationRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Automation> =
         // get /agents/automations/{automation_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: AutomationUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Automation> =
         // post /agents/automations/{automation_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: AutomationListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<AutomationListPageAsync> =
         // get /agents/automations
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: AutomationDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<AutomationDeleted> =
         // delete /agents/automations/{automation_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun pause(
         params: AutomationPauseParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Automation> =
         // post /agents/automations/{automation_id}/pause
-        withRawResponse().pause(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().pause(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun resume(
         params: AutomationResumeParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Automation> =
         // post /agents/automations/{automation_id}/resume
-        withRawResponse().resume(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().resume(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         AutomationServiceAsync.WithRawResponse {
@@ -130,6 +144,12 @@ class AutomationServiceAsyncImpl internal constructor(private val clientOptions:
             jsonHandler<Automation>(clientOptions.jsonMapper)
 
         override fun create(
+            params: AutomationCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Automation>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: AutomationCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Automation>> {
@@ -166,6 +186,12 @@ class AutomationServiceAsyncImpl internal constructor(private val clientOptions:
             jsonHandler<Automation>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: AutomationRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Automation>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: AutomationRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Automation>> {
@@ -206,6 +232,12 @@ class AutomationServiceAsyncImpl internal constructor(private val clientOptions:
         override fun update(
             params: AutomationUpdateParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Automation>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: AutomationUpdateParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Automation>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -243,6 +275,12 @@ class AutomationServiceAsyncImpl internal constructor(private val clientOptions:
             jsonHandler<AutomationListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: AutomationListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<AutomationListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: AutomationListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<AutomationListPageAsync>> {
@@ -288,6 +326,12 @@ class AutomationServiceAsyncImpl internal constructor(private val clientOptions:
         override fun delete(
             params: AutomationDeleteParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<AutomationDeleted>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
+            params: AutomationDeleteParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<AutomationDeleted>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -327,6 +371,12 @@ class AutomationServiceAsyncImpl internal constructor(private val clientOptions:
         override fun pause(
             params: AutomationPauseParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Automation>> =
+            requestOptions.observeCallAsync(clientOptions) { pauseRaw(params, it) }
+
+        private fun pauseRaw(
+            params: AutomationPauseParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Automation>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -364,6 +414,12 @@ class AutomationServiceAsyncImpl internal constructor(private val clientOptions:
             jsonHandler<Automation>(clientOptions.jsonMapper)
 
         override fun resume(
+            params: AutomationResumeParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Automation>> =
+            requestOptions.observeCallAsync(clientOptions) { resumeRaw(params, it) }
+
+        private fun resumeRaw(
             params: AutomationResumeParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Automation>> {
