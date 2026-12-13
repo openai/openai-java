@@ -158,14 +158,18 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): OrganizationProfile =
         // get /organization
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: OrganizationUpdateParams,
         requestOptions: RequestOptions,
     ): OrganizationProfile =
         // post /organization
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         OrganizationService.WithRawResponse {
@@ -298,6 +302,12 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
         override fun retrieve(
             params: OrganizationRetrieveParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<OrganizationProfile> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
+            params: OrganizationRetrieveParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<OrganizationProfile> {
             val request =
                 HttpRequest.builder()
@@ -327,6 +337,12 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
             jsonHandler<OrganizationProfile>(clientOptions.jsonMapper)
 
         override fun update(
+            params: OrganizationUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<OrganizationProfile> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: OrganizationUpdateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<OrganizationProfile> {

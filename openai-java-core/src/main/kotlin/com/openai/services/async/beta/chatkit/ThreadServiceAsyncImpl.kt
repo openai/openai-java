@@ -55,28 +55,36 @@ class ThreadServiceAsyncImpl internal constructor(private val clientOptions: Cli
         requestOptions: RequestOptions,
     ): CompletableFuture<ChatKitThread> =
         // get /chatkit/threads/{thread_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: ThreadListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ThreadListPageAsync> =
         // get /chatkit/threads
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: ThreadDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ThreadDeleteResponse> =
         // delete /chatkit/threads/{thread_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun listItems(
         params: ThreadListItemsParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ThreadListItemsPageAsync> =
         // get /chatkit/threads/{thread_id}/items
-        withRawResponse().listItems(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().listItems(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ThreadServiceAsync.WithRawResponse {
@@ -95,6 +103,12 @@ class ThreadServiceAsyncImpl internal constructor(private val clientOptions: Cli
             jsonHandler<ChatKitThread>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: ThreadRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ChatKitThread>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ThreadRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ChatKitThread>> {
@@ -133,6 +147,12 @@ class ThreadServiceAsyncImpl internal constructor(private val clientOptions: Cli
             jsonHandler<ThreadListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: ThreadListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ThreadListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ThreadListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ThreadListPageAsync>> {
@@ -178,6 +198,12 @@ class ThreadServiceAsyncImpl internal constructor(private val clientOptions: Cli
         override fun delete(
             params: ThreadDeleteParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ThreadDeleteResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
+            params: ThreadDeleteParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ThreadDeleteResponse>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -215,6 +241,12 @@ class ThreadServiceAsyncImpl internal constructor(private val clientOptions: Cli
             jsonHandler<ChatKitThreadItemList>(clientOptions.jsonMapper)
 
         override fun listItems(
+            params: ThreadListItemsParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ThreadListItemsPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listItemsRaw(params, it) }
+
+        private fun listItemsRaw(
             params: ThreadListItemsParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ThreadListItemsPageAsync>> {

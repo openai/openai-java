@@ -156,7 +156,10 @@ internal fun <T> CompletableFuture<StreamResponse<T>>.toAsync(streamHandlerExecu
                     return
                 }
 
-                (this@toAsync as? MultipartUploadCancellation)?.cancelUpload()
+                when (val opening = this@toAsync) {
+                    is ResponseFuture<*> -> opening.cancel(true)
+                    is MultipartUploadCancellation -> opening.cancelUpload()
+                }
                 this@toAsync.whenComplete { streamResponse, error -> streamResponse?.close() }
                 // When the stream is closed, we should always consider it closed. If it closed due
                 // to an error, then we will have already completed the future earlier, and this
@@ -171,6 +174,9 @@ private enum class State {
     SUBSCRIBED,
     CLOSED,
 }
+
+/** A future whose producer closes any response it cannot deliver after cancellation. */
+internal abstract class ResponseFuture<T> : CompletableFuture<T>()
 
 internal interface MultipartUploadCancellation {
     fun cancelUpload()

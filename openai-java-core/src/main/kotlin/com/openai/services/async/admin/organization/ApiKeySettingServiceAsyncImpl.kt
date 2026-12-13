@@ -39,14 +39,18 @@ class ApiKeySettingServiceAsyncImpl internal constructor(private val clientOptio
         requestOptions: RequestOptions,
     ): CompletableFuture<OrganizationApiKeySettings> =
         // get /organization/api_key_settings
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: ApiKeySettingUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<OrganizationApiKeySettings> =
         // post /organization/api_key_settings
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ApiKeySettingServiceAsync.WithRawResponse {
@@ -65,6 +69,12 @@ class ApiKeySettingServiceAsyncImpl internal constructor(private val clientOptio
             jsonHandler<OrganizationApiKeySettings>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: ApiKeySettingRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<OrganizationApiKeySettings>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ApiKeySettingRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<OrganizationApiKeySettings>> {
@@ -99,6 +109,12 @@ class ApiKeySettingServiceAsyncImpl internal constructor(private val clientOptio
             jsonHandler<OrganizationApiKeySettings>(clientOptions.jsonMapper)
 
         override fun update(
+            params: ApiKeySettingUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<OrganizationApiKeySettings>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: ApiKeySettingUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<OrganizationApiKeySettings>> {

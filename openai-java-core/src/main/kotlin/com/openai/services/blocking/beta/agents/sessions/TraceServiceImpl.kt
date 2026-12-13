@@ -42,7 +42,9 @@ class TraceServiceImpl internal constructor(private val clientOptions: ClientOpt
 
     override fun list(params: TraceListParams, requestOptions: RequestOptions): TraceListPage =
         // get /agents/sessions/{session_id}/traces
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         TraceService.WithRawResponse {
@@ -61,6 +63,12 @@ class TraceServiceImpl internal constructor(private val clientOptions: ClientOpt
             jsonHandler<TraceListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: TraceListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<TraceListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: TraceListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<TraceListPage> {

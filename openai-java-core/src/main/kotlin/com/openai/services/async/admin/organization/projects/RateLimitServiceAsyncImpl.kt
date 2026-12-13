@@ -43,14 +43,18 @@ class RateLimitServiceAsyncImpl internal constructor(private val clientOptions: 
         requestOptions: RequestOptions,
     ): CompletableFuture<RateLimitListRateLimitsPageAsync> =
         // get /organization/projects/{project_id}/rate_limits
-        withRawResponse().listRateLimits(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().listRateLimits(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun updateRateLimit(
         params: RateLimitUpdateRateLimitParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ProjectRateLimit> =
         // post /organization/projects/{project_id}/rate_limits/{rate_limit_id}
-        withRawResponse().updateRateLimit(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().updateRateLimit(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         RateLimitServiceAsync.WithRawResponse {
@@ -69,6 +73,12 @@ class RateLimitServiceAsyncImpl internal constructor(private val clientOptions: 
             jsonHandler<RateLimitListRateLimitsPageResponse>(clientOptions.jsonMapper)
 
         override fun listRateLimits(
+            params: RateLimitListRateLimitsParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<RateLimitListRateLimitsPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRateLimitsRaw(params, it) }
+
+        private fun listRateLimitsRaw(
             params: RateLimitListRateLimitsParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<RateLimitListRateLimitsPageAsync>> {
@@ -119,6 +129,12 @@ class RateLimitServiceAsyncImpl internal constructor(private val clientOptions: 
             jsonHandler<ProjectRateLimit>(clientOptions.jsonMapper)
 
         override fun updateRateLimit(
+            params: RateLimitUpdateRateLimitParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ProjectRateLimit>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRateLimitRaw(params, it) }
+
+        private fun updateRateLimitRaw(
             params: RateLimitUpdateRateLimitParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ProjectRateLimit>> {

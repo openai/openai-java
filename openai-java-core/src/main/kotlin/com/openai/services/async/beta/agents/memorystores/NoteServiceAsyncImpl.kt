@@ -53,35 +53,45 @@ class NoteServiceAsyncImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): CompletableFuture<MemoryNote> =
         // post /agents/memory_stores/{store_id}/notes
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: NoteRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<MemoryNote> =
         // get /agents/memory_stores/{store_id}/notes/{note_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: NoteUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<MemoryNote> =
         // post /agents/memory_stores/{store_id}/notes/{note_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: NoteListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<NoteListPageAsync> =
         // get /agents/memory_stores/{store_id}/notes
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: NoteDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<MemoryNoteDeleted> =
         // delete /agents/memory_stores/{store_id}/notes/{note_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         NoteServiceAsync.WithRawResponse {
@@ -100,6 +110,12 @@ class NoteServiceAsyncImpl internal constructor(private val clientOptions: Clien
             jsonHandler<MemoryNote>(clientOptions.jsonMapper)
 
         override fun create(
+            params: NoteCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<MemoryNote>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: NoteCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<MemoryNote>> {
@@ -139,6 +155,12 @@ class NoteServiceAsyncImpl internal constructor(private val clientOptions: Clien
             jsonHandler<MemoryNote>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: NoteRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<MemoryNote>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: NoteRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<MemoryNote>> {
@@ -183,6 +205,12 @@ class NoteServiceAsyncImpl internal constructor(private val clientOptions: Clien
             jsonHandler<MemoryNote>(clientOptions.jsonMapper)
 
         override fun update(
+            params: NoteUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<MemoryNote>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: NoteUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<MemoryNote>> {
@@ -230,6 +258,12 @@ class NoteServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun list(
             params: NoteListParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<NoteListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
+            params: NoteListParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<NoteListPageAsync>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -274,6 +308,12 @@ class NoteServiceAsyncImpl internal constructor(private val clientOptions: Clien
             jsonHandler<MemoryNoteDeleted>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: NoteDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<MemoryNoteDeleted>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: NoteDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<MemoryNoteDeleted>> {

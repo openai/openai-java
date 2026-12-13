@@ -46,35 +46,45 @@ class AlertRuleServiceImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): HealthAlertRule =
         // post /organization/health/alert_rules
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: AlertRuleRetrieveParams,
         requestOptions: RequestOptions,
     ): HealthAlertRule =
         // get /organization/health/alert_rules/{alert_rule_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: AlertRuleUpdateParams,
         requestOptions: RequestOptions,
     ): HealthAlertRule =
         // post /organization/health/alert_rules/{alert_rule_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(
         params: AlertRuleListParams,
         requestOptions: RequestOptions,
     ): AlertRuleListPage =
         // get /organization/health/alert_rules
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: AlertRuleDeleteParams,
         requestOptions: RequestOptions,
     ): DeletedHealthAlertRule =
         // delete /organization/health/alert_rules/{alert_rule_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         AlertRuleService.WithRawResponse {
@@ -93,6 +103,12 @@ class AlertRuleServiceImpl internal constructor(private val clientOptions: Clien
             jsonHandler<HealthAlertRule>(clientOptions.jsonMapper)
 
         override fun create(
+            params: AlertRuleCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<HealthAlertRule> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: AlertRuleCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<HealthAlertRule> {
@@ -125,6 +141,12 @@ class AlertRuleServiceImpl internal constructor(private val clientOptions: Clien
             jsonHandler<HealthAlertRule>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: AlertRuleRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<HealthAlertRule> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: AlertRuleRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<HealthAlertRule> {
@@ -161,6 +183,12 @@ class AlertRuleServiceImpl internal constructor(private val clientOptions: Clien
         override fun update(
             params: AlertRuleUpdateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<HealthAlertRule> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: AlertRuleUpdateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<HealthAlertRule> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -194,6 +222,12 @@ class AlertRuleServiceImpl internal constructor(private val clientOptions: Clien
             jsonHandler<AlertRuleListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: AlertRuleListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<AlertRuleListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: AlertRuleListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<AlertRuleListPage> {
@@ -232,6 +266,12 @@ class AlertRuleServiceImpl internal constructor(private val clientOptions: Clien
             jsonHandler<DeletedHealthAlertRule>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: AlertRuleDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<DeletedHealthAlertRule> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: AlertRuleDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<DeletedHealthAlertRule> {

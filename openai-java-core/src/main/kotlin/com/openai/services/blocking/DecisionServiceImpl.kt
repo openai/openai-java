@@ -34,7 +34,9 @@ class DecisionServiceImpl internal constructor(private val clientOptions: Client
 
     override fun create(params: DecisionCreateParams, requestOptions: RequestOptions): Decision =
         // post /decisions
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         DecisionService.WithRawResponse {
@@ -53,6 +55,12 @@ class DecisionServiceImpl internal constructor(private val clientOptions: Client
             jsonHandler<Decision>(clientOptions.jsonMapper)
 
         override fun create(
+            params: DecisionCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Decision> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: DecisionCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Decision> {

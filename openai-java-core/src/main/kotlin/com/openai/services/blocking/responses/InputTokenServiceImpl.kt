@@ -38,7 +38,9 @@ class InputTokenServiceImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): InputTokenCountResponse =
         // post /responses/input_tokens
-        withRawResponse().count(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().count(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         InputTokenService.WithRawResponse {
@@ -57,6 +59,12 @@ class InputTokenServiceImpl internal constructor(private val clientOptions: Clie
             jsonHandler<InputTokenCountResponse>(clientOptions.jsonMapper)
 
         override fun count(
+            params: InputTokenCountParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<InputTokenCountResponse> =
+            requestOptions.observeCall(clientOptions) { countRaw(params, it) }
+
+        private fun countRaw(
             params: InputTokenCountParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<InputTokenCountResponse> {

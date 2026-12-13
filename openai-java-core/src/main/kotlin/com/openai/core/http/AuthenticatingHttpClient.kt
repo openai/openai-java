@@ -4,6 +4,7 @@ import com.openai.core.RequestOptions
 import com.openai.errors.OpenAIIoException
 import java.time.Duration
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeoutException
 
 internal class AuthenticatingHttpClient(
     private val delegate: HttpClient,
@@ -78,7 +79,8 @@ private constructor(
         val remaining = timeout.minusNanos(System.nanoTime() - startedAtNanos)
         // Transports can interpret a timeout truncated to zero milliseconds as unlimited.
         if (remaining < Duration.ofMillis(1)) {
-            throw OpenAIIoException("Request timed out during authentication")
+            val message = "Request timed out during authentication"
+            throw OpenAIIoException(message, TimeoutException(message))
         }
         return RequestOptions.builder().timeout(remaining).build().applyDefaults(options)
     }

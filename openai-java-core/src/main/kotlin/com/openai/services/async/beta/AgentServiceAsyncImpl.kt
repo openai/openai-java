@@ -97,35 +97,45 @@ class AgentServiceAsyncImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): CompletableFuture<Agent> =
         // post /agents
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: AgentRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Agent> =
         // get /agents/{agent_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: AgentUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Agent> =
         // post /agents/{agent_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: AgentListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<AgentListPageAsync> =
         // get /agents
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: AgentDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<AgentDeleted> =
         // delete /agents/{agent_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         AgentServiceAsync.WithRawResponse {
@@ -181,6 +191,12 @@ class AgentServiceAsyncImpl internal constructor(private val clientOptions: Clie
         override fun create(
             params: AgentCreateParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Agent>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
+            params: AgentCreateParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Agent>> {
             val request =
                 HttpRequest.builder()
@@ -214,6 +230,12 @@ class AgentServiceAsyncImpl internal constructor(private val clientOptions: Clie
         private val retrieveHandler: Handler<Agent> = jsonHandler<Agent>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: AgentRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Agent>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: AgentRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Agent>> {
@@ -253,6 +275,12 @@ class AgentServiceAsyncImpl internal constructor(private val clientOptions: Clie
         override fun update(
             params: AgentUpdateParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Agent>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: AgentUpdateParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Agent>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -290,6 +318,12 @@ class AgentServiceAsyncImpl internal constructor(private val clientOptions: Clie
             jsonHandler<AgentListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: AgentListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<AgentListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: AgentListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<AgentListPageAsync>> {
@@ -333,6 +367,12 @@ class AgentServiceAsyncImpl internal constructor(private val clientOptions: Clie
             jsonHandler<AgentDeleted>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: AgentDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<AgentDeleted>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: AgentDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<AgentDeleted>> {

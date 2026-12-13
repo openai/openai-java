@@ -48,35 +48,45 @@ class VoiceConsentServiceImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): VoiceConsent =
         // post /audio/voice_consents
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: VoiceConsentRetrieveParams,
         requestOptions: RequestOptions,
     ): VoiceConsent =
         // get /audio/voice_consents/{consent_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: VoiceConsentUpdateParams,
         requestOptions: RequestOptions,
     ): VoiceConsent =
         // post /audio/voice_consents/{consent_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(
         params: VoiceConsentListParams,
         requestOptions: RequestOptions,
     ): VoiceConsentListPage =
         // get /audio/voice_consents
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: VoiceConsentDeleteParams,
         requestOptions: RequestOptions,
     ): VoiceConsentDeleted =
         // delete /audio/voice_consents/{consent_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         VoiceConsentService.WithRawResponse {
@@ -95,6 +105,12 @@ class VoiceConsentServiceImpl internal constructor(private val clientOptions: Cl
             jsonHandler<VoiceConsent>(clientOptions.jsonMapper)
 
         override fun create(
+            params: VoiceConsentCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<VoiceConsent> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: VoiceConsentCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<VoiceConsent> {
@@ -127,6 +143,12 @@ class VoiceConsentServiceImpl internal constructor(private val clientOptions: Cl
             jsonHandler<VoiceConsent>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: VoiceConsentRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<VoiceConsent> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: VoiceConsentRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<VoiceConsent> {
@@ -163,6 +185,12 @@ class VoiceConsentServiceImpl internal constructor(private val clientOptions: Cl
         override fun update(
             params: VoiceConsentUpdateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<VoiceConsent> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: VoiceConsentUpdateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<VoiceConsent> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -196,6 +224,12 @@ class VoiceConsentServiceImpl internal constructor(private val clientOptions: Cl
             jsonHandler<VoiceConsentListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: VoiceConsentListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<VoiceConsentListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: VoiceConsentListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<VoiceConsentListPage> {
@@ -234,6 +268,12 @@ class VoiceConsentServiceImpl internal constructor(private val clientOptions: Cl
             jsonHandler<VoiceConsentDeleted>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: VoiceConsentDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<VoiceConsentDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: VoiceConsentDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<VoiceConsentDeleted> {

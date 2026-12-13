@@ -38,7 +38,9 @@ class AuditLogServiceImpl internal constructor(private val clientOptions: Client
         requestOptions: RequestOptions,
     ): AuditLogListPage =
         // get /organization/audit_logs
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         AuditLogService.WithRawResponse {
@@ -57,6 +59,12 @@ class AuditLogServiceImpl internal constructor(private val clientOptions: Client
             jsonHandler<AuditLogListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: AuditLogListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<AuditLogListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: AuditLogListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<AuditLogListPage> {

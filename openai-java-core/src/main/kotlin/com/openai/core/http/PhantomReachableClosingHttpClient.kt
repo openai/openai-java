@@ -4,6 +4,9 @@ import com.openai.core.RequestOptions
 import com.openai.core.registerPhantomCleanup
 import java.util.concurrent.CompletableFuture
 
+/** A transport that performs its own authentication and counts dispatch at its API delegate. */
+internal interface DeferredDispatchHttpClient : HttpClient
+
 /**
  * A delegating wrapper around an `HttpClient` that closes it once it's only phantom reachable.
  *
@@ -26,13 +29,38 @@ internal class PhantomReachableClosingHttpClient(private val httpClient: HttpCli
         cleanup = registerPhantomCleanup(this, httpClient::close)
     }
 
-    override fun execute(request: HttpRequest, requestOptions: RequestOptions): HttpResponse =
-        httpClient.execute(request, requestOptions)
+    override fun execute(request: HttpRequest, requestOptions: RequestOptions): HttpResponse {
+        if (httpClient !is DeferredDispatchHttpClient) requestOptions.dispatch()
+        return httpClient.execute(request, requestOptions).also {
+            requestOptions.observation?.response(it)
+        }
+    }
 
     override fun executeAsync(
         request: HttpRequest,
         requestOptions: RequestOptions,
-    ): CompletableFuture<HttpResponse> = httpClient.executeAsync(request, requestOptions)
+    ): CompletableFuture<HttpResponse> {
+        if (httpClient !is DeferredDispatchHttpClient) requestOptions.dispatch()
+        val observation =
+            requestOptions.observation ?: return httpClient.executeAsync(request, requestOptions)
+        val transport = httpClient.executeAsync(request, requestOptions)
+        // A dependent thenApply future would lose cancellation of non-repeatable uploads.
+        val result = object : ResponseFuture<HttpResponse>() {}
+        transport.whenComplete { response, failure ->
+            if (failure != null) {
+                result.completeExceptionally(failure)
+            } else {
+                try {
+                    observation.response(response)
+                    if (!result.complete(response)) response.close()
+                } catch (failure: Throwable) {
+                    result.completeExceptionally(failure)
+                }
+            }
+        }
+        result.whenComplete { _, _ -> if (result.isCancelled) transport.cancel(true) }
+        return result
+    }
 
     override fun close() = cleanup.close()
 }

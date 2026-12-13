@@ -60,14 +60,18 @@ class SubagentServiceAsyncImpl internal constructor(private val clientOptions: C
         requestOptions: RequestOptions,
     ): CompletableFuture<Subagent> =
         // get /agents/sessions/{session_id}/subagents/{subagent_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: SubagentListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<SubagentListPageAsync> =
         // get /agents/sessions/{session_id}/subagents
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SubagentServiceAsync.WithRawResponse {
@@ -98,6 +102,12 @@ class SubagentServiceAsyncImpl internal constructor(private val clientOptions: C
             jsonHandler<Subagent>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: SubagentRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Subagent>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: SubagentRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Subagent>> {
@@ -142,6 +152,12 @@ class SubagentServiceAsyncImpl internal constructor(private val clientOptions: C
             jsonHandler<SubagentListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: SubagentListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<SubagentListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: SubagentListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<SubagentListPageAsync>> {

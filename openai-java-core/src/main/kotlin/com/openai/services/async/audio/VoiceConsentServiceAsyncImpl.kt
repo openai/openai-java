@@ -50,35 +50,45 @@ class VoiceConsentServiceAsyncImpl internal constructor(private val clientOption
         requestOptions: RequestOptions,
     ): CompletableFuture<VoiceConsent> =
         // post /audio/voice_consents
-        withRawResponse().create(params, requestOptions).mapMultipartResponse { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).mapMultipartResponse { it.parse() }
+        }
 
     override fun retrieve(
         params: VoiceConsentRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<VoiceConsent> =
         // get /audio/voice_consents/{consent_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: VoiceConsentUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<VoiceConsent> =
         // post /audio/voice_consents/{consent_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: VoiceConsentListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<VoiceConsentListPageAsync> =
         // get /audio/voice_consents
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: VoiceConsentDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<VoiceConsentDeleted> =
         // delete /audio/voice_consents/{consent_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         VoiceConsentServiceAsync.WithRawResponse {
@@ -97,6 +107,12 @@ class VoiceConsentServiceAsyncImpl internal constructor(private val clientOption
             jsonHandler<VoiceConsent>(clientOptions.jsonMapper)
 
         override fun create(
+            params: VoiceConsentCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<VoiceConsent>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: VoiceConsentCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<VoiceConsent>> {
@@ -132,6 +148,12 @@ class VoiceConsentServiceAsyncImpl internal constructor(private val clientOption
             jsonHandler<VoiceConsent>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: VoiceConsentRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<VoiceConsent>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: VoiceConsentRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<VoiceConsent>> {
@@ -171,6 +193,12 @@ class VoiceConsentServiceAsyncImpl internal constructor(private val clientOption
         override fun update(
             params: VoiceConsentUpdateParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<VoiceConsent>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: VoiceConsentUpdateParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<VoiceConsent>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -207,6 +235,12 @@ class VoiceConsentServiceAsyncImpl internal constructor(private val clientOption
             jsonHandler<VoiceConsentListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: VoiceConsentListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<VoiceConsentListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: VoiceConsentListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<VoiceConsentListPageAsync>> {
@@ -249,6 +283,12 @@ class VoiceConsentServiceAsyncImpl internal constructor(private val clientOption
             jsonHandler<VoiceConsentDeleted>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: VoiceConsentDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<VoiceConsentDeleted>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: VoiceConsentDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<VoiceConsentDeleted>> {

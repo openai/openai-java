@@ -39,7 +39,9 @@ class AuditLogServiceAsyncImpl internal constructor(private val clientOptions: C
         requestOptions: RequestOptions,
     ): CompletableFuture<AuditLogListPageAsync> =
         // get /organization/audit_logs
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         AuditLogServiceAsync.WithRawResponse {
@@ -58,6 +60,12 @@ class AuditLogServiceAsyncImpl internal constructor(private val clientOptions: C
             jsonHandler<AuditLogListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: AuditLogListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<AuditLogListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: AuditLogListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<AuditLogListPageAsync>> {

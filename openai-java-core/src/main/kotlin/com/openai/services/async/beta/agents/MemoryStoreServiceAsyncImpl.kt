@@ -57,28 +57,36 @@ class MemoryStoreServiceAsyncImpl internal constructor(private val clientOptions
         requestOptions: RequestOptions,
     ): CompletableFuture<MemoryStore> =
         // post /agents/memory_stores
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: MemoryStoreRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<MemoryStore> =
         // get /agents/memory_stores/{store_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: MemoryStoreUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<MemoryStore> =
         // post /agents/memory_stores/{store_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: MemoryStoreListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<MemoryStoreListPageAsync> =
         // get /agents/memory_stores
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         MemoryStoreServiceAsync.WithRawResponse {
@@ -103,6 +111,12 @@ class MemoryStoreServiceAsyncImpl internal constructor(private val clientOptions
             jsonHandler<MemoryStore>(clientOptions.jsonMapper)
 
         override fun create(
+            params: MemoryStoreCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<MemoryStore>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: MemoryStoreCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<MemoryStore>> {
@@ -139,6 +153,12 @@ class MemoryStoreServiceAsyncImpl internal constructor(private val clientOptions
             jsonHandler<MemoryStore>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: MemoryStoreRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<MemoryStore>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: MemoryStoreRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<MemoryStore>> {
@@ -179,6 +199,12 @@ class MemoryStoreServiceAsyncImpl internal constructor(private val clientOptions
         override fun update(
             params: MemoryStoreUpdateParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<MemoryStore>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: MemoryStoreUpdateParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<MemoryStore>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -216,6 +242,12 @@ class MemoryStoreServiceAsyncImpl internal constructor(private val clientOptions
             jsonHandler<MemoryStoreListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: MemoryStoreListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<MemoryStoreListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: MemoryStoreListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<MemoryStoreListPageAsync>> {

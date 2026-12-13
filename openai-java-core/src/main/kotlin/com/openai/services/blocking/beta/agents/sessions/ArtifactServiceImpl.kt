@@ -51,28 +51,36 @@ class ArtifactServiceImpl internal constructor(private val clientOptions: Client
         requestOptions: RequestOptions,
     ): SessionArtifact =
         // get /agents/sessions/{session_id}/artifacts/{artifact_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun list(
         params: ArtifactListParams,
         requestOptions: RequestOptions,
     ): ArtifactListPage =
         // get /agents/sessions/{session_id}/artifacts
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: ArtifactDeleteParams,
         requestOptions: RequestOptions,
     ): SessionArtifactDeleted =
         // delete /agents/sessions/{session_id}/artifacts/{artifact_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     override fun content(
         params: ArtifactContentParams,
         requestOptions: RequestOptions,
     ): HttpResponse =
         // get /agents/sessions/{session_id}/artifacts/{artifact_id}/content
-        withRawResponse().content(params, requestOptions)
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().content(params, requestOptions)
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ArtifactService.WithRawResponse {
@@ -91,6 +99,12 @@ class ArtifactServiceImpl internal constructor(private val clientOptions: Client
             jsonHandler<SessionArtifact>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: ArtifactRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<SessionArtifact> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ArtifactRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<SessionArtifact> {
@@ -132,6 +146,12 @@ class ArtifactServiceImpl internal constructor(private val clientOptions: Client
             jsonHandler<ArtifactListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: ArtifactListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ArtifactListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ArtifactListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ArtifactListPage> {
@@ -176,6 +196,12 @@ class ArtifactServiceImpl internal constructor(private val clientOptions: Client
         override fun delete(
             params: ArtifactDeleteParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<SessionArtifactDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
+            params: ArtifactDeleteParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<SessionArtifactDeleted> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -213,6 +239,11 @@ class ArtifactServiceImpl internal constructor(private val clientOptions: Client
         }
 
         override fun content(
+            params: ArtifactContentParams,
+            requestOptions: RequestOptions,
+        ): HttpResponse = requestOptions.observeCall(clientOptions) { contentRaw(params, it) }
+
+        private fun contentRaw(
             params: ArtifactContentParams,
             requestOptions: RequestOptions,
         ): HttpResponse {

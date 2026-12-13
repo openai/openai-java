@@ -40,21 +40,27 @@ class SpendLimitServiceImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): OrganizationSpendLimit =
         // get /organization/spend_limit
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: SpendLimitUpdateParams,
         requestOptions: RequestOptions,
     ): OrganizationSpendLimit =
         // post /organization/spend_limit
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: SpendLimitDeleteParams,
         requestOptions: RequestOptions,
     ): OrganizationSpendLimitDeleted =
         // delete /organization/spend_limit
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SpendLimitService.WithRawResponse {
@@ -73,6 +79,12 @@ class SpendLimitServiceImpl internal constructor(private val clientOptions: Clie
             jsonHandler<OrganizationSpendLimit>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: SpendLimitRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<OrganizationSpendLimit> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: SpendLimitRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<OrganizationSpendLimit> {
@@ -106,6 +118,12 @@ class SpendLimitServiceImpl internal constructor(private val clientOptions: Clie
         override fun update(
             params: SpendLimitUpdateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<OrganizationSpendLimit> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: SpendLimitUpdateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<OrganizationSpendLimit> {
             val request =
                 HttpRequest.builder()
@@ -136,6 +154,12 @@ class SpendLimitServiceImpl internal constructor(private val clientOptions: Clie
             jsonHandler<OrganizationSpendLimitDeleted>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: SpendLimitDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<OrganizationSpendLimitDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: SpendLimitDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<OrganizationSpendLimitDeleted> {

@@ -50,21 +50,27 @@ class UploadServiceAsyncImpl internal constructor(private val clientOptions: Cli
         requestOptions: RequestOptions,
     ): CompletableFuture<Upload> =
         // post /uploads
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun cancel(
         params: UploadCancelParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Upload> =
         // post /uploads/{upload_id}/cancel
-        withRawResponse().cancel(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().cancel(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun complete(
         params: UploadCompleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Upload> =
         // post /uploads/{upload_id}/complete
-        withRawResponse().complete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().complete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         UploadServiceAsync.WithRawResponse {
@@ -89,6 +95,12 @@ class UploadServiceAsyncImpl internal constructor(private val clientOptions: Cli
         private val createHandler: Handler<Upload> = jsonHandler<Upload>(clientOptions.jsonMapper)
 
         override fun create(
+            params: UploadCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Upload>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: UploadCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Upload>> {
@@ -123,6 +135,12 @@ class UploadServiceAsyncImpl internal constructor(private val clientOptions: Cli
         private val cancelHandler: Handler<Upload> = jsonHandler<Upload>(clientOptions.jsonMapper)
 
         override fun cancel(
+            params: UploadCancelParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Upload>> =
+            requestOptions.observeCallAsync(clientOptions) { cancelRaw(params, it) }
+
+        private fun cancelRaw(
             params: UploadCancelParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Upload>> {
@@ -160,6 +178,12 @@ class UploadServiceAsyncImpl internal constructor(private val clientOptions: Cli
         private val completeHandler: Handler<Upload> = jsonHandler<Upload>(clientOptions.jsonMapper)
 
         override fun complete(
+            params: UploadCompleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Upload>> =
+            requestOptions.observeCallAsync(clientOptions) { completeRaw(params, it) }
+
+        private fun completeRaw(
             params: UploadCompleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Upload>> {

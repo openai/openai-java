@@ -58,22 +58,23 @@ class CustomRequests private constructor(private val options: ClientOptions) {
     fun execute(
         request: Request,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): HttpResponse {
-        val httpRequest =
-            HttpRequest.builder()
-                .method(request.method)
-                .baseUrl(options.baseUrl())
-                .pathSegments(request.pathSegments)
-                .apply { request.body?.let { body(json(options.jsonMapper, it)) } }
-                .build()
-                .prepare(options, request, request.securityOptions)
-        return errors.handle(
-            options.httpClient.execute(
-                httpRequest,
-                requestOptions.applyDefaults(RequestOptions.from(options)),
+    ): HttpResponse =
+        requestOptions.observeCall(options) { requestOptions ->
+            val httpRequest =
+                HttpRequest.builder()
+                    .method(request.method)
+                    .baseUrl(options.baseUrl())
+                    .pathSegments(request.pathSegments)
+                    .apply { request.body?.let { body(json(options.jsonMapper, it)) } }
+                    .build()
+                    .prepare(options, request, request.securityOptions)
+            errors.handle(
+                options.httpClient.execute(
+                    httpRequest,
+                    requestOptions.applyDefaults(RequestOptions.from(options)),
+                )
             )
-        )
-    }
+        }
 
     /** Immutable custom request; JSON bodies use [JsonValue] to retain arbitrary API fields. */
     class Request private constructor(builder: Builder) : Params {

@@ -50,21 +50,27 @@ class InvocationServiceAsyncImpl internal constructor(private val clientOptions:
         requestOptions: RequestOptions,
     ): CompletableFuture<AutomationInvocation> =
         // post /agents/automations/{automation_id}/invocations
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: InvocationRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<AutomationInvocation> =
         // get /agents/automations/{automation_id}/invocations/{invocation_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: InvocationListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<InvocationListPageAsync> =
         // get /agents/automations/{automation_id}/invocations
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         InvocationServiceAsync.WithRawResponse {
@@ -83,6 +89,12 @@ class InvocationServiceAsyncImpl internal constructor(private val clientOptions:
             jsonHandler<AutomationInvocation>(clientOptions.jsonMapper)
 
         override fun create(
+            params: InvocationCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<AutomationInvocation>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: InvocationCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<AutomationInvocation>> {
@@ -122,6 +134,12 @@ class InvocationServiceAsyncImpl internal constructor(private val clientOptions:
             jsonHandler<AutomationInvocation>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: InvocationRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<AutomationInvocation>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: InvocationRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<AutomationInvocation>> {
@@ -166,6 +184,12 @@ class InvocationServiceAsyncImpl internal constructor(private val clientOptions:
             jsonHandler<InvocationListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: InvocationListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<InvocationListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: InvocationListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<InvocationListPageAsync>> {

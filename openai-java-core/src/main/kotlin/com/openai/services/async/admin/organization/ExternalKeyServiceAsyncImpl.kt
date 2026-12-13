@@ -47,35 +47,45 @@ class ExternalKeyServiceAsyncImpl internal constructor(private val clientOptions
         requestOptions: RequestOptions,
     ): CompletableFuture<ExternalKey> =
         // post /organization/external_keys
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: ExternalKeyRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ExternalKey> =
         // get /organization/external_keys/{external_key_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: ExternalKeyListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ExternalKeyListPageAsync> =
         // get /organization/external_keys
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: ExternalKeyDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ExternalKey> =
         // delete /organization/external_keys/{external_key_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun validate(
         params: ExternalKeyValidateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ExternalKeyValidateResponse> =
         // post /organization/external_keys/{external_key_id}/validate
-        withRawResponse().validate(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().validate(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ExternalKeyServiceAsync.WithRawResponse {
@@ -94,6 +104,12 @@ class ExternalKeyServiceAsyncImpl internal constructor(private val clientOptions
             jsonHandler<ExternalKey>(clientOptions.jsonMapper)
 
         override fun create(
+            params: ExternalKeyCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ExternalKey>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ExternalKeyCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ExternalKey>> {
@@ -131,6 +147,12 @@ class ExternalKeyServiceAsyncImpl internal constructor(private val clientOptions
         override fun retrieve(
             params: ExternalKeyRetrieveParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ExternalKey>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
+            params: ExternalKeyRetrieveParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ExternalKey>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -166,6 +188,12 @@ class ExternalKeyServiceAsyncImpl internal constructor(private val clientOptions
             jsonHandler<ExternalKeyListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: ExternalKeyListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ExternalKeyListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ExternalKeyListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ExternalKeyListPageAsync>> {
@@ -210,6 +238,12 @@ class ExternalKeyServiceAsyncImpl internal constructor(private val clientOptions
         override fun delete(
             params: ExternalKeyDeleteParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ExternalKey>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
+            params: ExternalKeyDeleteParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ExternalKey>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -246,6 +280,12 @@ class ExternalKeyServiceAsyncImpl internal constructor(private val clientOptions
             jsonHandler<ExternalKeyValidateResponse>(clientOptions.jsonMapper)
 
         override fun validate(
+            params: ExternalKeyValidateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ExternalKeyValidateResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { validateRaw(params, it) }
+
+        private fun validateRaw(
             params: ExternalKeyValidateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ExternalKeyValidateResponse>> {

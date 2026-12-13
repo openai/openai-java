@@ -38,7 +38,9 @@ class ModerationServiceImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): ModerationCreateResponse =
         // post /moderations
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ModerationService.WithRawResponse {
@@ -57,6 +59,12 @@ class ModerationServiceImpl internal constructor(private val clientOptions: Clie
             jsonHandler<ModerationCreateResponse>(clientOptions.jsonMapper)
 
         override fun create(
+            params: ModerationCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ModerationCreateResponse> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ModerationCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ModerationCreateResponse> {

@@ -136,23 +136,33 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
 
     override fun create(params: ProjectCreateParams, requestOptions: RequestOptions): Project =
         // post /organization/projects
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(params: ProjectRetrieveParams, requestOptions: RequestOptions): Project =
         // get /organization/projects/{project_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(params: ProjectUpdateParams, requestOptions: RequestOptions): Project =
         // post /organization/projects/{project_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(params: ProjectListParams, requestOptions: RequestOptions): ProjectListPage =
         // get /organization/projects
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun archive(params: ProjectArchiveParams, requestOptions: RequestOptions): Project =
         // post /organization/projects/{project_id}/archive
-        withRawResponse().archive(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().archive(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ProjectService.WithRawResponse {
@@ -258,6 +268,12 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
         override fun create(
             params: ProjectCreateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<Project> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
+            params: ProjectCreateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<Project> {
             val request =
                 HttpRequest.builder()
@@ -288,6 +304,12 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
             jsonHandler<Project>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: ProjectRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Project> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ProjectRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Project> {
@@ -323,6 +345,12 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
         override fun update(
             params: ProjectUpdateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<Project> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: ProjectUpdateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<Project> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -356,6 +384,12 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
             jsonHandler<ProjectListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: ProjectListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ProjectListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ProjectListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ProjectListPage> {
@@ -394,6 +428,12 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
             jsonHandler<Project>(clientOptions.jsonMapper)
 
         override fun archive(
+            params: ProjectArchiveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Project> =
+            requestOptions.observeCall(clientOptions) { archiveRaw(params, it) }
+
+        private fun archiveRaw(
             params: ProjectArchiveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Project> {

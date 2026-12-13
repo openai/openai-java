@@ -53,35 +53,45 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): CompletableFuture<FileObject> =
         // post /files
-        withRawResponse().create(params, requestOptions).mapMultipartResponse { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).mapMultipartResponse { it.parse() }
+        }
 
     override fun retrieve(
         params: FileRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<FileObject> =
         // get /files/{file_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: FileListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<FileListPageAsync> =
         // get /files
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: FileDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<FileDeleted> =
         // delete /files/{file_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun content(
         params: FileContentParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<HttpResponse> =
         // get /files/{file_id}/content
-        withRawResponse().content(params, requestOptions)
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().content(params, requestOptions)
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         FileServiceAsync.WithRawResponse {
@@ -100,6 +110,12 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
             jsonHandler<FileObject>(clientOptions.jsonMapper)
 
         override fun create(
+            params: FileCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<FileObject>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: FileCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<FileObject>> {
@@ -137,6 +153,12 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun retrieve(
             params: FileRetrieveParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<FileObject>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
+            params: FileRetrieveParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<FileObject>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -172,6 +194,12 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
             jsonHandler<FileListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: FileListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<FileListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: FileListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<FileListPageAsync>> {
@@ -216,6 +244,12 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun delete(
             params: FileDeleteParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<FileDeleted>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
+            params: FileDeleteParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<FileDeleted>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -249,6 +283,12 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         override fun content(
+            params: FileContentParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponse> =
+            requestOptions.observeCallAsync(clientOptions) { contentRaw(params, it) }
+
+        private fun contentRaw(
             params: FileContentParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponse> {

@@ -89,46 +89,60 @@ class WebhookServiceImpl internal constructor(private val clientOptions: ClientO
         requestOptions: RequestOptions,
     ): WebhookEndpointWithSecret =
         // post /webhook_endpoints
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: WebhookRetrieveParams,
         requestOptions: RequestOptions,
     ): WebhookEndpoint =
         // get /webhook_endpoints/{webhook_endpoint_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: WebhookUpdateParams,
         requestOptions: RequestOptions,
     ): WebhookEndpoint =
         // post /webhook_endpoints/{webhook_endpoint_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(params: WebhookListParams, requestOptions: RequestOptions): WebhookListPage =
         // get /webhook_endpoints
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: WebhookDeleteParams,
         requestOptions: RequestOptions,
     ): DeletedWebhookEndpoint =
         // delete /webhook_endpoints/{webhook_endpoint_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     override fun rotateSecret(
         params: WebhookRotateSecretParams,
         requestOptions: RequestOptions,
     ): WebhookEndpointWithSecret =
         // post /webhook_endpoints/{webhook_endpoint_id}/rotate_secret
-        withRawResponse().rotateSecret(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().rotateSecret(params, requestOptions).parse()
+        }
 
     override fun test(
         params: WebhookTestParams,
         requestOptions: RequestOptions,
     ): WebhookEndpointTestResult =
         // post /webhook_endpoints/{webhook_endpoint_id}/test
-        withRawResponse().test(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().test(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         WebhookService.WithRawResponse {
@@ -153,6 +167,12 @@ class WebhookServiceImpl internal constructor(private val clientOptions: ClientO
             jsonHandler<WebhookEndpointWithSecret>(clientOptions.jsonMapper)
 
         override fun create(
+            params: WebhookCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<WebhookEndpointWithSecret> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: WebhookCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<WebhookEndpointWithSecret> {
@@ -185,6 +205,12 @@ class WebhookServiceImpl internal constructor(private val clientOptions: ClientO
             jsonHandler<WebhookEndpoint>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: WebhookRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<WebhookEndpoint> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: WebhookRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<WebhookEndpoint> {
@@ -221,6 +247,12 @@ class WebhookServiceImpl internal constructor(private val clientOptions: ClientO
         override fun update(
             params: WebhookUpdateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<WebhookEndpoint> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: WebhookUpdateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<WebhookEndpoint> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -254,6 +286,12 @@ class WebhookServiceImpl internal constructor(private val clientOptions: ClientO
             jsonHandler<WebhookEndpointList>(clientOptions.jsonMapper)
 
         override fun list(
+            params: WebhookListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<WebhookListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: WebhookListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<WebhookListPage> {
@@ -294,6 +332,12 @@ class WebhookServiceImpl internal constructor(private val clientOptions: ClientO
         override fun delete(
             params: WebhookDeleteParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<DeletedWebhookEndpoint> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
+            params: WebhookDeleteParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<DeletedWebhookEndpoint> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -329,6 +373,12 @@ class WebhookServiceImpl internal constructor(private val clientOptions: ClientO
         override fun rotateSecret(
             params: WebhookRotateSecretParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<WebhookEndpointWithSecret> =
+            requestOptions.observeCall(clientOptions) { rotateSecretRaw(params, it) }
+
+        private fun rotateSecretRaw(
+            params: WebhookRotateSecretParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<WebhookEndpointWithSecret> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -362,6 +412,12 @@ class WebhookServiceImpl internal constructor(private val clientOptions: ClientO
             jsonHandler<WebhookEndpointTestResult>(clientOptions.jsonMapper)
 
         override fun test(
+            params: WebhookTestParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<WebhookEndpointTestResult> =
+            requestOptions.observeCall(clientOptions) { testRaw(params, it) }
+
+        private fun testRaw(
             params: WebhookTestParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<WebhookEndpointTestResult> {

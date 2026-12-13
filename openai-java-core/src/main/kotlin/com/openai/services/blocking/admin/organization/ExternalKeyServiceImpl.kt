@@ -46,35 +46,45 @@ class ExternalKeyServiceImpl internal constructor(private val clientOptions: Cli
         requestOptions: RequestOptions,
     ): ExternalKey =
         // post /organization/external_keys
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: ExternalKeyRetrieveParams,
         requestOptions: RequestOptions,
     ): ExternalKey =
         // get /organization/external_keys/{external_key_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun list(
         params: ExternalKeyListParams,
         requestOptions: RequestOptions,
     ): ExternalKeyListPage =
         // get /organization/external_keys
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: ExternalKeyDeleteParams,
         requestOptions: RequestOptions,
     ): ExternalKey =
         // delete /organization/external_keys/{external_key_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     override fun validate(
         params: ExternalKeyValidateParams,
         requestOptions: RequestOptions,
     ): ExternalKeyValidateResponse =
         // post /organization/external_keys/{external_key_id}/validate
-        withRawResponse().validate(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().validate(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ExternalKeyService.WithRawResponse {
@@ -93,6 +103,12 @@ class ExternalKeyServiceImpl internal constructor(private val clientOptions: Cli
             jsonHandler<ExternalKey>(clientOptions.jsonMapper)
 
         override fun create(
+            params: ExternalKeyCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ExternalKey> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ExternalKeyCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ExternalKey> {
@@ -127,6 +143,12 @@ class ExternalKeyServiceImpl internal constructor(private val clientOptions: Cli
         override fun retrieve(
             params: ExternalKeyRetrieveParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<ExternalKey> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
+            params: ExternalKeyRetrieveParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<ExternalKey> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -159,6 +181,12 @@ class ExternalKeyServiceImpl internal constructor(private val clientOptions: Cli
             jsonHandler<ExternalKeyListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: ExternalKeyListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ExternalKeyListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ExternalKeyListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ExternalKeyListPage> {
@@ -199,6 +227,12 @@ class ExternalKeyServiceImpl internal constructor(private val clientOptions: Cli
         override fun delete(
             params: ExternalKeyDeleteParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<ExternalKey> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
+            params: ExternalKeyDeleteParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<ExternalKey> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -232,6 +266,12 @@ class ExternalKeyServiceImpl internal constructor(private val clientOptions: Cli
             jsonHandler<ExternalKeyValidateResponse>(clientOptions.jsonMapper)
 
         override fun validate(
+            params: ExternalKeyValidateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ExternalKeyValidateResponse> =
+            requestOptions.observeCall(clientOptions) { validateRaw(params, it) }
+
+        private fun validateRaw(
             params: ExternalKeyValidateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ExternalKeyValidateResponse> {

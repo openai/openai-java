@@ -31,6 +31,7 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.ThreadFactory
 import java.util.concurrent.atomic.AtomicLong
+import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
 
 /** A class representing the SDK client configuration. */
@@ -131,6 +132,8 @@ private constructor(
      * Defaults to 2.
      */
     @get:JvmName("maxRetries") val maxRetries: Int,
+    @get:JvmSynthetic internal val onRetry: Consumer<in RetryEvent>?,
+    @get:JvmSynthetic internal val onCallFinished: Consumer<in CallFinishedEvent>?,
     /**
      * The level at which to log request and response information.
      *
@@ -340,6 +343,8 @@ private constructor(
         private var responseValidation: Boolean = false
         private var timeout: Timeout = Timeout.default()
         private var maxRetries: Int = 2
+        private var onRetry: Consumer<in RetryEvent>? = null
+        private var onCallFinished: Consumer<in CallFinishedEvent>? = null
         private var logLevel: LogLevel = LogLevel.fromEnv()
         private var apiKey: String? = null
         private var credential: Credential? = null
@@ -375,6 +380,8 @@ private constructor(
             responseValidation = clientOptions.responseValidation
             timeout = clientOptions.timeout
             maxRetries = clientOptions.maxRetries
+            onRetry = clientOptions.onRetry
+            onCallFinished = clientOptions.onCallFinished
             logLevel = clientOptions.logLevel
             apiKey = clientOptions.apiKey
             adminApiKey = clientOptions.adminApiKey
@@ -565,6 +572,17 @@ private constructor(
          * Defaults to 2.
          */
         fun maxRetries(maxRetries: Int) = apply { this.maxRetries = maxRetries }
+
+        /** Called before each SDK retry wait. Pass null to disable. */
+        fun onRetry(callback: Consumer<in RetryEvent>?) = apply { this.onRetry = callback }
+
+        /**
+         * Called once after parsing, failure, cancellation or response handoff. Pass null to
+         * disable.
+         */
+        fun onCallFinished(callback: Consumer<in CallFinishedEvent>?) = apply {
+            this.onCallFinished = callback
+        }
 
         /**
          * The level at which to log request and response information.
@@ -974,6 +992,8 @@ private constructor(
                 responseValidation,
                 timeout,
                 maxRetries,
+                onRetry,
+                onCallFinished,
                 logLevel,
                 apiKey,
                 adminApiKey,

@@ -37,7 +37,9 @@ class EventTypeServiceAsyncImpl internal constructor(private val clientOptions: 
         requestOptions: RequestOptions,
     ): CompletableFuture<WebhookEventTypeList> =
         // get /webhook_event_types
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         EventTypeServiceAsync.WithRawResponse {
@@ -56,6 +58,12 @@ class EventTypeServiceAsyncImpl internal constructor(private val clientOptions: 
             jsonHandler<WebhookEventTypeList>(clientOptions.jsonMapper)
 
         override fun list(
+            params: EventTypeListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<WebhookEventTypeList>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: EventTypeListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<WebhookEventTypeList>> {

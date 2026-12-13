@@ -6,9 +6,11 @@ import com.openai.azure.AzureOpenAIServiceVersion
 import com.openai.azure.AzureUrlPathMode
 import com.openai.client.OpenAIClientAsync
 import com.openai.client.OpenAIClientAsyncImpl
+import com.openai.core.CallFinishedEvent
 import com.openai.core.ClientOptions
 import com.openai.core.DataResidency
 import com.openai.core.LogLevel
+import com.openai.core.RetryEvent
 import com.openai.core.Sleeper
 import com.openai.core.Timeout
 import com.openai.core.http.AsyncStreamResponse
@@ -25,6 +27,7 @@ import java.time.Duration
 import java.util.Optional
 import java.util.concurrent.Executor
 import java.util.concurrent.ExecutorService
+import java.util.function.Consumer
 import javax.net.ssl.HostnameVerifier
 import javax.net.ssl.SSLSocketFactory
 import javax.net.ssl.X509TrustManager
@@ -348,6 +351,17 @@ class OpenAIOkHttpClientAsync private constructor() {
          * Defaults to 2.
          */
         fun maxRetries(maxRetries: Int) = apply { clientOptions.maxRetries(maxRetries) }
+
+        /** Called before each SDK retry wait. Pass null to disable. */
+        fun onRetry(callback: Consumer<in RetryEvent>?) = apply { clientOptions.onRetry(callback) }
+
+        /**
+         * Called once after parsing, failure, cancellation or response handoff. Pass null to
+         * disable.
+         */
+        fun onCallFinished(callback: Consumer<in CallFinishedEvent>?) = apply {
+            clientOptions.onCallFinished(callback)
+        }
 
         /**
          * The level at which to log request and response information.

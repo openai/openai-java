@@ -38,7 +38,9 @@ class DecisionServiceAsyncImpl internal constructor(private val clientOptions: C
         requestOptions: RequestOptions,
     ): CompletableFuture<Decision> =
         // post /decisions
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         DecisionServiceAsync.WithRawResponse {
@@ -57,6 +59,12 @@ class DecisionServiceAsyncImpl internal constructor(private val clientOptions: C
             jsonHandler<Decision>(clientOptions.jsonMapper)
 
         override fun create(
+            params: DecisionCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Decision>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: DecisionCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Decision>> {

@@ -67,42 +67,54 @@ class VectorStoreServiceImpl internal constructor(private val clientOptions: Cli
         requestOptions: RequestOptions,
     ): VectorStore =
         // post /vector_stores
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: VectorStoreRetrieveParams,
         requestOptions: RequestOptions,
     ): VectorStore =
         // get /vector_stores/{vector_store_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: VectorStoreUpdateParams,
         requestOptions: RequestOptions,
     ): VectorStore =
         // post /vector_stores/{vector_store_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(
         params: VectorStoreListParams,
         requestOptions: RequestOptions,
     ): VectorStoreListPage =
         // get /vector_stores
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: VectorStoreDeleteParams,
         requestOptions: RequestOptions,
     ): VectorStoreDeleted =
         // delete /vector_stores/{vector_store_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     override fun search(
         params: VectorStoreSearchParams,
         requestOptions: RequestOptions,
     ): VectorStoreSearchPage =
         // post /vector_stores/{vector_store_id}/search
-        withRawResponse().search(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().search(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         VectorStoreService.WithRawResponse {
@@ -133,6 +145,12 @@ class VectorStoreServiceImpl internal constructor(private val clientOptions: Cli
             jsonHandler<VectorStore>(clientOptions.jsonMapper)
 
         override fun create(
+            params: VectorStoreCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<VectorStore> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: VectorStoreCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<VectorStore> {
@@ -166,6 +184,12 @@ class VectorStoreServiceImpl internal constructor(private val clientOptions: Cli
             jsonHandler<VectorStore>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: VectorStoreRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<VectorStore> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: VectorStoreRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<VectorStore> {
@@ -203,6 +227,12 @@ class VectorStoreServiceImpl internal constructor(private val clientOptions: Cli
         override fun update(
             params: VectorStoreUpdateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<VectorStore> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: VectorStoreUpdateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<VectorStore> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -237,6 +267,12 @@ class VectorStoreServiceImpl internal constructor(private val clientOptions: Cli
             jsonHandler<VectorStoreListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: VectorStoreListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<VectorStoreListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: VectorStoreListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<VectorStoreListPage> {
@@ -278,6 +314,12 @@ class VectorStoreServiceImpl internal constructor(private val clientOptions: Cli
         override fun delete(
             params: VectorStoreDeleteParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<VectorStoreDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
+            params: VectorStoreDeleteParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<VectorStoreDeleted> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -312,6 +354,12 @@ class VectorStoreServiceImpl internal constructor(private val clientOptions: Cli
             jsonHandler<VectorStoreSearchPageResponse>(clientOptions.jsonMapper)
 
         override fun search(
+            params: VectorStoreSearchParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<VectorStoreSearchPage> =
+            requestOptions.observeCall(clientOptions) { searchRaw(params, it) }
+
+        private fun searchRaw(
             params: VectorStoreSearchParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<VectorStoreSearchPage> {

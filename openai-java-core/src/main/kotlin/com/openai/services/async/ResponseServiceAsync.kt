@@ -114,10 +114,31 @@ interface ResponseServiceAsync {
     fun <T : Any> create(
         params: StructuredResponseCreateParams<T>,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<StructuredResponse<T>> =
-        create(params.rawParams, requestOptions).thenApply {
-            StructuredResponse<T>(params.responseType, it)
+    ): CompletableFuture<StructuredResponse<T>> {
+        val request = create(params.rawParams, requestOptions)
+        // Cancel the request before caller continuations can run on the structured result.
+        val result =
+            object : CompletableFuture<StructuredResponse<T>>() {
+                override fun cancel(mayInterruptIfRunning: Boolean): Boolean {
+                    if (isDone) return isCancelled
+                    request.cancel(mayInterruptIfRunning)
+                    // The request may already be done while its result is still being mapped.
+                    return super.cancel(mayInterruptIfRunning)
+                }
+            }
+        request.whenComplete { value, failure ->
+            if (failure != null) {
+                result.completeExceptionally(failure)
+            } else {
+                try {
+                    result.complete(StructuredResponse<T>(params.responseType, value))
+                } catch (error: Throwable) {
+                    result.completeExceptionally(error)
+                }
+            }
         }
+        return result
+    }
 
     /**
      * Creates a model response. Provide [text](https://developers.openai.com/api/docs/guides/text)

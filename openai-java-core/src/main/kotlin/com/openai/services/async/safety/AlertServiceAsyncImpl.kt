@@ -39,7 +39,9 @@ class AlertServiceAsyncImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): CompletableFuture<SafetyAlert> =
         // get /safety/alerts/{id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         AlertServiceAsync.WithRawResponse {
@@ -58,6 +60,12 @@ class AlertServiceAsyncImpl internal constructor(private val clientOptions: Clie
             jsonHandler<SafetyAlert>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: AlertRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<SafetyAlert>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: AlertRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<SafetyAlert>> {

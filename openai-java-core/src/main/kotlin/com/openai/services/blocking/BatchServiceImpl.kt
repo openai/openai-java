@@ -42,19 +42,27 @@ class BatchServiceImpl internal constructor(private val clientOptions: ClientOpt
 
     override fun create(params: BatchCreateParams, requestOptions: RequestOptions): Batch =
         // post /batches
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(params: BatchRetrieveParams, requestOptions: RequestOptions): Batch =
         // get /batches/{batch_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun list(params: BatchListParams, requestOptions: RequestOptions): BatchListPage =
         // get /batches
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun cancel(params: BatchCancelParams, requestOptions: RequestOptions): Batch =
         // post /batches/{batch_id}/cancel
-        withRawResponse().cancel(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().cancel(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         BatchService.WithRawResponse {
@@ -72,6 +80,12 @@ class BatchServiceImpl internal constructor(private val clientOptions: ClientOpt
         private val createHandler: Handler<Batch> = jsonHandler<Batch>(clientOptions.jsonMapper)
 
         override fun create(
+            params: BatchCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Batch> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: BatchCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Batch> {
@@ -103,6 +117,12 @@ class BatchServiceImpl internal constructor(private val clientOptions: ClientOpt
         private val retrieveHandler: Handler<Batch> = jsonHandler<Batch>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: BatchRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Batch> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: BatchRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Batch> {
@@ -137,6 +157,12 @@ class BatchServiceImpl internal constructor(private val clientOptions: ClientOpt
             jsonHandler<BatchListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: BatchListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<BatchListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: BatchListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<BatchListPage> {
@@ -174,6 +200,12 @@ class BatchServiceImpl internal constructor(private val clientOptions: ClientOpt
         private val cancelHandler: Handler<Batch> = jsonHandler<Batch>(clientOptions.jsonMapper)
 
         override fun cancel(
+            params: BatchCancelParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Batch> =
+            requestOptions.observeCall(clientOptions) { cancelRaw(params, it) }
+
+        private fun cancelRaw(
             params: BatchCancelParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Batch> {

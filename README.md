@@ -1620,6 +1620,38 @@ OpenAIClient client = OpenAIOkHttpClient.builder()
     .build();
 ```
 
+#### Observing retries
+
+Use `onRetry` to show a planned wait and `onCallFinished` to measure how much time the SDK
+actually spent waiting, including on successful calls.
+
+```java
+OpenAIClient client = OpenAIOkHttpClient.builder()
+    .fromEnv()
+    .onRetry(e -> System.out.printf("%s retrying after %s (%s)%n",
+        e.callId(), e.plannedDelay(), e.reason()))
+    .onCallFinished(e -> System.out.printf("%s %s after %d sends, waited %s%n",
+        e.callId(), e.outcome(), e.attemptsSent(), e.totalWait()))
+    .build();
+
+client.models().list();
+```
+
+- `serverDelay()` is the parsed server hint before capping. `plannedDelay()` is the selected
+  delay. Cancellation can interrupt the wait or prevent the next attempt.
+- `attempt()` counts attempts against the retry budget. `attemptsSent()` counts dispatches to
+  the API HTTP client, excluding token exchanges and redirects. `totalWait()` measures time
+  inside the sleeper. `elapsed()` covers the whole call through parsing or response handoff.
+- Each page has its own local call ID. A raw response or stream finishes at handoff. Later
+  reads, parsing and stream errors do not change that outcome.
+- Set either callback independently on the sync or async client, through `withOptions`, or
+  on `RequestOptions.builder()`. Passing `null` disables that callback. Callbacks run inline,
+  potentially on different threads for async calls. Keep them fast and thread-safe. Exceptions
+  from callbacks are ignored.
+
+Run the [offline example](openai-java-example/src/main/java/com/openai/example/RetryObserversExample.java)
+with `./gradlew :openai-java-example:run -Pexample=RetryObservers` to simulate a 429, a 503 and a successful response.
+
 ### Timeouts
 
 Requests time out after 10 minutes by default.

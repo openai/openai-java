@@ -49,25 +49,33 @@ class VersionServiceImpl internal constructor(private val clientOptions: ClientO
 
     override fun create(params: VersionCreateParams, requestOptions: RequestOptions): SkillVersion =
         // post /skills/{skill_id}/versions
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: VersionRetrieveParams,
         requestOptions: RequestOptions,
     ): SkillVersion =
         // get /skills/{skill_id}/versions/{version}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun list(params: VersionListParams, requestOptions: RequestOptions): VersionListPage =
         // get /skills/{skill_id}/versions
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: VersionDeleteParams,
         requestOptions: RequestOptions,
     ): DeletedSkillVersion =
         // delete /skills/{skill_id}/versions/{version}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         VersionService.WithRawResponse {
@@ -92,6 +100,12 @@ class VersionServiceImpl internal constructor(private val clientOptions: ClientO
             jsonHandler<SkillVersion>(clientOptions.jsonMapper)
 
         override fun create(
+            params: VersionCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<SkillVersion> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: VersionCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<SkillVersion> {
@@ -127,6 +141,12 @@ class VersionServiceImpl internal constructor(private val clientOptions: ClientO
             jsonHandler<SkillVersion>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: VersionRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<SkillVersion> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: VersionRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<SkillVersion> {
@@ -168,6 +188,12 @@ class VersionServiceImpl internal constructor(private val clientOptions: ClientO
         override fun list(
             params: VersionListParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<VersionListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
+            params: VersionListParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<VersionListPage> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -207,6 +233,12 @@ class VersionServiceImpl internal constructor(private val clientOptions: ClientO
             jsonHandler<DeletedSkillVersion>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: VersionDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<DeletedSkillVersion> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: VersionDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<DeletedSkillVersion> {

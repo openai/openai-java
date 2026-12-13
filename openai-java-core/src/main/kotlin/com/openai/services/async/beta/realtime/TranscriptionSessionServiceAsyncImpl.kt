@@ -47,7 +47,9 @@ internal constructor(private val clientOptions: ClientOptions) : TranscriptionSe
         requestOptions: RequestOptions,
     ): CompletableFuture<TranscriptionSession> =
         // post /realtime/transcription_sessions
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         TranscriptionSessionServiceAsync.WithRawResponse {
@@ -66,6 +68,12 @@ internal constructor(private val clientOptions: ClientOptions) : TranscriptionSe
             jsonHandler<TranscriptionSession>(clientOptions.jsonMapper)
 
         override fun create(
+            params: TranscriptionSessionCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<TranscriptionSession>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: TranscriptionSessionCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<TranscriptionSession>> {

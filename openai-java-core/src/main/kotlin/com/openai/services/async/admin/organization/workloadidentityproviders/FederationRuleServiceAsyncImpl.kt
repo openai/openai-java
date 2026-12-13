@@ -50,7 +50,9 @@ internal constructor(private val clientOptions: ClientOptions) : FederationRuleS
     ): CompletableFuture<FederationRule> =
         // post
         // /organization/workload_identity_providers/{workload_identity_provider_id}/federation_rules
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: FederationRuleRetrieveParams,
@@ -58,7 +60,9 @@ internal constructor(private val clientOptions: ClientOptions) : FederationRuleS
     ): CompletableFuture<FederationRule> =
         // get
         // /organization/workload_identity_providers/{workload_identity_provider_id}/federation_rules/{workload_identity_federation_rule_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: FederationRuleUpdateParams,
@@ -66,7 +70,9 @@ internal constructor(private val clientOptions: ClientOptions) : FederationRuleS
     ): CompletableFuture<FederationRule> =
         // post
         // /organization/workload_identity_providers/{workload_identity_provider_id}/federation_rules/{workload_identity_federation_rule_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: FederationRuleListParams,
@@ -74,7 +80,9 @@ internal constructor(private val clientOptions: ClientOptions) : FederationRuleS
     ): CompletableFuture<FederationRuleListPageAsync> =
         // get
         // /organization/workload_identity_providers/{workload_identity_provider_id}/federation_rules
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: FederationRuleDeleteParams,
@@ -82,7 +90,9 @@ internal constructor(private val clientOptions: ClientOptions) : FederationRuleS
     ): CompletableFuture<FederationRuleDeleted> =
         // delete
         // /organization/workload_identity_providers/{workload_identity_provider_id}/federation_rules/{workload_identity_federation_rule_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         FederationRuleServiceAsync.WithRawResponse {
@@ -101,6 +111,12 @@ internal constructor(private val clientOptions: ClientOptions) : FederationRuleS
             jsonHandler<FederationRule>(clientOptions.jsonMapper)
 
         override fun create(
+            params: FederationRuleCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<FederationRule>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: FederationRuleCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<FederationRule>> {
@@ -149,6 +165,12 @@ internal constructor(private val clientOptions: ClientOptions) : FederationRuleS
         override fun retrieve(
             params: FederationRuleRetrieveParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<FederationRule>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
+            params: FederationRuleRetrieveParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<FederationRule>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -193,6 +215,12 @@ internal constructor(private val clientOptions: ClientOptions) : FederationRuleS
             jsonHandler<FederationRule>(clientOptions.jsonMapper)
 
         override fun update(
+            params: FederationRuleUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<FederationRule>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: FederationRuleUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<FederationRule>> {
@@ -240,6 +268,12 @@ internal constructor(private val clientOptions: ClientOptions) : FederationRuleS
             jsonHandler<FederationRuleListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: FederationRuleListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<FederationRuleListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: FederationRuleListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<FederationRuleListPageAsync>> {
@@ -293,6 +327,12 @@ internal constructor(private val clientOptions: ClientOptions) : FederationRuleS
             jsonHandler<FederationRuleDeleted>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: FederationRuleDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<FederationRuleDeleted>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: FederationRuleDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<FederationRuleDeleted>> {

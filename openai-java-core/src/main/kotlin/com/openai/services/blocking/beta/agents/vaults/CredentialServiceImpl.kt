@@ -52,35 +52,45 @@ class CredentialServiceImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): Credential =
         // post /vaults/{vault_id}/credentials
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: CredentialRetrieveParams,
         requestOptions: RequestOptions,
     ): Credential =
         // get /vaults/{vault_id}/credentials/{credential_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: CredentialUpdateParams,
         requestOptions: RequestOptions,
     ): Credential =
         // post /vaults/{vault_id}/credentials/{credential_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(
         params: CredentialListParams,
         requestOptions: RequestOptions,
     ): CredentialListPage =
         // get /vaults/{vault_id}/credentials
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: CredentialDeleteParams,
         requestOptions: RequestOptions,
     ): CredentialDeleted =
         // delete /vaults/{vault_id}/credentials/{credential_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         CredentialService.WithRawResponse {
@@ -99,6 +109,12 @@ class CredentialServiceImpl internal constructor(private val clientOptions: Clie
             jsonHandler<Credential>(clientOptions.jsonMapper)
 
         override fun create(
+            params: CredentialCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Credential> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: CredentialCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Credential> {
@@ -135,6 +151,12 @@ class CredentialServiceImpl internal constructor(private val clientOptions: Clie
             jsonHandler<Credential>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: CredentialRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Credential> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: CredentialRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Credential> {
@@ -175,6 +197,12 @@ class CredentialServiceImpl internal constructor(private val clientOptions: Clie
             jsonHandler<Credential>(clientOptions.jsonMapper)
 
         override fun update(
+            params: CredentialUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Credential> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: CredentialUpdateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Credential> {
@@ -218,6 +246,12 @@ class CredentialServiceImpl internal constructor(private val clientOptions: Clie
         override fun list(
             params: CredentialListParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<CredentialListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
+            params: CredentialListParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<CredentialListPage> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -258,6 +292,12 @@ class CredentialServiceImpl internal constructor(private val clientOptions: Clie
             jsonHandler<CredentialDeleted>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: CredentialDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<CredentialDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: CredentialDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<CredentialDeleted> {

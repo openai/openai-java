@@ -46,14 +46,18 @@ class CompletionServiceImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): Completion =
         // post /completions
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun createStreaming(
         params: CompletionCreateParams,
         requestOptions: RequestOptions,
     ): StreamResponse<Completion> =
         // post /completions
-        withRawResponse().createStreaming(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().createStreaming(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         CompletionService.WithRawResponse {
@@ -72,6 +76,12 @@ class CompletionServiceImpl internal constructor(private val clientOptions: Clie
             jsonHandler<Completion>(clientOptions.jsonMapper)
 
         override fun create(
+            params: CompletionCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Completion> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: CompletionCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Completion> {
@@ -104,6 +114,12 @@ class CompletionServiceImpl internal constructor(private val clientOptions: Clie
             sseHandler(clientOptions.jsonMapper).mapJson<Completion>()
 
         override fun createStreaming(
+            params: CompletionCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<StreamResponse<Completion>> =
+            requestOptions.observeCall(clientOptions) { createStreamingRaw(params, it) }
+
+        private fun createStreamingRaw(
             params: CompletionCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<StreamResponse<Completion>> {

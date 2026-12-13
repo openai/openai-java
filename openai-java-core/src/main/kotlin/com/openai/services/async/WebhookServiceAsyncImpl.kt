@@ -68,49 +68,63 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): CompletableFuture<WebhookEndpointWithSecret> =
         // post /webhook_endpoints
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: WebhookRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<WebhookEndpoint> =
         // get /webhook_endpoints/{webhook_endpoint_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: WebhookUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<WebhookEndpoint> =
         // post /webhook_endpoints/{webhook_endpoint_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: WebhookListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<WebhookListPageAsync> =
         // get /webhook_endpoints
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: WebhookDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<DeletedWebhookEndpoint> =
         // delete /webhook_endpoints/{webhook_endpoint_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun rotateSecret(
         params: WebhookRotateSecretParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<WebhookEndpointWithSecret> =
         // post /webhook_endpoints/{webhook_endpoint_id}/rotate_secret
-        withRawResponse().rotateSecret(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().rotateSecret(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun test(
         params: WebhookTestParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<WebhookEndpointTestResult> =
         // post /webhook_endpoints/{webhook_endpoint_id}/test
-        withRawResponse().test(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().test(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         WebhookServiceAsync.WithRawResponse {
@@ -135,6 +149,12 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
             jsonHandler<WebhookEndpointWithSecret>(clientOptions.jsonMapper)
 
         override fun create(
+            params: WebhookCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<WebhookEndpointWithSecret>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: WebhookCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<WebhookEndpointWithSecret>> {
@@ -170,6 +190,12 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
             jsonHandler<WebhookEndpoint>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: WebhookRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<WebhookEndpoint>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: WebhookRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<WebhookEndpoint>> {
@@ -209,6 +235,12 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun update(
             params: WebhookUpdateParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<WebhookEndpoint>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: WebhookUpdateParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<WebhookEndpoint>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -245,6 +277,12 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
             jsonHandler<WebhookEndpointList>(clientOptions.jsonMapper)
 
         override fun list(
+            params: WebhookListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<WebhookListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: WebhookListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<WebhookListPageAsync>> {
@@ -289,6 +327,12 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun delete(
             params: WebhookDeleteParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<DeletedWebhookEndpoint>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
+            params: WebhookDeleteParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<DeletedWebhookEndpoint>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -327,6 +371,12 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun rotateSecret(
             params: WebhookRotateSecretParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<WebhookEndpointWithSecret>> =
+            requestOptions.observeCallAsync(clientOptions) { rotateSecretRaw(params, it) }
+
+        private fun rotateSecretRaw(
+            params: WebhookRotateSecretParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<WebhookEndpointWithSecret>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -363,6 +413,12 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
             jsonHandler<WebhookEndpointTestResult>(clientOptions.jsonMapper)
 
         override fun test(
+            params: WebhookTestParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<WebhookEndpointTestResult>> =
+            requestOptions.observeCallAsync(clientOptions) { testRaw(params, it) }
+
+        private fun testRaw(
             params: WebhookTestParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<WebhookEndpointTestResult>> {

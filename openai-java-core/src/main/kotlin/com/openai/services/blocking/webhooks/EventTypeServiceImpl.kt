@@ -36,7 +36,9 @@ class EventTypeServiceImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): WebhookEventTypeList =
         // get /webhook_event_types
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         EventTypeService.WithRawResponse {
@@ -55,6 +57,12 @@ class EventTypeServiceImpl internal constructor(private val clientOptions: Clien
             jsonHandler<WebhookEventTypeList>(clientOptions.jsonMapper)
 
         override fun list(
+            params: EventTypeListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<WebhookEventTypeList> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: EventTypeListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<WebhookEventTypeList> {

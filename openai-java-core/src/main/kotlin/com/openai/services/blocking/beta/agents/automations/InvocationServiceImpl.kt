@@ -49,21 +49,27 @@ class InvocationServiceImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): AutomationInvocation =
         // post /agents/automations/{automation_id}/invocations
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: InvocationRetrieveParams,
         requestOptions: RequestOptions,
     ): AutomationInvocation =
         // get /agents/automations/{automation_id}/invocations/{invocation_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun list(
         params: InvocationListParams,
         requestOptions: RequestOptions,
     ): InvocationListPage =
         // get /agents/automations/{automation_id}/invocations
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         InvocationService.WithRawResponse {
@@ -82,6 +88,12 @@ class InvocationServiceImpl internal constructor(private val clientOptions: Clie
             jsonHandler<AutomationInvocation>(clientOptions.jsonMapper)
 
         override fun create(
+            params: InvocationCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<AutomationInvocation> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: InvocationCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<AutomationInvocation> {
@@ -118,6 +130,12 @@ class InvocationServiceImpl internal constructor(private val clientOptions: Clie
             jsonHandler<AutomationInvocation>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: InvocationRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<AutomationInvocation> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: InvocationRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<AutomationInvocation> {
@@ -159,6 +177,12 @@ class InvocationServiceImpl internal constructor(private val clientOptions: Clie
             jsonHandler<InvocationListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: InvocationListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<InvocationListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: InvocationListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<InvocationListPage> {

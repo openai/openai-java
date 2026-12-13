@@ -40,14 +40,18 @@ class ServiceTierSettingServiceImpl internal constructor(private val clientOptio
         requestOptions: RequestOptions,
     ): ProjectServiceTierSettings =
         // get /organization/projects/{project_id}/service_tier_settings
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: ServiceTierSettingUpdateParams,
         requestOptions: RequestOptions,
     ): ProjectServiceTierSettings =
         // post /organization/projects/{project_id}/service_tier_settings
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ServiceTierSettingService.WithRawResponse {
@@ -66,6 +70,12 @@ class ServiceTierSettingServiceImpl internal constructor(private val clientOptio
             jsonHandler<ProjectServiceTierSettings>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: ServiceTierSettingRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ProjectServiceTierSettings> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ServiceTierSettingRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ProjectServiceTierSettings> {
@@ -105,6 +115,12 @@ class ServiceTierSettingServiceImpl internal constructor(private val clientOptio
             jsonHandler<ProjectServiceTierSettings>(clientOptions.jsonMapper)
 
         override fun update(
+            params: ServiceTierSettingUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ProjectServiceTierSettings> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: ServiceTierSettingUpdateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ProjectServiceTierSettings> {

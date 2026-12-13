@@ -54,25 +54,33 @@ class ThreadServiceImpl internal constructor(private val clientOptions: ClientOp
         requestOptions: RequestOptions,
     ): ChatKitThread =
         // get /chatkit/threads/{thread_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun list(params: ThreadListParams, requestOptions: RequestOptions): ThreadListPage =
         // get /chatkit/threads
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: ThreadDeleteParams,
         requestOptions: RequestOptions,
     ): ThreadDeleteResponse =
         // delete /chatkit/threads/{thread_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     override fun listItems(
         params: ThreadListItemsParams,
         requestOptions: RequestOptions,
     ): ThreadListItemsPage =
         // get /chatkit/threads/{thread_id}/items
-        withRawResponse().listItems(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().listItems(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ThreadService.WithRawResponse {
@@ -91,6 +99,12 @@ class ThreadServiceImpl internal constructor(private val clientOptions: ClientOp
             jsonHandler<ChatKitThread>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: ThreadRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ChatKitThread> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ThreadRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ChatKitThread> {
@@ -126,6 +140,12 @@ class ThreadServiceImpl internal constructor(private val clientOptions: ClientOp
             jsonHandler<ThreadListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: ThreadListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ThreadListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ThreadListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ThreadListPage> {
@@ -167,6 +187,12 @@ class ThreadServiceImpl internal constructor(private val clientOptions: ClientOp
         override fun delete(
             params: ThreadDeleteParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<ThreadDeleteResponse> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
+            params: ThreadDeleteParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<ThreadDeleteResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -201,6 +227,12 @@ class ThreadServiceImpl internal constructor(private val clientOptions: ClientOp
             jsonHandler<ChatKitThreadItemList>(clientOptions.jsonMapper)
 
         override fun listItems(
+            params: ThreadListItemsParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ThreadListItemsPage> =
+            requestOptions.observeCall(clientOptions) { listItemsRaw(params, it) }
+
+        private fun listItemsRaw(
             params: ThreadListItemsParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ThreadListItemsPage> {

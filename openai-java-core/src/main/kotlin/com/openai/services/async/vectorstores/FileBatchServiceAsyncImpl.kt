@@ -51,28 +51,36 @@ class FileBatchServiceAsyncImpl internal constructor(private val clientOptions: 
         requestOptions: RequestOptions,
     ): CompletableFuture<VectorStoreFileBatch> =
         // post /vector_stores/{vector_store_id}/file_batches
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: FileBatchRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<VectorStoreFileBatch> =
         // get /vector_stores/{vector_store_id}/file_batches/{batch_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun cancel(
         params: FileBatchCancelParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<VectorStoreFileBatch> =
         // post /vector_stores/{vector_store_id}/file_batches/{batch_id}/cancel
-        withRawResponse().cancel(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().cancel(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun listFiles(
         params: FileBatchListFilesParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<FileBatchListFilesPageAsync> =
         // get /vector_stores/{vector_store_id}/file_batches/{batch_id}/files
-        withRawResponse().listFiles(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().listFiles(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         FileBatchServiceAsync.WithRawResponse {
@@ -91,6 +99,12 @@ class FileBatchServiceAsyncImpl internal constructor(private val clientOptions: 
             jsonHandler<VectorStoreFileBatch>(clientOptions.jsonMapper)
 
         override fun create(
+            params: FileBatchCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<VectorStoreFileBatch>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: FileBatchCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<VectorStoreFileBatch>> {
@@ -130,6 +144,12 @@ class FileBatchServiceAsyncImpl internal constructor(private val clientOptions: 
             jsonHandler<VectorStoreFileBatch>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: FileBatchRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<VectorStoreFileBatch>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: FileBatchRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<VectorStoreFileBatch>> {
@@ -175,6 +195,12 @@ class FileBatchServiceAsyncImpl internal constructor(private val clientOptions: 
         override fun cancel(
             params: FileBatchCancelParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<VectorStoreFileBatch>> =
+            requestOptions.observeCallAsync(clientOptions) { cancelRaw(params, it) }
+
+        private fun cancelRaw(
+            params: FileBatchCancelParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<VectorStoreFileBatch>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -218,6 +244,12 @@ class FileBatchServiceAsyncImpl internal constructor(private val clientOptions: 
             jsonHandler<FileBatchListFilesPageResponse>(clientOptions.jsonMapper)
 
         override fun listFiles(
+            params: FileBatchListFilesParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<FileBatchListFilesPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listFilesRaw(params, it) }
+
+        private fun listFilesRaw(
             params: FileBatchListFilesParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<FileBatchListFilesPageAsync>> {

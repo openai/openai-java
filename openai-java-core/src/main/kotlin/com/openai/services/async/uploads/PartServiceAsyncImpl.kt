@@ -42,7 +42,9 @@ class PartServiceAsyncImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): CompletableFuture<UploadPart> =
         // post /uploads/{upload_id}/parts
-        withRawResponse().create(params, requestOptions).mapMultipartResponse { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).mapMultipartResponse { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         PartServiceAsync.WithRawResponse {
@@ -61,6 +63,12 @@ class PartServiceAsyncImpl internal constructor(private val clientOptions: Clien
             jsonHandler<UploadPart>(clientOptions.jsonMapper)
 
         override fun create(
+            params: PartCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<UploadPart>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: PartCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<UploadPart>> {

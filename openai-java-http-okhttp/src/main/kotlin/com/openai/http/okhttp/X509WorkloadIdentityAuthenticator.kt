@@ -2,8 +2,8 @@ package com.openai.http.okhttp
 
 import com.openai.core.ClientOptions
 import com.openai.core.RequestOptions
+import com.openai.core.http.DeferredDispatchHttpClient
 import com.openai.core.http.Headers
-import com.openai.core.http.HttpClient
 import com.openai.core.http.HttpRequest
 import com.openai.core.http.HttpRequestAuthenticator
 import com.openai.core.http.HttpResponse
@@ -185,10 +185,11 @@ internal class X509WorkloadIdentityAuthenticator(
 private class X509RefreshingHttpClient(
     private val delegate: OkHttpClient,
     private val authenticator: X509WorkloadIdentityAuthenticator,
-) : HttpClient, WebSocketClient {
+) : DeferredDispatchHttpClient, WebSocketClient {
 
     override fun execute(request: HttpRequest, requestOptions: RequestOptions): HttpResponse {
         val authenticated = authenticator.authenticateForBoundTransport(request)
+        requestOptions.dispatch()
         return checkResponse(authenticated, delegate.execute(authenticated, requestOptions))
     }
 
@@ -198,7 +199,10 @@ private class X509RefreshingHttpClient(
     ): CompletableFuture<HttpResponse> =
         authenticator.authenticateForBoundTransportAsync(request).thenCompose { authenticated ->
             request.body
-                .beforeMultipartTransport { delegate.executeAsync(authenticated, requestOptions) }
+                .beforeMultipartTransport {
+                    requestOptions.dispatch()
+                    delegate.executeAsync(authenticated, requestOptions)
+                }
                 .thenApply { response -> checkResponse(authenticated, response) }
         }
 

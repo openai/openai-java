@@ -61,35 +61,45 @@ internal constructor(private val clientOptions: ClientOptions) :
         requestOptions: RequestOptions,
     ): CompletableFuture<WorkloadIdentityProvider> =
         // post /organization/workload_identity_providers
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: WorkloadIdentityProviderRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<WorkloadIdentityProvider> =
         // get /organization/workload_identity_providers/{workload_identity_provider_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: WorkloadIdentityProviderUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<WorkloadIdentityProvider> =
         // post /organization/workload_identity_providers/{workload_identity_provider_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: WorkloadIdentityProviderListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<WorkloadIdentityProviderListPageAsync> =
         // get /organization/workload_identity_providers
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: WorkloadIdentityProviderDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<WorkloadIdentityProviderDeleted> =
         // delete /organization/workload_identity_providers/{workload_identity_provider_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         WorkloadIdentityProviderServiceAsync.WithRawResponse {
@@ -114,6 +124,12 @@ internal constructor(private val clientOptions: ClientOptions) :
             jsonHandler<WorkloadIdentityProvider>(clientOptions.jsonMapper)
 
         override fun create(
+            params: WorkloadIdentityProviderCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<WorkloadIdentityProvider>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: WorkloadIdentityProviderCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<WorkloadIdentityProvider>> {
@@ -149,6 +165,12 @@ internal constructor(private val clientOptions: ClientOptions) :
             jsonHandler<WorkloadIdentityProvider>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: WorkloadIdentityProviderRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<WorkloadIdentityProvider>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: WorkloadIdentityProviderRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<WorkloadIdentityProvider>> {
@@ -193,6 +215,12 @@ internal constructor(private val clientOptions: ClientOptions) :
             jsonHandler<WorkloadIdentityProvider>(clientOptions.jsonMapper)
 
         override fun update(
+            params: WorkloadIdentityProviderUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<WorkloadIdentityProvider>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: WorkloadIdentityProviderUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<WorkloadIdentityProvider>> {
@@ -240,6 +268,12 @@ internal constructor(private val clientOptions: ClientOptions) :
         override fun list(
             params: WorkloadIdentityProviderListParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<WorkloadIdentityProviderListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
+            params: WorkloadIdentityProviderListParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<WorkloadIdentityProviderListPageAsync>> {
             val request =
                 HttpRequest.builder()
@@ -282,6 +316,12 @@ internal constructor(private val clientOptions: ClientOptions) :
             jsonHandler<WorkloadIdentityProviderDeleted>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: WorkloadIdentityProviderDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<WorkloadIdentityProviderDeleted>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: WorkloadIdentityProviderDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<WorkloadIdentityProviderDeleted>> {

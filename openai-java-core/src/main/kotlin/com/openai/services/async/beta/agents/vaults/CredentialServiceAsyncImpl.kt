@@ -53,35 +53,45 @@ class CredentialServiceAsyncImpl internal constructor(private val clientOptions:
         requestOptions: RequestOptions,
     ): CompletableFuture<Credential> =
         // post /vaults/{vault_id}/credentials
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: CredentialRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Credential> =
         // get /vaults/{vault_id}/credentials/{credential_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: CredentialUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Credential> =
         // post /vaults/{vault_id}/credentials/{credential_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: CredentialListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<CredentialListPageAsync> =
         // get /vaults/{vault_id}/credentials
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: CredentialDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<CredentialDeleted> =
         // delete /vaults/{vault_id}/credentials/{credential_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         CredentialServiceAsync.WithRawResponse {
@@ -100,6 +110,12 @@ class CredentialServiceAsyncImpl internal constructor(private val clientOptions:
             jsonHandler<Credential>(clientOptions.jsonMapper)
 
         override fun create(
+            params: CredentialCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Credential>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: CredentialCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Credential>> {
@@ -139,6 +155,12 @@ class CredentialServiceAsyncImpl internal constructor(private val clientOptions:
             jsonHandler<Credential>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: CredentialRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Credential>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: CredentialRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Credential>> {
@@ -182,6 +204,12 @@ class CredentialServiceAsyncImpl internal constructor(private val clientOptions:
             jsonHandler<Credential>(clientOptions.jsonMapper)
 
         override fun update(
+            params: CredentialUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Credential>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: CredentialUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Credential>> {
@@ -228,6 +256,12 @@ class CredentialServiceAsyncImpl internal constructor(private val clientOptions:
         override fun list(
             params: CredentialListParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<CredentialListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
+            params: CredentialListParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<CredentialListPageAsync>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -272,6 +306,12 @@ class CredentialServiceAsyncImpl internal constructor(private val clientOptions:
             jsonHandler<CredentialDeleted>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: CredentialDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<CredentialDeleted>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: CredentialDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<CredentialDeleted>> {

@@ -49,16 +49,19 @@ class CompletionServiceAsyncImpl internal constructor(private val clientOptions:
         requestOptions: RequestOptions,
     ): CompletableFuture<Completion> =
         // post /completions
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun createStreaming(
         params: CompletionCreateParams,
         requestOptions: RequestOptions,
     ): AsyncStreamResponse<Completion> =
         // post /completions
-        withRawResponse()
-            .createStreaming(params, requestOptions)
-            .thenApply { it.parse() }
+        requestOptions
+            .observeCallAsync(clientOptions) { requestOptions ->
+                withRawResponse().createStreaming(params, requestOptions).thenApply { it.parse() }
+            }
             .toAsync(clientOptions.streamHandlerExecutor)
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -78,6 +81,12 @@ class CompletionServiceAsyncImpl internal constructor(private val clientOptions:
             jsonHandler<Completion>(clientOptions.jsonMapper)
 
         override fun create(
+            params: CompletionCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Completion>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: CompletionCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Completion>> {
@@ -113,6 +122,12 @@ class CompletionServiceAsyncImpl internal constructor(private val clientOptions:
             sseHandler(clientOptions.jsonMapper).mapJson<Completion>()
 
         override fun createStreaming(
+            params: CompletionCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<StreamResponse<Completion>>> =
+            requestOptions.observeCallAsync(clientOptions) { createStreamingRaw(params, it) }
+
+        private fun createStreamingRaw(
             params: CompletionCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<StreamResponse<Completion>>> {

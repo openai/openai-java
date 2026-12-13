@@ -42,7 +42,9 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
 
     override fun list(params: SessionListParams, requestOptions: RequestOptions): SessionListPage =
         // get /agents/history_stores/{store_id}/sessions
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SessionService.WithRawResponse {
@@ -61,6 +63,12 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
             jsonHandler<SessionListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: SessionListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<SessionListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: SessionListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<SessionListPage> {

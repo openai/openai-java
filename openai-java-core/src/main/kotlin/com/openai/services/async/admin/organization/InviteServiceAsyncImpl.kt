@@ -46,28 +46,36 @@ class InviteServiceAsyncImpl internal constructor(private val clientOptions: Cli
         requestOptions: RequestOptions,
     ): CompletableFuture<Invite> =
         // post /organization/invites
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: InviteRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Invite> =
         // get /organization/invites/{invite_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: InviteListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<InviteListPageAsync> =
         // get /organization/invites
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: InviteDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<InviteDeleteResponse> =
         // delete /organization/invites/{invite_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         InviteServiceAsync.WithRawResponse {
@@ -85,6 +93,12 @@ class InviteServiceAsyncImpl internal constructor(private val clientOptions: Cli
         private val createHandler: Handler<Invite> = jsonHandler<Invite>(clientOptions.jsonMapper)
 
         override fun create(
+            params: InviteCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Invite>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: InviteCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Invite>> {
@@ -119,6 +133,12 @@ class InviteServiceAsyncImpl internal constructor(private val clientOptions: Cli
         private val retrieveHandler: Handler<Invite> = jsonHandler<Invite>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: InviteRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Invite>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: InviteRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Invite>> {
@@ -156,6 +176,12 @@ class InviteServiceAsyncImpl internal constructor(private val clientOptions: Cli
             jsonHandler<InviteListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: InviteListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<InviteListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: InviteListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<InviteListPageAsync>> {
@@ -198,6 +224,12 @@ class InviteServiceAsyncImpl internal constructor(private val clientOptions: Cli
             jsonHandler<InviteDeleteResponse>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: InviteDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<InviteDeleteResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: InviteDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<InviteDeleteResponse>> {

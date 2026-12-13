@@ -52,25 +52,33 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
         requestOptions: RequestOptions,
     ): FileCreateResponse =
         // post /containers/{container_id}/files
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: FileRetrieveParams,
         requestOptions: RequestOptions,
     ): FileRetrieveResponse =
         // get /containers/{container_id}/files/{file_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun list(params: FileListParams, requestOptions: RequestOptions): FileListPage =
         // get /containers/{container_id}/files
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: FileDeleteParams,
         requestOptions: RequestOptions,
     ): FileDeleteResponse =
         // delete /containers/{container_id}/files/{file_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         FileService.WithRawResponse {
@@ -95,6 +103,12 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<FileCreateResponse>(clientOptions.jsonMapper)
 
         override fun create(
+            params: FileCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FileCreateResponse> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: FileCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FileCreateResponse> {
@@ -130,6 +144,12 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<FileRetrieveResponse>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: FileRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FileRetrieveResponse> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: FileRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FileRetrieveResponse> {
@@ -171,6 +191,12 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun list(
             params: FileListParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<FileListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
+            params: FileListParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<FileListPage> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -210,6 +236,12 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<FileDeleteResponse>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: FileDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FileDeleteResponse> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: FileDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FileDeleteResponse> {

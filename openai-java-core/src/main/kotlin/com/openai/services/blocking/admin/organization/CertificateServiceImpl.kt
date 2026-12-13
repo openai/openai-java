@@ -52,49 +52,63 @@ class CertificateServiceImpl internal constructor(private val clientOptions: Cli
         requestOptions: RequestOptions,
     ): Certificate =
         // post /organization/certificates
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: CertificateRetrieveParams,
         requestOptions: RequestOptions,
     ): Certificate =
         // get /organization/certificates/{certificate_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: CertificateUpdateParams,
         requestOptions: RequestOptions,
     ): Certificate =
         // post /organization/certificates/{certificate_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(
         params: CertificateListParams,
         requestOptions: RequestOptions,
     ): CertificateListPage =
         // get /organization/certificates
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: CertificateDeleteParams,
         requestOptions: RequestOptions,
     ): CertificateDeleteResponse =
         // delete /organization/certificates/{certificate_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     override fun activate(
         params: CertificateActivateParams,
         requestOptions: RequestOptions,
     ): CertificateActivatePage =
         // post /organization/certificates/activate
-        withRawResponse().activate(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().activate(params, requestOptions).parse()
+        }
 
     override fun deactivate(
         params: CertificateDeactivateParams,
         requestOptions: RequestOptions,
     ): CertificateDeactivatePage =
         // post /organization/certificates/deactivate
-        withRawResponse().deactivate(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().deactivate(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         CertificateService.WithRawResponse {
@@ -113,6 +127,12 @@ class CertificateServiceImpl internal constructor(private val clientOptions: Cli
             jsonHandler<Certificate>(clientOptions.jsonMapper)
 
         override fun create(
+            params: CertificateCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Certificate> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: CertificateCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Certificate> {
@@ -145,6 +165,12 @@ class CertificateServiceImpl internal constructor(private val clientOptions: Cli
             jsonHandler<Certificate>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: CertificateRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Certificate> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: CertificateRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Certificate> {
@@ -181,6 +207,12 @@ class CertificateServiceImpl internal constructor(private val clientOptions: Cli
         override fun update(
             params: CertificateUpdateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<Certificate> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: CertificateUpdateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<Certificate> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -214,6 +246,12 @@ class CertificateServiceImpl internal constructor(private val clientOptions: Cli
             jsonHandler<CertificateListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: CertificateListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<CertificateListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: CertificateListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<CertificateListPage> {
@@ -254,6 +292,12 @@ class CertificateServiceImpl internal constructor(private val clientOptions: Cli
         override fun delete(
             params: CertificateDeleteParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<CertificateDeleteResponse> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
+            params: CertificateDeleteParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<CertificateDeleteResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -287,6 +331,12 @@ class CertificateServiceImpl internal constructor(private val clientOptions: Cli
             jsonHandler<CertificateActivatePageResponse>(clientOptions.jsonMapper)
 
         override fun activate(
+            params: CertificateActivateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<CertificateActivatePage> =
+            requestOptions.observeCall(clientOptions) { activateRaw(params, it) }
+
+        private fun activateRaw(
             params: CertificateActivateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<CertificateActivatePage> {
@@ -326,6 +376,12 @@ class CertificateServiceImpl internal constructor(private val clientOptions: Cli
             jsonHandler<CertificateDeactivatePageResponse>(clientOptions.jsonMapper)
 
         override fun deactivate(
+            params: CertificateDeactivateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<CertificateDeactivatePage> =
+            requestOptions.observeCall(clientOptions) { deactivateRaw(params, it) }
+
+        private fun deactivateRaw(
             params: CertificateDeactivateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<CertificateDeactivatePage> {

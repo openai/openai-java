@@ -45,7 +45,9 @@ internal constructor(private val clientOptions: ClientOptions) :
         requestOptions: RequestOptions,
     ): CompletableFuture<ContentProvenanceCheck> =
         // post /content_provenance_checks
-        withRawResponse().create(params, requestOptions).mapMultipartResponse { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).mapMultipartResponse { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ContentProvenanceCheckServiceAsync.WithRawResponse {
@@ -64,6 +66,12 @@ internal constructor(private val clientOptions: ClientOptions) :
             jsonHandler<ContentProvenanceCheck>(clientOptions.jsonMapper)
 
         override fun create(
+            params: ContentProvenanceCheckCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ContentProvenanceCheck>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ContentProvenanceCheckCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ContentProvenanceCheck>> {

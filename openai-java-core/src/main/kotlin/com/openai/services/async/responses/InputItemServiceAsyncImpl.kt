@@ -41,7 +41,9 @@ class InputItemServiceAsyncImpl internal constructor(private val clientOptions: 
         requestOptions: RequestOptions,
     ): CompletableFuture<InputItemListPageAsync> =
         // get /responses/{response_id}/input_items
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         InputItemServiceAsync.WithRawResponse {
@@ -60,6 +62,12 @@ class InputItemServiceAsyncImpl internal constructor(private val clientOptions: 
             jsonHandler<ResponseItemList>(clientOptions.jsonMapper)
 
         override fun list(
+            params: InputItemListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<InputItemListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: InputItemListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<InputItemListPageAsync>> {

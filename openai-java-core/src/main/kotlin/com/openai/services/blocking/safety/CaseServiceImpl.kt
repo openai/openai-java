@@ -34,7 +34,9 @@ class CaseServiceImpl internal constructor(private val clientOptions: ClientOpti
 
     override fun retrieve(params: CaseRetrieveParams, requestOptions: RequestOptions): SafetyCase =
         // get /safety/cases/{id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         CaseService.WithRawResponse {
@@ -53,6 +55,12 @@ class CaseServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<SafetyCase>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: CaseRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<SafetyCase> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: CaseRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<SafetyCase> {

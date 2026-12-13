@@ -45,17 +45,20 @@ class EventServiceImpl internal constructor(private val clientOptions: ClientOpt
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): EventService =
         EventServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
-    override fun create(params: EventCreateParams, requestOptions: RequestOptions) {
+    override fun create(params: EventCreateParams, requestOptions: RequestOptions) =
         // post /agents/sessions/{session_id}/events
-        withRawResponse().create(params, requestOptions).close()
-    }
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).close()
+        }
 
     override fun streamStreaming(
         params: EventStreamParams,
         requestOptions: RequestOptions,
     ): StreamResponse<AgentSessionEvent> =
         // get /agents/sessions/{session_id}/events
-        withRawResponse().streamStreaming(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().streamStreaming(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         EventService.WithRawResponse {
@@ -73,6 +76,11 @@ class EventServiceImpl internal constructor(private val clientOptions: ClientOpt
         private val createHandler: Handler<Void?> = emptyHandler()
 
         override fun create(
+            params: EventCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponse = requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: EventCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponse {
@@ -107,6 +115,12 @@ class EventServiceImpl internal constructor(private val clientOptions: ClientOpt
                 .mapJson<AgentSessionEvent>()
 
         override fun streamStreaming(
+            params: EventStreamParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<StreamResponse<AgentSessionEvent>> =
+            requestOptions.observeCall(clientOptions) { streamStreamingRaw(params, it) }
+
+        private fun streamStreamingRaw(
             params: EventStreamParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<StreamResponse<AgentSessionEvent>> {

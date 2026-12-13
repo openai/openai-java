@@ -58,35 +58,45 @@ class HistoryStoreServiceImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): HistoryStore =
         // post /agents/history_stores
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: HistoryStoreRetrieveParams,
         requestOptions: RequestOptions,
     ): HistoryStore =
         // get /agents/history_stores/{store_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: HistoryStoreUpdateParams,
         requestOptions: RequestOptions,
     ): HistoryStore =
         // post /agents/history_stores/{store_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(
         params: HistoryStoreListParams,
         requestOptions: RequestOptions,
     ): HistoryStoreListPage =
         // get /agents/history_stores
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: HistoryStoreDeleteParams,
         requestOptions: RequestOptions,
     ): HistoryStoreDeleted =
         // delete /agents/history_stores/{store_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         HistoryStoreService.WithRawResponse {
@@ -111,6 +121,12 @@ class HistoryStoreServiceImpl internal constructor(private val clientOptions: Cl
             jsonHandler<HistoryStore>(clientOptions.jsonMapper)
 
         override fun create(
+            params: HistoryStoreCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<HistoryStore> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: HistoryStoreCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<HistoryStore> {
@@ -144,6 +160,12 @@ class HistoryStoreServiceImpl internal constructor(private val clientOptions: Cl
             jsonHandler<HistoryStore>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: HistoryStoreRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<HistoryStore> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: HistoryStoreRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<HistoryStore> {
@@ -181,6 +203,12 @@ class HistoryStoreServiceImpl internal constructor(private val clientOptions: Cl
         override fun update(
             params: HistoryStoreUpdateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<HistoryStore> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: HistoryStoreUpdateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<HistoryStore> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -215,6 +243,12 @@ class HistoryStoreServiceImpl internal constructor(private val clientOptions: Cl
             jsonHandler<HistoryStoreListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: HistoryStoreListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<HistoryStoreListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: HistoryStoreListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<HistoryStoreListPage> {
@@ -254,6 +288,12 @@ class HistoryStoreServiceImpl internal constructor(private val clientOptions: Cl
             jsonHandler<HistoryStoreDeleted>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: HistoryStoreDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<HistoryStoreDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: HistoryStoreDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<HistoryStoreDeleted> {

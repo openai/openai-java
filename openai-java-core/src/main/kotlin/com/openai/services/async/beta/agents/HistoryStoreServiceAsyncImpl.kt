@@ -59,35 +59,45 @@ class HistoryStoreServiceAsyncImpl internal constructor(private val clientOption
         requestOptions: RequestOptions,
     ): CompletableFuture<HistoryStore> =
         // post /agents/history_stores
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: HistoryStoreRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<HistoryStore> =
         // get /agents/history_stores/{store_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: HistoryStoreUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<HistoryStore> =
         // post /agents/history_stores/{store_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: HistoryStoreListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<HistoryStoreListPageAsync> =
         // get /agents/history_stores
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: HistoryStoreDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<HistoryStoreDeleted> =
         // delete /agents/history_stores/{store_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         HistoryStoreServiceAsync.WithRawResponse {
@@ -112,6 +122,12 @@ class HistoryStoreServiceAsyncImpl internal constructor(private val clientOption
             jsonHandler<HistoryStore>(clientOptions.jsonMapper)
 
         override fun create(
+            params: HistoryStoreCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<HistoryStore>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: HistoryStoreCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<HistoryStore>> {
@@ -148,6 +164,12 @@ class HistoryStoreServiceAsyncImpl internal constructor(private val clientOption
             jsonHandler<HistoryStore>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: HistoryStoreRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<HistoryStore>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: HistoryStoreRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<HistoryStore>> {
@@ -188,6 +210,12 @@ class HistoryStoreServiceAsyncImpl internal constructor(private val clientOption
         override fun update(
             params: HistoryStoreUpdateParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<HistoryStore>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
+            params: HistoryStoreUpdateParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<HistoryStore>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -225,6 +253,12 @@ class HistoryStoreServiceAsyncImpl internal constructor(private val clientOption
             jsonHandler<HistoryStoreListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
+            params: HistoryStoreListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<HistoryStoreListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: HistoryStoreListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<HistoryStoreListPageAsync>> {
@@ -268,6 +302,12 @@ class HistoryStoreServiceAsyncImpl internal constructor(private val clientOption
             jsonHandler<HistoryStoreDeleted>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: HistoryStoreDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<HistoryStoreDeleted>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: HistoryStoreDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<HistoryStoreDeleted>> {

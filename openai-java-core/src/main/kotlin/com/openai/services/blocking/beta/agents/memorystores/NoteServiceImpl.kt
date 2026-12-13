@@ -48,26 +48,36 @@ class NoteServiceImpl internal constructor(private val clientOptions: ClientOpti
 
     override fun create(params: NoteCreateParams, requestOptions: RequestOptions): MemoryNote =
         // post /agents/memory_stores/{store_id}/notes
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(params: NoteRetrieveParams, requestOptions: RequestOptions): MemoryNote =
         // get /agents/memory_stores/{store_id}/notes/{note_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(params: NoteUpdateParams, requestOptions: RequestOptions): MemoryNote =
         // post /agents/memory_stores/{store_id}/notes/{note_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(params: NoteListParams, requestOptions: RequestOptions): NoteListPage =
         // get /agents/memory_stores/{store_id}/notes
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: NoteDeleteParams,
         requestOptions: RequestOptions,
     ): MemoryNoteDeleted =
         // delete /agents/memory_stores/{store_id}/notes/{note_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         NoteService.WithRawResponse {
@@ -86,6 +96,12 @@ class NoteServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<MemoryNote>(clientOptions.jsonMapper)
 
         override fun create(
+            params: NoteCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<MemoryNote> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: NoteCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<MemoryNote> {
@@ -122,6 +138,12 @@ class NoteServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<MemoryNote>(clientOptions.jsonMapper)
 
         override fun retrieve(
+            params: NoteRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<MemoryNote> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: NoteRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<MemoryNote> {
@@ -163,6 +185,12 @@ class NoteServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<MemoryNote>(clientOptions.jsonMapper)
 
         override fun update(
+            params: NoteUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<MemoryNote> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: NoteUpdateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<MemoryNote> {
@@ -207,6 +235,12 @@ class NoteServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun list(
             params: NoteListParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<NoteListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
+            params: NoteListParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<NoteListPage> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -247,6 +281,12 @@ class NoteServiceImpl internal constructor(private val clientOptions: ClientOpti
             jsonHandler<MemoryNoteDeleted>(clientOptions.jsonMapper)
 
         override fun delete(
+            params: NoteDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<MemoryNoteDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: NoteDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<MemoryNoteDeleted> {
