@@ -361,9 +361,17 @@ private constructor(
             @JvmField
             val GPT_5_1_CODEX_MAX = of("gpt-5.1-codex-max")
 
-            @JvmField val GPT_DAYBREAK_BLUE_LATEST = of("gpt-daybreak-blue-latest")
+            @Deprecated(
+                "The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated. For organizations with an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit model ID available to your project. For response creation requests, choose an access_programs.cyber value compatible with the model and your approved access. See https://developers.openai.com/api/docs/guides/daybreak."
+            )
+            @JvmField
+            val GPT_DAYBREAK_BLUE_LATEST = of("gpt-daybreak-blue-latest")
 
-            @JvmField val GPT_DAYBREAK_RED_LATEST = of("gpt-daybreak-red-latest")
+            @Deprecated(
+                "The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated. For organizations with an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit model ID available to your project. For response creation requests, choose an access_programs.cyber value compatible with the model and your approved access. See https://developers.openai.com/api/docs/guides/daybreak."
+            )
+            @JvmField
+            val GPT_DAYBREAK_RED_LATEST = of("gpt-daybreak-red-latest")
 
             @JvmField val GPT_5_6_CYBER = of("gpt-5.6-cyber")
 
@@ -452,7 +460,13 @@ private constructor(
                 "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             GPT_5_1_CODEX_MAX,
+            @Deprecated(
+                "The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated. For organizations with an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit model ID available to your project. For response creation requests, choose an access_programs.cyber value compatible with the model and your approved access. See https://developers.openai.com/api/docs/guides/daybreak."
+            )
             GPT_DAYBREAK_BLUE_LATEST,
+            @Deprecated(
+                "The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated. For organizations with an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit model ID available to your project. For response creation requests, choose an access_programs.cyber value compatible with the model and your approved access. See https://developers.openai.com/api/docs/guides/daybreak."
+            )
             GPT_DAYBREAK_RED_LATEST,
             GPT_5_6_CYBER,
             GPT_6_CYBER,
@@ -536,7 +550,13 @@ private constructor(
                 "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             GPT_5_1_CODEX_MAX,
+            @Deprecated(
+                "The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated. For organizations with an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit model ID available to your project. For response creation requests, choose an access_programs.cyber value compatible with the model and your approved access. See https://developers.openai.com/api/docs/guides/daybreak."
+            )
             GPT_DAYBREAK_BLUE_LATEST,
+            @Deprecated(
+                "The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated. For organizations with an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit model ID available to your project. For response creation requests, choose an access_programs.cyber value compatible with the model and your approved access. See https://developers.openai.com/api/docs/guides/daybreak."
+            )
             GPT_DAYBREAK_RED_LATEST,
             GPT_5_6_CYBER,
             GPT_6_CYBER,
