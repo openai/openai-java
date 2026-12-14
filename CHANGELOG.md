@@ -1,5 +1,22 @@
 # Changelog
 
+## [5.4.0](https://github.com/openai/openai-java/compare/v5.3.0...v5.4.0) (2026-12-14)
+
+
+### Features
+
+* **api:** add organization and project text watermarking settings ([#1515](https://github.com/openai/openai-java/issues/1515)) ([ac542a0](https://github.com/openai/openai-java/commit/ac542a071210504cb5d4e3e198219e44eb935cd6))
+
+
+### Bug Fixes
+
+* **api:** document two deprecated Responses model aliases ([#1530](https://github.com/openai/openai-java/issues/1530)) ([ad340ca](https://github.com/openai/openai-java/commit/ad340ca9f80e9d410ecfbd417866b091c59ff2b0))
+
+
+### Chores
+
+* **api:** use native constants for additional fixed schema values ([#1528](https://github.com/openai/openai-java/issues/1528)) ([c178448](https://github.com/openai/openai-java/commit/c17844891fdc20202b710015f95596b72d9458b5))
+
 ## [5.3.0](https://github.com/openai/openai-java/compare/v5.2.0...v5.3.0) (2026-12-14)
 
 
