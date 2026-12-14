@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.3.0](https://github.com/openai/openai-java/compare/v5.2.0...v5.3.0) (2026-12-14)
+
+
+### Features
+
+* **api:** observe retry waits and final call outcomes in Java ([#1521](https://github.com/openai/openai-java/issues/1521)) ([0aff775](https://github.com/openai/openai-java/commit/0aff7759ce3b7c0fe58fb7c8bef5d27cfda7f317))
+
 ## [5.2.0](https://github.com/openai/openai-java/compare/v5.1.0...v5.2.0) (2026-12-12)
 
 
