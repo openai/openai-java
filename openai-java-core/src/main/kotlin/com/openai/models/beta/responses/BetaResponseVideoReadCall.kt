@@ -79,7 +79,7 @@ private constructor(
         execution,
         fileId,
         frames,
-        modalities,
+        modalities.map { it.toImmutable() },
         startSeconds,
         videoId,
         mutableMapOf(),

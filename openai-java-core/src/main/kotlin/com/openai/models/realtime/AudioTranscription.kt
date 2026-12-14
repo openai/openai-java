@@ -44,7 +44,15 @@ private constructor(
         languages: JsonField<List<String>> = JsonMissing.of(),
         @JsonProperty("model") @ExcludeMissing model: JsonField<Model> = JsonMissing.of(),
         @JsonProperty("prompt") @ExcludeMissing prompt: JsonField<String> = JsonMissing.of(),
-    ) : this(delay, keywords, language, languages, model, prompt, mutableMapOf())
+    ) : this(
+        delay,
+        keywords.map { it.toImmutable() },
+        language,
+        languages.map { it.toImmutable() },
+        model,
+        prompt,
+        mutableMapOf(),
+    )
 
     /**
      * Controls how long the model waits before emitting transcription text. Higher values can

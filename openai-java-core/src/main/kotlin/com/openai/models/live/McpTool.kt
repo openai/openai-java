@@ -81,7 +81,7 @@ private constructor(
         @JsonProperty("tunnel_id") @ExcludeMissing tunnelId: JsonField<String> = JsonMissing.of(),
     ) : this(
         type,
-        allowedCallers,
+        allowedCallers.map { it.toImmutable() },
         allowedTools,
         authorization,
         connectorId,

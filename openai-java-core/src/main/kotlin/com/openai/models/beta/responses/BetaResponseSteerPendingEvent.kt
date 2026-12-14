@@ -62,7 +62,15 @@ private constructor(
         @JsonProperty("steer") @ExcludeMissing steer: JsonField<Steer> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
         @JsonProperty("stream_id") @ExcludeMissing streamId: JsonField<String> = JsonMissing.of(),
-    ) : this(reason, requiredInput, sequenceNumber, steer, type, streamId, mutableMapOf())
+    ) : this(
+        reason,
+        requiredInput.map { it.toImmutable() },
+        sequenceNumber,
+        steer,
+        type,
+        streamId,
+        mutableMapOf(),
+    )
 
     /**
      * An extensible enum describing why accepted steering input is still queued. Clients should

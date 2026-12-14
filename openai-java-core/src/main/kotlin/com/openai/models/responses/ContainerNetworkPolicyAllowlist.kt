@@ -38,7 +38,12 @@ private constructor(
         @JsonProperty("domain_secrets")
         @ExcludeMissing
         domainSecrets: JsonField<List<ContainerNetworkPolicyDomainSecret>> = JsonMissing.of(),
-    ) : this(allowedDomains, type, domainSecrets, mutableMapOf())
+    ) : this(
+        allowedDomains.map { it.toImmutable() },
+        type,
+        domainSecrets.map { it.toImmutable() },
+        mutableMapOf(),
+    )
 
     /**
      * A list of allowed domains when type is `allowlist`. The schema requires this property.

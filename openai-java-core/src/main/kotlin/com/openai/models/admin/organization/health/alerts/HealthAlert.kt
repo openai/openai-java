@@ -78,7 +78,7 @@ private constructor(
         occurredAt,
         type,
         window,
-        groupBy,
+        groupBy.map { it.toImmutable() },
         mutableMapOf(),
     )
 

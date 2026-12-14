@@ -56,7 +56,7 @@ private constructor(
     ) : this(
         contentIndex,
         itemId,
-        logprobs,
+        logprobs.map { it.toImmutable() },
         outputIndex,
         sequenceNumber,
         text,
@@ -547,7 +547,7 @@ private constructor(
             @JsonProperty("top_logprobs")
             @ExcludeMissing
             topLogprobs: JsonField<List<TopLogprob>> = JsonMissing.of(),
-        ) : this(token, logprob, topLogprobs, mutableMapOf())
+        ) : this(token, logprob, topLogprobs.map { it.toImmutable() }, mutableMapOf())
 
         /**
          * A possible text token. The schema requires this property. Returns empty if the JSON

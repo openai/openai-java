@@ -50,7 +50,16 @@ private constructor(
         @ExcludeMissing
         systemFingerprint: JsonField<String> = JsonMissing.of(),
         @JsonProperty("usage") @ExcludeMissing usage: JsonField<CompletionUsage> = JsonMissing.of(),
-    ) : this(id, choices, created, model, object_, systemFingerprint, usage, mutableMapOf())
+    ) : this(
+        id,
+        choices.map { it.toImmutable() },
+        created,
+        model,
+        object_,
+        systemFingerprint,
+        usage,
+        mutableMapOf(),
+    )
 
     /**
      * A unique identifier for the completion. The schema requires this property. Returns empty if

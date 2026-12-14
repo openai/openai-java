@@ -49,7 +49,16 @@ private constructor(
         status: JsonField<AgentOutputItemStatus> = JsonMissing.of(),
         @JsonProperty("turn_id") @ExcludeMissing turnId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, content, phase, role, status, turnId, type, mutableMapOf())
+    ) : this(
+        id,
+        content.map { it.toImmutable() },
+        phase,
+        role,
+        status,
+        turnId,
+        type,
+        mutableMapOf(),
+    )
 
     /**
      * The ID of the message. The schema requires this property. Returns empty if the JSON property

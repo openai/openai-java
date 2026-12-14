@@ -51,7 +51,7 @@ private constructor(
         @JsonProperty("has_more") @ExcludeMissing hasMore: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("last_id") @ExcludeMissing lastId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("object") @ExcludeMissing object_: JsonValue = JsonMissing.of(),
-    ) : this(data, firstId, hasMore, lastId, object_, mutableMapOf())
+    ) : this(data.map { it.toImmutable() }, firstId, hasMore, lastId, object_, mutableMapOf())
 
     /**
      * A list of items The schema requires this property. Returns empty if the JSON property is
@@ -2335,7 +2335,15 @@ private constructor(
                 @ExcludeMissing
                 threadId: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-            ) : this(id, createdAt, object_, tasks, threadId, type, mutableMapOf())
+            ) : this(
+                id,
+                createdAt,
+                object_,
+                tasks.map { it.toImmutable() },
+                threadId,
+                type,
+                mutableMapOf(),
+            )
 
             /**
              * Identifier of the thread item. The schema requires this property. Returns empty if

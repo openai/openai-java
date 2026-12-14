@@ -811,7 +811,13 @@ private constructor(
                 @JsonProperty("sources")
                 @ExcludeMissing
                 sources: JsonField<List<Source>> = JsonMissing.of(),
-            ) : this(type, queries, query, sources, mutableMapOf())
+            ) : this(
+                type,
+                queries.map { it.toImmutable() },
+                query,
+                sources.map { it.toImmutable() },
+                mutableMapOf(),
+            )
 
             /**
              * The action type. The schema requires this property. Returns empty if the JSON

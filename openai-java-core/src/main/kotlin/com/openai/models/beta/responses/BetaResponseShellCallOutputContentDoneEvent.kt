@@ -59,7 +59,16 @@ private constructor(
         sequenceNumber: JsonField<Long> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
         @JsonProperty("agent") @ExcludeMissing agent: JsonField<Agent> = JsonMissing.of(),
-    ) : this(commandIndex, itemId, output, outputIndex, sequenceNumber, type, agent, mutableMapOf())
+    ) : this(
+        commandIndex,
+        itemId,
+        output.map { it.toImmutable() },
+        outputIndex,
+        sequenceNumber,
+        type,
+        agent,
+        mutableMapOf(),
+    )
 
     /**
      * The index of the shell command that produced output. The schema requires this property.

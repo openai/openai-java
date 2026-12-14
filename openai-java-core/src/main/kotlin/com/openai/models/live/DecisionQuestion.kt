@@ -286,7 +286,7 @@ private constructor(
             instructions: JsonField<DecisionQuestionInstructions> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
             @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
-        ) : this(choices, instructions, type, name, mutableMapOf())
+        ) : this(choices.map { it.toImmutable() }, instructions, type, name, mutableMapOf())
 
         /**
          * The schema requires this property. Returns empty if the JSON property is missing or null.
@@ -951,7 +951,7 @@ private constructor(
             levels: JsonField<List<Level>> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
             @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
-        ) : this(instructions, levels, type, name, mutableMapOf())
+        ) : this(instructions, levels.map { it.toImmutable() }, type, name, mutableMapOf())
 
         /**
          * The schema requires this property. Returns empty if the JSON property is missing or null.

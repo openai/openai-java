@@ -47,7 +47,7 @@ private constructor(
         @JsonProperty("include")
         @ExcludeMissing
         include: JsonField<List<Include>> = JsonMissing.of(),
-    ) : this(id, object_, type, audio, expiresAt, include, mutableMapOf())
+    ) : this(id, object_, type, audio, expiresAt, include.map { it.toImmutable() }, mutableMapOf())
 
     /**
      * Unique identifier for the session that looks like `sess_1234567890abcdef`. The schema

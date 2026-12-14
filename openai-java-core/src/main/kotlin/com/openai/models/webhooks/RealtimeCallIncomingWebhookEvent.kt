@@ -391,7 +391,7 @@ private constructor(
             @JsonProperty("sip_media_security")
             @ExcludeMissing
             sipMediaSecurity: JsonField<SipMediaSecurity> = JsonMissing.of(),
-        ) : this(callId, sipHeaders, sipMediaSecurity, mutableMapOf())
+        ) : this(callId, sipHeaders.map { it.toImmutable() }, sipMediaSecurity, mutableMapOf())
 
         /**
          * The ID of the pending SIP call. Pass this value unchanged when accepting or rejecting the

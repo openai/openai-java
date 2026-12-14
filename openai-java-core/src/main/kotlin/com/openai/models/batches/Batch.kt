@@ -1361,7 +1361,7 @@ private constructor(
             @ExcludeMissing
             data: JsonField<List<BatchError>> = JsonMissing.of(),
             @JsonProperty("object") @ExcludeMissing object_: JsonField<String> = JsonMissing.of(),
-        ) : this(data, object_, mutableMapOf())
+        ) : this(data.map { it.toImmutable() }, object_, mutableMapOf())
 
         /**
          * Returns empty if the JSON property is missing or null.

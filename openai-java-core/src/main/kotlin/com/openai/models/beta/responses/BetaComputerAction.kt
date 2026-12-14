@@ -515,7 +515,7 @@ private constructor(
             @JsonProperty("x") @ExcludeMissing x: JsonField<Long> = JsonMissing.of(),
             @JsonProperty("y") @ExcludeMissing y: JsonField<Long> = JsonMissing.of(),
             @JsonProperty("keys") @ExcludeMissing keys: JsonField<List<String>> = JsonMissing.of(),
-        ) : this(button, type, x, y, keys, mutableMapOf())
+        ) : this(button, type, x, y, keys.map { it.toImmutable() }, mutableMapOf())
 
         /**
          * Indicates which mouse button was pressed during the click. One of `left`, `right`,
@@ -1068,7 +1068,7 @@ private constructor(
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
             @JsonProperty("x") @ExcludeMissing x: JsonField<Long> = JsonMissing.of(),
             @JsonProperty("y") @ExcludeMissing y: JsonField<Long> = JsonMissing.of(),
-        ) : this(keys, type, x, y, mutableMapOf())
+        ) : this(keys.map { it.toImmutable() }, type, x, y, mutableMapOf())
 
         /**
          * The keys being held while double-clicking. The schema requires this property. Returns
@@ -1411,7 +1411,7 @@ private constructor(
             @JsonProperty("path") @ExcludeMissing path: JsonField<List<Path>> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
             @JsonProperty("keys") @ExcludeMissing keys: JsonField<List<String>> = JsonMissing.of(),
-        ) : this(path, type, keys, mutableMapOf())
+        ) : this(path.map { it.toImmutable() }, type, keys.map { it.toImmutable() }, mutableMapOf())
 
         /**
          * An array of coordinates representing the path of the drag action. Coordinates will appear
@@ -1978,7 +1978,7 @@ private constructor(
         private constructor(
             @JsonProperty("keys") @ExcludeMissing keys: JsonField<List<String>> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-        ) : this(keys, type, mutableMapOf())
+        ) : this(keys.map { it.toImmutable() }, type, mutableMapOf())
 
         /**
          * The combination of keys the model is requesting to be pressed. This is an array of
@@ -2236,7 +2236,7 @@ private constructor(
             @JsonProperty("x") @ExcludeMissing x: JsonField<Long> = JsonMissing.of(),
             @JsonProperty("y") @ExcludeMissing y: JsonField<Long> = JsonMissing.of(),
             @JsonProperty("keys") @ExcludeMissing keys: JsonField<List<String>> = JsonMissing.of(),
-        ) : this(type, x, y, keys, mutableMapOf())
+        ) : this(type, x, y, keys.map { it.toImmutable() }, mutableMapOf())
 
         /**
          * Specifies the event type. For a move action, this property is always set to `move`. The
@@ -2584,7 +2584,7 @@ private constructor(
             @JsonProperty("x") @ExcludeMissing x: JsonField<Long> = JsonMissing.of(),
             @JsonProperty("y") @ExcludeMissing y: JsonField<Long> = JsonMissing.of(),
             @JsonProperty("keys") @ExcludeMissing keys: JsonField<List<String>> = JsonMissing.of(),
-        ) : this(scrollX, scrollY, type, x, y, keys, mutableMapOf())
+        ) : this(scrollX, scrollY, type, x, y, keys.map { it.toImmutable() }, mutableMapOf())
 
         /**
          * The horizontal scroll distance. The schema requires this property. Returns empty if the

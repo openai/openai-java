@@ -47,7 +47,7 @@ private constructor(
         annotations: JsonField<List<Annotation>> = JsonMissing.of(),
         @JsonProperty("text") @ExcludeMissing text: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(annotations, text, type, mutableMapOf())
+    ) : this(annotations.map { it.toImmutable() }, text, type, mutableMapOf())
 
     /**
      * Ordered list of annotations attached to the response text. The schema requires this property.

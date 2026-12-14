@@ -549,7 +549,7 @@ private constructor(
             @JsonProperty("allowed_domains")
             @ExcludeMissing
             allowedDomains: JsonField<List<String>> = JsonMissing.of()
-        ) : this(allowedDomains, mutableMapOf())
+        ) : this(allowedDomains.map { it.toImmutable() }, mutableMapOf())
 
         /**
          * Allowed domains for the search. If not provided, all domains are allowed. Subdomains of

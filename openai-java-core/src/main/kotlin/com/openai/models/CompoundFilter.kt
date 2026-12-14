@@ -47,7 +47,7 @@ private constructor(
         @ExcludeMissing
         filters: JsonField<List<Filter>> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
-    ) : this(filters, type, mutableMapOf())
+    ) : this(filters.map { it.toImmutable() }, type, mutableMapOf())
 
     /**
      * Array of filters to combine. Items can be `ComparisonFilter` or `CompoundFilter`. The schema

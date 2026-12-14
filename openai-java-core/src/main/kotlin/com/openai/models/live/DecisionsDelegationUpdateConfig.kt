@@ -33,7 +33,7 @@ private constructor(
         @JsonProperty("questions")
         @ExcludeMissing
         questions: JsonField<List<DecisionQuestion>> = JsonMissing.of(),
-    ) : this(model, questions, mutableMapOf())
+    ) : this(model, questions.map { it.toImmutable() }, mutableMapOf())
 
     /**
      * Returns empty if the JSON property is missing or null.

@@ -1330,7 +1330,7 @@ private constructor(
             transport: JsonField<McpTransport> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
         ) : this(
-            allowedTools,
+            allowedTools.map { it.toImmutable() },
             connectionOrigin,
             credentialId,
             requestMetadata,
@@ -2202,7 +2202,14 @@ private constructor(
             location: JsonField<Location> = JsonMissing.of(),
             @JsonProperty("mode") @ExcludeMissing mode: JsonField<Mode> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-        ) : this(allowedDomains, contextSize, location, mode, type, mutableMapOf())
+        ) : this(
+            allowedDomains.map { it.toImmutable() },
+            contextSize,
+            location,
+            mode,
+            type,
+            mutableMapOf(),
+        )
 
         /**
          * Allowed search domains, or `null` when the search is unrestricted. The schema requires

@@ -46,7 +46,7 @@ private constructor(
         @JsonProperty("triggers")
         @ExcludeMissing
         triggers: JsonField<List<DecisionTrigger>> = JsonMissing.of(),
-    ) : this(delegation, triggers, mutableMapOf())
+    ) : this(delegation, triggers.map { it.toImmutable() }, mutableMapOf())
 
     /**
      * Delegation settings to update. The delegation type must match the current session; omitted

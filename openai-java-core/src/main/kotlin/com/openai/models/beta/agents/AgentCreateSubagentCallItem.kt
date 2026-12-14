@@ -52,7 +52,17 @@ private constructor(
         status: JsonField<AgentFunctionCallStatus> = JsonMissing.of(),
         @JsonProperty("turn_id") @ExcludeMissing turnId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, agentId, content, model, reasoningEffort, status, turnId, type, mutableMapOf())
+    ) : this(
+        id,
+        agentId,
+        content.map { it.toImmutable() },
+        model,
+        reasoningEffort,
+        status,
+        turnId,
+        type,
+        mutableMapOf(),
+    )
 
     /**
      * The ID of the tool call item. The schema requires this property. Returns empty if the JSON

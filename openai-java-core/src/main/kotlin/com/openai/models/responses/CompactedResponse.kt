@@ -55,7 +55,7 @@ private constructor(
         id,
         createdAt,
         object_,
-        output,
+        output.map { it.toImmutable() },
         usage,
         image,
         safetyIdentifier,

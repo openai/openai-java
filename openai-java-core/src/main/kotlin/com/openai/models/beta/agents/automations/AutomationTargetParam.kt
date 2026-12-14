@@ -293,7 +293,16 @@ private constructor(
             @JsonProperty("vault_ids")
             @ExcludeMissing
             vaultIds: JsonField<List<String>> = JsonMissing.of(),
-        ) : this(environment, input, type, agent, agentId, metadata, vaultIds, mutableMapOf())
+        ) : this(
+            environment,
+            input.map { it.toImmutable() },
+            type,
+            agent,
+            agentId,
+            metadata,
+            vaultIds.map { it.toImmutable() },
+            mutableMapOf(),
+        )
 
         /**
          * The execution environment for each new session. The schema requires this property.
@@ -822,7 +831,7 @@ private constructor(
                 reasoning,
                 serviceTier,
                 text,
-                tools,
+                tools.map { it.toImmutable() },
                 mutableMapOf(),
             )
 

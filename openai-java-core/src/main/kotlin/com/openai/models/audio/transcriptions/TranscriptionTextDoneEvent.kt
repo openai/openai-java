@@ -48,7 +48,14 @@ private constructor(
         @ExcludeMissing
         logprobs: JsonField<List<Logprob>> = JsonMissing.of(),
         @JsonProperty("usage") @ExcludeMissing usage: JsonField<Usage> = JsonMissing.of(),
-    ) : this(text, type, languages, logprobs, usage, mutableMapOf())
+    ) : this(
+        text,
+        type,
+        languages.map { it.toImmutable() },
+        logprobs.map { it.toImmutable() },
+        usage,
+        mutableMapOf(),
+    )
 
     /**
      * The text that was transcribed. The schema requires this property. Returns empty if the JSON
@@ -420,7 +427,7 @@ private constructor(
             @JsonProperty("token") @ExcludeMissing token: JsonField<String> = JsonMissing.of(),
             @JsonProperty("bytes") @ExcludeMissing bytes: JsonField<List<Long>> = JsonMissing.of(),
             @JsonProperty("logprob") @ExcludeMissing logprob: JsonField<Double> = JsonMissing.of(),
-        ) : this(token, bytes, logprob, mutableMapOf())
+        ) : this(token, bytes.map { it.toImmutable() }, logprob, mutableMapOf())
 
         /**
          * The token that was used to generate the log probability. Returns empty if the JSON

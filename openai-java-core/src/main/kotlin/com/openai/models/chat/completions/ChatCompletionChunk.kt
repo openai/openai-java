@@ -76,7 +76,7 @@ private constructor(
         @JsonProperty("usage") @ExcludeMissing usage: JsonField<CompletionUsage> = JsonMissing.of(),
     ) : this(
         id,
-        choices,
+        choices.map { it.toImmutable() },
         created,
         model,
         object_,
@@ -1077,7 +1077,15 @@ private constructor(
                 @JsonProperty("tool_calls")
                 @ExcludeMissing
                 toolCalls: JsonField<List<ToolCall>> = JsonMissing.of(),
-            ) : this(audio, content, functionCall, refusal, role, toolCalls, mutableMapOf())
+            ) : this(
+                audio,
+                content,
+                functionCall,
+                refusal,
+                role,
+                toolCalls.map { it.toImmutable() },
+                mutableMapOf(),
+            )
 
             /**
              * A partial audio response. Audio chunks may carry an ID, base64 data, or transcript
@@ -3135,7 +3143,11 @@ private constructor(
                 @JsonProperty("refusal")
                 @ExcludeMissing
                 refusal: JsonField<List<ChatCompletionTokenLogprob>> = JsonMissing.of(),
-            ) : this(content, refusal, mutableMapOf())
+            ) : this(
+                content.map { it.toImmutable() },
+                refusal.map { it.toImmutable() },
+                mutableMapOf(),
+            )
 
             /**
              * A list of message content tokens with log probability information. The schema
@@ -3916,7 +3928,7 @@ private constructor(
                     @ExcludeMissing
                     results: JsonField<List<Result>> = JsonMissing.of(),
                     @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-                ) : this(model, results, type, mutableMapOf())
+                ) : this(model, results.map { it.toImmutable() }, type, mutableMapOf())
 
                 /**
                  * The moderation model used to generate the results. The schema requires this
@@ -5676,7 +5688,7 @@ private constructor(
                     @ExcludeMissing
                     results: JsonField<List<Result>> = JsonMissing.of(),
                     @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-                ) : this(model, results, type, mutableMapOf())
+                ) : this(model, results.map { it.toImmutable() }, type, mutableMapOf())
 
                 /**
                  * The moderation model used to generate the results. The schema requires this

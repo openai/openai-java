@@ -48,7 +48,15 @@ private constructor(
         @JsonProperty("logprobs")
         @ExcludeMissing
         logprobs: JsonField<List<LogProbProperties>> = JsonMissing.of(),
-    ) : this(eventId, itemId, type, contentIndex, delta, logprobs, mutableMapOf())
+    ) : this(
+        eventId,
+        itemId,
+        type,
+        contentIndex,
+        delta,
+        logprobs.map { it.toImmutable() },
+        mutableMapOf(),
+    )
 
     /**
      * The unique ID of the server event. The schema requires this property. Returns empty if the

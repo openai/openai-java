@@ -53,7 +53,15 @@ private constructor(
         @ExcludeMissing
         encryptedContent: JsonField<String> = JsonMissing.of(),
         @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
-    ) : this(id, summary, type, content, encryptedContent, status, mutableMapOf())
+    ) : this(
+        id,
+        summary.map { it.toImmutable() },
+        type,
+        content.map { it.toImmutable() },
+        encryptedContent,
+        status,
+        mutableMapOf(),
+    )
 
     /**
      * The unique identifier of the reasoning content. The schema requires this property. Returns

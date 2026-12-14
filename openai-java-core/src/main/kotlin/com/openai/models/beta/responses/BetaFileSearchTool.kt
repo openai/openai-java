@@ -60,7 +60,14 @@ private constructor(
         @JsonProperty("ranking_options")
         @ExcludeMissing
         rankingOptions: JsonField<RankingOptions> = JsonMissing.of(),
-    ) : this(type, vectorStoreIds, filters, maxNumResults, rankingOptions, mutableMapOf())
+    ) : this(
+        type,
+        vectorStoreIds.map { it.toImmutable() },
+        filters,
+        maxNumResults,
+        rankingOptions,
+        mutableMapOf(),
+    )
 
     /**
      * The type of the file search tool. Always `file_search`. The schema requires this property.
@@ -1725,7 +1732,7 @@ private constructor(
                 @ExcludeMissing
                 filters: JsonField<List<Filter>> = JsonMissing.of(),
                 @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
-            ) : this(filters, type, mutableMapOf())
+            ) : this(filters.map { it.toImmutable() }, type, mutableMapOf())
 
             /**
              * Array of filters to combine. Items can be `ComparisonFilter` or `CompoundFilter`. The

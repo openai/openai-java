@@ -884,7 +884,14 @@ private constructor(
         /** Alias for calling [model] with `ResponsesModel.ofChat(chat)`. */
         fun model(chat: ChatModel) = apply { body.model(chat) }
 
-        /** Alias for calling [model] with `ResponsesModel.ofOnly(only)`. */
+        /**
+         * Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a wide range
+         * of models with different capabilities, performance characteristics, and price points.
+         * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
+         * compare available models.
+         *
+         * Alias for calling [model] with `ResponsesModel.ofOnly(only)`.
+         */
         fun model(only: ResponsesModel.ResponsesOnlyModel) = apply { body.model(only) }
 
         /** Configuration for running moderation on the input and output of this response. */
@@ -3367,7 +3374,14 @@ private constructor(
             /** Alias for calling [model] with `ResponsesModel.ofChat(chat)`. */
             fun model(chat: ChatModel) = model(ResponsesModel.ofChat(chat))
 
-            /** Alias for calling [model] with `ResponsesModel.ofOnly(only)`. */
+            /**
+             * Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a wide
+             * range of models with different capabilities, performance characteristics, and price
+             * points. Refer to the [model guide](https://developers.openai.com/api/docs/models) to
+             * browse and compare available models.
+             *
+             * Alias for calling [model] with `ResponsesModel.ofOnly(only)`.
+             */
             fun model(only: ResponsesModel.ResponsesOnlyModel) = model(ResponsesModel.ofOnly(only))
 
             /** Configuration for running moderation on the input and output of this response. */

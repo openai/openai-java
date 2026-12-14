@@ -59,7 +59,7 @@ private constructor(
     ) : this(
         created,
         background,
-        data,
+        data.map { it.toImmutable() },
         model,
         outputFormat,
         quality,

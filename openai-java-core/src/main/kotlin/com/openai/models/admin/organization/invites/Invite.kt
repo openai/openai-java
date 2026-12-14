@@ -55,7 +55,7 @@ private constructor(
         createdAt,
         email,
         object_,
-        projects,
+        projects.map { it.toImmutable() },
         role,
         status,
         acceptedAt,

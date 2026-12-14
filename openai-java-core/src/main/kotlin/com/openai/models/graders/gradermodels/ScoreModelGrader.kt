@@ -58,7 +58,15 @@ private constructor(
         @JsonProperty("sampling_params")
         @ExcludeMissing
         samplingParams: JsonField<SamplingParams> = JsonMissing.of(),
-    ) : this(input, model, name, type, range, samplingParams, mutableMapOf())
+    ) : this(
+        input.map { it.toImmutable() },
+        model,
+        name,
+        type,
+        range.map { it.toImmutable() },
+        samplingParams,
+        mutableMapOf(),
+    )
 
     /**
      * The input messages evaluated by the grader. Supports text, output text, input image, and

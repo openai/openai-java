@@ -42,7 +42,15 @@ private constructor(
         @JsonProperty("object") @ExcludeMissing object_: JsonValue = JsonMissing.of(),
         @JsonProperty("thread_id") @ExcludeMissing threadId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, content, createdAt, object_, threadId, type, mutableMapOf())
+    ) : this(
+        id,
+        content.map { it.toImmutable() },
+        createdAt,
+        object_,
+        threadId,
+        type,
+        mutableMapOf(),
+    )
 
     /**
      * Identifier of the thread item. The schema requires this property. Returns empty if the JSON

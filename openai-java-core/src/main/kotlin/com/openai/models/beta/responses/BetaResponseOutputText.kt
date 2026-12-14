@@ -51,7 +51,13 @@ private constructor(
         @JsonProperty("logprobs")
         @ExcludeMissing
         logprobs: JsonField<List<Logprob>> = JsonMissing.of(),
-    ) : this(annotations, text, type, logprobs, mutableMapOf())
+    ) : this(
+        annotations.map { it.toImmutable() },
+        text,
+        type,
+        logprobs.map { it.toImmutable() },
+        mutableMapOf(),
+    )
 
     /**
      * The annotations of the text output. The schema requires this property. Returns empty if the
@@ -2181,7 +2187,13 @@ private constructor(
             @JsonProperty("top_logprobs")
             @ExcludeMissing
             topLogprobs: JsonField<List<TopLogprob>> = JsonMissing.of(),
-        ) : this(token, bytes, logprob, topLogprobs, mutableMapOf())
+        ) : this(
+            token,
+            bytes.map { it.toImmutable() },
+            logprob,
+            topLogprobs.map { it.toImmutable() },
+            mutableMapOf(),
+        )
 
         /**
          * The schema requires this property. Returns empty if the JSON property is missing or null.
@@ -2511,7 +2523,7 @@ private constructor(
                 @JsonProperty("logprob")
                 @ExcludeMissing
                 logprob: JsonField<Double> = JsonMissing.of(),
-            ) : this(token, bytes, logprob, mutableMapOf())
+            ) : this(token, bytes.map { it.toImmutable() }, logprob, mutableMapOf())
 
             /**
              * The schema requires this property. Returns empty if the JSON property is missing or

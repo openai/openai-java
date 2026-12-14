@@ -42,7 +42,7 @@ private constructor(
         @ExcludeMissing
         responseId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(input, responseId, type, mutableMapOf())
+    ) : this(input.map { it.toImmutable() }, responseId, type, mutableMapOf())
 
     /**
      * Input items to inject into the active response. The schema requires this property. Returns

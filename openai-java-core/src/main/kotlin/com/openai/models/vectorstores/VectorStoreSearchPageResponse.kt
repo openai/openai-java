@@ -42,7 +42,14 @@ private constructor(
         @JsonProperty("search_query")
         @ExcludeMissing
         searchQuery: JsonField<List<String>> = JsonMissing.of(),
-    ) : this(data, hasMore, nextPage, object_, searchQuery, mutableMapOf())
+    ) : this(
+        data.map { it.toImmutable() },
+        hasMore,
+        nextPage,
+        object_,
+        searchQuery.map { it.toImmutable() },
+        mutableMapOf(),
+    )
 
     /**
      * The list of search result items. The schema requires this property. Returns empty if the JSON

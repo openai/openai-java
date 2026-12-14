@@ -996,7 +996,14 @@ private constructor(
                 @JsonProperty("window_seconds")
                 @ExcludeMissing
                 windowSeconds: JsonField<Long> = JsonMissing.of(),
-            ) : this(statusClass, statusCodes, threshold, type, windowSeconds, mutableMapOf())
+            ) : this(
+                statusClass,
+                statusCodes.map { it.toImmutable() },
+                threshold,
+                type,
+                windowSeconds,
+                mutableMapOf(),
+            )
 
             /**
              * The schema requires this property. Returns empty if the JSON property is missing or
@@ -2747,7 +2754,13 @@ private constructor(
             @JsonProperty("service_tiers")
             @ExcludeMissing
             serviceTiers: JsonField<List<ServiceTier>> = JsonMissing.of(),
-        ) : this(models, observabilityTags, projectIds, serviceTiers, mutableMapOf())
+        ) : this(
+            models.map { it.toImmutable() },
+            observabilityTags.map { it.toImmutable() },
+            projectIds.map { it.toImmutable() },
+            serviceTiers.map { it.toImmutable() },
+            mutableMapOf(),
+        )
 
         /**
          * The schema requires this property. Returns empty if the JSON property is missing or null.
@@ -3510,7 +3523,13 @@ private constructor(
                 @JsonProperty("project_owners")
                 @ExcludeMissing
                 projectOwners: JsonField<Boolean> = JsonMissing.of(),
-            ) : this(addresses, enabled, orgOwners, projectOwners, mutableMapOf())
+            ) : this(
+                addresses.map { it.toImmutable() },
+                enabled,
+                orgOwners,
+                projectOwners,
+                mutableMapOf(),
+            )
 
             /**
              * The schema requires this property. Returns empty if the JSON property is missing or

@@ -52,7 +52,7 @@ private constructor(
     ) : this(
         id,
         createdAt,
-        eventTypes,
+        eventTypes.map { it.toImmutable() },
         name,
         object_,
         signingSecretHint,

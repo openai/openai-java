@@ -77,11 +77,11 @@ private constructor(
         audio,
         client,
         delegation,
-        input,
+        input.map { it.toImmutable() },
         instructions,
         safetyIdentifier,
         store,
-        triggers,
+        triggers.map { it.toImmutable() },
         mutableMapOf(),
     )
 

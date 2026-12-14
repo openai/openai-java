@@ -36,7 +36,7 @@ private constructor(
         @JsonProperty("results")
         @ExcludeMissing
         results: JsonField<List<Moderation>> = JsonMissing.of(),
-    ) : this(id, model, results, mutableMapOf())
+    ) : this(id, model, results.map { it.toImmutable() }, mutableMapOf())
 
     /**
      * The unique identifier for the moderation request. The schema requires this property. Returns

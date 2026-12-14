@@ -47,7 +47,13 @@ private constructor(
         @JsonProperty("user_location")
         @ExcludeMissing
         userLocation: JsonField<UserLocation> = JsonMissing.of(),
-    ) : this(type, searchContentTypes, searchContextSize, userLocation, mutableMapOf())
+    ) : this(
+        type,
+        searchContentTypes.map { it.toImmutable() },
+        searchContextSize,
+        userLocation,
+        mutableMapOf(),
+    )
 
     /**
      * The type of the web search tool. One of `web_search_preview` or

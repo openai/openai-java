@@ -55,7 +55,7 @@ private constructor(
         output,
         status,
         type,
-        acknowledgedSafetyChecks,
+        acknowledgedSafetyChecks.map { it.toImmutable() },
         agent,
         createdBy,
         mutableMapOf(),

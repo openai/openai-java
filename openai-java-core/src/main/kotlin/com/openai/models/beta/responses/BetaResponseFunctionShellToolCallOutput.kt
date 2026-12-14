@@ -65,7 +65,7 @@ private constructor(
         id,
         callId,
         maxOutputLength,
-        output,
+        output.map { it.toImmutable() },
         status,
         type,
         agent,

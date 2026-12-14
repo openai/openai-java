@@ -392,7 +392,7 @@ private constructor(
             @JsonProperty("sip_media_security")
             @ExcludeMissing
             sipMediaSecurity: JsonField<SipMediaSecurity> = JsonMissing.of(),
-        ) : this(sessionId, sipHeaders, sipMediaSecurity, mutableMapOf())
+        ) : this(sessionId, sipHeaders.map { it.toImmutable() }, sipMediaSecurity, mutableMapOf())
 
         /**
          * The `live_...` ID of the pending SIP session. Pass this value unchanged to Live call

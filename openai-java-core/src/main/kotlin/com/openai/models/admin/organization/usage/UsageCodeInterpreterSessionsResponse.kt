@@ -48,7 +48,7 @@ private constructor(
         @JsonProperty("has_more") @ExcludeMissing hasMore: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("next_page") @ExcludeMissing nextPage: JsonField<String> = JsonMissing.of(),
         @JsonProperty("object") @ExcludeMissing object_: JsonValue = JsonMissing.of(),
-    ) : this(data, hasMore, nextPage, object_, mutableMapOf())
+    ) : this(data.map { it.toImmutable() }, hasMore, nextPage, object_, mutableMapOf())
 
     /**
      * The schema requires this property. Returns empty if the JSON property is missing or null.
@@ -362,7 +362,7 @@ private constructor(
             @JsonProperty("start_time")
             @ExcludeMissing
             startTime: JsonField<Long> = JsonMissing.of(),
-        ) : this(endTime, object_, results, startTime, mutableMapOf())
+        ) : this(endTime, object_, results.map { it.toImmutable() }, startTime, mutableMapOf())
 
         /**
          * The schema requires this property. Returns empty if the JSON property is missing or null.

@@ -44,7 +44,7 @@ private constructor(
         @ExcludeMissing
         logprobs: JsonField<List<Logprob>> = JsonMissing.of(),
         @JsonProperty("segment_id") @ExcludeMissing segmentId: JsonField<String> = JsonMissing.of(),
-    ) : this(delta, type, logprobs, segmentId, mutableMapOf())
+    ) : this(delta, type, logprobs.map { it.toImmutable() }, segmentId, mutableMapOf())
 
     /**
      * The text delta that was additionally transcribed. The schema requires this property. Returns
@@ -361,7 +361,7 @@ private constructor(
             @JsonProperty("token") @ExcludeMissing token: JsonField<String> = JsonMissing.of(),
             @JsonProperty("bytes") @ExcludeMissing bytes: JsonField<List<Long>> = JsonMissing.of(),
             @JsonProperty("logprob") @ExcludeMissing logprob: JsonField<Double> = JsonMissing.of(),
-        ) : this(token, bytes, logprob, mutableMapOf())
+        ) : this(token, bytes.map { it.toImmutable() }, logprob, mutableMapOf())
 
         /**
          * The token that was used to generate the log probability. Returns empty if the JSON

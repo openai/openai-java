@@ -46,7 +46,16 @@ private constructor(
         @JsonProperty("tools") @ExcludeMissing tools: JsonField<List<Tool>> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
         @JsonProperty("created_by") @ExcludeMissing createdBy: JsonField<String> = JsonMissing.of(),
-    ) : this(id, callId, execution, status, tools, type, createdBy, mutableMapOf())
+    ) : this(
+        id,
+        callId,
+        execution,
+        status,
+        tools.map { it.toImmutable() },
+        type,
+        createdBy,
+        mutableMapOf(),
+    )
 
     /**
      * The unique ID of the tool search output item. The schema requires this property. Returns

@@ -51,7 +51,15 @@ private constructor(
         sequenceNumber: JsonField<Long> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
         @JsonProperty("stream_id") @ExcludeMissing streamId: JsonField<String> = JsonMissing.of(),
-    ) : this(error, input, responseId, sequenceNumber, type, streamId, mutableMapOf())
+    ) : this(
+        error,
+        input.map { it.toImmutable() },
+        responseId,
+        sequenceNumber,
+        type,
+        streamId,
+        mutableMapOf(),
+    )
 
     /**
      * Information about why the input was not committed. The schema requires this property. Returns

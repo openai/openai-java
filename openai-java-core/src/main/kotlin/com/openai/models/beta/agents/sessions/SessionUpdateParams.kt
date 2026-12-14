@@ -1441,7 +1441,7 @@ private constructor(
             @JsonProperty("tools")
             @ExcludeMissing
             tools: JsonField<List<AgentToolParam>> = JsonMissing.of(),
-        ) : this(model, reasoning, serviceTier, tools, mutableMapOf())
+        ) : this(model, reasoning, serviceTier, tools.map { it.toImmutable() }, mutableMapOf())
 
         /**
          * The model for subsequent turns. Omit to keep the current model. Returns empty if the JSON

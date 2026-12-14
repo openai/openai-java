@@ -1812,7 +1812,7 @@ private constructor(
             @JsonProperty("role") @ExcludeMissing role: JsonField<Role> = JsonMissing.of(),
             @JsonProperty("tools") @ExcludeMissing tools: JsonField<List<Tool>> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-        ) : this(id, role, tools, type, mutableMapOf())
+        ) : this(id, role, tools.map { it.toImmutable() }, type, mutableMapOf())
 
         /**
          * The unique ID of the additional tools item. The schema requires this property. Returns
@@ -4869,7 +4869,7 @@ private constructor(
                     @JsonProperty("moderation_stage")
                     @ExcludeMissing
                     moderationStage: JsonField<ModerationStage> = JsonMissing.of(),
-                ) : this(categories, moderationStage, mutableMapOf())
+                ) : this(categories.map { it.toImmutable() }, moderationStage, mutableMapOf())
 
                 /**
                  * Public moderation categories. New category values may be added over time. The
@@ -6608,7 +6608,15 @@ private constructor(
                 @JsonProperty("working_directory")
                 @ExcludeMissing
                 workingDirectory: JsonField<String> = JsonMissing.of(),
-            ) : this(command, env, type, timeoutMs, user, workingDirectory, mutableMapOf())
+            ) : this(
+                command.map { it.toImmutable() },
+                env,
+                type,
+                timeoutMs,
+                user,
+                workingDirectory,
+                mutableMapOf(),
+            )
 
             /**
              * The command to run. The schema requires this property. Returns empty if the JSON
@@ -7906,7 +7914,7 @@ private constructor(
             @JsonProperty("tools") @ExcludeMissing tools: JsonField<List<Tool>> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
             @JsonProperty("error") @ExcludeMissing error: JsonField<String> = JsonMissing.of(),
-        ) : this(id, serverLabel, tools, type, error, mutableMapOf())
+        ) : this(id, serverLabel, tools.map { it.toImmutable() }, type, error, mutableMapOf())
 
         /**
          * The unique ID of the list. The schema requires this property. Returns empty if the JSON

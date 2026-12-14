@@ -33,7 +33,7 @@ private constructor(
     private constructor(
         @JsonProperty("audio") @ExcludeMissing audio: JsonField<Audio> = JsonMissing.of(),
         @JsonProperty("frames") @ExcludeMissing frames: JsonField<List<Frame>> = JsonMissing.of(),
-    ) : this(audio, frames, mutableMapOf())
+    ) : this(audio, frames.map { it.toImmutable() }, mutableMapOf())
 
     /**
      * Returns empty if the JSON property is missing or null.

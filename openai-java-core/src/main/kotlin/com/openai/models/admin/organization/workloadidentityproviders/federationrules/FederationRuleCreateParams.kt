@@ -1334,7 +1334,7 @@ private constructor(
                 @ExcludeMissing
                 scopes: JsonField<List<String>> = JsonMissing.of(),
                 @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-            ) : this(scopes, type, mutableMapOf())
+            ) : this(scopes.map { it.toImmutable() }, type, mutableMapOf())
 
             /**
              * The schema requires this property. Returns empty if the JSON property is missing or

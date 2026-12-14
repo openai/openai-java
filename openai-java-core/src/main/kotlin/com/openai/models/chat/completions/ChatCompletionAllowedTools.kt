@@ -33,7 +33,7 @@ private constructor(
     private constructor(
         @JsonProperty("mode") @ExcludeMissing mode: JsonField<Mode> = JsonMissing.of(),
         @JsonProperty("tools") @ExcludeMissing tools: JsonField<List<Tool>> = JsonMissing.of(),
-    ) : this(mode, tools, mutableMapOf())
+    ) : this(mode, tools.map { it.toImmutable() }, mutableMapOf())
 
     /**
      * Constrains the tools available to the model to a pre-defined set.

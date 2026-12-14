@@ -325,7 +325,7 @@ private constructor(
         ) : this(
             serverLabel,
             type,
-            allowedCallers,
+            allowedCallers.map { it.toImmutable() },
             allowedTools,
             authorization,
             connectorId,
@@ -1474,7 +1474,7 @@ private constructor(
                     @JsonProperty("tool_names")
                     @ExcludeMissing
                     toolNames: JsonField<List<String>> = JsonMissing.of(),
-                ) : this(readOnly, toolNames, mutableMapOf())
+                ) : this(readOnly, toolNames.map { it.toImmutable() }, mutableMapOf())
 
                 /**
                  * Indicates whether or not a tool modifies data or is read-only. If an MCP server
@@ -2570,7 +2570,7 @@ private constructor(
                         @JsonProperty("tool_names")
                         @ExcludeMissing
                         toolNames: JsonField<List<String>> = JsonMissing.of(),
-                    ) : this(readOnly, toolNames, mutableMapOf())
+                    ) : this(readOnly, toolNames.map { it.toImmutable() }, mutableMapOf())
 
                     /**
                      * Indicates whether or not a tool modifies data or is read-only. If an MCP
@@ -2836,7 +2836,7 @@ private constructor(
                         @JsonProperty("tool_names")
                         @ExcludeMissing
                         toolNames: JsonField<List<String>> = JsonMissing.of(),
-                    ) : this(readOnly, toolNames, mutableMapOf())
+                    ) : this(readOnly, toolNames.map { it.toImmutable() }, mutableMapOf())
 
                     /**
                      * Indicates whether or not a tool modifies data or is read-only. If an MCP

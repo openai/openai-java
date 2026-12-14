@@ -54,7 +54,14 @@ private constructor(
         @ExcludeMissing
         networkPolicy: JsonField<NetworkPolicy> = JsonMissing.of(),
         @JsonProperty("skills") @ExcludeMissing skills: JsonField<List<Skill>> = JsonMissing.of(),
-    ) : this(type, fileIds, memoryLimit, networkPolicy, skills, mutableMapOf())
+    ) : this(
+        type,
+        fileIds.map { it.toImmutable() },
+        memoryLimit,
+        networkPolicy,
+        skills.map { it.toImmutable() },
+        mutableMapOf(),
+    )
 
     /**
      * Automatically creates a container for this request The schema requires this property. Returns

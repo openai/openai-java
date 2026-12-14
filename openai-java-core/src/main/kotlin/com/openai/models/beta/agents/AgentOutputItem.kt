@@ -1807,7 +1807,14 @@ private constructor(
                 @ExcludeMissing
                 reason: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-            ) : this(credentialOrigin, fields, options, reason, type, mutableMapOf())
+            ) : this(
+                credentialOrigin,
+                fields.map { it.toImmutable() },
+                options.map { it.toImmutable() },
+                reason,
+                type,
+                mutableMapOf(),
+            )
 
             /**
              * The registered form or frame origin where values will be entered. The schema requires
@@ -2547,7 +2554,7 @@ private constructor(
                     @JsonProperty("label")
                     @ExcludeMissing
                     label: JsonField<String> = JsonMissing.of(),
-                ) : this(id, fieldIds, label, mutableMapOf())
+                ) : this(id, fieldIds.map { it.toImmutable() }, label, mutableMapOf())
 
                 /**
                  * The option ID to submit as selected_option. The schema requires this property.

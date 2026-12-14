@@ -39,7 +39,7 @@ private constructor(
         @JsonProperty("has_more") @ExcludeMissing hasMore: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("next_page") @ExcludeMissing nextPage: JsonField<String> = JsonMissing.of(),
         @JsonProperty("object") @ExcludeMissing object_: JsonValue = JsonMissing.of(),
-    ) : this(data, hasMore, nextPage, object_, mutableMapOf())
+    ) : this(data.map { it.toImmutable() }, hasMore, nextPage, object_, mutableMapOf())
 
     /**
      * Parsed content of the file. The schema requires this property. Returns empty if the JSON

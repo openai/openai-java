@@ -24,6 +24,7 @@ import com.openai.services.blocking.admin.organization.RoleService
 import com.openai.services.blocking.admin.organization.ServiceTierSettingService
 import com.openai.services.blocking.admin.organization.SpendAlertService
 import com.openai.services.blocking.admin.organization.SpendLimitService
+import com.openai.services.blocking.admin.organization.TextWatermarkingService
 import com.openai.services.blocking.admin.organization.UsageService
 import com.openai.services.blocking.admin.organization.UserService
 import com.openai.services.blocking.admin.organization.WorkloadIdentityProviderService
@@ -96,6 +97,9 @@ interface OrganizationService {
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     fun apiKeySettings(): ApiKeySettingService =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
+    fun textWatermarking(): TextWatermarkingService =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     /** Retrieve the organization bound to the Admin API key. Requires organization.read. */
@@ -240,6 +244,11 @@ interface OrganizationService {
             )
 
         fun apiKeySettings(): ApiKeySettingService.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
+        fun textWatermarking(): TextWatermarkingService.WithRawResponse =
             throw UnsupportedOperationException(
                 "Subservice is not supported by this implementation"
             )

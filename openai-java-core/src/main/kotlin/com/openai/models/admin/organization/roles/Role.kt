@@ -57,7 +57,7 @@ private constructor(
         description,
         name,
         object_,
-        permissions,
+        permissions.map { it.toImmutable() },
         predefinedRole,
         resourceType,
         mutableMapOf(),

@@ -54,7 +54,7 @@ private constructor(
         @JsonProperty("task") @ExcludeMissing task: JsonValue = JsonMissing.of(),
         @JsonProperty("text") @ExcludeMissing text: JsonField<String> = JsonMissing.of(),
         @JsonProperty("usage") @ExcludeMissing usage: JsonField<Usage> = JsonMissing.of(),
-    ) : this(duration, segments, task, text, usage, mutableMapOf())
+    ) : this(duration, segments.map { it.toImmutable() }, task, text, usage, mutableMapOf())
 
     /**
      * Duration of the input audio in seconds. The schema requires this property. Returns empty if

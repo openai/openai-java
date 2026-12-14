@@ -72,15 +72,15 @@ private constructor(
         @JsonProperty("desktop") @ExcludeMissing desktop: JsonField<Desktop> = JsonMissing.of(),
     ) : this(
         id,
-        capabilityDirectories,
+        capabilityDirectories.map { it.toImmutable() },
         createdAt,
-        files,
+        files.map { it.toImmutable() },
         name,
         network,
         object_,
         packages,
-        plugins,
-        skills,
+        plugins.map { it.toImmutable() },
+        skills.map { it.toImmutable() },
         updatedAt,
         desktop,
         mutableMapOf(),
@@ -1577,7 +1577,7 @@ private constructor(
             @JsonProperty("allowed_domains")
             @ExcludeMissing
             allowedDomains: JsonField<List<String>> = JsonMissing.of(),
-        ) : this(access, allowedDomains, mutableMapOf())
+        ) : this(access, allowedDomains.map { it.toImmutable() }, mutableMapOf())
 
         /**
          * The environment's network access mode. The schema requires this property. Returns empty
@@ -1997,7 +1997,12 @@ private constructor(
             @JsonProperty("system")
             @ExcludeMissing
             system: JsonField<List<String>> = JsonMissing.of(),
-        ) : this(npm, python, system, mutableMapOf())
+        ) : this(
+            npm.map { it.toImmutable() },
+            python.map { it.toImmutable() },
+            system.map { it.toImmutable() },
+            mutableMapOf(),
+        )
 
         /**
          * npm packages installed globally in the environment. The schema requires this property.

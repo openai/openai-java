@@ -54,7 +54,16 @@ private constructor(
         skills: JsonField<List<HostedSkill>> = JsonMissing.of(),
         @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
-    ) : this(id, files, object_, plugins, skills, status, type, mutableMapOf())
+    ) : this(
+        id,
+        files.map { it.toImmutable() },
+        object_,
+        plugins.map { it.toImmutable() },
+        skills.map { it.toImmutable() },
+        status,
+        type,
+        mutableMapOf(),
+    )
 
     /**
      * The ID of the environment. The schema requires this property. Returns empty if the JSON

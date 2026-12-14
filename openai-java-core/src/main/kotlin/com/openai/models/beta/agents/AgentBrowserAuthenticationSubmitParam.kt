@@ -38,7 +38,7 @@ private constructor(
         @JsonProperty("selected_option")
         @ExcludeMissing
         selectedOption: JsonField<String> = JsonMissing.of(),
-    ) : this(action, fields, type, selectedOption, mutableMapOf())
+    ) : this(action, fields.map { it.toImmutable() }, type, selectedOption, mutableMapOf())
 
     /**
      * The schema requires this property. Returns empty if the JSON property is missing or null.

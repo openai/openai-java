@@ -71,7 +71,7 @@ private constructor(
         verification: JsonField<Verification> = JsonMissing.of(),
     ) : this(
         id,
-        attributeTransformations,
+        attributeTransformations.map { it.toImmutable() },
         audience,
         createdAt,
         description,

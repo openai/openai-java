@@ -334,7 +334,7 @@ private constructor(
             clientSecret,
             inputAudioFormat,
             inputAudioTranscription,
-            modalities,
+            modalities.map { it.toImmutable() },
             turnDetection,
             mutableMapOf(),
         )

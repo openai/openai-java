@@ -73,7 +73,7 @@ private constructor(
         callId,
         endSeconds,
         execution,
-        modalities,
+        modalities.map { it.toImmutable() },
         startSeconds,
         status,
         type,

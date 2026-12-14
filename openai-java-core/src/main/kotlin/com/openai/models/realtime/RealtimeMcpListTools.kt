@@ -39,7 +39,7 @@ private constructor(
         @JsonProperty("tools") @ExcludeMissing tools: JsonField<List<Tool>> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
-    ) : this(serverLabel, tools, type, id, mutableMapOf())
+    ) : this(serverLabel, tools.map { it.toImmutable() }, type, id, mutableMapOf())
 
     /**
      * The label of the MCP server. The schema requires this property. Returns empty if the JSON

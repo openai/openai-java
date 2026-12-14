@@ -35,7 +35,7 @@ private constructor(
         @JsonProperty("results")
         @ExcludeMissing
         results: JsonField<List<CsamModeration>> = JsonMissing.of(),
-    ) : this(id, model, results, mutableMapOf())
+    ) : this(id, model, results.map { it.toImmutable() }, mutableMapOf())
 
     /**
      * The schema requires this property. Returns empty if the JSON property is missing or null.

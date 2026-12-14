@@ -306,7 +306,7 @@ private constructor(
             @JsonProperty("questions")
             @ExcludeMissing
             questions: JsonField<List<DecisionQuestion>> = JsonMissing.of()
-        ) : this(questions, mutableMapOf())
+        ) : this(questions.map { it.toImmutable() }, mutableMapOf())
 
         /**
          * Native Decision API questions evaluated together, in order. The schema requires this

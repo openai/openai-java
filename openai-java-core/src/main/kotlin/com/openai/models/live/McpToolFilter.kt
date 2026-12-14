@@ -33,7 +33,7 @@ private constructor(
         @JsonProperty("tool_names")
         @ExcludeMissing
         toolNames: JsonField<List<String>> = JsonMissing.of(),
-    ) : this(readOnly, toolNames, mutableMapOf())
+    ) : this(readOnly, toolNames.map { it.toImmutable() }, mutableMapOf())
 
     /**
      * Whether to allow only read-only tools for matching entries. Returns empty if the JSON

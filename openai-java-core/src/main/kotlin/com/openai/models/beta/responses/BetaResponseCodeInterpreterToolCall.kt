@@ -58,7 +58,16 @@ private constructor(
         @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
         @JsonProperty("agent") @ExcludeMissing agent: JsonField<Agent> = JsonMissing.of(),
-    ) : this(id, code, containerId, outputs, status, type, agent, mutableMapOf())
+    ) : this(
+        id,
+        code,
+        containerId,
+        outputs.map { it.toImmutable() },
+        status,
+        type,
+        agent,
+        mutableMapOf(),
+    )
 
     /**
      * The unique ID of the code interpreter tool call. The schema requires this property. Returns

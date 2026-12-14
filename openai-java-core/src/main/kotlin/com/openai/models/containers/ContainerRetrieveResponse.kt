@@ -1076,7 +1076,7 @@ private constructor(
             @JsonProperty("allowed_domains")
             @ExcludeMissing
             allowedDomains: JsonField<List<String>> = JsonMissing.of(),
-        ) : this(type, allowedDomains, mutableMapOf())
+        ) : this(type, allowedDomains.map { it.toImmutable() }, mutableMapOf())
 
         /**
          * The network policy mode. The schema requires this property. Returns empty if the JSON

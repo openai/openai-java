@@ -35,7 +35,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/AllModels.kt": {
       "mode": "100644",
-      "sha256": "105ca1353e39fcc461183098e8159403952fa0653fc050082c493539be0f5202"
+      "sha256": "48e80b93c600fd04462a728aefb9033ad6effbc6968fd06d9086b4f934619360"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/ChatModel.kt": {
       "mode": "100644",
@@ -47,7 +47,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/CompoundFilter.kt": {
       "mode": "100644",
-      "sha256": "983e695b7a3e7eab0ca126b6597ceb54c5dcd654a780d5e97f0ca64fee3a5e2f"
+      "sha256": "5009283cb35a9ad29c63bb99ba6c1a5bc265dfa6a80df8d23f937a4b9001a942"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/CustomToolInputFormat.kt": {
       "mode": "100644",
@@ -119,7 +119,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/ResponsesModel.kt": {
       "mode": "100644",
-      "sha256": "4b1bc6d78ebe0c45f075d716f534f8484f4c4256ddaa3166f191eb4cb828c9c0"
+      "sha256": "938a6074e7d2831338e2cf3b39586f752cbe33ff0c7c55eb7cfd86d3bb66c5cf"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/OrganizationProfile.kt": {
       "mode": "100644",
@@ -163,7 +163,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/adminapikeys/AdminApiKeyListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "d291d7cc728575f65c92501863beec8957f04d70db8573ee755734fdffc5d035"
+      "sha256": "605a2d7d1191aca1d49bee2f04876cbcd544c579915b9cde4730ecb7cbc84246"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/adminapikeys/AdminApiKeyListParams.kt": {
       "mode": "100644",
@@ -195,7 +195,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/auditlogs/AuditLogListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "59cdcd1e4b8a1a47d318eff8bf081b0a55fc6d42a3a05a5012c7befb158d90bd"
+      "sha256": "9e8719f297fad5e58758ea28fc42a9cfdd6a2c005b1806a3abf2fc67065f1da5"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/auditlogs/AuditLogListParams.kt": {
       "mode": "100644",
@@ -203,7 +203,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/auditlogs/AuditLogListResponse.kt": {
       "mode": "100644",
-      "sha256": "324068dc40359fe8dece58fd7de8b44e239b2bb4f3f14b124462f45658f6834c"
+      "sha256": "e135f64993274c0aba286c2dc3de98f9d4a0c5ca88ed4f2c1438e80599c4e73d"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/certificates/Certificate.kt": {
       "mode": "100644",
@@ -219,7 +219,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/certificates/CertificateActivatePageResponse.kt": {
       "mode": "100644",
-      "sha256": "d488b9786eb9af07450a71d5206221e2bb5c82a948a79d38ff1d42f47199c255"
+      "sha256": "3ad792a0ee2922dcd7fef3acc69e5af6e79db6e8f74e15b6f139e21d8a5e42b8"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/certificates/CertificateActivateParams.kt": {
       "mode": "100644",
@@ -243,7 +243,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/certificates/CertificateDeactivatePageResponse.kt": {
       "mode": "100644",
-      "sha256": "31c4474882bdb01be3a41c30166a7432f3a082641f64d8ecbcf8826b05ecc11a"
+      "sha256": "a3f5696afacf4f55da3641c585ef25fac7a54d481b0da5d1ca8cb102448dba8c"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/certificates/CertificateDeactivateParams.kt": {
       "mode": "100644",
@@ -271,7 +271,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/certificates/CertificateListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "9775d13033dd9372b1bf15e237d5554e5e749f45b005b77be7bedf14ba2a2b1a"
+      "sha256": "ff566fe6f0a89bd47496f0d3c5b39ba720dfc7434815619bd53ba5cf4f575d75"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/certificates/CertificateListParams.kt": {
       "mode": "100644",
@@ -303,7 +303,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/externalkeys/ExternalKey.kt": {
       "mode": "100644",
-      "sha256": "da3403aca476c7ae3e1b2232ff93c2508f76cb78bdc62716c72c62f7f5bd1e16"
+      "sha256": "30f11abbeae2e5546f9f3ffb187f7254f2e08824b34b35b838d0ce9db120d06c"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/externalkeys/ExternalKeyCreateParams.kt": {
       "mode": "100644",
@@ -323,7 +323,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/externalkeys/ExternalKeyListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "f2e750b7fec33d154eb2b75dde55377b6f7b553d27038dbf3c4a93386a4295d2"
+      "sha256": "f54de4ff0bced445e6c2bb3ca2e9946f66db18d1d901088b74c81aadfda8797d"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/externalkeys/ExternalKeyListParams.kt": {
       "mode": "100644",
@@ -379,7 +379,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/externalstorage/ExternalStorageListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "8fe8c79f826905a5ffe8b5ac1c4d4b71d88ab76361ddcf633cee34a352d8ab52"
+      "sha256": "16ed6f8682d52e85c9c42dfbcbb7b68d5db0c2ab9c2639dbe54f4110fbec55a1"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/externalstorage/ExternalStorageListParams.kt": {
       "mode": "100644",
@@ -427,7 +427,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/groups/GroupListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "a7ab4f1cf237c82baa7e73923d9ca35d0e654dc8bcc74642f2f68d9f722107cf"
+      "sha256": "fde784842268576cffb5cc2688e99bb5134cf0c04c45b8ad3e13926fc814741c"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/groups/GroupListParams.kt": {
       "mode": "100644",
@@ -471,7 +471,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/groups/roles/RoleListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "849948832c9a7381d7743efa360e2abca42cdd718faefcc6a951329c7547b0e1"
+      "sha256": "63336304ddb56a05d45971a56f18d6d8b855725d21071efcc64cfe49f2c00423"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/groups/roles/RoleListParams.kt": {
       "mode": "100644",
@@ -479,7 +479,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/groups/roles/RoleListResponse.kt": {
       "mode": "100644",
-      "sha256": "11b3694729d00fa52cca02d1ef3aed83b2fe2df8f75ae8362a2da87717411926"
+      "sha256": "1634693e97fc65c3d3d0f4018d581197db7fe2b45558fbbee77d76830df50b94"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/groups/roles/RoleRetrieveParams.kt": {
       "mode": "100644",
@@ -487,7 +487,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/groups/roles/RoleRetrieveResponse.kt": {
       "mode": "100644",
-      "sha256": "6a0538cb41a4a8430d84f61e0579134add175733ff462f7351ec36911ed82ed0"
+      "sha256": "39411410ef0b557f627112a1b8d7cb9233dec6678b756bda381763f8a042eacf"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/groups/users/OrganizationGroupUser.kt": {
       "mode": "100644",
@@ -519,7 +519,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/groups/users/UserListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "902dd9c86d5fb61a9ef0082d61e5398ada71ca4909fd4cf038228f165b319725"
+      "sha256": "d287fa9ba2b585dec4704c6e39e1b9f8bb6f77d16c0e042d4073c58d9aed2e48"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/groups/users/UserListParams.kt": {
       "mode": "100644",
@@ -535,7 +535,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/health/alertrules/AlertRuleCreateParams.kt": {
       "mode": "100644",
-      "sha256": "640f24301e70be2e9a7e40437488d9ce2ab97a8cd625a0e2ba3dd882989d60d7"
+      "sha256": "07e7cb8056109bc12aec41862c9ce00a7b1c19aafc484195c47763670d71ac0c"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/health/alertrules/AlertRuleDeleteParams.kt": {
       "mode": "100644",
@@ -551,7 +551,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/health/alertrules/AlertRuleListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "bd7ef39cf458e952b6b90f26e36b7513694aa4971466c3e5a516c8e090399fdf"
+      "sha256": "e0b18555c4f4192ea20ca30045b666664f194f4abc762749561f2a94a038048f"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/health/alertrules/AlertRuleListParams.kt": {
       "mode": "100644",
@@ -563,7 +563,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/health/alertrules/AlertRuleUpdateParams.kt": {
       "mode": "100644",
-      "sha256": "cc2adeb31f84a22927d8829d18b2a376ab4235e79edb5a164a0476a2e833bfd3"
+      "sha256": "96ae42cd93a0e31110e7b1c82f3288ec4389a2cdf2cba76c26e20ddb25862680"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/health/alertrules/DeletedHealthAlertRule.kt": {
       "mode": "100644",
@@ -571,7 +571,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/health/alertrules/HealthAlertRule.kt": {
       "mode": "100644",
-      "sha256": "b5946321e71e66d89c5ffac1fbb9b3a9addfb09361db72b5a0570ac75a81120a"
+      "sha256": "ee20e836891779e68a8c466883b42351a4b33a39079917f4acd1c12cc6893147"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/health/alerts/AlertRetrieveParams.kt": {
       "mode": "100644",
@@ -579,11 +579,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/health/alerts/HealthAlert.kt": {
       "mode": "100644",
-      "sha256": "78bd9f8826773215c76bad78c80f7b74cf2e1a1b4ef3e2a63d49f0e082f744b5"
+      "sha256": "779d13b91642eb414be0436b2f7cea9b5e413e50e5f09cc79ef338fd1963d2da"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/invites/Invite.kt": {
       "mode": "100644",
-      "sha256": "5909f4c2657076fd9f6c9b5f65372aeb55e7b37f801f337375a8899e7e5f0cf3"
+      "sha256": "39f6aa98f99858169efabe6aa084a01783520c3ff2d7610eb66bca462d448642"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/invites/InviteCreateParams.kt": {
       "mode": "100644",
@@ -607,7 +607,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/invites/InviteListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "d20071b3f27110591364813645e69d62044a699475afc65fcd2ef690eedba9c5"
+      "sha256": "8ecae4b69157887750eaa828e5c5bbee1927724df99c915b2f48b6c88191d25a"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/invites/InviteListParams.kt": {
       "mode": "100644",
@@ -643,7 +643,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/ProjectListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "027b85fae7dbcad2915a783f7d1b80716afcb55f988f426cec19e95fa807c429"
+      "sha256": "7c58df27c96f418bb2c04ccdeef6d1008d1bc7fcc514fcc8f0fec1c8c1166fc5"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/ProjectListParams.kt": {
       "mode": "100644",
@@ -679,7 +679,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/apikeys/ApiKeyListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "4db262b64b7f65148c9d4ab0628862f1999e6476fff9751111eef6c694213add"
+      "sha256": "ae383bc2c3d20dce22bbc0c5fd08f0495a24d707c79e804622271a77ea988d56"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/apikeys/ApiKeyListParams.kt": {
       "mode": "100644",
@@ -707,7 +707,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/certificates/CertificateActivatePageResponse.kt": {
       "mode": "100644",
-      "sha256": "807318fc9545b1dc8daccf35c84ec19b78f322f98338f5a65bb37a6f202daa84"
+      "sha256": "07e77bd35cc72c1d03aeba3af6d81b1a3912c14e2cf475dc2092f6270a62b380"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/certificates/CertificateActivateParams.kt": {
       "mode": "100644",
@@ -727,7 +727,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/certificates/CertificateDeactivatePageResponse.kt": {
       "mode": "100644",
-      "sha256": "33e7e3dc8cc5eb4c03a7619b82fdd8701e101635c6d6581a38de3478dddd03be"
+      "sha256": "abe551ca97c5cb9c7f3850410362f73c319b6f0d7713c234dda2ed3ddef52aaa"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/certificates/CertificateDeactivateParams.kt": {
       "mode": "100644",
@@ -747,7 +747,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/certificates/CertificateListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "d2052e1325b748968423f272a2ab1160065810fe96eb7ddb41e1aa37873b2ee7"
+      "sha256": "a8a6410104128542e049dc8d6cf078d13c9c06ae7d0520e133055927deeda8a7"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/certificates/CertificateListParams.kt": {
       "mode": "100644",
@@ -791,7 +791,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/groups/GroupListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "7202d6254fbbdca7ee88b0d15440f0a90822ffa2f9e178f4799b3ea80786caba"
+      "sha256": "86de5cb37bcc40e69e532551960bde6302acd37879293211c72d7b27ad77ad81"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/groups/GroupListParams.kt": {
       "mode": "100644",
@@ -831,7 +831,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/groups/roles/RoleListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "bbc184564dcb5041d42c6366670db6aaa1645e2e1d6c5055691c3a5064d318b6"
+      "sha256": "ebdfe10c16d18d22c938dcb348df6c9675edad153ab0115fbf8a268327054b55"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/groups/roles/RoleListParams.kt": {
       "mode": "100644",
@@ -839,7 +839,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/groups/roles/RoleListResponse.kt": {
       "mode": "100644",
-      "sha256": "5eeb2ecdfcdf790832f980c7d4ea66b892def2a2f828facba47b6c33f4c75d4d"
+      "sha256": "fc95743ec78ff2ed49100e357fc2298d4b4973103a266df9a424a3a6a566428d"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/groups/roles/RoleRetrieveParams.kt": {
       "mode": "100644",
@@ -847,11 +847,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/groups/roles/RoleRetrieveResponse.kt": {
       "mode": "100644",
-      "sha256": "67a3062321c4bd184b13e81d540cdf90e000ad4e92b46ed49f9fc435c75bd6c2"
+      "sha256": "44ec696dc57a5c22f53d940b8463126857c6b3b8159b6eb5eec06dcc1b2eb367"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/health/alertrules/AlertRuleCreateParams.kt": {
       "mode": "100644",
-      "sha256": "e9f69ab818cde711e12fff98d8dd0666e20511473aee39997b7a1676a9162e7e"
+      "sha256": "6a72a63c05d5abc78ad73e17335dbeb5abf6221aa9a5acb5006297bb514e5696"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/health/alertrules/AlertRuleDeleteParams.kt": {
       "mode": "100644",
@@ -867,7 +867,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/health/alertrules/AlertRuleListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "efdb15e50cb6e98a985e61ef9471907ea0727b7d389d281a2d165f9fa0f3b2f7"
+      "sha256": "aafe673133675902050b777ad41ec288852815f75a7f6b5c6a72c66c168d6e4f"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/health/alertrules/AlertRuleListParams.kt": {
       "mode": "100644",
@@ -879,7 +879,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/health/alertrules/AlertRuleUpdateParams.kt": {
       "mode": "100644",
-      "sha256": "22b60074dc94b526c8c099d4faf87bfe4a2a755482ea8fcc8c5ac4694721f733"
+      "sha256": "f82ed053a149ccf5e6206e3310b2c5f537e6d45b4af08b28dc3123d809bd9913"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/health/alerts/AlertRetrieveParams.kt": {
       "mode": "100644",
@@ -911,7 +911,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/modelpermissions/ProjectModelPermissions.kt": {
       "mode": "100644",
-      "sha256": "57222d428b1e3e045e57ba16e5e749a0bee446d945f601fe3f50e076dfb84708"
+      "sha256": "91f66d790c72e61f68314eb30c2892cdc2e024f8a9bd92effe98b85d940ea004"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/modelpermissions/ProjectModelPermissionsDeleted.kt": {
       "mode": "100644",
@@ -931,7 +931,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/ratelimits/RateLimitListRateLimitsPageResponse.kt": {
       "mode": "100644",
-      "sha256": "20622b55000a06a5a608b6b5e555ae0dc210e73584de9c783728d06ce28d387b"
+      "sha256": "580eb3c75552cb0a0572304b45b061d5905591c8211f2308bfd900637cc2af5b"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/ratelimits/RateLimitListRateLimitsParams.kt": {
       "mode": "100644",
@@ -963,7 +963,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/roles/RoleListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "52bd1d49fcfdb911e856f477ffcb11cb736d41cf124d669230974a264ee5527e"
+      "sha256": "4d1fa11df2bcf0c1b1950755478a6af65339ceda6b2372692da34ece4b0b1dff"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/roles/RoleListParams.kt": {
       "mode": "100644",
@@ -1007,7 +1007,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/serviceaccounts/ServiceAccountListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "2212a92b89a48e7790110cb091103b80fca6597b86c15be831106cd2ed5fb56a"
+      "sha256": "55a8659609808e3788a7e288b78c5d162a7ddf58aed4eabd284dfa134b443dea"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/serviceaccounts/ServiceAccountListParams.kt": {
       "mode": "100644",
@@ -1047,7 +1047,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/spendalerts/ProjectSpendAlert.kt": {
       "mode": "100644",
-      "sha256": "2b5e425a4bb4d2179ca97a5e16b5f36239b2e982333531b00845b8a23973dbd6"
+      "sha256": "3b62f48df144d14755ccc3400c51103e1646d352741030fb550e57ba32ae9ffd"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/spendalerts/ProjectSpendAlertDeleted.kt": {
       "mode": "100644",
@@ -1055,7 +1055,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/spendalerts/SpendAlertCreateParams.kt": {
       "mode": "100644",
-      "sha256": "f38567cba26493d32b1d9c80bb8fade27ae11c67f02e41d2f9287b10fe3e971a"
+      "sha256": "598b00f76f178a32e68864718b4cac10d52f22e4157d2da91f0dea1f75000efe"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/spendalerts/SpendAlertDeleteParams.kt": {
       "mode": "100644",
@@ -1071,7 +1071,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/spendalerts/SpendAlertListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "301a3944ffc53ba39c641a06532cb151f972f75cf8f3a86c84a0ccc99b67608a"
+      "sha256": "ad0b3ccf0c62b60c8cedc8893356a06db15b99d4c38970af693565b6117bae75"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/spendalerts/SpendAlertListParams.kt": {
       "mode": "100644",
@@ -1083,11 +1083,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/spendalerts/SpendAlertUpdateParams.kt": {
       "mode": "100644",
-      "sha256": "fa704091d9ddf0c5b8ec39f13a395d9dee84a5e809805c92cbae20a8b86f8274"
+      "sha256": "abc24dedbb2bb0cbbf08032a5fe35df3a8b04b76a65b98691374e3139d5ba4fa"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/spendlimit/ProjectSpendLimit.kt": {
       "mode": "100644",
-      "sha256": "cc83ccdad1f33569b0558ae8ce03b126b23a45b0dbe99da91981682b0f352c87"
+      "sha256": "698d1fdeebb686863040d3319bf4d0616c2c59e114c4282efd48192b20fa0e77"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/spendlimit/ProjectSpendLimitDeleted.kt": {
       "mode": "100644",
@@ -1103,7 +1103,19 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/spendlimit/SpendLimitUpdateParams.kt": {
       "mode": "100644",
-      "sha256": "12b94effab2575d6933c622507efcf4d60c7579a9ef36e9197b3ed0b100269d7"
+      "sha256": "8d5faa95fc01a1c66549334d44e95812c17512be393a142d17bad4b528a41d08"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/textwatermarking/ProjectTextWatermarking.kt": {
+      "mode": "100644",
+      "sha256": "43b6685cc34929d6333d6310b16d9cc1cfb78fd2676779f668a0960249b575f7"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/textwatermarking/TextWatermarkingRetrieveParams.kt": {
+      "mode": "100644",
+      "sha256": "c544ec0113b539e8939f49b7e01e20178bd1732e248b1d7c483fa78764d64307"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/textwatermarking/TextWatermarkingUpdateParams.kt": {
+      "mode": "100644",
+      "sha256": "45d06ded10804c81d1ad9ed508e5f28b03185d21cb50f7a71aef5c94842ed18a"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/users/ProjectUser.kt": {
       "mode": "100644",
@@ -1131,7 +1143,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/users/UserListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "74b066ebc6bd72f16f2b1ae48ea7cb1ac300e1219aef95c3e41ad0e6fe324345"
+      "sha256": "177b2099364ac642b3ec88724e7fc5d70a2f743c60d9beccfb13fffe13413084"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/users/UserListParams.kt": {
       "mode": "100644",
@@ -1171,7 +1183,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/users/roles/RoleListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "1218cd939681fade4f585ed3097ba44044d44ef6ec3f4ae3cbbb8f11c98dc363"
+      "sha256": "7c0b49f14c03407fdc94b9c83e8634a02a3404cb1b97a72dff4e0fe74fb7153c"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/users/roles/RoleListParams.kt": {
       "mode": "100644",
@@ -1179,7 +1191,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/users/roles/RoleListResponse.kt": {
       "mode": "100644",
-      "sha256": "96fdd5ad55669f6fb57cedd874c55930c7f33d91c999bc40a099cc1477e6d643"
+      "sha256": "c27450a8b228629e850d00d6e200823b4ef4386f15178a07dfb0a7d9551a41eb"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/users/roles/RoleRetrieveParams.kt": {
       "mode": "100644",
@@ -1187,11 +1199,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/users/roles/RoleRetrieveResponse.kt": {
       "mode": "100644",
-      "sha256": "b0437314f72ebdd3730918b5db3ab9a22ba222f879307f7b2036af9c3cce2f9f"
+      "sha256": "666fea559cc8703918231ac458934dc4262b310f2c75d896c0ea32d9cda674cc"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/roles/Role.kt": {
       "mode": "100644",
-      "sha256": "0708b76c93faa19989908d8d71266e729d924ffe93864c5bf7eb5502811f1da4"
+      "sha256": "fbf4c582cd62eb48e7bb53604a06732ef553f312031476ed561cfdad078562ce"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/roles/RoleCreateParams.kt": {
       "mode": "100644",
@@ -1215,7 +1227,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/roles/RoleListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "cf92c7c92039a0d6cca0b2ab3a47dc391afd0c002e7955a76de0da18ecfc52f4"
+      "sha256": "4b309f1c2bef0f2c5e107e1e903cc28cffaed455bc55bd28196b38567d7df5ab"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/roles/RoleListParams.kt": {
       "mode": "100644",
@@ -1243,7 +1255,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/spendalerts/OrganizationSpendAlert.kt": {
       "mode": "100644",
-      "sha256": "9751b38c44697e9f5aaa31bae55db70833f80896d23cbea418a2c30a58296994"
+      "sha256": "02e1e3a666d7ce8b7ec1a93e048ff50029f7a23b7ae214d5a53763593df338c8"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/spendalerts/OrganizationSpendAlertDeleted.kt": {
       "mode": "100644",
@@ -1251,7 +1263,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/spendalerts/SpendAlertCreateParams.kt": {
       "mode": "100644",
-      "sha256": "df64ff1265af47dd44b04daf00abfbbbc4f4577ec595553540440505f58cf0e5"
+      "sha256": "7ad3c293e1243ba54538eb2320af34e94ac4481c870876dc727570651e73e2e5"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/spendalerts/SpendAlertDeleteParams.kt": {
       "mode": "100644",
@@ -1267,7 +1279,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/spendalerts/SpendAlertListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "84d2e038a94aeb1b0012d2c4f833ad4bc5b17bd6fa35584be204a99d17040b34"
+      "sha256": "3ba7486ce36fc796e01a3c6173e91fa039d82af133714a9d8ae93a6818fd5477"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/spendalerts/SpendAlertListParams.kt": {
       "mode": "100644",
@@ -1279,11 +1291,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/spendalerts/SpendAlertUpdateParams.kt": {
       "mode": "100644",
-      "sha256": "f6794ede04d864763f17f6208f6fc27f5f382ba5d2d9c02f262fb2fb0430ff12"
+      "sha256": "f65b2092a2c61d1b21647922d3fe6688b6b095b764f03f0715417bc195b24ed5"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/spendlimit/OrganizationSpendLimit.kt": {
       "mode": "100644",
-      "sha256": "e9dce494d2592771a50570d54af44ee0b00ff83c81b62ac164140ac15de99732"
+      "sha256": "01f11dce54abca5df2d6b8cd27b1aaad6128759ac5fd5ff6f6ff7c8aa443702a"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/spendlimit/OrganizationSpendLimitDeleted.kt": {
       "mode": "100644",
@@ -1299,7 +1311,19 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/spendlimit/SpendLimitUpdateParams.kt": {
       "mode": "100644",
-      "sha256": "1b23c628db8eedb57a2a9b93df1724ec7bd4eea77eb44bb86d34fa3ab8a566ea"
+      "sha256": "b5d4e0d688b14c7871a5a51018592cda7b73405da0067b9aa90cdbc694227fff"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/textwatermarking/OrganizationTextWatermarking.kt": {
+      "mode": "100644",
+      "sha256": "4c20111380fd2d5b6afb94fcb47d1326c3a65f24ada506c528ca4420ae7658a5"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/textwatermarking/TextWatermarkingRetrieveParams.kt": {
+      "mode": "100644",
+      "sha256": "9a4bafbc84cf4fcec825b00e4862c4d39b5d6173ddcdd52d7e51acff8def87a6"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/textwatermarking/TextWatermarkingUpdateParams.kt": {
+      "mode": "100644",
+      "sha256": "b3d84c7313a9f707b154f5d85ec131d15230ec4fd2261770839b24f86bd50adb"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/CostQuantityUnit.kt": {
       "mode": "100644",
@@ -1311,7 +1335,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageAudioSpeechesResponse.kt": {
       "mode": "100644",
-      "sha256": "401aae01ec63bbe0b30a53cd09bc60d3ba7317ac35a1d36d527f779619e7f710"
+      "sha256": "7ce6997628ed41cc12b7b3be5d466b2ef46dbd1ad99cc3ba4380441e3c71a8f5"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageAudioTranscriptionsParams.kt": {
       "mode": "100644",
@@ -1319,7 +1343,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageAudioTranscriptionsResponse.kt": {
       "mode": "100644",
-      "sha256": "8678592539f4be1f5a3f41e2d6f49663f99a1ba3c78ebe1378458e46d5444b82"
+      "sha256": "21ac1abf8a8f0303e1df3f162d734563cc678cebdb22803fde110a9fa76a36f3"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageCodeInterpreterSessionsParams.kt": {
       "mode": "100644",
@@ -1327,7 +1351,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageCodeInterpreterSessionsResponse.kt": {
       "mode": "100644",
-      "sha256": "372363de0ba7c2fe3ec81d26c4bb694f80b974cdcf4c878927adc7dca72a3ad9"
+      "sha256": "c0f335f77576d571a9027675d5a044b2371a4bafb309f8e9b74eb4c567f02261"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageCompletionsParams.kt": {
       "mode": "100644",
@@ -1335,7 +1359,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageCompletionsResponse.kt": {
       "mode": "100644",
-      "sha256": "fec43d368fa6b241413b41b68332a91b75427e53c816846b6c807d9a974003c9"
+      "sha256": "c31c07dcfc48d0edede55d5676afeea1c369c6e3ee76aa3b1c9e0238a7ee359c"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageCostsParams.kt": {
       "mode": "100644",
@@ -1343,7 +1367,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageCostsResponse.kt": {
       "mode": "100644",
-      "sha256": "c201e2a3ea9b44728bf755a26a148709c93bacb74f9c9e419cec848010147eff"
+      "sha256": "4edde065778afa5a853ffc85ff548ae062dc0cece2f51e98db94088f78a88e83"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageDecisionsParams.kt": {
       "mode": "100644",
@@ -1351,7 +1375,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageDecisionsResponse.kt": {
       "mode": "100644",
-      "sha256": "12e9daf932c01490376f768fd76cf7d20d6d547ac4bffd80afd8393c03fb4a4d"
+      "sha256": "a7fa819e1d490b78b2ad0a0083a79ed4fc0ffa0817b6bd6b2ca6778d544419ad"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageEmbeddingsParams.kt": {
       "mode": "100644",
@@ -1359,7 +1383,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageEmbeddingsResponse.kt": {
       "mode": "100644",
-      "sha256": "c1402be5191aab1603e6278b41d754b2ddfb7cce1169403c1a4f0401287cdc27"
+      "sha256": "4e12acf3ad9095d4794e13214cff419cb8a68057a8872ebc40bef66f42f66d2a"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageFileSearchCallsParams.kt": {
       "mode": "100644",
@@ -1367,7 +1391,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageFileSearchCallsResponse.kt": {
       "mode": "100644",
-      "sha256": "a3ce7c84fe8e354bb768e45f7298f675742b411a422d78adce6007a2001d76ba"
+      "sha256": "58ea620f5583910cb6b3734abb59eede530f0c31fd4748d3f28cf445fb0da23d"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageImagesParams.kt": {
       "mode": "100644",
@@ -1375,7 +1399,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageImagesResponse.kt": {
       "mode": "100644",
-      "sha256": "17e1f8ed5d9d0a4b4f77c09322069b92b5ce1e19d180f78b878e5fcebbfb9bfb"
+      "sha256": "0372182060396eb1f4cee9576dab0db3a545e3f4ccd1742afeba9a1a092a341c"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageModerationsParams.kt": {
       "mode": "100644",
@@ -1383,7 +1407,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageModerationsResponse.kt": {
       "mode": "100644",
-      "sha256": "351cbeec3d96113c4c12e858cbdf76db0c0d492b7dcb909bdee439c4ab471a05"
+      "sha256": "ab91dd3b075f6876c467b5e27abd7a3147d86f237209612323fb7ab2e26e90a2"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageVectorStoresParams.kt": {
       "mode": "100644",
@@ -1391,7 +1415,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageVectorStoresResponse.kt": {
       "mode": "100644",
-      "sha256": "76b60f2230978e664cc47204ec65a4f30062c3aedd9fb9bdeddc1a6bf8068d68"
+      "sha256": "db6e0b01541d6f2f0d55fe446291e18f22b4a7a4d13cc2c4bd2f1474cde0b953"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageWebSearchCallsParams.kt": {
       "mode": "100644",
@@ -1399,11 +1423,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/usage/UsageWebSearchCallsResponse.kt": {
       "mode": "100644",
-      "sha256": "8eff4ad6bb35d1187b56c54f8e1fdb8cc63e2eb688178c1d35e592d7324a4cbd"
+      "sha256": "ba0a5955f07392dbf56fa19901b7de4a5832d1a5493ec7887d98aaeb5571b49a"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/users/OrganizationUser.kt": {
       "mode": "100644",
-      "sha256": "6d7af57dd699aa433ac7342cbd9f7055919dd243d8836c504e7dfe213be6e526"
+      "sha256": "7bf141bd6a3c614344b9e43d81adc4e9cd1ff3199a9d0b7db1e654a063769648"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/users/UserDeleteParams.kt": {
       "mode": "100644",
@@ -1423,7 +1447,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/users/UserListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "820ec24c6cd82adb4676edb428e965a4128a3ed4ab89c9e9a969684676fddee3"
+      "sha256": "fb64aa07cd3bd13f87bfb9247874a83cbcf3e788d2bdd8a593e331879584c65f"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/users/UserListParams.kt": {
       "mode": "100644",
@@ -1463,7 +1487,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/users/roles/RoleListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "07ec670892e02da390d9c5c161af3cd1dc848f26fcb76d5f1451ae190d4618b2"
+      "sha256": "a8aaeae65256f3694080f90afc2e32dcf3cb9195baf2be4e38ee9fb69a174f62"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/users/roles/RoleListParams.kt": {
       "mode": "100644",
@@ -1471,7 +1495,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/users/roles/RoleListResponse.kt": {
       "mode": "100644",
-      "sha256": "c05183efa130eecb15fc387fbaf27387d29ff6997a188c3d616f6b0428b05ac3"
+      "sha256": "ef318a9e4ad3bf5ff65c81793c586e81fe5d84f8479c85122c741b59a2fac150"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/users/roles/RoleRetrieveParams.kt": {
       "mode": "100644",
@@ -1479,11 +1503,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/users/roles/RoleRetrieveResponse.kt": {
       "mode": "100644",
-      "sha256": "17a35dd880660bd504764c268428f38e03d51ee7bd10eee93d93ba79a3f9fe83"
+      "sha256": "92ceec58200ae9f20ab6d491fc1cc1aa59cec8e8285ccfeb0294f4aac7fc32ec"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/workloadidentityproviders/WorkloadIdentityProvider.kt": {
       "mode": "100644",
-      "sha256": "1096b8eb49793033b8549b1e030bf83eb7def9b0a1f39502e74c91d4b3a22dec"
+      "sha256": "2d366f01774036ddc0d50919d48c2052157eb24cb271f9b32936669e9255e3a0"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/workloadidentityproviders/WorkloadIdentityProviderCreateParams.kt": {
       "mode": "100644",
@@ -1507,7 +1531,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/workloadidentityproviders/WorkloadIdentityProviderListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "8d6cc007f8b2113f33de1ccd1ec7c5ac42207a45e59c55d6d916481dc0c67b59"
+      "sha256": "609c3c0797d1eed7abfeb9d548f30d609dda2a021157b6884318062d77cbd352"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/workloadidentityproviders/WorkloadIdentityProviderListParams.kt": {
       "mode": "100644",
@@ -1523,11 +1547,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/workloadidentityproviders/federationrules/FederationRule.kt": {
       "mode": "100644",
-      "sha256": "5b53cd3db828f1ec8ead5baed6c5105d4d3b8f3d9e05a86a38a7e6054590813c"
+      "sha256": "00c0b76dca8a0171914e64934dae5574c3cc3c38b86358c94385ba7388640328"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/workloadidentityproviders/federationrules/FederationRuleCreateParams.kt": {
       "mode": "100644",
-      "sha256": "a6e6a26200ce3f880e48c097559d8b57c026a894dd1d3fbb00f75b74ce7c7dfb"
+      "sha256": "ed4fa93fbdd76049a3d25cb9ad7dfd45e2ee6fd24670e66f8fe8d58bdcafe674"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/workloadidentityproviders/federationrules/FederationRuleDeleteParams.kt": {
       "mode": "100644",
@@ -1547,7 +1571,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/workloadidentityproviders/federationrules/FederationRuleListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "da60731ea08cabef0317931ba897b5ad0b829f4971aa05444f37bbaf144b8ca3"
+      "sha256": "6baa31655a160edc0f4308c26de197d5d5ffcb02cc0e7f2993f3b6088344e478"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/workloadidentityproviders/federationrules/FederationRuleListParams.kt": {
       "mode": "100644",
@@ -1559,7 +1583,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/workloadidentityproviders/federationrules/FederationRuleUpdateParams.kt": {
       "mode": "100644",
-      "sha256": "04470f7ff231840ec8f1972dde8e3137c5cad71aef1b9e243d327e015dfe4182"
+      "sha256": "0c09eafd5b7bac5abb32773dd51b509bc87e16cdbe34eed876d604f0f2c5380f"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/audio/AudioModel.kt": {
       "mode": "100644",
@@ -1579,7 +1603,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/audio/transcriptions/Transcription.kt": {
       "mode": "100644",
-      "sha256": "ab40814952ea0b090eb379523f53fef447c90a65113edbe579135abfedb95561"
+      "sha256": "ffbfa20a01d89ffcbc3c576bb9a1eec25c9db54eaa77cdfc7b2d1eed5b0f75eb"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/audio/transcriptions/TranscriptionCreateParams.kt": {
       "mode": "100644",
@@ -1591,7 +1615,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/audio/transcriptions/TranscriptionDiarized.kt": {
       "mode": "100644",
-      "sha256": "cb76329033c962243138d6ae410dae1ce86291ec3e4337cd90958a034f6164af"
+      "sha256": "c0413106b3e6c174eb1d0d5abf2b3a9dce5887ba4e2f1e0720b7e29ddcde3e22"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/audio/transcriptions/TranscriptionDiarizedSegment.kt": {
       "mode": "100644",
@@ -1607,7 +1631,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/audio/transcriptions/TranscriptionSegment.kt": {
       "mode": "100644",
-      "sha256": "1be2d3510fbd6497cbf18c3173b5544787d3d072ab417a9137cf6ce84f0a3c92"
+      "sha256": "b2aaf650b5d94e40eb7431150e4f5dd0ca17ff216fa4066fe058bbec57333844"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/audio/transcriptions/TranscriptionStreamEvent.kt": {
       "mode": "100644",
@@ -1615,11 +1639,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/audio/transcriptions/TranscriptionTextDeltaEvent.kt": {
       "mode": "100644",
-      "sha256": "95b3459ef227498049166aa7592ccd456932495e43ffab46bdcaf3f537294fd3"
+      "sha256": "4b2fd172b6d1a2a9b066f531f9f103811352e62026783f04556ba9b6f49825fe"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/audio/transcriptions/TranscriptionTextDoneEvent.kt": {
       "mode": "100644",
-      "sha256": "2e5eb05e42bf55bb4218c9345c8052038a9d51f016c525dc6b3e3cd44fb189aa"
+      "sha256": "0f6112e2c3cdc1752bf956ecf254b1beb51b6e2531385d9c01633a5912007ad2"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/audio/transcriptions/TranscriptionTextSegmentEvent.kt": {
       "mode": "100644",
@@ -1627,7 +1651,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/audio/transcriptions/TranscriptionVerbose.kt": {
       "mode": "100644",
-      "sha256": "1d8503202230e8c97cde2ddf1ecd17a809f14eb50484c0f57c6978b76721b8fa"
+      "sha256": "5e0ee103c872d2d537da4f0ae9d614e508aa5603e9b28ef3909255a325deaac5"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/audio/transcriptions/TranscriptionWord.kt": {
       "mode": "100644",
@@ -1647,7 +1671,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/audio/translations/TranslationVerbose.kt": {
       "mode": "100644",
-      "sha256": "992ff3df35c0970d6e49ae49530985c72e4c10e658a7c603243b798e4189fd64"
+      "sha256": "26ce50347f4aee4f4df355d480ae4395341094a5ea1cbc3926f2ef83cf209dd8"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/audio/voiceconsents/VoiceConsent.kt": {
       "mode": "100644",
@@ -1675,7 +1699,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/audio/voiceconsents/VoiceConsentListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "6f72cc47e6738ed82dd94b47707da8f5e27b8cee5630fecc82b9a8b65f5d576b"
+      "sha256": "2ced0eb282f686fb714d42d3109cb7ab85cbd236a8771f24f02aaa37aeb9377b"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/audio/voiceconsents/VoiceConsentListParams.kt": {
       "mode": "100644",
@@ -1707,7 +1731,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/batches/Batch.kt": {
       "mode": "100644",
-      "sha256": "e7e1bfc28797bf6b1aa094904bb1fba3f091bd0663b7500012548f16e665d564"
+      "sha256": "e79a525c04572791418bee0e0fef3f2968646fea7f5804d630ca16d2c50b0f15"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/batches/BatchCancelParams.kt": {
       "mode": "100644",
@@ -1731,7 +1755,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/batches/BatchListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "4c6a2f87cf2a31bf30bb3a5dc958d7bc809d57360e6be7b8fcd64559b99059ae"
+      "sha256": "ea0a7c823768cc14f8d6b73e194e5d9a0542dc0bbe203fcd66ceabe5a50a727c"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/batches/BatchListParams.kt": {
       "mode": "100644",
@@ -1751,7 +1775,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/Agent.kt": {
       "mode": "100644",
-      "sha256": "cfb23bae6109ca1f23edbedf31dc92b79b231b939761902ee232d11a2134334d"
+      "sha256": "4c92f9d60eabafd03064ed3681b23a7d1aa68ec626af007df94016860c5f80e3"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentBrowserAuthenticationCancelParam.kt": {
       "mode": "100644",
@@ -1759,7 +1783,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentBrowserAuthenticationSubmitParam.kt": {
       "mode": "100644",
-      "sha256": "022ac8425db2beb9e9dda7b516aa4e22d8f13d3c2f4b323f599d9b3561868f43"
+      "sha256": "88d5037335ebff26323e5489b7938b943d8ae2cda640d9363027c2224ca49ce9"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentBrowserOriginAccessParam.kt": {
       "mode": "100644",
@@ -1783,7 +1807,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentCreateSubagentCallItem.kt": {
       "mode": "100644",
-      "sha256": "bfe47485df7556c78136be27c4e68ca0400f8fc0ccc51b403399e4812c9e79f5"
+      "sha256": "7cc611376a870d6d6dc658eebdefd31b8d9971a36457405e98a4c75f0f6f9905"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentDeleteParams.kt": {
       "mode": "100644",
@@ -1823,7 +1847,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "b3645f29132fbdf354f905c46ef8c5f4ad8b1551d9ed7e939b27a4c2fc822fcb"
+      "sha256": "b63c6d5062ebbd79a4dace20067dfd6d5db0864e16105ed7feb4476727b4bded"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentListParams.kt": {
       "mode": "100644",
@@ -1839,7 +1863,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentOutputItem.kt": {
       "mode": "100644",
-      "sha256": "41fdd88b1e8bd1bebbecf58c278c822c40a13861e26c935ceeb575cb431a4062"
+      "sha256": "9d68dc085f27aada6e54f9268d7de982951b95417f4ab21f251cb6ac2b431e22"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentOutputItemStatus.kt": {
       "mode": "100644",
@@ -1851,7 +1875,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentReasoningItem.kt": {
       "mode": "100644",
-      "sha256": "b16200464358d9f0364d0932bec5ba8e9a480221fa6ee442132c728074280cfa"
+      "sha256": "b815e61988690ec83604f625c1ff9feefac18659e10d8c113fdb2a66e873566d"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentReasoningParam.kt": {
       "mode": "100644",
@@ -1867,15 +1891,15 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentSendSubagentInputCallItem.kt": {
       "mode": "100644",
-      "sha256": "ad9173870e359ec6b7ed6797bbf7851f758ac660853bcfa10129aba70532d8a2"
+      "sha256": "63dbc5e2d0f6e0fa3247128822dcf2cb66844ab0bb5bd222886fc3572f7e430f"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentSession.kt": {
       "mode": "100644",
-      "sha256": "37332ef819e7a6c7e8701a82095753ddf01eebcf5994d37c9392ef16598c487b"
+      "sha256": "6f1b851d3a6a6c668e2af13b8ee8ee427a9515f69d3fc83046c5934983af0aa0"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentSessionAssistantMessage.kt": {
       "mode": "100644",
-      "sha256": "1830193dcb299f8ef703cbc17a55bffc13f513fef6f4337a4b5a1b18f676c6c8"
+      "sha256": "9b91fed2f81351cf5160b4a23d42bd0f8b02eb19975f475ce9712a9d61cc7b76"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentSessionBudgetReachedEvent.kt": {
       "mode": "100644",
@@ -1959,19 +1983,19 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentSessionInputMessageParam.kt": {
       "mode": "100644",
-      "sha256": "1231607970330efeb1e4e44eeb25c497973831f40b7c457ce18279e778d398d3"
+      "sha256": "f1747ff3754d9fa1ae722e6e3bfdc4330fff65b24befadfe389d6e8bacdd0e70"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentSessionInputParam.kt": {
       "mode": "100644",
-      "sha256": "b1051b65b4ec7c8f5122490e1ab6de509351ff9bc96b0cd2c23667e055026e38"
+      "sha256": "411efb82adb427e4857c1b8f0053f0e7c1b123ff48c52c2e33518818719aed87"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentSessionItem.kt": {
       "mode": "100644",
-      "sha256": "1775c5f2ecc6fabe19d54469c5daae8ea9092c456281c93e546edd70464eeec8"
+      "sha256": "d94d4015815194616ec944b9f5851c8e763de9571da887988229a48599a3b83b"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentSessionMessage.kt": {
       "mode": "100644",
-      "sha256": "7d539db9cfdf9a737b4f88efcbfbe796dec0b01a71fd035d554e77b42aea9075"
+      "sha256": "9ae3c44cef660878d95244619f105c692f53316c54dadd8e72c58caa259c25fe"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentSessionMessageContent.kt": {
       "mode": "100644",
@@ -2063,11 +2087,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentTool.kt": {
       "mode": "100644",
-      "sha256": "77ad6e68f92c562c4690e849226d25c5e34ffbf0bad0f2f7e5efc4f930cf9085"
+      "sha256": "85d1b990c2f52b74d51e6b387dbec03d039d2e668dc7bd589d81b5dae16beccd"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentToolParam.kt": {
       "mode": "100644",
-      "sha256": "eaadd8e4089fcb15b11723cbc8e443a7176bf4bb380c63b1cda377ab31b61c79"
+      "sha256": "dcb99262e9198a333bf3db2354af932bdb8fde8454a49e969796b6e0313f65cc"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentUpdateParams.kt": {
       "mode": "100644",
@@ -2075,7 +2099,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentWaitForSubagentsCallItem.kt": {
       "mode": "100644",
-      "sha256": "d78927d348ffef9d10b2c5201fb999e21b3e0bde27cf5b68a2ec83e3deaae606"
+      "sha256": "85a2a456e43e83e5897021f2e4c70d753069d749abfe0081b1e688de4d16cb90"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentWebSearchCallItem.kt": {
       "mode": "100644",
@@ -2083,11 +2107,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/Environment.kt": {
       "mode": "100644",
-      "sha256": "65f4f892de12f51d822478d76d298904d0fc51006b5f8e4f7ba7b2e65f85963e"
+      "sha256": "cff63237ab0fbebda3158254314d309bcd74813b790f71a4db6c698d16656640"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/EnvironmentParam.kt": {
       "mode": "100644",
-      "sha256": "a892c0cad47d5e6df646c05745f2b60f2918e4897864c59ace203656d02d4867"
+      "sha256": "8cc9ab37f3fffd4db71ef26e59dca70310a424484464aa0c2f5805ee7105b5f5"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/HostedEnvironmentFile.kt": {
       "mode": "100644",
@@ -2135,11 +2159,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/McpTransport.kt": {
       "mode": "100644",
-      "sha256": "b47190e23b9b7d2d9d9fc64b710fccf7392b65fa4d60763f433c20df208f0a35"
+      "sha256": "cb7c6b021160bf96d8590cfc97ff4b2f4cf77983b4003582f6d597f072b48316"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/McpTransportParam.kt": {
       "mode": "100644",
-      "sha256": "f3e66cbf70587c6f08cd81f78d33e8389707dd4f12d3cfd0e9a8e2415e1f93bd"
+      "sha256": "ec7fa2b1cdff19eaed7d399312fb55a30061836a79859c6a53e815e4e0f9f348"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/MultiAgentConfig.kt": {
       "mode": "100644",
@@ -2155,19 +2179,19 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/PersistedAgentTool.kt": {
       "mode": "100644",
-      "sha256": "ab2aeca6262bf52841745392703a40d1b5f2bd02ecb2af69efb9d9585c5cb471"
+      "sha256": "a9db91776689ef7c5a8673002a6b03628a0878f3f8ee4f0bfd2da325b0ba2bd1"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/PersistedAgentToolParam.kt": {
       "mode": "100644",
-      "sha256": "f62b8ce797ef536f7f722a4b27143a09b93e4894df19b89d90eddd2873f06d90"
+      "sha256": "dd42bd1f7bda1692991feb1cb703ffe21b27c12b3506d925527a033011b460dd"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/PersistedMcpTransport.kt": {
       "mode": "100644",
-      "sha256": "abd1372dcf184a5003d50e16edb96dfa904f4d0f7cad6b0f41255a3a86e7dc31"
+      "sha256": "fc0aa581c13676c1611edfe9924eaea7fc811ad9657953197b58446dde0205e2"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/PersistedMcpTransportParam.kt": {
       "mode": "100644",
-      "sha256": "e7f462566d70d2c373a000e8e050c751545353b6b8c28107530bbfb13f4eebd7"
+      "sha256": "0f5ded0618ef7a6cdb8f2305b5f1ebc51e758ad812b3efd966bdb55b8a9cb6d6"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/SessionError.kt": {
       "mode": "100644",
@@ -2183,7 +2207,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/Subagent.kt": {
       "mode": "100644",
-      "sha256": "d51292d2682ad6f9076eba1d835d1359c1a5989ac9cf17b970c0e52018be918f"
+      "sha256": "7921fa775834d9d9ba311982dd0855ce1df889239ff0769ad3cce9d3b0dac7ad"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/SummaryText.kt": {
       "mode": "100644",
@@ -2203,7 +2227,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/WebSearchAction.kt": {
       "mode": "100644",
-      "sha256": "9c7a24bafffeb6c95fcac51ae2fa730cbee9fc9b90929384524412664af83f3a"
+      "sha256": "c9f9be05e2525e71b356c6446d6f436639357e0f575b2b45cfddf4e670e5f829"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/automations/Automation.kt": {
       "mode": "100644",
@@ -2211,7 +2235,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/automations/AutomationAgentConfig.kt": {
       "mode": "100644",
-      "sha256": "da26570fb4acf44c0f675a8b91fc383788a911991291f6f5185f19840f4eaea0"
+      "sha256": "a87865bc0a1e94de10fe78cbabc75b8266bbd0e8ea26b86c2b59b0a7432f7d36"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/automations/AutomationCreateParams.kt": {
       "mode": "100644",
@@ -2231,7 +2255,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/automations/AutomationEnvironment.kt": {
       "mode": "100644",
-      "sha256": "189fdc6413a62a8b722777438af84a4151f47f66f81ecf11911cc7e312f28a5e"
+      "sha256": "09483b44c00c1d146ea3c66c8cd7d770139565bbcdc4f9a10b020b538ab10bfe"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/automations/AutomationListPage.kt": {
       "mode": "100644",
@@ -2243,7 +2267,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/automations/AutomationListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "359611e5d5845cd1bf53d7cea58f456a5191f9f234c6b8dfa1a660ebfa693185"
+      "sha256": "77a61734fe3da2bba1ec00875c2777a03ac7d308c350b8ab67ad5edc98a26bcf"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/automations/AutomationListParams.kt": {
       "mode": "100644",
@@ -2267,11 +2291,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/automations/AutomationTarget.kt": {
       "mode": "100644",
-      "sha256": "8dd4543a0df8eda761a1b6933346d226eb9ba3bd9909be4e0aae6cb0e9284d2b"
+      "sha256": "5c5af0fdd909229a9c77655d8531a9172e47316745f83e66bd0b40032bc80e0e"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/automations/AutomationTargetParam.kt": {
       "mode": "100644",
-      "sha256": "9fb203499bff77c12512b4b16ebade9f1d9fe83ce0271eede9adecd5639e8dfb"
+      "sha256": "d3b0b3cbd71ae7bb9a1432503048a7b126bd832ceca76eff9aa98765f0777a04"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/automations/AutomationUpdateParams.kt": {
       "mode": "100644",
@@ -2311,7 +2335,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/automations/invocations/InvocationListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "8073286027c5f08380b2e3843af4c997de1c992824539262b6ed55724f8751de"
+      "sha256": "9ebc547dfaf394149415d67de35e7da71826d57564c361c77e38954f4b1d1580"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/automations/invocations/InvocationListParams.kt": {
       "mode": "100644",
@@ -2323,11 +2347,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/environments/EnvironmentCreateParams.kt": {
       "mode": "100644",
-      "sha256": "4bdc406bbee27545e769fbd9d2848e8fe39851ae55b62a2174392d95aa7e94f3"
+      "sha256": "aa46888ac04bb0f7badac065029cc3ec894f9d060faa99692737e4155f5f9538"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/environments/EnvironmentInfo.kt": {
       "mode": "100644",
-      "sha256": "63f3786a2c2e84072f62380b411517bb153b280c4d221b3fd0714636fa967641"
+      "sha256": "8b19106c3d030e8c1d5f5bf056cc3c3264d6a74612faa0bea0a0aaa423a7db47"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/environments/EnvironmentListPage.kt": {
       "mode": "100644",
@@ -2339,7 +2363,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/environments/EnvironmentListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "a1371b265331658b919bd9ad4d1782ead3f5d19f1b0a69eff032145e8065f474"
+      "sha256": "c0e683772cd183c56e81bf73a449af67b1ee0b83f85c4fe32e7a85e9b3efda07"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/environments/EnvironmentListParams.kt": {
       "mode": "100644",
@@ -2367,7 +2391,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/environments/files/FileListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "1f1ed15487341ec6751a46695b6979b4ab0fb8e0f5d843b6f175fbe64a78d654"
+      "sha256": "b869b638dc069d3a3ce5543b77cbf12674788e253962625d5d76d6129a035745"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/environments/files/FileListParams.kt": {
       "mode": "100644",
@@ -2375,7 +2399,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/environments/templates/EnvironmentTemplate.kt": {
       "mode": "100644",
-      "sha256": "57610a58c8a07d184459f4290832a7d99edd9663679f8e60968ca39b9fbe27be"
+      "sha256": "bdd95f74165173ce0d736dca34d009fe64c3cf473ba7a1d1507562990c9f7e14"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/environments/templates/EnvironmentTemplateDeleted.kt": {
       "mode": "100644",
@@ -2383,7 +2407,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/environments/templates/TemplateCreateParams.kt": {
       "mode": "100644",
-      "sha256": "b84c7dfb1fda870f59197655af3b029b3c0320327093284494ff8a1f94918eeb"
+      "sha256": "50eba41720ff6036899887278b35de0d450353f002e3a568a46c7f6679f86ed6"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/environments/templates/TemplateDeleteParams.kt": {
       "mode": "100644",
@@ -2399,7 +2423,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/environments/templates/TemplateListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "f8829db0c93963177ffb399395bf7f892c8c396662dfe577607a7a1e8893c62d"
+      "sha256": "e17c2d89d1461c9c3f2ace227f3bc8fff9d1509c7b7a58029fa80e6138e1d219"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/environments/templates/TemplateListParams.kt": {
       "mode": "100644",
@@ -2411,7 +2435,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/environments/templates/TemplateUpdateParams.kt": {
       "mode": "100644",
-      "sha256": "3eec0dd52bc1be2568e905fd800274878bb07817bbcdbfc818b2dfec9cb85ae1"
+      "sha256": "836d16b5f0d9f06d78ce26ad166265e2fdf7d817b5e3b66795893a587b0131f1"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/historystores/HistoryStore.kt": {
       "mode": "100644",
@@ -2439,7 +2463,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/historystores/HistoryStoreListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "4adcd633f72d886f6e4cfe43fdb54980f3ca3929da3be65f6318bf88e12d4a55"
+      "sha256": "1778b1f3d98263a66a71f1f66e3836d3ea9d768b7e9358cea183bf20f8e47182"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/historystores/HistoryStoreListParams.kt": {
       "mode": "100644",
@@ -2463,7 +2487,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/historystores/sessions/SessionListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "5f57214dafc8cc11aeafa1fc7f64699d5bdd9f9631350a0c68164f1617b41662"
+      "sha256": "a2817e1a1da1be94381f6ebb7682050cc85f4ca75f149792c5078dffad98792a"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/historystores/sessions/SessionListParams.kt": {
       "mode": "100644",
@@ -2487,7 +2511,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/memorystores/MemoryStoreListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "237b923196229c1ff4d45f8ef1dd4d9a08b0484570a5a084c75df7630be90aa3"
+      "sha256": "e2f60a3f0cbc6edd895258f7c2c7846b0f82951c3a0e213250857b81594c9769"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/memorystores/MemoryStoreListParams.kt": {
       "mode": "100644",
@@ -2531,7 +2555,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/memorystores/notes/NoteListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "8ad3f0540da392c6de7a55842004dcfa05ac9f64a19041e5af37546fd34447f2"
+      "sha256": "b53ebf9f68fc6c2db7f92732344ab9b96bcdd23e5958bced2020dd8c7f504305"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/memorystores/notes/NoteListParams.kt": {
       "mode": "100644",
@@ -2547,7 +2571,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/SessionCreateParams.kt": {
       "mode": "100644",
-      "sha256": "3054b885c2327bc6960f37312ca3ec4706c59677e372728eec62b8513bc3af58"
+      "sha256": "e37efe6681ad165764531ad598eead0eb18a7e111a1e9e95a1d1e0aa4f4c6eae"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/SessionDeleteParams.kt": {
       "mode": "100644",
@@ -2563,7 +2587,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/SessionListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "6053fac478df3fe38390cacfd2cc8ff1f9f1c58e472a34c2ea0084ef0e30f486"
+      "sha256": "5b48be239fd792f393cd0fb21c97a363bc905b1e805eb0c18937ed7d1079e483"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/SessionListParams.kt": {
       "mode": "100644",
@@ -2575,7 +2599,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/SessionUpdateParams.kt": {
       "mode": "100644",
-      "sha256": "166603fc25bccc88bfd33f6de1b005bc4caeabcdfedfb85ff34e2b8956c69742"
+      "sha256": "197488ae238b4d13f953094f5f3883a17a2bd5c2580e85700f3b38157b74b6d0"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/artifacts/ArtifactContentParams.kt": {
       "mode": "100644",
@@ -2595,7 +2619,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/artifacts/ArtifactListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "3ea9021f1a7e390937b16fc428056c4d536b54a266e35ecbbb100b0a60c818ab"
+      "sha256": "f0650332ffaa12817d2b972eb0fa172734b3dfd49f07931bdbe982d64f393236"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/artifacts/ArtifactListParams.kt": {
       "mode": "100644",
@@ -2631,7 +2655,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/items/ItemListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "badc1e767eaa903bd32b894df447e5be21056d83a7d3d56d1423092be89cf205"
+      "sha256": "9eda24e32c6b5b1f87a64a3935e7a9fc595ad4b0d8f2a35f8c1b2dbcd86b8380"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/items/ItemListParams.kt": {
       "mode": "100644",
@@ -2647,7 +2671,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/subagents/SubagentListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "d664fe4d2a70ee4533c8605224907bdb7599078b76d9971901957a7a0d270456"
+      "sha256": "cdac56fea2c4db8dfe135b7be7ee275739347bb9efd3beefcdd9cdca93c50d1f"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/subagents/SubagentListParams.kt": {
       "mode": "100644",
@@ -2667,7 +2691,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/subagents/items/ItemListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "3a1bbb53c68131bc2b57d1273f14f1ed50fa9ec503c0b0edfa46ce6286114471"
+      "sha256": "115ad2ea75730795922522b6e4a5dbd5fe9fbea0375308e0d6419419acc5bf90"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/subagents/items/ItemListParams.kt": {
       "mode": "100644",
@@ -2683,7 +2707,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/subagents/turns/TurnListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "fc557f928f87701309884d04f31681641385197560afc93d4dc79685b02a2afe"
+      "sha256": "fd8db3300a58c6a7767834ecb59823626b50f73e5ae32ef7dfd2ad2d4682215e"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/subagents/turns/TurnListParams.kt": {
       "mode": "100644",
@@ -2703,7 +2727,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/subagents/turns/items/ItemListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "bc720986deb6fb8e950b35b66eeeea332d0b06fb382eefe0ee19b517d9092efd"
+      "sha256": "ec646d64e2856a899f13bb6aefb902a6a43a80789152102a40967927ed1332ba"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/subagents/turns/items/ItemListParams.kt": {
       "mode": "100644",
@@ -2723,7 +2747,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/traces/TraceListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "5642760683c48189cea4e223da228b06a31387f4166f038a9cbd56e4a316a62d"
+      "sha256": "c4bda9235a0bf294271e7cdb9d99bf35f29665abdfaaff7e52e2cea2a6819202"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/traces/TraceListParams.kt": {
       "mode": "100644",
@@ -2743,7 +2767,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/turns/TurnListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "ad10e9bc05139a9d374cc3c584853a9413f2101ab9d51b2414aee952a4912495"
+      "sha256": "1c8f9c0ed436c5a1e53a1044014edc92bd994ac96722b3c7aae1092fc312a051"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/turns/TurnListParams.kt": {
       "mode": "100644",
@@ -2763,7 +2787,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/turns/items/ItemListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "5560e4fefc4055a1900f259d6de4a5de6aebc30272cd31229d002a64e9f1949d"
+      "sha256": "1d30be9d80a334afd2eefb780c8b4cad6ca3a991e823eaab64e2d9fe32d423a7"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/sessions/turns/items/ItemListParams.kt": {
       "mode": "100644",
@@ -2795,7 +2819,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/vaults/VaultListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "71c6995098828a5f2293fd3dd714eca15910f457fcdd5841fe9838eb4b8a3567"
+      "sha256": "467d95e27e7a434a3326f53734b42f97591cb0313c22cc36b6a82d5872d90d2c"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/vaults/VaultListParams.kt": {
       "mode": "100644",
@@ -2855,7 +2879,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/vaults/credentials/CredentialListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "87d6510f2d8a9ccdb0c87bee9d76db5c6c270541d5c2b825010a2c14d33064a8"
+      "sha256": "b9cb9f13ab064d6f2b81b4574a54f47adfb4925a4cbd4b10368a2dfa82235e40"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/vaults/credentials/CredentialListParams.kt": {
       "mode": "100644",
@@ -2863,11 +2887,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/vaults/credentials/CredentialNetworking.kt": {
       "mode": "100644",
-      "sha256": "e297a080a04030457d66c46a293694e4166c74568853eca46a5bfcf8a4a5b1ec"
+      "sha256": "9cc951365721344fd15025ac2468207146f752c0887f3aa07c8f5cc60d49995d"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/vaults/credentials/CredentialNetworkingParam.kt": {
       "mode": "100644",
-      "sha256": "9a062d7acf025a026017cf8decdfef3c461478b019a7a534227b8f85de16a689"
+      "sha256": "683143d0878eab182e8a312712154edf1d02e3c9d46e3f09ee2b8441593a0c10"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/vaults/credentials/CredentialRetrieveParams.kt": {
       "mode": "100644",
@@ -2907,7 +2931,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/chatkit/threads/ChatKitResponseOutputText.kt": {
       "mode": "100644",
-      "sha256": "6e8b91aee85664f2fd85a404b62d881e74b034179eaced649517fbda1ae1cf2f"
+      "sha256": "c3fb73224a61c4922708f9082252439bc8cbe3b74b6c5a475f43dbb376758146"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/chatkit/threads/ChatKitThread.kt": {
       "mode": "100644",
@@ -2915,15 +2939,15 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/chatkit/threads/ChatKitThreadAssistantMessageItem.kt": {
       "mode": "100644",
-      "sha256": "c88d37e44c614f179cd5976c9096d3834e1b1fe00a5a0f4271a248ec178264fe"
+      "sha256": "eb1afdc77f513b2941d17fcfa4360cf1c6f85e3ad0ec350cee6e0f80a2bc4d0a"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/chatkit/threads/ChatKitThreadItemList.kt": {
       "mode": "100644",
-      "sha256": "726de5e34c0a5adbc70675eb525ac232b43499e66a7b0d9f1cad43fb18144729"
+      "sha256": "8fbbcce067d3a542b58b4b74bd440faf9408207588116ba0c235a45a499a575e"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/chatkit/threads/ChatKitThreadUserMessageItem.kt": {
       "mode": "100644",
-      "sha256": "1ef41e5670e2e492ed7f70fe1a7ca297b249c55e36318a1560f9e9a79341380c"
+      "sha256": "336bca9c4018cffc0db441447f7c5f95166059453da68bdc07193439821f495b"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/chatkit/threads/ChatKitWidgetItem.kt": {
       "mode": "100644",
@@ -3003,7 +3027,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/chatkit/threads/ThreadListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "97dee974f3880f7d3e8014909f699a01798aadd829cbfde180bed318879be2cf"
+      "sha256": "fbdab87c42f3b0c2f9764cd956da170ba62bd1104412fe401a98cf04687ae85c"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/chatkit/threads/ThreadListParams.kt": {
       "mode": "100644",
@@ -3015,7 +3039,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaApplyPatchTool.kt": {
       "mode": "100644",
-      "sha256": "c818b63120508382057695c01b806b17db22abe5ff6668adecad96bf3a4d5eb4"
+      "sha256": "473d3727cba302c0a8ccb3679d38e8cc5cb58d2e4eeaec9b2da7897d9566de41"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaClockTool.kt": {
       "mode": "100644",
@@ -3023,11 +3047,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaCompactedResponse.kt": {
       "mode": "100644",
-      "sha256": "c739b3b362144cea1d0023f73e6966d4f70bab8b6dacf661ac7c8be61a9d8620"
+      "sha256": "d3f440374abadcd7b3862ff3f2d46cc343f54ff40a8321065bfb77c96d709778"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaComputerAction.kt": {
       "mode": "100644",
-      "sha256": "9752303ea0324dbd85ee73d935173d910eb30e780e924d7b71bebe0f93711c3f"
+      "sha256": "cad90b70cf03c6414193d45628dbbf7fec481a5c6e6106e16743feaeaf9b515d"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaComputerTool.kt": {
       "mode": "100644",
@@ -3039,11 +3063,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaContainerAuto.kt": {
       "mode": "100644",
-      "sha256": "04cc8945784adcab1e1c687bdc96571817bcf0fc3f0e5c92897ed5bd6008231a"
+      "sha256": "1393bb059660a75c57218f91e78047e1f90c3c12ad0173b47cec7fd1aaa9898c"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaContainerNetworkPolicyAllowlist.kt": {
       "mode": "100644",
-      "sha256": "f9525126e80e3357f64a0d18d79452b7346315aae62e6762b37d8dc2da0d079a"
+      "sha256": "adf18f616e085e82435a1659b675eb46d60c455618a4de4fa7b4d8c5e172ab44"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaContainerNetworkPolicyDisabled.kt": {
       "mode": "100644",
@@ -3059,7 +3083,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaCustomTool.kt": {
       "mode": "100644",
-      "sha256": "fa827d8993798dbec49c7a0430121320becc8b4d6276cbe7d6074f2000425c05"
+      "sha256": "96070e3fd514f16ef8ca9c2bbe50d49165de8cf2cd16a336a7af66d0904058e3"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaEasyInputMessage.kt": {
       "mode": "100644",
@@ -3067,15 +3091,15 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaFileSearchTool.kt": {
       "mode": "100644",
-      "sha256": "9bb86d6918f2d860e57bdb0c55f19e1f18e729cb26fe0c0eab1e6714a0fd459e"
+      "sha256": "ee207c05a5e086e5e80c356210e89638bb72b3c3905e3c7e78283ce2690657d5"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaFunctionShellTool.kt": {
       "mode": "100644",
-      "sha256": "e8305c41d70aeb98598f1e7463730c0acd8c86c1264b05a227c5fff42557ee9f"
+      "sha256": "3343d6918e72e702857cad8d2a8702c1e891ea6b10228b976f66327660671f5c"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaFunctionTool.kt": {
       "mode": "100644",
-      "sha256": "5fd065014ba4c362a59e9a7e7387edfc2342ac201c66826e2ab105cfd205c044"
+      "sha256": "6a7cb279897b658ed99f85de6c0620bf6de82d5b1c143adb4e7e031453cc4a44"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaInlineSkill.kt": {
       "mode": "100644",
@@ -3087,7 +3111,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaLocalEnvironment.kt": {
       "mode": "100644",
-      "sha256": "594fcac7c7c2a8bd8c87ef87f7636fe77a2f61e930fe32369ec00e5860fc936d"
+      "sha256": "7cc7225b1c87fef1517c487827b4819445242122bf1776ea5e1664d03750c646"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaLocalSkill.kt": {
       "mode": "100644",
@@ -3099,11 +3123,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaNamespaceTool.kt": {
       "mode": "100644",
-      "sha256": "653fde7f35e7ef78ab631fa1d9849d782c424ebde97f0c51c4ba645e7bc0871b"
+      "sha256": "bb11c290cec43641327db9f77df55924f179dfd41a3add71ee9da562d0b1456e"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponse.kt": {
       "mode": "100644",
-      "sha256": "28ab3dc848da169073f5e77ab870dd1d476228c1c05e27e85cf83c17cfe3aa46"
+      "sha256": "95fa75697506d1059bbcb1b457bfef7b643b4151646a4bb796a16169bdafafc3"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseApplyPatchToolCall.kt": {
       "mode": "100644",
@@ -3171,7 +3195,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseCodeInterpreterToolCall.kt": {
       "mode": "100644",
-      "sha256": "651bc68960e31156b22d1d1f21a670dae60d3350352d3ca249450e7104a1a36a"
+      "sha256": "6e4a8573cb7e69fc5957d39e6dfd55f992fd5e2985165363a652a493c3d89ffb"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseCompactionCompactingEvent.kt": {
       "mode": "100644",
@@ -3191,11 +3215,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseComputerToolCall.kt": {
       "mode": "100644",
-      "sha256": "a94cca2080b9c28fb39725d94b7ec3bb77cc1773a0807120b08910eabe447e05"
+      "sha256": "d3af17e44f60861b90c9ec2a030238adc4a74349dc13bc088c91a4b1c7fcf59f"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseComputerToolCallOutputItem.kt": {
       "mode": "100644",
-      "sha256": "21dcc5d33d89a0a198fb1a356b1f3483ddb1caa6a27926ace1c21037e156098d"
+      "sha256": "62d1791963d7cd93f5f15b4bbdad23731325777538f8a4816040ccdbb84720f1"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseComputerToolCallOutputScreenshot.kt": {
       "mode": "100644",
@@ -3327,7 +3351,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseFileSearchToolCall.kt": {
       "mode": "100644",
-      "sha256": "36ef0e513c54db22d223d242ce73b9af68f78d54879f4003a38070c672829b16"
+      "sha256": "bf79400c39952d55d4724e4c0a845dac466febe74107e8940d2e4cfee32ff4d9"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseFormatTextConfig.kt": {
       "mode": "100644",
@@ -3355,11 +3379,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseFunctionShellToolCall.kt": {
       "mode": "100644",
-      "sha256": "34298e65b197ddd56c623ea3e18b29cd68cee393baff50d639f5e12d47233fa6"
+      "sha256": "44382ec5f0dffe245f3bb5bafb58bc482395e20a72b3a016bfdca1518640d3b3"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseFunctionShellToolCallOutput.kt": {
       "mode": "100644",
-      "sha256": "a2203973734f0ca6b95201188ff70dd362ef55caea45dde2031a985843a02a05"
+      "sha256": "c13e5cddafd8cd1512c6bd91a7612fbcee6465464ae6043b3e7a46935da0ce69"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseFunctionToolCall.kt": {
       "mode": "100644",
@@ -3375,7 +3399,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseFunctionWebSearch.kt": {
       "mode": "100644",
-      "sha256": "fc45f2f80f025d1c502afc4558c5976461e55ae70c149357d8254c227bbcaf92"
+      "sha256": "479cb901dda7116be2f6a18bd1419e1857ee71e8d333274298935911e2af37ff"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseHostedVideoReference.kt": {
       "mode": "100644",
@@ -3415,11 +3439,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseInjectEvent.kt": {
       "mode": "100644",
-      "sha256": "f5c5498e12ff3e9b2165dca8308c5830ff4d6236604b6be4e60c7720f85a1bdd"
+      "sha256": "77a987a73984cd57efca008c6f85f56f657b19a823206aafb42e7c70d5885681"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseInjectFailedEvent.kt": {
       "mode": "100644",
-      "sha256": "92132a9d628939ff8dc8e63973c39c1d293e7cb0f8cc8e2fc8406e5e66d8d1ac"
+      "sha256": "e001dba19cf68b3dc298fc75b0d0b4d95201a253f9941b4840a986262bb27123"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseInputAudio.kt": {
       "mode": "100644",
@@ -3463,11 +3487,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseInputItem.kt": {
       "mode": "100644",
-      "sha256": "a5da13f172d63e4e204c42e622bfedaeebdc8e618a56fcdbc0cd362f72459dee"
+      "sha256": "ac45be973b6a6dee87506b40bd6baa86ce9cd07f47f982d58f4a5a75ca797ad6"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseInputMessageItem.kt": {
       "mode": "100644",
-      "sha256": "894129a077c2479ecccf1241975a6486e0df1442228744ecdb6b58e14b6cf384"
+      "sha256": "4be044fe324a8ad433c0b2871baf3a0cdcf26a52c80eb3f22efd51914d4bf66e"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseInputText.kt": {
       "mode": "100644",
@@ -3483,7 +3507,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseItem.kt": {
       "mode": "100644",
-      "sha256": "30297743e3cddf827ab8e328e8f83cbf83c7314e8867d76418e5258f6ff47d17"
+      "sha256": "48d79f6db12d5db05ff37fc0d21f12261e6d1def844c7d500509761fe392d169"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseLocalEnvironment.kt": {
       "mode": "100644",
@@ -3527,7 +3551,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseMediaUserMessage.kt": {
       "mode": "100644",
-      "sha256": "ab3be039ddc9d00c1f5ba6ac9a5bc9c07278860734f491322b44c443a9164d55"
+      "sha256": "6a5843255e3020fd5213fb0cacd1116f6728f76b83c9f9a621ec5a67b84e34a6"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseOutputAudio.kt": {
       "mode": "100644",
@@ -3535,7 +3559,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseOutputItem.kt": {
       "mode": "100644",
-      "sha256": "07dc6b0c8ea73b5d6937f19c9304046c90d9f86cab2cf366dbc650bf2ac576cb"
+      "sha256": "b5a5f88d14cc70fd864d0dd667da37185a5287a5850dc0e74d81ee6c1b4bb103"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseOutputItemAddedEvent.kt": {
       "mode": "100644",
@@ -3547,7 +3571,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseOutputMessage.kt": {
       "mode": "100644",
-      "sha256": "7c7c2e8aff8f44d6543c6d94d9f6e9f72882f8c0046ae66e85848df162a9708f"
+      "sha256": "7ef1c8d8eca44ebb58cf86d4f7433228636f2cbea6efff195764232d762423a8"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseOutputRefusal.kt": {
       "mode": "100644",
@@ -3555,7 +3579,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseOutputText.kt": {
       "mode": "100644",
-      "sha256": "fb107ec83060608f7bd933810844ff19e4fabacc2271a78bd463fce84deada80"
+      "sha256": "098a70dbb2330ab3d3f436929f31be977999690a22e5cd00ad7ac218a77b71ad"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseOutputTextAnnotationAddedEvent.kt": {
       "mode": "100644",
@@ -3579,7 +3603,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseReasoningItem.kt": {
       "mode": "100644",
-      "sha256": "3085a83604e746b535b7c003d6fbe0adcf29971c59bc2482bfcde40a27abdabe"
+      "sha256": "6e1433831cc694f36955ba83159c9ee1fc1cd391d513b9e09e04b4ff90f11a61"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseReasoningSummaryPartAddedEvent.kt": {
       "mode": "100644",
@@ -3639,7 +3663,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseShellCallOutputContentDoneEvent.kt": {
       "mode": "100644",
-      "sha256": "ae664e00aa195a66f3f2af8c5670e2ae503f8f6aa1cf28cb08e389a3c022278a"
+      "sha256": "3e5b3fd4ef513875a487465e7dd93c66e12c247ace2e7c8056ec9c9068fd386f"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseStatus.kt": {
       "mode": "100644",
@@ -3671,7 +3695,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseSteerPendingEvent.kt": {
       "mode": "100644",
-      "sha256": "8d5ea5cb61a393265b99511bf83e4ede76ab85deda3b7baf69676216962a00ae"
+      "sha256": "5174518baed885254c11309731ad55c1d405f00257c40323efb950cf9f8ed6d4"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseSteerPendingReason.kt": {
       "mode": "100644",
@@ -3691,11 +3715,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseTextDeltaEvent.kt": {
       "mode": "100644",
-      "sha256": "0a4ff50c4ba791914f7e7bbce5a9643f4605ca985401ddaa56690ef96db83277"
+      "sha256": "66d3bd91d953f1f06faa8f01f0dc8224f8f7593ba082aca313a01e9dc57106d2"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseTextDoneEvent.kt": {
       "mode": "100644",
-      "sha256": "eb5fae0ac828f2378d7eef2765c704a12fc65912ccfa1fc637c6a0ae8bbef040"
+      "sha256": "5a33a36c88bac40b2f55981430cf28f65d1ff64def2838900d1dd0a7eb8130ad"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseToolSearchCall.kt": {
       "mode": "100644",
@@ -3703,11 +3727,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseToolSearchOutputItem.kt": {
       "mode": "100644",
-      "sha256": "73d24117d5b59809dccda55f5f4c953f282c83fcb826b5c7ac30c84e8516461e"
+      "sha256": "8d326f29e948084d71f428601fb4b145bbe1943822c317dadef3a778c0cf117d"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseToolSearchOutputItemParam.kt": {
       "mode": "100644",
-      "sha256": "0a4600e0c95f34f231aa30beec89883d1414a0a3e3755f7eea26aec2dc413bff"
+      "sha256": "bec9da88d80c9ea4164dc5aa86061e7e2009f1681c9a1619d0d59b4a0f95c891"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseUsage.kt": {
       "mode": "100644",
@@ -3723,11 +3747,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseVideoMedia.kt": {
       "mode": "100644",
-      "sha256": "f15fdd98eb01ac6a96abb5db3bcee7993937b8e4adad09226480e1a33507b67c"
+      "sha256": "9c043927e7cc6feb5dd0167f9a462e944ca858d7eeebd60f9d032442be6e61c1"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseVideoMediaInput.kt": {
       "mode": "100644",
-      "sha256": "fe0f9d11f5295fefdabe74c9ab25fc7d9bf3b8b04e2652efd3975f1122bc31c7"
+      "sha256": "4cc1a73e3bc4d1093c4427449d35904f89a023d49a5c0ba6a68c9e22d5d90dbb"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseVideoMetadata.kt": {
       "mode": "100644",
@@ -3755,11 +3779,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseVideoReadCall.kt": {
       "mode": "100644",
-      "sha256": "4899b9b9b823a4373c9df27688d5cbd053c942aaa73c527ef1da7bc6b6269756"
+      "sha256": "2abdb3a9cb91dc118f3e3a44fd33e5624ecf5f12fca7bb21b9d209757951e9cc"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseVideoReadCallInput.kt": {
       "mode": "100644",
-      "sha256": "b0ce019d141247810186931d477f94f798f1fe97d0c76240810f771d7cb2cf66"
+      "sha256": "162b8da5b1c43ace5c9b8ccca57f99cdaf535a6ddb1b28a186e3baf34830788b"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseVideoReadCallOutput.kt": {
       "mode": "100644",
@@ -3795,7 +3819,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponsesClientEvent.kt": {
       "mode": "100644",
-      "sha256": "d4b6dbdcec063897585c2ecf7fedb3f4e30f97205c4f961c274dd8750aaec286"
+      "sha256": "8d2d3890e3e9b1ff85c07fa6b53ad622db0f522ff5e8e3e70ae0046536bba0a7"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponsesServerEvent.kt": {
       "mode": "100644",
@@ -3807,11 +3831,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaTool.kt": {
       "mode": "100644",
-      "sha256": "abb4c7044ba51eed26dd193e5c44746dfe0c463e3c459d79557e0576d698a22a"
+      "sha256": "b35bc368a7dcc7353b4a90dbbf8c481f775c9daf2a9ad521e7b56b38ac242972"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaToolChoiceAllowed.kt": {
       "mode": "100644",
-      "sha256": "c40a638379c277661f4b598c631aab73d8fd1d2dea43b04a121ece0b089d427f"
+      "sha256": "47cd5703a86d302002f29ef9f45a07e12526d5f387fb74373f7ce3e181d77fad"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaToolChoiceApplyPatch.kt": {
       "mode": "100644",
@@ -3843,7 +3867,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaToolSearchOutputNamespaceTool.kt": {
       "mode": "100644",
-      "sha256": "3482179ed30357522547ee81f4aa3e4e8f2270ebffbf300fe200f23b2d8b6c54"
+      "sha256": "9817c757439e6423ab7ed48dc68813a467f96ed117fd4cfadbbe41da1e88a76c"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaToolSearchTool.kt": {
       "mode": "100644",
@@ -3851,11 +3875,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaWebSearchPreviewTool.kt": {
       "mode": "100644",
-      "sha256": "7095f848052edd78cc2e09923a609ba33c005cfc35ce276d38bd5b87fba29474"
+      "sha256": "92b81c8565818b782521949efe813e9fce515f180460b01241e1e40e9c4b428d"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaWebSearchTool.kt": {
       "mode": "100644",
-      "sha256": "575f27c722e370c0934f620134503175b3b963fb4a80a35fb7e86e92b6ec410b"
+      "sha256": "f459bc78de774e60b1c8e7cbc51eda45751b4de6c752794b331b54cffa452235"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/ResponseCancelParams.kt": {
       "mode": "100644",
@@ -3883,7 +3907,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/inputitems/BetaResponseItemList.kt": {
       "mode": "100644",
-      "sha256": "ff79f2af267778ac802132a8d08f2f0fff2af859338e192ed75b13785ca4c43c"
+      "sha256": "d5fef734d564e7ed041c74ffdbb71d0ef7d1a6b642c2fe694839231675813814"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/inputitems/InputItemListPage.kt": {
       "mode": "100644",
@@ -3907,7 +3931,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletion.kt": {
       "mode": "100644",
-      "sha256": "70ba7d5d59c7f82ea589dc09459079cb0cfba3f64378a57507a0e544adddc14f"
+      "sha256": "a70d3e8c279ed803a79a4a47da94231472de5cd31e3a4295b9dee775c450af3f"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionAllowedToolChoice.kt": {
       "mode": "100644",
@@ -3915,11 +3939,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionAllowedTools.kt": {
       "mode": "100644",
-      "sha256": "db27bff23fc4f7074e26b965476d92ddd5ee772ce00f662c8bba648cde695b84"
+      "sha256": "dae897fad09a62b052ab3a952139feb62c5ae5c75cee18633b2f815c16571e64"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionAssistantMessageParam.kt": {
       "mode": "100644",
-      "sha256": "02225deeed22c357ffa1c8d0951d3840e923c17ab8b987d2edcabc393f37e901"
+      "sha256": "79ff5ae1ea1039b44f2d7ef0f2ba97f90fe43791ec6942eecd655e2b35c7989f"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionAudio.kt": {
       "mode": "100644",
@@ -3931,7 +3955,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionChunk.kt": {
       "mode": "100644",
-      "sha256": "59ed150302fe64fd9ca730c38d2c8469ce4596162027d8ec174e3baf2f760b15"
+      "sha256": "1688352db77c7414e23666da9a5831f7a0b67d8375686c04536d06eb49afc140"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionContentPart.kt": {
       "mode": "100644",
@@ -3995,7 +4019,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "c1017e0fdff6e088c40e74a56abce97ed424eca629b3e1f047ca610a078febb4"
+      "sha256": "92987689a4c3cf8e69d10f85c38c4b3cf22788ed70f27b4f40eef42389d569e5"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionListParams.kt": {
       "mode": "100644",
@@ -4003,7 +4027,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionMessage.kt": {
       "mode": "100644",
-      "sha256": "4d60e6b320c1a2b0e323c0054f1d07a31bab1488d4de13a3d635e1a89c971020"
+      "sha256": "f39278213084f5d118e0bbf91c225b36f753a3fd22a004bf96aa3778b7f61f0f"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionMessageCustomToolCall.kt": {
       "mode": "100644",
@@ -4047,7 +4071,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionStoreMessage.kt": {
       "mode": "100644",
-      "sha256": "7936406a97e71a2fdcf63717715ebc2309e01cd93225200168d57cd0601264e1"
+      "sha256": "2c44c2002ab380ae4eabc543917ad44cec6ffdcdc1d882e35afc03b3b5ec81f3"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionStreamOptions.kt": {
       "mode": "100644",
@@ -4059,7 +4083,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionTokenLogprob.kt": {
       "mode": "100644",
-      "sha256": "3557bea7da29efd1568cd75f6861c910d05c8824e8e5ddebe28274040b05f198"
+      "sha256": "62d6e0945ad17f1120d44ff54024f63e4b3e95fe55d335cad3546475e72fb088"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionTool.kt": {
       "mode": "100644",
@@ -4091,7 +4115,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/messages/MessageListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "be94c896bf3b5f1ec23dfc31f6248247c4d46f4ef15aa15893aee18c8de1a87d"
+      "sha256": "ee2abeb32ad28672ca16434381c8b24c44f2a86a796f6606731eac29a6e58560"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/messages/MessageListParams.kt": {
       "mode": "100644",
@@ -4099,11 +4123,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/completions/Completion.kt": {
       "mode": "100644",
-      "sha256": "ed91f540578cfd3d80d192b565be3c9097ae6b922e9583add391511f868d33d6"
+      "sha256": "7c035fd851241b63b57b80342ce7d5884cd3c6356bf41d622dc42fa21f30fe5e"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/completions/CompletionChoice.kt": {
       "mode": "100644",
-      "sha256": "7d25c7d35c7a65a46dd84f689ab8eea26bd6a943eb85f65aeb71486fd458ec75"
+      "sha256": "70bf35c8d383008f3aaf3ba46481b99d71e5a9f0fab350f4377cb7f22a28e2cf"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/completions/CompletionCreateParams.kt": {
       "mode": "100644",
@@ -4119,7 +4143,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/containers/ContainerCreateResponse.kt": {
       "mode": "100644",
-      "sha256": "51762ad794b8911eede25fd275154d95fd94145acfb07a4330384cba34d74630"
+      "sha256": "3c7a57a257452bf080303244516880a242e93c6483ebf36eef9e524744ac99b8"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/containers/ContainerDeleteParams.kt": {
       "mode": "100644",
@@ -4139,7 +4163,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/containers/ContainerListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "5fa7b2e87c00eb8d35a63e4b8ba651e093c01e814848c7ceebe2e86ab13c7828"
+      "sha256": "c55a10a469ade3576e9d55ffa0a0d4b2cb6efcfbc9dabdd86df21d78b10ac1af"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/containers/ContainerListParams.kt": {
       "mode": "100644",
@@ -4147,7 +4171,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/containers/ContainerListResponse.kt": {
       "mode": "100644",
-      "sha256": "7f756bd065ddaf196d71e49a3a4a37a7ef37ff2e8c039786c522ae09c5bd3a81"
+      "sha256": "3524225301008957dc06372e36ff23f4b23c63b2f2f493bd51e4b3222106b52f"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/containers/ContainerRetrieveParams.kt": {
       "mode": "100644",
@@ -4155,7 +4179,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/containers/ContainerRetrieveResponse.kt": {
       "mode": "100644",
-      "sha256": "446542060f6d348cc9ae2f4590d1cc4a7b3ad86eb7ed99415e442256b9d236e9"
+      "sha256": "d63ced28fac7240df99868a2a9edd53b01cb0885cae68966e29447b96dbd648b"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/containers/files/FileCreateParams.kt": {
       "mode": "100644",
@@ -4183,7 +4207,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/containers/files/FileListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "f494f0656a7ca62ad81a277c8d9920dfe304e7f71a36ed6d55a147041d970338"
+      "sha256": "abc10053ff94c4773e9eb1fe47729a063a17cec912d35341fed141b0c708dfa3"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/containers/files/FileListParams.kt": {
       "mode": "100644",
@@ -4207,7 +4231,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/contentprovenancechecks/ContentProvenanceCheck.kt": {
       "mode": "100644",
-      "sha256": "6cebf1809a0b522d363ab0b3b31042a7def2f8447e44c76d3e0406c9899fa0ad"
+      "sha256": "947d64790bc642435ba434bfac5738c6726b339310f0a7ca0fef4469c10c1f89"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/contentprovenancechecks/ContentProvenanceCheckCreateParams.kt": {
       "mode": "100644",
@@ -4247,7 +4271,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/conversations/Message.kt": {
       "mode": "100644",
-      "sha256": "d0211ef827a264c5de7b1f540c7eb4bba8d81c14e9e4f25d6673593b1d571983"
+      "sha256": "27ddca61b626866821a150b34091dde29be8b99cc18be17f18794704c5f36deb"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/conversations/SummaryTextContent.kt": {
       "mode": "100644",
@@ -4259,11 +4283,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/conversations/items/ConversationItem.kt": {
       "mode": "100644",
-      "sha256": "1baaf9a14fe20b1e093edaa12940c19aeaca4c0b2ed36808bef4c22c77e2aefd"
+      "sha256": "3471c8b92e47cc02040251d7b8f7e232795dfc6fa89d9344271519a21890c75d"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/conversations/items/ConversationItemList.kt": {
       "mode": "100644",
-      "sha256": "8c2ddc3947a8e78174ba8d5220aa954bb88f50bbd6794dac5454767925e26729"
+      "sha256": "437c933f6598dc074df7b2cfa9b5c35fe38af09aec05cc4e7ca7b15f4f8e8159"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/conversations/items/ItemCreateParams.kt": {
       "mode": "100644",
@@ -4291,7 +4315,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/decisions/Decision.kt": {
       "mode": "100644",
-      "sha256": "71926db9cb1934955497d579760c3b94aaf893758aa274d6c717f2e87fa44633"
+      "sha256": "e64a9dd75941f8d481e3dd1aa2a2593c9306272b8a7e322806973e01e8f60911"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/decisions/DecisionChoiceOption.kt": {
       "mode": "100644",
@@ -4303,7 +4327,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/decisions/DecisionCreateParams.kt": {
       "mode": "100644",
-      "sha256": "3364150258b8398fdbf440315f2a6f473c97d96f578c3ae10a23be2d585b4777"
+      "sha256": "d6849be91ddfe9d19a03a79633a39e4a202f5a79dffb72d39f87c47435d3c8b5"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/decisions/DecisionInputImage.kt": {
       "mode": "100644",
@@ -4331,7 +4355,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/embeddings/CreateEmbeddingResponse.kt": {
       "mode": "100644",
-      "sha256": "b67d7aa74b573580eb94a655acccd3006bef200da02d08a993e026aae8dda3e9"
+      "sha256": "32f4f688a68f07480c8ee9de0644c9ab98689912a2d6e28cb4a5322e92c58751"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/embeddings/Embedding.kt": {
       "mode": "100644",
@@ -4371,7 +4395,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/files/FileListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "56f827242f19dae70fb8c82c915d70618d0bda4bdb151f87e1430f39fd058fa4"
+      "sha256": "e234d5bd90f17aef3641bdc6f6945650370bef037d489b418fcf4cc75ed35d97"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/files/FileListParams.kt": {
       "mode": "100644",
@@ -4415,7 +4439,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/finetuning/checkpoints/permissions/PermissionCreatePageResponse.kt": {
       "mode": "100644",
-      "sha256": "2413eae0f0b44a9a06effa4c7f7be9a5cf1d4aeacb90b244393a05f4693ca48a"
+      "sha256": "460777dd2ee9817a641d8115f3b4543586c259d47a2124cb137b91b5428e0bb5"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/finetuning/checkpoints/permissions/PermissionCreateParams.kt": {
       "mode": "100644",
@@ -4443,7 +4467,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/finetuning/checkpoints/permissions/PermissionListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "2af50b2bd5a27d3df26af614e8f47ddae9737b2c8e5cc25bee4c34febd76c70f"
+      "sha256": "3bbb31b55a46cb9377dcbc31501f9fd51032a4ff0d154d98f583ace153fbc4db"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/finetuning/checkpoints/permissions/PermissionListParams.kt": {
       "mode": "100644",
@@ -4459,11 +4483,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/finetuning/checkpoints/permissions/PermissionRetrieveResponse.kt": {
       "mode": "100644",
-      "sha256": "4b16cae4b86f3051f3bc1a0a9d5b0ea55c11a5da3945a3c8380ecd607350aa4e"
+      "sha256": "e602708afa92ca93c912dcf111e4dd592011543ad98dd045f1e3a153d30aeee5"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/finetuning/jobs/FineTuningJob.kt": {
       "mode": "100644",
-      "sha256": "7629a5070c168006a8a63635dd594cee18c45552cced30df76144c13138210ef"
+      "sha256": "2ca73928f2a8d5ab496ba8035ad16b867f0e12a701deda361d67cd1fa081476c"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/finetuning/jobs/FineTuningJobEvent.kt": {
       "mode": "100644",
@@ -4471,7 +4495,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/finetuning/jobs/FineTuningJobWandbIntegration.kt": {
       "mode": "100644",
-      "sha256": "cc3653510675861a53b6a5758f26227a4b1755073f6e7f3b5543ba644592a0bb"
+      "sha256": "c93742879a3d71fe27c7a6814d566d19f2f059d0989264e6835b68203827c97c"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/finetuning/jobs/FineTuningJobWandbIntegrationObject.kt": {
       "mode": "100644",
@@ -4483,7 +4507,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/finetuning/jobs/JobCreateParams.kt": {
       "mode": "100644",
-      "sha256": "d096263150e394beb33d500a4a14d85d6c40e414372c2eca3e258255ea28a5ab"
+      "sha256": "5343d98e023d473d61e08e0463ea19878ca313edd0d963da3829be63432112f3"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/finetuning/jobs/JobListEventsPage.kt": {
       "mode": "100644",
@@ -4495,7 +4519,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/finetuning/jobs/JobListEventsPageResponse.kt": {
       "mode": "100644",
-      "sha256": "e664095b885b5a7adb3a0d252040140918cea0590afb57bc5000ab64afcda99d"
+      "sha256": "0035664e7edeff724aff72513e026cd3a9707afce49060e1fffd87a08dde7b17"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/finetuning/jobs/JobListEventsParams.kt": {
       "mode": "100644",
@@ -4511,7 +4535,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/finetuning/jobs/JobListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "8f118d634674513491c8a58a766a580f783a3be8f3585af1c2227aa309b899ae"
+      "sha256": "3a25f8dce530cb9ba62a1592cdd81dcdc7e6965566960b2873e53118b779694f"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/finetuning/jobs/JobListParams.kt": {
       "mode": "100644",
@@ -4539,7 +4563,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/finetuning/jobs/checkpoints/CheckpointListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "eda837bb5a18faef35b7daeb678d03279210a70fc1348cdd2a5a4092e24b4556"
+      "sha256": "6144c576f92dd73265ec2fccbb9d9bdf07b8af5f0f674ab5ec10065f855619a0"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/finetuning/jobs/checkpoints/CheckpointListParams.kt": {
       "mode": "100644",
@@ -4579,7 +4603,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/graders/gradermodels/LabelModelGrader.kt": {
       "mode": "100644",
-      "sha256": "d5b93b37f75aba36b52ea53fd5586086b1121ac34b4cad51f08c5dca7fddea56"
+      "sha256": "aafe23df44788fd43e34aef1ee976caa0b7ff8cb097216bf3aa9b816df33b248"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/graders/gradermodels/MultiGrader.kt": {
       "mode": "100644",
@@ -4591,7 +4615,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/graders/gradermodels/ScoreModelGrader.kt": {
       "mode": "100644",
-      "sha256": "0985115cb5d7e61b12bd7223fc569fb57d8b7cf03b141c9b7178dcbf69077fba"
+      "sha256": "272801f8fc161eabe49be00f4bfb2123961243b9ea04465605fea85f991168e2"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/graders/gradermodels/StringCheckGrader.kt": {
       "mode": "100644",
@@ -4647,7 +4671,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/images/ImagesResponse.kt": {
       "mode": "100644",
-      "sha256": "890ba5cab91c6e0a789dc18b8f76d5772e0df268cb61a84ec076fb9e68f86c19"
+      "sha256": "0a4fd89742b187cac4f007821257efcb0e2dd33fdcae7f749a87e3e71d66a792"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/AudioFormat.kt": {
       "mode": "100644",
@@ -4735,7 +4759,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/DecisionQuestion.kt": {
       "mode": "100644",
-      "sha256": "62bbc955658e901ea187375c137fb94bdc380112db3addd599d80963ed223ca0"
+      "sha256": "b0d1107a5ced6b3f54abf089f67ea8f686ffbc89db4f6f18d3a746852b082c88"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/DecisionQuestionInputPart.kt": {
       "mode": "100644",
@@ -4775,7 +4799,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/DecisionTrigger.kt": {
       "mode": "100644",
-      "sha256": "f4586ff5df5ae38754df0b1fce5ecabf1c5085e8c6355db869092ff03ab9237f"
+      "sha256": "2370096eba044180e0a209242dc5b942bc63a4cff3d0f1481cc42caeca7a7989"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/DecisionUserMessage.kt": {
       "mode": "100644",
@@ -4783,11 +4807,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/DecisionsDelegationConfig.kt": {
       "mode": "100644",
-      "sha256": "c3dd87ddec161dc23d4d6e7d9d0cd9b4adf436f3e2f5a0ee45367cae64d8e29a"
+      "sha256": "50af8c50b721a71a070364969b0350b2c8faa89b1031362f969b6ce1047d465b"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/DecisionsDelegationUpdateConfig.kt": {
       "mode": "100644",
-      "sha256": "4d66d4d19498a02eaafbee2de57e674aaf7bbbd5e2c91d4104d7052780b1b7e3"
+      "sha256": "bee1678d1d473373e13be342fce4ad76194f1036ce0489e492563cc4e3289c07"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/DelegationCreatedEvent.kt": {
       "mode": "100644",
@@ -4819,7 +4843,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/InitialItem.kt": {
       "mode": "100644",
-      "sha256": "0041bab57fdcf1c26587379e665870250a9dcca517e17828858cbd6d68447851"
+      "sha256": "5c1abed4e306834aed6592991e5e3dea2028f87460939f4f47b54f7f225b7d34"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/InputAudioAppendEvent.kt": {
       "mode": "100644",
@@ -4871,15 +4895,15 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/McpTool.kt": {
       "mode": "100644",
-      "sha256": "3fdada86e1b482c250b9f6e9065bafb7b354621af3064e36f4324a942708b94f"
+      "sha256": "f6fc600667abfdfba522b387bc4cc59fbf9dcc12cbe6b6937dcf1874894cf004"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/McpToolFilter.kt": {
       "mode": "100644",
-      "sha256": "133bab75a694ebc576fa074d3d7c4b4e8a17f8359660416c3ba47990f6975e93"
+      "sha256": "f6c34cb1efa7bf5134efc3eb57c2e7aba3cf949908b594c32fed629822cde242"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/MediaSessionConfig.kt": {
       "mode": "100644",
-      "sha256": "b5ec2c958d1aca8416f0b34c5a0f771a132f477b8d00f836f58dc132cbe9ff8f"
+      "sha256": "ad728a642159e53bf9690923e5dc95e6a7c8943d065d9bd60b7d579d7f7166b4"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/MediaSessionForkConfig.kt": {
       "mode": "100644",
@@ -4919,11 +4943,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/ResponsesDelegationConfig.kt": {
       "mode": "100644",
-      "sha256": "19cf55b505bc0f19663e45db0cfab285d2d0e939a996c47f89b4acafaee1d9a1"
+      "sha256": "899107601f7d3be93859760c61dbccb67429c6e4734e7729a0dd5c2d90d8bd41"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/ResponsesDelegationUpdateConfig.kt": {
       "mode": "100644",
-      "sha256": "01f87f9e80c3655cebb7975d75fc19118a3a28607ad88e1ccce989a1d82d8bab"
+      "sha256": "e7693490a3f814b5b334aeff692ba0d79539babc1c1598e2f660a12a44018a79"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/ServerEvent.kt": {
       "mode": "100644",
@@ -4943,11 +4967,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/SessionConfig.kt": {
       "mode": "100644",
-      "sha256": "ed1d72b31334b1ca034cfff5cb4b729f4705478419ab25afdcd8cba24923189e"
+      "sha256": "017b85e949787da7a429d9f6269ad1eac02ddebbbe5264ce2dbb6f788734b4d3"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/SessionResource.kt": {
       "mode": "100644",
-      "sha256": "1bf9beeab3666ba2bea29252c52489362e1d22bc7422518280c5dd2ffbbf15bc"
+      "sha256": "7f8fda85c6dd57bd8a0c162d3b17641a027373fc65b587ec80a95c182ca8cf8e"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/SessionStartEvent.kt": {
       "mode": "100644",
@@ -4959,7 +4983,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/SessionUpdateConfig.kt": {
       "mode": "100644",
-      "sha256": "73c54ec2d2fb4ada02314ac02d79528c1ff27685f06a6f290fd9a4af2ef7fd2a"
+      "sha256": "6e8d93973d145f80fc5a486ac6bd7546fdb79ff31a9257bf9c65ac929b2cac8d"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/SessionUpdateEvent.kt": {
       "mode": "100644",
@@ -4999,7 +5023,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/sessions/SessionAcceptParams.kt": {
       "mode": "100644",
-      "sha256": "a8a6c4c181c238836e9b24161f3794adf6c2bc4595332805aa7b4b0f5672ff00"
+      "sha256": "327a9fb7ca795e098cf6e11b4318843b9dea35d07dcb1464e821ac7d00e32427"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/live/sessions/SessionDownloadRecordingParams.kt": {
       "mode": "100644",
@@ -5059,7 +5083,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/models/ModelListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "456b8a54475026c3ff2961d521824ba7267d8093ad3f4b24652eea468d3556ce"
+      "sha256": "81c8a5f0b718635109368af82069301df79b93350995ae58a953c6c322d0da77"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/models/ModelListParams.kt": {
       "mode": "100644",
@@ -5071,15 +5095,15 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/moderations/CsamModeration.kt": {
       "mode": "100644",
-      "sha256": "3d4de502c3a642c7523a9de85b750e0c01983d36a8cdd8de6c7e5b36ba5129c0"
+      "sha256": "d52587fe66aa0415139fa3e5ed2550de1e4e1acb7c1bf258c26c507d92034fe2"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/moderations/CsamModerationResponse.kt": {
       "mode": "100644",
-      "sha256": "3cc27c2904b216b6dba618db9dd8df793961b8240cd3803f862d8b6cf337a428"
+      "sha256": "a2c3474220ef1389034aa7822100a00b8ad6cbc59fe47780db153a1975d83554"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/moderations/Moderation.kt": {
       "mode": "100644",
-      "sha256": "170e094cc613723f8b3ba20ca827bc194574fb809f2fb0134256f4753b9f1d4c"
+      "sha256": "43e56ab8e1414a798e04e5338cd99c54ae0f8492fe866becd5d28bef05e1ffb9"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/moderations/ModerationCreateParams.kt": {
       "mode": "100644",
@@ -5087,7 +5111,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/moderations/ModerationCreateResponse.kt": {
       "mode": "100644",
-      "sha256": "5aba419b58a2ab800d8f18a565c0ec658023b50d60e127f6fa4050d7d301a0ad"
+      "sha256": "af344700a7b298a659c5e3990e64835aaa058c8eeffc77f32d74cb58e277ad39"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/moderations/ModerationImageUrlInput.kt": {
       "mode": "100644",
@@ -5107,7 +5131,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/AudioTranscription.kt": {
       "mode": "100644",
-      "sha256": "3d01199366d5790121e02bceb84ab5fdfd4f79c8a1aac83d6665668dc056628d"
+      "sha256": "b583ac3bd1cd5511ead35bf960e997c3489b058a519077b9f9ea3823e753f70e"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/ConversationCreatedEvent.kt": {
       "mode": "100644",
@@ -5143,11 +5167,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/ConversationItemInputAudioTranscriptionCompletedEvent.kt": {
       "mode": "100644",
-      "sha256": "9620026967cf4cb49a2fb8d78a564f68dedf091cb84ab3d24b0fa0f0e56265d1"
+      "sha256": "7e6e0a3f8c69895bb2894bd92c89bc54b76b2ed69173f6b4731403f23c52dc21"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/ConversationItemInputAudioTranscriptionDeltaEvent.kt": {
       "mode": "100644",
-      "sha256": "808f58807c492e6bd9b8e7168fe1ca8a6ca8d630f9d81179ae6a29e276f27740"
+      "sha256": "ed7bc873ed3f0cd33b677624fe676654b51422fd5bc16ac39298d8061635e189"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/ConversationItemInputAudioTranscriptionFailedEvent.kt": {
       "mode": "100644",
@@ -5171,7 +5195,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/ConversationItemWithReference.kt": {
       "mode": "100644",
-      "sha256": "f2a91ca4b868143b55d27f2600d6b99cdb1e2e8139351dd203f2009f5ce8e5b6"
+      "sha256": "6b7bbe20ca1c193671d82e4af2c5d2c7606bbd394d3c3625ec29c4738c8fa021"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/InputAudioBufferAppendEvent.kt": {
       "mode": "100644",
@@ -5211,7 +5235,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/LogProbProperties.kt": {
       "mode": "100644",
-      "sha256": "26750ba98ce76588ad11b73b84166ab975c426657b858e17226f59fff4449f62"
+      "sha256": "7b5e281861e429889cd3b4550a8df1de39d4ce0c7c033c2fb0264565320f9c13"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/McpListToolsCompleted.kt": {
       "mode": "100644",
@@ -5235,7 +5259,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RateLimitsUpdatedEvent.kt": {
       "mode": "100644",
-      "sha256": "0ccb24321a2fd739295a330eaecc23960de1a4783897f87f7438142f1f72e1fe"
+      "sha256": "d8f49a41613f56214af0b19e7345230ff79905a7262e2ff35012afc579771268"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeAudioConfig.kt": {
       "mode": "100644",
@@ -5263,7 +5287,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeConversationItemAssistantMessage.kt": {
       "mode": "100644",
-      "sha256": "33938e28547c2c7e8d2a1593b79fcf449f69cec4c24a46d0b3e3194462528fd2"
+      "sha256": "9c136132ec7984cb263c7cc59107d8690114c4dc1a8cd5e6a3ab2459a6cf28cc"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeConversationItemFunctionCall.kt": {
       "mode": "100644",
@@ -5275,11 +5299,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeConversationItemSystemMessage.kt": {
       "mode": "100644",
-      "sha256": "e0ba55ddbe1c721e8138ad328b44399fb8a9bfa52e0dcfec525fe39311234e40"
+      "sha256": "d9259cc1307410f8ccfe87202d3d551aabff3e195bcdbfd02bb585f3b53bc4d0"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeConversationItemUserMessage.kt": {
       "mode": "100644",
-      "sha256": "f022291cdc33e049197ec2bbe76d58fd41dffbcb2122da100072a5caff71f606"
+      "sha256": "6f3740b9044dc36e71bad03947682521b0fd6218cabd50b00656a6e4627830fa"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeError.kt": {
       "mode": "100644",
@@ -5303,7 +5327,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeMcpListTools.kt": {
       "mode": "100644",
-      "sha256": "1d6ff6a7cbce219581aa9e8aefa9fa0db0ce48264e188653054ea4753cfb73ba"
+      "sha256": "f1c8c4028cb5fdcf340e1d83a26e7709dd59c96e6834ab4d7cb0cbcd63956f30"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeMcpProtocolError.kt": {
       "mode": "100644",
@@ -5331,7 +5355,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeResponse.kt": {
       "mode": "100644",
-      "sha256": "c4148bb02b398068dbaeba1a0255c000c91d7d5201b5fe91e701181c887ac2f0"
+      "sha256": "92c7202be965688a661bc3b37e48708ce6291ab14a8d2c9882711c4f076e7b73"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeResponseCreateAudioOutput.kt": {
       "mode": "100644",
@@ -5339,11 +5363,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeResponseCreateMcpTool.kt": {
       "mode": "100644",
-      "sha256": "adadb37a4b88d54c27e2e4e0cbc97b8bddf7a7c608f13df2185a40cd29f8bc85"
+      "sha256": "e156043be5733ca8172c63910c42a6a221c4c41f7f066ea604bbadab5252ee18"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeResponseCreateParams.kt": {
       "mode": "100644",
-      "sha256": "bd312f23bd043caa4ff3f31741d9e430a1a232e8c290ac435e1431053ace0ca3"
+      "sha256": "3681fe092e648d08b9a07da8e4181e101f39097212d16cee448696ed9b136fce"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeResponseStatus.kt": {
       "mode": "100644",
@@ -5367,11 +5391,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeSession.kt": {
       "mode": "100644",
-      "sha256": "692629844bc576dc455f5f9f9ee613ff475a12000a8aba5a6ba6823c6bcc0d56"
+      "sha256": "e8aad7ab0df76f8afc91bdb0bfa07599b7348e7d91bfbbf29616661bcf6d32c7"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeSessionCreateRequest.kt": {
       "mode": "100644",
-      "sha256": "2eb1914bf9426cb8d16595a88dac7f42cd9d402caa3e9a0cf828aaf89f3608e9"
+      "sha256": "7d980fb7ef1ad123884caba813ef3019005535394ab352c8c5ccc0d4f04c42cc"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeToolChoiceConfig.kt": {
       "mode": "100644",
@@ -5379,7 +5403,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeToolsConfigUnion.kt": {
       "mode": "100644",
-      "sha256": "dfda8ae858061262b39416fbf69aac108bc8a7d6f8319ad99c85301aba341aa9"
+      "sha256": "c1e9f526dfe9b5760f54359d86cd0ca1dfb51d0a8585d3a3b55c8ae334f7275a"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeTracingConfig.kt": {
       "mode": "100644",
@@ -5399,7 +5423,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeTranscriptionSessionCreateRequest.kt": {
       "mode": "100644",
-      "sha256": "68e2bbaa90b1646f34982c0ba74306db6b349157b98a8bd5e65d0b57a369c33f"
+      "sha256": "e39a4b2c091f3a4676579c04160b78acb7afe778688682adaffb8a49fb6dc8ed"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeTranslationClientEvent.kt": {
       "mode": "100644",
@@ -5575,11 +5599,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/TranscriptionSessionUpdate.kt": {
       "mode": "100644",
-      "sha256": "c3e58bdc7ee92100cfeecbb87a3b72a66126ea8ba1da9ab3a9f923794ac270f0"
+      "sha256": "52e523f677e8d5cc374920c151f478e398332b3fe4be48438f5d2deacdca7b27"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/TranscriptionSessionUpdatedEvent.kt": {
       "mode": "100644",
-      "sha256": "a8b05d5a0a1b767e55283c6ca0df66dd08308c089d56faf65a23dd29c6d9515e"
+      "sha256": "4efb5624af2394d09c6a11bcc0af90624b78133603236d842fa372f81cc1a578"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/calls/CallAcceptParams.kt": {
       "mode": "100644",
@@ -5611,11 +5635,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/clientsecrets/RealtimeSessionCreateResponse.kt": {
       "mode": "100644",
-      "sha256": "a66aca8c740d9de60911fb4f11a0f87811b53792002ce439d6ac5f2094055af9"
+      "sha256": "5f5b8991475ff2dd5e500d9b1ba0de67b674760c87e42024cd26ae952db5dbed"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/clientsecrets/RealtimeTranscriptionSessionCreateResponse.kt": {
       "mode": "100644",
-      "sha256": "511dd860ef9d3835caf1bcbacc9692665312327eb34ac764e8fdb02419fb5e79"
+      "sha256": "c364e32223f727fd5ffeaed78dfb4274441faff00e6bdabfd5a05bffc531487e"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/clientsecrets/RealtimeTranscriptionSessionTurnDetection.kt": {
       "mode": "100644",
@@ -5631,7 +5655,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ApplyPatchTool.kt": {
       "mode": "100644",
-      "sha256": "3646537eff615c1c03e9680762eb22478fa4e89085bfb6994491f3b4a179feb1"
+      "sha256": "8b7585d2e054b07145c63c9c4a7141b591c9b0e8deaf6a2a0a4feab2d8dcd49c"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ClockTool.kt": {
       "mode": "100644",
@@ -5639,11 +5663,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/CompactedResponse.kt": {
       "mode": "100644",
-      "sha256": "d77453ca13ffa3d302b7122893025bd81b62ec3a28dce0ebe36bf89c20f0d0aa"
+      "sha256": "c6edd91de48863f510245787cf73679ab15122d4b78e919468419a5bb7d9782b"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ComputerAction.kt": {
       "mode": "100644",
-      "sha256": "fb63a28a48cdabbe7b3c715ddc5e182be9fc839d37749aa27746a102f928c1f7"
+      "sha256": "0004b7cf4e5816b8e44b92143fbabd67bd773801fab03ea0329abb0562144029"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ComputerTool.kt": {
       "mode": "100644",
@@ -5655,11 +5679,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ContainerAuto.kt": {
       "mode": "100644",
-      "sha256": "1dd596773f8fc0f51280bbd87285d75963a570e3fdfdc316bcb4607d1cb5b46e"
+      "sha256": "1fa94ee2bf2fad354df4ae3550750bbf9cbfafb567bab316bd92fe4d35d8cc54"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ContainerNetworkPolicyAllowlist.kt": {
       "mode": "100644",
-      "sha256": "973b4a15446867a27a0f8d093711cf6f2aff2be5a5a3037f5012a289fa84f30a"
+      "sha256": "3aad58537c7b4c178b3789348c44db9893b8e2b9b0e7cd5aff17ada4102c4a4f"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ContainerNetworkPolicyDisabled.kt": {
       "mode": "100644",
@@ -5675,7 +5699,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/CustomTool.kt": {
       "mode": "100644",
-      "sha256": "3aa4f6fd93799cb194d3a364ae8b87219a986c0bcca02ca0787e5a6e29b4ee91"
+      "sha256": "e2f2ce35b027abc84ef32389f2d96ffa00bd8a82008e54c188ad6cfdf59538dd"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/EasyInputMessage.kt": {
       "mode": "100644",
@@ -5683,15 +5707,15 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/FileSearchTool.kt": {
       "mode": "100644",
-      "sha256": "a5ad5f8bd721d87cdf50d6dac9f45381e0118844f324fd83144fa39affb698b7"
+      "sha256": "d1dd0f39019979611780eba77770bfb92021c3d856761058b9804c57baabe1e0"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/FunctionShellTool.kt": {
       "mode": "100644",
-      "sha256": "a0287f990ec30094c14ef5ff35fc1309a3a20d643fd4f071e44e61cb9cf7677d"
+      "sha256": "4e191e29589f9d4c43e558a1854baf1b61925fd955c042e1fe3954b6945961b2"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/FunctionTool.kt": {
       "mode": "100644",
-      "sha256": "1fd14b421b3e9377c2463674c9a9d7cbb63bd63ae96935f06012d9868959ab26"
+      "sha256": "e15b06e933730e91e8a6d1fb4c5d514e11ee0570f700c63fcd95e6731511fe3d"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/InlineSkill.kt": {
       "mode": "100644",
@@ -5703,7 +5727,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/LocalEnvironment.kt": {
       "mode": "100644",
-      "sha256": "71a941ed15a9f0b3e70e5664c3bab8c2b1a23aed4f1f42f7a89ccd225f411d83"
+      "sha256": "98b5066995da11b4918b3abd18ed2a34588cd3d90ac2ca82cb5d41286391f633"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/LocalSkill.kt": {
       "mode": "100644",
@@ -5715,11 +5739,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/NamespaceTool.kt": {
       "mode": "100644",
-      "sha256": "cf283601fb6e704a9ca55617f01f92e1a924889425f3515e0742ad326f250952"
+      "sha256": "20f83c150711729d8addceba271a46e73080b4c17e71087731c04d79ec71fe2f"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/Response.kt": {
       "mode": "100644",
-      "sha256": "fe9f7bd931e254e593523f07c6b514f959b09fbba06ba4cd81927df7ffc4e9bd"
+      "sha256": "7267cbf418e702b8b29a336b4ec5d4a809bb504d4ba7f906af851cb6c135d650"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseApplyPatchToolCall.kt": {
       "mode": "100644",
@@ -5791,7 +5815,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseCodeInterpreterToolCall.kt": {
       "mode": "100644",
-      "sha256": "de6a29163292521bf863ebc2ffc4f9bfb1540687d34aa632edcad00407457199"
+      "sha256": "0c55d927d779622da5dd2a3d124b29b0feccb227cca38e70d40b26cd88d90541"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseCompactParams.kt": {
       "mode": "100644",
@@ -5815,11 +5839,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseComputerToolCall.kt": {
       "mode": "100644",
-      "sha256": "15ecc0aedb6930566f74bc5aae7c45409615b6bd599fc81e5bb3d5eb8ed052c6"
+      "sha256": "2c2be3eea32660385adb4da14bea88d224bfae8d0955a11c893d4a8b42a335a4"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseComputerToolCallOutputItem.kt": {
       "mode": "100644",
-      "sha256": "aacdc84ef38894663f53fcc43c9e8088c3c4dc19ff1be540af19d70f2be6dd59"
+      "sha256": "98ac6dfd99b076023de830027708e56b36efb16cb3c0130d95bd58e2113a3e45"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseComputerToolCallOutputScreenshot.kt": {
       "mode": "100644",
@@ -5887,7 +5911,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseCreateParams.kt": {
       "mode": "100644",
-      "sha256": "e279bccf4d69fc38fb0e2f1167d86e5357f07e6efd043bc178f86fc68d783095"
+      "sha256": "2d2553003c45243833d64775c8a3ef05cc1372743bf4cd21b986cc21ec7531ab"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseCreatedEvent.kt": {
       "mode": "100644",
@@ -5959,7 +5983,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseFileSearchToolCall.kt": {
       "mode": "100644",
-      "sha256": "63de9ab20ca0f653cfe3a780a39e2d696c615405bc254682c859f1a18239c658"
+      "sha256": "7e230b7e224b61bde9a59b555f85df5a0efd05ad858e94346461ef17b1a1f4e5"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseFormatTextConfig.kt": {
       "mode": "100644",
@@ -5987,11 +6011,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseFunctionShellToolCall.kt": {
       "mode": "100644",
-      "sha256": "db0433a7431c22cddf521eee60d033cd9b7c8c3b255bcee2061ea29a4b8b99e5"
+      "sha256": "652d329a24fc61f21327ffe79cf315fce120b46e2679efaf989d1ebedc27ae30"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseFunctionShellToolCallOutput.kt": {
       "mode": "100644",
-      "sha256": "033264851cd02e80e033158255f97719a060dcc9ebcb47dc9a9a3b95d2094632"
+      "sha256": "fe6af97f051b48ac43173f0db03f0c35f8e45f4719f5d125c259196063c4e2a0"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseFunctionToolCall.kt": {
       "mode": "100644",
@@ -6007,7 +6031,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseFunctionWebSearch.kt": {
       "mode": "100644",
-      "sha256": "6bcdf4954d10919b3be91f1d26d565133ab4910d2969d44134023ac17590690f"
+      "sha256": "9272706bb4b507e27c5b7de4823761c65dc468323756c05425a39fae0c56cfa7"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseHostedVideoReference.kt": {
       "mode": "100644",
@@ -6083,11 +6107,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseInputItem.kt": {
       "mode": "100644",
-      "sha256": "4a8f0a6936f5e88a3f38b901f1031453871b37bbfb96db004e0fac7d4885e35d"
+      "sha256": "483439ab3dd62727ac54cc8a68d9f59415da0a8b598a73e9545bdda1971d9099"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseInputMessageItem.kt": {
       "mode": "100644",
-      "sha256": "9b68df8e8cdb3588a5da157d64e110ef35511c94746c7c5e65afb2dc52c73f3a"
+      "sha256": "04c249711822ec187478d8c3565d62ad69cba587ee430d28a491a79bb0928ccd"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseInputText.kt": {
       "mode": "100644",
@@ -6103,7 +6127,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseItem.kt": {
       "mode": "100644",
-      "sha256": "e7a25f6f3cda5a72fcc4f1bab3159228dc5767aa1faf12202d4f43a5f56c5e66"
+      "sha256": "75020d8f121e01c793e6ed7723d4f3ad1767c6bbad1f47fe4fa386dd653ea86d"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseLocalEnvironment.kt": {
       "mode": "100644",
@@ -6147,7 +6171,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseMediaUserMessage.kt": {
       "mode": "100644",
-      "sha256": "8c9e4bac88ffc866ad5188fca1cb24cc5a3d61f5d310fc1f312e2d30ab45a889"
+      "sha256": "f8dbdae953a1d3a93d54bc7a5c0c0b9c00b432bce0ff0ad1cb6fd5409dc87bea"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseOutputAudio.kt": {
       "mode": "100644",
@@ -6155,7 +6179,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseOutputItem.kt": {
       "mode": "100644",
-      "sha256": "6bb76cfe8c0ce71fe9f277f59f19aeca9822a1f25c5a9245d61c60b7415954ee"
+      "sha256": "f3ebf72c1ac136ac757953c84ca41a5a6a5f2a67bd7e3ca4a23747a1776de992"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseOutputItemAddedEvent.kt": {
       "mode": "100644",
@@ -6167,7 +6191,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseOutputMessage.kt": {
       "mode": "100644",
-      "sha256": "e35c6ec04617155008a625999c43ec91c2d7d68bd66c04ebfe27a76363491b62"
+      "sha256": "2a294197eb03f246e4d0d81d8295ca2c157083348431660e4f63261822d661ef"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseOutputRefusal.kt": {
       "mode": "100644",
@@ -6175,7 +6199,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseOutputText.kt": {
       "mode": "100644",
-      "sha256": "b58eb1350e4b653977feb7ea3456b275bf7f41ccae10bb61e403c5aa8cface7f"
+      "sha256": "067a4e5cfacc4afd92bba992eefc0ec2c49bc4484380ac10447ca2266dfb651d"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseOutputTextAnnotationAddedEvent.kt": {
       "mode": "100644",
@@ -6199,7 +6223,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseReasoningItem.kt": {
       "mode": "100644",
-      "sha256": "fa34032b944039c9a7772cf09cb3b8f840b1ff70e845ef80b6718bc1d4e0adbd"
+      "sha256": "bde16e10a79b656bb69f645674c052ff667c5eece6715d2785f0164d0fd186fa"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseReasoningSummaryPartAddedEvent.kt": {
       "mode": "100644",
@@ -6267,7 +6291,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseShellCallOutputContentDoneEvent.kt": {
       "mode": "100644",
-      "sha256": "23590fe4a528cc7dc3bb26f9b006e40836fb36913caf23adb33f0265372fbb5a"
+      "sha256": "1267fcf06976803038ca17366f56b6aa0e75b593aadd72e4ad0c7a5bffb627a7"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseStatus.kt": {
       "mode": "100644",
@@ -6299,7 +6323,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseSteerPendingEvent.kt": {
       "mode": "100644",
-      "sha256": "7ab768c15a9fb6bf7920ac1cc9ebbf1bf3fd98e4b34686c8a27185c31482bd11"
+      "sha256": "d99b1ba5e70c89859ebb3be668da5ed938dbf9f9302467367d800a4b4628592c"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseSteerPendingReason.kt": {
       "mode": "100644",
@@ -6319,11 +6343,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseTextDeltaEvent.kt": {
       "mode": "100644",
-      "sha256": "70490bc54bfa647bc5d4da7448d4440b4a44db2f74bd30b4c78a9a9ee0be7af3"
+      "sha256": "21e17eeda598845bd266d3052dac5e792230094f0218c0c6bce7b41d508aa330"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseTextDoneEvent.kt": {
       "mode": "100644",
-      "sha256": "3eecf86e3d01250b01fcbe929572f3c1252179b12d2d24d6686c93ec028481a9"
+      "sha256": "962da096bd2c07330db2dd432efd52255a325887d5aaf6e727ab3a7c3d1a87c2"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseToolSearchCall.kt": {
       "mode": "100644",
@@ -6331,11 +6355,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseToolSearchOutputItem.kt": {
       "mode": "100644",
-      "sha256": "4f3cac2b55362806ae992c385882e911269c9b79a47cd3a7b63010b35bd4f5ad"
+      "sha256": "f3d14d3b6208ae627dc502a80aa59b12268712369eb9944e48cc89320ea63aba"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseToolSearchOutputItemParam.kt": {
       "mode": "100644",
-      "sha256": "b831a14cf619c0273aea1d3bf1b5e5430fb900985275457beb0b7b9e91c06746"
+      "sha256": "5fc84daf34fa512856d6affd50e1b343588e10ea389dadf3be077b3db2cc4ddd"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseUsage.kt": {
       "mode": "100644",
@@ -6351,11 +6375,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseVideoMedia.kt": {
       "mode": "100644",
-      "sha256": "143d9cbec007431286f57b70b9058d4285468785e7bda2e8010f93c3e98014ed"
+      "sha256": "9beaf5c83fe9b33759c8548b3a092bd59a742f68f66121560cbe56b712229c80"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseVideoMediaInput.kt": {
       "mode": "100644",
-      "sha256": "119ba475da83ae28b4d9ca2e529cebf19bfea18bfa8a840a26d1c0a29d99d2e2"
+      "sha256": "d3f99bdc94276b4f21bd44d92ee9aa68a846c9b9178b08a387aefee17d816956"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseVideoMetadata.kt": {
       "mode": "100644",
@@ -6383,11 +6407,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseVideoReadCall.kt": {
       "mode": "100644",
-      "sha256": "bafacbe9e5e9bc6aca05a958f99ea3a224719afc78c3bd355976795c5784d14e"
+      "sha256": "270971afb1e9a76833d5161a5345f767e256f9db1d74dcabd5082619eefed0a0"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseVideoReadCallInput.kt": {
       "mode": "100644",
-      "sha256": "3c672341878ee02683d0afb74cb432d52b3504581da8871a0abf712e5339c00a"
+      "sha256": "8128d2be67ac177bab93c25d15713bbc596ddee990e673c1017845955e3bd235"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseVideoReadCallOutput.kt": {
       "mode": "100644",
@@ -6427,7 +6451,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponsesClientEvent.kt": {
       "mode": "100644",
-      "sha256": "6760831b116f52d5f1cd1dcddbde6a2eb91a15d74ea73bc48bafed8cb636a4d4"
+      "sha256": "c438e973add81f928156279b22a1dcb71a2bcf6e8eefa127635c7f0a38e79f11"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponsesServerEvent.kt": {
       "mode": "100644",
@@ -6439,11 +6463,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/Tool.kt": {
       "mode": "100644",
-      "sha256": "f49b286a886ac657cae715b5d4b4b7bee0dc22a935798d1c656ee07bbcdf3d95"
+      "sha256": "3ec1ef1e30ee651507f20635af5d09c4eaaa5d95c56f216fe5a36a8d24c6557b"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ToolChoiceAllowed.kt": {
       "mode": "100644",
-      "sha256": "49886a80fab80e54bc60fe632cc36952463071b7601c34af33e57d4420fef442"
+      "sha256": "69d04b3be03bb4089bfbdf56be6adca2fb7252ea77d9a8e049b4ae306aeb2ca0"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ToolChoiceApplyPatch.kt": {
       "mode": "100644",
@@ -6475,7 +6499,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ToolSearchOutputNamespaceTool.kt": {
       "mode": "100644",
-      "sha256": "f5f77c94b6ccb55b6bf2fc81ba5462622cb1d310dd5fbfeeb2a26730eb52379b"
+      "sha256": "2cf7e9098dbb581b0d8deaf17eab259721d741006a2b5494b34cf1278d28ff96"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ToolSearchTool.kt": {
       "mode": "100644",
@@ -6483,11 +6507,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/WebSearchPreviewTool.kt": {
       "mode": "100644",
-      "sha256": "49037bc985068b6c18385826c743dffac16f0cd9ab24ea7d3dbfa2a1cec809c4"
+      "sha256": "a5de75f2530c490ebfe41c55a67adec65842f25c18f2bd45bf02476e43904c66"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/WebSearchTool.kt": {
       "mode": "100644",
-      "sha256": "f0933978e87045b709e207a864421af5f6afe374ee5fa44c986601e305954e92"
+      "sha256": "c6aa27a5565248f01ebf18607ad8bbc95956a723b753d72fbe9908a0a4046a6f"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/inputitems/InputItemListPage.kt": {
       "mode": "100644",
@@ -6503,7 +6527,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/inputitems/ResponseItemList.kt": {
       "mode": "100644",
-      "sha256": "01caf93d9897004a862f601b84a96b4db630984ebec7618d9613cf856cb811dc"
+      "sha256": "92cea1c3d79213e145c9c08906fc14cea693401c03bd3b70c93791f9572dcefd"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/inputtokens/InputTokenCountParams.kt": {
       "mode": "100644",
@@ -6547,7 +6571,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/skills/SkillList.kt": {
       "mode": "100644",
-      "sha256": "785783b197416ab1f7eb2a9e0cea54dda8fcaba29f7016f8a3288c8c62cfa131"
+      "sha256": "ed458efdd41787f6ebe1d145965d087cfe6f0df0b56d1f81586a4008306892d6"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/skills/SkillListPage.kt": {
       "mode": "100644",
@@ -6583,7 +6607,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/skills/versions/SkillVersionList.kt": {
       "mode": "100644",
-      "sha256": "90275ea5b49a391cfc3955dd3b937edefa511f89898dc2b73dd7cfdc94d45df0"
+      "sha256": "5a461c2613c5c1f5798caaacaba6bbe7d0a34089567b518367fc98e18c41468a"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/skills/versions/VersionCreateParams.kt": {
       "mode": "100644",
@@ -6691,7 +6715,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/vectorstores/VectorStoreListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "4cf4fc6840a960f00c912c66fe765d5d0995924ebe731d2f29209a93601721d9"
+      "sha256": "5c15bef22cf624113417ea765e7471bd8e4546842b83226c3aebe0924aee50de"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/vectorstores/VectorStoreListParams.kt": {
       "mode": "100644",
@@ -6711,7 +6735,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/vectorstores/VectorStoreSearchPageResponse.kt": {
       "mode": "100644",
-      "sha256": "49dc26d289e446b3305adbfa6812a0ab7dc951e74fa59e283c50027fb33e09f5"
+      "sha256": "7d85ddd7dd743dc630a4c8c56a2b1681eb34de6ecf89a529b4d5f7b80800410e"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/vectorstores/VectorStoreSearchParams.kt": {
       "mode": "100644",
@@ -6719,7 +6743,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/vectorstores/VectorStoreSearchResponse.kt": {
       "mode": "100644",
-      "sha256": "372697024027cc2fb671e395813bbf275c4fd07ffd378017f5e5729aad8749d6"
+      "sha256": "797242fd5e27bc3c99c128d4849bb270d0141cde247251d365da7dab07842ec3"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/vectorstores/VectorStoreUpdateParams.kt": {
       "mode": "100644",
@@ -6743,7 +6767,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/vectorstores/filebatches/FileBatchListFilesPageResponse.kt": {
       "mode": "100644",
-      "sha256": "8d0089028d2e517a227a9536c3d44bed9172b6f054e4ab2c40aadd7d619fb400"
+      "sha256": "ff56e734f7c26e138cdc19cffdc2453b031f263b8f2e027c9abd6dda512d8960"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/vectorstores/filebatches/FileBatchListFilesParams.kt": {
       "mode": "100644",
@@ -6767,7 +6791,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/vectorstores/files/FileContentPageResponse.kt": {
       "mode": "100644",
-      "sha256": "1adef9f0f34570d0a1987994562f31f4126b6fee43359d51e4e2721748fd3c4e"
+      "sha256": "d9121e63636e2c53f0b2760d0fa5827c519f682a72f598661843ea1a9e4c505e"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/vectorstores/files/FileContentParams.kt": {
       "mode": "100644",
@@ -6795,7 +6819,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/vectorstores/files/FileListPageResponse.kt": {
       "mode": "100644",
-      "sha256": "8ab7a68a721639be80258be51b45a0f363b061072464eb20be688cdae749427a"
+      "sha256": "2e1df8b114cab8d54e37b790eb62eaeccbab924193f79d2a6395e3f25e46e69d"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/vectorstores/files/FileListParams.kt": {
       "mode": "100644",
@@ -6907,7 +6931,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/webhooks/LiveCallIncomingWebhookEvent.kt": {
       "mode": "100644",
-      "sha256": "05127fd7176bc209f000448d11eecb649c9411dec1a2f5e78d6e9ccd0294d63f"
+      "sha256": "b4dd27a26ddf96c65cae4f6aab4b26ef8964b1a28dc9e8dfe2068c259f9d8a2a"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/webhooks/LiveTransportConnectedWebhookEvent.kt": {
       "mode": "100644",
@@ -6915,11 +6939,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/webhooks/LiveTransportIncomingWebhookEvent.kt": {
       "mode": "100644",
-      "sha256": "f39b63b17534beb0bec58171a184d453a7da6553a5a133237347b42cb127573d"
+      "sha256": "b3c3a85104ab1d5222d47e90bba81c07c4355d7198e20cc308c25c9cec6d82b2"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/webhooks/RealtimeCallIncomingWebhookEvent.kt": {
       "mode": "100644",
-      "sha256": "b9549a89654733e44375f1e770d619a145b6d792599a38268ff21bf65975712b"
+      "sha256": "66f4d6972ce677285d39a64babc4df09c25b6352778d107435b3749f80cd83b8"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/webhooks/ResponseCancelledWebhookEvent.kt": {
       "mode": "100644",
@@ -6967,11 +6991,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/webhooks/WebhookEndpoint.kt": {
       "mode": "100644",
-      "sha256": "01be58584bbeb0d9799d509b51a1e3405f0bc17fe2a793c0fc4bbcbbe67b3c6d"
+      "sha256": "0b8dbdc7582a22b2cd5010427908098e165b5dacb0a54605803ef227bcd12f6d"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/webhooks/WebhookEndpointList.kt": {
       "mode": "100644",
-      "sha256": "758de4a3ae452812c2cd100a035e1c98c72e63fd50288eb48a392138ed01b601"
+      "sha256": "12b2b294ea26c6e88e689ec4f7ca691ed2e3df2a71371d44d4c4e8cc26d4e383"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/webhooks/WebhookEndpointTestResult.kt": {
       "mode": "100644",
@@ -6979,11 +7003,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/webhooks/WebhookEndpointWithSecret.kt": {
       "mode": "100644",
-      "sha256": "052f7493bc7d2f1bcab4c9b8ed71b19774f1b5024a7d7c9c92fe2983e94c7ff4"
+      "sha256": "71a576f786c11d7011ec33c799f5c32a1d17c9ffab9b5e958cd4a2c775f1b2c4"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/webhooks/WebhookEventTypeList.kt": {
       "mode": "100644",
-      "sha256": "d65e0d6e1d695350397e89a3088a593fd640bf2785418f1e478e15d3cec576d7"
+      "sha256": "46d759e0ec0882cf197950f8e55cc43f204ff18626b9f3e8064e97124539c9f7"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/webhooks/WebhookListPage.kt": {
       "mode": "100644",
@@ -7219,11 +7243,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/OrganizationServiceAsync.kt": {
       "mode": "100644",
-      "sha256": "16e840686cf73f83c4c1c7808e1fa3d1c2b48b06d12aa92465310452ac95859f"
+      "sha256": "3dca83f857d65e89366c7cc3bc72d0e5fcd2a766ea58043926f5bcd871b26292"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/OrganizationServiceAsyncImpl.kt": {
       "mode": "100644",
-      "sha256": "82dd026a66f9ae286a6b3537df273a2a86c753d6ad5f63626fe7ca56cd01924c"
+      "sha256": "ae98f4a93b2171b76301c21a89c79e44cb68a8f6cb4213584106c479506d45aa"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/AdminApiKeyServiceAsync.kt": {
       "mode": "100644",
@@ -7307,11 +7331,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/ProjectServiceAsync.kt": {
       "mode": "100644",
-      "sha256": "cf5833d625e81313ab000c1f03dbbad1721eec601243a5e544441a1acaaf9446"
+      "sha256": "949b2ea6468e9f4f446713b5844d08d5f229f3c56df0d0bba7567409f2a4cdd3"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/ProjectServiceAsyncImpl.kt": {
       "mode": "100644",
-      "sha256": "dc12e069c2bfda524d14ad5cd33a4de29cb1731314498499e4700d82e496aa89"
+      "sha256": "cf13c0170e843d40cb039f1697aa4f2a973da38ace3f4380cc2998b5b11244e9"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/RoleServiceAsync.kt": {
       "mode": "100644",
@@ -7344,6 +7368,14 @@
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/SpendLimitServiceAsyncImpl.kt": {
       "mode": "100644",
       "sha256": "5df32a1f83f6f3024ac2929719878511537236e02f17c2fe3071e5c64330dda8"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/TextWatermarkingServiceAsync.kt": {
+      "mode": "100644",
+      "sha256": "1a21622ea8c7d44de4e3add94494d7b0e378d23f14e9aa59e0a944c4410f4aca"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/TextWatermarkingServiceAsyncImpl.kt": {
+      "mode": "100644",
+      "sha256": "4ce96f0805834d76ba7a29135e36294f5594e6c6dcca76204cc62bd9d8e89308"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/UsageServiceAsync.kt": {
       "mode": "100644",
@@ -7504,6 +7536,14 @@
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/projects/SpendLimitServiceAsyncImpl.kt": {
       "mode": "100644",
       "sha256": "fb2e44f9f5f52592aac387ca90e46e4f1c7b6f2e4e8033da5a102fce4a551a53"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/projects/TextWatermarkingServiceAsync.kt": {
+      "mode": "100644",
+      "sha256": "c08bf60d8d007d70f3d5aefaad007a24036e9c86902c00192fdbbf1e54e00b6a"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/projects/TextWatermarkingServiceAsyncImpl.kt": {
+      "mode": "100644",
+      "sha256": "b14de8a4a1d91529238b88b0645fa64550ad7d83889ffcc786a8b326917698dc"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/projects/UserServiceAsync.kt": {
       "mode": "100644",
@@ -8299,11 +8339,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/OrganizationService.kt": {
       "mode": "100644",
-      "sha256": "1e9d8c3ef64a33e234ceef631a35fd4d2ba8c6ba968b4ced10605215fb943056"
+      "sha256": "4c1e7c5bb6a091edfbeddad8b05c351a13480152b8102b8b964544fcd24fb8d5"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/OrganizationServiceImpl.kt": {
       "mode": "100644",
-      "sha256": "29d41dec5e028641329c6938231736471d0f522f3668c22b2ddcfbc5b84da693"
+      "sha256": "908c7b5726467a31b0d9fe892365dadd6837ec26da3dac631e5167f52a0bb03d"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/AdminApiKeyService.kt": {
       "mode": "100644",
@@ -8387,11 +8427,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/ProjectService.kt": {
       "mode": "100644",
-      "sha256": "cb05c7a99344bf85f44e461f9eccc51a7a26f4eec070748837e35d5758b6766e"
+      "sha256": "c4f05258135e90a968763869dae397d72a601b242ed0e5c9d6df20552e45a596"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/ProjectServiceImpl.kt": {
       "mode": "100644",
-      "sha256": "f45c21c63b56c5c999b60f81e418a7fe0ab2556344151ca6cf283602a63da706"
+      "sha256": "86dcd281d039b38d45fdb07123e612d368bfce0b0dd5114a4ee9178d0a3349f5"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/RoleService.kt": {
       "mode": "100644",
@@ -8424,6 +8464,14 @@
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/SpendLimitServiceImpl.kt": {
       "mode": "100644",
       "sha256": "62dac08b9d89199e44a8a4ca7755aa7d99bb3012115b1e86404db3c8ffdaafc4"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/TextWatermarkingService.kt": {
+      "mode": "100644",
+      "sha256": "e610be211d882b8e847b174660df002736f6a6e85761edaa4b169ddc4c02b9f9"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/TextWatermarkingServiceImpl.kt": {
+      "mode": "100644",
+      "sha256": "ca686a4ffc54de99ae0c8f113296f3407c52bf96c4688dccc9ea866c09fa5d93"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/UsageService.kt": {
       "mode": "100644",
@@ -8584,6 +8632,14 @@
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/projects/SpendLimitServiceImpl.kt": {
       "mode": "100644",
       "sha256": "64b3590c45e51b63e658fb60c4cf6ac1d58ee23d634a589c89047af5d7425a4c"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/projects/TextWatermarkingService.kt": {
+      "mode": "100644",
+      "sha256": "ca16501d4d10779437f0003d01e0f6a32d5db1cfe8cee985e7d2adc91e087025"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/projects/TextWatermarkingServiceImpl.kt": {
+      "mode": "100644",
+      "sha256": "83f3f86748688003d69f2750ea8d7f90a32915c63f7135f9852f653bc196b1db"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/projects/UserService.kt": {
       "mode": "100644",
@@ -10045,6 +10101,18 @@
       "mode": "100644",
       "sha256": "81a7618b30b3092c64d564d3ecf959df3bb01f41a6c21ecfc04db85b457f8ce9"
     },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/projects/textwatermarking/ProjectTextWatermarkingTest.kt": {
+      "mode": "100644",
+      "sha256": "60dfd5f9e342c507bc07cf8a4cbdee3fc94f389243d663ea6ca83231043053d4"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/projects/textwatermarking/TextWatermarkingRetrieveParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "9642025650c81a2304a6cbac525abf5b6ece36b6bfee62d1d50c642387e0d393"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/projects/textwatermarking/TextWatermarkingUpdateParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "7fc3df8646f55249e488626b2928a446ad81a928a10928f47ff768c4c61b0af7"
+    },
     "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/projects/users/ProjectUserTest.kt": {
       "mode": "100644",
       "sha256": "a351cd9c32c718c73c4ebbc3e2db16bcec3d7c5cc10730a55eaa1c2e11be1ab7"
@@ -10208,6 +10276,18 @@
     "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/spendlimit/SpendLimitUpdateParamsTest.kt": {
       "mode": "100644",
       "sha256": "0a779c4e5ed106292d74c25a25942355ff73a640e7709a3b2391e0c1791bdfa2"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/textwatermarking/OrganizationTextWatermarkingTest.kt": {
+      "mode": "100644",
+      "sha256": "a849dd2fb3e96e40f22b64af73d4a3be64c5d39503609b531a1b27cf42dd705f"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/textwatermarking/TextWatermarkingRetrieveParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "a21e3fc037c2e24a85f6a8a0515183bd149c44929699d1d73ca3986afa2f5c8e"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/textwatermarking/TextWatermarkingUpdateParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "3687a2bc9527fc48ff80099e5d85b2546ffc6efa713f76acc5e2a52d3eb6b42d"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/usage/UsageAudioSpeechesParamsTest.kt": {
       "mode": "100644",
@@ -15573,6 +15653,10 @@
       "mode": "100644",
       "sha256": "9ccb37da33b03abba93758b2d9efd0afed4b97c79524bad084eec4171bd44f53"
     },
+    "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/TextWatermarkingServiceAsyncTest.kt": {
+      "mode": "100644",
+      "sha256": "1250b2d1ac2e7aaaaacebd024a74dbe209ac4638bcd2e500846fd7cd8539d8d7"
+    },
     "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/UsageServiceAsyncTest.kt": {
       "mode": "100644",
       "sha256": "66626a1bd607d52375c64d1a08c55b63f1d3b507e121bb54263294cdb7a85bc1"
@@ -15696,6 +15780,10 @@
     "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/projects/SpendLimitServiceAsyncTest.kt": {
       "mode": "100644",
       "sha256": "63f584e9fbe121107bb0d806fec74579cada81a5f5f0e66c631162b4128a1897"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/projects/TextWatermarkingServiceAsyncTest.kt": {
+      "mode": "100644",
+      "sha256": "893bd384ff91810edcb98dd6d84cac53cdd35a506a903f0fe4f8a3ec26c0c9d3"
     },
     "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/projects/UserServiceAsyncPaginationContractTest.kt": {
       "mode": "100644",
@@ -16341,6 +16429,10 @@
       "mode": "100644",
       "sha256": "d582e5a2e5d34abaeddeca90f830fe43b1889c6dcfe8a0a5b831ee2dc3b2541b"
     },
+    "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/TextWatermarkingServiceTest.kt": {
+      "mode": "100644",
+      "sha256": "91738b0c1d5fd09b0152ae367acfc928fc65e0a0dacec98578121c3d48fa2f5a"
+    },
     "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/UsageServiceTest.kt": {
       "mode": "100644",
       "sha256": "9f5ed62d5ef9036da693dedc5e2d32463d0a1d6721bf3e79d880f41defd14f76"
@@ -16464,6 +16556,10 @@
     "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/projects/SpendLimitServiceTest.kt": {
       "mode": "100644",
       "sha256": "7cec4b5a8b0b15b501453f100401b98daf9030f23e3f593b11ba742cc2e8bff9"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/projects/TextWatermarkingServiceTest.kt": {
+      "mode": "100644",
+      "sha256": "49f8c82db3cbbc1b9daaccf8d83e3110a6c9614f8dc82577a6d9a92fd455c3e8"
     },
     "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/projects/UserServicePaginationContractTest.kt": {
       "mode": "100644",
