@@ -56,7 +56,7 @@ private constructor(
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
         @JsonProperty("agent") @ExcludeMissing agent: JsonField<Agent> = JsonMissing.of(),
         @JsonProperty("phase") @ExcludeMissing phase: JsonField<Phase> = JsonMissing.of(),
-    ) : this(id, content, role, status, type, agent, phase, mutableMapOf())
+    ) : this(id, content.map { it.toImmutable() }, role, status, type, agent, phase, mutableMapOf())
 
     /**
      * The unique ID of the output message. The schema requires this property. Returns empty if the

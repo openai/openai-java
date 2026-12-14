@@ -51,7 +51,13 @@ private constructor(
         @ExcludeMissing
         logprobs: JsonField<List<Logprob>> = JsonMissing.of(),
         @JsonProperty("usage") @ExcludeMissing usage: JsonField<Usage> = JsonMissing.of(),
-    ) : this(text, languages, logprobs, usage, mutableMapOf())
+    ) : this(
+        text,
+        languages.map { it.toImmutable() },
+        logprobs.map { it.toImmutable() },
+        usage,
+        mutableMapOf(),
+    )
 
     /**
      * The transcribed text. The schema requires this property. Returns empty if the JSON property
@@ -398,7 +404,7 @@ private constructor(
             @ExcludeMissing
             bytes: JsonField<List<Double>> = JsonMissing.of(),
             @JsonProperty("logprob") @ExcludeMissing logprob: JsonField<Double> = JsonMissing.of(),
-        ) : this(token, bytes, logprob, mutableMapOf())
+        ) : this(token, bytes.map { it.toImmutable() }, logprob, mutableMapOf())
 
         /**
          * The token in the transcription. Returns empty if the JSON property is missing or null.

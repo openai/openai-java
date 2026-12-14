@@ -26,6 +26,7 @@ import com.openai.services.blocking.admin.organization.projects.ServiceAccountSe
 import com.openai.services.blocking.admin.organization.projects.ServiceTierSettingService
 import com.openai.services.blocking.admin.organization.projects.SpendAlertService
 import com.openai.services.blocking.admin.organization.projects.SpendLimitService
+import com.openai.services.blocking.admin.organization.projects.TextWatermarkingService
 import com.openai.services.blocking.admin.organization.projects.UserService
 import java.util.function.Consumer
 
@@ -83,6 +84,9 @@ interface ProjectService {
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     fun health(): HealthService =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
+    fun textWatermarking(): TextWatermarkingService =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     /**
@@ -277,6 +281,11 @@ interface ProjectService {
             )
 
         fun health(): HealthService.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
+        fun textWatermarking(): TextWatermarkingService.WithRawResponse =
             throw UnsupportedOperationException(
                 "Subservice is not supported by this implementation"
             )

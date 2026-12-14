@@ -41,7 +41,7 @@ private constructor(
         @JsonProperty("entity") @ExcludeMissing entity: JsonField<String> = JsonMissing.of(),
         @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
         @JsonProperty("tags") @ExcludeMissing tags: JsonField<List<String>> = JsonMissing.of(),
-    ) : this(project, entity, name, tags, mutableMapOf())
+    ) : this(project, entity, name, tags.map { it.toImmutable() }, mutableMapOf())
 
     /**
      * The name of the project that the new run will be created under. The schema requires this

@@ -330,16 +330,16 @@ private constructor(
             skills: JsonField<List<Skill>> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
         ) : this(
-            capabilityDirectories,
+            capabilityDirectories.map { it.toImmutable() },
             containerSize,
             desktop,
             environmentId,
             environmentTemplateId,
-            files,
+            files.map { it.toImmutable() },
             network,
             packages,
-            plugins,
-            skills,
+            plugins.map { it.toImmutable() },
+            skills.map { it.toImmutable() },
             type,
             mutableMapOf(),
         )
@@ -2202,7 +2202,7 @@ private constructor(
                 @JsonProperty("allowed_domains")
                 @ExcludeMissing
                 allowedDomains: JsonField<List<String>> = JsonMissing.of(),
-            ) : this(access, allowedDomains, mutableMapOf())
+            ) : this(access, allowedDomains.map { it.toImmutable() }, mutableMapOf())
 
             /**
              * The environment's network access mode. The schema requires this property. Returns
@@ -2631,7 +2631,12 @@ private constructor(
                 @JsonProperty("system")
                 @ExcludeMissing
                 system: JsonField<List<String>> = JsonMissing.of(),
-            ) : this(npm, python, system, mutableMapOf())
+            ) : this(
+                npm.map { it.toImmutable() },
+                python.map { it.toImmutable() },
+                system.map { it.toImmutable() },
+                mutableMapOf(),
+            )
 
             /**
              * npm packages installed globally in the environment. The schema requires this
@@ -3837,7 +3842,13 @@ private constructor(
             @JsonProperty("workspace_directory")
             @ExcludeMissing
             workspaceDirectory: JsonField<String> = JsonMissing.of(),
-        ) : this(capabilityDirectories, environmentId, type, workspaceDirectory, mutableMapOf())
+        ) : this(
+            capabilityDirectories.map { it.toImmutable() },
+            environmentId,
+            type,
+            workspaceDirectory,
+            mutableMapOf(),
+        )
 
         /**
          * Directories that expose capabilities to the agent. The schema requires this property.

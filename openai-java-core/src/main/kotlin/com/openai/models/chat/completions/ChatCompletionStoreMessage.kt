@@ -73,12 +73,12 @@ private constructor(
         content,
         refusal,
         role,
-        annotations,
+        annotations.map { it.toImmutable() },
         audio,
         functionCall,
-        toolCalls,
+        toolCalls.map { it.toImmutable() },
         id,
-        contentParts,
+        contentParts.map { it.toImmutable() },
         mutableMapOf(),
     )
 

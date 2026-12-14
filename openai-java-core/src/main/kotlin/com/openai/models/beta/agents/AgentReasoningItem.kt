@@ -44,7 +44,7 @@ private constructor(
         summary: JsonField<List<SummaryText>> = JsonMissing.of(),
         @JsonProperty("turn_id") @ExcludeMissing turnId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, status, summary, turnId, type, mutableMapOf())
+    ) : this(id, status, summary.map { it.toImmutable() }, turnId, type, mutableMapOf())
 
     /**
      * The ID of the reasoning item. The schema requires this property. Returns empty if the JSON

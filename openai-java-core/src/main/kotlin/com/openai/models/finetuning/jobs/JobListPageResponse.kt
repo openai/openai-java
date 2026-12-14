@@ -35,7 +35,7 @@ private constructor(
         data: JsonField<List<FineTuningJob>> = JsonMissing.of(),
         @JsonProperty("has_more") @ExcludeMissing hasMore: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("object") @ExcludeMissing object_: JsonValue = JsonMissing.of(),
-    ) : this(data, hasMore, object_, mutableMapOf())
+    ) : this(data.map { it.toImmutable() }, hasMore, object_, mutableMapOf())
 
     /**
      * The schema requires this property. Returns empty if the JSON property is missing or null.

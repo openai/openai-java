@@ -691,7 +691,14 @@ private constructor(
             @ExcludeMissing
             envVars: JsonField<List<String>> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-        ) : this(args, command, cwd, envVars, type, mutableMapOf())
+        ) : this(
+            args.map { it.toImmutable() },
+            command,
+            cwd,
+            envVars.map { it.toImmutable() },
+            type,
+            mutableMapOf(),
+        )
 
         /**
          * Arguments passed to the MCP server command. The schema requires this property. Returns

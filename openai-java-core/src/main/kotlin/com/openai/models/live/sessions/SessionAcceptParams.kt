@@ -520,11 +520,11 @@ private constructor(
             type,
             audio,
             delegation,
-            input,
+            input.map { it.toImmutable() },
             instructions,
             safetyIdentifier,
             store,
-            triggers,
+            triggers.map { it.toImmutable() },
             mutableMapOf(),
         )
 

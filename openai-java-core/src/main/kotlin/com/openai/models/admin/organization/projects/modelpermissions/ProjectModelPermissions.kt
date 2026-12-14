@@ -37,7 +37,7 @@ private constructor(
         @ExcludeMissing
         modelIds: JsonField<List<String>> = JsonMissing.of(),
         @JsonProperty("object") @ExcludeMissing object_: JsonValue = JsonMissing.of(),
-    ) : this(mode, modelIds, object_, mutableMapOf())
+    ) : this(mode, modelIds.map { it.toImmutable() }, object_, mutableMapOf())
 
     /**
      * Whether the project uses an allowlist or a denylist. The schema requires this property.

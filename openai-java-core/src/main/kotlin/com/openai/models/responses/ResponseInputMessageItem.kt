@@ -46,7 +46,7 @@ private constructor(
         @JsonProperty("role") @ExcludeMissing role: JsonField<Role> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
         @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
-    ) : this(id, content, role, type, status, mutableMapOf())
+    ) : this(id, content.map { it.toImmutable() }, role, type, status, mutableMapOf())
 
     /**
      * The unique ID of the message input. The schema requires this property. Returns empty if the

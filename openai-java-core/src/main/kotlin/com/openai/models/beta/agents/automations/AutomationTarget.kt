@@ -277,7 +277,16 @@ private constructor(
             @JsonProperty("vault_ids")
             @ExcludeMissing
             vaultIds: JsonField<List<String>> = JsonMissing.of(),
-        ) : this(agent, agentId, environment, input, metadata, type, vaultIds, mutableMapOf())
+        ) : this(
+            agent,
+            agentId,
+            environment,
+            input.map { it.toImmutable() },
+            metadata,
+            type,
+            vaultIds.map { it.toImmutable() },
+            mutableMapOf(),
+        )
 
         /**
          * The inline agent configuration, or null when agent_id is configured. The schema requires
@@ -765,7 +774,7 @@ private constructor(
                 content: JsonField<List<InputContent>> = JsonMissing.of(),
                 @JsonProperty("role") @ExcludeMissing role: JsonValue = JsonMissing.of(),
                 @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-            ) : this(content, role, type, mutableMapOf())
+            ) : this(content.map { it.toImmutable() }, role, type, mutableMapOf())
 
             /**
              * The content of the message. The schema requires this property. Returns empty if the

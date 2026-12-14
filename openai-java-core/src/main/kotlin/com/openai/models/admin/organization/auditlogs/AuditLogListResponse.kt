@@ -6321,7 +6321,7 @@ private constructor(
                 @JsonProperty("scopes")
                 @ExcludeMissing
                 scopes: JsonField<List<String>> = JsonMissing.of()
-            ) : this(scopes, mutableMapOf())
+            ) : this(scopes.map { it.toImmutable() }, mutableMapOf())
 
             /**
              * A list of scopes allowed for the API key, e.g. `["api.model.request"]` Returns empty
@@ -6916,7 +6916,7 @@ private constructor(
                 @JsonProperty("scopes")
                 @ExcludeMissing
                 scopes: JsonField<List<String>> = JsonMissing.of(),
-            ) : this(expiresInSeconds, scopes, mutableMapOf())
+            ) : this(expiresInSeconds, scopes.map { it.toImmutable() }, mutableMapOf())
 
             /**
              * Number of seconds from the update request until the API key expires. Returns empty if
@@ -7872,7 +7872,7 @@ private constructor(
             @JsonProperty("certificates")
             @ExcludeMissing
             certificates: JsonField<List<Certificate>> = JsonMissing.of()
-        ) : this(certificates, mutableMapOf())
+        ) : this(certificates.map { it.toImmutable() }, mutableMapOf())
 
         /**
          * Returns empty if the JSON property is missing or null.
@@ -8283,7 +8283,7 @@ private constructor(
             @JsonProperty("certificates")
             @ExcludeMissing
             certificates: JsonField<List<Certificate>> = JsonMissing.of()
-        ) : this(certificates, mutableMapOf())
+        ) : this(certificates.map { it.toImmutable() }, mutableMapOf())
 
         /**
          * Returns empty if the JSON property is missing or null.
@@ -12555,7 +12555,7 @@ private constructor(
             @JsonProperty("configs")
             @ExcludeMissing
             configs: JsonField<List<Config>> = JsonMissing.of()
-        ) : this(configs, mutableMapOf())
+        ) : this(configs.map { it.toImmutable() }, mutableMapOf())
 
         /**
          * The configurations that were activated. Returns empty if the JSON property is missing or
@@ -12967,7 +12967,7 @@ private constructor(
             @JsonProperty("configs")
             @ExcludeMissing
             configs: JsonField<List<Config>> = JsonMissing.of()
-        ) : this(configs, mutableMapOf())
+        ) : this(configs.map { it.toImmutable() }, mutableMapOf())
 
         /**
          * The configurations that were deactivated. Returns empty if the JSON property is missing
@@ -13383,7 +13383,7 @@ private constructor(
             @ExcludeMissing
             allowedIps: JsonField<List<String>> = JsonMissing.of(),
             @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
-        ) : this(id, allowedIps, name, mutableMapOf())
+        ) : this(id, allowedIps.map { it.toImmutable() }, name, mutableMapOf())
 
         /**
          * The ID of the IP allowlist configuration. Returns empty if the JSON property is missing
@@ -13666,7 +13666,7 @@ private constructor(
             @ExcludeMissing
             allowedIps: JsonField<List<String>> = JsonMissing.of(),
             @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
-        ) : this(id, allowedIps, name, mutableMapOf())
+        ) : this(id, allowedIps.map { it.toImmutable() }, name, mutableMapOf())
 
         /**
          * The ID of the IP allowlist configuration. Returns empty if the JSON property is missing
@@ -13947,7 +13947,7 @@ private constructor(
             @JsonProperty("allowed_ips")
             @ExcludeMissing
             allowedIps: JsonField<List<String>> = JsonMissing.of(),
-        ) : this(id, allowedIps, mutableMapOf())
+        ) : this(id, allowedIps.map { it.toImmutable() }, mutableMapOf())
 
         /**
          * The ID of the IP allowlist configuration. Returns empty if the JSON property is missing
@@ -18443,7 +18443,7 @@ private constructor(
             connectorId,
             connectorName,
             enabled,
-            permissions,
+            permissions.map { it.toImmutable() },
             resourceId,
             resourceType,
             roleId,
@@ -19221,7 +19221,14 @@ private constructor(
             @JsonProperty("role_name")
             @ExcludeMissing
             roleName: JsonField<String> = JsonMissing.of(),
-        ) : this(id, permissions, resourceId, resourceType, roleName, mutableMapOf())
+        ) : this(
+            id,
+            permissions.map { it.toImmutable() },
+            resourceId,
+            resourceType,
+            roleName,
+            mutableMapOf(),
+        )
 
         /**
          * The role ID. Returns empty if the JSON property is missing or null.
@@ -19787,7 +19794,7 @@ private constructor(
             connectorId,
             connectorName,
             enabled,
-            permissions,
+            permissions.map { it.toImmutable() },
             resourceId,
             resourceType,
             roleId,
@@ -20787,8 +20794,8 @@ private constructor(
             ) : this(
                 description,
                 metadata,
-                permissionsAdded,
-                permissionsRemoved,
+                permissionsAdded.map { it.toImmutable() },
+                permissionsRemoved.map { it.toImmutable() },
                 resourceId,
                 resourceType,
                 roleName,

@@ -44,7 +44,7 @@ private constructor(
         @JsonProperty("file_id") @ExcludeMissing fileId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("filename") @ExcludeMissing filename: JsonField<String> = JsonMissing.of(),
         @JsonProperty("score") @ExcludeMissing score: JsonField<Double> = JsonMissing.of(),
-    ) : this(attributes, content, fileId, filename, score, mutableMapOf())
+    ) : this(attributes, content.map { it.toImmutable() }, fileId, filename, score, mutableMapOf())
 
     /**
      * Set of 16 key-value pairs that can be attached to an object. This can be useful for storing

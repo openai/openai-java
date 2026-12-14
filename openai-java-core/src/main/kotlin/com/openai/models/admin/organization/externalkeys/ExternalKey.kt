@@ -113,7 +113,7 @@ private constructor(
         workloadIdentityProviderId: JsonField<String> = JsonMissing.of(),
     ) : this(
         id,
-        apiProjectIds,
+        apiProjectIds.map { it.toImmutable() },
         createdAt,
         name,
         object_,

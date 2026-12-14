@@ -50,7 +50,7 @@ private constructor(
         @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
         @JsonProperty("tools") @ExcludeMissing tools: JsonField<List<Tool>> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(description, name, tools, type, mutableMapOf())
+    ) : this(description, name, tools.map { it.toImmutable() }, type, mutableMapOf())
 
     /**
      * A description of the namespace shown to the model. The schema requires this property. Returns
@@ -638,7 +638,7 @@ private constructor(
             ) : this(
                 name,
                 type,
-                allowedCallers,
+                allowedCallers.map { it.toImmutable() },
                 async,
                 deferLoading,
                 description,

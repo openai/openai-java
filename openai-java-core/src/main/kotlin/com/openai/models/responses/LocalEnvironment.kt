@@ -33,7 +33,7 @@ private constructor(
         @JsonProperty("skills")
         @ExcludeMissing
         skills: JsonField<List<LocalSkill>> = JsonMissing.of(),
-    ) : this(type, skills, mutableMapOf())
+    ) : this(type, skills.map { it.toImmutable() }, mutableMapOf())
 
     /**
      * Use a local computer environment. The schema requires this property. Returns empty if the

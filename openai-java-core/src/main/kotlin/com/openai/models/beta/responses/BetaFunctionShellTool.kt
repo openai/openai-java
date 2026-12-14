@@ -49,7 +49,7 @@ private constructor(
         @JsonProperty("environment")
         @ExcludeMissing
         environment: JsonField<Environment> = JsonMissing.of(),
-    ) : this(type, allowedCallers, environment, mutableMapOf())
+    ) : this(type, allowedCallers.map { it.toImmutable() }, environment, mutableMapOf())
 
     /**
      * The type of the shell tool. Always `shell`. The schema requires this property. Returns empty

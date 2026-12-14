@@ -1931,7 +1931,7 @@ private constructor(
             @JsonProperty("agent") @ExcludeMissing agent: JsonField<Agent> = JsonMissing.of(),
             @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
-        ) : this(content, role, agent, status, type, mutableMapOf())
+        ) : this(content.map { it.toImmutable() }, role, agent, status, type, mutableMapOf())
 
         /**
          * A list of one or many input items to the model, containing different content types. The
@@ -3015,7 +3015,16 @@ private constructor(
             acknowledgedSafetyChecks: JsonField<List<AcknowledgedSafetyCheck>> = JsonMissing.of(),
             @JsonProperty("agent") @ExcludeMissing agent: JsonField<Agent> = JsonMissing.of(),
             @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
-        ) : this(callId, output, type, id, acknowledgedSafetyChecks, agent, status, mutableMapOf())
+        ) : this(
+            callId,
+            output,
+            type,
+            id,
+            acknowledgedSafetyChecks.map { it.toImmutable() },
+            agent,
+            status,
+            mutableMapOf(),
+        )
 
         /**
          * The ID of the computer tool call that produced the output. The schema requires this
@@ -5881,7 +5890,15 @@ private constructor(
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
             @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
             @JsonProperty("agent") @ExcludeMissing agent: JsonField<Agent> = JsonMissing.of(),
-        ) : this(author, content, recipient, type, id, agent, mutableMapOf())
+        ) : this(
+            author,
+            content.map { it.toImmutable() },
+            recipient,
+            type,
+            id,
+            agent,
+            mutableMapOf(),
+        )
 
         /**
          * The sending agent identity. The schema requires this property. Returns empty if the JSON
@@ -7891,7 +7908,7 @@ private constructor(
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
             @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
             @JsonProperty("agent") @ExcludeMissing agent: JsonField<Agent> = JsonMissing.of(),
-        ) : this(action, callId, output, type, id, agent, mutableMapOf())
+        ) : this(action, callId, output.map { it.toImmutable() }, type, id, agent, mutableMapOf())
 
         /**
          * The multi-agent action that produced this result. The schema requires this property.
@@ -8459,7 +8476,7 @@ private constructor(
                 @JsonProperty("annotations")
                 @ExcludeMissing
                 annotations: JsonField<List<Annotation>> = JsonMissing.of(),
-            ) : this(text, type, annotations, mutableMapOf())
+            ) : this(text, type, annotations.map { it.toImmutable() }, mutableMapOf())
 
             /**
              * The text content. The schema requires this property. Returns empty if the JSON
@@ -11470,7 +11487,7 @@ private constructor(
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
             @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
             @JsonProperty("agent") @ExcludeMissing agent: JsonField<Agent> = JsonMissing.of(),
-        ) : this(role, tools, type, id, agent, mutableMapOf())
+        ) : this(role, tools.map { it.toImmutable() }, type, id, agent, mutableMapOf())
 
         /**
          * The role that provided the additional tools. Only `developer` is supported. The schema
@@ -13955,7 +13972,7 @@ private constructor(
                     @JsonProperty("moderation_stage")
                     @ExcludeMissing
                     moderationStage: JsonField<ModerationStage> = JsonMissing.of(),
-                ) : this(categories, moderationStage, mutableMapOf())
+                ) : this(categories.map { it.toImmutable() }, moderationStage, mutableMapOf())
 
                 /**
                  * Public moderation categories. New category values may be added over time. The
@@ -15739,7 +15756,15 @@ private constructor(
                 @JsonProperty("working_directory")
                 @ExcludeMissing
                 workingDirectory: JsonField<String> = JsonMissing.of(),
-            ) : this(command, env, type, timeoutMs, user, workingDirectory, mutableMapOf())
+            ) : this(
+                command.map { it.toImmutable() },
+                env,
+                type,
+                timeoutMs,
+                user,
+                workingDirectory,
+                mutableMapOf(),
+            )
 
             /**
              * The command to run. The schema requires this property. Returns empty if the JSON
@@ -17968,7 +17993,7 @@ private constructor(
                 @JsonProperty("timeout_ms")
                 @ExcludeMissing
                 timeoutMs: JsonField<Long> = JsonMissing.of(),
-            ) : this(commands, maxOutputLength, timeoutMs, mutableMapOf())
+            ) : this(commands.map { it.toImmutable() }, maxOutputLength, timeoutMs, mutableMapOf())
 
             /**
              * Ordered shell commands for the execution environment to run. The schema requires this
@@ -19404,7 +19429,17 @@ private constructor(
             @ExcludeMissing
             maxOutputLength: JsonField<Long> = JsonMissing.of(),
             @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
-        ) : this(callId, output, type, id, agent, caller, maxOutputLength, status, mutableMapOf())
+        ) : this(
+            callId,
+            output.map { it.toImmutable() },
+            type,
+            id,
+            agent,
+            caller,
+            maxOutputLength,
+            status,
+            mutableMapOf(),
+        )
 
         /**
          * The unique ID of the shell tool call generated by the model. The schema requires this
@@ -24536,7 +24571,15 @@ private constructor(
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
             @JsonProperty("agent") @ExcludeMissing agent: JsonField<Agent> = JsonMissing.of(),
             @JsonProperty("error") @ExcludeMissing error: JsonField<String> = JsonMissing.of(),
-        ) : this(id, serverLabel, tools, type, agent, error, mutableMapOf())
+        ) : this(
+            id,
+            serverLabel,
+            tools.map { it.toImmutable() },
+            type,
+            agent,
+            error,
+            mutableMapOf(),
+        )
 
         /**
          * The unique ID of the list. The schema requires this property. Returns empty if the JSON

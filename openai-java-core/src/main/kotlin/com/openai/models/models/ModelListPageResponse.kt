@@ -31,7 +31,7 @@ private constructor(
     private constructor(
         @JsonProperty("data") @ExcludeMissing data: JsonField<List<Model>> = JsonMissing.of(),
         @JsonProperty("object") @ExcludeMissing object_: JsonValue = JsonMissing.of(),
-    ) : this(data, object_, mutableMapOf())
+    ) : this(data.map { it.toImmutable() }, object_, mutableMapOf())
 
     /**
      * The schema requires this property. Returns empty if the JSON property is missing or null.

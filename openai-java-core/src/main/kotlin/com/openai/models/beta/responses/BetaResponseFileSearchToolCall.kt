@@ -48,7 +48,15 @@ private constructor(
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
         @JsonProperty("agent") @ExcludeMissing agent: JsonField<Agent> = JsonMissing.of(),
         @JsonProperty("results") @ExcludeMissing results: JsonField<List<Result>> = JsonMissing.of(),
-    ) : this(id, queries, status, type, agent, results, mutableMapOf())
+    ) : this(
+        id,
+        queries.map { it.toImmutable() },
+        status,
+        type,
+        agent,
+        results.map { it.toImmutable() },
+        mutableMapOf(),
+    )
 
     /**
      * The unique ID of the file search tool call. The schema requires this property. Returns empty

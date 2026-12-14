@@ -300,7 +300,7 @@ private constructor(
             @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
             @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
-        ) : this(content, role, id, status, type, mutableMapOf())
+        ) : this(content.map { it.toImmutable() }, role, id, status, type, mutableMapOf())
 
         /**
          * The message content. Supply exactly one text part for the initial Live conversation
@@ -1357,7 +1357,7 @@ private constructor(
             @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
             @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
-        ) : this(content, role, id, status, type, mutableMapOf())
+        ) : this(content.map { it.toImmutable() }, role, id, status, type, mutableMapOf())
 
         /**
          * The message content. Supply exactly one text part for the initial Live conversation
@@ -2414,7 +2414,7 @@ private constructor(
             @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
             @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
-        ) : this(content, role, id, status, type, mutableMapOf())
+        ) : this(content.map { it.toImmutable() }, role, id, status, type, mutableMapOf())
 
         /**
          * The message content. Supply exactly one text part for the initial Live conversation

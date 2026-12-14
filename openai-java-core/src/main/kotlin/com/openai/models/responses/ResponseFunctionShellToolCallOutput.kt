@@ -59,7 +59,17 @@ private constructor(
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
         @JsonProperty("caller") @ExcludeMissing caller: JsonField<Caller> = JsonMissing.of(),
         @JsonProperty("created_by") @ExcludeMissing createdBy: JsonField<String> = JsonMissing.of(),
-    ) : this(id, callId, maxOutputLength, output, status, type, caller, createdBy, mutableMapOf())
+    ) : this(
+        id,
+        callId,
+        maxOutputLength,
+        output.map { it.toImmutable() },
+        status,
+        type,
+        caller,
+        createdBy,
+        mutableMapOf(),
+    )
 
     /**
      * The unique ID of the shell call output. Populated when this item is returned via API. The

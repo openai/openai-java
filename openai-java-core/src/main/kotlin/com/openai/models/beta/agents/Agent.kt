@@ -87,7 +87,7 @@ private constructor(
         reasoning,
         serviceTier,
         text,
-        tools,
+        tools.map { it.toImmutable() },
         updatedAt,
         compaction,
         experimental,

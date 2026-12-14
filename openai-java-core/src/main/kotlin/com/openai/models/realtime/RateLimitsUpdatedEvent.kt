@@ -42,7 +42,7 @@ private constructor(
         @ExcludeMissing
         rateLimits: JsonField<List<RateLimit>> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(eventId, rateLimits, type, mutableMapOf())
+    ) : this(eventId, rateLimits.map { it.toImmutable() }, type, mutableMapOf())
 
     /**
      * The unique ID of the server event. The schema requires this property. Returns empty if the

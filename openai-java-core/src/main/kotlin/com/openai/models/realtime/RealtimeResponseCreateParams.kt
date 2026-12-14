@@ -91,16 +91,16 @@ private constructor(
     ) : this(
         audio,
         conversation,
-        input,
+        input.map { it.toImmutable() },
         instructions,
         maxOutputTokens,
         metadata,
-        outputModalities,
+        outputModalities.map { it.toImmutable() },
         parallelToolCalls,
         prompt,
         reasoning,
         toolChoice,
-        tools,
+        tools.map { it.toImmutable() },
         mutableMapOf(),
     )
 

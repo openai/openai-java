@@ -52,7 +52,16 @@ private constructor(
         @JsonProperty("tool_calls")
         @ExcludeMissing
         toolCalls: JsonField<List<ChatCompletionMessageToolCall>> = JsonMissing.of(),
-    ) : this(content, refusal, role, annotations, audio, functionCall, toolCalls, mutableMapOf())
+    ) : this(
+        content,
+        refusal,
+        role,
+        annotations.map { it.toImmutable() },
+        audio,
+        functionCall,
+        toolCalls.map { it.toImmutable() },
+        mutableMapOf(),
+    )
 
     fun toParam(): ChatCompletionAssistantMessageParam =
         ChatCompletionAssistantMessageParam.builder()

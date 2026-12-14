@@ -55,7 +55,7 @@ private constructor(
         id,
         arguments,
         callId,
-        content,
+        content.map { it.toImmutable() },
         name,
         object_,
         output,

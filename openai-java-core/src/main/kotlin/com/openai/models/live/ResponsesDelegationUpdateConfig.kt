@@ -82,7 +82,7 @@ private constructor(
         serviceTier,
         text,
         toolChoice,
-        tools,
+        tools.map { it.toImmutable() },
         mutableMapOf(),
     )
 
@@ -3737,7 +3737,7 @@ private constructor(
                 tools: JsonField<List<Tool>> = JsonMissing.of(),
                 @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
                 @JsonProperty("mode") @ExcludeMissing mode: JsonField<Mode> = JsonMissing.of(),
-            ) : this(tools, type, mode, mutableMapOf())
+            ) : this(tools.map { it.toImmutable() }, type, mode, mutableMapOf())
 
             /**
              * The tools that the delegated Responses model may call. The schema requires this
@@ -7050,7 +7050,14 @@ private constructor(
                         @JsonProperty("skills")
                         @ExcludeMissing
                         skills: JsonField<List<Skill>> = JsonMissing.of(),
-                    ) : this(type, fileIds, memoryLimit, networkPolicy, skills, mutableMapOf())
+                    ) : this(
+                        type,
+                        fileIds.map { it.toImmutable() },
+                        memoryLimit,
+                        networkPolicy,
+                        skills.map { it.toImmutable() },
+                        mutableMapOf(),
+                    )
 
                     /**
                      * Automatically creates a container for this request The schema requires this
@@ -7912,7 +7919,7 @@ private constructor(
                                 @JsonProperty("type")
                                 @ExcludeMissing
                                 type: JsonValue = JsonMissing.of(),
-                            ) : this(allowedDomains, type, mutableMapOf())
+                            ) : this(allowedDomains.map { it.toImmutable() }, type, mutableMapOf())
 
                             /**
                              * A list of allowed domains when type is `allowlist`. The schema
@@ -9757,7 +9764,7 @@ private constructor(
                         @JsonProperty("skills")
                         @ExcludeMissing
                         skills: JsonField<List<Skill>> = JsonMissing.of(),
-                    ) : this(type, skills, mutableMapOf())
+                    ) : this(type, skills.map { it.toImmutable() }, mutableMapOf())
 
                     /**
                      * Use a local computer environment. The schema requires this property. Returns

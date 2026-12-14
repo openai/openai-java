@@ -64,8 +64,8 @@ private constructor(
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
     ) : this(
         id,
-        attachments,
-        content,
+        attachments.map { it.toImmutable() },
+        content.map { it.toImmutable() },
         createdAt,
         inferenceOptions,
         object_,

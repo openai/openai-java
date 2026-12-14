@@ -31,7 +31,7 @@ private constructor(
     private constructor(
         @JsonProperty("data") @ExcludeMissing data: JsonField<List<String>> = JsonMissing.of(),
         @JsonProperty("object") @ExcludeMissing object_: JsonValue = JsonMissing.of(),
-    ) : this(data, object_, mutableMapOf())
+    ) : this(data.map { it.toImmutable() }, object_, mutableMapOf())
 
     /**
      * The webhook event types available to the authenticated project. The schema requires this

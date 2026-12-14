@@ -42,7 +42,7 @@ private constructor(
         content: JsonField<List<ResponseUserInputContent>> = JsonMissing.of(),
         @JsonProperty("role") @ExcludeMissing role: JsonField<Role> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
-    ) : this(content, role, type, mutableMapOf())
+    ) : this(content.map { it.toImmutable() }, role, type, mutableMapOf())
 
     /**
      * The schema requires this property. Returns empty if the JSON property is missing or null.

@@ -35,7 +35,7 @@ private constructor(
         @JsonProperty("allowed_callers")
         @ExcludeMissing
         allowedCallers: JsonField<List<AllowedCaller>> = JsonMissing.of(),
-    ) : this(type, allowedCallers, mutableMapOf())
+    ) : this(type, allowedCallers.map { it.toImmutable() }, mutableMapOf())
 
     /**
      * The type of the tool. Always `apply_patch`. The schema requires this property. Returns empty

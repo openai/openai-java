@@ -1934,7 +1934,7 @@ private constructor(
             @ExcludeMissing
             input: JsonField<List<AgentSessionInputMessageParam>> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-        ) : this(input, type, mutableMapOf())
+        ) : this(input.map { it.toImmutable() }, type, mutableMapOf())
 
         /**
          * The user messages to add to the session. The schema requires this property. Returns empty

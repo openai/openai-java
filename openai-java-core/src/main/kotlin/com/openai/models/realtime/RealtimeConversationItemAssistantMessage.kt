@@ -44,7 +44,7 @@ private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
         @JsonProperty("object") @ExcludeMissing object_: JsonField<Object> = JsonMissing.of(),
         @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
-    ) : this(content, role, type, id, object_, status, mutableMapOf())
+    ) : this(content.map { it.toImmutable() }, role, type, id, object_, status, mutableMapOf())
 
     /**
      * The content of the message. The schema requires this property. Returns empty if the JSON

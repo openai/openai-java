@@ -47,7 +47,16 @@ private constructor(
         @ExcludeMissing
         acknowledgedSafetyChecks: JsonField<List<AcknowledgedSafetyCheck>> = JsonMissing.of(),
         @JsonProperty("created_by") @ExcludeMissing createdBy: JsonField<String> = JsonMissing.of(),
-    ) : this(id, callId, output, status, type, acknowledgedSafetyChecks, createdBy, mutableMapOf())
+    ) : this(
+        id,
+        callId,
+        output,
+        status,
+        type,
+        acknowledgedSafetyChecks.map { it.toImmutable() },
+        createdBy,
+        mutableMapOf(),
+    )
 
     /**
      * The ID of the computer tool call output. The schema requires this property. Returns empty if

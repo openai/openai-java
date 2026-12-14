@@ -47,7 +47,7 @@ private constructor(
         answers: JsonField<List<Answer>> = JsonMissing.of(),
         @JsonProperty("model") @ExcludeMissing model: JsonField<String> = JsonMissing.of(),
         @JsonProperty("usage") @ExcludeMissing usage: JsonField<Usage> = JsonMissing.of(),
-    ) : this(answers, model, usage, mutableMapOf())
+    ) : this(answers.map { it.toImmutable() }, model, usage, mutableMapOf())
 
     /**
      * Answers in question order. Any question can return a refusal instead of an answer; other
@@ -934,7 +934,14 @@ private constructor(
                 @ExcludeMissing
                 probabilities: JsonField<List<Probability>> = JsonMissing.of(),
                 @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-            ) : this(choice, confidence, name, probabilities, type, mutableMapOf())
+            ) : this(
+                choice,
+                confidence,
+                name,
+                probabilities.map { it.toImmutable() },
+                type,
+                mutableMapOf(),
+            )
 
             /**
              * Choice values are typed: a string and a boolean with the same text are distinct. The
@@ -1614,7 +1621,14 @@ private constructor(
                 probabilities: JsonField<List<Probability>> = JsonMissing.of(),
                 @JsonProperty("score") @ExcludeMissing score: JsonField<Double> = JsonMissing.of(),
                 @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-            ) : this(confidence, name, probabilities, score, type, mutableMapOf())
+            ) : this(
+                confidence,
+                name,
+                probabilities.map { it.toImmutable() },
+                score,
+                type,
+                mutableMapOf(),
+            )
 
             /**
              * The schema requires this property. Returns empty if the JSON property is missing or

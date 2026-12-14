@@ -307,7 +307,7 @@ private constructor(
             @ExcludeMissing
             turnDetection: JsonField<TurnDetection> = JsonMissing.of(),
         ) : this(
-            include,
+            include.map { it.toImmutable() },
             inputAudioFormat,
             inputAudioNoiseReduction,
             inputAudioTranscription,

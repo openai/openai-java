@@ -58,7 +58,7 @@ private constructor(
     ) : this(
         id,
         closedAt,
-        instructions,
+        instructions.map { it.toImmutable() },
         name,
         object_,
         openedAt,

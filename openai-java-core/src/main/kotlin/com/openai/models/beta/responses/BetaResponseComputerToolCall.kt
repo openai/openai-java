@@ -56,7 +56,17 @@ private constructor(
         @ExcludeMissing
         actions: JsonField<List<BetaComputerAction>> = JsonMissing.of(),
         @JsonProperty("agent") @ExcludeMissing agent: JsonField<Agent> = JsonMissing.of(),
-    ) : this(id, callId, pendingSafetyChecks, status, type, action, actions, agent, mutableMapOf())
+    ) : this(
+        id,
+        callId,
+        pendingSafetyChecks.map { it.toImmutable() },
+        status,
+        type,
+        action,
+        actions.map { it.toImmutable() },
+        agent,
+        mutableMapOf(),
+    )
 
     /**
      * The unique ID of the computer call. The schema requires this property. Returns empty if the

@@ -39,7 +39,7 @@ private constructor(
         @JsonProperty("include")
         @ExcludeMissing
         include: JsonField<List<Include>> = JsonMissing.of(),
-    ) : this(type, audio, include, mutableMapOf())
+    ) : this(type, audio, include.map { it.toImmutable() }, mutableMapOf())
 
     /**
      * The type of session to create. Always `transcription` for transcription sessions. The schema

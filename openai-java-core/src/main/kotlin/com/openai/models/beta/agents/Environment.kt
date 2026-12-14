@@ -326,12 +326,12 @@ private constructor(
             @JsonProperty("desktop") @ExcludeMissing desktop: JsonField<Desktop> = JsonMissing.of(),
         ) : this(
             id,
-            capabilityDirectories,
-            files,
+            capabilityDirectories.map { it.toImmutable() },
+            files.map { it.toImmutable() },
             network,
             packages,
-            plugins,
-            skills,
+            plugins.map { it.toImmutable() },
+            skills.map { it.toImmutable() },
             type,
             containerSize,
             desktop,
@@ -983,7 +983,7 @@ private constructor(
                 @JsonProperty("allowed_domains")
                 @ExcludeMissing
                 allowedDomains: JsonField<List<String>> = JsonMissing.of(),
-            ) : this(access, allowedDomains, mutableMapOf())
+            ) : this(access, allowedDomains.map { it.toImmutable() }, mutableMapOf())
 
             /**
              * The environment's network access mode. The schema requires this property. Returns
@@ -1412,7 +1412,12 @@ private constructor(
                 @JsonProperty("system")
                 @ExcludeMissing
                 system: JsonField<List<String>> = JsonMissing.of(),
-            ) : this(npm, python, system, mutableMapOf())
+            ) : this(
+                npm.map { it.toImmutable() },
+                python.map { it.toImmutable() },
+                system.map { it.toImmutable() },
+                mutableMapOf(),
+            )
 
             /**
              * npm packages installed globally in the environment. The schema requires this
@@ -2133,7 +2138,14 @@ private constructor(
             @JsonProperty("workspace_directory")
             @ExcludeMissing
             workspaceDirectory: JsonField<String> = JsonMissing.of(),
-        ) : this(id, capabilityDirectories, remoteUrl, type, workspaceDirectory, mutableMapOf())
+        ) : this(
+            id,
+            capabilityDirectories.map { it.toImmutable() },
+            remoteUrl,
+            type,
+            workspaceDirectory,
+            mutableMapOf(),
+        )
 
         /**
          * The public ID of the environment. The schema requires this property. Returns empty if the

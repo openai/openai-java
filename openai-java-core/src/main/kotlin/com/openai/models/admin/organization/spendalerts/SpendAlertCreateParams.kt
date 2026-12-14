@@ -971,7 +971,7 @@ private constructor(
             @JsonProperty("subject_prefix")
             @ExcludeMissing
             subjectPrefix: JsonField<String> = JsonMissing.of(),
-        ) : this(recipients, type, subjectPrefix, mutableMapOf())
+        ) : this(recipients.map { it.toImmutable() }, type, subjectPrefix, mutableMapOf())
 
         /**
          * Email addresses that receive the spend alert notification. The schema requires this

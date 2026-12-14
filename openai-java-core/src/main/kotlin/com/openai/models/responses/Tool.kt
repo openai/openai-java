@@ -1062,7 +1062,7 @@ private constructor(
         ) : this(
             serverLabel,
             type,
-            allowedCallers,
+            allowedCallers.map { it.toImmutable() },
             allowedTools,
             authorization,
             connectorId,
@@ -2211,7 +2211,7 @@ private constructor(
                     @JsonProperty("tool_names")
                     @ExcludeMissing
                     toolNames: JsonField<List<String>> = JsonMissing.of(),
-                ) : this(readOnly, toolNames, mutableMapOf())
+                ) : this(readOnly, toolNames.map { it.toImmutable() }, mutableMapOf())
 
                 /**
                  * Indicates whether or not a tool modifies data or is read-only. If an MCP server
@@ -3307,7 +3307,7 @@ private constructor(
                         @JsonProperty("tool_names")
                         @ExcludeMissing
                         toolNames: JsonField<List<String>> = JsonMissing.of(),
-                    ) : this(readOnly, toolNames, mutableMapOf())
+                    ) : this(readOnly, toolNames.map { it.toImmutable() }, mutableMapOf())
 
                     /**
                      * Indicates whether or not a tool modifies data or is read-only. If an MCP
@@ -3573,7 +3573,7 @@ private constructor(
                         @JsonProperty("tool_names")
                         @ExcludeMissing
                         toolNames: JsonField<List<String>> = JsonMissing.of(),
-                    ) : this(readOnly, toolNames, mutableMapOf())
+                    ) : this(readOnly, toolNames.map { it.toImmutable() }, mutableMapOf())
 
                     /**
                      * Indicates whether or not a tool modifies data or is read-only. If an MCP
@@ -4060,7 +4060,7 @@ private constructor(
             @JsonProperty("allowed_callers")
             @ExcludeMissing
             allowedCallers: JsonField<List<AllowedCaller>> = JsonMissing.of(),
-        ) : this(container, type, allowedCallers, mutableMapOf())
+        ) : this(container, type, allowedCallers.map { it.toImmutable() }, mutableMapOf())
 
         /**
          * The code interpreter container. Can be a container ID or an object that specifies
@@ -4629,7 +4629,13 @@ private constructor(
                     @JsonProperty("network_policy")
                     @ExcludeMissing
                     networkPolicy: JsonField<NetworkPolicy> = JsonMissing.of(),
-                ) : this(type, fileIds, memoryLimit, networkPolicy, mutableMapOf())
+                ) : this(
+                    type,
+                    fileIds.map { it.toImmutable() },
+                    memoryLimit,
+                    networkPolicy,
+                    mutableMapOf(),
+                )
 
                 /**
                  * Always `auto`. The schema requires this property. Returns empty if the JSON

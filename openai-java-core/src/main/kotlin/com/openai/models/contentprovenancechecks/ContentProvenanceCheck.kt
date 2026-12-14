@@ -46,7 +46,7 @@ private constructor(
         @JsonProperty("created_at") @ExcludeMissing createdAt: JsonField<Long> = JsonMissing.of(),
         @JsonProperty("object") @ExcludeMissing object_: JsonField<Object> = JsonMissing.of(),
         @JsonProperty("results") @ExcludeMissing results: JsonField<List<Result>> = JsonMissing.of(),
-    ) : this(createdAt, object_, results, mutableMapOf())
+    ) : this(createdAt, object_, results.map { it.toImmutable() }, mutableMapOf())
 
     /**
      * The Unix timestamp, in seconds, when the provenance check was created. The schema requires

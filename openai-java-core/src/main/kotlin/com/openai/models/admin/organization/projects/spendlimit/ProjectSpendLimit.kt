@@ -1071,7 +1071,7 @@ private constructor(
             @JsonProperty("subject_prefix")
             @ExcludeMissing
             subjectPrefix: JsonField<String> = JsonMissing.of(),
-        ) : this(recipients, type, subjectPrefix, mutableMapOf())
+        ) : this(recipients.map { it.toImmutable() }, type, subjectPrefix, mutableMapOf())
 
         /**
          * The schema requires this property. Returns empty if the JSON property is missing or null.

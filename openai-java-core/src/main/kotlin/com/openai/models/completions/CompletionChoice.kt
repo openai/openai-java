@@ -501,7 +501,13 @@ private constructor(
             @JsonProperty("top_logprobs")
             @ExcludeMissing
             topLogprobs: JsonField<List<TopLogprob>> = JsonMissing.of(),
-        ) : this(textOffset, tokenLogprobs, tokens, topLogprobs, mutableMapOf())
+        ) : this(
+            textOffset.map { it.toImmutable() },
+            tokenLogprobs.map { it.toImmutable() },
+            tokens.map { it.toImmutable() },
+            topLogprobs.map { it.toImmutable() },
+            mutableMapOf(),
+        )
 
         /**
          * Returns empty if the JSON property is missing or null.

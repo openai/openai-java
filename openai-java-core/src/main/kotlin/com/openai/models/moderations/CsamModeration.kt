@@ -606,7 +606,11 @@ private constructor(
             @JsonProperty("likely-csam/gen-ai")
             @ExcludeMissing
             likelyCsamGenAi: JsonField<List<LikelyCsamGenAi>> = JsonMissing.of(),
-        ) : this(likelyCsam, likelyCsamGenAi, mutableMapOf())
+        ) : this(
+            likelyCsam.map { it.toImmutable() },
+            likelyCsamGenAi.map { it.toImmutable() },
+            mutableMapOf(),
+        )
 
         /**
          * The schema requires this property. Returns empty if the JSON property is missing or null.

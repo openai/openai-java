@@ -39,7 +39,7 @@ private constructor(
         @JsonProperty("segments")
         @ExcludeMissing
         segments: JsonField<List<TranscriptionSegment>> = JsonMissing.of(),
-    ) : this(duration, language, text, segments, mutableMapOf())
+    ) : this(duration, language, text, segments.map { it.toImmutable() }, mutableMapOf())
 
     /**
      * The duration of the input audio. The schema requires this property. Returns empty if the JSON

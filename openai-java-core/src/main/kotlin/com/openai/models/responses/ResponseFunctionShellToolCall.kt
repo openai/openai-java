@@ -563,7 +563,7 @@ private constructor(
             @JsonProperty("timeout_ms")
             @ExcludeMissing
             timeoutMs: JsonField<Long> = JsonMissing.of(),
-        ) : this(commands, maxOutputLength, timeoutMs, mutableMapOf())
+        ) : this(commands.map { it.toImmutable() }, maxOutputLength, timeoutMs, mutableMapOf())
 
         /**
          * The schema requires this property. Returns empty if the JSON property is missing or null.

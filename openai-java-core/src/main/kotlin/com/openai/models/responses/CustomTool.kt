@@ -56,7 +56,16 @@ private constructor(
         @JsonProperty("format")
         @ExcludeMissing
         format: JsonField<CustomToolInputFormat> = JsonMissing.of(),
-    ) : this(name, type, allowedCallers, async, deferLoading, description, format, mutableMapOf())
+    ) : this(
+        name,
+        type,
+        allowedCallers.map { it.toImmutable() },
+        async,
+        deferLoading,
+        description,
+        format,
+        mutableMapOf(),
+    )
 
     /**
      * The name of the custom tool, used to identify it in tool calls. The schema requires this

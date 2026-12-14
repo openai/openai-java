@@ -65,7 +65,7 @@ private constructor(
         start,
         temperature,
         text,
-        tokens,
+        tokens.map { it.toImmutable() },
         mutableMapOf(),
     )
 

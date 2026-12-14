@@ -337,7 +337,7 @@ private constructor(
             queries: JsonField<List<String>> = JsonMissing.of(),
             @JsonProperty("query") @ExcludeMissing query: JsonField<String> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-        ) : this(queries, query, type, mutableMapOf())
+        ) : this(queries.map { it.toImmutable() }, query, type, mutableMapOf())
 
         /**
          * The search queries, when multiple queries were used. The schema requires this property.

@@ -57,7 +57,15 @@ private constructor(
         @ExcludeMissing
         passingLabels: JsonField<List<String>> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(input, labels, model, name, passingLabels, type, mutableMapOf())
+    ) : this(
+        input.map { it.toImmutable() },
+        labels.map { it.toImmutable() },
+        model,
+        name,
+        passingLabels.map { it.toImmutable() },
+        type,
+        mutableMapOf(),
+    )
 
     /**
      * The schema requires this property. Returns empty if the JSON property is missing or null.

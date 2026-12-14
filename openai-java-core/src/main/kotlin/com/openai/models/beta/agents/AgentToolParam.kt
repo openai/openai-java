@@ -1367,7 +1367,7 @@ private constructor(
             serverLabel,
             transport,
             type,
-            allowedTools,
+            allowedTools.map { it.toImmutable() },
             connectionOrigin,
             credentialId,
             requestMetadata,
@@ -2256,7 +2256,14 @@ private constructor(
             @ExcludeMissing
             location: JsonField<Location> = JsonMissing.of(),
             @JsonProperty("mode") @ExcludeMissing mode: JsonField<Mode> = JsonMissing.of(),
-        ) : this(type, allowedDomains, contextSize, location, mode, mutableMapOf())
+        ) : this(
+            type,
+            allowedDomains.map { it.toImmutable() },
+            contextSize,
+            location,
+            mode,
+            mutableMapOf(),
+        )
 
         /**
          * The type of the object. Always `web_search`. The schema requires this property. Returns

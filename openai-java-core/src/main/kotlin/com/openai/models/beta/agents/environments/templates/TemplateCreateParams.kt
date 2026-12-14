@@ -1687,7 +1687,12 @@ private constructor(
             @JsonProperty("blocked_domains")
             @ExcludeMissing
             blockedDomains: JsonField<List<String>> = JsonMissing.of(),
-        ) : this(access, allowedDomains, blockedDomains, mutableMapOf())
+        ) : this(
+            access,
+            allowedDomains.map { it.toImmutable() },
+            blockedDomains.map { it.toImmutable() },
+            mutableMapOf(),
+        )
 
         /**
          * The environment's network access mode. The schema requires this property. Returns empty
@@ -2176,7 +2181,12 @@ private constructor(
             @JsonProperty("system")
             @ExcludeMissing
             system: JsonField<List<String>> = JsonMissing.of(),
-        ) : this(npm, python, system, mutableMapOf())
+        ) : this(
+            npm.map { it.toImmutable() },
+            python.map { it.toImmutable() },
+            system.map { it.toImmutable() },
+            mutableMapOf(),
+        )
 
         /**
          * npm packages to install globally. Defaults to an empty list. Returns empty if the JSON

@@ -346,18 +346,18 @@ private constructor(
             skills: JsonField<List<HostedSkillParam>> = JsonMissing.of(),
         ) : this(
             type,
-            capabilityDirectories,
+            capabilityDirectories.map { it.toImmutable() },
             containerSize,
             desktop,
             env,
             environmentId,
             environmentTemplateId,
-            files,
+            files.map { it.toImmutable() },
             network,
             packages,
-            plugins,
-            setupCommands,
-            skills,
+            plugins.map { it.toImmutable() },
+            setupCommands.map { it.toImmutable() },
+            skills.map { it.toImmutable() },
             mutableMapOf(),
         )
 
@@ -1674,7 +1674,12 @@ private constructor(
                 @JsonProperty("blocked_domains")
                 @ExcludeMissing
                 blockedDomains: JsonField<List<String>> = JsonMissing.of(),
-            ) : this(access, allowedDomains, blockedDomains, mutableMapOf())
+            ) : this(
+                access,
+                allowedDomains.map { it.toImmutable() },
+                blockedDomains.map { it.toImmutable() },
+                mutableMapOf(),
+            )
 
             /**
              * The environment's network access mode. The schema requires this property. Returns
@@ -2179,7 +2184,12 @@ private constructor(
                 @JsonProperty("system")
                 @ExcludeMissing
                 system: JsonField<List<String>> = JsonMissing.of(),
-            ) : this(npm, python, system, mutableMapOf())
+            ) : this(
+                npm.map { it.toImmutable() },
+                python.map { it.toImmutable() },
+                system.map { it.toImmutable() },
+                mutableMapOf(),
+            )
 
             /**
              * npm packages to install globally. Defaults to an empty list. Returns empty if the
@@ -2550,7 +2560,12 @@ private constructor(
             @JsonProperty("capability_directories")
             @ExcludeMissing
             capabilityDirectories: JsonField<List<String>> = JsonMissing.of(),
-        ) : this(type, workspaceDirectory, capabilityDirectories, mutableMapOf())
+        ) : this(
+            type,
+            workspaceDirectory,
+            capabilityDirectories.map { it.toImmutable() },
+            mutableMapOf(),
+        )
 
         /**
          * The type of the object. Always `self_hosted`. The schema requires this property. Returns

@@ -746,7 +746,15 @@ private constructor(
             @JsonProperty("env_vars")
             @ExcludeMissing
             envVars: JsonField<List<String>> = JsonMissing.of(),
-        ) : this(command, cwd, type, args, env, envVars, mutableMapOf())
+        ) : this(
+            command,
+            cwd,
+            type,
+            args.map { it.toImmutable() },
+            env,
+            envVars.map { it.toImmutable() },
+            mutableMapOf(),
+        )
 
         /**
          * The command used to start the MCP server. The schema requires this property. Returns

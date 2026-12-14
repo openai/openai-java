@@ -66,7 +66,7 @@ private constructor(
         parameters,
         strict,
         type,
-        allowedCallers,
+        allowedCallers.map { it.toImmutable() },
         async,
         deferLoading,
         description,

@@ -81,8 +81,8 @@ private constructor(
         transcript,
         type,
         usage,
-        languages,
-        logprobs,
+        languages.map { it.toImmutable() },
+        logprobs.map { it.toImmutable() },
         mutableMapOf(),
     )
 

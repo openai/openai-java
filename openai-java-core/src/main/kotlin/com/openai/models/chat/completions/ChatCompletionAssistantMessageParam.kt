@@ -58,7 +58,16 @@ private constructor(
         @JsonProperty("tool_calls")
         @ExcludeMissing
         toolCalls: JsonField<List<ChatCompletionMessageToolCall>> = JsonMissing.of(),
-    ) : this(role, audio, content, functionCall, name, refusal, toolCalls, mutableMapOf())
+    ) : this(
+        role,
+        audio,
+        content,
+        functionCall,
+        name,
+        refusal,
+        toolCalls.map { it.toImmutable() },
+        mutableMapOf(),
+    )
 
     /**
      * The role of the messages author, in this case `assistant`. The schema requires this property.

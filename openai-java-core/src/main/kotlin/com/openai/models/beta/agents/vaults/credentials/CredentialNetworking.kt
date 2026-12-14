@@ -307,7 +307,7 @@ private constructor(
             @ExcludeMissing
             allowedHosts: JsonField<List<String>> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-        ) : this(allowedHosts, type, mutableMapOf())
+        ) : this(allowedHosts.map { it.toImmutable() }, type, mutableMapOf())
 
         /**
          * The 1 to 16 distinct allowed hostnames or IPv4 addresses, normalized to lowercase.
