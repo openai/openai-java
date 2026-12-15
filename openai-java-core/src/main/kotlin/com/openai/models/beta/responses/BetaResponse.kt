@@ -4547,6 +4547,8 @@ private constructor(
 
             @JvmField val GPT_6_2_ASTRA_LAW = of("gpt-6.2-astra-law")
 
+            @JvmField val GPT_6_3_ASTRA_LAW = of("gpt-6.3-astra-law")
+
             @JvmField val GPT_6_ASTRA_HEALTHCARE = of("gpt-6-astra-healthcare")
 
             @JvmField val GPT_6_1_SOL_HEALTHCARE = of("gpt-6.1-sol-healthcare")
@@ -4934,6 +4936,7 @@ private constructor(
             GPT_ROSALIND_RESEARCH,
             GPT_6_ROSALIND,
             GPT_6_2_ASTRA_LAW,
+            GPT_6_3_ASTRA_LAW,
             GPT_6_ASTRA_HEALTHCARE,
             GPT_6_1_SOL_HEALTHCARE,
             GPT_6_2_ASTRA_HEALTHCARE,
@@ -5321,6 +5324,7 @@ private constructor(
             GPT_ROSALIND_RESEARCH,
             GPT_6_ROSALIND,
             GPT_6_2_ASTRA_LAW,
+            GPT_6_3_ASTRA_LAW,
             GPT_6_ASTRA_HEALTHCARE,
             GPT_6_1_SOL_HEALTHCARE,
             GPT_6_2_ASTRA_HEALTHCARE,
@@ -5454,6 +5458,7 @@ private constructor(
                 GPT_ROSALIND_RESEARCH -> Value.GPT_ROSALIND_RESEARCH
                 GPT_6_ROSALIND -> Value.GPT_6_ROSALIND
                 GPT_6_2_ASTRA_LAW -> Value.GPT_6_2_ASTRA_LAW
+                GPT_6_3_ASTRA_LAW -> Value.GPT_6_3_ASTRA_LAW
                 GPT_6_ASTRA_HEALTHCARE -> Value.GPT_6_ASTRA_HEALTHCARE
                 GPT_6_1_SOL_HEALTHCARE -> Value.GPT_6_1_SOL_HEALTHCARE
                 GPT_6_2_ASTRA_HEALTHCARE -> Value.GPT_6_2_ASTRA_HEALTHCARE
@@ -5588,6 +5593,7 @@ private constructor(
                 GPT_ROSALIND_RESEARCH -> Known.GPT_ROSALIND_RESEARCH
                 GPT_6_ROSALIND -> Known.GPT_6_ROSALIND
                 GPT_6_2_ASTRA_LAW -> Known.GPT_6_2_ASTRA_LAW
+                GPT_6_3_ASTRA_LAW -> Known.GPT_6_3_ASTRA_LAW
                 GPT_6_ASTRA_HEALTHCARE -> Known.GPT_6_ASTRA_HEALTHCARE
                 GPT_6_1_SOL_HEALTHCARE -> Known.GPT_6_1_SOL_HEALTHCARE
                 GPT_6_2_ASTRA_HEALTHCARE -> Known.GPT_6_2_ASTRA_HEALTHCARE
