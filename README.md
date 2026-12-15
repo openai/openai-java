@@ -1451,7 +1451,9 @@ OpenAIClient client = OpenAIOkHttpClient.builder()
         .build();
 ```
 
-See the complete Azure OpenAI example in the [`openai-java-example`](openai-java-example/src/main/java/com/openai/example/AzureEntraIdExample.java) directory. The other examples in the directory also work with Azure as long as the client is configured to use it.
+To run the [Azure Entra ID example](openai-java-example/src/main/java/com/openai/example/AzureEntraIdExample.java)
+or the other Azure examples, set `AZURE_OPENAI_DEPLOYMENT` to the name you gave your chat deployment.
+Pass that name to `.model(...)`, even when it differs from the underlying model ID.
 
 ### Optional: URL path mode configuration
 

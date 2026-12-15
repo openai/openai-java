@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.openai.client.OpenAIClient;
 import com.openai.client.okhttp.OpenAIOkHttpClient;
 import com.openai.models.ChatModel;
+import com.openai.models.ReasoningEffort;
 import com.openai.models.chat.completions.*;
 import java.util.Collection;
 
@@ -47,7 +48,8 @@ public final class FunctionCallingExample {
         // Use a `Builder` so that more messages can be appended below. When `build()` is called, it
         // creates an immutable object that is unaffected by future mutations of the builder.
         ChatCompletionCreateParams.Builder createParamsBuilder = ChatCompletionCreateParams.builder()
-                .model(ChatModel.GPT_3_5_TURBO)
+                .model(ChatModel.GPT_6_LUNA)
+                .reasoningEffort(ReasoningEffort.NONE)
                 .maxCompletionTokens(2048)
                 .addTool(GetSdkQuality.class)
                 .addTool(GetSdkScore.class)

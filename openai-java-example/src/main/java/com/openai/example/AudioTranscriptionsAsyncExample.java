@@ -21,7 +21,7 @@ public final class AudioTranscriptionsAsyncExample {
 
         TranscriptionCreateParams createParams = TranscriptionCreateParams.builder()
                 .file(path)
-                .model(AudioModel.WHISPER_1)
+                .model(AudioModel.GPT_TRANSCRIBE)
                 .build();
 
         client.audio()

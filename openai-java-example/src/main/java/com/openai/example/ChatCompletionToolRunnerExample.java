@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonClassDescription;
 import com.openai.client.OpenAIClient;
 import com.openai.client.okhttp.OpenAIOkHttpClient;
 import com.openai.helpers.ChatCompletionToolRunner;
+import com.openai.models.ChatModel;
+import com.openai.models.ReasoningEffort;
 import com.openai.models.chat.completions.ChatCompletionCreateParams;
 import java.util.Collections;
 
@@ -30,7 +32,8 @@ public final class ChatCompletionToolRunnerExample {
                     })
                     .build();
             ChatCompletionToolRunner.Result result = runner.run(ChatCompletionCreateParams.builder()
-                    .model("gpt-4.1")
+                    .model(ChatModel.GPT_6_LUNA)
+                    .reasoningEffort(ReasoningEffort.NONE)
                     .addUserMessage("What does the blue notebook cost?")
                     .build());
             result.completion()
