@@ -26,7 +26,7 @@ public final class LiveWebSocketExample {
             // Opening the transport does not start a Live session. Send the configuration explicitly.
             connection.send(ClientEvent.ofSessionStart(SessionStartEvent.builder()
                     .session(SessionConfig.builder()
-                            .model("gpt-live-1")
+                            .model("gpt-live-1.1")
                             .store(false)
                             .audio(SessionConfig.Audio.builder()
                                     .audioPcmFormat(AudioFormat.AudioPcm.Rate.of(24000L))

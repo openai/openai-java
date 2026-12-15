@@ -10,6 +10,7 @@ import com.openai.core.JsonValue;
 import com.openai.models.ChatModel;
 import com.openai.models.FunctionDefinition;
 import com.openai.models.FunctionParameters;
+import com.openai.models.ReasoningEffort;
 import com.openai.models.chat.completions.*;
 import java.util.Collection;
 import java.util.List;
@@ -27,7 +28,8 @@ public final class FunctionCallingRawExample {
         // Use a builder so that we can append more messages to it below.
         // Each time we call .build()` we get an immutable object that's unaffected by future mutations of the builder.
         ChatCompletionCreateParams.Builder createParamsBuilder = ChatCompletionCreateParams.builder()
-                .model(ChatModel.GPT_3_5_TURBO)
+                .model(ChatModel.GPT_6_LUNA)
+                .reasoningEffort(ReasoningEffort.NONE)
                 .maxCompletionTokens(2048)
                 .addTool(ChatCompletionFunctionTool.builder()
                         .function(FunctionDefinition.builder()

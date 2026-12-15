@@ -4,13 +4,18 @@ import com.openai.azure.AzureOpenAIServiceVersion;
 import com.openai.azure.AzureUrlPathMode;
 import com.openai.client.OpenAIClient;
 import com.openai.client.okhttp.OpenAIOkHttpClient;
-import com.openai.models.ChatModel;
 import com.openai.models.chat.completions.ChatCompletionCreateParams;
 
 public final class AzureLegacyPathsEnabledExample {
     private AzureLegacyPathsEnabledExample() {}
 
     public static void main(String[] args) {
+        // Azure expects the deployment name configured on your resource.
+        String deployment = System.getenv("AZURE_OPENAI_DEPLOYMENT");
+        if (deployment == null || deployment.isBlank()) {
+            throw new IllegalArgumentException("Set AZURE_OPENAI_DEPLOYMENT to your Azure deployment name.");
+        }
+
         OpenAIClient client = OpenAIOkHttpClient.builder()
                 // Gets the API key from the `AZURE_OPENAI_KEY` environment variable
                 .fromEnv()
@@ -20,7 +25,7 @@ public final class AzureLegacyPathsEnabledExample {
                 .build();
 
         ChatCompletionCreateParams createParams = ChatCompletionCreateParams.builder()
-                .model(ChatModel.GPT_4_1106_PREVIEW)
+                .model(deployment)
                 .maxCompletionTokens(2048)
                 .addSystemMessage("You are a helpful assistant.") // Developer doesn't work
                 .addUserMessage("Tell me a story about building the best SDK!")

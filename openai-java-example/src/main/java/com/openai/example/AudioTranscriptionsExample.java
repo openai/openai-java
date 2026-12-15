@@ -22,7 +22,7 @@ public final class AudioTranscriptionsExample {
 
         TranscriptionCreateParams createParams = TranscriptionCreateParams.builder()
                 .file(path)
-                .model(AudioModel.WHISPER_1)
+                .model(AudioModel.GPT_TRANSCRIBE)
                 .build();
 
         Transcription transcription =

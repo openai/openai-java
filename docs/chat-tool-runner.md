@@ -17,7 +17,8 @@ ChatCompletionToolRunner runner = ChatCompletionToolRunner.builder()
         .build();
 
 ChatCompletionToolRunner.Result result = runner.run(ChatCompletionCreateParams.builder()
-        .model("gpt-4.1")
+        .model("gpt-6-luna")
+        .reasoningEffort(ReasoningEffort.NONE)
         .addUserMessage("What does the blue notebook cost?")
         .build());
 result.completion().choicesOrThrow().get(0).messageOrThrow().content().ifPresent(System.out::println);

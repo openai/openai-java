@@ -25,7 +25,7 @@ for (ResponseItem item : history) {
     item.responseOutputMessage().ifPresent(message -> inspect(message.contentOrThrow()));
 }
 client.responses().create(ResponseCreateParams.builder()
-        .model("gpt-4o")
+        .model("gpt-6.2-sol")
         .input(JsonValue.from(history))
         .build());
 ```

@@ -22,7 +22,7 @@ import com.openai.models.responses.ResponseCreateParams;
 
 String conversationId = client.conversations().create().idOrThrow();
 String responseId = client.responses().create(ResponseCreateParams.builder()
-        .model("gpt-4.1")
+        .model("gpt-6.2-sol")
         .instructions("Answer in one sentence.")
         .conversation(conversationId)
         .input("What is a solar eclipse?")
@@ -37,7 +37,7 @@ import com.openai.models.responses.ResponseCreateParams
 val conversationId = client.conversations().create().idOrThrow()
 val responseId = client.responses().create(
     ResponseCreateParams.builder()
-        .model("gpt-4.1")
+        .model("gpt-6.2-sol")
         .instructions("Answer in one sentence.")
         .conversation(conversationId)
         .input("What is a solar eclipse?")
