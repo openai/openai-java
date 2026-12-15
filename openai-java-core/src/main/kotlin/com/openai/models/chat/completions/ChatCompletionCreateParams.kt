@@ -1508,9 +1508,16 @@ private constructor(
         fun stopOfStrings(strings: List<String>) = apply { body.stopOfStrings(strings) }
 
         /**
-         * Whether or not to store the output of this chat completion request for use in our
-         * [model distillation](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#distilling-from-a-larger-model)
-         * or [evals](https://developers.openai.com/api/docs/guides/evals) products.
+         * Whether to store this chat completion for later retrieval,
+         * [model distillation](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#distilling-from-a-larger-model),
+         * or [evals](https://developers.openai.com/api/docs/guides/evals).
+         *
+         * If you omit `store`, the API uses your project's
+         * [API call logging setting](https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions).
+         * New organizations start with **Enabled per call**, so omitting `store` has the same
+         * effect as setting it to `false`. If logging is enabled by default for your project,
+         * omitting `store` has the same effect as setting it to `true`. Set `store` to `false` to
+         * opt out for this request.
          *
          * Supports text and image inputs. Note: image inputs over 8MB will be dropped.
          */
@@ -2632,9 +2639,16 @@ private constructor(
         fun stopOrThrow(): Stop = stop.getRequired("stop")
 
         /**
-         * Whether or not to store the output of this chat completion request for use in our
-         * [model distillation](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#distilling-from-a-larger-model)
-         * or [evals](https://developers.openai.com/api/docs/guides/evals) products.
+         * Whether to store this chat completion for later retrieval,
+         * [model distillation](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#distilling-from-a-larger-model),
+         * or [evals](https://developers.openai.com/api/docs/guides/evals).
+         *
+         * If you omit `store`, the API uses your project's
+         * [API call logging setting](https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions).
+         * New organizations start with **Enabled per call**, so omitting `store` has the same
+         * effect as setting it to `false`. If logging is enabled by default for your project,
+         * omitting `store` has the same effect as setting it to `true`. Set `store` to `false` to
+         * opt out for this request.
          *
          * Supports text and image inputs. Note: image inputs over 8MB will be dropped. Returns
          * empty if the JSON property is missing or null.
@@ -4234,9 +4248,16 @@ private constructor(
             fun stopOfStrings(strings: List<String>) = stop(Stop.ofStrings(strings))
 
             /**
-             * Whether or not to store the output of this chat completion request for use in our
-             * [model distillation](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#distilling-from-a-larger-model)
-             * or [evals](https://developers.openai.com/api/docs/guides/evals) products.
+             * Whether to store this chat completion for later retrieval,
+             * [model distillation](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#distilling-from-a-larger-model),
+             * or [evals](https://developers.openai.com/api/docs/guides/evals).
+             *
+             * If you omit `store`, the API uses your project's
+             * [API call logging setting](https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions).
+             * New organizations start with **Enabled per call**, so omitting `store` has the same
+             * effect as setting it to `false`. If logging is enabled by default for your project,
+             * omitting `store` has the same effect as setting it to `true`. Set `store` to `false`
+             * to opt out for this request.
              *
              * Supports text and image inputs. Note: image inputs over 8MB will be dropped.
              */

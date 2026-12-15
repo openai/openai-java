@@ -10,8 +10,8 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Get a stored chat completion. Only Chat Completions that have been created with the `store`
- * parameter set to `true` will be returned.
+ * Get a chat completion stored with `store: true` or by default through your project's
+ * [API call logging setting](https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions).
  */
 class ChatCompletionRetrieveParams
 private constructor(
