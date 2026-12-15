@@ -31,6 +31,8 @@ private constructor(
     private val type: JsonField<Type>,
     private val externalWebAccess: JsonField<Boolean>,
     private val filters: JsonField<Filters>,
+    private val imageSettings: JsonField<ImageSettings>,
+    private val searchContentTypes: JsonField<List<SearchContentType>>,
     private val searchContextSize: JsonField<SearchContextSize>,
     private val userLocation: JsonField<UserLocation>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -43,13 +45,28 @@ private constructor(
         @ExcludeMissing
         externalWebAccess: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("filters") @ExcludeMissing filters: JsonField<Filters> = JsonMissing.of(),
+        @JsonProperty("image_settings")
+        @ExcludeMissing
+        imageSettings: JsonField<ImageSettings> = JsonMissing.of(),
+        @JsonProperty("search_content_types")
+        @ExcludeMissing
+        searchContentTypes: JsonField<List<SearchContentType>> = JsonMissing.of(),
         @JsonProperty("search_context_size")
         @ExcludeMissing
         searchContextSize: JsonField<SearchContextSize> = JsonMissing.of(),
         @JsonProperty("user_location")
         @ExcludeMissing
         userLocation: JsonField<UserLocation> = JsonMissing.of(),
-    ) : this(type, externalWebAccess, filters, searchContextSize, userLocation, mutableMapOf())
+    ) : this(
+        type,
+        externalWebAccess,
+        filters,
+        imageSettings,
+        searchContentTypes.map { it.toImmutable() },
+        searchContextSize,
+        userLocation,
+        mutableMapOf(),
+    )
 
     /**
      * The type of the web search tool. One of `web_search` or `web_search_2025_08_26`. The schema
@@ -90,6 +107,34 @@ private constructor(
      * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
     fun filtersOrThrow(): Filters = filters.getRequired("filters")
+
+    /**
+     * Image settings applied to web search. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun imageSettings(): java.util.Optional<ImageSettings> =
+        imageSettings.getOptional("image_settings")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun imageSettingsOrThrow(): ImageSettings = imageSettings.getRequired("image_settings")
+
+    /**
+     * The content types to include in web search results. Returns empty if the JSON property is
+     * missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun searchContentTypes(): java.util.Optional<List<SearchContentType>> =
+        searchContentTypes.getOptional("search_content_types")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun searchContentTypesOrThrow(): List<SearchContentType> =
+        searchContentTypes.getRequired("search_content_types")
 
     /**
      * High level guidance for the amount of context window space to use for the search. One of
@@ -147,6 +192,25 @@ private constructor(
     @JsonProperty("filters") @ExcludeMissing fun _filters(): JsonField<Filters> = filters
 
     /**
+     * Returns the raw JSON value of [imageSettings].
+     *
+     * Unlike [imageSettings], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("image_settings")
+    @ExcludeMissing
+    fun _imageSettings(): JsonField<ImageSettings> = imageSettings
+
+    /**
+     * Returns the raw JSON value of [searchContentTypes].
+     *
+     * Unlike [searchContentTypes], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("search_content_types")
+    @ExcludeMissing
+    fun _searchContentTypes(): JsonField<List<SearchContentType>> = searchContentTypes
+
+    /**
      * Returns the raw JSON value of [searchContextSize].
      *
      * Unlike [searchContextSize], this method doesn't throw if the JSON field has an unexpected
@@ -184,6 +248,8 @@ private constructor(
             "type" to this.type,
             "external_web_access" to this.externalWebAccess,
             "filters" to this.filters,
+            "image_settings" to this.imageSettings,
+            "search_content_types" to this.searchContentTypes,
             "search_context_size" to this.searchContextSize,
             "user_location" to this.userLocation,
         )
@@ -217,6 +283,8 @@ private constructor(
         private var type: JsonField<Type>? = null
         private var externalWebAccess: JsonField<Boolean> = JsonMissing.of()
         private var filters: JsonField<Filters> = JsonMissing.of()
+        private var imageSettings: JsonField<ImageSettings> = JsonMissing.of()
+        private var searchContentTypes: JsonField<MutableList<SearchContentType>>? = null
         private var searchContextSize: JsonField<SearchContextSize> = JsonMissing.of()
         private var userLocation: JsonField<UserLocation> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -226,6 +294,8 @@ private constructor(
             type = webSearchTool.type
             externalWebAccess = webSearchTool.externalWebAccess
             filters = webSearchTool.filters
+            imageSettings = webSearchTool.imageSettings
+            searchContentTypes = webSearchTool.searchContentTypes.map { it.toMutableList() }
             searchContextSize = webSearchTool.searchContextSize
             userLocation = webSearchTool.userLocation
             additionalProperties = webSearchTool.additionalProperties.toMutableMap()
@@ -273,6 +343,46 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun filters(filters: JsonField<Filters>) = apply { this.filters = filters }
+
+        /** Image settings applied to web search. */
+        fun imageSettings(imageSettings: ImageSettings) = imageSettings(JsonField.of(imageSettings))
+
+        /**
+         * Sets [Builder.imageSettings] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.imageSettings] with a well-typed [ImageSettings] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun imageSettings(imageSettings: JsonField<ImageSettings>) = apply {
+            this.imageSettings = imageSettings
+        }
+
+        /** The content types to include in web search results. */
+        fun searchContentTypes(searchContentTypes: List<SearchContentType>) =
+            searchContentTypes(JsonField.of(searchContentTypes))
+
+        /**
+         * Sets [Builder.searchContentTypes] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.searchContentTypes] with a well-typed
+         * `List<SearchContentType>` value instead. This method is primarily for setting the field
+         * to an undocumented or not yet supported value.
+         */
+        fun searchContentTypes(searchContentTypes: JsonField<List<SearchContentType>>) = apply {
+            this.searchContentTypes = searchContentTypes.map { it.toMutableList() }
+        }
+
+        /**
+         * Adds a single [SearchContentType] to [searchContentTypes].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addSearchContentType(searchContentType: SearchContentType) = apply {
+            searchContentTypes =
+                (searchContentTypes?.takeUnless { it.isMissing() } ?: JsonField.of(mutableListOf()))
+                    .also { checkKnown("searchContentTypes", it).add(searchContentType) }
+        }
 
         /**
          * High level guidance for the amount of context window space to use for the search. One of
@@ -351,6 +461,8 @@ private constructor(
                 checkRequired("type", type),
                 externalWebAccess,
                 filters,
+                imageSettings,
+                (searchContentTypes ?: JsonMissing.of()).map { it.toImmutable() },
                 searchContextSize,
                 userLocation,
                 additionalProperties.toMutableMap(),
@@ -375,6 +487,8 @@ private constructor(
         typeOrThrow().validate()
         externalWebAccess()
         filters().ifPresent { it.validate() }
+        imageSettings().ifPresent { it.validate() }
+        searchContentTypes().ifPresent { it.forEach { it.validate() } }
         searchContextSize().ifPresent { it.validate() }
         userLocation().ifPresent { it.validate() }
         validated = true
@@ -398,6 +512,8 @@ private constructor(
         (type.asKnown().getOrNull()?.validity() ?: 0) +
             (if (externalWebAccess.asKnown().isPresent) 1 else 0) +
             (filters.asKnown().getOrNull()?.validity() ?: 0) +
+            (imageSettings.asKnown().getOrNull()?.validity() ?: 0) +
+            (searchContentTypes.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
             (searchContextSize.asKnown().getOrNull()?.validity() ?: 0) +
             (userLocation.asKnown().getOrNull()?.validity() ?: 0)
 
@@ -742,6 +858,386 @@ private constructor(
 
         override fun toString() =
             "Filters{allowedDomains=$allowedDomains, additionalProperties=$additionalProperties}"
+    }
+
+    /** Image settings applied to web search. */
+    class ImageSettings
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val caption: JsonField<Boolean>,
+        private val maxResults: JsonField<Long>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("caption") @ExcludeMissing caption: JsonField<Boolean> = JsonMissing.of(),
+            @JsonProperty("max_results")
+            @ExcludeMissing
+            maxResults: JsonField<Long> = JsonMissing.of(),
+        ) : this(caption, maxResults, mutableMapOf())
+
+        /**
+         * Whether to include captions for image results. Returns empty if the JSON property is
+         * missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun caption(): java.util.Optional<Boolean> = caption.getOptional("caption")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun captionOrThrow(): Boolean = caption.getRequired("caption")
+
+        /**
+         * The maximum number of image results to return. Returns empty if the JSON property is
+         * missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun maxResults(): java.util.Optional<Long> = maxResults.getOptional("max_results")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun maxResultsOrThrow(): Long = maxResults.getRequired("max_results")
+
+        /**
+         * Returns the raw JSON value of [caption].
+         *
+         * Unlike [caption], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("caption") @ExcludeMissing fun _caption(): JsonField<Boolean> = caption
+
+        /**
+         * Returns the raw JSON value of [maxResults].
+         *
+         * Unlike [maxResults], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("max_results") @ExcludeMissing fun _maxResults(): JsonField<Long> = maxResults
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "caption" to this.caption,
+                "max_results" to this.maxResults,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /** Returns a mutable builder for constructing an instance of [ImageSettings]. */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [ImageSettings]. */
+        class Builder internal constructor() {
+
+            private var caption: JsonField<Boolean> = JsonMissing.of()
+            private var maxResults: JsonField<Long> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(imageSettings: ImageSettings) = apply {
+                caption = imageSettings.caption
+                maxResults = imageSettings.maxResults
+                additionalProperties = imageSettings.additionalProperties.toMutableMap()
+            }
+
+            /** Whether to include captions for image results. */
+            fun caption(caption: Boolean?) = caption(JsonField.ofNullable(caption))
+
+            /**
+             * Alias for [Builder.caption].
+             *
+             * This unboxed primitive overload exists for backwards compatibility.
+             */
+            fun caption(caption: Boolean) = caption(caption as Boolean?)
+
+            /** Alias for calling [Builder.caption] with `caption.orElse(null)`. */
+            fun caption(caption: Optional<Boolean>) = caption(caption.getOrNull())
+
+            /**
+             * Sets [Builder.caption] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.caption] with a well-typed [Boolean] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun caption(caption: JsonField<Boolean>) = apply { this.caption = caption }
+
+            /** The maximum number of image results to return. */
+            fun maxResults(maxResults: Long?) = maxResults(JsonField.ofNullable(maxResults))
+
+            /**
+             * Alias for [Builder.maxResults].
+             *
+             * This unboxed primitive overload exists for backwards compatibility.
+             */
+            fun maxResults(maxResults: Long) = maxResults(maxResults as Long?)
+
+            /** Alias for calling [Builder.maxResults] with `maxResults.orElse(null)`. */
+            fun maxResults(maxResults: Optional<Long>) = maxResults(maxResults.getOrNull())
+
+            /**
+             * Sets [Builder.maxResults] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.maxResults] with a well-typed [Long] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun maxResults(maxResults: JsonField<Long>) = apply { this.maxResults = maxResults }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [ImageSettings].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             */
+            fun build(): ImageSettings =
+                ImageSettings(caption, maxResults, additionalProperties.toMutableMap())
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): ImageSettings = apply {
+            if (validated) {
+                return@apply
+            }
+
+            caption()
+            maxResults()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (caption.asKnown().isPresent) 1 else 0) +
+                (if (maxResults.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is ImageSettings &&
+                caption == other.caption &&
+                maxResults == other.maxResults &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(caption, maxResults, additionalProperties)
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "ImageSettings{caption=$caption, maxResults=$maxResults, additionalProperties=$additionalProperties}"
+    }
+
+    class SearchContentType @JsonCreator private constructor(private val value: JsonField<String>) :
+        Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val TEXT = of("text")
+
+            @JvmField val IMAGE = of("image")
+
+            @JvmStatic fun of(value: String) = SearchContentType(JsonField.of(value))
+        }
+
+        /** An enum containing [SearchContentType]'s known values. */
+        enum class Known {
+            TEXT,
+            IMAGE,
+        }
+
+        /**
+         * An enum containing [SearchContentType]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [SearchContentType] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            TEXT,
+            IMAGE,
+            /**
+             * An enum member indicating that [SearchContentType] was instantiated with an unknown
+             * value.
+             */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                TEXT -> Value.TEXT
+                IMAGE -> Value.IMAGE
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws OpenAIInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                TEXT -> Known.TEXT
+                IMAGE -> Known.IMAGE
+                else -> throw OpenAIInvalidDataException("Unknown SearchContentType: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws OpenAIInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow { OpenAIInvalidDataException("Value is not a String") }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): SearchContentType = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is SearchContentType && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
     }
 
     /**
@@ -1412,6 +1908,8 @@ private constructor(
             type == other.type &&
             externalWebAccess == other.externalWebAccess &&
             filters == other.filters &&
+            imageSettings == other.imageSettings &&
+            searchContentTypes == other.searchContentTypes &&
             searchContextSize == other.searchContextSize &&
             userLocation == other.userLocation &&
             additionalProperties == other.additionalProperties
@@ -1422,6 +1920,8 @@ private constructor(
             type,
             externalWebAccess,
             filters,
+            imageSettings,
+            searchContentTypes,
             searchContextSize,
             userLocation,
             additionalProperties,
@@ -1431,5 +1931,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "WebSearchTool{type=$type, externalWebAccess=$externalWebAccess, filters=$filters, searchContextSize=$searchContextSize, userLocation=$userLocation, additionalProperties=$additionalProperties}"
+        "WebSearchTool{type=$type, externalWebAccess=$externalWebAccess, filters=$filters, imageSettings=$imageSettings, searchContentTypes=$searchContentTypes, searchContextSize=$searchContextSize, userLocation=$userLocation, additionalProperties=$additionalProperties}"
 }

@@ -4,6 +4,7 @@ package com.openai.models.responses
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -26,6 +27,13 @@ internal class ResponseFunctionWebSearchTest {
                         )
                         .build()
                 )
+                .addResult(
+                    ResponseFunctionWebSearch.Result.TextResult.builder()
+                        .snippet("snippet")
+                        .title("title")
+                        .url("https://example.com")
+                        .build()
+                )
                 .build()
 
         assertThat(responseFunctionWebSearch.id()).contains("id")
@@ -42,6 +50,16 @@ internal class ResponseFunctionWebSearchTest {
                                 .url("https://example.com")
                                 .build()
                         )
+                        .build()
+                )
+            )
+        assertThat(responseFunctionWebSearch.results().getOrNull())
+            .containsExactly(
+                ResponseFunctionWebSearch.Result.ofText(
+                    ResponseFunctionWebSearch.Result.TextResult.builder()
+                        .snippet("snippet")
+                        .title("title")
+                        .url("https://example.com")
                         .build()
                 )
             )

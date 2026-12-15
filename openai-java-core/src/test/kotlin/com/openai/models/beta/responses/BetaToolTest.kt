@@ -279,6 +279,10 @@ internal class BetaToolTest {
                 .type(BetaWebSearchTool.Type.WEB_SEARCH)
                 .externalWebAccess(true)
                 .filters(BetaWebSearchTool.Filters.builder().addAllowedDomain("string").build())
+                .imageSettings(
+                    BetaWebSearchTool.ImageSettings.builder().caption(true).maxResults(1L).build()
+                )
+                .addSearchContentType(BetaWebSearchTool.SearchContentType.TEXT)
                 .searchContextSize(BetaWebSearchTool.SearchContextSize.LOW)
                 .userLocation(
                     BetaWebSearchTool.UserLocation.builder()
@@ -322,6 +326,13 @@ internal class BetaToolTest {
                     .type(BetaWebSearchTool.Type.WEB_SEARCH)
                     .externalWebAccess(true)
                     .filters(BetaWebSearchTool.Filters.builder().addAllowedDomain("string").build())
+                    .imageSettings(
+                        BetaWebSearchTool.ImageSettings.builder()
+                            .caption(true)
+                            .maxResults(1L)
+                            .build()
+                    )
+                    .addSearchContentType(BetaWebSearchTool.SearchContentType.TEXT)
                     .searchContextSize(BetaWebSearchTool.SearchContextSize.LOW)
                     .userLocation(
                         BetaWebSearchTool.UserLocation.builder()

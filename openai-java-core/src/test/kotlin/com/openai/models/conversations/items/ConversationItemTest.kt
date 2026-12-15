@@ -382,6 +382,13 @@ internal class ConversationItemTest {
                         )
                         .build()
                 )
+                .addResult(
+                    ResponseFunctionWebSearch.Result.TextResult.builder()
+                        .snippet("snippet")
+                        .title("title")
+                        .url("https://example.com")
+                        .build()
+                )
                 .build()
 
         val conversationItem = ConversationItem.ofWebSearchCall(webSearchCall)
@@ -434,6 +441,13 @@ internal class ConversationItemTest {
                                     .url("https://example.com")
                                     .build()
                             )
+                            .build()
+                    )
+                    .addResult(
+                        ResponseFunctionWebSearch.Result.TextResult.builder()
+                            .snippet("snippet")
+                            .title("title")
+                            .url("https://example.com")
                             .build()
                     )
                     .build()
