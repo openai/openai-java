@@ -355,7 +355,7 @@ jobs:
       - name: Compile previous tests against the proposed SDK
         env:
           BASE_COMMIT: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
-          GRADLE_OPTS: -Dkotlin.compiler.execution.strategy=in-process
+          GRADLE_OPTS: -Dkotlin.compiler.execution.strategy=in-process -Dorg.gradle.workers.max=4
         run: |
           set -euo pipefail
 
