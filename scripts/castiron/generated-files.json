@@ -3399,7 +3399,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseFunctionWebSearch.kt": {
       "mode": "100644",
-      "sha256": "479cb901dda7116be2f6a18bd1419e1857ee71e8d333274298935911e2af37ff"
+      "sha256": "ff882b12cedced37b4b994b5e701a3834de174fa2bb5092d74ad73a9633e95ac"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaResponseHostedVideoReference.kt": {
       "mode": "100644",
@@ -3879,7 +3879,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/BetaWebSearchTool.kt": {
       "mode": "100644",
-      "sha256": "f459bc78de774e60b1c8e7cbc51eda45751b4de6c752794b331b54cffa452235"
+      "sha256": "38950d1c21b4c0ee773b9e915ad9961d23e65ea5f320e577904379cded2bf654"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/responses/ResponseCancelParams.kt": {
       "mode": "100644",
@@ -6031,7 +6031,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseFunctionWebSearch.kt": {
       "mode": "100644",
-      "sha256": "9272706bb4b507e27c5b7de4823761c65dc468323756c05425a39fae0c56cfa7"
+      "sha256": "40f6ed25fb75c8b92ca2f33b46220d34e8b9d0d99b29d142a20455ffd395a01a"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseHostedVideoReference.kt": {
       "mode": "100644",
@@ -6511,7 +6511,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/WebSearchTool.kt": {
       "mode": "100644",
-      "sha256": "c6aa27a5565248f01ebf18607ad8bbc95956a723b753d72fbe9908a0a4046a6f"
+      "sha256": "bedef90c7f2b7a1179d26814fe13dfd812d80ae63c1a2cb8f33241a1b0cf4a1d"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/responses/inputitems/InputItemListPage.kt": {
       "mode": "100644",
@@ -12079,7 +12079,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/beta/responses/BetaResponseFunctionWebSearchTest.kt": {
       "mode": "100644",
-      "sha256": "a57fd9cf9242446e550cbddbfface2661e742e57e7d9f4ea8639b70df19569ea"
+      "sha256": "8241a408b100248e92be51c90cedd2ac93e2a1e01adc7d2f4a97530232f2ce94"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/beta/responses/BetaResponseHostedVideoReferenceTest.kt": {
       "mode": "100644",
@@ -12163,7 +12163,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/beta/responses/BetaResponseInputItemTest.kt": {
       "mode": "100644",
-      "sha256": "ea8926c45de82c95869d2ec8323d032f997ceabd4e4d42f1b5b4778f17d4e1bb"
+      "sha256": "7398d39a3c3e783eb27e19e627dc9f02726f47b8e82d80ec87d634b326e74cd9"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/beta/responses/BetaResponseInputMessageItemTest.kt": {
       "mode": "100644",
@@ -12183,7 +12183,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/beta/responses/BetaResponseItemTest.kt": {
       "mode": "100644",
-      "sha256": "0c19c3bac2d3d1582acb5e6bbbc7350fe693976059b857d4abda66473fd7d3d4"
+      "sha256": "85c79c6251817db2b079b452531a19039f476ba3821ca6c612c5feb1d9da846a"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/beta/responses/BetaResponseLocalEnvironmentTest.kt": {
       "mode": "100644",
@@ -12243,7 +12243,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/beta/responses/BetaResponseOutputItemTest.kt": {
       "mode": "100644",
-      "sha256": "079bc5d1e0495531a15572b20a0cad13df17977f723c16339ed0137db647c75c"
+      "sha256": "d1bed8b26fe2559688cd162d1c750ffa87055cd37c06d0b49cb029d38eb3deba"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/beta/responses/BetaResponseOutputMessageTest.kt": {
       "mode": "100644",
@@ -12535,7 +12535,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/beta/responses/BetaToolTest.kt": {
       "mode": "100644",
-      "sha256": "46fe2d84b69f786d60347f0b99a5afc1aa7630fd4cfb467d489e1cd76b877a7d"
+      "sha256": "149e9da6b34b4a3b9acfbe479050b9126415f2204c8fcac5699c365261cfd432"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/beta/responses/BetaWebSearchPreviewToolTest.kt": {
       "mode": "100644",
@@ -12543,7 +12543,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/beta/responses/BetaWebSearchToolTest.kt": {
       "mode": "100644",
-      "sha256": "c7ebe00b76d4ca1a6f1b80d4cd9e7552286a57974b010c5fa84d3a86e82028fd"
+      "sha256": "8df107dc2bc3da8c70e134a43e6bc91910bb6817af7df9d48d078fe931589faa"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/beta/responses/ResponseCancelParamsTest.kt": {
       "mode": "100644",
@@ -12899,7 +12899,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/conversations/items/ConversationItemTest.kt": {
       "mode": "100644",
-      "sha256": "18869d12df1f6be0e280dbcf0b9aca94efdc5847565a753aeeab4eabfe313a77"
+      "sha256": "ec3f1fd22335881fc435138108f5c6fa070367d719d603599650ac7ae5161f4d"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/conversations/items/ItemCreateParamsTest.kt": {
       "mode": "100644",
@@ -14527,7 +14527,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/responses/ResponseFunctionWebSearchTest.kt": {
       "mode": "100644",
-      "sha256": "5cbf572aa73e9a1bd2e271dcf5247513ccd0ae270c036f8721bf674e09f942fd"
+      "sha256": "b1eef313110350abab5a5cb748d1e9c6e82a6ad8cf90282ef71162381a36747c"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/responses/ResponseHostedVideoReferenceTest.kt": {
       "mode": "100644",
@@ -14599,7 +14599,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/responses/ResponseInputItemTest.kt": {
       "mode": "100644",
-      "sha256": "e99756b604a53b488c887abfe19d171512ecc72d5f02fdb0b03a01acbc87d3d1"
+      "sha256": "7f370a86e7bba26842e82cd34fe9fd1608e83636a0b34a4d112ce4de9331565b"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/responses/ResponseInputMessageItemTest.kt": {
       "mode": "100644",
@@ -14619,7 +14619,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/responses/ResponseItemTest.kt": {
       "mode": "100644",
-      "sha256": "3989eaedc931270f171c5dd38716ef2b39e0e90dc3c7545bcd83c88567cba58d"
+      "sha256": "da617bd764b239de7af9fab1f92f61de8a1f6ca01d4dce0724cc7097c6301642"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/responses/ResponseLocalEnvironmentTest.kt": {
       "mode": "100644",
@@ -14679,7 +14679,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/responses/ResponseOutputItemTest.kt": {
       "mode": "100644",
-      "sha256": "1383e9be7b3c194c26bc534d45ef24b1bc84d3429f1c68144a89f35da5decd4a"
+      "sha256": "94de0f4248579076ffaa8d2d65cbaf4b122e38124fdb3ce67555a0e979a11bdc"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/responses/ResponseOutputMessageTest.kt": {
       "mode": "100644",
@@ -14979,7 +14979,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/responses/ToolTest.kt": {
       "mode": "100644",
-      "sha256": "c7d73c3f2a9b23280b92c964c867a41f94c03cc064c6293f7c7fc170415a15fc"
+      "sha256": "f75f6ccbd11fa01318e011f4d44c33246289238d8eedad17f5cf6b1c1c6f3b61"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/responses/WebSearchPreviewToolTest.kt": {
       "mode": "100644",
@@ -14987,7 +14987,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/responses/WebSearchToolTest.kt": {
       "mode": "100644",
-      "sha256": "ae716d53c50ee829300b1eec72e2d2bd897a7b378b6b7b69b78743b84805859b"
+      "sha256": "316ef5cf5e73124f7a7db0a24b8b5617855e650a3c571ba77d9b68277579f41a"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/responses/inputitems/InputItemListParamsTest.kt": {
       "mode": "100644",

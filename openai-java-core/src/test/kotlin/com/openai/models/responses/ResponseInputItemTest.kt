@@ -610,6 +610,13 @@ internal class ResponseInputItemTest {
                         )
                         .build()
                 )
+                .addResult(
+                    ResponseFunctionWebSearch.Result.TextResult.builder()
+                        .snippet("snippet")
+                        .title("title")
+                        .url("https://example.com")
+                        .build()
+                )
                 .build()
 
         val responseInputItem = ResponseInputItem.ofWebSearchCall(webSearchCall)
@@ -666,6 +673,13 @@ internal class ResponseInputItemTest {
                                     .url("https://example.com")
                                     .build()
                             )
+                            .build()
+                    )
+                    .addResult(
+                        ResponseFunctionWebSearch.Result.TextResult.builder()
+                            .snippet("snippet")
+                            .title("title")
+                            .url("https://example.com")
                             .build()
                     )
                     .build()

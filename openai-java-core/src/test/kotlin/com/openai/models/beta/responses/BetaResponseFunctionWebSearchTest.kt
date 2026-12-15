@@ -4,6 +4,7 @@ package com.openai.models.beta.responses
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -29,6 +30,13 @@ internal class BetaResponseFunctionWebSearchTest {
                 .agent(
                     BetaResponseFunctionWebSearch.Agent.builder().agentName("agent_name").build()
                 )
+                .addResult(
+                    BetaResponseFunctionWebSearch.Result.TextResult.builder()
+                        .snippet("snippet")
+                        .title("title")
+                        .url("https://example.com")
+                        .build()
+                )
                 .build()
 
         assertThat(betaResponseFunctionWebSearch.id()).contains("id")
@@ -50,6 +58,16 @@ internal class BetaResponseFunctionWebSearchTest {
             )
         assertThat(betaResponseFunctionWebSearch.agent())
             .contains(BetaResponseFunctionWebSearch.Agent.builder().agentName("agent_name").build())
+        assertThat(betaResponseFunctionWebSearch.results().getOrNull())
+            .containsExactly(
+                BetaResponseFunctionWebSearch.Result.ofText(
+                    BetaResponseFunctionWebSearch.Result.TextResult.builder()
+                        .snippet("snippet")
+                        .title("title")
+                        .url("https://example.com")
+                        .build()
+                )
+            )
 
         val jsonMapper = jsonMapper()
 

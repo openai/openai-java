@@ -775,6 +775,13 @@ internal class BetaResponseOutputItemTest {
                 .agent(
                     BetaResponseFunctionWebSearch.Agent.builder().agentName("agent_name").build()
                 )
+                .addResult(
+                    BetaResponseFunctionWebSearch.Result.TextResult.builder()
+                        .snippet("snippet")
+                        .title("title")
+                        .url("https://example.com")
+                        .build()
+                )
                 .build()
 
         val betaResponseOutputItem = BetaResponseOutputItem.ofWebSearchCall(webSearchCall)
@@ -842,6 +849,13 @@ internal class BetaResponseOutputItemTest {
                     .agent(
                         BetaResponseFunctionWebSearch.Agent.builder()
                             .agentName("agent_name")
+                            .build()
+                    )
+                    .addResult(
+                        BetaResponseFunctionWebSearch.Result.TextResult.builder()
+                            .snippet("snippet")
+                            .title("title")
+                            .url("https://example.com")
                             .build()
                     )
                     .build()

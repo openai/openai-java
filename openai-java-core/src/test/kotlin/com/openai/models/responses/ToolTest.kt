@@ -268,6 +268,10 @@ internal class ToolTest {
                 .type(WebSearchTool.Type.WEB_SEARCH)
                 .externalWebAccess(true)
                 .filters(WebSearchTool.Filters.builder().addAllowedDomain("string").build())
+                .imageSettings(
+                    WebSearchTool.ImageSettings.builder().caption(true).maxResults(1L).build()
+                )
+                .addSearchContentType(WebSearchTool.SearchContentType.TEXT)
                 .searchContextSize(WebSearchTool.SearchContextSize.LOW)
                 .userLocation(
                     WebSearchTool.UserLocation.builder()
@@ -311,6 +315,10 @@ internal class ToolTest {
                     .type(WebSearchTool.Type.WEB_SEARCH)
                     .externalWebAccess(true)
                     .filters(WebSearchTool.Filters.builder().addAllowedDomain("string").build())
+                    .imageSettings(
+                        WebSearchTool.ImageSettings.builder().caption(true).maxResults(1L).build()
+                    )
+                    .addSearchContentType(WebSearchTool.SearchContentType.TEXT)
                     .searchContextSize(WebSearchTool.SearchContextSize.LOW)
                     .userLocation(
                         WebSearchTool.UserLocation.builder()

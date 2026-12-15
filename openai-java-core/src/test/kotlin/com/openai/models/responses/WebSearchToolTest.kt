@@ -4,6 +4,7 @@ package com.openai.models.responses
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -16,6 +17,10 @@ internal class WebSearchToolTest {
                 .type(WebSearchTool.Type.WEB_SEARCH)
                 .externalWebAccess(true)
                 .filters(WebSearchTool.Filters.builder().addAllowedDomain("string").build())
+                .imageSettings(
+                    WebSearchTool.ImageSettings.builder().caption(true).maxResults(1L).build()
+                )
+                .addSearchContentType(WebSearchTool.SearchContentType.TEXT)
                 .searchContextSize(WebSearchTool.SearchContextSize.LOW)
                 .userLocation(
                     WebSearchTool.UserLocation.builder()
@@ -32,6 +37,10 @@ internal class WebSearchToolTest {
         assertThat(webSearchTool.externalWebAccess()).contains(true)
         assertThat(webSearchTool.filters())
             .contains(WebSearchTool.Filters.builder().addAllowedDomain("string").build())
+        assertThat(webSearchTool.imageSettings())
+            .contains(WebSearchTool.ImageSettings.builder().caption(true).maxResults(1L).build())
+        assertThat(webSearchTool.searchContentTypes().getOrNull())
+            .containsExactly(WebSearchTool.SearchContentType.TEXT)
         assertThat(webSearchTool.searchContextSize()).contains(WebSearchTool.SearchContextSize.LOW)
         assertThat(webSearchTool.userLocation())
             .contains(

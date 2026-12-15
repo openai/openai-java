@@ -4,6 +4,7 @@ package com.openai.models.beta.responses
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -16,6 +17,10 @@ internal class BetaWebSearchToolTest {
                 .type(BetaWebSearchTool.Type.WEB_SEARCH)
                 .externalWebAccess(true)
                 .filters(BetaWebSearchTool.Filters.builder().addAllowedDomain("string").build())
+                .imageSettings(
+                    BetaWebSearchTool.ImageSettings.builder().caption(true).maxResults(1L).build()
+                )
+                .addSearchContentType(BetaWebSearchTool.SearchContentType.TEXT)
                 .searchContextSize(BetaWebSearchTool.SearchContextSize.LOW)
                 .userLocation(
                     BetaWebSearchTool.UserLocation.builder()
@@ -32,6 +37,12 @@ internal class BetaWebSearchToolTest {
         assertThat(betaWebSearchTool.externalWebAccess()).contains(true)
         assertThat(betaWebSearchTool.filters())
             .contains(BetaWebSearchTool.Filters.builder().addAllowedDomain("string").build())
+        assertThat(betaWebSearchTool.imageSettings())
+            .contains(
+                BetaWebSearchTool.ImageSettings.builder().caption(true).maxResults(1L).build()
+            )
+        assertThat(betaWebSearchTool.searchContentTypes().getOrNull())
+            .containsExactly(BetaWebSearchTool.SearchContentType.TEXT)
         assertThat(betaWebSearchTool.searchContextSize())
             .contains(BetaWebSearchTool.SearchContextSize.LOW)
         assertThat(betaWebSearchTool.userLocation())
