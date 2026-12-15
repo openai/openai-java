@@ -171,8 +171,8 @@ interface ChatCompletionServiceAsync {
     ): AsyncStreamResponse<ChatCompletionChunk> = createStreaming(params.rawParams, requestOptions)
 
     /**
-     * Get a stored chat completion. Only Chat Completions that have been created with the `store`
-     * parameter set to `true` will be returned.
+     * Get a chat completion stored with `store: true` or by default through your project's
+     * [API call logging setting](https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions).
      */
     fun retrieve(completionId: String): CompletableFuture<ChatCompletion> =
         retrieve(completionId, ChatCompletionRetrieveParams.none())
@@ -209,9 +209,8 @@ interface ChatCompletionServiceAsync {
         retrieve(completionId, ChatCompletionRetrieveParams.none(), requestOptions)
 
     /**
-     * Modify a stored chat completion. Only Chat Completions that have been created with the
-     * `store` parameter set to `true` can be modified. Currently, the only supported modification
-     * is to update the `metadata` field.
+     * Update the `metadata` field of a stored chat completion. This is the only field you can
+     * modify.
      */
     fun update(
         completionId: String,
@@ -237,8 +236,8 @@ interface ChatCompletionServiceAsync {
     ): CompletableFuture<ChatCompletion>
 
     /**
-     * List stored Chat Completions. Only Chat Completions that have been stored with the `store`
-     * parameter set to `true` will be returned.
+     * List chat completions stored with `store: true` or by default through your project's
+     * [API call logging setting](https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions).
      */
     fun list(): CompletableFuture<ChatCompletionListPageAsync> =
         list(ChatCompletionListParams.none())
@@ -258,10 +257,7 @@ interface ChatCompletionServiceAsync {
     fun list(requestOptions: RequestOptions): CompletableFuture<ChatCompletionListPageAsync> =
         list(ChatCompletionListParams.none(), requestOptions)
 
-    /**
-     * Delete a stored chat completion. Only Chat Completions that have been created with the
-     * `store` parameter set to `true` can be deleted.
-     */
+    /** Delete a stored chat completion. */
     fun delete(completionId: String): CompletableFuture<ChatCompletionDeleted> =
         delete(completionId, ChatCompletionDeleteParams.none())
 

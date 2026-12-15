@@ -11,10 +11,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/**
- * Delete a stored chat completion. Only Chat Completions that have been created with the `store`
- * parameter set to `true` can be deleted.
- */
+/** Delete a stored chat completion. */
 class ChatCompletionDeleteParams
 private constructor(
     private val completionId: String?,

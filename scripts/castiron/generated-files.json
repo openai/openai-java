@@ -3979,7 +3979,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionCreateParams.kt": {
       "mode": "100644",
-      "sha256": "beb97c2ce54405497fbbb149df00f468020e0bf316f578bb404b309d5a4dffe0"
+      "sha256": "44bb0b9e7805885249f7f0df0ca92097f863590390651a2a84475239491168e3"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionCustomTool.kt": {
       "mode": "100644",
@@ -3987,7 +3987,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionDeleteParams.kt": {
       "mode": "100644",
-      "sha256": "a946f185a9c85644d3172d3ae295016d5938f6d336d44400df0521c216c19904"
+      "sha256": "f18fbfda1a29bde3dfb4963566073c2af3158676a250c97440afb8bf06b83efc"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionDeleted.kt": {
       "mode": "100644",
@@ -4023,7 +4023,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionListParams.kt": {
       "mode": "100644",
-      "sha256": "e1c36435560c59a3f00c1b67eba32f80c275998f71ef8a7c0e26216cde3420b5"
+      "sha256": "98a60c2aa0913bcb894f61c1b233a2f2c6f64ba83f478e9996ede5c9528ba595"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionMessage.kt": {
       "mode": "100644",
@@ -4063,7 +4063,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionRetrieveParams.kt": {
       "mode": "100644",
-      "sha256": "6ddb1dfe6af473e0a3f4bfc445af18f80eaa4c90b73bb82f254368dbf75eb61f"
+      "sha256": "a913fcff0384701109186d9758be9abf362d006540d186b7c3202716d3855b26"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionRole.kt": {
       "mode": "100644",
@@ -4099,7 +4099,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionUpdateParams.kt": {
       "mode": "100644",
-      "sha256": "b108ea12832bf244b1f0cf76ca72a2d67bcbb585a6468e28464ccc37241dec01"
+      "sha256": "de4dd959326dae9190136c0fc1e9eea0ee6ee28bb9abe04591eb72fe4c610e29"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionUserMessageParam.kt": {
       "mode": "100644",
@@ -4119,7 +4119,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/chat/completions/messages/MessageListParams.kt": {
       "mode": "100644",
-      "sha256": "955ad8a6268cfb46dbfc790de015d3f8f5f675e7c847b02faa504f2823c7527d"
+      "sha256": "13bc68532602f022c097eab7be38aab8d412867d43a77aaead6c1151dd319eca"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/completions/Completion.kt": {
       "mode": "100644",
@@ -7883,7 +7883,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/chat/ChatCompletionServiceAsync.kt": {
       "mode": "100644",
-      "sha256": "d062760e3db5195fcf830c402ac630d0d59ca2a0d56e42b093d678134084daff"
+      "sha256": "e14b9074a3f8d281a1b295906746d8a7302a077a325a8a1a1c9cd9ac83bb0a79"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/chat/ChatCompletionServiceAsyncImpl.kt": {
       "mode": "100644",
@@ -7891,7 +7891,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/chat/completions/MessageServiceAsync.kt": {
       "mode": "100644",
-      "sha256": "17a4eda398f94481ac59ac90e7b2b069ab03d112b14630a6c017be97eef315f9"
+      "sha256": "d1d10d541eab4e090b0289659d901f592cddebf6143e4fa31013e628d0a64d21"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/chat/completions/MessageServiceAsyncImpl.kt": {
       "mode": "100644",
@@ -8979,7 +8979,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/chat/ChatCompletionService.kt": {
       "mode": "100644",
-      "sha256": "aa07d515fb765deacba496b25ead2b43daabd10d5331a8da786901d47ce12a18"
+      "sha256": "d32948dd75fcde5217b5487ee2d600d73fef5e308e5e7a3c751bc834d819831a"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/chat/ChatCompletionServiceImpl.kt": {
       "mode": "100644",
@@ -8987,7 +8987,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/chat/completions/MessageService.kt": {
       "mode": "100644",
-      "sha256": "6f319d45954b84d1ca3dcc8d2fa789ade46ce3bc89f7a39feba45a662a1618bb"
+      "sha256": "77d1b632a185b15392e44d617e3b03d0a1c3aacccf753843150780485204800e"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/chat/completions/MessageServiceImpl.kt": {
       "mode": "100644",
