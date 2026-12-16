@@ -5135,7 +5135,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/AudioTranscription.kt": {
       "mode": "100644",
-      "sha256": "81d3473a128519c22673a0884d92426dcfc18ecfe727575dc6e64956e8ef6150"
+      "sha256": "7daea2327db8c7612440244e9ad46fa43a1265c9a82f79eb96e8717b1788e4d4"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/ConversationCreatedEvent.kt": {
       "mode": "100644",
@@ -5287,7 +5287,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeClientEvent.kt": {
       "mode": "100644",
-      "sha256": "6f5273ba6a49de78185076baa835925f99a1a0c14b2bd7fe835446cb09536c99"
+      "sha256": "f9035ff0ae1c6ad79b94030125956b2f4a47a3822561f07ed71b383887387dfd"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/RealtimeConversationItemAssistantMessage.kt": {
       "mode": "100644",
@@ -5595,7 +5595,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/SessionUpdateEvent.kt": {
       "mode": "100644",
-      "sha256": "cc208b25d445d385e72ade94328715802be230bb7f6dd4f01921b652bd430e84"
+      "sha256": "9dc039a0a5ae3571ad02eba52538a6d3d756cee7b5e97fa0b738bd1a9877ea2b"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/SessionUpdatedEvent.kt": {
       "mode": "100644",
@@ -5603,7 +5603,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/TranscriptionSessionUpdate.kt": {
       "mode": "100644",
-      "sha256": "960fe19858f4ab92a1f0166b09f7a4d3e827e565fb7311de8b7b9c617e3e48c7"
+      "sha256": "f16f887a2aea814f39157afd1b76ddd4d40f7c131c83d612a9c37c49076c46df"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/realtime/TranscriptionSessionUpdatedEvent.kt": {
       "mode": "100644",

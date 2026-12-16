@@ -34,10 +34,11 @@ import kotlin.jvm.optionals.getOrNull
  * been no other audio outputs yet.
  *
  * When the server receives a `session.update`, it will respond with a `session.updated` event
- * showing the full, effective configuration. Only the fields that are present in the
- * `session.update` are updated. To clear a field like `instructions`, pass an empty string. To
- * clear a field like `tools`, pass an empty array. To clear a field like `turn_detection`, pass
- * `null`.
+ * showing the full, effective configuration. Omitted fields generally keep their current values.
+ * Switching a transcription session to `gpt-live-transcribe` disables voice activity detection even
+ * if you omit `audio.input.turn_detection`. To clear a field like `instructions`, pass an empty
+ * string. To clear a field like `tools`, pass an empty array. To clear a field like
+ * `turn_detection`, pass `null`.
  *
  * To turn off input audio noise reduction, send this Realtime event:
  * ```json

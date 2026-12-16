@@ -117,10 +117,11 @@ private constructor(
      * This model does not support voice activity detection (VAD). To update a transcription session
      * over WebSocket, send `session.update` with `session.type` set to `transcription`. Set
      * `session.audio.input.transcription` to the model and language configuration and
-     * `session.audio.input.turn_detection` to `null`. Omitting `turn_detection` leaves the previous
-     * setting in place. Use `gpt-transcribe` for committed audio over WebSocket. The legacy Whisper
-     * 1 and GPT-4o transcription models are scheduled to shut down on February 26, 2027. Returns
-     * empty if the JSON property is missing or null.
+     * `session.audio.input.turn_detection` to `null`. If you omit `turn_detection`, models that
+     * support VAD keep the current setting. Switching to `gpt-live-transcribe` disables VAD even
+     * when you omit the field. Use `gpt-transcribe` for committed audio over WebSocket. The legacy
+     * Whisper 1 and GPT-4o transcription models are scheduled to shut down on February 26, 2027.
+     * Returns empty if the JSON property is missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
@@ -345,10 +346,11 @@ private constructor(
          * This model does not support voice activity detection (VAD). To update a transcription
          * session over WebSocket, send `session.update` with `session.type` set to `transcription`.
          * Set `session.audio.input.transcription` to the model and language configuration and
-         * `session.audio.input.turn_detection` to `null`. Omitting `turn_detection` leaves the
-         * previous setting in place. Use `gpt-transcribe` for committed audio over WebSocket. The
-         * legacy Whisper 1 and GPT-4o transcription models are scheduled to shut down on February
-         * 26, 2027.
+         * `session.audio.input.turn_detection` to `null`. If you omit `turn_detection`, models that
+         * support VAD keep the current setting. Switching to `gpt-live-transcribe` disables VAD
+         * even when you omit the field. Use `gpt-transcribe` for committed audio over WebSocket.
+         * The legacy Whisper 1 and GPT-4o transcription models are scheduled to shut down on
+         * February 26, 2027.
          */
         fun model(model: Model) = model(JsonField.of(model))
 
@@ -630,9 +632,10 @@ private constructor(
      * This model does not support voice activity detection (VAD). To update a transcription session
      * over WebSocket, send `session.update` with `session.type` set to `transcription`. Set
      * `session.audio.input.transcription` to the model and language configuration and
-     * `session.audio.input.turn_detection` to `null`. Omitting `turn_detection` leaves the previous
-     * setting in place. Use `gpt-transcribe` for committed audio over WebSocket. The legacy Whisper
-     * 1 and GPT-4o transcription models are scheduled to shut down on February 26, 2027.
+     * `session.audio.input.turn_detection` to `null`. If you omit `turn_detection`, models that
+     * support VAD keep the current setting. Switching to `gpt-live-transcribe` disables VAD even
+     * when you omit the field. Use `gpt-transcribe` for committed audio over WebSocket. The legacy
+     * Whisper 1 and GPT-4o transcription models are scheduled to shut down on February 26, 2027.
      */
     class Model @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
