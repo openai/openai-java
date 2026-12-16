@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -551,21 +550,12 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitContainerAuto(containerAuto: ContainerAuto) {
-                        containerAuto.validate()
-                    }
-
-                    override fun visitLocal(local: LocalEnvironment) {
-                        local.validate()
-                    }
-
-                    override fun visitContainerReference(containerReference: ContainerReference) {
-                        containerReference.validate()
-                    }
-                }
-            )
+            when {
+                containerAuto != null -> containerAuto.validate()
+                local != null -> local.validate()
+                containerReference != null -> containerReference.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Environment")
+            }
             validated = true
         }
 
@@ -585,19 +575,12 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitContainerAuto(containerAuto: ContainerAuto) =
-                        containerAuto.validity()
-
-                    override fun visitLocal(local: LocalEnvironment) = local.validity()
-
-                    override fun visitContainerReference(containerReference: ContainerReference) =
-                        containerReference.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                containerAuto != null -> containerAuto.validity()
+                local != null -> local.validity()
+                containerReference != null -> containerReference.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -680,17 +663,17 @@ private constructor(
 
                 when (type) {
                     "container_auto" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ContainerAuto>())?.let {
+                        return tryDeserialize(node, ContainerAuto::class.javaObjectType)?.let {
                             Environment(containerAuto = it, _json = json)
                         } ?: Environment(_json = json)
                     }
                     "local" -> {
-                        return tryDeserialize(node, jacksonTypeRef<LocalEnvironment>())?.let {
+                        return tryDeserialize(node, LocalEnvironment::class.javaObjectType)?.let {
                             Environment(local = it, _json = json)
                         } ?: Environment(_json = json)
                     }
                     "container_reference" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ContainerReference>())?.let {
+                        return tryDeserialize(node, ContainerReference::class.javaObjectType)?.let {
                             Environment(containerReference = it, _json = json)
                         } ?: Environment(_json = json)
                     }

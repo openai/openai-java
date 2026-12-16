@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -636,161 +635,39 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitSessionStarted(sessionStarted: SessionStartedEvent) {
-                    sessionStarted.validate()
-                }
-
-                override fun visitSessionUpdated(sessionUpdated: SessionUpdatedEvent) {
-                    sessionUpdated.validate()
-                }
-
-                override fun visitSessionResumed(sessionResumed: SessionResumed) {
-                    sessionResumed.validate()
-                }
-
-                override fun visitSessionPaused(sessionPaused: SessionPaused) {
-                    sessionPaused.validate()
-                }
-
-                override fun visitSessionInputAudioMuted(
-                    sessionInputAudioMuted: InputAudioMutedEvent
-                ) {
-                    sessionInputAudioMuted.validate()
-                }
-
-                override fun visitSessionInputAudioUnmuted(
-                    sessionInputAudioUnmuted: InputAudioUnmutedEvent
-                ) {
-                    sessionInputAudioUnmuted.validate()
-                }
-
-                override fun visitSessionOutputAudioFixturePlaying(
-                    sessionOutputAudioFixturePlaying: OutputAudioFixturePlayingEvent
-                ) {
-                    sessionOutputAudioFixturePlaying.validate()
-                }
-
-                override fun visitSessionOutputAudioFixturePlayed(
-                    sessionOutputAudioFixturePlayed: OutputAudioFixturePlayedEvent
-                ) {
-                    sessionOutputAudioFixturePlayed.validate()
-                }
-
-                override fun visitSessionInstructionsAppended(
-                    sessionInstructionsAppended: InstructionsAppendedEvent
-                ) {
-                    sessionInstructionsAppended.validate()
-                }
-
-                override fun visitSessionThinkingAppended(
-                    sessionThinkingAppended: ThinkingAppendedEvent
-                ) {
-                    sessionThinkingAppended.validate()
-                }
-
-                override fun visitSessionCommentaryAppended(
-                    sessionCommentaryAppended: CommentaryAppendedEvent
-                ) {
-                    sessionCommentaryAppended.validate()
-                }
-
-                override fun visitSessionInputTranscriptDelta(
-                    sessionInputTranscriptDelta: InputTranscriptDeltaEvent
-                ) {
-                    sessionInputTranscriptDelta.validate()
-                }
-
-                override fun visitSessionOutputTranscriptDelta(
-                    sessionOutputTranscriptDelta: OutputTranscriptDeltaEvent
-                ) {
-                    sessionOutputTranscriptDelta.validate()
-                }
-
-                override fun visitSessionDelegationCreated(
-                    sessionDelegationCreated: DelegationCreatedEvent
-                ) {
-                    sessionDelegationCreated.validate()
-                }
-
-                override fun visitDecisionEvent(decisionEvent: DecisionEvent) {
-                    decisionEvent.validate()
-                }
-
-                override fun visitDecisionItemCreated(
-                    decisionItemCreated: DecisionItemCreatedEvent
-                ) {
-                    decisionItemCreated.validate()
-                }
-
-                override fun visitDecisionItemDeleted(
-                    decisionItemDeleted: DecisionItemDeletedEvent
-                ) {
-                    decisionItemDeleted.validate()
-                }
-
-                override fun visitResponseEvent(responseEvent: ResponseEvent) {
-                    responseEvent.validate()
-                }
-
-                override fun visitSessionUsageUpdated(
-                    sessionUsageUpdated: SessionUsageUpdatedEvent
-                ) {
-                    sessionUsageUpdated.validate()
-                }
-
-                override fun visitSessionClosed(sessionClosed: SessionClosedEvent) {
-                    sessionClosed.validate()
-                }
-
-                override fun visitErrorEvent(errorEvent: ErrorEvent) {
-                    errorEvent.validate()
-                }
-
-                override fun visitInfoEvent(infoEvent: InfoEvent) {
-                    infoEvent.validate()
-                }
-
-                override fun visitSessionInputAudioAppend(
-                    sessionInputAudioAppend: SessionInputAudioAppend
-                ) {
-                    sessionInputAudioAppend.validate()
-                }
-
-                override fun visitSessionOutputAudioDelta(
-                    sessionOutputAudioDelta: OutputAudioDeltaEvent
-                ) {
-                    sessionOutputAudioDelta.validate()
-                }
-
-                override fun visitTransportDtmfReceived(
-                    transportDtmfReceived: TransportDtmfReceived
-                ) {
-                    transportDtmfReceived.validate()
-                }
-
-                override fun visitTransportDtmfSend(transportDtmfSend: TransportDtmfSend) {
-                    transportDtmfSend.validate()
-                }
-
-                override fun visitTransportDtmfSent(transportDtmfSent: TransportDtmfSent) {
-                    transportDtmfSent.validate()
-                }
-
-                override fun visitTransportRinging(transportRinging: TransportRinging) {
-                    transportRinging.validate()
-                }
-
-                override fun visitTransportAnswered(transportAnswered: TransportAnswered) {
-                    transportAnswered.validate()
-                }
-
-                override fun visitTransportFailed(transportFailed: TransportFailed) {
-                    transportFailed.validate()
-                }
-            }
-        )
+        when {
+            sessionStarted != null -> sessionStarted.validate()
+            sessionUpdated != null -> sessionUpdated.validate()
+            sessionResumed != null -> sessionResumed.validate()
+            sessionPaused != null -> sessionPaused.validate()
+            sessionInputAudioMuted != null -> sessionInputAudioMuted.validate()
+            sessionInputAudioUnmuted != null -> sessionInputAudioUnmuted.validate()
+            sessionOutputAudioFixturePlaying != null -> sessionOutputAudioFixturePlaying.validate()
+            sessionOutputAudioFixturePlayed != null -> sessionOutputAudioFixturePlayed.validate()
+            sessionInstructionsAppended != null -> sessionInstructionsAppended.validate()
+            sessionThinkingAppended != null -> sessionThinkingAppended.validate()
+            sessionCommentaryAppended != null -> sessionCommentaryAppended.validate()
+            sessionInputTranscriptDelta != null -> sessionInputTranscriptDelta.validate()
+            sessionOutputTranscriptDelta != null -> sessionOutputTranscriptDelta.validate()
+            sessionDelegationCreated != null -> sessionDelegationCreated.validate()
+            decisionEvent != null -> decisionEvent.validate()
+            decisionItemCreated != null -> decisionItemCreated.validate()
+            decisionItemDeleted != null -> decisionItemDeleted.validate()
+            responseEvent != null -> responseEvent.validate()
+            sessionUsageUpdated != null -> sessionUsageUpdated.validate()
+            sessionClosed != null -> sessionClosed.validate()
+            errorEvent != null -> errorEvent.validate()
+            infoEvent != null -> infoEvent.validate()
+            sessionInputAudioAppend != null -> sessionInputAudioAppend.validate()
+            sessionOutputAudioDelta != null -> sessionOutputAudioDelta.validate()
+            transportDtmfReceived != null -> transportDtmfReceived.validate()
+            transportDtmfSend != null -> transportDtmfSend.validate()
+            transportDtmfSent != null -> transportDtmfSent.validate()
+            transportRinging != null -> transportRinging.validate()
+            transportAnswered != null -> transportAnswered.validate()
+            transportFailed != null -> transportFailed.validate()
+            else -> throw OpenAIInvalidDataException("Unknown SidebandServerEvent")
+        }
         validated = true
     }
 
@@ -809,115 +686,39 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitSessionStarted(sessionStarted: SessionStartedEvent) =
-                    sessionStarted.validity()
-
-                override fun visitSessionUpdated(sessionUpdated: SessionUpdatedEvent) =
-                    sessionUpdated.validity()
-
-                override fun visitSessionResumed(sessionResumed: SessionResumed) =
-                    sessionResumed.validity()
-
-                override fun visitSessionPaused(sessionPaused: SessionPaused) =
-                    sessionPaused.validity()
-
-                override fun visitSessionInputAudioMuted(
-                    sessionInputAudioMuted: InputAudioMutedEvent
-                ) = sessionInputAudioMuted.validity()
-
-                override fun visitSessionInputAudioUnmuted(
-                    sessionInputAudioUnmuted: InputAudioUnmutedEvent
-                ) = sessionInputAudioUnmuted.validity()
-
-                override fun visitSessionOutputAudioFixturePlaying(
-                    sessionOutputAudioFixturePlaying: OutputAudioFixturePlayingEvent
-                ) = sessionOutputAudioFixturePlaying.validity()
-
-                override fun visitSessionOutputAudioFixturePlayed(
-                    sessionOutputAudioFixturePlayed: OutputAudioFixturePlayedEvent
-                ) = sessionOutputAudioFixturePlayed.validity()
-
-                override fun visitSessionInstructionsAppended(
-                    sessionInstructionsAppended: InstructionsAppendedEvent
-                ) = sessionInstructionsAppended.validity()
-
-                override fun visitSessionThinkingAppended(
-                    sessionThinkingAppended: ThinkingAppendedEvent
-                ) = sessionThinkingAppended.validity()
-
-                override fun visitSessionCommentaryAppended(
-                    sessionCommentaryAppended: CommentaryAppendedEvent
-                ) = sessionCommentaryAppended.validity()
-
-                override fun visitSessionInputTranscriptDelta(
-                    sessionInputTranscriptDelta: InputTranscriptDeltaEvent
-                ) = sessionInputTranscriptDelta.validity()
-
-                override fun visitSessionOutputTranscriptDelta(
-                    sessionOutputTranscriptDelta: OutputTranscriptDeltaEvent
-                ) = sessionOutputTranscriptDelta.validity()
-
-                override fun visitSessionDelegationCreated(
-                    sessionDelegationCreated: DelegationCreatedEvent
-                ) = sessionDelegationCreated.validity()
-
-                override fun visitDecisionEvent(decisionEvent: DecisionEvent) =
-                    decisionEvent.validity()
-
-                override fun visitDecisionItemCreated(
-                    decisionItemCreated: DecisionItemCreatedEvent
-                ) = decisionItemCreated.validity()
-
-                override fun visitDecisionItemDeleted(
-                    decisionItemDeleted: DecisionItemDeletedEvent
-                ) = decisionItemDeleted.validity()
-
-                override fun visitResponseEvent(responseEvent: ResponseEvent) =
-                    responseEvent.validity()
-
-                override fun visitSessionUsageUpdated(
-                    sessionUsageUpdated: SessionUsageUpdatedEvent
-                ) = sessionUsageUpdated.validity()
-
-                override fun visitSessionClosed(sessionClosed: SessionClosedEvent) =
-                    sessionClosed.validity()
-
-                override fun visitErrorEvent(errorEvent: ErrorEvent) = errorEvent.validity()
-
-                override fun visitInfoEvent(infoEvent: InfoEvent) = infoEvent.validity()
-
-                override fun visitSessionInputAudioAppend(
-                    sessionInputAudioAppend: SessionInputAudioAppend
-                ) = sessionInputAudioAppend.validity()
-
-                override fun visitSessionOutputAudioDelta(
-                    sessionOutputAudioDelta: OutputAudioDeltaEvent
-                ) = sessionOutputAudioDelta.validity()
-
-                override fun visitTransportDtmfReceived(
-                    transportDtmfReceived: TransportDtmfReceived
-                ) = transportDtmfReceived.validity()
-
-                override fun visitTransportDtmfSend(transportDtmfSend: TransportDtmfSend) =
-                    transportDtmfSend.validity()
-
-                override fun visitTransportDtmfSent(transportDtmfSent: TransportDtmfSent) =
-                    transportDtmfSent.validity()
-
-                override fun visitTransportRinging(transportRinging: TransportRinging) =
-                    transportRinging.validity()
-
-                override fun visitTransportAnswered(transportAnswered: TransportAnswered) =
-                    transportAnswered.validity()
-
-                override fun visitTransportFailed(transportFailed: TransportFailed) =
-                    transportFailed.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            sessionStarted != null -> sessionStarted.validity()
+            sessionUpdated != null -> sessionUpdated.validity()
+            sessionResumed != null -> sessionResumed.validity()
+            sessionPaused != null -> sessionPaused.validity()
+            sessionInputAudioMuted != null -> sessionInputAudioMuted.validity()
+            sessionInputAudioUnmuted != null -> sessionInputAudioUnmuted.validity()
+            sessionOutputAudioFixturePlaying != null -> sessionOutputAudioFixturePlaying.validity()
+            sessionOutputAudioFixturePlayed != null -> sessionOutputAudioFixturePlayed.validity()
+            sessionInstructionsAppended != null -> sessionInstructionsAppended.validity()
+            sessionThinkingAppended != null -> sessionThinkingAppended.validity()
+            sessionCommentaryAppended != null -> sessionCommentaryAppended.validity()
+            sessionInputTranscriptDelta != null -> sessionInputTranscriptDelta.validity()
+            sessionOutputTranscriptDelta != null -> sessionOutputTranscriptDelta.validity()
+            sessionDelegationCreated != null -> sessionDelegationCreated.validity()
+            decisionEvent != null -> decisionEvent.validity()
+            decisionItemCreated != null -> decisionItemCreated.validity()
+            decisionItemDeleted != null -> decisionItemDeleted.validity()
+            responseEvent != null -> responseEvent.validity()
+            sessionUsageUpdated != null -> sessionUsageUpdated.validity()
+            sessionClosed != null -> sessionClosed.validity()
+            errorEvent != null -> errorEvent.validity()
+            infoEvent != null -> infoEvent.validity()
+            sessionInputAudioAppend != null -> sessionInputAudioAppend.validity()
+            sessionOutputAudioDelta != null -> sessionOutputAudioDelta.validity()
+            transportDtmfReceived != null -> transportDtmfReceived.validity()
+            transportDtmfSend != null -> transportDtmfSend.validity()
+            transportDtmfSent != null -> transportDtmfSent.validity()
+            transportRinging != null -> transportRinging.validity()
+            transportAnswered != null -> transportAnswered.validity()
+            transportFailed != null -> transportFailed.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -1605,154 +1406,160 @@ private constructor(
 
             when (type) {
                 "session.started" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SessionStartedEvent>())?.let {
+                    return tryDeserialize(node, SessionStartedEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(sessionStarted = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "session.updated" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SessionUpdatedEvent>())?.let {
+                    return tryDeserialize(node, SessionUpdatedEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(sessionUpdated = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "session.resumed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SessionResumed>())?.let {
+                    return tryDeserialize(node, SessionResumed::class.javaObjectType)?.let {
                         SidebandServerEvent(sessionResumed = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "session.paused" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SessionPaused>())?.let {
+                    return tryDeserialize(node, SessionPaused::class.javaObjectType)?.let {
                         SidebandServerEvent(sessionPaused = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "session.input_audio.muted" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InputAudioMutedEvent>())?.let {
+                    return tryDeserialize(node, InputAudioMutedEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(sessionInputAudioMuted = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "session.input_audio.unmuted" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InputAudioUnmutedEvent>())?.let {
+                    return tryDeserialize(node, InputAudioUnmutedEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(sessionInputAudioUnmuted = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "session.output_audio.fixture.playing" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OutputAudioFixturePlayingEvent>())
+                    return tryDeserialize(
+                            node,
+                            OutputAudioFixturePlayingEvent::class.javaObjectType,
+                        )
                         ?.let {
                             SidebandServerEvent(sessionOutputAudioFixturePlaying = it, _json = json)
                         } ?: SidebandServerEvent(_json = json)
                 }
                 "session.output_audio.fixture.played" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OutputAudioFixturePlayedEvent>())
+                    return tryDeserialize(node, OutputAudioFixturePlayedEvent::class.javaObjectType)
                         ?.let {
                             SidebandServerEvent(sessionOutputAudioFixturePlayed = it, _json = json)
                         } ?: SidebandServerEvent(_json = json)
                 }
                 "session.instructions.appended" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InstructionsAppendedEvent>())?.let {
-                        SidebandServerEvent(sessionInstructionsAppended = it, _json = json)
-                    } ?: SidebandServerEvent(_json = json)
+                    return tryDeserialize(node, InstructionsAppendedEvent::class.javaObjectType)
+                        ?.let {
+                            SidebandServerEvent(sessionInstructionsAppended = it, _json = json)
+                        } ?: SidebandServerEvent(_json = json)
                 }
                 "session.thinking.appended" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ThinkingAppendedEvent>())?.let {
+                    return tryDeserialize(node, ThinkingAppendedEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(sessionThinkingAppended = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "session.commentary.appended" -> {
-                    return tryDeserialize(node, jacksonTypeRef<CommentaryAppendedEvent>())?.let {
-                        SidebandServerEvent(sessionCommentaryAppended = it, _json = json)
-                    } ?: SidebandServerEvent(_json = json)
+                    return tryDeserialize(node, CommentaryAppendedEvent::class.javaObjectType)
+                        ?.let { SidebandServerEvent(sessionCommentaryAppended = it, _json = json) }
+                        ?: SidebandServerEvent(_json = json)
                 }
                 "session.input_transcript.delta" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InputTranscriptDeltaEvent>())?.let {
-                        SidebandServerEvent(sessionInputTranscriptDelta = it, _json = json)
-                    } ?: SidebandServerEvent(_json = json)
+                    return tryDeserialize(node, InputTranscriptDeltaEvent::class.javaObjectType)
+                        ?.let {
+                            SidebandServerEvent(sessionInputTranscriptDelta = it, _json = json)
+                        } ?: SidebandServerEvent(_json = json)
                 }
                 "session.output_transcript.delta" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OutputTranscriptDeltaEvent>())?.let {
-                        SidebandServerEvent(sessionOutputTranscriptDelta = it, _json = json)
-                    } ?: SidebandServerEvent(_json = json)
+                    return tryDeserialize(node, OutputTranscriptDeltaEvent::class.javaObjectType)
+                        ?.let {
+                            SidebandServerEvent(sessionOutputTranscriptDelta = it, _json = json)
+                        } ?: SidebandServerEvent(_json = json)
                 }
                 "session.delegation.created" -> {
-                    return tryDeserialize(node, jacksonTypeRef<DelegationCreatedEvent>())?.let {
+                    return tryDeserialize(node, DelegationCreatedEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(sessionDelegationCreated = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "decision.event" -> {
-                    return tryDeserialize(node, jacksonTypeRef<DecisionEvent>())?.let {
+                    return tryDeserialize(node, DecisionEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(decisionEvent = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "decision.item.created" -> {
-                    return tryDeserialize(node, jacksonTypeRef<DecisionItemCreatedEvent>())?.let {
-                        SidebandServerEvent(decisionItemCreated = it, _json = json)
-                    } ?: SidebandServerEvent(_json = json)
+                    return tryDeserialize(node, DecisionItemCreatedEvent::class.javaObjectType)
+                        ?.let { SidebandServerEvent(decisionItemCreated = it, _json = json) }
+                        ?: SidebandServerEvent(_json = json)
                 }
                 "decision.item.deleted" -> {
-                    return tryDeserialize(node, jacksonTypeRef<DecisionItemDeletedEvent>())?.let {
-                        SidebandServerEvent(decisionItemDeleted = it, _json = json)
-                    } ?: SidebandServerEvent(_json = json)
+                    return tryDeserialize(node, DecisionItemDeletedEvent::class.javaObjectType)
+                        ?.let { SidebandServerEvent(decisionItemDeleted = it, _json = json) }
+                        ?: SidebandServerEvent(_json = json)
                 }
                 "response.event" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseEvent>())?.let {
+                    return tryDeserialize(node, ResponseEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(responseEvent = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "session.usage.updated" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SessionUsageUpdatedEvent>())?.let {
-                        SidebandServerEvent(sessionUsageUpdated = it, _json = json)
-                    } ?: SidebandServerEvent(_json = json)
+                    return tryDeserialize(node, SessionUsageUpdatedEvent::class.javaObjectType)
+                        ?.let { SidebandServerEvent(sessionUsageUpdated = it, _json = json) }
+                        ?: SidebandServerEvent(_json = json)
                 }
                 "session.closed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SessionClosedEvent>())?.let {
+                    return tryDeserialize(node, SessionClosedEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(sessionClosed = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "error" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ErrorEvent>())?.let {
+                    return tryDeserialize(node, ErrorEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(errorEvent = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "info" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InfoEvent>())?.let {
+                    return tryDeserialize(node, InfoEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(infoEvent = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "session.input_audio.append" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SessionInputAudioAppend>())?.let {
-                        SidebandServerEvent(sessionInputAudioAppend = it, _json = json)
-                    } ?: SidebandServerEvent(_json = json)
+                    return tryDeserialize(node, SessionInputAudioAppend::class.javaObjectType)
+                        ?.let { SidebandServerEvent(sessionInputAudioAppend = it, _json = json) }
+                        ?: SidebandServerEvent(_json = json)
                 }
                 "session.output_audio.delta" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OutputAudioDeltaEvent>())?.let {
+                    return tryDeserialize(node, OutputAudioDeltaEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(sessionOutputAudioDelta = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "transport.dtmf.received" -> {
-                    return tryDeserialize(node, jacksonTypeRef<TransportDtmfReceived>())?.let {
+                    return tryDeserialize(node, TransportDtmfReceived::class.javaObjectType)?.let {
                         SidebandServerEvent(transportDtmfReceived = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "transport.dtmf.send" -> {
-                    return tryDeserialize(node, jacksonTypeRef<TransportDtmfSend>())?.let {
+                    return tryDeserialize(node, TransportDtmfSend::class.javaObjectType)?.let {
                         SidebandServerEvent(transportDtmfSend = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "transport.dtmf.sent" -> {
-                    return tryDeserialize(node, jacksonTypeRef<TransportDtmfSent>())?.let {
+                    return tryDeserialize(node, TransportDtmfSent::class.javaObjectType)?.let {
                         SidebandServerEvent(transportDtmfSent = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "transport.ringing" -> {
-                    return tryDeserialize(node, jacksonTypeRef<TransportRinging>())?.let {
+                    return tryDeserialize(node, TransportRinging::class.javaObjectType)?.let {
                         SidebandServerEvent(transportRinging = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "transport.answered" -> {
-                    return tryDeserialize(node, jacksonTypeRef<TransportAnswered>())?.let {
+                    return tryDeserialize(node, TransportAnswered::class.javaObjectType)?.let {
                         SidebandServerEvent(transportAnswered = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "transport.failed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<TransportFailed>())?.let {
+                    return tryDeserialize(node, TransportFailed::class.javaObjectType)?.let {
                         SidebandServerEvent(transportFailed = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }

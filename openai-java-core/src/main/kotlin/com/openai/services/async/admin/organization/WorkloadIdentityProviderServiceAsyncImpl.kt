@@ -121,7 +121,7 @@ internal constructor(private val clientOptions: ClientOptions) :
         override fun federationRules(): FederationRuleServiceAsync.WithRawResponse = federationRules
 
         private val createHandler: Handler<WorkloadIdentityProvider> =
-            jsonHandler<WorkloadIdentityProvider>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, WorkloadIdentityProvider::class.javaObjectType)
 
         override fun create(
             params: WorkloadIdentityProviderCreateParams,
@@ -162,7 +162,7 @@ internal constructor(private val clientOptions: ClientOptions) :
         }
 
         private val retrieveHandler: Handler<WorkloadIdentityProvider> =
-            jsonHandler<WorkloadIdentityProvider>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, WorkloadIdentityProvider::class.javaObjectType)
 
         override fun retrieve(
             params: WorkloadIdentityProviderRetrieveParams,
@@ -212,7 +212,7 @@ internal constructor(private val clientOptions: ClientOptions) :
         }
 
         private val updateHandler: Handler<WorkloadIdentityProvider> =
-            jsonHandler<WorkloadIdentityProvider>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, WorkloadIdentityProvider::class.javaObjectType)
 
         override fun update(
             params: WorkloadIdentityProviderUpdateParams,
@@ -263,7 +263,10 @@ internal constructor(private val clientOptions: ClientOptions) :
         }
 
         private val listHandler: Handler<WorkloadIdentityProviderListPageResponse> =
-            jsonHandler<WorkloadIdentityProviderListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                WorkloadIdentityProviderListPageResponse::class.javaObjectType,
+            )
 
         override fun list(
             params: WorkloadIdentityProviderListParams,
@@ -313,7 +316,10 @@ internal constructor(private val clientOptions: ClientOptions) :
         }
 
         private val deleteHandler: Handler<WorkloadIdentityProviderDeleted> =
-            jsonHandler<WorkloadIdentityProviderDeleted>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                WorkloadIdentityProviderDeleted::class.javaObjectType,
+            )
 
         override fun delete(
             params: WorkloadIdentityProviderDeleteParams,

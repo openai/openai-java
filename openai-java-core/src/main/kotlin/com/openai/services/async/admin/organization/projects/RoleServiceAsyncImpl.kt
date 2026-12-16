@@ -100,7 +100,8 @@ class RoleServiceAsyncImpl internal constructor(private val clientOptions: Clien
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
 
-        private val createHandler: Handler<Role> = jsonHandler<Role>(clientOptions.jsonMapper)
+        private val createHandler: Handler<Role> =
+            jsonHandler(clientOptions.jsonMapper, Role::class.javaObjectType)
 
         override fun create(
             params: RoleCreateParams,
@@ -143,7 +144,8 @@ class RoleServiceAsyncImpl internal constructor(private val clientOptions: Clien
                 }
         }
 
-        private val retrieveHandler: Handler<Role> = jsonHandler<Role>(clientOptions.jsonMapper)
+        private val retrieveHandler: Handler<Role> =
+            jsonHandler(clientOptions.jsonMapper, Role::class.javaObjectType)
 
         override fun retrieve(
             params: RoleRetrieveParams,
@@ -190,7 +192,8 @@ class RoleServiceAsyncImpl internal constructor(private val clientOptions: Clien
                 }
         }
 
-        private val updateHandler: Handler<Role> = jsonHandler<Role>(clientOptions.jsonMapper)
+        private val updateHandler: Handler<Role> =
+            jsonHandler(clientOptions.jsonMapper, Role::class.javaObjectType)
 
         override fun update(
             params: RoleUpdateParams,
@@ -239,7 +242,7 @@ class RoleServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val listHandler: Handler<RoleListPageResponse> =
-            jsonHandler<RoleListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, RoleListPageResponse::class.javaObjectType)
 
         override fun list(
             params: RoleListParams,
@@ -290,7 +293,7 @@ class RoleServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val deleteHandler: Handler<RoleDeleteResponse> =
-            jsonHandler<RoleDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, RoleDeleteResponse::class.javaObjectType)
 
         override fun delete(
             params: RoleDeleteParams,

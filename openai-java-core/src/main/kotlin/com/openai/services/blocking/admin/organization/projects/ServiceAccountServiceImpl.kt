@@ -113,7 +113,10 @@ class ServiceAccountServiceImpl internal constructor(private val clientOptions: 
         override fun apiKeys(): ApiKeyService.WithRawResponse = apiKeys
 
         private val createHandler: Handler<ServiceAccountCreateResponse> =
-            jsonHandler<ServiceAccountCreateResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                ServiceAccountCreateResponse::class.javaObjectType,
+            )
 
         override fun create(
             params: ServiceAccountCreateParams,
@@ -159,7 +162,7 @@ class ServiceAccountServiceImpl internal constructor(private val clientOptions: 
         }
 
         private val retrieveHandler: Handler<ProjectServiceAccount> =
-            jsonHandler<ProjectServiceAccount>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectServiceAccount::class.javaObjectType)
 
         override fun retrieve(
             params: ServiceAccountRetrieveParams,
@@ -205,7 +208,7 @@ class ServiceAccountServiceImpl internal constructor(private val clientOptions: 
         }
 
         private val updateHandler: Handler<ProjectServiceAccount> =
-            jsonHandler<ProjectServiceAccount>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectServiceAccount::class.javaObjectType)
 
         override fun update(
             params: ServiceAccountUpdateParams,
@@ -252,7 +255,10 @@ class ServiceAccountServiceImpl internal constructor(private val clientOptions: 
         }
 
         private val listHandler: Handler<ServiceAccountListPageResponse> =
-            jsonHandler<ServiceAccountListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                ServiceAccountListPageResponse::class.javaObjectType,
+            )
 
         override fun list(
             params: ServiceAccountListParams,
@@ -304,7 +310,10 @@ class ServiceAccountServiceImpl internal constructor(private val clientOptions: 
         }
 
         private val deleteHandler: Handler<ServiceAccountDeleteResponse> =
-            jsonHandler<ServiceAccountDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                ServiceAccountDeleteResponse::class.javaObjectType,
+            )
 
         override fun delete(
             params: ServiceAccountDeleteParams,

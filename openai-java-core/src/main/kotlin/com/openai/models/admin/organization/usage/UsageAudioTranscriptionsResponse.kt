@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -1024,77 +1023,25 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitOrganizationUsageCompletions(
-                            organizationUsageCompletions: OrganizationUsageCompletionsResult
-                        ) {
-                            organizationUsageCompletions.validate()
-                        }
-
-                        override fun visitOrganizationUsageEmbeddings(
-                            organizationUsageEmbeddings: OrganizationUsageEmbeddingsResult
-                        ) {
-                            organizationUsageEmbeddings.validate()
-                        }
-
-                        override fun visitOrganizationUsageModerations(
-                            organizationUsageModerations: OrganizationUsageModerationsResult
-                        ) {
-                            organizationUsageModerations.validate()
-                        }
-
-                        override fun visitOrganizationUsageImages(
-                            organizationUsageImages: OrganizationUsageImagesResult
-                        ) {
-                            organizationUsageImages.validate()
-                        }
-
-                        override fun visitOrganizationUsageAudioSpeeches(
-                            organizationUsageAudioSpeeches: OrganizationUsageAudioSpeechesResult
-                        ) {
-                            organizationUsageAudioSpeeches.validate()
-                        }
-
-                        override fun visitOrganizationUsageAudioTranscriptions(
-                            organizationUsageAudioTranscriptions:
-                                OrganizationUsageAudioTranscriptionsResult
-                        ) {
-                            organizationUsageAudioTranscriptions.validate()
-                        }
-
-                        override fun visitOrganizationUsageVectorStores(
-                            organizationUsageVectorStores: OrganizationUsageVectorStoresResult
-                        ) {
-                            organizationUsageVectorStores.validate()
-                        }
-
-                        override fun visitOrganizationUsageCodeInterpreterSessions(
-                            organizationUsageCodeInterpreterSessions:
-                                OrganizationUsageCodeInterpreterSessionsResult
-                        ) {
-                            organizationUsageCodeInterpreterSessions.validate()
-                        }
-
-                        override fun visitOrganizationUsageFileSearches(
-                            organizationUsageFileSearches: OrganizationUsageFileSearchesResult
-                        ) {
-                            organizationUsageFileSearches.validate()
-                        }
-
-                        override fun visitOrganizationUsageWebSearches(
-                            organizationUsageWebSearches: OrganizationUsageWebSearchesResult
-                        ) {
-                            organizationUsageWebSearches.validate()
-                        }
-
-                        override fun visitOrganizationCosts(
-                            organizationCosts: OrganizationCostsResult
-                        ) {
-                            organizationCosts.validate()
-                        }
-                    }
-                )
+                when {
+                    organizationUsageCompletions != null -> organizationUsageCompletions.validate()
+                    organizationUsageEmbeddings != null -> organizationUsageEmbeddings.validate()
+                    organizationUsageModerations != null -> organizationUsageModerations.validate()
+                    organizationUsageImages != null -> organizationUsageImages.validate()
+                    organizationUsageAudioSpeeches != null ->
+                        organizationUsageAudioSpeeches.validate()
+                    organizationUsageAudioTranscriptions != null ->
+                        organizationUsageAudioTranscriptions.validate()
+                    organizationUsageVectorStores != null ->
+                        organizationUsageVectorStores.validate()
+                    organizationUsageCodeInterpreterSessions != null ->
+                        organizationUsageCodeInterpreterSessions.validate()
+                    organizationUsageFileSearches != null ->
+                        organizationUsageFileSearches.validate()
+                    organizationUsageWebSearches != null -> organizationUsageWebSearches.validate()
+                    organizationCosts != null -> organizationCosts.validate()
+                    else -> throw OpenAIInvalidDataException("Unknown Result")
+                }
                 validated = true
             }
 
@@ -1114,57 +1061,25 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitOrganizationUsageCompletions(
-                            organizationUsageCompletions: OrganizationUsageCompletionsResult
-                        ) = organizationUsageCompletions.validity()
-
-                        override fun visitOrganizationUsageEmbeddings(
-                            organizationUsageEmbeddings: OrganizationUsageEmbeddingsResult
-                        ) = organizationUsageEmbeddings.validity()
-
-                        override fun visitOrganizationUsageModerations(
-                            organizationUsageModerations: OrganizationUsageModerationsResult
-                        ) = organizationUsageModerations.validity()
-
-                        override fun visitOrganizationUsageImages(
-                            organizationUsageImages: OrganizationUsageImagesResult
-                        ) = organizationUsageImages.validity()
-
-                        override fun visitOrganizationUsageAudioSpeeches(
-                            organizationUsageAudioSpeeches: OrganizationUsageAudioSpeechesResult
-                        ) = organizationUsageAudioSpeeches.validity()
-
-                        override fun visitOrganizationUsageAudioTranscriptions(
-                            organizationUsageAudioTranscriptions:
-                                OrganizationUsageAudioTranscriptionsResult
-                        ) = organizationUsageAudioTranscriptions.validity()
-
-                        override fun visitOrganizationUsageVectorStores(
-                            organizationUsageVectorStores: OrganizationUsageVectorStoresResult
-                        ) = organizationUsageVectorStores.validity()
-
-                        override fun visitOrganizationUsageCodeInterpreterSessions(
-                            organizationUsageCodeInterpreterSessions:
-                                OrganizationUsageCodeInterpreterSessionsResult
-                        ) = organizationUsageCodeInterpreterSessions.validity()
-
-                        override fun visitOrganizationUsageFileSearches(
-                            organizationUsageFileSearches: OrganizationUsageFileSearchesResult
-                        ) = organizationUsageFileSearches.validity()
-
-                        override fun visitOrganizationUsageWebSearches(
-                            organizationUsageWebSearches: OrganizationUsageWebSearchesResult
-                        ) = organizationUsageWebSearches.validity()
-
-                        override fun visitOrganizationCosts(
-                            organizationCosts: OrganizationCostsResult
-                        ) = organizationCosts.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    organizationUsageCompletions != null -> organizationUsageCompletions.validity()
+                    organizationUsageEmbeddings != null -> organizationUsageEmbeddings.validity()
+                    organizationUsageModerations != null -> organizationUsageModerations.validity()
+                    organizationUsageImages != null -> organizationUsageImages.validity()
+                    organizationUsageAudioSpeeches != null ->
+                        organizationUsageAudioSpeeches.validity()
+                    organizationUsageAudioTranscriptions != null ->
+                        organizationUsageAudioTranscriptions.validity()
+                    organizationUsageVectorStores != null ->
+                        organizationUsageVectorStores.validity()
+                    organizationUsageCodeInterpreterSessions != null ->
+                        organizationUsageCodeInterpreterSessions.validity()
+                    organizationUsageFileSearches != null ->
+                        organizationUsageFileSearches.validity()
+                    organizationUsageWebSearches != null -> organizationUsageWebSearches.validity()
+                    organizationCosts != null -> organizationCosts.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -1430,7 +1345,7 @@ private constructor(
                         "organization.usage.completions.result" -> {
                             return tryDeserialize(
                                     node,
-                                    jacksonTypeRef<OrganizationUsageCompletionsResult>(),
+                                    OrganizationUsageCompletionsResult::class.javaObjectType,
                                 )
                                 ?.let { Result(organizationUsageCompletions = it, _json = json) }
                                 ?: Result(_json = json)
@@ -1438,7 +1353,7 @@ private constructor(
                         "organization.usage.embeddings.result" -> {
                             return tryDeserialize(
                                     node,
-                                    jacksonTypeRef<OrganizationUsageEmbeddingsResult>(),
+                                    OrganizationUsageEmbeddingsResult::class.javaObjectType,
                                 )
                                 ?.let { Result(organizationUsageEmbeddings = it, _json = json) }
                                 ?: Result(_json = json)
@@ -1446,7 +1361,7 @@ private constructor(
                         "organization.usage.moderations.result" -> {
                             return tryDeserialize(
                                     node,
-                                    jacksonTypeRef<OrganizationUsageModerationsResult>(),
+                                    OrganizationUsageModerationsResult::class.javaObjectType,
                                 )
                                 ?.let { Result(organizationUsageModerations = it, _json = json) }
                                 ?: Result(_json = json)
@@ -1454,7 +1369,7 @@ private constructor(
                         "organization.usage.images.result" -> {
                             return tryDeserialize(
                                     node,
-                                    jacksonTypeRef<OrganizationUsageImagesResult>(),
+                                    OrganizationUsageImagesResult::class.javaObjectType,
                                 )
                                 ?.let { Result(organizationUsageImages = it, _json = json) }
                                 ?: Result(_json = json)
@@ -1462,7 +1377,7 @@ private constructor(
                         "organization.usage.audio_speeches.result" -> {
                             return tryDeserialize(
                                     node,
-                                    jacksonTypeRef<OrganizationUsageAudioSpeechesResult>(),
+                                    OrganizationUsageAudioSpeechesResult::class.javaObjectType,
                                 )
                                 ?.let { Result(organizationUsageAudioSpeeches = it, _json = json) }
                                 ?: Result(_json = json)
@@ -1470,7 +1385,7 @@ private constructor(
                         "organization.usage.audio_transcriptions.result" -> {
                             return tryDeserialize(
                                     node,
-                                    jacksonTypeRef<OrganizationUsageAudioTranscriptionsResult>(),
+                                    OrganizationUsageAudioTranscriptionsResult::class.javaObjectType,
                                 )
                                 ?.let {
                                     Result(organizationUsageAudioTranscriptions = it, _json = json)
@@ -1479,7 +1394,7 @@ private constructor(
                         "organization.usage.vector_stores.result" -> {
                             return tryDeserialize(
                                     node,
-                                    jacksonTypeRef<OrganizationUsageVectorStoresResult>(),
+                                    OrganizationUsageVectorStoresResult::class.javaObjectType,
                                 )
                                 ?.let { Result(organizationUsageVectorStores = it, _json = json) }
                                 ?: Result(_json = json)
@@ -1487,7 +1402,8 @@ private constructor(
                         "organization.usage.code_interpreter_sessions.result" -> {
                             return tryDeserialize(
                                     node,
-                                    jacksonTypeRef<OrganizationUsageCodeInterpreterSessionsResult>(),
+                                    OrganizationUsageCodeInterpreterSessionsResult::class
+                                        .javaObjectType,
                                 )
                                 ?.let {
                                     Result(
@@ -1499,7 +1415,7 @@ private constructor(
                         "organization.usage.file_searches.result" -> {
                             return tryDeserialize(
                                     node,
-                                    jacksonTypeRef<OrganizationUsageFileSearchesResult>(),
+                                    OrganizationUsageFileSearchesResult::class.javaObjectType,
                                 )
                                 ?.let { Result(organizationUsageFileSearches = it, _json = json) }
                                 ?: Result(_json = json)
@@ -1507,13 +1423,16 @@ private constructor(
                         "organization.usage.web_searches.result" -> {
                             return tryDeserialize(
                                     node,
-                                    jacksonTypeRef<OrganizationUsageWebSearchesResult>(),
+                                    OrganizationUsageWebSearchesResult::class.javaObjectType,
                                 )
                                 ?.let { Result(organizationUsageWebSearches = it, _json = json) }
                                 ?: Result(_json = json)
                         }
                         "organization.costs.result" -> {
-                            return tryDeserialize(node, jacksonTypeRef<OrganizationCostsResult>())
+                            return tryDeserialize(
+                                    node,
+                                    OrganizationCostsResult::class.javaObjectType,
+                                )
                                 ?.let { Result(organizationCosts = it, _json = json) }
                                 ?: Result(_json = json)
                         }

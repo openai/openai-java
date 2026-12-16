@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -746,17 +745,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitTokens(tokens: Tokens) {
-                        tokens.validate()
-                    }
-
-                    override fun visitDuration(duration: Duration) {
-                        duration.validate()
-                    }
-                }
-            )
+            when {
+                tokens != null -> tokens.validate()
+                duration != null -> duration.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Usage")
+            }
             validated = true
         }
 
@@ -776,15 +769,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitTokens(tokens: Tokens) = tokens.validity()
-
-                    override fun visitDuration(duration: Duration) = duration.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                tokens != null -> tokens.validity()
+                duration != null -> duration.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -852,12 +841,12 @@ private constructor(
 
                 when (type) {
                     "tokens" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Tokens>())?.let {
+                        return tryDeserialize(node, Tokens::class.javaObjectType)?.let {
                             Usage(tokens = it, _json = json)
                         } ?: Usage(_json = json)
                     }
                     "duration" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Duration>())?.let {
+                        return tryDeserialize(node, Duration::class.javaObjectType)?.let {
                             Usage(duration = it, _json = json)
                         } ?: Usage(_json = json)
                     }

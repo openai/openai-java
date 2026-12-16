@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -93,13 +92,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitString(string: String) {}
-
-                override fun visitBool(bool: Boolean) {}
-            }
-        )
+        when {
+            string != null -> {}
+            bool != null -> {}
+            else -> throw OpenAIInvalidDataException("Unknown DecisionChoiceValue")
+        }
         validated = true
     }
 
@@ -118,15 +115,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitString(string: String) = 1
-
-                override fun visitBool(bool: Boolean) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            string != null -> 1
+            bool != null -> 1
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -192,10 +185,10 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                        tryDeserialize(node, String::class.javaObjectType)?.let {
                             DecisionChoiceValue(string = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<Boolean>())?.let {
+                        tryDeserialize(node, Boolean::class.javaObjectType)?.let {
                             DecisionChoiceValue(bool = it, _json = json)
                         },
                     )

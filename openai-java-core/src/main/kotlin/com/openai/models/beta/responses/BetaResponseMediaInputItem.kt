@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -169,41 +168,15 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitUserMessage(userMessage: BetaResponseMediaUserMessage) {
-                    userMessage.validate()
-                }
-
-                override fun visitResponseInput(responseInput: BetaResponseInputItem) {
-                    responseInput.validate()
-                }
-
-                override fun visitVideoMetadataCallInput(
-                    videoMetadataCallInput: BetaResponseVideoMetadataCallInput
-                ) {
-                    videoMetadataCallInput.validate()
-                }
-
-                override fun visitVideoReadCallInput(
-                    videoReadCallInput: BetaResponseVideoReadCallInput
-                ) {
-                    videoReadCallInput.validate()
-                }
-
-                override fun visitVideoMetadataCallOutputInput(
-                    videoMetadataCallOutputInput: BetaResponseVideoMetadataCallOutputInput
-                ) {
-                    videoMetadataCallOutputInput.validate()
-                }
-
-                override fun visitVideoReadCallOutputInput(
-                    videoReadCallOutputInput: BetaResponseVideoReadCallOutputInput
-                ) {
-                    videoReadCallOutputInput.validate()
-                }
-            }
-        )
+        when {
+            userMessage != null -> userMessage.validate()
+            responseInput != null -> responseInput.validate()
+            videoMetadataCallInput != null -> videoMetadataCallInput.validate()
+            videoReadCallInput != null -> videoReadCallInput.validate()
+            videoMetadataCallOutputInput != null -> videoMetadataCallOutputInput.validate()
+            videoReadCallOutputInput != null -> videoReadCallOutputInput.validate()
+            else -> throw OpenAIInvalidDataException("Unknown BetaResponseMediaInputItem")
+        }
         validated = true
     }
 
@@ -222,33 +195,15 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitUserMessage(userMessage: BetaResponseMediaUserMessage) =
-                    userMessage.validity()
-
-                override fun visitResponseInput(responseInput: BetaResponseInputItem) =
-                    responseInput.validity()
-
-                override fun visitVideoMetadataCallInput(
-                    videoMetadataCallInput: BetaResponseVideoMetadataCallInput
-                ) = videoMetadataCallInput.validity()
-
-                override fun visitVideoReadCallInput(
-                    videoReadCallInput: BetaResponseVideoReadCallInput
-                ) = videoReadCallInput.validity()
-
-                override fun visitVideoMetadataCallOutputInput(
-                    videoMetadataCallOutputInput: BetaResponseVideoMetadataCallOutputInput
-                ) = videoMetadataCallOutputInput.validity()
-
-                override fun visitVideoReadCallOutputInput(
-                    videoReadCallOutputInput: BetaResponseVideoReadCallOutputInput
-                ) = videoReadCallOutputInput.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            userMessage != null -> userMessage.validity()
+            responseInput != null -> responseInput.validity()
+            videoMetadataCallInput != null -> videoMetadataCallInput.validity()
+            videoReadCallInput != null -> videoReadCallInput.validity()
+            videoMetadataCallOutputInput != null -> videoMetadataCallOutputInput.validity()
+            videoReadCallOutputInput != null -> videoReadCallOutputInput.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -432,21 +387,24 @@ private constructor(
                 "video_metadata_call" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseVideoMetadataCallInput>(),
+                            BetaResponseVideoMetadataCallInput::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseMediaInputItem(videoMetadataCallInput = it, _json = json)
                         } ?: BetaResponseMediaInputItem(_json = json)
                 }
                 "video_read_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseVideoReadCallInput>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseVideoReadCallInput::class.javaObjectType,
+                        )
                         ?.let { BetaResponseMediaInputItem(videoReadCallInput = it, _json = json) }
                         ?: BetaResponseMediaInputItem(_json = json)
                 }
                 "video_metadata_call_output" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseVideoMetadataCallOutputInput>(),
+                            BetaResponseVideoMetadataCallOutputInput::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseMediaInputItem(
@@ -458,7 +416,7 @@ private constructor(
                 "video_read_call_output" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseVideoReadCallOutputInput>(),
+                            BetaResponseVideoReadCallOutputInput::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseMediaInputItem(videoReadCallOutputInput = it, _json = json)
@@ -468,12 +426,11 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<BetaResponseInputItem>())?.let {
+                        tryDeserialize(node, BetaResponseInputItem::class.javaObjectType)?.let {
                             BetaResponseMediaInputItem(responseInput = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<BetaResponseMediaUserMessage>())?.let {
-                            BetaResponseMediaInputItem(userMessage = it, _json = json)
-                        },
+                        tryDeserialize(node, BetaResponseMediaUserMessage::class.javaObjectType)
+                            ?.let { BetaResponseMediaInputItem(userMessage = it, _json = json) },
                     )
                     .filterNotNull()
                     .toList()

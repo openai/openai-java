@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -677,17 +676,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitDisabled(disabled: BetaContainerNetworkPolicyDisabled) {
-                        disabled.validate()
-                    }
-
-                    override fun visitAllowlist(allowlist: BetaContainerNetworkPolicyAllowlist) {
-                        allowlist.validate()
-                    }
-                }
-            )
+            when {
+                disabled != null -> disabled.validate()
+                allowlist != null -> allowlist.validate()
+                else -> throw OpenAIInvalidDataException("Unknown NetworkPolicy")
+            }
             validated = true
         }
 
@@ -707,17 +700,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitDisabled(disabled: BetaContainerNetworkPolicyDisabled) =
-                        disabled.validity()
-
-                    override fun visitAllowlist(allowlist: BetaContainerNetworkPolicyAllowlist) =
-                        allowlist.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                disabled != null -> disabled.validity()
+                allowlist != null -> allowlist.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -792,7 +779,7 @@ private constructor(
                     "disabled" -> {
                         return tryDeserialize(
                                 node,
-                                jacksonTypeRef<BetaContainerNetworkPolicyDisabled>(),
+                                BetaContainerNetworkPolicyDisabled::class.javaObjectType,
                             )
                             ?.let { NetworkPolicy(disabled = it, _json = json) }
                             ?: NetworkPolicy(_json = json)
@@ -800,7 +787,7 @@ private constructor(
                     "allowlist" -> {
                         return tryDeserialize(
                                 node,
-                                jacksonTypeRef<BetaContainerNetworkPolicyAllowlist>(),
+                                BetaContainerNetworkPolicyAllowlist::class.javaObjectType,
                             )
                             ?.let { NetworkPolicy(allowlist = it, _json = json) }
                             ?: NetworkPolicy(_json = json)
@@ -903,17 +890,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitReference(reference: BetaSkillReference) {
-                        reference.validate()
-                    }
-
-                    override fun visitInline(inline: BetaInlineSkill) {
-                        inline.validate()
-                    }
-                }
-            )
+            when {
+                reference != null -> reference.validate()
+                inline != null -> inline.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Skill")
+            }
             validated = true
         }
 
@@ -933,16 +914,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitReference(reference: BetaSkillReference) =
-                        reference.validity()
-
-                    override fun visitInline(inline: BetaInlineSkill) = inline.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                reference != null -> reference.validity()
+                inline != null -> inline.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -1007,12 +983,12 @@ private constructor(
 
                 when (type) {
                     "skill_reference" -> {
-                        return tryDeserialize(node, jacksonTypeRef<BetaSkillReference>())?.let {
+                        return tryDeserialize(node, BetaSkillReference::class.javaObjectType)?.let {
                             Skill(reference = it, _json = json)
                         } ?: Skill(_json = json)
                     }
                     "inline" -> {
-                        return tryDeserialize(node, jacksonTypeRef<BetaInlineSkill>())?.let {
+                        return tryDeserialize(node, BetaInlineSkill::class.javaObjectType)?.let {
                             Skill(inline = it, _json = json)
                         } ?: Skill(_json = json)
                     }

@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -102,19 +101,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitGenerationPartialImage(
-                    generationPartialImage: ImageGenPartialImageEvent
-                ) {
-                    generationPartialImage.validate()
-                }
-
-                override fun visitGenerationCompleted(generationCompleted: ImageGenCompletedEvent) {
-                    generationCompleted.validate()
-                }
-            }
-        )
+        when {
+            generationPartialImage != null -> generationPartialImage.validate()
+            generationCompleted != null -> generationCompleted.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ImageGenStreamEvent")
+        }
         validated = true
     }
 
@@ -133,18 +124,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitGenerationPartialImage(
-                    generationPartialImage: ImageGenPartialImageEvent
-                ) = generationPartialImage.validity()
-
-                override fun visitGenerationCompleted(generationCompleted: ImageGenCompletedEvent) =
-                    generationCompleted.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            generationPartialImage != null -> generationPartialImage.validity()
+            generationCompleted != null -> generationCompleted.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -224,12 +208,12 @@ private constructor(
 
             when (type) {
                 "image_generation.partial_image" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ImageGenPartialImageEvent>())?.let {
-                        ImageGenStreamEvent(generationPartialImage = it, _json = json)
-                    } ?: ImageGenStreamEvent(_json = json)
+                    return tryDeserialize(node, ImageGenPartialImageEvent::class.javaObjectType)
+                        ?.let { ImageGenStreamEvent(generationPartialImage = it, _json = json) }
+                        ?: ImageGenStreamEvent(_json = json)
                 }
                 "image_generation.completed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ImageGenCompletedEvent>())?.let {
+                    return tryDeserialize(node, ImageGenCompletedEvent::class.javaObjectType)?.let {
                         ImageGenStreamEvent(generationCompleted = it, _json = json)
                     } ?: ImageGenStreamEvent(_json = json)
                 }

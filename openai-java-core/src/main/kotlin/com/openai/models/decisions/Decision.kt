@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -432,25 +431,13 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitPredicate(predicate: Predicate) {
-                        predicate.validate()
-                    }
-
-                    override fun visitChoice(choice: Choice) {
-                        choice.validate()
-                    }
-
-                    override fun visitScore(score: Score) {
-                        score.validate()
-                    }
-
-                    override fun visitRefusal(refusal: Refusal) {
-                        refusal.validate()
-                    }
-                }
-            )
+            when {
+                predicate != null -> predicate.validate()
+                choice != null -> choice.validate()
+                score != null -> score.validate()
+                refusal != null -> refusal.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Answer")
+            }
             validated = true
         }
 
@@ -470,19 +457,13 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitPredicate(predicate: Predicate) = predicate.validity()
-
-                    override fun visitChoice(choice: Choice) = choice.validity()
-
-                    override fun visitScore(score: Score) = score.validity()
-
-                    override fun visitRefusal(refusal: Refusal) = refusal.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                predicate != null -> predicate.validity()
+                choice != null -> choice.validity()
+                score != null -> score.validity()
+                refusal != null -> refusal.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -571,22 +552,22 @@ private constructor(
 
                 when (type) {
                     "predicate" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Predicate>())?.let {
+                        return tryDeserialize(node, Predicate::class.javaObjectType)?.let {
                             Answer(predicate = it, _json = json)
                         } ?: Answer(_json = json)
                     }
                     "choice" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Choice>())?.let {
+                        return tryDeserialize(node, Choice::class.javaObjectType)?.let {
                             Answer(choice = it, _json = json)
                         } ?: Answer(_json = json)
                     }
                     "score" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Score>())?.let {
+                        return tryDeserialize(node, Score::class.javaObjectType)?.let {
                             Answer(score = it, _json = json)
                         } ?: Answer(_json = json)
                     }
                     "refusal" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Refusal>())?.let {
+                        return tryDeserialize(node, Refusal::class.javaObjectType)?.let {
                             Answer(refusal = it, _json = json)
                         } ?: Answer(_json = json)
                     }

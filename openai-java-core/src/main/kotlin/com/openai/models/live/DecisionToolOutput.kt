@@ -202,7 +202,7 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                        tryDeserialize(node, String::class.javaObjectType)?.let {
                             DecisionToolOutput(string = it, _json = json)
                         },
                         tryDeserialize(node, jacksonTypeRef<List<DecisionToolOutputContentPart>>())

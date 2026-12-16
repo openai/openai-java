@@ -77,7 +77,8 @@ class BatchServiceImpl internal constructor(private val clientOptions: ClientOpt
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
 
-        private val createHandler: Handler<Batch> = jsonHandler<Batch>(clientOptions.jsonMapper)
+        private val createHandler: Handler<Batch> =
+            jsonHandler(clientOptions.jsonMapper, Batch::class.javaObjectType)
 
         override fun create(
             params: BatchCreateParams,
@@ -114,7 +115,8 @@ class BatchServiceImpl internal constructor(private val clientOptions: ClientOpt
             }
         }
 
-        private val retrieveHandler: Handler<Batch> = jsonHandler<Batch>(clientOptions.jsonMapper)
+        private val retrieveHandler: Handler<Batch> =
+            jsonHandler(clientOptions.jsonMapper, Batch::class.javaObjectType)
 
         override fun retrieve(
             params: BatchRetrieveParams,
@@ -154,7 +156,7 @@ class BatchServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val listHandler: Handler<BatchListPageResponse> =
-            jsonHandler<BatchListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, BatchListPageResponse::class.javaObjectType)
 
         override fun list(
             params: BatchListParams,
@@ -197,7 +199,8 @@ class BatchServiceImpl internal constructor(private val clientOptions: ClientOpt
             }
         }
 
-        private val cancelHandler: Handler<Batch> = jsonHandler<Batch>(clientOptions.jsonMapper)
+        private val cancelHandler: Handler<Batch> =
+            jsonHandler(clientOptions.jsonMapper, Batch::class.javaObjectType)
 
         override fun cancel(
             params: BatchCancelParams,

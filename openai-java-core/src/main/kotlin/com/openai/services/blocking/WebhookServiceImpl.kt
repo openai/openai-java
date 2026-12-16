@@ -164,7 +164,7 @@ class WebhookServiceImpl internal constructor(private val clientOptions: ClientO
         override fun eventTypes(): EventTypeService.WithRawResponse = eventTypes
 
         private val createHandler: Handler<WebhookEndpointWithSecret> =
-            jsonHandler<WebhookEndpointWithSecret>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, WebhookEndpointWithSecret::class.javaObjectType)
 
         override fun create(
             params: WebhookCreateParams,
@@ -202,7 +202,7 @@ class WebhookServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val retrieveHandler: Handler<WebhookEndpoint> =
-            jsonHandler<WebhookEndpoint>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, WebhookEndpoint::class.javaObjectType)
 
         override fun retrieve(
             params: WebhookRetrieveParams,
@@ -242,7 +242,7 @@ class WebhookServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val updateHandler: Handler<WebhookEndpoint> =
-            jsonHandler<WebhookEndpoint>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, WebhookEndpoint::class.javaObjectType)
 
         override fun update(
             params: WebhookUpdateParams,
@@ -283,7 +283,7 @@ class WebhookServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val listHandler: Handler<WebhookEndpointList> =
-            jsonHandler<WebhookEndpointList>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, WebhookEndpointList::class.javaObjectType)
 
         override fun list(
             params: WebhookListParams,
@@ -327,7 +327,7 @@ class WebhookServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val deleteHandler: Handler<DeletedWebhookEndpoint> =
-            jsonHandler<DeletedWebhookEndpoint>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, DeletedWebhookEndpoint::class.javaObjectType)
 
         override fun delete(
             params: WebhookDeleteParams,
@@ -368,7 +368,7 @@ class WebhookServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val rotateSecretHandler: Handler<WebhookEndpointWithSecret> =
-            jsonHandler<WebhookEndpointWithSecret>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, WebhookEndpointWithSecret::class.javaObjectType)
 
         override fun rotateSecret(
             params: WebhookRotateSecretParams,
@@ -409,7 +409,7 @@ class WebhookServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val testHandler: Handler<WebhookEndpointTestResult> =
-            jsonHandler<WebhookEndpointTestResult>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, WebhookEndpointTestResult::class.javaObjectType)
 
         override fun test(
             params: WebhookTestParams,

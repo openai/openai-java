@@ -59,7 +59,7 @@ class InputItemServiceAsyncImpl internal constructor(private val clientOptions: 
             )
 
         private val listHandler: Handler<BetaResponseItemList> =
-            jsonHandler<BetaResponseItemList>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, BetaResponseItemList::class.javaObjectType)
 
         override fun list(
             params: InputItemListParams,

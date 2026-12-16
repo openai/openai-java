@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -277,22 +276,22 @@ private constructor(
 
             when (type) {
                 "search" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Search>())?.let {
+                    return tryDeserialize(node, Search::class.javaObjectType)?.let {
                         WebSearchAction(search = it, _json = json)
                     } ?: WebSearchAction(_json = json)
                 }
                 "open_page" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OpenPage>())?.let {
+                    return tryDeserialize(node, OpenPage::class.javaObjectType)?.let {
                         WebSearchAction(openPage = it, _json = json)
                     } ?: WebSearchAction(_json = json)
                 }
                 "find_in_page" -> {
-                    return tryDeserialize(node, jacksonTypeRef<FindInPage>())?.let {
+                    return tryDeserialize(node, FindInPage::class.javaObjectType)?.let {
                         WebSearchAction(findInPage = it, _json = json)
                     } ?: WebSearchAction(_json = json)
                 }
                 "other" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                    return tryDeserialize(node, JsonValue::class.javaObjectType)
                         ?.let { WebSearchAction(other = it, _json = json) }
                         ?.takeIf { it.isValid() } ?: WebSearchAction(_json = json)
                 }

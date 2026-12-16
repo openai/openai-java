@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -456,17 +455,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitFunction(function: Function) {
-                        function.validate()
-                    }
-
-                    override fun visitCustom(custom: BetaCustomTool) {
-                        custom.validate()
-                    }
-                }
-            )
+            when {
+                function != null -> function.validate()
+                custom != null -> custom.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Tool")
+            }
             validated = true
         }
 
@@ -486,15 +479,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitFunction(function: Function) = function.validity()
-
-                    override fun visitCustom(custom: BetaCustomTool) = custom.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                function != null -> function.validity()
+                custom != null -> custom.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -565,12 +554,12 @@ private constructor(
 
                 when (type) {
                     "function" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Function>())?.let {
+                        return tryDeserialize(node, Function::class.javaObjectType)?.let {
                             Tool(function = it, _json = json)
                         } ?: Tool(_json = json)
                     }
                     "custom" -> {
-                        return tryDeserialize(node, jacksonTypeRef<BetaCustomTool>())?.let {
+                        return tryDeserialize(node, BetaCustomTool::class.javaObjectType)?.let {
                             Tool(custom = it, _json = json)
                         } ?: Tool(_json = json)
                     }

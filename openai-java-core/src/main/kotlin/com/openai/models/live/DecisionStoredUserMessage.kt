@@ -556,7 +556,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                            tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Content(string = it, _json = json)
                             },
                             tryDeserialize(
@@ -688,21 +688,15 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitInputText(inputText: InputText) {
-                            inputText.validate()
-                        }
-
-                        override fun visitInputImage(inputImage: InputImage) {
-                            inputImage.validate()
-                        }
-
-                        override fun visitInputJson(inputJson: InputJson) {
-                            inputJson.validate()
-                        }
-                    }
-                )
+                when {
+                    inputText != null -> inputText.validate()
+                    inputImage != null -> inputImage.validate()
+                    inputJson != null -> inputJson.validate()
+                    else ->
+                        throw OpenAIInvalidDataException(
+                            "Unknown DecisionStoredUserMessageContentItem"
+                        )
+                }
                 validated = true
             }
 
@@ -722,17 +716,12 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitInputText(inputText: InputText) = inputText.validity()
-
-                        override fun visitInputImage(inputImage: InputImage) = inputImage.validity()
-
-                        override fun visitInputJson(inputJson: InputJson) = inputJson.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    inputText != null -> inputText.validity()
+                    inputImage != null -> inputImage.validity()
+                    inputJson != null -> inputJson.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -825,17 +814,17 @@ private constructor(
 
                     when (type) {
                         "input_text" -> {
-                            return tryDeserialize(node, jacksonTypeRef<InputText>())?.let {
+                            return tryDeserialize(node, InputText::class.javaObjectType)?.let {
                                 DecisionStoredUserMessageContentItem(inputText = it, _json = json)
                             } ?: DecisionStoredUserMessageContentItem(_json = json)
                         }
                         "input_image" -> {
-                            return tryDeserialize(node, jacksonTypeRef<InputImage>())?.let {
+                            return tryDeserialize(node, InputImage::class.javaObjectType)?.let {
                                 DecisionStoredUserMessageContentItem(inputImage = it, _json = json)
                             } ?: DecisionStoredUserMessageContentItem(_json = json)
                         }
                         "input_json" -> {
-                            return tryDeserialize(node, jacksonTypeRef<InputJson>())?.let {
+                            return tryDeserialize(node, InputJson::class.javaObjectType)?.let {
                                 DecisionStoredUserMessageContentItem(inputJson = it, _json = json)
                             } ?: DecisionStoredUserMessageContentItem(_json = json)
                         }
@@ -2028,7 +2017,10 @@ private constructor(
 
                             val bestMatches =
                                 sequenceOf(
-                                        tryDeserialize(node, jacksonTypeRef<DecisionJsonObject>())
+                                        tryDeserialize(
+                                                node,
+                                                DecisionJsonObject::class.javaObjectType,
+                                            )
                                             ?.let { Data(decisionJsonObject = it, _json = json) },
                                         tryDeserialize(
                                                 node,

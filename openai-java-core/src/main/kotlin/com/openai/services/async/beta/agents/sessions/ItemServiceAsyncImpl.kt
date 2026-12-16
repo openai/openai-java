@@ -64,7 +64,7 @@ class ItemServiceAsyncImpl internal constructor(private val clientOptions: Clien
             )
 
         private val listHandler: Handler<ItemListPageResponse> =
-            jsonHandler<ItemListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ItemListPageResponse::class.javaObjectType)
 
         override fun list(
             params: ItemListParams,

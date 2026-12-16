@@ -159,7 +159,7 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val forkHandler: Handler<SessionForkResponse> =
-            jsonHandler<SessionForkResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SessionForkResponse::class.javaObjectType)
 
         override fun fork(
             params: SessionForkParams,

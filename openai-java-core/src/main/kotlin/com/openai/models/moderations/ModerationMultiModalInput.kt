@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -97,17 +96,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitImageUrl(imageUrl: ModerationImageUrlInput) {
-                    imageUrl.validate()
-                }
-
-                override fun visitText(text: ModerationTextInput) {
-                    text.validate()
-                }
-            }
-        )
+        when {
+            imageUrl != null -> imageUrl.validate()
+            text != null -> text.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ModerationMultiModalInput")
+        }
         validated = true
     }
 
@@ -126,15 +119,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitImageUrl(imageUrl: ModerationImageUrlInput) = imageUrl.validity()
-
-                override fun visitText(text: ModerationTextInput) = text.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            imageUrl != null -> imageUrl.validity()
+            text != null -> text.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -207,12 +196,12 @@ private constructor(
 
             when (type) {
                 "image_url" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ModerationImageUrlInput>())?.let {
-                        ModerationMultiModalInput(imageUrl = it, _json = json)
-                    } ?: ModerationMultiModalInput(_json = json)
+                    return tryDeserialize(node, ModerationImageUrlInput::class.javaObjectType)
+                        ?.let { ModerationMultiModalInput(imageUrl = it, _json = json) }
+                        ?: ModerationMultiModalInput(_json = json)
                 }
                 "text" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ModerationTextInput>())?.let {
+                    return tryDeserialize(node, ModerationTextInput::class.javaObjectType)?.let {
                         ModerationMultiModalInput(text = it, _json = json)
                     } ?: ModerationMultiModalInput(_json = json)
                 }

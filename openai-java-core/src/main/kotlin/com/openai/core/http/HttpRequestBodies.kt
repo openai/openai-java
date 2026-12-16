@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.jvm.optionals.getOrNull
 
 @JvmSynthetic
-internal inline fun <reified T> json(jsonMapper: JsonMapper, value: T): HttpRequestBody =
+internal fun <T> json(jsonMapper: JsonMapper, value: T): HttpRequestBody =
     object : HttpRequestBody {
         private val bytes: ByteArray by lazy { jsonMapper.writeValueAsBytes(value) }
 

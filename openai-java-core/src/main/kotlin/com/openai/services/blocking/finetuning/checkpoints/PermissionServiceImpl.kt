@@ -97,7 +97,10 @@ class PermissionServiceImpl internal constructor(private val clientOptions: Clie
             )
 
         private val createHandler: Handler<PermissionCreatePageResponse> =
-            jsonHandler<PermissionCreatePageResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                PermissionCreatePageResponse::class.javaObjectType,
+            )
 
         @Deprecated("deprecated")
         override fun create(
@@ -151,7 +154,7 @@ class PermissionServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val retrieveHandler: Handler<PermissionRetrieveResponse> =
-            jsonHandler<PermissionRetrieveResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, PermissionRetrieveResponse::class.javaObjectType)
 
         @Deprecated("Retrieve is deprecated. Please swap to the paginated list method instead.")
         override fun retrieve(
@@ -197,7 +200,7 @@ class PermissionServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val listHandler: Handler<PermissionListPageResponse> =
-            jsonHandler<PermissionListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, PermissionListPageResponse::class.javaObjectType)
 
         @Deprecated("deprecated")
         override fun list(
@@ -250,7 +253,7 @@ class PermissionServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val deleteHandler: Handler<PermissionDeleteResponse> =
-            jsonHandler<PermissionDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, PermissionDeleteResponse::class.javaObjectType)
 
         @Deprecated("deprecated")
         override fun delete(

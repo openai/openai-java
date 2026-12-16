@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -109,17 +108,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitHttp(http: Http) {
-                    http.validate()
-                }
-
-                override fun visitStdio(stdio: Stdio) {
-                    stdio.validate()
-                }
-            }
-        )
+        when {
+            http != null -> http.validate()
+            stdio != null -> stdio.validate()
+            else -> throw OpenAIInvalidDataException("Unknown PersistedMcpTransport")
+        }
         validated = true
     }
 
@@ -138,15 +131,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitHttp(http: Http) = http.validity()
-
-                override fun visitStdio(stdio: Stdio) = stdio.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            http != null -> http.validity()
+            stdio != null -> stdio.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -217,12 +206,12 @@ private constructor(
 
             when (type) {
                 "http" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Http>())?.let {
+                    return tryDeserialize(node, Http::class.javaObjectType)?.let {
                         PersistedMcpTransport(http = it, _json = json)
                     } ?: PersistedMcpTransport(_json = json)
                 }
                 "stdio" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Stdio>())?.let {
+                    return tryDeserialize(node, Stdio::class.javaObjectType)?.let {
                         PersistedMcpTransport(stdio = it, _json = json)
                     } ?: PersistedMcpTransport(_json = json)
                 }

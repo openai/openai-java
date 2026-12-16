@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -135,25 +134,13 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitText(text: ChatCompletionContentPartText) {
-                    text.validate()
-                }
-
-                override fun visitImageUrl(imageUrl: ChatCompletionContentPartImage) {
-                    imageUrl.validate()
-                }
-
-                override fun visitInputAudio(inputAudio: ChatCompletionContentPartInputAudio) {
-                    inputAudio.validate()
-                }
-
-                override fun visitFile(file: File) {
-                    file.validate()
-                }
-            }
-        )
+        when {
+            text != null -> text.validate()
+            imageUrl != null -> imageUrl.validate()
+            inputAudio != null -> inputAudio.validate()
+            file != null -> file.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ChatCompletionContentPart")
+        }
         validated = true
     }
 
@@ -172,21 +159,13 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitText(text: ChatCompletionContentPartText) = text.validity()
-
-                override fun visitImageUrl(imageUrl: ChatCompletionContentPartImage) =
-                    imageUrl.validity()
-
-                override fun visitInputAudio(inputAudio: ChatCompletionContentPartInputAudio) =
-                    inputAudio.validity()
-
-                override fun visitFile(file: File) = file.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            text != null -> text.validity()
+            imageUrl != null -> imageUrl.validity()
+            inputAudio != null -> inputAudio.validity()
+            file != null -> file.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -296,25 +275,28 @@ private constructor(
 
             when (type) {
                 "text" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ChatCompletionContentPartText>())
+                    return tryDeserialize(node, ChatCompletionContentPartText::class.javaObjectType)
                         ?.let { ChatCompletionContentPart(text = it, _json = json) }
                         ?: ChatCompletionContentPart(_json = json)
                 }
                 "image_url" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ChatCompletionContentPartImage>())
+                    return tryDeserialize(
+                            node,
+                            ChatCompletionContentPartImage::class.javaObjectType,
+                        )
                         ?.let { ChatCompletionContentPart(imageUrl = it, _json = json) }
                         ?: ChatCompletionContentPart(_json = json)
                 }
                 "input_audio" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ChatCompletionContentPartInputAudio>(),
+                            ChatCompletionContentPartInputAudio::class.javaObjectType,
                         )
                         ?.let { ChatCompletionContentPart(inputAudio = it, _json = json) }
                         ?: ChatCompletionContentPart(_json = json)
                 }
                 "file" -> {
-                    return tryDeserialize(node, jacksonTypeRef<File>())?.let {
+                    return tryDeserialize(node, File::class.javaObjectType)?.let {
                         ChatCompletionContentPart(file = it, _json = json)
                     } ?: ChatCompletionContentPart(_json = json)
                 }

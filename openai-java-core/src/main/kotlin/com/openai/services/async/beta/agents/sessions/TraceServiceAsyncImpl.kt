@@ -64,7 +64,7 @@ class TraceServiceAsyncImpl internal constructor(private val clientOptions: Clie
             )
 
         private val listHandler: Handler<TraceListPageResponse> =
-            jsonHandler<TraceListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, TraceListPageResponse::class.javaObjectType)
 
         override fun list(
             params: TraceListParams,

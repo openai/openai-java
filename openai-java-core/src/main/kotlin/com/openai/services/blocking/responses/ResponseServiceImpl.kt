@@ -149,7 +149,7 @@ class ResponseServiceImpl internal constructor(private val clientOptions: Client
         override fun inputTokens(): InputTokenService.WithRawResponse = inputTokens
 
         private val createHandler: Handler<Response> =
-            jsonHandler<Response>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Response::class.javaObjectType)
 
         override fun create(
             params: ResponseCreateParams,
@@ -244,7 +244,7 @@ class ResponseServiceImpl internal constructor(private val clientOptions: Client
         }
 
         private val retrieveHandler: Handler<Response> =
-            jsonHandler<Response>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Response::class.javaObjectType)
 
         override fun retrieve(
             params: ResponseRetrieveParams,
@@ -335,7 +335,7 @@ class ResponseServiceImpl internal constructor(private val clientOptions: Client
         }
 
         private val deleteHandler: Handler<ResponseDeleteResponse> =
-            jsonHandler<ResponseDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ResponseDeleteResponse::class.javaObjectType)
 
         override fun delete(
             params: ResponseDeleteParams,
@@ -376,7 +376,7 @@ class ResponseServiceImpl internal constructor(private val clientOptions: Client
         }
 
         private val cancelHandler: Handler<Response> =
-            jsonHandler<Response>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Response::class.javaObjectType)
 
         override fun cancel(
             params: ResponseCancelParams,
@@ -417,7 +417,7 @@ class ResponseServiceImpl internal constructor(private val clientOptions: Client
         }
 
         private val compactHandler: Handler<CompactedResponse> =
-            jsonHandler<CompactedResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, CompactedResponse::class.javaObjectType)
 
         override fun compact(
             params: ResponseCompactParams,

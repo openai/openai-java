@@ -84,7 +84,7 @@ class ApiKeyServiceImpl internal constructor(private val clientOptions: ClientOp
             )
 
         private val retrieveHandler: Handler<ProjectApiKey> =
-            jsonHandler<ProjectApiKey>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectApiKey::class.javaObjectType)
 
         override fun retrieve(
             params: ApiKeyRetrieveParams,
@@ -130,7 +130,7 @@ class ApiKeyServiceImpl internal constructor(private val clientOptions: ClientOp
         }
 
         private val updateHandler: Handler<ProjectApiKey> =
-            jsonHandler<ProjectApiKey>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectApiKey::class.javaObjectType)
 
         override fun update(
             params: ApiKeyUpdateParams,
@@ -177,7 +177,7 @@ class ApiKeyServiceImpl internal constructor(private val clientOptions: ClientOp
         }
 
         private val listHandler: Handler<ApiKeyListPageResponse> =
-            jsonHandler<ApiKeyListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ApiKeyListPageResponse::class.javaObjectType)
 
         override fun list(
             params: ApiKeyListParams,
@@ -224,7 +224,7 @@ class ApiKeyServiceImpl internal constructor(private val clientOptions: ClientOp
         }
 
         private val deleteHandler: Handler<ApiKeyDeleteResponse> =
-            jsonHandler<ApiKeyDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ApiKeyDeleteResponse::class.javaObjectType)
 
         override fun delete(
             params: ApiKeyDeleteParams,

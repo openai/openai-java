@@ -75,7 +75,7 @@ class CompletionServiceImpl internal constructor(private val clientOptions: Clie
             )
 
         private val createHandler: Handler<Completion> =
-            jsonHandler<Completion>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Completion::class.javaObjectType)
 
         @Deprecated("deprecated")
         override fun create(

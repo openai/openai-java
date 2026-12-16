@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -1753,19 +1752,12 @@ private constructor(
                             return@apply
                         }
 
-                        accept(
-                            object : Visitor<Unit> {
-                                override fun visitString(string: String) {}
-
-                                override fun visitBuiltIn(builtIn: BuiltInVoice) {
-                                    builtIn.validate()
-                                }
-
-                                override fun visitCustom(custom: CustomVoice) {
-                                    custom.validate()
-                                }
-                            }
-                        )
+                        when {
+                            string != null -> {}
+                            builtIn != null -> builtIn.validate()
+                            custom != null -> custom.validate()
+                            else -> throw OpenAIInvalidDataException("Unknown Voice")
+                        }
                         validated = true
                     }
 
@@ -1785,18 +1777,12 @@ private constructor(
                      */
                     @JvmSynthetic
                     internal fun validity(): Int =
-                        accept(
-                            object : Visitor<Int> {
-                                override fun visitString(string: String) = 1
-
-                                override fun visitBuiltIn(builtIn: BuiltInVoice) =
-                                    builtIn.validity()
-
-                                override fun visitCustom(custom: CustomVoice) = custom.validity()
-
-                                override fun unknown(json: JsonValue?) = 0
-                            }
-                        )
+                        when {
+                            string != null -> 1
+                            builtIn != null -> builtIn.validity()
+                            custom != null -> custom.validity()
+                            else -> 0
+                        }
 
                     override fun equals(other: Any?): Boolean {
                         if (this === other) {
@@ -1874,13 +1860,11 @@ private constructor(
 
                             val bestMatches =
                                 sequenceOf(
-                                        tryDeserialize(node, jacksonTypeRef<BuiltInVoice>())?.let {
-                                            Voice(builtIn = it, _json = json)
-                                        },
-                                        tryDeserialize(node, jacksonTypeRef<CustomVoice>())?.let {
-                                            Voice(custom = it, _json = json)
-                                        },
-                                        tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                        tryDeserialize(node, BuiltInVoice::class.javaObjectType)
+                                            ?.let { Voice(builtIn = it, _json = json) },
+                                        tryDeserialize(node, CustomVoice::class.javaObjectType)
+                                            ?.let { Voice(custom = it, _json = json) },
+                                        tryDeserialize(node, String::class.javaObjectType)?.let {
                                             Voice(string = it, _json = json)
                                         },
                                     )
@@ -2055,21 +2039,12 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitClient(client: ClientDelegation) {
-                            client.validate()
-                        }
-
-                        override fun visitResponses(responses: Responses) {
-                            responses.validate()
-                        }
-
-                        override fun visitDecisions(decisions: Decisions) {
-                            decisions.validate()
-                        }
-                    }
-                )
+                when {
+                    client != null -> client.validate()
+                    responses != null -> responses.validate()
+                    decisions != null -> decisions.validate()
+                    else -> throw OpenAIInvalidDataException("Unknown Delegation")
+                }
                 validated = true
             }
 
@@ -2089,17 +2064,12 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitClient(client: ClientDelegation) = client.validity()
-
-                        override fun visitResponses(responses: Responses) = responses.validity()
-
-                        override fun visitDecisions(decisions: Decisions) = decisions.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    client != null -> client.validity()
+                    responses != null -> responses.validity()
+                    decisions != null -> decisions.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -2184,13 +2154,13 @@ private constructor(
 
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<ClientDelegation>())?.let {
+                                tryDeserialize(node, ClientDelegation::class.javaObjectType)?.let {
                                     Delegation(client = it, _json = json)
                                 },
-                                tryDeserialize(node, jacksonTypeRef<Responses>())?.let {
+                                tryDeserialize(node, Responses::class.javaObjectType)?.let {
                                     Delegation(responses = it, _json = json)
                                 },
-                                tryDeserialize(node, jacksonTypeRef<Decisions>())?.let {
+                                tryDeserialize(node, Decisions::class.javaObjectType)?.let {
                                     Delegation(decisions = it, _json = json)
                                 },
                             )

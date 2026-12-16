@@ -103,7 +103,7 @@ class ContainerServiceImpl internal constructor(private val clientOptions: Clien
         override fun files(): FileService.WithRawResponse = files
 
         private val createHandler: Handler<ContainerCreateResponse> =
-            jsonHandler<ContainerCreateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ContainerCreateResponse::class.javaObjectType)
 
         override fun create(
             params: ContainerCreateParams,
@@ -141,7 +141,7 @@ class ContainerServiceImpl internal constructor(private val clientOptions: Clien
         }
 
         private val retrieveHandler: Handler<ContainerRetrieveResponse> =
-            jsonHandler<ContainerRetrieveResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ContainerRetrieveResponse::class.javaObjectType)
 
         override fun retrieve(
             params: ContainerRetrieveParams,
@@ -181,7 +181,7 @@ class ContainerServiceImpl internal constructor(private val clientOptions: Clien
         }
 
         private val listHandler: Handler<ContainerListPageResponse> =
-            jsonHandler<ContainerListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ContainerListPageResponse::class.javaObjectType)
 
         override fun list(
             params: ContainerListParams,
@@ -225,7 +225,7 @@ class ContainerServiceImpl internal constructor(private val clientOptions: Clien
         }
 
         private val deleteHandler: Handler<ContainerDeleteResponse> =
-            jsonHandler<ContainerDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ContainerDeleteResponse::class.javaObjectType)
 
         override fun delete(
             params: ContainerDeleteParams,

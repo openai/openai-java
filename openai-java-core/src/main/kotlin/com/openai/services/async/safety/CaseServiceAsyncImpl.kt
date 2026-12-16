@@ -57,7 +57,7 @@ class CaseServiceAsyncImpl internal constructor(private val clientOptions: Clien
             )
 
         private val retrieveHandler: Handler<SafetyCase> =
-            jsonHandler<SafetyCase>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SafetyCase::class.javaObjectType)
 
         override fun retrieve(
             params: CaseRetrieveParams,

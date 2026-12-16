@@ -58,7 +58,7 @@ class ApiKeyServiceAsyncImpl internal constructor(private val clientOptions: Cli
             )
 
         private val createHandler: Handler<ApiKeyCreateResponse> =
-            jsonHandler<ApiKeyCreateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ApiKeyCreateResponse::class.javaObjectType)
 
         override fun create(
             params: ApiKeyCreateParams,

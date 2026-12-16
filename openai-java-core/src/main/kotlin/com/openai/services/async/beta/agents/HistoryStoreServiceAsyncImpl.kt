@@ -119,7 +119,7 @@ class HistoryStoreServiceAsyncImpl internal constructor(private val clientOption
         override fun sessions(): SessionServiceAsync.WithRawResponse = sessions
 
         private val createHandler: Handler<HistoryStore> =
-            jsonHandler<HistoryStore>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, HistoryStore::class.javaObjectType)
 
         override fun create(
             params: HistoryStoreCreateParams,
@@ -161,7 +161,7 @@ class HistoryStoreServiceAsyncImpl internal constructor(private val clientOption
         }
 
         private val retrieveHandler: Handler<HistoryStore> =
-            jsonHandler<HistoryStore>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, HistoryStore::class.javaObjectType)
 
         override fun retrieve(
             params: HistoryStoreRetrieveParams,
@@ -205,7 +205,7 @@ class HistoryStoreServiceAsyncImpl internal constructor(private val clientOption
         }
 
         private val updateHandler: Handler<HistoryStore> =
-            jsonHandler<HistoryStore>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, HistoryStore::class.javaObjectType)
 
         override fun update(
             params: HistoryStoreUpdateParams,
@@ -250,7 +250,10 @@ class HistoryStoreServiceAsyncImpl internal constructor(private val clientOption
         }
 
         private val listHandler: Handler<HistoryStoreListPageResponse> =
-            jsonHandler<HistoryStoreListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                HistoryStoreListPageResponse::class.javaObjectType,
+            )
 
         override fun list(
             params: HistoryStoreListParams,
@@ -299,7 +302,7 @@ class HistoryStoreServiceAsyncImpl internal constructor(private val clientOption
         }
 
         private val deleteHandler: Handler<HistoryStoreDeleted> =
-            jsonHandler<HistoryStoreDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, HistoryStoreDeleted::class.javaObjectType)
 
         override fun delete(
             params: HistoryStoreDeleteParams,

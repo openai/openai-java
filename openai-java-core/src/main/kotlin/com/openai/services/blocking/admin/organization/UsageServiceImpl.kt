@@ -175,7 +175,7 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
             )
 
         private val audioSpeechesHandler: Handler<UsageAudioSpeechesResponse> =
-            jsonHandler<UsageAudioSpeechesResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageAudioSpeechesResponse::class.javaObjectType)
 
         override fun audioSpeeches(
             params: UsageAudioSpeechesParams,
@@ -212,7 +212,10 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val audioTranscriptionsHandler: Handler<UsageAudioTranscriptionsResponse> =
-            jsonHandler<UsageAudioTranscriptionsResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                UsageAudioTranscriptionsResponse::class.javaObjectType,
+            )
 
         override fun audioTranscriptions(
             params: UsageAudioTranscriptionsParams,
@@ -249,7 +252,10 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val codeInterpreterSessionsHandler: Handler<UsageCodeInterpreterSessionsResponse> =
-            jsonHandler<UsageCodeInterpreterSessionsResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                UsageCodeInterpreterSessionsResponse::class.javaObjectType,
+            )
 
         override fun codeInterpreterSessions(
             params: UsageCodeInterpreterSessionsParams,
@@ -286,7 +292,7 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val completionsHandler: Handler<UsageCompletionsResponse> =
-            jsonHandler<UsageCompletionsResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageCompletionsResponse::class.javaObjectType)
 
         override fun completions(
             params: UsageCompletionsParams,
@@ -323,7 +329,7 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val costsHandler: Handler<UsageCostsResponse> =
-            jsonHandler<UsageCostsResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageCostsResponse::class.javaObjectType)
 
         override fun costs(
             params: UsageCostsParams,
@@ -360,7 +366,7 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val decisionsHandler: Handler<UsageDecisionsResponse> =
-            jsonHandler<UsageDecisionsResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageDecisionsResponse::class.javaObjectType)
 
         override fun decisions(
             params: UsageDecisionsParams,
@@ -397,7 +403,7 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val embeddingsHandler: Handler<UsageEmbeddingsResponse> =
-            jsonHandler<UsageEmbeddingsResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageEmbeddingsResponse::class.javaObjectType)
 
         override fun embeddings(
             params: UsageEmbeddingsParams,
@@ -434,7 +440,10 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val fileSearchCallsHandler: Handler<UsageFileSearchCallsResponse> =
-            jsonHandler<UsageFileSearchCallsResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                UsageFileSearchCallsResponse::class.javaObjectType,
+            )
 
         override fun fileSearchCalls(
             params: UsageFileSearchCallsParams,
@@ -471,7 +480,7 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val imagesHandler: Handler<UsageImagesResponse> =
-            jsonHandler<UsageImagesResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageImagesResponse::class.javaObjectType)
 
         override fun images(
             params: UsageImagesParams,
@@ -508,7 +517,7 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val moderationsHandler: Handler<UsageModerationsResponse> =
-            jsonHandler<UsageModerationsResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageModerationsResponse::class.javaObjectType)
 
         override fun moderations(
             params: UsageModerationsParams,
@@ -545,7 +554,7 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val vectorStoresHandler: Handler<UsageVectorStoresResponse> =
-            jsonHandler<UsageVectorStoresResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageVectorStoresResponse::class.javaObjectType)
 
         override fun vectorStores(
             params: UsageVectorStoresParams,
@@ -582,7 +591,7 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val webSearchCallsHandler: Handler<UsageWebSearchCallsResponse> =
-            jsonHandler<UsageWebSearchCallsResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageWebSearchCallsResponse::class.javaObjectType)
 
         override fun webSearchCalls(
             params: UsageWebSearchCallsParams,

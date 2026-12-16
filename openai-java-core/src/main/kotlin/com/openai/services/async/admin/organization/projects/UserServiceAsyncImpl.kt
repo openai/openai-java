@@ -113,7 +113,7 @@ class UserServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun roles(): RoleServiceAsync.WithRawResponse = roles
 
         private val createHandler: Handler<ProjectUser> =
-            jsonHandler<ProjectUser>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectUser::class.javaObjectType)
 
         override fun create(
             params: UserCreateParams,
@@ -157,7 +157,7 @@ class UserServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val retrieveHandler: Handler<ProjectUser> =
-            jsonHandler<ProjectUser>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectUser::class.javaObjectType)
 
         override fun retrieve(
             params: UserRetrieveParams,
@@ -206,7 +206,7 @@ class UserServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val updateHandler: Handler<ProjectUser> =
-            jsonHandler<ProjectUser>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectUser::class.javaObjectType)
 
         override fun update(
             params: UserUpdateParams,
@@ -256,7 +256,7 @@ class UserServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val listHandler: Handler<UserListPageResponse> =
-            jsonHandler<UserListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UserListPageResponse::class.javaObjectType)
 
         override fun list(
             params: UserListParams,
@@ -307,7 +307,7 @@ class UserServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val deleteHandler: Handler<UserDeleteResponse> =
-            jsonHandler<UserDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UserDeleteResponse::class.javaObjectType)
 
         override fun delete(
             params: UserDeleteParams,

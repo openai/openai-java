@@ -174,7 +174,7 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
         override fun inputTokens(): InputTokenServiceAsync.WithRawResponse = inputTokens
 
         private val createHandler: Handler<Response> =
-            jsonHandler<Response>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Response::class.javaObjectType)
 
         override fun create(
             params: ResponseCreateParams,
@@ -275,7 +275,7 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
         }
 
         private val retrieveHandler: Handler<Response> =
-            jsonHandler<Response>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Response::class.javaObjectType)
 
         override fun retrieve(
             params: ResponseRetrieveParams,
@@ -372,7 +372,7 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
         }
 
         private val deleteHandler: Handler<ResponseDeleteResponse> =
-            jsonHandler<ResponseDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ResponseDeleteResponse::class.javaObjectType)
 
         override fun delete(
             params: ResponseDeleteParams,
@@ -416,7 +416,7 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
         }
 
         private val cancelHandler: Handler<Response> =
-            jsonHandler<Response>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Response::class.javaObjectType)
 
         override fun cancel(
             params: ResponseCancelParams,
@@ -460,7 +460,7 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
         }
 
         private val compactHandler: Handler<CompactedResponse> =
-            jsonHandler<CompactedResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, CompactedResponse::class.javaObjectType)
 
         override fun compact(
             params: ResponseCompactParams,

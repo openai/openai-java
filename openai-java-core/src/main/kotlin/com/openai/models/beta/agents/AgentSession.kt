@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -2624,29 +2623,13 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitMcpApprovalRequest(mcpApprovalRequest: McpApprovalRequest) {
-                        mcpApprovalRequest.validate()
-                    }
-
-                    override fun visitComputerUseApprovalRequest(
-                        computerUseApprovalRequest: ComputerUseApprovalRequest
-                    ) {
-                        computerUseApprovalRequest.validate()
-                    }
-
-                    override fun visitFunctionCall(functionCall: FunctionCall) {
-                        functionCall.validate()
-                    }
-
-                    override fun visitEnvironmentConnection(
-                        environmentConnection: EnvironmentConnection
-                    ) {
-                        environmentConnection.validate()
-                    }
-                }
-            )
+            when {
+                mcpApprovalRequest != null -> mcpApprovalRequest.validate()
+                computerUseApprovalRequest != null -> computerUseApprovalRequest.validate()
+                functionCall != null -> functionCall.validate()
+                environmentConnection != null -> environmentConnection.validate()
+                else -> throw OpenAIInvalidDataException("Unknown RequiredAction")
+            }
             validated = true
         }
 
@@ -2666,25 +2649,13 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitMcpApprovalRequest(mcpApprovalRequest: McpApprovalRequest) =
-                        mcpApprovalRequest.validity()
-
-                    override fun visitComputerUseApprovalRequest(
-                        computerUseApprovalRequest: ComputerUseApprovalRequest
-                    ) = computerUseApprovalRequest.validity()
-
-                    override fun visitFunctionCall(functionCall: FunctionCall) =
-                        functionCall.validity()
-
-                    override fun visitEnvironmentConnection(
-                        environmentConnection: EnvironmentConnection
-                    ) = environmentConnection.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                mcpApprovalRequest != null -> mcpApprovalRequest.validity()
+                computerUseApprovalRequest != null -> computerUseApprovalRequest.validity()
+                functionCall != null -> functionCall.validity()
+                environmentConnection != null -> environmentConnection.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -2804,24 +2775,27 @@ private constructor(
 
                 when (type) {
                     "mcp_approval_request" -> {
-                        return tryDeserialize(node, jacksonTypeRef<McpApprovalRequest>())?.let {
+                        return tryDeserialize(node, McpApprovalRequest::class.javaObjectType)?.let {
                             RequiredAction(mcpApprovalRequest = it, _json = json)
                         } ?: RequiredAction(_json = json)
                     }
                     "computer_use_approval_request" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ComputerUseApprovalRequest>())
+                        return tryDeserialize(
+                                node,
+                                ComputerUseApprovalRequest::class.javaObjectType,
+                            )
                             ?.let { RequiredAction(computerUseApprovalRequest = it, _json = json) }
                             ?: RequiredAction(_json = json)
                     }
                     "function_call" -> {
-                        return tryDeserialize(node, jacksonTypeRef<FunctionCall>())?.let {
+                        return tryDeserialize(node, FunctionCall::class.javaObjectType)?.let {
                             RequiredAction(functionCall = it, _json = json)
                         } ?: RequiredAction(_json = json)
                     }
                     "environment_connection" -> {
-                        return tryDeserialize(node, jacksonTypeRef<EnvironmentConnection>())?.let {
-                            RequiredAction(environmentConnection = it, _json = json)
-                        } ?: RequiredAction(_json = json)
+                        return tryDeserialize(node, EnvironmentConnection::class.javaObjectType)
+                            ?.let { RequiredAction(environmentConnection = it, _json = json) }
+                            ?: RequiredAction(_json = json)
                     }
                 }
 
@@ -4006,21 +3980,11 @@ private constructor(
                         return@apply
                     }
 
-                    accept(
-                        object : Visitor<Unit> {
-                            override fun visitBrowserAuthentication(
-                                browserAuthentication: BrowserAuthentication
-                            ) {
-                                browserAuthentication.validate()
-                            }
-
-                            override fun visitBrowserOriginAccess(
-                                browserOriginAccess: BrowserOriginAccess
-                            ) {
-                                browserOriginAccess.validate()
-                            }
-                        }
-                    )
+                    when {
+                        browserAuthentication != null -> browserAuthentication.validate()
+                        browserOriginAccess != null -> browserOriginAccess.validate()
+                        else -> throw OpenAIInvalidDataException("Unknown Request")
+                    }
                     validated = true
                 }
 
@@ -4040,19 +4004,11 @@ private constructor(
                  */
                 @JvmSynthetic
                 internal fun validity(): Int =
-                    accept(
-                        object : Visitor<Int> {
-                            override fun visitBrowserAuthentication(
-                                browserAuthentication: BrowserAuthentication
-                            ) = browserAuthentication.validity()
-
-                            override fun visitBrowserOriginAccess(
-                                browserOriginAccess: BrowserOriginAccess
-                            ) = browserOriginAccess.validity()
-
-                            override fun unknown(json: JsonValue?) = 0
-                        }
-                    )
+                    when {
+                        browserAuthentication != null -> browserAuthentication.validity()
+                        browserOriginAccess != null -> browserOriginAccess.validity()
+                        else -> 0
+                    }
 
                 override fun equals(other: Any?): Boolean {
                     if (this === other) {
@@ -4135,12 +4091,18 @@ private constructor(
 
                         when (type) {
                             "browser_authentication" -> {
-                                return tryDeserialize(node, jacksonTypeRef<BrowserAuthentication>())
+                                return tryDeserialize(
+                                        node,
+                                        BrowserAuthentication::class.javaObjectType,
+                                    )
                                     ?.let { Request(browserAuthentication = it, _json = json) }
                                     ?: Request(_json = json)
                             }
                             "browser_origin_access" -> {
-                                return tryDeserialize(node, jacksonTypeRef<BrowserOriginAccess>())
+                                return tryDeserialize(
+                                        node,
+                                        BrowserOriginAccess::class.javaObjectType,
+                                    )
                                     ?.let { Request(browserOriginAccess = it, _json = json) }
                                     ?: Request(_json = json)
                             }

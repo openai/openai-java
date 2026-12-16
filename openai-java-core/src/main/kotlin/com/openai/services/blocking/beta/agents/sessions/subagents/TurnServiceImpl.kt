@@ -78,7 +78,8 @@ class TurnServiceImpl internal constructor(private val clientOptions: ClientOpti
 
         override fun items(): ItemService.WithRawResponse = items
 
-        private val retrieveHandler: Handler<Turn> = jsonHandler<Turn>(clientOptions.jsonMapper)
+        private val retrieveHandler: Handler<Turn> =
+            jsonHandler(clientOptions.jsonMapper, Turn::class.javaObjectType)
 
         override fun retrieve(
             params: TurnRetrieveParams,
@@ -127,7 +128,7 @@ class TurnServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val listHandler: Handler<TurnListPageResponse> =
-            jsonHandler<TurnListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, TurnListPageResponse::class.javaObjectType)
 
         override fun list(
             params: TurnListParams,

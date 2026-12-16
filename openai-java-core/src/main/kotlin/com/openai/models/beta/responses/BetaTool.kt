@@ -876,93 +876,92 @@ private constructor(
 
             when (type) {
                 "function" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaFunctionTool>())?.let {
+                    return tryDeserialize(node, BetaFunctionTool::class.javaObjectType)?.let {
                         BetaTool(function = it, _json = json)
                     } ?: BetaTool(_json = json)
                 }
                 "file_search" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaFileSearchTool>())?.let {
+                    return tryDeserialize(node, BetaFileSearchTool::class.javaObjectType)?.let {
                         BetaTool(fileSearch = it, _json = json)
                     } ?: BetaTool(_json = json)
                 }
                 "computer" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaComputerTool>())?.let {
+                    return tryDeserialize(node, BetaComputerTool::class.javaObjectType)?.let {
                         BetaTool(computer = it, _json = json)
                     } ?: BetaTool(_json = json)
                 }
                 "computer_use_preview" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaComputerUsePreviewTool>())?.let {
-                        BetaTool(computerUsePreview = it, _json = json)
-                    } ?: BetaTool(_json = json)
+                    return tryDeserialize(node, BetaComputerUsePreviewTool::class.javaObjectType)
+                        ?.let { BetaTool(computerUsePreview = it, _json = json) }
+                        ?: BetaTool(_json = json)
                 }
                 "mcp" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Mcp>())?.let {
+                    return tryDeserialize(node, Mcp::class.javaObjectType)?.let {
                         BetaTool(mcp = it, _json = json)
                     } ?: BetaTool(_json = json)
                 }
                 "code_interpreter" -> {
-                    return tryDeserialize(node, jacksonTypeRef<CodeInterpreter>())?.let {
+                    return tryDeserialize(node, CodeInterpreter::class.javaObjectType)?.let {
                         BetaTool(codeInterpreter = it, _json = json)
                     } ?: BetaTool(_json = json)
                 }
                 "clock" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaClockTool>())?.let {
+                    return tryDeserialize(node, BetaClockTool::class.javaObjectType)?.let {
                         BetaTool(clock = it, _json = json)
                     } ?: BetaTool(_json = json)
                 }
                 "programmatic_tool_calling" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                    return tryDeserialize(node, JsonValue::class.javaObjectType)
                         ?.let { BetaTool(programmaticToolCalling = it, _json = json) }
                         ?.takeIf { it.isValid() } ?: BetaTool(_json = json)
                 }
                 "image_generation" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ImageGeneration>())?.let {
+                    return tryDeserialize(node, ImageGeneration::class.javaObjectType)?.let {
                         BetaTool(imageGeneration = it, _json = json)
                     } ?: BetaTool(_json = json)
                 }
                 "local_shell" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                    return tryDeserialize(node, JsonValue::class.javaObjectType)
                         ?.let { BetaTool(localShell = it, _json = json) }
                         ?.takeIf { it.isValid() } ?: BetaTool(_json = json)
                 }
                 "shell" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaFunctionShellTool>())?.let {
+                    return tryDeserialize(node, BetaFunctionShellTool::class.javaObjectType)?.let {
                         BetaTool(shell = it, _json = json)
                     } ?: BetaTool(_json = json)
                 }
                 "custom" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaCustomTool>())?.let {
+                    return tryDeserialize(node, BetaCustomTool::class.javaObjectType)?.let {
                         BetaTool(custom = it, _json = json)
                     } ?: BetaTool(_json = json)
                 }
                 "namespace" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaNamespaceTool>())?.let {
+                    return tryDeserialize(node, BetaNamespaceTool::class.javaObjectType)?.let {
                         BetaTool(namespace = it, _json = json)
                     } ?: BetaTool(_json = json)
                 }
                 "tool_search" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaToolSearchTool>())?.let {
+                    return tryDeserialize(node, BetaToolSearchTool::class.javaObjectType)?.let {
                         BetaTool(toolSearch = it, _json = json)
                     } ?: BetaTool(_json = json)
                 }
                 "apply_patch" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaApplyPatchTool>())?.let {
+                    return tryDeserialize(node, BetaApplyPatchTool::class.javaObjectType)?.let {
                         BetaTool(applyPatch = it, _json = json)
                     } ?: BetaTool(_json = json)
                 }
                 "video_read" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseVideoReadTool>())?.let {
-                        BetaTool(videoRead = it, _json = json)
-                    } ?: BetaTool(_json = json)
+                    return tryDeserialize(node, BetaResponseVideoReadTool::class.javaObjectType)
+                        ?.let { BetaTool(videoRead = it, _json = json) } ?: BetaTool(_json = json)
                 }
             }
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<BetaWebSearchTool>())?.let {
+                        tryDeserialize(node, BetaWebSearchTool::class.javaObjectType)?.let {
                             BetaTool(webSearch = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<BetaWebSearchPreviewTool>())?.let {
+                        tryDeserialize(node, BetaWebSearchPreviewTool::class.javaObjectType)?.let {
                             BetaTool(webSearchPreview = it, _json = json)
                         },
                     )
@@ -2166,7 +2165,7 @@ private constructor(
 
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<McpToolFilter>())?.let {
+                                tryDeserialize(node, McpToolFilter::class.javaObjectType)?.let {
                                     AllowedTools(mcpToolFilter = it, _json = json)
                                 },
                                 tryDeserialize(node, jacksonTypeRef<List<String>>())?.let {
@@ -2901,21 +2900,11 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitMcpToolApprovalFilter(
-                            mcpToolApprovalFilter: McpToolApprovalFilter
-                        ) {
-                            mcpToolApprovalFilter.validate()
-                        }
-
-                        override fun visitMcpToolApprovalSetting(
-                            mcpToolApprovalSetting: McpToolApprovalSetting
-                        ) {
-                            mcpToolApprovalSetting.validate()
-                        }
-                    }
-                )
+                when {
+                    mcpToolApprovalFilter != null -> mcpToolApprovalFilter.validate()
+                    mcpToolApprovalSetting != null -> mcpToolApprovalSetting.validate()
+                    else -> throw OpenAIInvalidDataException("Unknown RequireApproval")
+                }
                 validated = true
             }
 
@@ -2935,19 +2924,11 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitMcpToolApprovalFilter(
-                            mcpToolApprovalFilter: McpToolApprovalFilter
-                        ) = mcpToolApprovalFilter.validity()
-
-                        override fun visitMcpToolApprovalSetting(
-                            mcpToolApprovalSetting: McpToolApprovalSetting
-                        ) = mcpToolApprovalSetting.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    mcpToolApprovalFilter != null -> mcpToolApprovalFilter.validity()
+                    mcpToolApprovalSetting != null -> mcpToolApprovalSetting.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -3043,10 +3024,11 @@ private constructor(
 
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<McpToolApprovalFilter>())?.let {
-                                    RequireApproval(mcpToolApprovalFilter = it, _json = json)
-                                },
-                                tryDeserialize(node, jacksonTypeRef<McpToolApprovalSetting>())
+                                tryDeserialize(node, McpToolApprovalFilter::class.javaObjectType)
+                                    ?.let {
+                                        RequireApproval(mcpToolApprovalFilter = it, _json = json)
+                                    },
+                                tryDeserialize(node, McpToolApprovalSetting::class.javaObjectType)
                                     ?.let {
                                         RequireApproval(mcpToolApprovalSetting = it, _json = json)
                                     },
@@ -4454,17 +4436,11 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitString(string: String) {}
-
-                        override fun visitCodeInterpreterToolAuto(
-                            codeInterpreterToolAuto: CodeInterpreterToolAuto
-                        ) {
-                            codeInterpreterToolAuto.validate()
-                        }
-                    }
-                )
+                when {
+                    string != null -> {}
+                    codeInterpreterToolAuto != null -> codeInterpreterToolAuto.validate()
+                    else -> throw OpenAIInvalidDataException("Unknown Container")
+                }
                 validated = true
             }
 
@@ -4484,17 +4460,11 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitString(string: String) = 1
-
-                        override fun visitCodeInterpreterToolAuto(
-                            codeInterpreterToolAuto: CodeInterpreterToolAuto
-                        ) = codeInterpreterToolAuto.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    string != null -> 1
+                    codeInterpreterToolAuto != null -> codeInterpreterToolAuto.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -4575,9 +4545,9 @@ private constructor(
 
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<CodeInterpreterToolAuto>())
+                                tryDeserialize(node, CodeInterpreterToolAuto::class.javaObjectType)
                                     ?.let { Container(codeInterpreterToolAuto = it, _json = json) },
-                                tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                tryDeserialize(node, String::class.javaObjectType)?.let {
                                     Container(string = it, _json = json)
                                 },
                             )
@@ -5233,21 +5203,11 @@ private constructor(
                             return@apply
                         }
 
-                        accept(
-                            object : Visitor<Unit> {
-                                override fun visitDisabled(
-                                    disabled: BetaContainerNetworkPolicyDisabled
-                                ) {
-                                    disabled.validate()
-                                }
-
-                                override fun visitAllowlist(
-                                    allowlist: BetaContainerNetworkPolicyAllowlist
-                                ) {
-                                    allowlist.validate()
-                                }
-                            }
-                        )
+                        when {
+                            disabled != null -> disabled.validate()
+                            allowlist != null -> allowlist.validate()
+                            else -> throw OpenAIInvalidDataException("Unknown NetworkPolicy")
+                        }
                         validated = true
                     }
 
@@ -5267,19 +5227,11 @@ private constructor(
                      */
                     @JvmSynthetic
                     internal fun validity(): Int =
-                        accept(
-                            object : Visitor<Int> {
-                                override fun visitDisabled(
-                                    disabled: BetaContainerNetworkPolicyDisabled
-                                ) = disabled.validity()
-
-                                override fun visitAllowlist(
-                                    allowlist: BetaContainerNetworkPolicyAllowlist
-                                ) = allowlist.validity()
-
-                                override fun unknown(json: JsonValue?) = 0
-                            }
-                        )
+                        when {
+                            disabled != null -> disabled.validity()
+                            allowlist != null -> allowlist.validity()
+                            else -> 0
+                        }
 
                     override fun equals(other: Any?): Boolean {
                         if (this === other) {
@@ -5356,7 +5308,7 @@ private constructor(
                                 "disabled" -> {
                                     return tryDeserialize(
                                             node,
-                                            jacksonTypeRef<BetaContainerNetworkPolicyDisabled>(),
+                                            BetaContainerNetworkPolicyDisabled::class.javaObjectType,
                                         )
                                         ?.let { NetworkPolicy(disabled = it, _json = json) }
                                         ?: NetworkPolicy(_json = json)
@@ -5364,7 +5316,8 @@ private constructor(
                                 "allowlist" -> {
                                     return tryDeserialize(
                                             node,
-                                            jacksonTypeRef<BetaContainerNetworkPolicyAllowlist>(),
+                                            BetaContainerNetworkPolicyAllowlist::class
+                                                .javaObjectType,
                                         )
                                         ?.let { NetworkPolicy(allowlist = it, _json = json) }
                                         ?: NetworkPolicy(_json = json)

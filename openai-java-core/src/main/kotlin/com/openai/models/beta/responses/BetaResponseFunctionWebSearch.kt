@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -694,21 +693,12 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitSearch(search: Search) {
-                        search.validate()
-                    }
-
-                    override fun visitOpenPage(openPage: OpenPage) {
-                        openPage.validate()
-                    }
-
-                    override fun visitFindInPage(findInPage: FindInPage) {
-                        findInPage.validate()
-                    }
-                }
-            )
+            when {
+                search != null -> search.validate()
+                openPage != null -> openPage.validate()
+                findInPage != null -> findInPage.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Action")
+            }
             validated = true
         }
 
@@ -728,17 +718,12 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitSearch(search: Search) = search.validity()
-
-                    override fun visitOpenPage(openPage: OpenPage) = openPage.validity()
-
-                    override fun visitFindInPage(findInPage: FindInPage) = findInPage.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                search != null -> search.validity()
+                openPage != null -> openPage.validity()
+                findInPage != null -> findInPage.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -814,17 +799,17 @@ private constructor(
 
                 when (type) {
                     "search" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Search>())?.let {
+                        return tryDeserialize(node, Search::class.javaObjectType)?.let {
                             Action(search = it, _json = json)
                         } ?: Action(_json = json)
                     }
                     "open_page" -> {
-                        return tryDeserialize(node, jacksonTypeRef<OpenPage>())?.let {
+                        return tryDeserialize(node, OpenPage::class.javaObjectType)?.let {
                             Action(openPage = it, _json = json)
                         } ?: Action(_json = json)
                     }
                     "find_in_page" -> {
-                        return tryDeserialize(node, jacksonTypeRef<FindInPage>())?.let {
+                        return tryDeserialize(node, FindInPage::class.javaObjectType)?.let {
                             Action(findInPage = it, _json = json)
                         } ?: Action(_json = json)
                     }
@@ -2233,17 +2218,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitText(text: TextResult) {
-                        text.validate()
-                    }
-
-                    override fun visitImage(image: ImageResult) {
-                        image.validate()
-                    }
-                }
-            )
+            when {
+                text != null -> text.validate()
+                image != null -> image.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Result")
+            }
             validated = true
         }
 
@@ -2263,15 +2242,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitText(text: TextResult) = text.validity()
-
-                    override fun visitImage(image: ImageResult) = image.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                text != null -> text.validity()
+                image != null -> image.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -2334,12 +2309,12 @@ private constructor(
 
                 when (type) {
                     "text_result" -> {
-                        return tryDeserialize(node, jacksonTypeRef<TextResult>())?.let {
+                        return tryDeserialize(node, TextResult::class.javaObjectType)?.let {
                             Result(text = it, _json = json)
                         } ?: Result(_json = json)
                     }
                     "image_result" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ImageResult>())?.let {
+                        return tryDeserialize(node, ImageResult::class.javaObjectType)?.let {
                             Result(image = it, _json = json)
                         } ?: Result(_json = json)
                     }

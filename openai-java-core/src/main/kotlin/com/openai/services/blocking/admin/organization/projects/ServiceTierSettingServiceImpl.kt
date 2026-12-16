@@ -67,7 +67,7 @@ class ServiceTierSettingServiceImpl internal constructor(private val clientOptio
             )
 
         private val retrieveHandler: Handler<ProjectServiceTierSettings> =
-            jsonHandler<ProjectServiceTierSettings>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectServiceTierSettings::class.javaObjectType)
 
         override fun retrieve(
             params: ServiceTierSettingRetrieveParams,
@@ -112,7 +112,7 @@ class ServiceTierSettingServiceImpl internal constructor(private val clientOptio
         }
 
         private val updateHandler: Handler<ProjectServiceTierSettings> =
-            jsonHandler<ProjectServiceTierSettings>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectServiceTierSettings::class.javaObjectType)
 
         override fun update(
             params: ServiceTierSettingUpdateParams,

@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -415,17 +414,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitFile(file: File) {
-                        file.validate()
-                    }
-
-                    override fun visitUrl(url: Url) {
-                        url.validate()
-                    }
-                }
-            )
+            when {
+                file != null -> file.validate()
+                url != null -> url.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Annotation")
+            }
             validated = true
         }
 
@@ -445,15 +438,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitFile(file: File) = file.validity()
-
-                    override fun visitUrl(url: Url) = url.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                file != null -> file.validity()
+                url != null -> url.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -522,12 +511,12 @@ private constructor(
 
                 when (type) {
                     "file" -> {
-                        return tryDeserialize(node, jacksonTypeRef<File>())?.let {
+                        return tryDeserialize(node, File::class.javaObjectType)?.let {
                             Annotation(file = it, _json = json)
                         } ?: Annotation(_json = json)
                     }
                     "url" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Url>())?.let {
+                        return tryDeserialize(node, Url::class.javaObjectType)?.let {
                             Annotation(url = it, _json = json)
                         } ?: Annotation(_json = json)
                     }

@@ -69,7 +69,10 @@ class RateLimitServiceImpl internal constructor(private val clientOptions: Clien
             )
 
         private val listRateLimitsHandler: Handler<RateLimitListRateLimitsPageResponse> =
-            jsonHandler<RateLimitListRateLimitsPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                RateLimitListRateLimitsPageResponse::class.javaObjectType,
+            )
 
         override fun listRateLimits(
             params: RateLimitListRateLimitsParams,
@@ -121,7 +124,7 @@ class RateLimitServiceImpl internal constructor(private val clientOptions: Clien
         }
 
         private val updateRateLimitHandler: Handler<ProjectRateLimit> =
-            jsonHandler<ProjectRateLimit>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectRateLimit::class.javaObjectType)
 
         override fun updateRateLimit(
             params: RateLimitUpdateRateLimitParams,

@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -667,17 +666,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitInputText(inputText: InputText) {
-                        inputText.validate()
-                    }
-
-                    override fun visitQuotedText(quotedText: QuotedText) {
-                        quotedText.validate()
-                    }
-                }
-            )
+            when {
+                inputText != null -> inputText.validate()
+                quotedText != null -> quotedText.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Content")
+            }
             validated = true
         }
 
@@ -697,15 +690,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitInputText(inputText: InputText) = inputText.validity()
-
-                    override fun visitQuotedText(quotedText: QuotedText) = quotedText.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                inputText != null -> inputText.validity()
+                quotedText != null -> quotedText.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -775,12 +764,12 @@ private constructor(
 
                 when (type) {
                     "input_text" -> {
-                        return tryDeserialize(node, jacksonTypeRef<InputText>())?.let {
+                        return tryDeserialize(node, InputText::class.javaObjectType)?.let {
                             Content(inputText = it, _json = json)
                         } ?: Content(_json = json)
                     }
                     "quoted_text" -> {
-                        return tryDeserialize(node, jacksonTypeRef<QuotedText>())?.let {
+                        return tryDeserialize(node, QuotedText::class.javaObjectType)?.let {
                             Content(quotedText = it, _json = json)
                         } ?: Content(_json = json)
                     }

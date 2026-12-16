@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -97,17 +96,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitPartialImage(partialImage: ImageEditPartialImageEvent) {
-                    partialImage.validate()
-                }
-
-                override fun visitCompleted(completed: ImageEditCompletedEvent) {
-                    completed.validate()
-                }
-            }
-        )
+        when {
+            partialImage != null -> partialImage.validate()
+            completed != null -> completed.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ImageEditStreamEvent")
+        }
         validated = true
     }
 
@@ -126,17 +119,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitPartialImage(partialImage: ImageEditPartialImageEvent) =
-                    partialImage.validity()
-
-                override fun visitCompleted(completed: ImageEditCompletedEvent) =
-                    completed.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            partialImage != null -> partialImage.validity()
+            completed != null -> completed.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -214,14 +201,14 @@ private constructor(
 
             when (type) {
                 "image_edit.partial_image" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ImageEditPartialImageEvent>())?.let {
-                        ImageEditStreamEvent(partialImage = it, _json = json)
-                    } ?: ImageEditStreamEvent(_json = json)
+                    return tryDeserialize(node, ImageEditPartialImageEvent::class.javaObjectType)
+                        ?.let { ImageEditStreamEvent(partialImage = it, _json = json) }
+                        ?: ImageEditStreamEvent(_json = json)
                 }
                 "image_edit.completed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ImageEditCompletedEvent>())?.let {
-                        ImageEditStreamEvent(completed = it, _json = json)
-                    } ?: ImageEditStreamEvent(_json = json)
+                    return tryDeserialize(node, ImageEditCompletedEvent::class.javaObjectType)
+                        ?.let { ImageEditStreamEvent(completed = it, _json = json) }
+                        ?: ImageEditStreamEvent(_json = json)
                 }
             }
 

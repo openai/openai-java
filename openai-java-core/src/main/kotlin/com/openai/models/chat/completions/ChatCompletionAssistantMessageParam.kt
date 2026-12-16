@@ -928,7 +928,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                            tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Content(text = it, _json = json)
                             },
                             tryDeserialize(
@@ -1054,17 +1054,14 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitText(text: ChatCompletionContentPartText) {
-                            text.validate()
-                        }
-
-                        override fun visitRefusal(refusal: ChatCompletionContentPartRefusal) {
-                            refusal.validate()
-                        }
-                    }
-                )
+                when {
+                    text != null -> text.validate()
+                    refusal != null -> refusal.validate()
+                    else ->
+                        throw OpenAIInvalidDataException(
+                            "Unknown ChatCompletionRequestAssistantMessageContentPart"
+                        )
+                }
                 validated = true
             }
 
@@ -1084,17 +1081,11 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitText(text: ChatCompletionContentPartText) =
-                            text.validity()
-
-                        override fun visitRefusal(refusal: ChatCompletionContentPartRefusal) =
-                            refusal.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    text != null -> text.validity()
+                    refusal != null -> refusal.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -1188,7 +1179,7 @@ private constructor(
                         "text" -> {
                             return tryDeserialize(
                                     node,
-                                    jacksonTypeRef<ChatCompletionContentPartText>(),
+                                    ChatCompletionContentPartText::class.javaObjectType,
                                 )
                                 ?.let {
                                     ChatCompletionRequestAssistantMessageContentPart(
@@ -1200,7 +1191,7 @@ private constructor(
                         "refusal" -> {
                             return tryDeserialize(
                                     node,
-                                    jacksonTypeRef<ChatCompletionContentPartRefusal>(),
+                                    ChatCompletionContentPartRefusal::class.javaObjectType,
                                 )
                                 ?.let {
                                     ChatCompletionRequestAssistantMessageContentPart(

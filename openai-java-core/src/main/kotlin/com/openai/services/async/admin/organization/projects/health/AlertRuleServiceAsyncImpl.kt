@@ -101,7 +101,7 @@ class AlertRuleServiceAsyncImpl internal constructor(private val clientOptions: 
             )
 
         private val createHandler: Handler<HealthAlertRule> =
-            jsonHandler<HealthAlertRule>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, HealthAlertRule::class.javaObjectType)
 
         override fun create(
             params: AlertRuleCreateParams,
@@ -151,7 +151,7 @@ class AlertRuleServiceAsyncImpl internal constructor(private val clientOptions: 
         }
 
         private val retrieveHandler: Handler<HealthAlertRule> =
-            jsonHandler<HealthAlertRule>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, HealthAlertRule::class.javaObjectType)
 
         override fun retrieve(
             params: AlertRuleRetrieveParams,
@@ -201,7 +201,7 @@ class AlertRuleServiceAsyncImpl internal constructor(private val clientOptions: 
         }
 
         private val updateHandler: Handler<HealthAlertRule> =
-            jsonHandler<HealthAlertRule>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, HealthAlertRule::class.javaObjectType)
 
         override fun update(
             params: AlertRuleUpdateParams,
@@ -252,7 +252,7 @@ class AlertRuleServiceAsyncImpl internal constructor(private val clientOptions: 
         }
 
         private val listHandler: Handler<AlertRuleListPageResponse> =
-            jsonHandler<AlertRuleListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AlertRuleListPageResponse::class.javaObjectType)
 
         override fun list(
             params: AlertRuleListParams,
@@ -309,7 +309,7 @@ class AlertRuleServiceAsyncImpl internal constructor(private val clientOptions: 
         }
 
         private val deleteHandler: Handler<DeletedHealthAlertRule> =
-            jsonHandler<DeletedHealthAlertRule>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, DeletedHealthAlertRule::class.javaObjectType)
 
         override fun delete(
             params: AlertRuleDeleteParams,

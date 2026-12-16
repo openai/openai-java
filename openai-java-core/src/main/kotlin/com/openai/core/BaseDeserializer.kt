@@ -28,6 +28,10 @@ abstract class BaseDeserializer<T : Any>(type: KClass<T>) :
 
     protected abstract fun ObjectCodec.deserialize(node: JsonNode): T
 
+    @JvmSynthetic
+    internal fun <T : Any> ObjectCodec.tryDeserialize(node: JsonNode, type: Class<T>): T? =
+        tryDeserialize(node, classTypeRef(type))
+
     protected fun <T> ObjectCodec.tryDeserialize(node: JsonNode, type: TypeReference<T>): T? =
         try {
             readValue(treeAsTokens(node), type)

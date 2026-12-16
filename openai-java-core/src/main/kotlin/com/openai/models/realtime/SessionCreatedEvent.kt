@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -405,22 +404,12 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitRealtimeSessionCreateRequest(
-                        realtimeSessionCreateRequest: RealtimeSessionCreateRequest
-                    ) {
-                        realtimeSessionCreateRequest.validate()
-                    }
-
-                    override fun visitRealtimeTranscriptionSessionCreateRequest(
-                        realtimeTranscriptionSessionCreateRequest:
-                            RealtimeTranscriptionSessionCreateRequest
-                    ) {
-                        realtimeTranscriptionSessionCreateRequest.validate()
-                    }
-                }
-            )
+            when {
+                realtimeSessionCreateRequest != null -> realtimeSessionCreateRequest.validate()
+                realtimeTranscriptionSessionCreateRequest != null ->
+                    realtimeTranscriptionSessionCreateRequest.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Session")
+            }
             validated = true
         }
 
@@ -440,20 +429,12 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitRealtimeSessionCreateRequest(
-                        realtimeSessionCreateRequest: RealtimeSessionCreateRequest
-                    ) = realtimeSessionCreateRequest.validity()
-
-                    override fun visitRealtimeTranscriptionSessionCreateRequest(
-                        realtimeTranscriptionSessionCreateRequest:
-                            RealtimeTranscriptionSessionCreateRequest
-                    ) = realtimeTranscriptionSessionCreateRequest.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                realtimeSessionCreateRequest != null -> realtimeSessionCreateRequest.validity()
+                realtimeTranscriptionSessionCreateRequest != null ->
+                    realtimeTranscriptionSessionCreateRequest.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -549,11 +530,11 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<RealtimeSessionCreateRequest>())
+                            tryDeserialize(node, RealtimeSessionCreateRequest::class.javaObjectType)
                                 ?.let { Session(realtimeSessionCreateRequest = it, _json = json) },
                             tryDeserialize(
                                     node,
-                                    jacksonTypeRef<RealtimeTranscriptionSessionCreateRequest>(),
+                                    RealtimeTranscriptionSessionCreateRequest::class.javaObjectType,
                                 )
                                 ?.let {
                                     Session(

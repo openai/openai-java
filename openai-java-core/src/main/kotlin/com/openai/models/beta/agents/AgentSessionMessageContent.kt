@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -117,21 +116,12 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitInputText(inputText: InputText) {
-                    inputText.validate()
-                }
-
-                override fun visitInputImage(inputImage: InputImage) {
-                    inputImage.validate()
-                }
-
-                override fun visitOutputText(outputText: OutputText) {
-                    outputText.validate()
-                }
-            }
-        )
+        when {
+            inputText != null -> inputText.validate()
+            inputImage != null -> inputImage.validate()
+            outputText != null -> outputText.validate()
+            else -> throw OpenAIInvalidDataException("Unknown AgentSessionMessageContent")
+        }
         validated = true
     }
 
@@ -150,17 +140,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitInputText(inputText: InputText) = inputText.validity()
-
-                override fun visitInputImage(inputImage: InputImage) = inputImage.validity()
-
-                override fun visitOutputText(outputText: OutputText) = outputText.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            inputText != null -> inputText.validity()
+            inputImage != null -> inputImage.validity()
+            outputText != null -> outputText.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -245,17 +230,17 @@ private constructor(
 
             when (type) {
                 "input_text" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InputText>())?.let {
+                    return tryDeserialize(node, InputText::class.javaObjectType)?.let {
                         AgentSessionMessageContent(inputText = it, _json = json)
                     } ?: AgentSessionMessageContent(_json = json)
                 }
                 "input_image" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InputImage>())?.let {
+                    return tryDeserialize(node, InputImage::class.javaObjectType)?.let {
                         AgentSessionMessageContent(inputImage = it, _json = json)
                     } ?: AgentSessionMessageContent(_json = json)
                 }
                 "output_text" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OutputText>())?.let {
+                    return tryDeserialize(node, OutputText::class.javaObjectType)?.let {
                         AgentSessionMessageContent(outputText = it, _json = json)
                     } ?: AgentSessionMessageContent(_json = json)
                 }

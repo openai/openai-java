@@ -743,13 +743,13 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                            tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Value(string = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<Double>())?.let {
+                            tryDeserialize(node, Double::class.javaObjectType)?.let {
                                 Value(number = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<Boolean>())?.let {
+                            tryDeserialize(node, Boolean::class.javaObjectType)?.let {
                                 Value(bool = it, _json = json)
                             },
                             tryDeserialize(node, jacksonTypeRef<List<ComparisonFilterValueItem>>())
@@ -867,13 +867,11 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitString(string: String) {}
-
-                        override fun visitNumber(number: Double) {}
-                    }
-                )
+                when {
+                    string != null -> {}
+                    number != null -> {}
+                    else -> throw OpenAIInvalidDataException("Unknown ComparisonFilterValueItem")
+                }
                 validated = true
             }
 
@@ -893,15 +891,11 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitString(string: String) = 1
-
-                        override fun visitNumber(number: Double) = 1
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    string != null -> 1
+                    number != null -> 1
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -968,10 +962,10 @@ private constructor(
 
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                tryDeserialize(node, String::class.javaObjectType)?.let {
                                     ComparisonFilterValueItem(string = it, _json = json)
                                 },
-                                tryDeserialize(node, jacksonTypeRef<Double>())?.let {
+                                tryDeserialize(node, Double::class.javaObjectType)?.let {
                                     ComparisonFilterValueItem(number = it, _json = json)
                                 },
                             )

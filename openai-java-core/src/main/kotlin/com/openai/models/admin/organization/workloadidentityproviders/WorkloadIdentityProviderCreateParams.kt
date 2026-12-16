@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -1393,17 +1392,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitDiscovery(discovery: Discovery) {
-                        discovery.validate()
-                    }
-
-                    override fun visitUploadedJwks(uploadedJwks: UploadedJwks) {
-                        uploadedJwks.validate()
-                    }
-                }
-            )
+            when {
+                discovery != null -> discovery.validate()
+                uploadedJwks != null -> uploadedJwks.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Verification")
+            }
             validated = true
         }
 
@@ -1423,16 +1416,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitDiscovery(discovery: Discovery) = discovery.validity()
-
-                    override fun visitUploadedJwks(uploadedJwks: UploadedJwks) =
-                        uploadedJwks.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                discovery != null -> discovery.validity()
+                uploadedJwks != null -> uploadedJwks.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -1502,12 +1490,12 @@ private constructor(
 
                 when (type) {
                     "discovery" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Discovery>())?.let {
+                        return tryDeserialize(node, Discovery::class.javaObjectType)?.let {
                             Verification(discovery = it, _json = json)
                         } ?: Verification(_json = json)
                     }
                     "uploaded_jwks" -> {
-                        return tryDeserialize(node, jacksonTypeRef<UploadedJwks>())?.let {
+                        return tryDeserialize(node, UploadedJwks::class.javaObjectType)?.let {
                             Verification(uploadedJwks = it, _json = json)
                         } ?: Verification(_json = json)
                     }

@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -270,17 +269,17 @@ private constructor(
 
             when (type) {
                 "none" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                    return tryDeserialize(node, JsonValue::class.javaObjectType)
                         ?.let { McpOAuthTokenEndpointAuth(none = it, _json = json) }
                         ?.takeIf { it.isValid() } ?: McpOAuthTokenEndpointAuth(_json = json)
                 }
                 "client_secret_basic" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                    return tryDeserialize(node, JsonValue::class.javaObjectType)
                         ?.let { McpOAuthTokenEndpointAuth(clientSecretBasic = it, _json = json) }
                         ?.takeIf { it.isValid() } ?: McpOAuthTokenEndpointAuth(_json = json)
                 }
                 "client_secret_post" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                    return tryDeserialize(node, JsonValue::class.javaObjectType)
                         ?.let { McpOAuthTokenEndpointAuth(clientSecretPost = it, _json = json) }
                         ?.takeIf { it.isValid() } ?: McpOAuthTokenEndpointAuth(_json = json)
                 }

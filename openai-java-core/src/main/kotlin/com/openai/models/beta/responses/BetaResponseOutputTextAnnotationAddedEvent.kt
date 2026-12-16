@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -660,27 +659,13 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitFileCitation(fileCitation: FileCitation) {
-                        fileCitation.validate()
-                    }
-
-                    override fun visitUrlCitation(urlCitation: UrlCitation) {
-                        urlCitation.validate()
-                    }
-
-                    override fun visitContainerFileCitation(
-                        containerFileCitation: ContainerFileCitation
-                    ) {
-                        containerFileCitation.validate()
-                    }
-
-                    override fun visitFilePath(filePath: FilePath) {
-                        filePath.validate()
-                    }
-                }
-            )
+            when {
+                fileCitation != null -> fileCitation.validate()
+                urlCitation != null -> urlCitation.validate()
+                containerFileCitation != null -> containerFileCitation.validate()
+                filePath != null -> filePath.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Annotation")
+            }
             validated = true
         }
 
@@ -700,22 +685,13 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitFileCitation(fileCitation: FileCitation) =
-                        fileCitation.validity()
-
-                    override fun visitUrlCitation(urlCitation: UrlCitation) = urlCitation.validity()
-
-                    override fun visitContainerFileCitation(
-                        containerFileCitation: ContainerFileCitation
-                    ) = containerFileCitation.validity()
-
-                    override fun visitFilePath(filePath: FilePath) = filePath.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                fileCitation != null -> fileCitation.validity()
+                urlCitation != null -> urlCitation.validity()
+                containerFileCitation != null -> containerFileCitation.validity()
+                filePath != null -> filePath.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -818,22 +794,22 @@ private constructor(
 
                 when (type) {
                     "file_citation" -> {
-                        return tryDeserialize(node, jacksonTypeRef<FileCitation>())?.let {
+                        return tryDeserialize(node, FileCitation::class.javaObjectType)?.let {
                             Annotation(fileCitation = it, _json = json)
                         } ?: Annotation(_json = json)
                     }
                     "url_citation" -> {
-                        return tryDeserialize(node, jacksonTypeRef<UrlCitation>())?.let {
+                        return tryDeserialize(node, UrlCitation::class.javaObjectType)?.let {
                             Annotation(urlCitation = it, _json = json)
                         } ?: Annotation(_json = json)
                     }
                     "container_file_citation" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ContainerFileCitation>())?.let {
-                            Annotation(containerFileCitation = it, _json = json)
-                        } ?: Annotation(_json = json)
+                        return tryDeserialize(node, ContainerFileCitation::class.javaObjectType)
+                            ?.let { Annotation(containerFileCitation = it, _json = json) }
+                            ?: Annotation(_json = json)
                     }
                     "file_path" -> {
-                        return tryDeserialize(node, jacksonTypeRef<FilePath>())?.let {
+                        return tryDeserialize(node, FilePath::class.javaObjectType)?.let {
                             Annotation(filePath = it, _json = json)
                         } ?: Annotation(_json = json)
                     }

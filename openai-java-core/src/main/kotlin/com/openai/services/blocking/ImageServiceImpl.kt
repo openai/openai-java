@@ -101,7 +101,7 @@ class ImageServiceImpl internal constructor(private val clientOptions: ClientOpt
             )
 
         private val createVariationHandler: Handler<ImagesResponse> =
-            jsonHandler<ImagesResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ImagesResponse::class.javaObjectType)
 
         @Deprecated("deprecated")
         override fun createVariation(
@@ -140,7 +140,7 @@ class ImageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val editHandler: Handler<ImagesResponse> =
-            jsonHandler<ImagesResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ImagesResponse::class.javaObjectType)
 
         override fun edit(
             params: ImageEditParams,
@@ -231,7 +231,7 @@ class ImageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val generateHandler: Handler<ImagesResponse> =
-            jsonHandler<ImagesResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ImagesResponse::class.javaObjectType)
 
         override fun generate(
             params: ImageGenerateParams,

@@ -5565,17 +5565,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitId(id: String) {}
-
-                    override fun visitBetaResponseConversationParam(
-                        betaResponseConversationParam: BetaResponseConversationParam
-                    ) {
-                        betaResponseConversationParam.validate()
-                    }
-                }
-            )
+            when {
+                id != null -> {}
+                betaResponseConversationParam != null -> betaResponseConversationParam.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Conversation")
+            }
             validated = true
         }
 
@@ -5595,17 +5589,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitId(id: String) = 1
-
-                    override fun visitBetaResponseConversationParam(
-                        betaResponseConversationParam: BetaResponseConversationParam
-                    ) = betaResponseConversationParam.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                id != null -> 1
+                betaResponseConversationParam != null -> betaResponseConversationParam.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -5681,11 +5669,14 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<BetaResponseConversationParam>())
+                            tryDeserialize(
+                                    node,
+                                    BetaResponseConversationParam::class.javaObjectType,
+                                )
                                 ?.let {
                                     Conversation(betaResponseConversationParam = it, _json = json)
                                 },
-                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                            tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Conversation(id = it, _json = json)
                             },
                         )
@@ -6350,7 +6341,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                            tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Input(text = it, _json = json)
                             },
                             tryDeserialize(node, jacksonTypeRef<List<BetaResponseInputItem>>())
@@ -13368,7 +13359,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let {
                                     ToolChoice(
                                         betaSpecificProgrammaticToolCallingParam = it,
@@ -13376,28 +13367,26 @@ private constructor(
                                     )
                                 }
                                 ?.takeIf { it.isValid() },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceOptions>())?.let {
+                            tryDeserialize(node, BetaToolChoiceOptions::class.javaObjectType)?.let {
                                 ToolChoice(betaToolChoiceOptions = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceAllowed>())?.let {
+                            tryDeserialize(node, BetaToolChoiceAllowed::class.javaObjectType)?.let {
                                 ToolChoice(betaToolChoiceAllowed = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceTypes>())?.let {
+                            tryDeserialize(node, BetaToolChoiceTypes::class.javaObjectType)?.let {
                                 ToolChoice(betaToolChoiceTypes = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceFunction>())?.let {
-                                ToolChoice(betaToolChoiceFunction = it, _json = json)
-                            },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceMcp>())?.let {
+                            tryDeserialize(node, BetaToolChoiceFunction::class.javaObjectType)
+                                ?.let { ToolChoice(betaToolChoiceFunction = it, _json = json) },
+                            tryDeserialize(node, BetaToolChoiceMcp::class.javaObjectType)?.let {
                                 ToolChoice(betaToolChoiceMcp = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceCustom>())?.let {
+                            tryDeserialize(node, BetaToolChoiceCustom::class.javaObjectType)?.let {
                                 ToolChoice(betaToolChoiceCustom = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceApplyPatch>())?.let {
-                                ToolChoice(betaToolChoiceApplyPatch = it, _json = json)
-                            },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceShell>())?.let {
+                            tryDeserialize(node, BetaToolChoiceApplyPatch::class.javaObjectType)
+                                ?.let { ToolChoice(betaToolChoiceApplyPatch = it, _json = json) },
+                            tryDeserialize(node, BetaToolChoiceShell::class.javaObjectType)?.let {
                                 ToolChoice(betaToolChoiceShell = it, _json = json)
                             },
                         )

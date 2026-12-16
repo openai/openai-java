@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -928,27 +927,27 @@ private constructor(
 
                 when (type) {
                     "aws" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Aws>())?.let {
+                        return tryDeserialize(node, Aws::class.javaObjectType)?.let {
                             Provider(aws = it, _json = json)
                         } ?: Provider(_json = json)
                     }
                     "azure" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Azure>())?.let {
+                        return tryDeserialize(node, Azure::class.javaObjectType)?.let {
                             Provider(azure = it, _json = json)
                         } ?: Provider(_json = json)
                     }
                     "gcp" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Gcp>())?.let {
+                        return tryDeserialize(node, Gcp::class.javaObjectType)?.let {
                             Provider(gcp = it, _json = json)
                         } ?: Provider(_json = json)
                     }
                     "oci" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Oci>())?.let {
+                        return tryDeserialize(node, Oci::class.javaObjectType)?.let {
                             Provider(oci = it, _json = json)
                         } ?: Provider(_json = json)
                     }
                     "custom_endpoint" -> {
-                        return tryDeserialize(node, jacksonTypeRef<CustomEndpoint>())?.let {
+                        return tryDeserialize(node, CustomEndpoint::class.javaObjectType)?.let {
                             Provider(customEndpoint = it, _json = json)
                         } ?: Provider(_json = json)
                     }

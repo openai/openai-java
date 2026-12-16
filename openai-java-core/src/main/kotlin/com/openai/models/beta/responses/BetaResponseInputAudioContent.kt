@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -123,21 +122,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitBetaResponseInputAudioUrl(
-                    betaResponseInputAudioUrl: BetaResponseInputAudioUrl
-                ) {
-                    betaResponseInputAudioUrl.validate()
-                }
-
-                override fun visitBetaResponseInputAudioFile(
-                    betaResponseInputAudioFile: BetaResponseInputAudioFile
-                ) {
-                    betaResponseInputAudioFile.validate()
-                }
-            }
-        )
+        when {
+            betaResponseInputAudioUrl != null -> betaResponseInputAudioUrl.validate()
+            betaResponseInputAudioFile != null -> betaResponseInputAudioFile.validate()
+            else -> throw OpenAIInvalidDataException("Unknown BetaResponseInputAudioContent")
+        }
         validated = true
     }
 
@@ -156,19 +145,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitBetaResponseInputAudioUrl(
-                    betaResponseInputAudioUrl: BetaResponseInputAudioUrl
-                ) = betaResponseInputAudioUrl.validity()
-
-                override fun visitBetaResponseInputAudioFile(
-                    betaResponseInputAudioFile: BetaResponseInputAudioFile
-                ) = betaResponseInputAudioFile.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            betaResponseInputAudioUrl != null -> betaResponseInputAudioUrl.validity()
+            betaResponseInputAudioFile != null -> betaResponseInputAudioFile.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -272,18 +253,19 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<BetaResponseInputAudioUrl>())?.let {
+                        tryDeserialize(node, BetaResponseInputAudioUrl::class.javaObjectType)?.let {
                             BetaResponseInputAudioContent(
                                 betaResponseInputAudioUrl = it,
                                 _json = json,
                             )
                         },
-                        tryDeserialize(node, jacksonTypeRef<BetaResponseInputAudioFile>())?.let {
-                            BetaResponseInputAudioContent(
-                                betaResponseInputAudioFile = it,
-                                _json = json,
-                            )
-                        },
+                        tryDeserialize(node, BetaResponseInputAudioFile::class.javaObjectType)
+                            ?.let {
+                                BetaResponseInputAudioContent(
+                                    betaResponseInputAudioFile = it,
+                                    _json = json,
+                                )
+                            },
                     )
                     .filterNotNull()
                     .allMaxBy { it.validity() }

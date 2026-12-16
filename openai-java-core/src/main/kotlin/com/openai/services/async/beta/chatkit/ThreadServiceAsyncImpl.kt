@@ -100,7 +100,7 @@ class ThreadServiceAsyncImpl internal constructor(private val clientOptions: Cli
             )
 
         private val retrieveHandler: Handler<ChatKitThread> =
-            jsonHandler<ChatKitThread>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ChatKitThread::class.javaObjectType)
 
         override fun retrieve(
             params: ThreadRetrieveParams,
@@ -144,7 +144,7 @@ class ThreadServiceAsyncImpl internal constructor(private val clientOptions: Cli
         }
 
         private val listHandler: Handler<ThreadListPageResponse> =
-            jsonHandler<ThreadListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ThreadListPageResponse::class.javaObjectType)
 
         override fun list(
             params: ThreadListParams,
@@ -193,7 +193,7 @@ class ThreadServiceAsyncImpl internal constructor(private val clientOptions: Cli
         }
 
         private val deleteHandler: Handler<ThreadDeleteResponse> =
-            jsonHandler<ThreadDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ThreadDeleteResponse::class.javaObjectType)
 
         override fun delete(
             params: ThreadDeleteParams,
@@ -238,7 +238,7 @@ class ThreadServiceAsyncImpl internal constructor(private val clientOptions: Cli
         }
 
         private val listItemsHandler: Handler<ChatKitThreadItemList> =
-            jsonHandler<ChatKitThreadItemList>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ChatKitThreadItemList::class.javaObjectType)
 
         override fun listItems(
             params: ThreadListItemsParams,

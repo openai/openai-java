@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -543,39 +542,15 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitChatKitUserMessage(
-                        chatkitUserMessage: ChatKitThreadUserMessageItem
-                    ) {
-                        chatkitUserMessage.validate()
-                    }
-
-                    override fun visitChatKitAssistantMessage(
-                        chatkitAssistantMessage: ChatKitThreadAssistantMessageItem
-                    ) {
-                        chatkitAssistantMessage.validate()
-                    }
-
-                    override fun visitChatKitWidget(chatkitWidget: ChatKitWidgetItem) {
-                        chatkitWidget.validate()
-                    }
-
-                    override fun visitChatKitClientToolCall(
-                        chatkitClientToolCall: ChatKitClientToolCall
-                    ) {
-                        chatkitClientToolCall.validate()
-                    }
-
-                    override fun visitChatKitTask(chatkitTask: ChatKitTask) {
-                        chatkitTask.validate()
-                    }
-
-                    override fun visitChatKitTaskGroup(chatkitTaskGroup: ChatKitTaskGroup) {
-                        chatkitTaskGroup.validate()
-                    }
-                }
-            )
+            when {
+                chatkitUserMessage != null -> chatkitUserMessage.validate()
+                chatkitAssistantMessage != null -> chatkitAssistantMessage.validate()
+                chatkitWidget != null -> chatkitWidget.validate()
+                chatkitClientToolCall != null -> chatkitClientToolCall.validate()
+                chatkitTask != null -> chatkitTask.validate()
+                chatkitTaskGroup != null -> chatkitTaskGroup.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Data")
+            }
             validated = true
         }
 
@@ -595,31 +570,15 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitChatKitUserMessage(
-                        chatkitUserMessage: ChatKitThreadUserMessageItem
-                    ) = chatkitUserMessage.validity()
-
-                    override fun visitChatKitAssistantMessage(
-                        chatkitAssistantMessage: ChatKitThreadAssistantMessageItem
-                    ) = chatkitAssistantMessage.validity()
-
-                    override fun visitChatKitWidget(chatkitWidget: ChatKitWidgetItem) =
-                        chatkitWidget.validity()
-
-                    override fun visitChatKitClientToolCall(
-                        chatkitClientToolCall: ChatKitClientToolCall
-                    ) = chatkitClientToolCall.validity()
-
-                    override fun visitChatKitTask(chatkitTask: ChatKitTask) = chatkitTask.validity()
-
-                    override fun visitChatKitTaskGroup(chatkitTaskGroup: ChatKitTaskGroup) =
-                        chatkitTaskGroup.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                chatkitUserMessage != null -> chatkitUserMessage.validity()
+                chatkitAssistantMessage != null -> chatkitAssistantMessage.validity()
+                chatkitWidget != null -> chatkitWidget.validity()
+                chatkitClientToolCall != null -> chatkitClientToolCall.validity()
+                chatkitTask != null -> chatkitTask.validity()
+                chatkitTaskGroup != null -> chatkitTaskGroup.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -759,35 +718,38 @@ private constructor(
 
                 when (type) {
                     "chatkit.user_message" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ChatKitThreadUserMessageItem>())
+                        return tryDeserialize(
+                                node,
+                                ChatKitThreadUserMessageItem::class.javaObjectType,
+                            )
                             ?.let { Data(chatkitUserMessage = it, _json = json) }
                             ?: Data(_json = json)
                     }
                     "chatkit.assistant_message" -> {
                         return tryDeserialize(
                                 node,
-                                jacksonTypeRef<ChatKitThreadAssistantMessageItem>(),
+                                ChatKitThreadAssistantMessageItem::class.javaObjectType,
                             )
                             ?.let { Data(chatkitAssistantMessage = it, _json = json) }
                             ?: Data(_json = json)
                     }
                     "chatkit.widget" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ChatKitWidgetItem>())?.let {
+                        return tryDeserialize(node, ChatKitWidgetItem::class.javaObjectType)?.let {
                             Data(chatkitWidget = it, _json = json)
                         } ?: Data(_json = json)
                     }
                     "chatkit.client_tool_call" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ChatKitClientToolCall>())?.let {
-                            Data(chatkitClientToolCall = it, _json = json)
-                        } ?: Data(_json = json)
+                        return tryDeserialize(node, ChatKitClientToolCall::class.javaObjectType)
+                            ?.let { Data(chatkitClientToolCall = it, _json = json) }
+                            ?: Data(_json = json)
                     }
                     "chatkit.task" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ChatKitTask>())?.let {
+                        return tryDeserialize(node, ChatKitTask::class.javaObjectType)?.let {
                             Data(chatkitTask = it, _json = json)
                         } ?: Data(_json = json)
                     }
                     "chatkit.task_group" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ChatKitTaskGroup>())?.let {
+                        return tryDeserialize(node, ChatKitTaskGroup::class.javaObjectType)?.let {
                             Data(chatkitTaskGroup = it, _json = json)
                         } ?: Data(_json = json)
                     }

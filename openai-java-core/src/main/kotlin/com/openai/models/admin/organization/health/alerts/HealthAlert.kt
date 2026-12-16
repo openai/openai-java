@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -1103,29 +1102,13 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitErrorRate(errorRate: ErrorRate) {
-                        errorRate.validate()
-                    }
-
-                    override fun visitPromptCacheHitRate(promptCacheHitRate: PromptCacheHitRate) {
-                        promptCacheHitRate.validate()
-                    }
-
-                    override fun visitRateLimitUtilization(
-                        rateLimitUtilization: RateLimitUtilization
-                    ) {
-                        rateLimitUtilization.validate()
-                    }
-
-                    override fun visitServiceTierFallbackRate(
-                        serviceTierFallbackRate: ServiceTierFallbackRate
-                    ) {
-                        serviceTierFallbackRate.validate()
-                    }
-                }
-            )
+            when {
+                errorRate != null -> errorRate.validate()
+                promptCacheHitRate != null -> promptCacheHitRate.validate()
+                rateLimitUtilization != null -> rateLimitUtilization.validate()
+                serviceTierFallbackRate != null -> serviceTierFallbackRate.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Measurement")
+            }
             validated = true
         }
 
@@ -1145,24 +1128,13 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitErrorRate(errorRate: ErrorRate) = errorRate.validity()
-
-                    override fun visitPromptCacheHitRate(promptCacheHitRate: PromptCacheHitRate) =
-                        promptCacheHitRate.validity()
-
-                    override fun visitRateLimitUtilization(
-                        rateLimitUtilization: RateLimitUtilization
-                    ) = rateLimitUtilization.validity()
-
-                    override fun visitServiceTierFallbackRate(
-                        serviceTierFallbackRate: ServiceTierFallbackRate
-                    ) = serviceTierFallbackRate.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                errorRate != null -> errorRate.validity()
+                promptCacheHitRate != null -> promptCacheHitRate.validity()
+                rateLimitUtilization != null -> rateLimitUtilization.validity()
+                serviceTierFallbackRate != null -> serviceTierFallbackRate.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -1268,22 +1240,22 @@ private constructor(
 
                 when (type) {
                     "error_rate" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ErrorRate>())?.let {
+                        return tryDeserialize(node, ErrorRate::class.javaObjectType)?.let {
                             Measurement(errorRate = it, _json = json)
                         } ?: Measurement(_json = json)
                     }
                     "prompt_cache_hit_rate" -> {
-                        return tryDeserialize(node, jacksonTypeRef<PromptCacheHitRate>())?.let {
+                        return tryDeserialize(node, PromptCacheHitRate::class.javaObjectType)?.let {
                             Measurement(promptCacheHitRate = it, _json = json)
                         } ?: Measurement(_json = json)
                     }
                     "rate_limit_utilization" -> {
-                        return tryDeserialize(node, jacksonTypeRef<RateLimitUtilization>())?.let {
-                            Measurement(rateLimitUtilization = it, _json = json)
-                        } ?: Measurement(_json = json)
+                        return tryDeserialize(node, RateLimitUtilization::class.javaObjectType)
+                            ?.let { Measurement(rateLimitUtilization = it, _json = json) }
+                            ?: Measurement(_json = json)
                     }
                     "service_tier_fallback_rate" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ServiceTierFallbackRate>())
+                        return tryDeserialize(node, ServiceTierFallbackRate::class.javaObjectType)
                             ?.let { Measurement(serviceTierFallbackRate = it, _json = json) }
                             ?: Measurement(_json = json)
                     }

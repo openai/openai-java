@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -106,17 +105,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitAuto(auto: AutoFileChunkingStrategyParam) {
-                    auto.validate()
-                }
-
-                override fun visitStatic(static_: StaticFileChunkingStrategyObjectParam) {
-                    static_.validate()
-                }
-            }
-        )
+        when {
+            auto != null -> auto.validate()
+            static_ != null -> static_.validate()
+            else -> throw OpenAIInvalidDataException("Unknown FileChunkingStrategyParam")
+        }
         validated = true
     }
 
@@ -135,16 +128,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitAuto(auto: AutoFileChunkingStrategyParam) = auto.validity()
-
-                override fun visitStatic(static_: StaticFileChunkingStrategyObjectParam) =
-                    static_.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            auto != null -> auto.validity()
+            static_ != null -> static_.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -225,14 +213,14 @@ private constructor(
 
             when (type) {
                 "auto" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AutoFileChunkingStrategyParam>())
+                    return tryDeserialize(node, AutoFileChunkingStrategyParam::class.javaObjectType)
                         ?.let { FileChunkingStrategyParam(auto = it, _json = json) }
                         ?: FileChunkingStrategyParam(_json = json)
                 }
                 "static" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<StaticFileChunkingStrategyObjectParam>(),
+                            StaticFileChunkingStrategyObjectParam::class.javaObjectType,
                         )
                         ?.let { FileChunkingStrategyParam(static_ = it, _json = json) }
                         ?: FileChunkingStrategyParam(_json = json)

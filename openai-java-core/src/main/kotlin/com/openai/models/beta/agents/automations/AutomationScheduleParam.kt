@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -104,17 +103,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitPeriodic(periodic: Periodic) {
-                    periodic.validate()
-                }
-
-                override fun visitOnce(once: Once) {
-                    once.validate()
-                }
-            }
-        )
+        when {
+            periodic != null -> periodic.validate()
+            once != null -> once.validate()
+            else -> throw OpenAIInvalidDataException("Unknown AutomationScheduleParam")
+        }
         validated = true
     }
 
@@ -133,15 +126,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitPeriodic(periodic: Periodic) = periodic.validity()
-
-                override fun visitOnce(once: Once) = once.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            periodic != null -> periodic.validity()
+            once != null -> once.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -208,12 +197,12 @@ private constructor(
 
             when (type) {
                 "periodic" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Periodic>())?.let {
+                    return tryDeserialize(node, Periodic::class.javaObjectType)?.let {
                         AutomationScheduleParam(periodic = it, _json = json)
                     } ?: AutomationScheduleParam(_json = json)
                 }
                 "once" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Once>())?.let {
+                    return tryDeserialize(node, Once::class.javaObjectType)?.let {
                         AutomationScheduleParam(once = it, _json = json)
                     } ?: AutomationScheduleParam(_json = json)
                 }

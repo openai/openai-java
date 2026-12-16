@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -533,187 +532,42 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitAgentEnvironmentExpired(
-                    agentEnvironmentExpired: AgentEnvironmentExpiredWebhookEvent
-                ) {
-                    agentEnvironmentExpired.validate()
-                }
-
-                override fun visitAgentEnvironmentFailed(
-                    agentEnvironmentFailed: AgentEnvironmentFailedWebhookEvent
-                ) {
-                    agentEnvironmentFailed.validate()
-                }
-
-                override fun visitAgentEnvironmentReady(
-                    agentEnvironmentReady: AgentEnvironmentReadyWebhookEvent
-                ) {
-                    agentEnvironmentReady.validate()
-                }
-
-                override fun visitAgentEnvironmentSuspended(
-                    agentEnvironmentSuspended: AgentEnvironmentSuspendedWebhookEvent
-                ) {
-                    agentEnvironmentSuspended.validate()
-                }
-
-                override fun visitAgentSessionActionRequired(
-                    agentSessionActionRequired: AgentSessionActionRequiredWebhookEvent
-                ) {
-                    agentSessionActionRequired.validate()
-                }
-
-                override fun visitAgentSessionCreated(
-                    agentSessionCreated: AgentSessionCreatedWebhookEvent
-                ) {
-                    agentSessionCreated.validate()
-                }
-
-                override fun visitAgentSessionFailed(
-                    agentSessionFailed: AgentSessionFailedWebhookEvent
-                ) {
-                    agentSessionFailed.validate()
-                }
-
-                override fun visitAgentSessionIdle(agentSessionIdle: AgentSessionIdleWebhookEvent) {
-                    agentSessionIdle.validate()
-                }
-
-                override fun visitAgentSessionInProgress(
-                    agentSessionInProgress: AgentSessionInProgressWebhookEvent
-                ) {
-                    agentSessionInProgress.validate()
-                }
-
-                override fun visitBatchCancelled(batchCancelled: BatchCancelledWebhookEvent) {
-                    batchCancelled.validate()
-                }
-
-                override fun visitBatchCompleted(batchCompleted: BatchCompletedWebhookEvent) {
-                    batchCompleted.validate()
-                }
-
-                override fun visitBatchExpired(batchExpired: BatchExpiredWebhookEvent) {
-                    batchExpired.validate()
-                }
-
-                override fun visitBatchFailed(batchFailed: BatchFailedWebhookEvent) {
-                    batchFailed.validate()
-                }
-
-                override fun visitEvalRunCanceled(evalRunCanceled: EvalRunCanceledWebhookEvent) {
-                    evalRunCanceled.validate()
-                }
-
-                override fun visitEvalRunFailed(evalRunFailed: EvalRunFailedWebhookEvent) {
-                    evalRunFailed.validate()
-                }
-
-                override fun visitEvalRunSucceeded(evalRunSucceeded: EvalRunSucceededWebhookEvent) {
-                    evalRunSucceeded.validate()
-                }
-
-                override fun visitFineTuningJobCancelled(
-                    fineTuningJobCancelled: FineTuningJobCancelledWebhookEvent
-                ) {
-                    fineTuningJobCancelled.validate()
-                }
-
-                override fun visitFineTuningJobFailed(
-                    fineTuningJobFailed: FineTuningJobFailedWebhookEvent
-                ) {
-                    fineTuningJobFailed.validate()
-                }
-
-                override fun visitFineTuningJobSucceeded(
-                    fineTuningJobSucceeded: FineTuningJobSucceededWebhookEvent
-                ) {
-                    fineTuningJobSucceeded.validate()
-                }
-
-                override fun visitLiveCallIncoming(liveCallIncoming: LiveCallIncomingWebhookEvent) {
-                    liveCallIncoming.validate()
-                }
-
-                override fun visitLiveTransportConnected(
-                    liveTransportConnected: LiveTransportConnectedWebhookEvent
-                ) {
-                    liveTransportConnected.validate()
-                }
-
-                override fun visitLiveTransportIncoming(
-                    liveTransportIncoming: LiveTransportIncomingWebhookEvent
-                ) {
-                    liveTransportIncoming.validate()
-                }
-
-                override fun visitRealtimeCallIncoming(
-                    realtimeCallIncoming: RealtimeCallIncomingWebhookEvent
-                ) {
-                    realtimeCallIncoming.validate()
-                }
-
-                override fun visitResponseCancelled(
-                    responseCancelled: ResponseCancelledWebhookEvent
-                ) {
-                    responseCancelled.validate()
-                }
-
-                override fun visitResponseCompleted(
-                    responseCompleted: ResponseCompletedWebhookEvent
-                ) {
-                    responseCompleted.validate()
-                }
-
-                override fun visitResponseFailed(responseFailed: ResponseFailedWebhookEvent) {
-                    responseFailed.validate()
-                }
-
-                override fun visitResponseIncomplete(
-                    responseIncomplete: ResponseIncompleteWebhookEvent
-                ) {
-                    responseIncomplete.validate()
-                }
-
-                override fun visitSafetyAlertCreated(
-                    safetyAlertCreated: SafetyAlertCreatedWebhookEvent
-                ) {
-                    safetyAlertCreated.validate()
-                }
-
-                override fun visitSafetyDeactivationIssued(
-                    safetyDeactivationIssued: SafetyDeactivationIssuedWebhookEvent
-                ) {
-                    safetyDeactivationIssued.validate()
-                }
-
-                override fun visitSafetyOrgAlertCreated(
-                    safetyOrgAlertCreated: SafetyOrgAlertCreatedWebhookEvent
-                ) {
-                    safetyOrgAlertCreated.validate()
-                }
-
-                override fun visitSafetyWarningIssued(
-                    safetyWarningIssued: SafetyWarningIssuedWebhookEvent
-                ) {
-                    safetyWarningIssued.validate()
-                }
-
-                override fun visitHealthAlertResolved(
-                    healthAlertResolved: HealthAlertResolvedWebhookEvent
-                ) {
-                    healthAlertResolved.validate()
-                }
-
-                override fun visitHealthAlertTriggered(
-                    healthAlertTriggered: HealthAlertTriggeredWebhookEvent
-                ) {
-                    healthAlertTriggered.validate()
-                }
-            }
-        )
+        when {
+            agentEnvironmentExpired != null -> agentEnvironmentExpired.validate()
+            agentEnvironmentFailed != null -> agentEnvironmentFailed.validate()
+            agentEnvironmentReady != null -> agentEnvironmentReady.validate()
+            agentEnvironmentSuspended != null -> agentEnvironmentSuspended.validate()
+            agentSessionActionRequired != null -> agentSessionActionRequired.validate()
+            agentSessionCreated != null -> agentSessionCreated.validate()
+            agentSessionFailed != null -> agentSessionFailed.validate()
+            agentSessionIdle != null -> agentSessionIdle.validate()
+            agentSessionInProgress != null -> agentSessionInProgress.validate()
+            batchCancelled != null -> batchCancelled.validate()
+            batchCompleted != null -> batchCompleted.validate()
+            batchExpired != null -> batchExpired.validate()
+            batchFailed != null -> batchFailed.validate()
+            evalRunCanceled != null -> evalRunCanceled.validate()
+            evalRunFailed != null -> evalRunFailed.validate()
+            evalRunSucceeded != null -> evalRunSucceeded.validate()
+            fineTuningJobCancelled != null -> fineTuningJobCancelled.validate()
+            fineTuningJobFailed != null -> fineTuningJobFailed.validate()
+            fineTuningJobSucceeded != null -> fineTuningJobSucceeded.validate()
+            liveCallIncoming != null -> liveCallIncoming.validate()
+            liveTransportConnected != null -> liveTransportConnected.validate()
+            liveTransportIncoming != null -> liveTransportIncoming.validate()
+            realtimeCallIncoming != null -> realtimeCallIncoming.validate()
+            responseCancelled != null -> responseCancelled.validate()
+            responseCompleted != null -> responseCompleted.validate()
+            responseFailed != null -> responseFailed.validate()
+            responseIncomplete != null -> responseIncomplete.validate()
+            safetyAlertCreated != null -> safetyAlertCreated.validate()
+            safetyDeactivationIssued != null -> safetyDeactivationIssued.validate()
+            safetyOrgAlertCreated != null -> safetyOrgAlertCreated.validate()
+            safetyWarningIssued != null -> safetyWarningIssued.validate()
+            healthAlertResolved != null -> healthAlertResolved.validate()
+            healthAlertTriggered != null -> healthAlertTriggered.validate()
+            else -> throw OpenAIInvalidDataException("Unknown UnwrapWebhookEvent")
+        }
         validated = true
     }
 
@@ -732,133 +586,42 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitAgentEnvironmentExpired(
-                    agentEnvironmentExpired: AgentEnvironmentExpiredWebhookEvent
-                ) = agentEnvironmentExpired.validity()
-
-                override fun visitAgentEnvironmentFailed(
-                    agentEnvironmentFailed: AgentEnvironmentFailedWebhookEvent
-                ) = agentEnvironmentFailed.validity()
-
-                override fun visitAgentEnvironmentReady(
-                    agentEnvironmentReady: AgentEnvironmentReadyWebhookEvent
-                ) = agentEnvironmentReady.validity()
-
-                override fun visitAgentEnvironmentSuspended(
-                    agentEnvironmentSuspended: AgentEnvironmentSuspendedWebhookEvent
-                ) = agentEnvironmentSuspended.validity()
-
-                override fun visitAgentSessionActionRequired(
-                    agentSessionActionRequired: AgentSessionActionRequiredWebhookEvent
-                ) = agentSessionActionRequired.validity()
-
-                override fun visitAgentSessionCreated(
-                    agentSessionCreated: AgentSessionCreatedWebhookEvent
-                ) = agentSessionCreated.validity()
-
-                override fun visitAgentSessionFailed(
-                    agentSessionFailed: AgentSessionFailedWebhookEvent
-                ) = agentSessionFailed.validity()
-
-                override fun visitAgentSessionIdle(agentSessionIdle: AgentSessionIdleWebhookEvent) =
-                    agentSessionIdle.validity()
-
-                override fun visitAgentSessionInProgress(
-                    agentSessionInProgress: AgentSessionInProgressWebhookEvent
-                ) = agentSessionInProgress.validity()
-
-                override fun visitBatchCancelled(batchCancelled: BatchCancelledWebhookEvent) =
-                    batchCancelled.validity()
-
-                override fun visitBatchCompleted(batchCompleted: BatchCompletedWebhookEvent) =
-                    batchCompleted.validity()
-
-                override fun visitBatchExpired(batchExpired: BatchExpiredWebhookEvent) =
-                    batchExpired.validity()
-
-                override fun visitBatchFailed(batchFailed: BatchFailedWebhookEvent) =
-                    batchFailed.validity()
-
-                override fun visitEvalRunCanceled(evalRunCanceled: EvalRunCanceledWebhookEvent) =
-                    evalRunCanceled.validity()
-
-                override fun visitEvalRunFailed(evalRunFailed: EvalRunFailedWebhookEvent) =
-                    evalRunFailed.validity()
-
-                override fun visitEvalRunSucceeded(evalRunSucceeded: EvalRunSucceededWebhookEvent) =
-                    evalRunSucceeded.validity()
-
-                override fun visitFineTuningJobCancelled(
-                    fineTuningJobCancelled: FineTuningJobCancelledWebhookEvent
-                ) = fineTuningJobCancelled.validity()
-
-                override fun visitFineTuningJobFailed(
-                    fineTuningJobFailed: FineTuningJobFailedWebhookEvent
-                ) = fineTuningJobFailed.validity()
-
-                override fun visitFineTuningJobSucceeded(
-                    fineTuningJobSucceeded: FineTuningJobSucceededWebhookEvent
-                ) = fineTuningJobSucceeded.validity()
-
-                override fun visitLiveCallIncoming(liveCallIncoming: LiveCallIncomingWebhookEvent) =
-                    liveCallIncoming.validity()
-
-                override fun visitLiveTransportConnected(
-                    liveTransportConnected: LiveTransportConnectedWebhookEvent
-                ) = liveTransportConnected.validity()
-
-                override fun visitLiveTransportIncoming(
-                    liveTransportIncoming: LiveTransportIncomingWebhookEvent
-                ) = liveTransportIncoming.validity()
-
-                override fun visitRealtimeCallIncoming(
-                    realtimeCallIncoming: RealtimeCallIncomingWebhookEvent
-                ) = realtimeCallIncoming.validity()
-
-                override fun visitResponseCancelled(
-                    responseCancelled: ResponseCancelledWebhookEvent
-                ) = responseCancelled.validity()
-
-                override fun visitResponseCompleted(
-                    responseCompleted: ResponseCompletedWebhookEvent
-                ) = responseCompleted.validity()
-
-                override fun visitResponseFailed(responseFailed: ResponseFailedWebhookEvent) =
-                    responseFailed.validity()
-
-                override fun visitResponseIncomplete(
-                    responseIncomplete: ResponseIncompleteWebhookEvent
-                ) = responseIncomplete.validity()
-
-                override fun visitSafetyAlertCreated(
-                    safetyAlertCreated: SafetyAlertCreatedWebhookEvent
-                ) = safetyAlertCreated.validity()
-
-                override fun visitSafetyDeactivationIssued(
-                    safetyDeactivationIssued: SafetyDeactivationIssuedWebhookEvent
-                ) = safetyDeactivationIssued.validity()
-
-                override fun visitSafetyOrgAlertCreated(
-                    safetyOrgAlertCreated: SafetyOrgAlertCreatedWebhookEvent
-                ) = safetyOrgAlertCreated.validity()
-
-                override fun visitSafetyWarningIssued(
-                    safetyWarningIssued: SafetyWarningIssuedWebhookEvent
-                ) = safetyWarningIssued.validity()
-
-                override fun visitHealthAlertResolved(
-                    healthAlertResolved: HealthAlertResolvedWebhookEvent
-                ) = healthAlertResolved.validity()
-
-                override fun visitHealthAlertTriggered(
-                    healthAlertTriggered: HealthAlertTriggeredWebhookEvent
-                ) = healthAlertTriggered.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            agentEnvironmentExpired != null -> agentEnvironmentExpired.validity()
+            agentEnvironmentFailed != null -> agentEnvironmentFailed.validity()
+            agentEnvironmentReady != null -> agentEnvironmentReady.validity()
+            agentEnvironmentSuspended != null -> agentEnvironmentSuspended.validity()
+            agentSessionActionRequired != null -> agentSessionActionRequired.validity()
+            agentSessionCreated != null -> agentSessionCreated.validity()
+            agentSessionFailed != null -> agentSessionFailed.validity()
+            agentSessionIdle != null -> agentSessionIdle.validity()
+            agentSessionInProgress != null -> agentSessionInProgress.validity()
+            batchCancelled != null -> batchCancelled.validity()
+            batchCompleted != null -> batchCompleted.validity()
+            batchExpired != null -> batchExpired.validity()
+            batchFailed != null -> batchFailed.validity()
+            evalRunCanceled != null -> evalRunCanceled.validity()
+            evalRunFailed != null -> evalRunFailed.validity()
+            evalRunSucceeded != null -> evalRunSucceeded.validity()
+            fineTuningJobCancelled != null -> fineTuningJobCancelled.validity()
+            fineTuningJobFailed != null -> fineTuningJobFailed.validity()
+            fineTuningJobSucceeded != null -> fineTuningJobSucceeded.validity()
+            liveCallIncoming != null -> liveCallIncoming.validity()
+            liveTransportConnected != null -> liveTransportConnected.validity()
+            liveTransportIncoming != null -> liveTransportIncoming.validity()
+            realtimeCallIncoming != null -> realtimeCallIncoming.validity()
+            responseCancelled != null -> responseCancelled.validity()
+            responseCompleted != null -> responseCompleted.validity()
+            responseFailed != null -> responseFailed.validity()
+            responseIncomplete != null -> responseIncomplete.validity()
+            safetyAlertCreated != null -> safetyAlertCreated.validity()
+            safetyDeactivationIssued != null -> safetyDeactivationIssued.validity()
+            safetyOrgAlertCreated != null -> safetyOrgAlertCreated.validity()
+            safetyWarningIssued != null -> safetyWarningIssued.validity()
+            healthAlertResolved != null -> healthAlertResolved.validity()
+            healthAlertTriggered != null -> healthAlertTriggered.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -1482,7 +1245,7 @@ private constructor(
                 "agent.environment.expired" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentEnvironmentExpiredWebhookEvent>(),
+                            AgentEnvironmentExpiredWebhookEvent::class.javaObjectType,
                         )
                         ?.let { UnwrapWebhookEvent(agentEnvironmentExpired = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
@@ -1490,20 +1253,23 @@ private constructor(
                 "agent.environment.failed" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentEnvironmentFailedWebhookEvent>(),
+                            AgentEnvironmentFailedWebhookEvent::class.javaObjectType,
                         )
                         ?.let { UnwrapWebhookEvent(agentEnvironmentFailed = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "agent.environment.ready" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentEnvironmentReadyWebhookEvent>())
+                    return tryDeserialize(
+                            node,
+                            AgentEnvironmentReadyWebhookEvent::class.javaObjectType,
+                        )
                         ?.let { UnwrapWebhookEvent(agentEnvironmentReady = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "agent.environment.suspended" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentEnvironmentSuspendedWebhookEvent>(),
+                            AgentEnvironmentSuspendedWebhookEvent::class.javaObjectType,
                         )
                         ?.let { UnwrapWebhookEvent(agentEnvironmentSuspended = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
@@ -1511,163 +1277,196 @@ private constructor(
                 "agent.session.action_required" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentSessionActionRequiredWebhookEvent>(),
+                            AgentSessionActionRequiredWebhookEvent::class.javaObjectType,
                         )
                         ?.let { UnwrapWebhookEvent(agentSessionActionRequired = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "agent.session.created" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionCreatedWebhookEvent>())
+                    return tryDeserialize(
+                            node,
+                            AgentSessionCreatedWebhookEvent::class.javaObjectType,
+                        )
                         ?.let { UnwrapWebhookEvent(agentSessionCreated = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "agent.session.failed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionFailedWebhookEvent>())
+                    return tryDeserialize(
+                            node,
+                            AgentSessionFailedWebhookEvent::class.javaObjectType,
+                        )
                         ?.let { UnwrapWebhookEvent(agentSessionFailed = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "agent.session.idle" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionIdleWebhookEvent>())
+                    return tryDeserialize(node, AgentSessionIdleWebhookEvent::class.javaObjectType)
                         ?.let { UnwrapWebhookEvent(agentSessionIdle = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "agent.session.in_progress" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentSessionInProgressWebhookEvent>(),
+                            AgentSessionInProgressWebhookEvent::class.javaObjectType,
                         )
                         ?.let { UnwrapWebhookEvent(agentSessionInProgress = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "batch.cancelled" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BatchCancelledWebhookEvent>())?.let {
-                        UnwrapWebhookEvent(batchCancelled = it, _json = json)
-                    } ?: UnwrapWebhookEvent(_json = json)
+                    return tryDeserialize(node, BatchCancelledWebhookEvent::class.javaObjectType)
+                        ?.let { UnwrapWebhookEvent(batchCancelled = it, _json = json) }
+                        ?: UnwrapWebhookEvent(_json = json)
                 }
                 "batch.completed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BatchCompletedWebhookEvent>())?.let {
-                        UnwrapWebhookEvent(batchCompleted = it, _json = json)
-                    } ?: UnwrapWebhookEvent(_json = json)
+                    return tryDeserialize(node, BatchCompletedWebhookEvent::class.javaObjectType)
+                        ?.let { UnwrapWebhookEvent(batchCompleted = it, _json = json) }
+                        ?: UnwrapWebhookEvent(_json = json)
                 }
                 "batch.expired" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BatchExpiredWebhookEvent>())?.let {
-                        UnwrapWebhookEvent(batchExpired = it, _json = json)
-                    } ?: UnwrapWebhookEvent(_json = json)
+                    return tryDeserialize(node, BatchExpiredWebhookEvent::class.javaObjectType)
+                        ?.let { UnwrapWebhookEvent(batchExpired = it, _json = json) }
+                        ?: UnwrapWebhookEvent(_json = json)
                 }
                 "batch.failed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BatchFailedWebhookEvent>())?.let {
-                        UnwrapWebhookEvent(batchFailed = it, _json = json)
-                    } ?: UnwrapWebhookEvent(_json = json)
+                    return tryDeserialize(node, BatchFailedWebhookEvent::class.javaObjectType)
+                        ?.let { UnwrapWebhookEvent(batchFailed = it, _json = json) }
+                        ?: UnwrapWebhookEvent(_json = json)
                 }
                 "eval.run.canceled" -> {
-                    return tryDeserialize(node, jacksonTypeRef<EvalRunCanceledWebhookEvent>())
+                    return tryDeserialize(node, EvalRunCanceledWebhookEvent::class.javaObjectType)
                         ?.let { UnwrapWebhookEvent(evalRunCanceled = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "eval.run.failed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<EvalRunFailedWebhookEvent>())?.let {
-                        UnwrapWebhookEvent(evalRunFailed = it, _json = json)
-                    } ?: UnwrapWebhookEvent(_json = json)
+                    return tryDeserialize(node, EvalRunFailedWebhookEvent::class.javaObjectType)
+                        ?.let { UnwrapWebhookEvent(evalRunFailed = it, _json = json) }
+                        ?: UnwrapWebhookEvent(_json = json)
                 }
                 "eval.run.succeeded" -> {
-                    return tryDeserialize(node, jacksonTypeRef<EvalRunSucceededWebhookEvent>())
+                    return tryDeserialize(node, EvalRunSucceededWebhookEvent::class.javaObjectType)
                         ?.let { UnwrapWebhookEvent(evalRunSucceeded = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "fine_tuning.job.cancelled" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<FineTuningJobCancelledWebhookEvent>(),
+                            FineTuningJobCancelledWebhookEvent::class.javaObjectType,
                         )
                         ?.let { UnwrapWebhookEvent(fineTuningJobCancelled = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "fine_tuning.job.failed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<FineTuningJobFailedWebhookEvent>())
+                    return tryDeserialize(
+                            node,
+                            FineTuningJobFailedWebhookEvent::class.javaObjectType,
+                        )
                         ?.let { UnwrapWebhookEvent(fineTuningJobFailed = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "fine_tuning.job.succeeded" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<FineTuningJobSucceededWebhookEvent>(),
+                            FineTuningJobSucceededWebhookEvent::class.javaObjectType,
                         )
                         ?.let { UnwrapWebhookEvent(fineTuningJobSucceeded = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "live.call.incoming" -> {
-                    return tryDeserialize(node, jacksonTypeRef<LiveCallIncomingWebhookEvent>())
+                    return tryDeserialize(node, LiveCallIncomingWebhookEvent::class.javaObjectType)
                         ?.let { UnwrapWebhookEvent(liveCallIncoming = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "live.transport.connected" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<LiveTransportConnectedWebhookEvent>(),
+                            LiveTransportConnectedWebhookEvent::class.javaObjectType,
                         )
                         ?.let { UnwrapWebhookEvent(liveTransportConnected = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "live.transport.incoming" -> {
-                    return tryDeserialize(node, jacksonTypeRef<LiveTransportIncomingWebhookEvent>())
+                    return tryDeserialize(
+                            node,
+                            LiveTransportIncomingWebhookEvent::class.javaObjectType,
+                        )
                         ?.let { UnwrapWebhookEvent(liveTransportIncoming = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "realtime.call.incoming" -> {
-                    return tryDeserialize(node, jacksonTypeRef<RealtimeCallIncomingWebhookEvent>())
+                    return tryDeserialize(
+                            node,
+                            RealtimeCallIncomingWebhookEvent::class.javaObjectType,
+                        )
                         ?.let { UnwrapWebhookEvent(realtimeCallIncoming = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "response.cancelled" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseCancelledWebhookEvent>())
+                    return tryDeserialize(node, ResponseCancelledWebhookEvent::class.javaObjectType)
                         ?.let { UnwrapWebhookEvent(responseCancelled = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "response.completed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseCompletedWebhookEvent>())
+                    return tryDeserialize(node, ResponseCompletedWebhookEvent::class.javaObjectType)
                         ?.let { UnwrapWebhookEvent(responseCompleted = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "response.failed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseFailedWebhookEvent>())?.let {
-                        UnwrapWebhookEvent(responseFailed = it, _json = json)
-                    } ?: UnwrapWebhookEvent(_json = json)
+                    return tryDeserialize(node, ResponseFailedWebhookEvent::class.javaObjectType)
+                        ?.let { UnwrapWebhookEvent(responseFailed = it, _json = json) }
+                        ?: UnwrapWebhookEvent(_json = json)
                 }
                 "response.incomplete" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseIncompleteWebhookEvent>())
+                    return tryDeserialize(
+                            node,
+                            ResponseIncompleteWebhookEvent::class.javaObjectType,
+                        )
                         ?.let { UnwrapWebhookEvent(responseIncomplete = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "safety.alert.created" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SafetyAlertCreatedWebhookEvent>())
+                    return tryDeserialize(
+                            node,
+                            SafetyAlertCreatedWebhookEvent::class.javaObjectType,
+                        )
                         ?.let { UnwrapWebhookEvent(safetyAlertCreated = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "safety.deactivation_issued" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<SafetyDeactivationIssuedWebhookEvent>(),
+                            SafetyDeactivationIssuedWebhookEvent::class.javaObjectType,
                         )
                         ?.let { UnwrapWebhookEvent(safetyDeactivationIssued = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "safety.org_alert.created" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SafetyOrgAlertCreatedWebhookEvent>())
+                    return tryDeserialize(
+                            node,
+                            SafetyOrgAlertCreatedWebhookEvent::class.javaObjectType,
+                        )
                         ?.let { UnwrapWebhookEvent(safetyOrgAlertCreated = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "safety.warning_issued" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SafetyWarningIssuedWebhookEvent>())
+                    return tryDeserialize(
+                            node,
+                            SafetyWarningIssuedWebhookEvent::class.javaObjectType,
+                        )
                         ?.let { UnwrapWebhookEvent(safetyWarningIssued = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "health.alert.resolved" -> {
-                    return tryDeserialize(node, jacksonTypeRef<HealthAlertResolvedWebhookEvent>())
+                    return tryDeserialize(
+                            node,
+                            HealthAlertResolvedWebhookEvent::class.javaObjectType,
+                        )
                         ?.let { UnwrapWebhookEvent(healthAlertResolved = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
                 "health.alert.triggered" -> {
-                    return tryDeserialize(node, jacksonTypeRef<HealthAlertTriggeredWebhookEvent>())
+                    return tryDeserialize(
+                            node,
+                            HealthAlertTriggeredWebhookEvent::class.javaObjectType,
+                        )
                         ?.let { UnwrapWebhookEvent(healthAlertTriggered = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }

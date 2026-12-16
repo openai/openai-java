@@ -77,7 +77,7 @@ class SpendLimitServiceAsyncImpl internal constructor(private val clientOptions:
             )
 
         private val retrieveHandler: Handler<OrganizationSpendLimit> =
-            jsonHandler<OrganizationSpendLimit>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, OrganizationSpendLimit::class.javaObjectType)
 
         override fun retrieve(
             params: SpendLimitRetrieveParams,
@@ -117,7 +117,7 @@ class SpendLimitServiceAsyncImpl internal constructor(private val clientOptions:
         }
 
         private val updateHandler: Handler<OrganizationSpendLimit> =
-            jsonHandler<OrganizationSpendLimit>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, OrganizationSpendLimit::class.javaObjectType)
 
         override fun update(
             params: SpendLimitUpdateParams,
@@ -158,7 +158,10 @@ class SpendLimitServiceAsyncImpl internal constructor(private val clientOptions:
         }
 
         private val deleteHandler: Handler<OrganizationSpendLimitDeleted> =
-            jsonHandler<OrganizationSpendLimitDeleted>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                OrganizationSpendLimitDeleted::class.javaObjectType,
+            )
 
         override fun delete(
             params: SpendLimitDeleteParams,

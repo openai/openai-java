@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -416,7 +415,7 @@ private constructor(
                 "agent.session.input.mcp_approval_request_result" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentSessionInputMcpApprovalRequestResult>(),
+                            AgentSessionInputMcpApprovalRequestResult::class.javaObjectType,
                         )
                         ?.let {
                             AgentSessionInputParam(
@@ -428,7 +427,7 @@ private constructor(
                 "agent.session.input.computer_use_approval_request_result" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentSessionInputComputerUseApprovalRequestResult>(),
+                            AgentSessionInputComputerUseApprovalRequestResult::class.javaObjectType,
                         )
                         ?.let {
                             AgentSessionInputParam(
@@ -438,17 +437,18 @@ private constructor(
                         } ?: AgentSessionInputParam(_json = json)
                 }
                 "agent.session.input.message" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionInputMessage>())?.let {
-                        AgentSessionInputParam(agentSessionInputMessage = it, _json = json)
-                    } ?: AgentSessionInputParam(_json = json)
+                    return tryDeserialize(node, AgentSessionInputMessage::class.javaObjectType)
+                        ?.let {
+                            AgentSessionInputParam(agentSessionInputMessage = it, _json = json)
+                        } ?: AgentSessionInputParam(_json = json)
                 }
                 "agent.session.input.cancel" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                    return tryDeserialize(node, JsonValue::class.javaObjectType)
                         ?.let { AgentSessionInputParam(agentSessionInputCancel = it, _json = json) }
                         ?.takeIf { it.isValid() } ?: AgentSessionInputParam(_json = json)
                 }
                 "agent.session.input.tool_result" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionInputToolResult>())
+                    return tryDeserialize(node, AgentSessionInputToolResult::class.javaObjectType)
                         ?.let {
                             AgentSessionInputParam(agentSessionInputToolResult = it, _json = json)
                         } ?: AgentSessionInputParam(_json = json)
@@ -1646,29 +1646,14 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitAgentBrowserAuthenticationSubmitParam(
-                            agentBrowserAuthenticationSubmitParam:
-                                AgentBrowserAuthenticationSubmitParam
-                        ) {
-                            agentBrowserAuthenticationSubmitParam.validate()
-                        }
-
-                        override fun visitAgentBrowserAuthenticationCancelParam(
-                            agentBrowserAuthenticationCancelParam:
-                                AgentBrowserAuthenticationCancelParam
-                        ) {
-                            agentBrowserAuthenticationCancelParam.validate()
-                        }
-
-                        override fun visitBrowserOriginAccess(
-                            browserOriginAccess: AgentBrowserOriginAccessParam
-                        ) {
-                            browserOriginAccess.validate()
-                        }
-                    }
-                )
+                when {
+                    agentBrowserAuthenticationSubmitParam != null ->
+                        agentBrowserAuthenticationSubmitParam.validate()
+                    agentBrowserAuthenticationCancelParam != null ->
+                        agentBrowserAuthenticationCancelParam.validate()
+                    browserOriginAccess != null -> browserOriginAccess.validate()
+                    else -> throw OpenAIInvalidDataException("Unknown Response")
+                }
                 validated = true
             }
 
@@ -1688,25 +1673,14 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitAgentBrowserAuthenticationSubmitParam(
-                            agentBrowserAuthenticationSubmitParam:
-                                AgentBrowserAuthenticationSubmitParam
-                        ) = agentBrowserAuthenticationSubmitParam.validity()
-
-                        override fun visitAgentBrowserAuthenticationCancelParam(
-                            agentBrowserAuthenticationCancelParam:
-                                AgentBrowserAuthenticationCancelParam
-                        ) = agentBrowserAuthenticationCancelParam.validity()
-
-                        override fun visitBrowserOriginAccess(
-                            browserOriginAccess: AgentBrowserOriginAccessParam
-                        ) = browserOriginAccess.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    agentBrowserAuthenticationSubmitParam != null ->
+                        agentBrowserAuthenticationSubmitParam.validity()
+                    agentBrowserAuthenticationCancelParam != null ->
+                        agentBrowserAuthenticationCancelParam.validity()
+                    browserOriginAccess != null -> browserOriginAccess.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -1823,9 +1797,8 @@ private constructor(
                                 sequenceOf(
                                         tryDeserialize(
                                                 node,
-                                                jacksonTypeRef<
-                                                    AgentBrowserAuthenticationSubmitParam
-                                                >(),
+                                                AgentBrowserAuthenticationSubmitParam::class
+                                                    .javaObjectType,
                                             )
                                             ?.let {
                                                 Response(
@@ -1835,9 +1808,8 @@ private constructor(
                                             },
                                         tryDeserialize(
                                                 node,
-                                                jacksonTypeRef<
-                                                    AgentBrowserAuthenticationCancelParam
-                                                >(),
+                                                AgentBrowserAuthenticationCancelParam::class
+                                                    .javaObjectType,
                                             )
                                             ?.let {
                                                 Response(
@@ -1865,7 +1837,7 @@ private constructor(
                         "browser_origin_access" -> {
                             return tryDeserialize(
                                     node,
-                                    jacksonTypeRef<AgentBrowserOriginAccessParam>(),
+                                    AgentBrowserOriginAccessParam::class.javaObjectType,
                                 )
                                 ?.let { Response(browserOriginAccess = it, _json = json) }
                                 ?: Response(_json = json)

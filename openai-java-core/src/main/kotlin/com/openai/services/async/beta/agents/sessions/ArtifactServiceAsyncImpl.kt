@@ -97,7 +97,7 @@ class ArtifactServiceAsyncImpl internal constructor(private val clientOptions: C
             )
 
         private val retrieveHandler: Handler<SessionArtifact> =
-            jsonHandler<SessionArtifact>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SessionArtifact::class.javaObjectType)
 
         override fun retrieve(
             params: ArtifactRetrieveParams,
@@ -147,7 +147,7 @@ class ArtifactServiceAsyncImpl internal constructor(private val clientOptions: C
         }
 
         private val listHandler: Handler<ArtifactListPageResponse> =
-            jsonHandler<ArtifactListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ArtifactListPageResponse::class.javaObjectType)
 
         override fun list(
             params: ArtifactListParams,
@@ -199,7 +199,7 @@ class ArtifactServiceAsyncImpl internal constructor(private val clientOptions: C
         }
 
         private val deleteHandler: Handler<SessionArtifactDeleted> =
-            jsonHandler<SessionArtifactDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SessionArtifactDeleted::class.javaObjectType)
 
         override fun delete(
             params: ArtifactDeleteParams,

@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -178,45 +177,17 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitInputText(inputText: BetaResponseInputText) {
-                    inputText.validate()
-                }
-
-                override fun visitInputImage(inputImage: BetaResponseInputImage) {
-                    inputImage.validate()
-                }
-
-                override fun visitInputFile(inputFile: BetaResponseInputFile) {
-                    inputFile.validate()
-                }
-
-                override fun visitReturnedInputAudio(
-                    returnedInputAudio: BetaResponseReturnedInputAudio
-                ) {
-                    returnedInputAudio.validate()
-                }
-
-                override fun visitReturnedVideoReference(
-                    returnedVideoReference: BetaResponseReturnedVideoReference
-                ) {
-                    returnedVideoReference.validate()
-                }
-
-                override fun visitOutputText(outputText: BetaResponseOutputText) {
-                    outputText.validate()
-                }
-
-                override fun visitOutputRefusal(outputRefusal: BetaResponseOutputRefusal) {
-                    outputRefusal.validate()
-                }
-
-                override fun visitReasoningText(reasoningText: ReasoningText) {
-                    reasoningText.validate()
-                }
-            }
-        )
+        when {
+            inputText != null -> inputText.validate()
+            inputImage != null -> inputImage.validate()
+            inputFile != null -> inputFile.validate()
+            returnedInputAudio != null -> returnedInputAudio.validate()
+            returnedVideoReference != null -> returnedVideoReference.validate()
+            outputText != null -> outputText.validate()
+            outputRefusal != null -> outputRefusal.validate()
+            reasoningText != null -> reasoningText.validate()
+            else -> throw OpenAIInvalidDataException("Unknown BetaResponseContent")
+        }
         validated = true
     }
 
@@ -235,35 +206,17 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitInputText(inputText: BetaResponseInputText) = inputText.validity()
-
-                override fun visitInputImage(inputImage: BetaResponseInputImage) =
-                    inputImage.validity()
-
-                override fun visitInputFile(inputFile: BetaResponseInputFile) = inputFile.validity()
-
-                override fun visitReturnedInputAudio(
-                    returnedInputAudio: BetaResponseReturnedInputAudio
-                ) = returnedInputAudio.validity()
-
-                override fun visitReturnedVideoReference(
-                    returnedVideoReference: BetaResponseReturnedVideoReference
-                ) = returnedVideoReference.validity()
-
-                override fun visitOutputText(outputText: BetaResponseOutputText) =
-                    outputText.validity()
-
-                override fun visitOutputRefusal(outputRefusal: BetaResponseOutputRefusal) =
-                    outputRefusal.validity()
-
-                override fun visitReasoningText(reasoningText: ReasoningText) =
-                    reasoningText.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            inputText != null -> inputText.validity()
+            inputImage != null -> inputImage.validity()
+            inputFile != null -> inputFile.validity()
+            returnedInputAudio != null -> returnedInputAudio.validity()
+            returnedVideoReference != null -> returnedVideoReference.validity()
+            outputText != null -> outputText.validity()
+            outputRefusal != null -> outputRefusal.validity()
+            reasoningText != null -> reasoningText.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -441,28 +394,31 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<BetaResponseInputText>())?.let {
+                        tryDeserialize(node, BetaResponseInputText::class.javaObjectType)?.let {
                             BetaResponseContent(inputText = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<BetaResponseInputImage>())?.let {
+                        tryDeserialize(node, BetaResponseInputImage::class.javaObjectType)?.let {
                             BetaResponseContent(inputImage = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<BetaResponseInputFile>())?.let {
+                        tryDeserialize(node, BetaResponseInputFile::class.javaObjectType)?.let {
                             BetaResponseContent(inputFile = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<BetaResponseReturnedInputAudio>())
+                        tryDeserialize(node, BetaResponseReturnedInputAudio::class.javaObjectType)
                             ?.let { BetaResponseContent(returnedInputAudio = it, _json = json) },
-                        tryDeserialize(node, jacksonTypeRef<BetaResponseReturnedVideoReference>())
+                        tryDeserialize(
+                                node,
+                                BetaResponseReturnedVideoReference::class.javaObjectType,
+                            )
                             ?.let {
                                 BetaResponseContent(returnedVideoReference = it, _json = json)
                             },
-                        tryDeserialize(node, jacksonTypeRef<BetaResponseOutputText>())?.let {
+                        tryDeserialize(node, BetaResponseOutputText::class.javaObjectType)?.let {
                             BetaResponseContent(outputText = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<BetaResponseOutputRefusal>())?.let {
+                        tryDeserialize(node, BetaResponseOutputRefusal::class.javaObjectType)?.let {
                             BetaResponseContent(outputRefusal = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<ReasoningText>())?.let {
+                        tryDeserialize(node, ReasoningText::class.javaObjectType)?.let {
                             BetaResponseContent(reasoningText = it, _json = json)
                         },
                     )

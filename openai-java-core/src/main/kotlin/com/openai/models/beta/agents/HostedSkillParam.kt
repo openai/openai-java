@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -107,17 +106,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitSkillReference(skillReference: SkillReference) {
-                    skillReference.validate()
-                }
-
-                override fun visitInline(inline: Inline) {
-                    inline.validate()
-                }
-            }
-        )
+        when {
+            skillReference != null -> skillReference.validate()
+            inline != null -> inline.validate()
+            else -> throw OpenAIInvalidDataException("Unknown HostedSkillParam")
+        }
         validated = true
     }
 
@@ -136,16 +129,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitSkillReference(skillReference: SkillReference) =
-                    skillReference.validity()
-
-                override fun visitInline(inline: Inline) = inline.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            skillReference != null -> skillReference.validity()
+            inline != null -> inline.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -219,12 +207,12 @@ private constructor(
 
             when (type) {
                 "skill_reference" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SkillReference>())?.let {
+                    return tryDeserialize(node, SkillReference::class.javaObjectType)?.let {
                         HostedSkillParam(skillReference = it, _json = json)
                     } ?: HostedSkillParam(_json = json)
                 }
                 "inline" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Inline>())?.let {
+                    return tryDeserialize(node, Inline::class.javaObjectType)?.let {
                         HostedSkillParam(inline = it, _json = json)
                     } ?: HostedSkillParam(_json = json)
                 }

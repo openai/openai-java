@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -117,21 +116,12 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitAudioPcm(audioPcm: AudioPcm) {
-                    audioPcm.validate()
-                }
-
-                override fun visitAudioPcmu(audioPcmu: AudioPcmu) {
-                    audioPcmu.validate()
-                }
-
-                override fun visitAudioPcma(audioPcma: AudioPcma) {
-                    audioPcma.validate()
-                }
-            }
-        )
+        when {
+            audioPcm != null -> audioPcm.validate()
+            audioPcmu != null -> audioPcmu.validate()
+            audioPcma != null -> audioPcma.validate()
+            else -> throw OpenAIInvalidDataException("Unknown RealtimeAudioFormats")
+        }
         validated = true
     }
 
@@ -150,17 +140,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitAudioPcm(audioPcm: AudioPcm) = audioPcm.validity()
-
-                override fun visitAudioPcmu(audioPcmu: AudioPcmu) = audioPcmu.validity()
-
-                override fun visitAudioPcma(audioPcma: AudioPcma) = audioPcma.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            audioPcm != null -> audioPcm.validity()
+            audioPcmu != null -> audioPcmu.validity()
+            audioPcma != null -> audioPcma.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -242,17 +227,17 @@ private constructor(
 
             when (type) {
                 "audio/pcm" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AudioPcm>())?.let {
+                    return tryDeserialize(node, AudioPcm::class.javaObjectType)?.let {
                         RealtimeAudioFormats(audioPcm = it, _json = json)
                     } ?: RealtimeAudioFormats(_json = json)
                 }
                 "audio/pcmu" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AudioPcmu>())?.let {
+                    return tryDeserialize(node, AudioPcmu::class.javaObjectType)?.let {
                         RealtimeAudioFormats(audioPcmu = it, _json = json)
                     } ?: RealtimeAudioFormats(_json = json)
                 }
                 "audio/pcma" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AudioPcma>())?.let {
+                    return tryDeserialize(node, AudioPcma::class.javaObjectType)?.let {
                         RealtimeAudioFormats(audioPcma = it, _json = json)
                     } ?: RealtimeAudioFormats(_json = json)
                 }

@@ -100,7 +100,7 @@ class SpendAlertServiceImpl internal constructor(private val clientOptions: Clie
             )
 
         private val createHandler: Handler<ProjectSpendAlert> =
-            jsonHandler<ProjectSpendAlert>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectSpendAlert::class.javaObjectType)
 
         override fun create(
             params: SpendAlertCreateParams,
@@ -146,7 +146,7 @@ class SpendAlertServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val retrieveHandler: Handler<ProjectSpendAlert> =
-            jsonHandler<ProjectSpendAlert>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectSpendAlert::class.javaObjectType)
 
         override fun retrieve(
             params: SpendAlertRetrieveParams,
@@ -192,7 +192,7 @@ class SpendAlertServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val updateHandler: Handler<ProjectSpendAlert> =
-            jsonHandler<ProjectSpendAlert>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectSpendAlert::class.javaObjectType)
 
         override fun update(
             params: SpendAlertUpdateParams,
@@ -239,7 +239,7 @@ class SpendAlertServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val listHandler: Handler<SpendAlertListPageResponse> =
-            jsonHandler<SpendAlertListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SpendAlertListPageResponse::class.javaObjectType)
 
         override fun list(
             params: SpendAlertListParams,
@@ -291,7 +291,7 @@ class SpendAlertServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val deleteHandler: Handler<ProjectSpendAlertDeleted> =
-            jsonHandler<ProjectSpendAlertDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectSpendAlertDeleted::class.javaObjectType)
 
         override fun delete(
             params: SpendAlertDeleteParams,
