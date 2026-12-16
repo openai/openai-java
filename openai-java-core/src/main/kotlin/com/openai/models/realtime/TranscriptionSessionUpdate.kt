@@ -389,10 +389,11 @@ private constructor(
             inputAudioTranscription.getRequired("input_audio_transcription")
 
         /**
-         * Set `turn_detection` to `null` to disable voice activity detection (VAD). When updating a
-         * session, omitting this field keeps its previous value. Server VAD detects when speech
-         * starts and stops based on audio volume. Returns empty if the JSON property is missing or
-         * null.
+         * Set `turn_detection` to `null` to disable voice activity detection (VAD). On a session
+         * update, omitting this field preserves the current setting for models that support VAD.
+         * Switching to `gpt-live-transcribe` disables VAD even when you omit this field. Server VAD
+         * detects when speech starts and stops based on audio volume. Returns empty if the JSON
+         * property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -602,9 +603,10 @@ private constructor(
                 }
 
             /**
-             * Set `turn_detection` to `null` to disable voice activity detection (VAD). When
-             * updating a session, omitting this field keeps its previous value. Server VAD detects
-             * when speech starts and stops based on audio volume.
+             * Set `turn_detection` to `null` to disable voice activity detection (VAD). On a
+             * session update, omitting this field preserves the current setting for models that
+             * support VAD. Switching to `gpt-live-transcribe` disables VAD even when you omit this
+             * field. Server VAD detects when speech starts and stops based on audio volume.
              */
             fun turnDetection(turnDetection: TurnDetection) =
                 turnDetection(JsonField.of(turnDetection))
@@ -1187,9 +1189,10 @@ private constructor(
         }
 
         /**
-         * Set `turn_detection` to `null` to disable voice activity detection (VAD). When updating a
-         * session, omitting this field keeps its previous value. Server VAD detects when speech
-         * starts and stops based on audio volume.
+         * Set `turn_detection` to `null` to disable voice activity detection (VAD). On a session
+         * update, omitting this field preserves the current setting for models that support VAD.
+         * Switching to `gpt-live-transcribe` disables VAD even when you omit this field. Server VAD
+         * detects when speech starts and stops based on audio volume.
          */
         class TurnDetection
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
