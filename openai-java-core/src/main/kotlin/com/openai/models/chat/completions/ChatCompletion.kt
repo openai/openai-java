@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -1943,17 +1942,11 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitModerationResults(moderationResults: ModerationResults) {
-                            moderationResults.validate()
-                        }
-
-                        override fun visitError(error: Error) {
-                            error.validate()
-                        }
-                    }
-                )
+                when {
+                    moderationResults != null -> moderationResults.validate()
+                    error != null -> error.validate()
+                    else -> throw OpenAIInvalidDataException("Unknown Input")
+                }
                 validated = true
             }
 
@@ -1973,16 +1966,11 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitModerationResults(moderationResults: ModerationResults) =
-                            moderationResults.validity()
-
-                        override fun visitError(error: Error) = error.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    moderationResults != null -> moderationResults.validity()
+                    error != null -> error.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -2055,12 +2043,12 @@ private constructor(
 
                     when (type) {
                         "moderation_results" -> {
-                            return tryDeserialize(node, jacksonTypeRef<ModerationResults>())?.let {
-                                Input(moderationResults = it, _json = json)
-                            } ?: Input(_json = json)
+                            return tryDeserialize(node, ModerationResults::class.javaObjectType)
+                                ?.let { Input(moderationResults = it, _json = json) }
+                                ?: Input(_json = json)
                         }
                         "error" -> {
-                            return tryDeserialize(node, jacksonTypeRef<Error>())?.let {
+                            return tryDeserialize(node, Error::class.javaObjectType)?.let {
                                 Input(error = it, _json = json)
                             } ?: Input(_json = json)
                         }
@@ -3703,17 +3691,11 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitModerationResults(moderationResults: ModerationResults) {
-                            moderationResults.validate()
-                        }
-
-                        override fun visitError(error: Error) {
-                            error.validate()
-                        }
-                    }
-                )
+                when {
+                    moderationResults != null -> moderationResults.validate()
+                    error != null -> error.validate()
+                    else -> throw OpenAIInvalidDataException("Unknown Output")
+                }
                 validated = true
             }
 
@@ -3733,16 +3715,11 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitModerationResults(moderationResults: ModerationResults) =
-                            moderationResults.validity()
-
-                        override fun visitError(error: Error) = error.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    moderationResults != null -> moderationResults.validity()
+                    error != null -> error.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -3815,12 +3792,12 @@ private constructor(
 
                     when (type) {
                         "moderation_results" -> {
-                            return tryDeserialize(node, jacksonTypeRef<ModerationResults>())?.let {
-                                Output(moderationResults = it, _json = json)
-                            } ?: Output(_json = json)
+                            return tryDeserialize(node, ModerationResults::class.javaObjectType)
+                                ?.let { Output(moderationResults = it, _json = json) }
+                                ?: Output(_json = json)
                         }
                         "error" -> {
-                            return tryDeserialize(node, jacksonTypeRef<Error>())?.let {
+                            return tryDeserialize(node, Error::class.javaObjectType)?.let {
                                 Output(error = it, _json = json)
                             } ?: Output(_json = json)
                         }

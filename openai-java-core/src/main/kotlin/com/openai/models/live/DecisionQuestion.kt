@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -113,21 +112,12 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitChoice(choice: Choice) {
-                    choice.validate()
-                }
-
-                override fun visitPredicate(predicate: Predicate) {
-                    predicate.validate()
-                }
-
-                override fun visitScore(score: Score) {
-                    score.validate()
-                }
-            }
-        )
+        when {
+            choice != null -> choice.validate()
+            predicate != null -> predicate.validate()
+            score != null -> score.validate()
+            else -> throw OpenAIInvalidDataException("Unknown DecisionQuestion")
+        }
         validated = true
     }
 
@@ -146,17 +136,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitChoice(choice: Choice) = choice.validity()
-
-                override fun visitPredicate(predicate: Predicate) = predicate.validity()
-
-                override fun visitScore(score: Score) = score.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            choice != null -> choice.validity()
+            predicate != null -> predicate.validity()
+            score != null -> score.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -229,17 +214,17 @@ private constructor(
 
             when (type) {
                 "choice" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Choice>())?.let {
+                    return tryDeserialize(node, Choice::class.javaObjectType)?.let {
                         DecisionQuestion(choice = it, _json = json)
                     } ?: DecisionQuestion(_json = json)
                 }
                 "predicate" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Predicate>())?.let {
+                    return tryDeserialize(node, Predicate::class.javaObjectType)?.let {
                         DecisionQuestion(predicate = it, _json = json)
                     } ?: DecisionQuestion(_json = json)
                 }
                 "score" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Score>())?.let {
+                    return tryDeserialize(node, Score::class.javaObjectType)?.let {
                         DecisionQuestion(score = it, _json = json)
                     } ?: DecisionQuestion(_json = json)
                 }

@@ -257,35 +257,14 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitResponseCreate(responseCreate: ResponseCreate) {
-                    responseCreate.validate()
-                }
-
-                override fun visitResponseSteer(responseSteer: ResponseSteerEvent) {
-                    responseSteer.validate()
-                }
-
-                override fun visitContentPartBufferCreate(
-                    contentPartBufferCreate: ResponseContentPartBufferCreateEvent
-                ) {
-                    contentPartBufferCreate.validate()
-                }
-
-                override fun visitContentPartBufferAppend(
-                    contentPartBufferAppend: ResponseContentPartBufferAppendEvent
-                ) {
-                    contentPartBufferAppend.validate()
-                }
-
-                override fun visitContentPartBufferDelete(
-                    contentPartBufferDelete: ResponseContentPartBufferDeleteEvent
-                ) {
-                    contentPartBufferDelete.validate()
-                }
-            }
-        )
+        when {
+            responseCreate != null -> responseCreate.validate()
+            responseSteer != null -> responseSteer.validate()
+            contentPartBufferCreate != null -> contentPartBufferCreate.validate()
+            contentPartBufferAppend != null -> contentPartBufferAppend.validate()
+            contentPartBufferDelete != null -> contentPartBufferDelete.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ResponsesClientEvent")
+        }
         validated = true
     }
 
@@ -304,29 +283,14 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitResponseCreate(responseCreate: ResponseCreate) =
-                    responseCreate.validity()
-
-                override fun visitResponseSteer(responseSteer: ResponseSteerEvent) =
-                    responseSteer.validity()
-
-                override fun visitContentPartBufferCreate(
-                    contentPartBufferCreate: ResponseContentPartBufferCreateEvent
-                ) = contentPartBufferCreate.validity()
-
-                override fun visitContentPartBufferAppend(
-                    contentPartBufferAppend: ResponseContentPartBufferAppendEvent
-                ) = contentPartBufferAppend.validity()
-
-                override fun visitContentPartBufferDelete(
-                    contentPartBufferDelete: ResponseContentPartBufferDeleteEvent
-                ) = contentPartBufferDelete.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            responseCreate != null -> responseCreate.validity()
+            responseSteer != null -> responseSteer.validity()
+            contentPartBufferCreate != null -> contentPartBufferCreate.validity()
+            contentPartBufferAppend != null -> contentPartBufferAppend.validity()
+            contentPartBufferDelete != null -> contentPartBufferDelete.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -571,19 +535,19 @@ private constructor(
 
             when (type) {
                 "response.create" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseCreate>())?.let {
+                    return tryDeserialize(node, ResponseCreate::class.javaObjectType)?.let {
                         ResponsesClientEvent(responseCreate = it, _json = json)
                     } ?: ResponsesClientEvent(_json = json)
                 }
                 "response.steer" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseSteerEvent>())?.let {
+                    return tryDeserialize(node, ResponseSteerEvent::class.javaObjectType)?.let {
                         ResponsesClientEvent(responseSteer = it, _json = json)
                     } ?: ResponsesClientEvent(_json = json)
                 }
                 "content_part_buffer.create" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ResponseContentPartBufferCreateEvent>(),
+                            ResponseContentPartBufferCreateEvent::class.javaObjectType,
                         )
                         ?.let { ResponsesClientEvent(contentPartBufferCreate = it, _json = json) }
                         ?: ResponsesClientEvent(_json = json)
@@ -591,7 +555,7 @@ private constructor(
                 "content_part_buffer.append" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ResponseContentPartBufferAppendEvent>(),
+                            ResponseContentPartBufferAppendEvent::class.javaObjectType,
                         )
                         ?.let { ResponsesClientEvent(contentPartBufferAppend = it, _json = json) }
                         ?: ResponsesClientEvent(_json = json)
@@ -599,7 +563,7 @@ private constructor(
                 "content_part_buffer.delete" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ResponseContentPartBufferDeleteEvent>(),
+                            ResponseContentPartBufferDeleteEvent::class.javaObjectType,
                         )
                         ?.let { ResponsesClientEvent(contentPartBufferDelete = it, _json = json) }
                         ?: ResponsesClientEvent(_json = json)
@@ -4463,17 +4427,11 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitId(id: String) {}
-
-                        override fun visitResponseConversationParam(
-                            responseConversationParam: ResponseConversationParam
-                        ) {
-                            responseConversationParam.validate()
-                        }
-                    }
-                )
+                when {
+                    id != null -> {}
+                    responseConversationParam != null -> responseConversationParam.validate()
+                    else -> throw OpenAIInvalidDataException("Unknown Conversation")
+                }
                 validated = true
             }
 
@@ -4493,17 +4451,11 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitId(id: String) = 1
-
-                        override fun visitResponseConversationParam(
-                            responseConversationParam: ResponseConversationParam
-                        ) = responseConversationParam.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    id != null -> 1
+                    responseConversationParam != null -> responseConversationParam.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -4579,11 +4531,14 @@ private constructor(
 
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<ResponseConversationParam>())
+                                tryDeserialize(
+                                        node,
+                                        ResponseConversationParam::class.javaObjectType,
+                                    )
                                     ?.let {
                                         Conversation(responseConversationParam = it, _json = json)
                                     },
-                                tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                tryDeserialize(node, String::class.javaObjectType)?.let {
                                     Conversation(id = it, _json = json)
                                 },
                             )
@@ -5220,7 +5175,7 @@ private constructor(
 
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                tryDeserialize(node, String::class.javaObjectType)?.let {
                                     Input(text = it, _json = json)
                                 },
                                 tryDeserialize(node, jacksonTypeRef<List<ResponseInputItem>>())
@@ -8464,7 +8419,7 @@ private constructor(
 
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                                tryDeserialize(node, JsonValue::class.javaObjectType)
                                     ?.let {
                                         ToolChoice(
                                             specificProgrammaticToolCallingParam = it,
@@ -8472,28 +8427,26 @@ private constructor(
                                         )
                                     }
                                     ?.takeIf { it.isValid() },
-                                tryDeserialize(node, jacksonTypeRef<ToolChoiceOptions>())?.let {
+                                tryDeserialize(node, ToolChoiceOptions::class.javaObjectType)?.let {
                                     ToolChoice(options = it, _json = json)
                                 },
-                                tryDeserialize(node, jacksonTypeRef<ToolChoiceAllowed>())?.let {
+                                tryDeserialize(node, ToolChoiceAllowed::class.javaObjectType)?.let {
                                     ToolChoice(allowed = it, _json = json)
                                 },
-                                tryDeserialize(node, jacksonTypeRef<ToolChoiceTypes>())?.let {
+                                tryDeserialize(node, ToolChoiceTypes::class.javaObjectType)?.let {
                                     ToolChoice(types = it, _json = json)
                                 },
-                                tryDeserialize(node, jacksonTypeRef<ToolChoiceFunction>())?.let {
-                                    ToolChoice(function = it, _json = json)
-                                },
-                                tryDeserialize(node, jacksonTypeRef<ToolChoiceMcp>())?.let {
+                                tryDeserialize(node, ToolChoiceFunction::class.javaObjectType)
+                                    ?.let { ToolChoice(function = it, _json = json) },
+                                tryDeserialize(node, ToolChoiceMcp::class.javaObjectType)?.let {
                                     ToolChoice(mcp = it, _json = json)
                                 },
-                                tryDeserialize(node, jacksonTypeRef<ToolChoiceCustom>())?.let {
+                                tryDeserialize(node, ToolChoiceCustom::class.javaObjectType)?.let {
                                     ToolChoice(custom = it, _json = json)
                                 },
-                                tryDeserialize(node, jacksonTypeRef<ToolChoiceApplyPatch>())?.let {
-                                    ToolChoice(applyPatch = it, _json = json)
-                                },
-                                tryDeserialize(node, jacksonTypeRef<ToolChoiceShell>())?.let {
+                                tryDeserialize(node, ToolChoiceApplyPatch::class.javaObjectType)
+                                    ?.let { ToolChoice(applyPatch = it, _json = json) },
+                                tryDeserialize(node, ToolChoiceShell::class.javaObjectType)?.let {
                                     ToolChoice(shell = it, _json = json)
                                 },
                             )

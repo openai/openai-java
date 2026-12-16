@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -258,12 +257,12 @@ private constructor(
 
             when (type) {
                 "unrestricted" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                    return tryDeserialize(node, JsonValue::class.javaObjectType)
                         ?.let { CredentialNetworking(unrestricted = it, _json = json) }
                         ?.takeIf { it.isValid() } ?: CredentialNetworking(_json = json)
                 }
                 "limited" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Limited>())?.let {
+                    return tryDeserialize(node, Limited::class.javaObjectType)?.let {
                         CredentialNetworking(limited = it, _json = json)
                     } ?: CredentialNetworking(_json = json)
                 }

@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -117,21 +116,12 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitInputText(inputText: DecisionQuestionInputText) {
-                    inputText.validate()
-                }
-
-                override fun visitInputImage(inputImage: DecisionQuestionInputImage) {
-                    inputImage.validate()
-                }
-
-                override fun visitInputJson(inputJson: DecisionInputJson) {
-                    inputJson.validate()
-                }
-            }
-        )
+        when {
+            inputText != null -> inputText.validate()
+            inputImage != null -> inputImage.validate()
+            inputJson != null -> inputJson.validate()
+            else -> throw OpenAIInvalidDataException("Unknown DecisionQuestionInputPart")
+        }
         validated = true
     }
 
@@ -150,19 +140,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitInputText(inputText: DecisionQuestionInputText) =
-                    inputText.validity()
-
-                override fun visitInputImage(inputImage: DecisionQuestionInputImage) =
-                    inputImage.validity()
-
-                override fun visitInputJson(inputJson: DecisionInputJson) = inputJson.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            inputText != null -> inputText.validity()
+            inputImage != null -> inputImage.validity()
+            inputJson != null -> inputJson.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -260,17 +243,17 @@ private constructor(
 
             when (type) {
                 "input_text" -> {
-                    return tryDeserialize(node, jacksonTypeRef<DecisionQuestionInputText>())?.let {
-                        DecisionQuestionInputPart(inputText = it, _json = json)
-                    } ?: DecisionQuestionInputPart(_json = json)
+                    return tryDeserialize(node, DecisionQuestionInputText::class.javaObjectType)
+                        ?.let { DecisionQuestionInputPart(inputText = it, _json = json) }
+                        ?: DecisionQuestionInputPart(_json = json)
                 }
                 "input_image" -> {
-                    return tryDeserialize(node, jacksonTypeRef<DecisionQuestionInputImage>())?.let {
-                        DecisionQuestionInputPart(inputImage = it, _json = json)
-                    } ?: DecisionQuestionInputPart(_json = json)
+                    return tryDeserialize(node, DecisionQuestionInputImage::class.javaObjectType)
+                        ?.let { DecisionQuestionInputPart(inputImage = it, _json = json) }
+                        ?: DecisionQuestionInputPart(_json = json)
                 }
                 "input_json" -> {
-                    return tryDeserialize(node, jacksonTypeRef<DecisionInputJson>())?.let {
+                    return tryDeserialize(node, DecisionInputJson::class.javaObjectType)?.let {
                         DecisionQuestionInputPart(inputJson = it, _json = json)
                     } ?: DecisionQuestionInputPart(_json = json)
                 }

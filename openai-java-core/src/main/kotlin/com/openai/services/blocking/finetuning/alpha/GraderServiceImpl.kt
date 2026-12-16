@@ -66,7 +66,7 @@ class GraderServiceImpl internal constructor(private val clientOptions: ClientOp
             )
 
         private val runHandler: Handler<GraderRunResponse> =
-            jsonHandler<GraderRunResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, GraderRunResponse::class.javaObjectType)
 
         @Deprecated("deprecated")
         override fun run(
@@ -105,7 +105,7 @@ class GraderServiceImpl internal constructor(private val clientOptions: ClientOp
         }
 
         private val validateHandler: Handler<GraderValidateResponse> =
-            jsonHandler<GraderValidateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, GraderValidateResponse::class.javaObjectType)
 
         @Deprecated("deprecated")
         override fun validate(

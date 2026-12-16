@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -810,25 +809,37 @@ private constructor(
 
                 when (type) {
                     "aws" -> {
-                        return tryDeserialize(node, jacksonTypeRef<AwsExternalStorageProvider>())
+                        return tryDeserialize(
+                                node,
+                                AwsExternalStorageProvider::class.javaObjectType,
+                            )
                             ?.let { Provider(aws = it, _json = json) } ?: Provider(_json = json)
                     }
                     "azure" -> {
-                        return tryDeserialize(node, jacksonTypeRef<AzureExternalStorageProvider>())
+                        return tryDeserialize(
+                                node,
+                                AzureExternalStorageProvider::class.javaObjectType,
+                            )
                             ?.let { Provider(azure = it, _json = json) } ?: Provider(_json = json)
                     }
                     "gcp" -> {
-                        return tryDeserialize(node, jacksonTypeRef<GcpExternalStorageProvider>())
+                        return tryDeserialize(
+                                node,
+                                GcpExternalStorageProvider::class.javaObjectType,
+                            )
                             ?.let { Provider(gcp = it, _json = json) } ?: Provider(_json = json)
                     }
                     "oci" -> {
-                        return tryDeserialize(node, jacksonTypeRef<OciExternalStorageProvider>())
+                        return tryDeserialize(
+                                node,
+                                OciExternalStorageProvider::class.javaObjectType,
+                            )
                             ?.let { Provider(oci = it, _json = json) } ?: Provider(_json = json)
                     }
                     "custom_endpoint" -> {
-                        return tryDeserialize(node, jacksonTypeRef<CustomEndpointProvider>())?.let {
-                            Provider(customEndpoint = it, _json = json)
-                        } ?: Provider(_json = json)
+                        return tryDeserialize(node, CustomEndpointProvider::class.javaObjectType)
+                            ?.let { Provider(customEndpoint = it, _json = json) }
+                            ?: Provider(_json = json)
                     }
                 }
 

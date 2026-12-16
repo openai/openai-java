@@ -82,7 +82,8 @@ class UploadServiceImpl internal constructor(private val clientOptions: ClientOp
         /** Use Uploads to upload large files in multiple parts. */
         override fun parts(): PartService.WithRawResponse = parts
 
-        private val createHandler: Handler<Upload> = jsonHandler<Upload>(clientOptions.jsonMapper)
+        private val createHandler: Handler<Upload> =
+            jsonHandler(clientOptions.jsonMapper, Upload::class.javaObjectType)
 
         override fun create(
             params: UploadCreateParams,
@@ -119,7 +120,8 @@ class UploadServiceImpl internal constructor(private val clientOptions: ClientOp
             }
         }
 
-        private val cancelHandler: Handler<Upload> = jsonHandler<Upload>(clientOptions.jsonMapper)
+        private val cancelHandler: Handler<Upload> =
+            jsonHandler(clientOptions.jsonMapper, Upload::class.javaObjectType)
 
         override fun cancel(
             params: UploadCancelParams,
@@ -159,7 +161,8 @@ class UploadServiceImpl internal constructor(private val clientOptions: ClientOp
             }
         }
 
-        private val completeHandler: Handler<Upload> = jsonHandler<Upload>(clientOptions.jsonMapper)
+        private val completeHandler: Handler<Upload> =
+            jsonHandler(clientOptions.jsonMapper, Upload::class.javaObjectType)
 
         override fun complete(
             params: UploadCompleteParams,

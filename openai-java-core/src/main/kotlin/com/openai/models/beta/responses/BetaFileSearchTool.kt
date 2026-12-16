@@ -511,17 +511,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitComparisonFilter(comparisonFilter: ComparisonFilter) {
-                        comparisonFilter.validate()
-                    }
-
-                    override fun visitCompoundFilter(compoundFilter: CompoundFilter) {
-                        compoundFilter.validate()
-                    }
-                }
-            )
+            when {
+                comparisonFilter != null -> comparisonFilter.validate()
+                compoundFilter != null -> compoundFilter.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Filters")
+            }
             validated = true
         }
 
@@ -541,17 +535,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitComparisonFilter(comparisonFilter: ComparisonFilter) =
-                        comparisonFilter.validity()
-
-                    override fun visitCompoundFilter(compoundFilter: CompoundFilter) =
-                        compoundFilter.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                comparisonFilter != null -> comparisonFilter.validity()
+                compoundFilter != null -> compoundFilter.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -632,10 +620,10 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<ComparisonFilter>())?.let {
+                            tryDeserialize(node, ComparisonFilter::class.javaObjectType)?.let {
                                 Filters(comparisonFilter = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<CompoundFilter>())?.let {
+                            tryDeserialize(node, CompoundFilter::class.javaObjectType)?.let {
                                 Filters(compoundFilter = it, _json = json)
                             },
                         )
@@ -1409,13 +1397,13 @@ private constructor(
 
                         val bestMatches =
                             sequenceOf(
-                                    tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                    tryDeserialize(node, String::class.javaObjectType)?.let {
                                         Value(string = it, _json = json)
                                     },
-                                    tryDeserialize(node, jacksonTypeRef<Double>())?.let {
+                                    tryDeserialize(node, Double::class.javaObjectType)?.let {
                                         Value(number = it, _json = json)
                                     },
-                                    tryDeserialize(node, jacksonTypeRef<Boolean>())?.let {
+                                    tryDeserialize(node, Boolean::class.javaObjectType)?.let {
                                         Value(bool = it, _json = json)
                                     },
                                     tryDeserialize(
@@ -1540,13 +1528,14 @@ private constructor(
                             return@apply
                         }
 
-                        accept(
-                            object : Visitor<Unit> {
-                                override fun visitString(string: String) {}
-
-                                override fun visitNumber(number: Double) {}
-                            }
-                        )
+                        when {
+                            string != null -> {}
+                            number != null -> {}
+                            else ->
+                                throw OpenAIInvalidDataException(
+                                    "Unknown ComparisonFilterValueItem"
+                                )
+                        }
                         validated = true
                     }
 
@@ -1566,15 +1555,11 @@ private constructor(
                      */
                     @JvmSynthetic
                     internal fun validity(): Int =
-                        accept(
-                            object : Visitor<Int> {
-                                override fun visitString(string: String) = 1
-
-                                override fun visitNumber(number: Double) = 1
-
-                                override fun unknown(json: JsonValue?) = 0
-                            }
-                        )
+                        when {
+                            string != null -> 1
+                            number != null -> 1
+                            else -> 0
+                        }
 
                     override fun equals(other: Any?): Boolean {
                         if (this === other) {
@@ -1648,10 +1633,10 @@ private constructor(
 
                             val bestMatches =
                                 sequenceOf(
-                                        tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                        tryDeserialize(node, String::class.javaObjectType)?.let {
                                             ComparisonFilterValueItem(string = it, _json = json)
                                         },
-                                        tryDeserialize(node, jacksonTypeRef<Double>())?.let {
+                                        tryDeserialize(node, Double::class.javaObjectType)?.let {
                                             ComparisonFilterValueItem(number = it, _json = json)
                                         },
                                     )
@@ -2056,15 +2041,11 @@ private constructor(
                         return@apply
                     }
 
-                    accept(
-                        object : Visitor<Unit> {
-                            override fun visitComparison(comparison: ComparisonFilter) {
-                                comparison.validate()
-                            }
-
-                            override fun visitJsonValue(jsonValue: JsonValue) {}
-                        }
-                    )
+                    when {
+                        comparison != null -> comparison.validate()
+                        jsonValue != null -> {}
+                        else -> throw OpenAIInvalidDataException("Unknown Filter")
+                    }
                     validated = true
                 }
 
@@ -2084,16 +2065,11 @@ private constructor(
                  */
                 @JvmSynthetic
                 internal fun validity(): Int =
-                    accept(
-                        object : Visitor<Int> {
-                            override fun visitComparison(comparison: ComparisonFilter) =
-                                comparison.validity()
-
-                            override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                            override fun unknown(json: JsonValue?) = 0
-                        }
-                    )
+                    when {
+                        comparison != null -> comparison.validity()
+                        jsonValue != null -> 1
+                        else -> 0
+                    }
 
                 override fun equals(other: Any?): Boolean {
                     if (this === other) {
@@ -2169,10 +2145,9 @@ private constructor(
 
                         val bestMatches =
                             sequenceOf(
-                                    tryDeserialize(node, jacksonTypeRef<ComparisonFilter>())?.let {
-                                        Filter(comparison = it, _json = json)
-                                    },
-                                    tryDeserialize(node, jacksonTypeRef<JsonValue>())?.let {
+                                    tryDeserialize(node, ComparisonFilter::class.javaObjectType)
+                                        ?.let { Filter(comparison = it, _json = json) },
+                                    tryDeserialize(node, JsonValue::class.javaObjectType)?.let {
                                         Filter(jsonValue = it, _json = json)
                                     },
                                 )
@@ -2976,15 +2951,12 @@ private constructor(
 
                                 val bestMatches =
                                     sequenceOf(
-                                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
-                                                Value(string = it, _json = json)
-                                            },
-                                            tryDeserialize(node, jacksonTypeRef<Double>())?.let {
-                                                Value(number = it, _json = json)
-                                            },
-                                            tryDeserialize(node, jacksonTypeRef<Boolean>())?.let {
-                                                Value(bool = it, _json = json)
-                                            },
+                                            tryDeserialize(node, String::class.javaObjectType)
+                                                ?.let { Value(string = it, _json = json) },
+                                            tryDeserialize(node, Double::class.javaObjectType)
+                                                ?.let { Value(number = it, _json = json) },
+                                            tryDeserialize(node, Boolean::class.javaObjectType)
+                                                ?.let { Value(bool = it, _json = json) },
                                             tryDeserialize(
                                                     node,
                                                     jacksonTypeRef<
@@ -3114,13 +3086,14 @@ private constructor(
                                     return@apply
                                 }
 
-                                accept(
-                                    object : Visitor<Unit> {
-                                        override fun visitString(string: String) {}
-
-                                        override fun visitNumber(number: Double) {}
-                                    }
-                                )
+                                when {
+                                    string != null -> {}
+                                    number != null -> {}
+                                    else ->
+                                        throw OpenAIInvalidDataException(
+                                            "Unknown ComparisonFilterValueItem"
+                                        )
+                                }
                                 validated = true
                             }
 
@@ -3140,15 +3113,11 @@ private constructor(
                              */
                             @JvmSynthetic
                             internal fun validity(): Int =
-                                accept(
-                                    object : Visitor<Int> {
-                                        override fun visitString(string: String) = 1
-
-                                        override fun visitNumber(number: Double) = 1
-
-                                        override fun unknown(json: JsonValue?) = 0
-                                    }
-                                )
+                                when {
+                                    string != null -> 1
+                                    number != null -> 1
+                                    else -> 0
+                                }
 
                             override fun equals(other: Any?): Boolean {
                                 if (this === other) {
@@ -3230,14 +3199,14 @@ private constructor(
 
                                     val bestMatches =
                                         sequenceOf(
-                                                tryDeserialize(node, jacksonTypeRef<String>())
+                                                tryDeserialize(node, String::class.javaObjectType)
                                                     ?.let {
                                                         ComparisonFilterValueItem(
                                                             string = it,
                                                             _json = json,
                                                         )
                                                     },
-                                                tryDeserialize(node, jacksonTypeRef<Double>())
+                                                tryDeserialize(node, Double::class.javaObjectType)
                                                     ?.let {
                                                         ComparisonFilterValueItem(
                                                             number = it,

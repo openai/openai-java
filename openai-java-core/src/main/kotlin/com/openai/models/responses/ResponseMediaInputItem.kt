@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -209,63 +208,19 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitUserMessage(userMessage: ResponseMediaUserMessage) {
-                    userMessage.validate()
-                }
-
-                override fun visitInput(input: ResponseInputItem) {
-                    input.validate()
-                }
-
-                override fun visitVideoMetadataCallInput(
-                    videoMetadataCallInput: ResponseVideoMetadataCallInput
-                ) {
-                    videoMetadataCallInput.validate()
-                }
-
-                override fun visitVideoReadCallInput(
-                    videoReadCallInput: ResponseVideoReadCallInput
-                ) {
-                    videoReadCallInput.validate()
-                }
-
-                override fun visitVideoMetadataCallOutputInput(
-                    videoMetadataCallOutputInput: ResponseVideoMetadataCallOutputInput
-                ) {
-                    videoMetadataCallOutputInput.validate()
-                }
-
-                override fun visitVideoReadCallOutputInput(
-                    videoReadCallOutputInput: ResponseVideoReadCallOutputInput
-                ) {
-                    videoReadCallOutputInput.validate()
-                }
-
-                override fun visitReasoningDeadlineParam(
-                    reasoningDeadlineParam: ResponseReasoningDeadlineParam
-                ) {
-                    reasoningDeadlineParam.validate()
-                }
-
-                override fun visitCurrentTimeReminderParam(
-                    currentTimeReminderParam: ResponseCurrentTimeReminderParam
-                ) {
-                    currentTimeReminderParam.validate()
-                }
-
-                override fun visitClockCallParam(clockCallParam: ResponseClockCallParam) {
-                    clockCallParam.validate()
-                }
-
-                override fun visitClockCallOutputParam(
-                    clockCallOutputParam: ResponseClockCallOutputParam
-                ) {
-                    clockCallOutputParam.validate()
-                }
-            }
-        )
+        when {
+            userMessage != null -> userMessage.validate()
+            input != null -> input.validate()
+            videoMetadataCallInput != null -> videoMetadataCallInput.validate()
+            videoReadCallInput != null -> videoReadCallInput.validate()
+            videoMetadataCallOutputInput != null -> videoMetadataCallOutputInput.validate()
+            videoReadCallOutputInput != null -> videoReadCallOutputInput.validate()
+            reasoningDeadlineParam != null -> reasoningDeadlineParam.validate()
+            currentTimeReminderParam != null -> currentTimeReminderParam.validate()
+            clockCallParam != null -> clockCallParam.validate()
+            clockCallOutputParam != null -> clockCallOutputParam.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ResponseMediaInputItem")
+        }
         validated = true
     }
 
@@ -284,47 +239,19 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitUserMessage(userMessage: ResponseMediaUserMessage) =
-                    userMessage.validity()
-
-                override fun visitInput(input: ResponseInputItem) = input.validity()
-
-                override fun visitVideoMetadataCallInput(
-                    videoMetadataCallInput: ResponseVideoMetadataCallInput
-                ) = videoMetadataCallInput.validity()
-
-                override fun visitVideoReadCallInput(
-                    videoReadCallInput: ResponseVideoReadCallInput
-                ) = videoReadCallInput.validity()
-
-                override fun visitVideoMetadataCallOutputInput(
-                    videoMetadataCallOutputInput: ResponseVideoMetadataCallOutputInput
-                ) = videoMetadataCallOutputInput.validity()
-
-                override fun visitVideoReadCallOutputInput(
-                    videoReadCallOutputInput: ResponseVideoReadCallOutputInput
-                ) = videoReadCallOutputInput.validity()
-
-                override fun visitReasoningDeadlineParam(
-                    reasoningDeadlineParam: ResponseReasoningDeadlineParam
-                ) = reasoningDeadlineParam.validity()
-
-                override fun visitCurrentTimeReminderParam(
-                    currentTimeReminderParam: ResponseCurrentTimeReminderParam
-                ) = currentTimeReminderParam.validity()
-
-                override fun visitClockCallParam(clockCallParam: ResponseClockCallParam) =
-                    clockCallParam.validity()
-
-                override fun visitClockCallOutputParam(
-                    clockCallOutputParam: ResponseClockCallOutputParam
-                ) = clockCallOutputParam.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            userMessage != null -> userMessage.validity()
+            input != null -> input.validity()
+            videoMetadataCallInput != null -> videoMetadataCallInput.validity()
+            videoReadCallInput != null -> videoReadCallInput.validity()
+            videoMetadataCallOutputInput != null -> videoMetadataCallOutputInput.validity()
+            videoReadCallOutputInput != null -> videoReadCallOutputInput.validity()
+            reasoningDeadlineParam != null -> reasoningDeadlineParam.validity()
+            currentTimeReminderParam != null -> currentTimeReminderParam.validity()
+            clockCallParam != null -> clockCallParam.validity()
+            clockCallOutputParam != null -> clockCallOutputParam.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -553,48 +480,60 @@ private constructor(
 
             when (type) {
                 "video_metadata_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseVideoMetadataCallInput>())
+                    return tryDeserialize(
+                            node,
+                            ResponseVideoMetadataCallInput::class.javaObjectType,
+                        )
                         ?.let { ResponseMediaInputItem(videoMetadataCallInput = it, _json = json) }
                         ?: ResponseMediaInputItem(_json = json)
                 }
                 "video_read_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseVideoReadCallInput>())?.let {
-                        ResponseMediaInputItem(videoReadCallInput = it, _json = json)
-                    } ?: ResponseMediaInputItem(_json = json)
+                    return tryDeserialize(node, ResponseVideoReadCallInput::class.javaObjectType)
+                        ?.let { ResponseMediaInputItem(videoReadCallInput = it, _json = json) }
+                        ?: ResponseMediaInputItem(_json = json)
                 }
                 "video_metadata_call_output" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ResponseVideoMetadataCallOutputInput>(),
+                            ResponseVideoMetadataCallOutputInput::class.javaObjectType,
                         )
                         ?.let {
                             ResponseMediaInputItem(videoMetadataCallOutputInput = it, _json = json)
                         } ?: ResponseMediaInputItem(_json = json)
                 }
                 "video_read_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseVideoReadCallOutputInput>())
+                    return tryDeserialize(
+                            node,
+                            ResponseVideoReadCallOutputInput::class.javaObjectType,
+                        )
                         ?.let {
                             ResponseMediaInputItem(videoReadCallOutputInput = it, _json = json)
                         } ?: ResponseMediaInputItem(_json = json)
                 }
                 "reasoning_deadline" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseReasoningDeadlineParam>())
+                    return tryDeserialize(
+                            node,
+                            ResponseReasoningDeadlineParam::class.javaObjectType,
+                        )
                         ?.let { ResponseMediaInputItem(reasoningDeadlineParam = it, _json = json) }
                         ?: ResponseMediaInputItem(_json = json)
                 }
                 "current_time_reminder" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseCurrentTimeReminderParam>())
+                    return tryDeserialize(
+                            node,
+                            ResponseCurrentTimeReminderParam::class.javaObjectType,
+                        )
                         ?.let {
                             ResponseMediaInputItem(currentTimeReminderParam = it, _json = json)
                         } ?: ResponseMediaInputItem(_json = json)
                 }
                 "clock_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseClockCallParam>())?.let {
+                    return tryDeserialize(node, ResponseClockCallParam::class.javaObjectType)?.let {
                         ResponseMediaInputItem(clockCallParam = it, _json = json)
                     } ?: ResponseMediaInputItem(_json = json)
                 }
                 "clock_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseClockCallOutputParam>())
+                    return tryDeserialize(node, ResponseClockCallOutputParam::class.javaObjectType)
                         ?.let { ResponseMediaInputItem(clockCallOutputParam = it, _json = json) }
                         ?: ResponseMediaInputItem(_json = json)
                 }
@@ -602,10 +541,10 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<ResponseInputItem>())?.let {
+                        tryDeserialize(node, ResponseInputItem::class.javaObjectType)?.let {
                             ResponseMediaInputItem(input = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<ResponseMediaUserMessage>())?.let {
+                        tryDeserialize(node, ResponseMediaUserMessage::class.javaObjectType)?.let {
                             ResponseMediaInputItem(userMessage = it, _json = json)
                         },
                     )

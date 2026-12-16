@@ -89,7 +89,7 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
             )
 
         private val createHandler: Handler<FileObject> =
-            jsonHandler<FileObject>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FileObject::class.javaObjectType)
 
         override fun create(
             params: FileCreateParams,
@@ -127,7 +127,7 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val retrieveHandler: Handler<FileObject> =
-            jsonHandler<FileObject>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FileObject::class.javaObjectType)
 
         override fun retrieve(
             params: FileRetrieveParams,
@@ -167,7 +167,7 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val listHandler: Handler<FileListPageResponse> =
-            jsonHandler<FileListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FileListPageResponse::class.javaObjectType)
 
         override fun list(
             params: FileListParams,
@@ -211,7 +211,7 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val deleteHandler: Handler<FileDeleted> =
-            jsonHandler<FileDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FileDeleted::class.javaObjectType)
 
         override fun delete(
             params: FileDeleteParams,

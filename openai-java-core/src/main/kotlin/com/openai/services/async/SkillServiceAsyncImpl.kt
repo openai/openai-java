@@ -126,7 +126,8 @@ class SkillServiceAsyncImpl internal constructor(private val clientOptions: Clie
 
         override fun versions(): VersionServiceAsync.WithRawResponse = versions
 
-        private val createHandler: Handler<Skill> = jsonHandler<Skill>(clientOptions.jsonMapper)
+        private val createHandler: Handler<Skill> =
+            jsonHandler(clientOptions.jsonMapper, Skill::class.javaObjectType)
 
         override fun create(
             params: SkillCreateParams,
@@ -166,7 +167,8 @@ class SkillServiceAsyncImpl internal constructor(private val clientOptions: Clie
                 }
         }
 
-        private val retrieveHandler: Handler<Skill> = jsonHandler<Skill>(clientOptions.jsonMapper)
+        private val retrieveHandler: Handler<Skill> =
+            jsonHandler(clientOptions.jsonMapper, Skill::class.javaObjectType)
 
         override fun retrieve(
             params: SkillRetrieveParams,
@@ -208,7 +210,8 @@ class SkillServiceAsyncImpl internal constructor(private val clientOptions: Clie
                 }
         }
 
-        private val updateHandler: Handler<Skill> = jsonHandler<Skill>(clientOptions.jsonMapper)
+        private val updateHandler: Handler<Skill> =
+            jsonHandler(clientOptions.jsonMapper, Skill::class.javaObjectType)
 
         override fun update(
             params: SkillUpdateParams,
@@ -252,7 +255,7 @@ class SkillServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val listHandler: Handler<SkillList> =
-            jsonHandler<SkillList>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SkillList::class.javaObjectType)
 
         override fun list(
             params: SkillListParams,
@@ -300,7 +303,7 @@ class SkillServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val deleteHandler: Handler<DeletedSkill> =
-            jsonHandler<DeletedSkill>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, DeletedSkill::class.javaObjectType)
 
         override fun delete(
             params: SkillDeleteParams,

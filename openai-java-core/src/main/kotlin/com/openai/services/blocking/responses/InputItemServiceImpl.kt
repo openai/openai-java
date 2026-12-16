@@ -58,7 +58,7 @@ class InputItemServiceImpl internal constructor(private val clientOptions: Clien
             )
 
         private val listHandler: Handler<ResponseItemList> =
-            jsonHandler<ResponseItemList>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ResponseItemList::class.javaObjectType)
 
         override fun list(
             params: InputItemListParams,

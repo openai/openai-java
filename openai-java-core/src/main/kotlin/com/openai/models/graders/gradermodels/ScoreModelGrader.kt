@@ -1106,19 +1106,18 @@ private constructor(
 
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<ResponseInputText>())?.let {
+                                tryDeserialize(node, ResponseInputText::class.javaObjectType)?.let {
                                     Content(responseInputText = it, _json = json)
                                 },
-                                tryDeserialize(node, jacksonTypeRef<OutputText>())?.let {
+                                tryDeserialize(node, OutputText::class.javaObjectType)?.let {
                                     Content(outputText = it, _json = json)
                                 },
-                                tryDeserialize(node, jacksonTypeRef<InputImage>())?.let {
+                                tryDeserialize(node, InputImage::class.javaObjectType)?.let {
                                     Content(inputImage = it, _json = json)
                                 },
-                                tryDeserialize(node, jacksonTypeRef<ResponseInputAudio>())?.let {
-                                    Content(responseInputAudio = it, _json = json)
-                                },
-                                tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                tryDeserialize(node, ResponseInputAudio::class.javaObjectType)
+                                    ?.let { Content(responseInputAudio = it, _json = json) },
+                                tryDeserialize(node, String::class.javaObjectType)?.let {
                                     Content(textInput = it, _json = json)
                                 },
                                 tryDeserialize(node, jacksonTypeRef<List<EvalContentItem>>())?.let {

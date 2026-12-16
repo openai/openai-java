@@ -103,7 +103,7 @@ class ConversationServiceImpl internal constructor(private val clientOptions: Cl
         override fun items(): ItemService.WithRawResponse = items
 
         private val createHandler: Handler<Conversation> =
-            jsonHandler<Conversation>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Conversation::class.javaObjectType)
 
         override fun create(
             params: ConversationCreateParams,
@@ -141,7 +141,7 @@ class ConversationServiceImpl internal constructor(private val clientOptions: Cl
         }
 
         private val retrieveHandler: Handler<Conversation> =
-            jsonHandler<Conversation>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Conversation::class.javaObjectType)
 
         override fun retrieve(
             params: ConversationRetrieveParams,
@@ -181,7 +181,7 @@ class ConversationServiceImpl internal constructor(private val clientOptions: Cl
         }
 
         private val updateHandler: Handler<Conversation> =
-            jsonHandler<Conversation>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Conversation::class.javaObjectType)
 
         override fun update(
             params: ConversationUpdateParams,
@@ -222,7 +222,7 @@ class ConversationServiceImpl internal constructor(private val clientOptions: Cl
         }
 
         private val deleteHandler: Handler<ConversationDeletedResource> =
-            jsonHandler<ConversationDeletedResource>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ConversationDeletedResource::class.javaObjectType)
 
         override fun delete(
             params: ConversationDeleteParams,

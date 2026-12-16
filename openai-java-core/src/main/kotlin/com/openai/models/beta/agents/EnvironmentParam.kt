@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -254,17 +253,17 @@ private constructor(
 
             when (type) {
                 "none" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                    return tryDeserialize(node, JsonValue::class.javaObjectType)
                         ?.let { EnvironmentParam(none = it, _json = json) }
                         ?.takeIf { it.isValid() } ?: EnvironmentParam(_json = json)
                 }
                 "openai_hosted" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OpenAIHosted>())?.let {
+                    return tryDeserialize(node, OpenAIHosted::class.javaObjectType)?.let {
                         EnvironmentParam(openaiHosted = it, _json = json)
                     } ?: EnvironmentParam(_json = json)
                 }
                 "self_hosted" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SelfHosted>())?.let {
+                    return tryDeserialize(node, SelfHosted::class.javaObjectType)?.let {
                         EnvironmentParam(selfHosted = it, _json = json)
                     } ?: EnvironmentParam(_json = json)
                 }

@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -423,47 +422,47 @@ private constructor(
 
             when (type) {
                 "click" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Click>())?.let {
+                    return tryDeserialize(node, Click::class.javaObjectType)?.let {
                         BetaComputerAction(click = it, _json = json)
                     } ?: BetaComputerAction(_json = json)
                 }
                 "double_click" -> {
-                    return tryDeserialize(node, jacksonTypeRef<DoubleClick>())?.let {
+                    return tryDeserialize(node, DoubleClick::class.javaObjectType)?.let {
                         BetaComputerAction(doubleClick = it, _json = json)
                     } ?: BetaComputerAction(_json = json)
                 }
                 "drag" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Drag>())?.let {
+                    return tryDeserialize(node, Drag::class.javaObjectType)?.let {
                         BetaComputerAction(drag = it, _json = json)
                     } ?: BetaComputerAction(_json = json)
                 }
                 "keypress" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Keypress>())?.let {
+                    return tryDeserialize(node, Keypress::class.javaObjectType)?.let {
                         BetaComputerAction(keypress = it, _json = json)
                     } ?: BetaComputerAction(_json = json)
                 }
                 "move" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Move>())?.let {
+                    return tryDeserialize(node, Move::class.javaObjectType)?.let {
                         BetaComputerAction(move = it, _json = json)
                     } ?: BetaComputerAction(_json = json)
                 }
                 "screenshot" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                    return tryDeserialize(node, JsonValue::class.javaObjectType)
                         ?.let { BetaComputerAction(screenshot = it, _json = json) }
                         ?.takeIf { it.isValid() } ?: BetaComputerAction(_json = json)
                 }
                 "scroll" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Scroll>())?.let {
+                    return tryDeserialize(node, Scroll::class.javaObjectType)?.let {
                         BetaComputerAction(scroll = it, _json = json)
                     } ?: BetaComputerAction(_json = json)
                 }
                 "type" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Type>())?.let {
+                    return tryDeserialize(node, Type::class.javaObjectType)?.let {
                         BetaComputerAction(type = it, _json = json)
                     } ?: BetaComputerAction(_json = json)
                 }
                 "wait" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                    return tryDeserialize(node, JsonValue::class.javaObjectType)
                         ?.let { BetaComputerAction(wait = it, _json = json) }
                         ?.takeIf { it.isValid() } ?: BetaComputerAction(_json = json)
                 }

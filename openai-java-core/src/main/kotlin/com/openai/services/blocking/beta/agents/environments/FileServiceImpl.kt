@@ -68,7 +68,7 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
             )
 
         private val createHandler: Handler<EnvironmentFile> =
-            jsonHandler<EnvironmentFile>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, EnvironmentFile::class.javaObjectType)
 
         override fun create(
             params: FileCreateParams,
@@ -110,7 +110,7 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val listHandler: Handler<FileListPageResponse> =
-            jsonHandler<FileListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FileListPageResponse::class.javaObjectType)
 
         override fun list(
             params: FileListParams,

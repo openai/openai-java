@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -513,191 +512,46 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitError(error: AgentSessionErrorEvent) {
-                    error.validate()
-                }
-
-                override fun visitBudgetConsumedPercentage(
-                    budgetConsumedPercentage: AgentSessionBudgetConsumedPercentageEvent
-                ) {
-                    budgetConsumedPercentage.validate()
-                }
-
-                override fun visitEnvironmentReady(
-                    environmentReady: AgentSessionEnvironmentReadyEvent
-                ) {
-                    environmentReady.validate()
-                }
-
-                override fun visitEnvironmentSuspended(
-                    environmentSuspended: AgentSessionEnvironmentSuspendedEvent
-                ) {
-                    environmentSuspended.validate()
-                }
-
-                override fun visitEnvironmentExpired(
-                    environmentExpired: AgentSessionEnvironmentExpiredEvent
-                ) {
-                    environmentExpired.validate()
-                }
-
-                override fun visitEnvironmentReset(
-                    environmentReset: AgentSessionEnvironmentResetEvent
-                ) {
-                    environmentReset.validate()
-                }
-
-                override fun visitOutputCommandExecutionOutputDelta(
-                    outputCommandExecutionOutputDelta: AgentOutputCommandExecutionOutputDeltaEvent
-                ) {
-                    outputCommandExecutionOutputDelta.validate()
-                }
-
-                override fun visitCreated(created: AgentSessionCreatedEvent) {
-                    created.validate()
-                }
-
-                override fun visitTurnCreated(turnCreated: AgentSessionTurnCreatedEvent) {
-                    turnCreated.validate()
-                }
-
-                override fun visitTurnInProgress(turnInProgress: AgentSessionTurnInProgressEvent) {
-                    turnInProgress.validate()
-                }
-
-                override fun visitTurnCompleted(turnCompleted: AgentSessionTurnCompletedEvent) {
-                    turnCompleted.validate()
-                }
-
-                override fun visitTurnFailed(turnFailed: AgentSessionTurnFailedEvent) {
-                    turnFailed.validate()
-                }
-
-                override fun visitTurnCancelled(turnCancelled: AgentSessionTurnCancelledEvent) {
-                    turnCancelled.validate()
-                }
-
-                override fun visitTurnItemAdded(turnItemAdded: AgentSessionTurnItemAddedEvent) {
-                    turnItemAdded.validate()
-                }
-
-                override fun visitExpired(expired: AgentSessionExpiredEvent) {
-                    expired.validate()
-                }
-
-                override fun visitIdle(idle: AgentSessionIdleEvent) {
-                    idle.validate()
-                }
-
-                override fun visitBudgetReached(budgetReached: AgentSessionBudgetReachedEvent) {
-                    budgetReached.validate()
-                }
-
-                override fun visitInProgress(inProgress: AgentSessionInProgressEvent) {
-                    inProgress.validate()
-                }
-
-                override fun visitRequiresAction(requiresAction: AgentSessionRequiresActionEvent) {
-                    requiresAction.validate()
-                }
-
-                override fun visitFailed(failed: AgentSessionFailedEvent) {
-                    failed.validate()
-                }
-
-                override fun visitEnvironmentPending(
-                    environmentPending: AgentSessionEnvironmentPendingEvent
-                ) {
-                    environmentPending.validate()
-                }
-
-                override fun visitEnvironmentConnected(
-                    environmentConnected: AgentSessionEnvironmentConnectedEvent
-                ) {
-                    environmentConnected.validate()
-                }
-
-                override fun visitEnvironmentDisconnected(
-                    environmentDisconnected: AgentSessionEnvironmentDisconnectedEvent
-                ) {
-                    environmentDisconnected.validate()
-                }
-
-                override fun visitEnvironmentFailed(
-                    environmentFailed: AgentSessionEnvironmentFailedEvent
-                ) {
-                    environmentFailed.validate()
-                }
-
-                override fun visitSubagentCreated(
-                    subagentCreated: AgentSessionSubagentCreatedEvent
-                ) {
-                    subagentCreated.validate()
-                }
-
-                override fun visitSubagentActive(subagentActive: AgentSessionSubagentActiveEvent) {
-                    subagentActive.validate()
-                }
-
-                override fun visitSubagentClosed(subagentClosed: AgentSessionSubagentClosedEvent) {
-                    subagentClosed.validate()
-                }
-
-                override fun visitTurnItemDone(turnItemDone: AgentSessionTurnItemDoneEvent) {
-                    turnItemDone.validate()
-                }
-
-                override fun visitTurnContentPartAdded(
-                    turnContentPartAdded: AgentSessionTurnContentPartAddedEvent
-                ) {
-                    turnContentPartAdded.validate()
-                }
-
-                override fun visitTurnContentPartDone(
-                    turnContentPartDone: AgentSessionTurnContentPartDoneEvent
-                ) {
-                    turnContentPartDone.validate()
-                }
-
-                override fun visitTurnOutputTextDelta(
-                    turnOutputTextDelta: AgentSessionTurnOutputTextDeltaEvent
-                ) {
-                    turnOutputTextDelta.validate()
-                }
-
-                override fun visitTurnOutputTextDone(
-                    turnOutputTextDone: AgentSessionTurnOutputTextDoneEvent
-                ) {
-                    turnOutputTextDone.validate()
-                }
-
-                override fun visitTurnReasoningSummaryPartAdded(
-                    turnReasoningSummaryPartAdded: AgentSessionTurnReasoningSummaryPartAddedEvent
-                ) {
-                    turnReasoningSummaryPartAdded.validate()
-                }
-
-                override fun visitTurnReasoningSummaryPartDone(
-                    turnReasoningSummaryPartDone: AgentSessionTurnReasoningSummaryPartDoneEvent
-                ) {
-                    turnReasoningSummaryPartDone.validate()
-                }
-
-                override fun visitTurnReasoningSummaryTextDelta(
-                    turnReasoningSummaryTextDelta: AgentSessionTurnReasoningSummaryTextDeltaEvent
-                ) {
-                    turnReasoningSummaryTextDelta.validate()
-                }
-
-                override fun visitTurnReasoningSummaryTextDone(
-                    turnReasoningSummaryTextDone: AgentSessionTurnReasoningSummaryTextDoneEvent
-                ) {
-                    turnReasoningSummaryTextDone.validate()
-                }
-            }
-        )
+        when {
+            error != null -> error.validate()
+            budgetConsumedPercentage != null -> budgetConsumedPercentage.validate()
+            environmentReady != null -> environmentReady.validate()
+            environmentSuspended != null -> environmentSuspended.validate()
+            environmentExpired != null -> environmentExpired.validate()
+            environmentReset != null -> environmentReset.validate()
+            outputCommandExecutionOutputDelta != null ->
+                outputCommandExecutionOutputDelta.validate()
+            created != null -> created.validate()
+            turnCreated != null -> turnCreated.validate()
+            turnInProgress != null -> turnInProgress.validate()
+            turnCompleted != null -> turnCompleted.validate()
+            turnFailed != null -> turnFailed.validate()
+            turnCancelled != null -> turnCancelled.validate()
+            turnItemAdded != null -> turnItemAdded.validate()
+            expired != null -> expired.validate()
+            idle != null -> idle.validate()
+            budgetReached != null -> budgetReached.validate()
+            inProgress != null -> inProgress.validate()
+            requiresAction != null -> requiresAction.validate()
+            failed != null -> failed.validate()
+            environmentPending != null -> environmentPending.validate()
+            environmentConnected != null -> environmentConnected.validate()
+            environmentDisconnected != null -> environmentDisconnected.validate()
+            environmentFailed != null -> environmentFailed.validate()
+            subagentCreated != null -> subagentCreated.validate()
+            subagentActive != null -> subagentActive.validate()
+            subagentClosed != null -> subagentClosed.validate()
+            turnItemDone != null -> turnItemDone.validate()
+            turnContentPartAdded != null -> turnContentPartAdded.validate()
+            turnContentPartDone != null -> turnContentPartDone.validate()
+            turnOutputTextDelta != null -> turnOutputTextDelta.validate()
+            turnOutputTextDone != null -> turnOutputTextDone.validate()
+            turnReasoningSummaryPartAdded != null -> turnReasoningSummaryPartAdded.validate()
+            turnReasoningSummaryPartDone != null -> turnReasoningSummaryPartDone.validate()
+            turnReasoningSummaryTextDelta != null -> turnReasoningSummaryTextDelta.validate()
+            turnReasoningSummaryTextDone != null -> turnReasoningSummaryTextDone.validate()
+            else -> throw OpenAIInvalidDataException("Unknown AgentSessionEvent")
+        }
         validated = true
     }
 
@@ -716,133 +570,46 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitError(error: AgentSessionErrorEvent) = error.validity()
-
-                override fun visitBudgetConsumedPercentage(
-                    budgetConsumedPercentage: AgentSessionBudgetConsumedPercentageEvent
-                ) = budgetConsumedPercentage.validity()
-
-                override fun visitEnvironmentReady(
-                    environmentReady: AgentSessionEnvironmentReadyEvent
-                ) = environmentReady.validity()
-
-                override fun visitEnvironmentSuspended(
-                    environmentSuspended: AgentSessionEnvironmentSuspendedEvent
-                ) = environmentSuspended.validity()
-
-                override fun visitEnvironmentExpired(
-                    environmentExpired: AgentSessionEnvironmentExpiredEvent
-                ) = environmentExpired.validity()
-
-                override fun visitEnvironmentReset(
-                    environmentReset: AgentSessionEnvironmentResetEvent
-                ) = environmentReset.validity()
-
-                override fun visitOutputCommandExecutionOutputDelta(
-                    outputCommandExecutionOutputDelta: AgentOutputCommandExecutionOutputDeltaEvent
-                ) = outputCommandExecutionOutputDelta.validity()
-
-                override fun visitCreated(created: AgentSessionCreatedEvent) = created.validity()
-
-                override fun visitTurnCreated(turnCreated: AgentSessionTurnCreatedEvent) =
-                    turnCreated.validity()
-
-                override fun visitTurnInProgress(turnInProgress: AgentSessionTurnInProgressEvent) =
-                    turnInProgress.validity()
-
-                override fun visitTurnCompleted(turnCompleted: AgentSessionTurnCompletedEvent) =
-                    turnCompleted.validity()
-
-                override fun visitTurnFailed(turnFailed: AgentSessionTurnFailedEvent) =
-                    turnFailed.validity()
-
-                override fun visitTurnCancelled(turnCancelled: AgentSessionTurnCancelledEvent) =
-                    turnCancelled.validity()
-
-                override fun visitTurnItemAdded(turnItemAdded: AgentSessionTurnItemAddedEvent) =
-                    turnItemAdded.validity()
-
-                override fun visitExpired(expired: AgentSessionExpiredEvent) = expired.validity()
-
-                override fun visitIdle(idle: AgentSessionIdleEvent) = idle.validity()
-
-                override fun visitBudgetReached(budgetReached: AgentSessionBudgetReachedEvent) =
-                    budgetReached.validity()
-
-                override fun visitInProgress(inProgress: AgentSessionInProgressEvent) =
-                    inProgress.validity()
-
-                override fun visitRequiresAction(requiresAction: AgentSessionRequiresActionEvent) =
-                    requiresAction.validity()
-
-                override fun visitFailed(failed: AgentSessionFailedEvent) = failed.validity()
-
-                override fun visitEnvironmentPending(
-                    environmentPending: AgentSessionEnvironmentPendingEvent
-                ) = environmentPending.validity()
-
-                override fun visitEnvironmentConnected(
-                    environmentConnected: AgentSessionEnvironmentConnectedEvent
-                ) = environmentConnected.validity()
-
-                override fun visitEnvironmentDisconnected(
-                    environmentDisconnected: AgentSessionEnvironmentDisconnectedEvent
-                ) = environmentDisconnected.validity()
-
-                override fun visitEnvironmentFailed(
-                    environmentFailed: AgentSessionEnvironmentFailedEvent
-                ) = environmentFailed.validity()
-
-                override fun visitSubagentCreated(
-                    subagentCreated: AgentSessionSubagentCreatedEvent
-                ) = subagentCreated.validity()
-
-                override fun visitSubagentActive(subagentActive: AgentSessionSubagentActiveEvent) =
-                    subagentActive.validity()
-
-                override fun visitSubagentClosed(subagentClosed: AgentSessionSubagentClosedEvent) =
-                    subagentClosed.validity()
-
-                override fun visitTurnItemDone(turnItemDone: AgentSessionTurnItemDoneEvent) =
-                    turnItemDone.validity()
-
-                override fun visitTurnContentPartAdded(
-                    turnContentPartAdded: AgentSessionTurnContentPartAddedEvent
-                ) = turnContentPartAdded.validity()
-
-                override fun visitTurnContentPartDone(
-                    turnContentPartDone: AgentSessionTurnContentPartDoneEvent
-                ) = turnContentPartDone.validity()
-
-                override fun visitTurnOutputTextDelta(
-                    turnOutputTextDelta: AgentSessionTurnOutputTextDeltaEvent
-                ) = turnOutputTextDelta.validity()
-
-                override fun visitTurnOutputTextDone(
-                    turnOutputTextDone: AgentSessionTurnOutputTextDoneEvent
-                ) = turnOutputTextDone.validity()
-
-                override fun visitTurnReasoningSummaryPartAdded(
-                    turnReasoningSummaryPartAdded: AgentSessionTurnReasoningSummaryPartAddedEvent
-                ) = turnReasoningSummaryPartAdded.validity()
-
-                override fun visitTurnReasoningSummaryPartDone(
-                    turnReasoningSummaryPartDone: AgentSessionTurnReasoningSummaryPartDoneEvent
-                ) = turnReasoningSummaryPartDone.validity()
-
-                override fun visitTurnReasoningSummaryTextDelta(
-                    turnReasoningSummaryTextDelta: AgentSessionTurnReasoningSummaryTextDeltaEvent
-                ) = turnReasoningSummaryTextDelta.validity()
-
-                override fun visitTurnReasoningSummaryTextDone(
-                    turnReasoningSummaryTextDone: AgentSessionTurnReasoningSummaryTextDoneEvent
-                ) = turnReasoningSummaryTextDone.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            error != null -> error.validity()
+            budgetConsumedPercentage != null -> budgetConsumedPercentage.validity()
+            environmentReady != null -> environmentReady.validity()
+            environmentSuspended != null -> environmentSuspended.validity()
+            environmentExpired != null -> environmentExpired.validity()
+            environmentReset != null -> environmentReset.validity()
+            outputCommandExecutionOutputDelta != null ->
+                outputCommandExecutionOutputDelta.validity()
+            created != null -> created.validity()
+            turnCreated != null -> turnCreated.validity()
+            turnInProgress != null -> turnInProgress.validity()
+            turnCompleted != null -> turnCompleted.validity()
+            turnFailed != null -> turnFailed.validity()
+            turnCancelled != null -> turnCancelled.validity()
+            turnItemAdded != null -> turnItemAdded.validity()
+            expired != null -> expired.validity()
+            idle != null -> idle.validity()
+            budgetReached != null -> budgetReached.validity()
+            inProgress != null -> inProgress.validity()
+            requiresAction != null -> requiresAction.validity()
+            failed != null -> failed.validity()
+            environmentPending != null -> environmentPending.validity()
+            environmentConnected != null -> environmentConnected.validity()
+            environmentDisconnected != null -> environmentDisconnected.validity()
+            environmentFailed != null -> environmentFailed.validity()
+            subagentCreated != null -> subagentCreated.validity()
+            subagentActive != null -> subagentActive.validity()
+            subagentClosed != null -> subagentClosed.validity()
+            turnItemDone != null -> turnItemDone.validity()
+            turnContentPartAdded != null -> turnContentPartAdded.validity()
+            turnContentPartDone != null -> turnContentPartDone.validity()
+            turnOutputTextDelta != null -> turnOutputTextDelta.validity()
+            turnOutputTextDone != null -> turnOutputTextDone.validity()
+            turnReasoningSummaryPartAdded != null -> turnReasoningSummaryPartAdded.validity()
+            turnReasoningSummaryPartDone != null -> turnReasoningSummaryPartDone.validity()
+            turnReasoningSummaryTextDelta != null -> turnReasoningSummaryTextDelta.validity()
+            turnReasoningSummaryTextDone != null -> turnReasoningSummaryTextDone.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -1437,27 +1204,30 @@ private constructor(
 
             when (type) {
                 "error" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionErrorEvent>())?.let {
+                    return tryDeserialize(node, AgentSessionErrorEvent::class.javaObjectType)?.let {
                         AgentSessionEvent(error = it, _json = json)
                     } ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.budget_consumed_percentage" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentSessionBudgetConsumedPercentageEvent>(),
+                            AgentSessionBudgetConsumedPercentageEvent::class.javaObjectType,
                         )
                         ?.let { AgentSessionEvent(budgetConsumedPercentage = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.environment.ready" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionEnvironmentReadyEvent>())
+                    return tryDeserialize(
+                            node,
+                            AgentSessionEnvironmentReadyEvent::class.javaObjectType,
+                        )
                         ?.let { AgentSessionEvent(environmentReady = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.environment.suspended" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentSessionEnvironmentSuspendedEvent>(),
+                            AgentSessionEnvironmentSuspendedEvent::class.javaObjectType,
                         )
                         ?.let { AgentSessionEvent(environmentSuspended = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
@@ -1465,94 +1235,115 @@ private constructor(
                 "agent.session.environment.expired" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentSessionEnvironmentExpiredEvent>(),
+                            AgentSessionEnvironmentExpiredEvent::class.javaObjectType,
                         )
                         ?.let { AgentSessionEvent(environmentExpired = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.environment.reset" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionEnvironmentResetEvent>())
+                    return tryDeserialize(
+                            node,
+                            AgentSessionEnvironmentResetEvent::class.javaObjectType,
+                        )
                         ?.let { AgentSessionEvent(environmentReset = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
                 }
                 "agent.output.command_execution_output.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentOutputCommandExecutionOutputDeltaEvent>(),
+                            AgentOutputCommandExecutionOutputDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             AgentSessionEvent(outputCommandExecutionOutputDelta = it, _json = json)
                         } ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.created" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionCreatedEvent>())?.let {
-                        AgentSessionEvent(created = it, _json = json)
-                    } ?: AgentSessionEvent(_json = json)
+                    return tryDeserialize(node, AgentSessionCreatedEvent::class.javaObjectType)
+                        ?.let { AgentSessionEvent(created = it, _json = json) }
+                        ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.turn.created" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionTurnCreatedEvent>())
+                    return tryDeserialize(node, AgentSessionTurnCreatedEvent::class.javaObjectType)
                         ?.let { AgentSessionEvent(turnCreated = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.turn.in_progress" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionTurnInProgressEvent>())
+                    return tryDeserialize(
+                            node,
+                            AgentSessionTurnInProgressEvent::class.javaObjectType,
+                        )
                         ?.let { AgentSessionEvent(turnInProgress = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.turn.completed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionTurnCompletedEvent>())
+                    return tryDeserialize(
+                            node,
+                            AgentSessionTurnCompletedEvent::class.javaObjectType,
+                        )
                         ?.let { AgentSessionEvent(turnCompleted = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.turn.failed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionTurnFailedEvent>())
+                    return tryDeserialize(node, AgentSessionTurnFailedEvent::class.javaObjectType)
                         ?.let { AgentSessionEvent(turnFailed = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.turn.cancelled" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionTurnCancelledEvent>())
+                    return tryDeserialize(
+                            node,
+                            AgentSessionTurnCancelledEvent::class.javaObjectType,
+                        )
                         ?.let { AgentSessionEvent(turnCancelled = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.turn.item.added" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionTurnItemAddedEvent>())
+                    return tryDeserialize(
+                            node,
+                            AgentSessionTurnItemAddedEvent::class.javaObjectType,
+                        )
                         ?.let { AgentSessionEvent(turnItemAdded = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.expired" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionExpiredEvent>())?.let {
-                        AgentSessionEvent(expired = it, _json = json)
-                    } ?: AgentSessionEvent(_json = json)
+                    return tryDeserialize(node, AgentSessionExpiredEvent::class.javaObjectType)
+                        ?.let { AgentSessionEvent(expired = it, _json = json) }
+                        ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.idle" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionIdleEvent>())?.let {
+                    return tryDeserialize(node, AgentSessionIdleEvent::class.javaObjectType)?.let {
                         AgentSessionEvent(idle = it, _json = json)
                     } ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.budget_reached" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionBudgetReachedEvent>())
+                    return tryDeserialize(
+                            node,
+                            AgentSessionBudgetReachedEvent::class.javaObjectType,
+                        )
                         ?.let { AgentSessionEvent(budgetReached = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.in_progress" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionInProgressEvent>())
+                    return tryDeserialize(node, AgentSessionInProgressEvent::class.javaObjectType)
                         ?.let { AgentSessionEvent(inProgress = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.requires_action" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionRequiresActionEvent>())
+                    return tryDeserialize(
+                            node,
+                            AgentSessionRequiresActionEvent::class.javaObjectType,
+                        )
                         ?.let { AgentSessionEvent(requiresAction = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.failed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionFailedEvent>())?.let {
-                        AgentSessionEvent(failed = it, _json = json)
-                    } ?: AgentSessionEvent(_json = json)
+                    return tryDeserialize(node, AgentSessionFailedEvent::class.javaObjectType)
+                        ?.let { AgentSessionEvent(failed = it, _json = json) }
+                        ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.environment.pending" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentSessionEnvironmentPendingEvent>(),
+                            AgentSessionEnvironmentPendingEvent::class.javaObjectType,
                         )
                         ?.let { AgentSessionEvent(environmentPending = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
@@ -1560,7 +1351,7 @@ private constructor(
                 "agent.session.environment.connected" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentSessionEnvironmentConnectedEvent>(),
+                            AgentSessionEnvironmentConnectedEvent::class.javaObjectType,
                         )
                         ?.let { AgentSessionEvent(environmentConnected = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
@@ -1568,7 +1359,7 @@ private constructor(
                 "agent.session.environment.disconnected" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentSessionEnvironmentDisconnectedEvent>(),
+                            AgentSessionEnvironmentDisconnectedEvent::class.javaObjectType,
                         )
                         ?.let { AgentSessionEvent(environmentDisconnected = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
@@ -1576,35 +1367,44 @@ private constructor(
                 "agent.session.environment.failed" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentSessionEnvironmentFailedEvent>(),
+                            AgentSessionEnvironmentFailedEvent::class.javaObjectType,
                         )
                         ?.let { AgentSessionEvent(environmentFailed = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.subagent.created" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionSubagentCreatedEvent>())
+                    return tryDeserialize(
+                            node,
+                            AgentSessionSubagentCreatedEvent::class.javaObjectType,
+                        )
                         ?.let { AgentSessionEvent(subagentCreated = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.subagent.active" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionSubagentActiveEvent>())
+                    return tryDeserialize(
+                            node,
+                            AgentSessionSubagentActiveEvent::class.javaObjectType,
+                        )
                         ?.let { AgentSessionEvent(subagentActive = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.subagent.closed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionSubagentClosedEvent>())
+                    return tryDeserialize(
+                            node,
+                            AgentSessionSubagentClosedEvent::class.javaObjectType,
+                        )
                         ?.let { AgentSessionEvent(subagentClosed = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.turn.item.done" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionTurnItemDoneEvent>())
+                    return tryDeserialize(node, AgentSessionTurnItemDoneEvent::class.javaObjectType)
                         ?.let { AgentSessionEvent(turnItemDone = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.turn.content_part.added" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentSessionTurnContentPartAddedEvent>(),
+                            AgentSessionTurnContentPartAddedEvent::class.javaObjectType,
                         )
                         ?.let { AgentSessionEvent(turnContentPartAdded = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
@@ -1612,7 +1412,7 @@ private constructor(
                 "agent.session.turn.content_part.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentSessionTurnContentPartDoneEvent>(),
+                            AgentSessionTurnContentPartDoneEvent::class.javaObjectType,
                         )
                         ?.let { AgentSessionEvent(turnContentPartDone = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
@@ -1620,7 +1420,7 @@ private constructor(
                 "agent.session.turn.output_text.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentSessionTurnOutputTextDeltaEvent>(),
+                            AgentSessionTurnOutputTextDeltaEvent::class.javaObjectType,
                         )
                         ?.let { AgentSessionEvent(turnOutputTextDelta = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
@@ -1628,7 +1428,7 @@ private constructor(
                 "agent.session.turn.output_text.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentSessionTurnOutputTextDoneEvent>(),
+                            AgentSessionTurnOutputTextDoneEvent::class.javaObjectType,
                         )
                         ?.let { AgentSessionEvent(turnOutputTextDone = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
@@ -1636,7 +1436,7 @@ private constructor(
                 "agent.session.turn.reasoning_summary_part.added" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentSessionTurnReasoningSummaryPartAddedEvent>(),
+                            AgentSessionTurnReasoningSummaryPartAddedEvent::class.javaObjectType,
                         )
                         ?.let {
                             AgentSessionEvent(turnReasoningSummaryPartAdded = it, _json = json)
@@ -1645,7 +1445,7 @@ private constructor(
                 "agent.session.turn.reasoning_summary_part.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentSessionTurnReasoningSummaryPartDoneEvent>(),
+                            AgentSessionTurnReasoningSummaryPartDoneEvent::class.javaObjectType,
                         )
                         ?.let { AgentSessionEvent(turnReasoningSummaryPartDone = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
@@ -1653,7 +1453,7 @@ private constructor(
                 "agent.session.turn.reasoning_summary_text.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentSessionTurnReasoningSummaryTextDeltaEvent>(),
+                            AgentSessionTurnReasoningSummaryTextDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             AgentSessionEvent(turnReasoningSummaryTextDelta = it, _json = json)
@@ -1662,7 +1462,7 @@ private constructor(
                 "agent.session.turn.reasoning_summary_text.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<AgentSessionTurnReasoningSummaryTextDoneEvent>(),
+                            AgentSessionTurnReasoningSummaryTextDoneEvent::class.javaObjectType,
                         )
                         ?.let { AgentSessionEvent(turnReasoningSummaryTextDone = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)

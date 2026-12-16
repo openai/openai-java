@@ -57,7 +57,7 @@ class ModerationServiceAsyncImpl internal constructor(private val clientOptions:
             )
 
         private val createHandler: Handler<ModerationCreateResponse> =
-            jsonHandler<ModerationCreateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ModerationCreateResponse::class.javaObjectType)
 
         override fun create(
             params: ModerationCreateParams,

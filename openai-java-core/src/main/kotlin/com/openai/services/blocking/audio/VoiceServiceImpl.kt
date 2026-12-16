@@ -63,7 +63,8 @@ class VoiceServiceImpl internal constructor(private val clientOptions: ClientOpt
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
 
-        private val createHandler: Handler<Voice> = jsonHandler<Voice>(clientOptions.jsonMapper)
+        private val createHandler: Handler<Voice> =
+            jsonHandler(clientOptions.jsonMapper, Voice::class.javaObjectType)
 
         override fun create(
             params: VoiceCreateParams,
@@ -101,7 +102,7 @@ class VoiceServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val deleteHandler: Handler<VoiceDeleted> =
-            jsonHandler<VoiceDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VoiceDeleted::class.javaObjectType)
 
         override fun delete(
             params: VoiceDeleteParams,

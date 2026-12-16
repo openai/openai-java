@@ -759,7 +759,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                            tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Output(string = it, _json = json)
                             },
                             tryDeserialize(
@@ -898,21 +898,13 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitInputText(inputText: ResponseInputText) {
-                            inputText.validate()
-                        }
-
-                        override fun visitInputImage(inputImage: ResponseInputImage) {
-                            inputImage.validate()
-                        }
-
-                        override fun visitInputFile(inputFile: ResponseInputFile) {
-                            inputFile.validate()
-                        }
-                    }
-                )
+                when {
+                    inputText != null -> inputText.validate()
+                    inputImage != null -> inputImage.validate()
+                    inputFile != null -> inputFile.validate()
+                    else ->
+                        throw OpenAIInvalidDataException("Unknown FunctionAndCustomToolCallOutput")
+                }
                 validated = true
             }
 
@@ -932,20 +924,12 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitInputText(inputText: ResponseInputText) =
-                            inputText.validity()
-
-                        override fun visitInputImage(inputImage: ResponseInputImage) =
-                            inputImage.validity()
-
-                        override fun visitInputFile(inputFile: ResponseInputFile) =
-                            inputFile.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    inputText != null -> inputText.validity()
+                    inputImage != null -> inputImage.validity()
+                    inputFile != null -> inputFile.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -1049,19 +1033,22 @@ private constructor(
 
                     when (type) {
                         "input_text" -> {
-                            return tryDeserialize(node, jacksonTypeRef<ResponseInputText>())?.let {
-                                FunctionAndCustomToolCallOutput(inputText = it, _json = json)
-                            } ?: FunctionAndCustomToolCallOutput(_json = json)
+                            return tryDeserialize(node, ResponseInputText::class.javaObjectType)
+                                ?.let {
+                                    FunctionAndCustomToolCallOutput(inputText = it, _json = json)
+                                } ?: FunctionAndCustomToolCallOutput(_json = json)
                         }
                         "input_image" -> {
-                            return tryDeserialize(node, jacksonTypeRef<ResponseInputImage>())?.let {
-                                FunctionAndCustomToolCallOutput(inputImage = it, _json = json)
-                            } ?: FunctionAndCustomToolCallOutput(_json = json)
+                            return tryDeserialize(node, ResponseInputImage::class.javaObjectType)
+                                ?.let {
+                                    FunctionAndCustomToolCallOutput(inputImage = it, _json = json)
+                                } ?: FunctionAndCustomToolCallOutput(_json = json)
                         }
                         "input_file" -> {
-                            return tryDeserialize(node, jacksonTypeRef<ResponseInputFile>())?.let {
-                                FunctionAndCustomToolCallOutput(inputFile = it, _json = json)
-                            } ?: FunctionAndCustomToolCallOutput(_json = json)
+                            return tryDeserialize(node, ResponseInputFile::class.javaObjectType)
+                                ?.let {
+                                    FunctionAndCustomToolCallOutput(inputFile = it, _json = json)
+                                } ?: FunctionAndCustomToolCallOutput(_json = json)
                         }
                     }
 
@@ -1421,12 +1408,12 @@ private constructor(
 
                 when (type) {
                     "direct" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { Caller(direct = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: Caller(_json = json)
                     }
                     "program" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Program>())?.let {
+                        return tryDeserialize(node, Program::class.javaObjectType)?.let {
                             Caller(program = it, _json = json)
                         } ?: Caller(_json = json)
                     }

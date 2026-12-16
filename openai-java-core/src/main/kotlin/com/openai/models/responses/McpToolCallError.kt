@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -110,21 +109,12 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitProtocol(protocol: McpProtocolError) {
-                    protocol.validate()
-                }
-
-                override fun visitToolExecution(toolExecution: McpToolExecutionError) {
-                    toolExecution.validate()
-                }
-
-                override fun visitHttp(http: HttpError) {
-                    http.validate()
-                }
-            }
-        )
+        when {
+            protocol != null -> protocol.validate()
+            toolExecution != null -> toolExecution.validate()
+            http != null -> http.validate()
+            else -> throw OpenAIInvalidDataException("Unknown McpToolCallError")
+        }
         validated = true
     }
 
@@ -143,18 +133,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitProtocol(protocol: McpProtocolError) = protocol.validity()
-
-                override fun visitToolExecution(toolExecution: McpToolExecutionError) =
-                    toolExecution.validity()
-
-                override fun visitHttp(http: HttpError) = http.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            protocol != null -> protocol.validity()
+            toolExecution != null -> toolExecution.validity()
+            http != null -> http.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -231,17 +215,17 @@ private constructor(
 
             when (type) {
                 "mcp_protocol_error" -> {
-                    return tryDeserialize(node, jacksonTypeRef<McpProtocolError>())?.let {
+                    return tryDeserialize(node, McpProtocolError::class.javaObjectType)?.let {
                         McpToolCallError(protocol = it, _json = json)
                     } ?: McpToolCallError(_json = json)
                 }
                 "mcp_tool_execution_error" -> {
-                    return tryDeserialize(node, jacksonTypeRef<McpToolExecutionError>())?.let {
+                    return tryDeserialize(node, McpToolExecutionError::class.javaObjectType)?.let {
                         McpToolCallError(toolExecution = it, _json = json)
                     } ?: McpToolCallError(_json = json)
                 }
                 "http_error" -> {
-                    return tryDeserialize(node, jacksonTypeRef<HttpError>())?.let {
+                    return tryDeserialize(node, HttpError::class.javaObjectType)?.let {
                         McpToolCallError(http = it, _json = json)
                     } ?: McpToolCallError(_json = json)
                 }

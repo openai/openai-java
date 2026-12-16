@@ -101,7 +101,7 @@ class SpendAlertServiceAsyncImpl internal constructor(private val clientOptions:
             )
 
         private val createHandler: Handler<OrganizationSpendAlert> =
-            jsonHandler<OrganizationSpendAlert>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, OrganizationSpendAlert::class.javaObjectType)
 
         override fun create(
             params: SpendAlertCreateParams,
@@ -142,7 +142,7 @@ class SpendAlertServiceAsyncImpl internal constructor(private val clientOptions:
         }
 
         private val retrieveHandler: Handler<OrganizationSpendAlert> =
-            jsonHandler<OrganizationSpendAlert>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, OrganizationSpendAlert::class.javaObjectType)
 
         override fun retrieve(
             params: SpendAlertRetrieveParams,
@@ -185,7 +185,7 @@ class SpendAlertServiceAsyncImpl internal constructor(private val clientOptions:
         }
 
         private val updateHandler: Handler<OrganizationSpendAlert> =
-            jsonHandler<OrganizationSpendAlert>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, OrganizationSpendAlert::class.javaObjectType)
 
         override fun update(
             params: SpendAlertUpdateParams,
@@ -229,7 +229,7 @@ class SpendAlertServiceAsyncImpl internal constructor(private val clientOptions:
         }
 
         private val listHandler: Handler<SpendAlertListPageResponse> =
-            jsonHandler<SpendAlertListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SpendAlertListPageResponse::class.javaObjectType)
 
         override fun list(
             params: SpendAlertListParams,
@@ -277,7 +277,10 @@ class SpendAlertServiceAsyncImpl internal constructor(private val clientOptions:
         }
 
         private val deleteHandler: Handler<OrganizationSpendAlertDeleted> =
-            jsonHandler<OrganizationSpendAlertDeleted>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                OrganizationSpendAlertDeleted::class.javaObjectType,
+            )
 
         override fun delete(
             params: SpendAlertDeleteParams,

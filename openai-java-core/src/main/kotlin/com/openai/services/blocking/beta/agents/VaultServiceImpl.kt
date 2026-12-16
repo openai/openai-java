@@ -102,7 +102,8 @@ class VaultServiceImpl internal constructor(private val clientOptions: ClientOpt
 
         override fun credentials(): CredentialService.WithRawResponse = credentials
 
-        private val createHandler: Handler<Vault> = jsonHandler<Vault>(clientOptions.jsonMapper)
+        private val createHandler: Handler<Vault> =
+            jsonHandler(clientOptions.jsonMapper, Vault::class.javaObjectType)
 
         override fun create(
             params: VaultCreateParams,
@@ -140,7 +141,8 @@ class VaultServiceImpl internal constructor(private val clientOptions: ClientOpt
             }
         }
 
-        private val retrieveHandler: Handler<Vault> = jsonHandler<Vault>(clientOptions.jsonMapper)
+        private val retrieveHandler: Handler<Vault> =
+            jsonHandler(clientOptions.jsonMapper, Vault::class.javaObjectType)
 
         override fun retrieve(
             params: VaultRetrieveParams,
@@ -180,7 +182,8 @@ class VaultServiceImpl internal constructor(private val clientOptions: ClientOpt
             }
         }
 
-        private val updateHandler: Handler<Vault> = jsonHandler<Vault>(clientOptions.jsonMapper)
+        private val updateHandler: Handler<Vault> =
+            jsonHandler(clientOptions.jsonMapper, Vault::class.javaObjectType)
 
         override fun update(
             params: VaultUpdateParams,
@@ -222,7 +225,7 @@ class VaultServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val listHandler: Handler<VaultListPageResponse> =
-            jsonHandler<VaultListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VaultListPageResponse::class.javaObjectType)
 
         override fun list(
             params: VaultListParams,
@@ -267,7 +270,7 @@ class VaultServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val deleteHandler: Handler<VaultDeleted> =
-            jsonHandler<VaultDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VaultDeleted::class.javaObjectType)
 
         override fun delete(
             params: VaultDeleteParams,

@@ -69,7 +69,10 @@ internal constructor(private val clientOptions: ClientOptions) : HostedToolPermi
             )
 
         private val retrieveHandler: Handler<ProjectHostedToolPermissions> =
-            jsonHandler<ProjectHostedToolPermissions>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                ProjectHostedToolPermissions::class.javaObjectType,
+            )
 
         override fun retrieve(
             params: HostedToolPermissionRetrieveParams,
@@ -114,7 +117,10 @@ internal constructor(private val clientOptions: ClientOptions) : HostedToolPermi
         }
 
         private val updateHandler: Handler<ProjectHostedToolPermissions> =
-            jsonHandler<ProjectHostedToolPermissions>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                ProjectHostedToolPermissions::class.javaObjectType,
+            )
 
         override fun update(
             params: HostedToolPermissionUpdateParams,

@@ -105,7 +105,7 @@ class FederationRuleServiceImpl internal constructor(private val clientOptions: 
             )
 
         private val createHandler: Handler<FederationRule> =
-            jsonHandler<FederationRule>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FederationRule::class.javaObjectType)
 
         override fun create(
             params: FederationRuleCreateParams,
@@ -154,7 +154,7 @@ class FederationRuleServiceImpl internal constructor(private val clientOptions: 
         }
 
         private val retrieveHandler: Handler<FederationRule> =
-            jsonHandler<FederationRule>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FederationRule::class.javaObjectType)
 
         override fun retrieve(
             params: FederationRuleRetrieveParams,
@@ -203,7 +203,7 @@ class FederationRuleServiceImpl internal constructor(private val clientOptions: 
         }
 
         private val updateHandler: Handler<FederationRule> =
-            jsonHandler<FederationRule>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FederationRule::class.javaObjectType)
 
         override fun update(
             params: FederationRuleUpdateParams,
@@ -253,7 +253,10 @@ class FederationRuleServiceImpl internal constructor(private val clientOptions: 
         }
 
         private val listHandler: Handler<FederationRuleListPageResponse> =
-            jsonHandler<FederationRuleListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                FederationRuleListPageResponse::class.javaObjectType,
+            )
 
         override fun list(
             params: FederationRuleListParams,
@@ -308,7 +311,7 @@ class FederationRuleServiceImpl internal constructor(private val clientOptions: 
         }
 
         private val deleteHandler: Handler<FederationRuleDeleted> =
-            jsonHandler<FederationRuleDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FederationRuleDeleted::class.javaObjectType)
 
         override fun delete(
             params: FederationRuleDeleteParams,

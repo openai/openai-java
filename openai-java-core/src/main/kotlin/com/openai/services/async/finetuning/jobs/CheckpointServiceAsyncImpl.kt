@@ -60,7 +60,7 @@ class CheckpointServiceAsyncImpl internal constructor(private val clientOptions:
             )
 
         private val listHandler: Handler<CheckpointListPageResponse> =
-            jsonHandler<CheckpointListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, CheckpointListPageResponse::class.javaObjectType)
 
         @Deprecated("deprecated")
         override fun list(

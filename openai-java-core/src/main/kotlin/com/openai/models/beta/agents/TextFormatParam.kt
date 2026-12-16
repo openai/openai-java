@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -222,12 +221,12 @@ private constructor(
 
             when (type) {
                 "text" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                    return tryDeserialize(node, JsonValue::class.javaObjectType)
                         ?.let { TextFormatParam(text = it, _json = json) }
                         ?.takeIf { it.isValid() } ?: TextFormatParam(_json = json)
                 }
                 "json_schema" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonSchema>())?.let {
+                    return tryDeserialize(node, JsonSchema::class.javaObjectType)?.let {
                         TextFormatParam(jsonSchema = it, _json = json)
                     } ?: TextFormatParam(_json = json)
                 }

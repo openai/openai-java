@@ -87,7 +87,7 @@ class UserServiceImpl internal constructor(private val clientOptions: ClientOpti
             )
 
         private val createHandler: Handler<UserCreateResponse> =
-            jsonHandler<UserCreateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UserCreateResponse::class.javaObjectType)
 
         override fun create(
             params: UserCreateParams,
@@ -128,7 +128,7 @@ class UserServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val retrieveHandler: Handler<UserRetrieveResponse> =
-            jsonHandler<UserRetrieveResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UserRetrieveResponse::class.javaObjectType)
 
         override fun retrieve(
             params: UserRetrieveParams,
@@ -174,7 +174,7 @@ class UserServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val listHandler: Handler<UserListPageResponse> =
-            jsonHandler<UserListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UserListPageResponse::class.javaObjectType)
 
         override fun list(
             params: UserListParams,
@@ -221,7 +221,7 @@ class UserServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val deleteHandler: Handler<UserDeleteResponse> =
-            jsonHandler<UserDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UserDeleteResponse::class.javaObjectType)
 
         override fun delete(
             params: UserDeleteParams,

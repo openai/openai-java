@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -246,17 +245,17 @@ private constructor(
 
             when (type) {
                 "none" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                    return tryDeserialize(node, JsonValue::class.javaObjectType)
                         ?.let { AutomationEnvironment(none = it, _json = json) }
                         ?.takeIf { it.isValid() } ?: AutomationEnvironment(_json = json)
                 }
                 "openai_hosted" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OpenAIHosted>())?.let {
+                    return tryDeserialize(node, OpenAIHosted::class.javaObjectType)?.let {
                         AutomationEnvironment(openaiHosted = it, _json = json)
                     } ?: AutomationEnvironment(_json = json)
                 }
                 "self_hosted" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SelfHosted>())?.let {
+                    return tryDeserialize(node, SelfHosted::class.javaObjectType)?.let {
                         AutomationEnvironment(selfHosted = it, _json = json)
                     } ?: AutomationEnvironment(_json = json)
                 }
@@ -1450,17 +1449,11 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitId(id: FileId) {
-                            id.validate()
-                        }
-
-                        override fun visitInline(inline: Inline) {
-                            inline.validate()
-                        }
-                    }
-                )
+                when {
+                    id != null -> id.validate()
+                    inline != null -> inline.validate()
+                    else -> throw OpenAIInvalidDataException("Unknown File")
+                }
                 validated = true
             }
 
@@ -1480,15 +1473,11 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitId(id: FileId) = id.validity()
-
-                        override fun visitInline(inline: Inline) = inline.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    id != null -> id.validity()
+                    inline != null -> inline.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -1557,12 +1546,12 @@ private constructor(
 
                     when (type) {
                         "file_id" -> {
-                            return tryDeserialize(node, jacksonTypeRef<FileId>())?.let {
+                            return tryDeserialize(node, FileId::class.javaObjectType)?.let {
                                 File(id = it, _json = json)
                             } ?: File(_json = json)
                         }
                         "inline" -> {
-                            return tryDeserialize(node, jacksonTypeRef<Inline>())?.let {
+                            return tryDeserialize(node, Inline::class.javaObjectType)?.let {
                                 File(inline = it, _json = json)
                             } ?: File(_json = json)
                         }
@@ -3033,17 +3022,11 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitReference(reference: SkillReference) {
-                            reference.validate()
-                        }
-
-                        override fun visitInline(inline: Inline) {
-                            inline.validate()
-                        }
-                    }
-                )
+                when {
+                    reference != null -> reference.validate()
+                    inline != null -> inline.validate()
+                    else -> throw OpenAIInvalidDataException("Unknown Skill")
+                }
                 validated = true
             }
 
@@ -3063,16 +3046,11 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitReference(reference: SkillReference) =
-                            reference.validity()
-
-                        override fun visitInline(inline: Inline) = inline.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    reference != null -> reference.validity()
+                    inline != null -> inline.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -3143,12 +3121,12 @@ private constructor(
 
                     when (type) {
                         "skill_reference" -> {
-                            return tryDeserialize(node, jacksonTypeRef<SkillReference>())?.let {
+                            return tryDeserialize(node, SkillReference::class.javaObjectType)?.let {
                                 Skill(reference = it, _json = json)
                             } ?: Skill(_json = json)
                         }
                         "inline" -> {
-                            return tryDeserialize(node, jacksonTypeRef<Inline>())?.let {
+                            return tryDeserialize(node, Inline::class.javaObjectType)?.let {
                                 Skill(inline = it, _json = json)
                             } ?: Skill(_json = json)
                         }

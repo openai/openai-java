@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -553,189 +552,48 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitMessage(message: BetaResponseOutputMessage) {
-                    message.validate()
-                }
-
-                override fun visitFileSearchCall(fileSearchCall: BetaResponseFileSearchToolCall) {
-                    fileSearchCall.validate()
-                }
-
-                override fun visitFunctionCall(functionCall: BetaResponseFunctionToolCall) {
-                    functionCall.validate()
-                }
-
-                override fun visitFunctionCallOutput(
-                    functionCallOutput: BetaResponseFunctionToolCallOutputItem
-                ) {
-                    functionCallOutput.validate()
-                }
-
-                override fun visitAgentMessage(agentMessage: AgentMessage) {
-                    agentMessage.validate()
-                }
-
-                override fun visitMultiAgentCall(multiAgentCall: MultiAgentCall) {
-                    multiAgentCall.validate()
-                }
-
-                override fun visitMultiAgentCallOutput(multiAgentCallOutput: MultiAgentCallOutput) {
-                    multiAgentCallOutput.validate()
-                }
-
-                override fun visitWebSearchCall(webSearchCall: BetaResponseFunctionWebSearch) {
-                    webSearchCall.validate()
-                }
-
-                override fun visitComputerCall(computerCall: BetaResponseComputerToolCall) {
-                    computerCall.validate()
-                }
-
-                override fun visitComputerCallOutput(
-                    computerCallOutput: BetaResponseComputerToolCallOutputItem
-                ) {
-                    computerCallOutput.validate()
-                }
-
-                override fun visitReasoning(reasoning: BetaResponseReasoningItem) {
-                    reasoning.validate()
-                }
-
-                override fun visitReasoningDeadline(
-                    reasoningDeadline: BetaResponseReasoningDeadline
-                ) {
-                    reasoningDeadline.validate()
-                }
-
-                override fun visitCurrentTimeReminder(
-                    currentTimeReminder: BetaResponseCurrentTimeReminder
-                ) {
-                    currentTimeReminder.validate()
-                }
-
-                override fun visitClockCall(clockCall: BetaResponseClockCall) {
-                    clockCall.validate()
-                }
-
-                override fun visitClockCallOutput(clockCallOutput: BetaResponseClockCallOutput) {
-                    clockCallOutput.validate()
-                }
-
-                override fun visitProgram(program: Program) {
-                    program.validate()
-                }
-
-                override fun visitProgramOutput(programOutput: ProgramOutput) {
-                    programOutput.validate()
-                }
-
-                override fun visitToolSearchCall(toolSearchCall: BetaResponseToolSearchCall) {
-                    toolSearchCall.validate()
-                }
-
-                override fun visitToolSearchOutput(
-                    toolSearchOutput: BetaResponseToolSearchOutputItem
-                ) {
-                    toolSearchOutput.validate()
-                }
-
-                override fun visitAdditionalTools(additionalTools: AdditionalTools) {
-                    additionalTools.validate()
-                }
-
-                override fun visitCompaction(compaction: BetaResponseCompactionItem) {
-                    compaction.validate()
-                }
-
-                override fun visitImageGenerationCall(imageGenerationCall: ImageGenerationCall) {
-                    imageGenerationCall.validate()
-                }
-
-                override fun visitCodeInterpreterCall(
-                    codeInterpreterCall: BetaResponseCodeInterpreterToolCall
-                ) {
-                    codeInterpreterCall.validate()
-                }
-
-                override fun visitLocalShellCall(localShellCall: LocalShellCall) {
-                    localShellCall.validate()
-                }
-
-                override fun visitLocalShellCallOutput(localShellCallOutput: LocalShellCallOutput) {
-                    localShellCallOutput.validate()
-                }
-
-                override fun visitShellCall(shellCall: BetaResponseFunctionShellToolCall) {
-                    shellCall.validate()
-                }
-
-                override fun visitShellCallOutput(
-                    shellCallOutput: BetaResponseFunctionShellToolCallOutput
-                ) {
-                    shellCallOutput.validate()
-                }
-
-                override fun visitApplyPatchCall(applyPatchCall: BetaResponseApplyPatchToolCall) {
-                    applyPatchCall.validate()
-                }
-
-                override fun visitApplyPatchCallOutput(
-                    applyPatchCallOutput: BetaResponseApplyPatchToolCallOutput
-                ) {
-                    applyPatchCallOutput.validate()
-                }
-
-                override fun visitMcpCall(mcpCall: McpCall) {
-                    mcpCall.validate()
-                }
-
-                override fun visitMcpListTools(mcpListTools: McpListTools) {
-                    mcpListTools.validate()
-                }
-
-                override fun visitMcpApprovalRequest(mcpApprovalRequest: McpApprovalRequest) {
-                    mcpApprovalRequest.validate()
-                }
-
-                override fun visitMcpApprovalResponse(mcpApprovalResponse: McpApprovalResponse) {
-                    mcpApprovalResponse.validate()
-                }
-
-                override fun visitCustomToolCall(customToolCall: BetaResponseCustomToolCall) {
-                    customToolCall.validate()
-                }
-
-                override fun visitCustomToolCallOutput(
-                    customToolCallOutput: BetaResponseCustomToolCallOutputItem
-                ) {
-                    customToolCallOutput.validate()
-                }
-
-                override fun visitVideoMetadataCall(
-                    videoMetadataCall: BetaResponseVideoMetadataCall
-                ) {
-                    videoMetadataCall.validate()
-                }
-
-                override fun visitVideoMetadataCallOutput(
-                    videoMetadataCallOutput: BetaResponseVideoMetadataCallOutput
-                ) {
-                    videoMetadataCallOutput.validate()
-                }
-
-                override fun visitVideoReadCall(videoReadCall: BetaResponseVideoReadCall) {
-                    videoReadCall.validate()
-                }
-
-                override fun visitVideoReadCallOutput(
-                    videoReadCallOutput: BetaResponseVideoReadCallOutput
-                ) {
-                    videoReadCallOutput.validate()
-                }
-            }
-        )
+        when {
+            message != null -> message.validate()
+            fileSearchCall != null -> fileSearchCall.validate()
+            functionCall != null -> functionCall.validate()
+            functionCallOutput != null -> functionCallOutput.validate()
+            agentMessage != null -> agentMessage.validate()
+            multiAgentCall != null -> multiAgentCall.validate()
+            multiAgentCallOutput != null -> multiAgentCallOutput.validate()
+            webSearchCall != null -> webSearchCall.validate()
+            computerCall != null -> computerCall.validate()
+            computerCallOutput != null -> computerCallOutput.validate()
+            reasoning != null -> reasoning.validate()
+            reasoningDeadline != null -> reasoningDeadline.validate()
+            currentTimeReminder != null -> currentTimeReminder.validate()
+            clockCall != null -> clockCall.validate()
+            clockCallOutput != null -> clockCallOutput.validate()
+            program != null -> program.validate()
+            programOutput != null -> programOutput.validate()
+            toolSearchCall != null -> toolSearchCall.validate()
+            toolSearchOutput != null -> toolSearchOutput.validate()
+            additionalTools != null -> additionalTools.validate()
+            compaction != null -> compaction.validate()
+            imageGenerationCall != null -> imageGenerationCall.validate()
+            codeInterpreterCall != null -> codeInterpreterCall.validate()
+            localShellCall != null -> localShellCall.validate()
+            localShellCallOutput != null -> localShellCallOutput.validate()
+            shellCall != null -> shellCall.validate()
+            shellCallOutput != null -> shellCallOutput.validate()
+            applyPatchCall != null -> applyPatchCall.validate()
+            applyPatchCallOutput != null -> applyPatchCallOutput.validate()
+            mcpCall != null -> mcpCall.validate()
+            mcpListTools != null -> mcpListTools.validate()
+            mcpApprovalRequest != null -> mcpApprovalRequest.validate()
+            mcpApprovalResponse != null -> mcpApprovalResponse.validate()
+            customToolCall != null -> customToolCall.validate()
+            customToolCallOutput != null -> customToolCallOutput.validate()
+            videoMetadataCall != null -> videoMetadataCall.validate()
+            videoMetadataCallOutput != null -> videoMetadataCallOutput.validate()
+            videoReadCall != null -> videoReadCall.validate()
+            videoReadCallOutput != null -> videoReadCallOutput.validate()
+            else -> throw OpenAIInvalidDataException("Unknown BetaResponseOutputItem")
+        }
         validated = true
     }
 
@@ -754,134 +612,48 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitMessage(message: BetaResponseOutputMessage) = message.validity()
-
-                override fun visitFileSearchCall(fileSearchCall: BetaResponseFileSearchToolCall) =
-                    fileSearchCall.validity()
-
-                override fun visitFunctionCall(functionCall: BetaResponseFunctionToolCall) =
-                    functionCall.validity()
-
-                override fun visitFunctionCallOutput(
-                    functionCallOutput: BetaResponseFunctionToolCallOutputItem
-                ) = functionCallOutput.validity()
-
-                override fun visitAgentMessage(agentMessage: AgentMessage) = agentMessage.validity()
-
-                override fun visitMultiAgentCall(multiAgentCall: MultiAgentCall) =
-                    multiAgentCall.validity()
-
-                override fun visitMultiAgentCallOutput(multiAgentCallOutput: MultiAgentCallOutput) =
-                    multiAgentCallOutput.validity()
-
-                override fun visitWebSearchCall(webSearchCall: BetaResponseFunctionWebSearch) =
-                    webSearchCall.validity()
-
-                override fun visitComputerCall(computerCall: BetaResponseComputerToolCall) =
-                    computerCall.validity()
-
-                override fun visitComputerCallOutput(
-                    computerCallOutput: BetaResponseComputerToolCallOutputItem
-                ) = computerCallOutput.validity()
-
-                override fun visitReasoning(reasoning: BetaResponseReasoningItem) =
-                    reasoning.validity()
-
-                override fun visitReasoningDeadline(
-                    reasoningDeadline: BetaResponseReasoningDeadline
-                ) = reasoningDeadline.validity()
-
-                override fun visitCurrentTimeReminder(
-                    currentTimeReminder: BetaResponseCurrentTimeReminder
-                ) = currentTimeReminder.validity()
-
-                override fun visitClockCall(clockCall: BetaResponseClockCall) = clockCall.validity()
-
-                override fun visitClockCallOutput(clockCallOutput: BetaResponseClockCallOutput) =
-                    clockCallOutput.validity()
-
-                override fun visitProgram(program: Program) = program.validity()
-
-                override fun visitProgramOutput(programOutput: ProgramOutput) =
-                    programOutput.validity()
-
-                override fun visitToolSearchCall(toolSearchCall: BetaResponseToolSearchCall) =
-                    toolSearchCall.validity()
-
-                override fun visitToolSearchOutput(
-                    toolSearchOutput: BetaResponseToolSearchOutputItem
-                ) = toolSearchOutput.validity()
-
-                override fun visitAdditionalTools(additionalTools: AdditionalTools) =
-                    additionalTools.validity()
-
-                override fun visitCompaction(compaction: BetaResponseCompactionItem) =
-                    compaction.validity()
-
-                override fun visitImageGenerationCall(imageGenerationCall: ImageGenerationCall) =
-                    imageGenerationCall.validity()
-
-                override fun visitCodeInterpreterCall(
-                    codeInterpreterCall: BetaResponseCodeInterpreterToolCall
-                ) = codeInterpreterCall.validity()
-
-                override fun visitLocalShellCall(localShellCall: LocalShellCall) =
-                    localShellCall.validity()
-
-                override fun visitLocalShellCallOutput(localShellCallOutput: LocalShellCallOutput) =
-                    localShellCallOutput.validity()
-
-                override fun visitShellCall(shellCall: BetaResponseFunctionShellToolCall) =
-                    shellCall.validity()
-
-                override fun visitShellCallOutput(
-                    shellCallOutput: BetaResponseFunctionShellToolCallOutput
-                ) = shellCallOutput.validity()
-
-                override fun visitApplyPatchCall(applyPatchCall: BetaResponseApplyPatchToolCall) =
-                    applyPatchCall.validity()
-
-                override fun visitApplyPatchCallOutput(
-                    applyPatchCallOutput: BetaResponseApplyPatchToolCallOutput
-                ) = applyPatchCallOutput.validity()
-
-                override fun visitMcpCall(mcpCall: McpCall) = mcpCall.validity()
-
-                override fun visitMcpListTools(mcpListTools: McpListTools) = mcpListTools.validity()
-
-                override fun visitMcpApprovalRequest(mcpApprovalRequest: McpApprovalRequest) =
-                    mcpApprovalRequest.validity()
-
-                override fun visitMcpApprovalResponse(mcpApprovalResponse: McpApprovalResponse) =
-                    mcpApprovalResponse.validity()
-
-                override fun visitCustomToolCall(customToolCall: BetaResponseCustomToolCall) =
-                    customToolCall.validity()
-
-                override fun visitCustomToolCallOutput(
-                    customToolCallOutput: BetaResponseCustomToolCallOutputItem
-                ) = customToolCallOutput.validity()
-
-                override fun visitVideoMetadataCall(
-                    videoMetadataCall: BetaResponseVideoMetadataCall
-                ) = videoMetadataCall.validity()
-
-                override fun visitVideoMetadataCallOutput(
-                    videoMetadataCallOutput: BetaResponseVideoMetadataCallOutput
-                ) = videoMetadataCallOutput.validity()
-
-                override fun visitVideoReadCall(videoReadCall: BetaResponseVideoReadCall) =
-                    videoReadCall.validity()
-
-                override fun visitVideoReadCallOutput(
-                    videoReadCallOutput: BetaResponseVideoReadCallOutput
-                ) = videoReadCallOutput.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            message != null -> message.validity()
+            fileSearchCall != null -> fileSearchCall.validity()
+            functionCall != null -> functionCall.validity()
+            functionCallOutput != null -> functionCallOutput.validity()
+            agentMessage != null -> agentMessage.validity()
+            multiAgentCall != null -> multiAgentCall.validity()
+            multiAgentCallOutput != null -> multiAgentCallOutput.validity()
+            webSearchCall != null -> webSearchCall.validity()
+            computerCall != null -> computerCall.validity()
+            computerCallOutput != null -> computerCallOutput.validity()
+            reasoning != null -> reasoning.validity()
+            reasoningDeadline != null -> reasoningDeadline.validity()
+            currentTimeReminder != null -> currentTimeReminder.validity()
+            clockCall != null -> clockCall.validity()
+            clockCallOutput != null -> clockCallOutput.validity()
+            program != null -> program.validity()
+            programOutput != null -> programOutput.validity()
+            toolSearchCall != null -> toolSearchCall.validity()
+            toolSearchOutput != null -> toolSearchOutput.validity()
+            additionalTools != null -> additionalTools.validity()
+            compaction != null -> compaction.validity()
+            imageGenerationCall != null -> imageGenerationCall.validity()
+            codeInterpreterCall != null -> codeInterpreterCall.validity()
+            localShellCall != null -> localShellCall.validity()
+            localShellCallOutput != null -> localShellCallOutput.validity()
+            shellCall != null -> shellCall.validity()
+            shellCallOutput != null -> shellCallOutput.validity()
+            applyPatchCall != null -> applyPatchCall.validity()
+            applyPatchCallOutput != null -> applyPatchCallOutput.validity()
+            mcpCall != null -> mcpCall.validity()
+            mcpListTools != null -> mcpListTools.validity()
+            mcpApprovalRequest != null -> mcpApprovalRequest.validity()
+            mcpApprovalResponse != null -> mcpApprovalResponse.validity()
+            customToolCall != null -> customToolCall.validity()
+            customToolCallOutput != null -> customToolCallOutput.validity()
+            videoMetadataCall != null -> videoMetadataCall.validity()
+            videoMetadataCallOutput != null -> videoMetadataCallOutput.validity()
+            videoReadCall != null -> videoReadCall.validity()
+            videoReadCallOutput != null -> videoReadCallOutput.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -1524,218 +1296,236 @@ private constructor(
 
             when (type) {
                 "message" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseOutputMessage>())?.let {
-                        BetaResponseOutputItem(message = it, _json = json)
-                    } ?: BetaResponseOutputItem(_json = json)
+                    return tryDeserialize(node, BetaResponseOutputMessage::class.javaObjectType)
+                        ?.let { BetaResponseOutputItem(message = it, _json = json) }
+                        ?: BetaResponseOutputItem(_json = json)
                 }
                 "file_search_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseFileSearchToolCall>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseFileSearchToolCall::class.javaObjectType,
+                        )
                         ?.let { BetaResponseOutputItem(fileSearchCall = it, _json = json) }
                         ?: BetaResponseOutputItem(_json = json)
                 }
                 "function_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseFunctionToolCall>())
+                    return tryDeserialize(node, BetaResponseFunctionToolCall::class.javaObjectType)
                         ?.let { BetaResponseOutputItem(functionCall = it, _json = json) }
                         ?: BetaResponseOutputItem(_json = json)
                 }
                 "function_call_output" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseFunctionToolCallOutputItem>(),
+                            BetaResponseFunctionToolCallOutputItem::class.javaObjectType,
                         )
                         ?.let { BetaResponseOutputItem(functionCallOutput = it, _json = json) }
                         ?: BetaResponseOutputItem(_json = json)
                 }
                 "agent_message" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentMessage>())?.let {
+                    return tryDeserialize(node, AgentMessage::class.javaObjectType)?.let {
                         BetaResponseOutputItem(agentMessage = it, _json = json)
                     } ?: BetaResponseOutputItem(_json = json)
                 }
                 "multi_agent_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<MultiAgentCall>())?.let {
+                    return tryDeserialize(node, MultiAgentCall::class.javaObjectType)?.let {
                         BetaResponseOutputItem(multiAgentCall = it, _json = json)
                     } ?: BetaResponseOutputItem(_json = json)
                 }
                 "multi_agent_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<MultiAgentCallOutput>())?.let {
+                    return tryDeserialize(node, MultiAgentCallOutput::class.javaObjectType)?.let {
                         BetaResponseOutputItem(multiAgentCallOutput = it, _json = json)
                     } ?: BetaResponseOutputItem(_json = json)
                 }
                 "web_search_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseFunctionWebSearch>())
+                    return tryDeserialize(node, BetaResponseFunctionWebSearch::class.javaObjectType)
                         ?.let { BetaResponseOutputItem(webSearchCall = it, _json = json) }
                         ?: BetaResponseOutputItem(_json = json)
                 }
                 "computer_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseComputerToolCall>())
+                    return tryDeserialize(node, BetaResponseComputerToolCall::class.javaObjectType)
                         ?.let { BetaResponseOutputItem(computerCall = it, _json = json) }
                         ?: BetaResponseOutputItem(_json = json)
                 }
                 "computer_call_output" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseComputerToolCallOutputItem>(),
+                            BetaResponseComputerToolCallOutputItem::class.javaObjectType,
                         )
                         ?.let { BetaResponseOutputItem(computerCallOutput = it, _json = json) }
                         ?: BetaResponseOutputItem(_json = json)
                 }
                 "reasoning" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseReasoningItem>())?.let {
-                        BetaResponseOutputItem(reasoning = it, _json = json)
-                    } ?: BetaResponseOutputItem(_json = json)
+                    return tryDeserialize(node, BetaResponseReasoningItem::class.javaObjectType)
+                        ?.let { BetaResponseOutputItem(reasoning = it, _json = json) }
+                        ?: BetaResponseOutputItem(_json = json)
                 }
                 "reasoning_deadline" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseReasoningDeadline>())
+                    return tryDeserialize(node, BetaResponseReasoningDeadline::class.javaObjectType)
                         ?.let { BetaResponseOutputItem(reasoningDeadline = it, _json = json) }
                         ?: BetaResponseOutputItem(_json = json)
                 }
                 "current_time_reminder" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseCurrentTimeReminder>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseCurrentTimeReminder::class.javaObjectType,
+                        )
                         ?.let { BetaResponseOutputItem(currentTimeReminder = it, _json = json) }
                         ?: BetaResponseOutputItem(_json = json)
                 }
                 "clock_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseClockCall>())?.let {
+                    return tryDeserialize(node, BetaResponseClockCall::class.javaObjectType)?.let {
                         BetaResponseOutputItem(clockCall = it, _json = json)
                     } ?: BetaResponseOutputItem(_json = json)
                 }
                 "clock_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseClockCallOutput>())
+                    return tryDeserialize(node, BetaResponseClockCallOutput::class.javaObjectType)
                         ?.let { BetaResponseOutputItem(clockCallOutput = it, _json = json) }
                         ?: BetaResponseOutputItem(_json = json)
                 }
                 "program" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Program>())?.let {
+                    return tryDeserialize(node, Program::class.javaObjectType)?.let {
                         BetaResponseOutputItem(program = it, _json = json)
                     } ?: BetaResponseOutputItem(_json = json)
                 }
                 "program_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ProgramOutput>())?.let {
+                    return tryDeserialize(node, ProgramOutput::class.javaObjectType)?.let {
                         BetaResponseOutputItem(programOutput = it, _json = json)
                     } ?: BetaResponseOutputItem(_json = json)
                 }
                 "tool_search_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseToolSearchCall>())?.let {
-                        BetaResponseOutputItem(toolSearchCall = it, _json = json)
-                    } ?: BetaResponseOutputItem(_json = json)
+                    return tryDeserialize(node, BetaResponseToolSearchCall::class.javaObjectType)
+                        ?.let { BetaResponseOutputItem(toolSearchCall = it, _json = json) }
+                        ?: BetaResponseOutputItem(_json = json)
                 }
                 "tool_search_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseToolSearchOutputItem>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseToolSearchOutputItem::class.javaObjectType,
+                        )
                         ?.let { BetaResponseOutputItem(toolSearchOutput = it, _json = json) }
                         ?: BetaResponseOutputItem(_json = json)
                 }
                 "additional_tools" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AdditionalTools>())?.let {
+                    return tryDeserialize(node, AdditionalTools::class.javaObjectType)?.let {
                         BetaResponseOutputItem(additionalTools = it, _json = json)
                     } ?: BetaResponseOutputItem(_json = json)
                 }
                 "compaction" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseCompactionItem>())?.let {
-                        BetaResponseOutputItem(compaction = it, _json = json)
-                    } ?: BetaResponseOutputItem(_json = json)
+                    return tryDeserialize(node, BetaResponseCompactionItem::class.javaObjectType)
+                        ?.let { BetaResponseOutputItem(compaction = it, _json = json) }
+                        ?: BetaResponseOutputItem(_json = json)
                 }
                 "image_generation_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ImageGenerationCall>())?.let {
+                    return tryDeserialize(node, ImageGenerationCall::class.javaObjectType)?.let {
                         BetaResponseOutputItem(imageGenerationCall = it, _json = json)
                     } ?: BetaResponseOutputItem(_json = json)
                 }
                 "code_interpreter_call" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseCodeInterpreterToolCall>(),
+                            BetaResponseCodeInterpreterToolCall::class.javaObjectType,
                         )
                         ?.let { BetaResponseOutputItem(codeInterpreterCall = it, _json = json) }
                         ?: BetaResponseOutputItem(_json = json)
                 }
                 "local_shell_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<LocalShellCall>())?.let {
+                    return tryDeserialize(node, LocalShellCall::class.javaObjectType)?.let {
                         BetaResponseOutputItem(localShellCall = it, _json = json)
                     } ?: BetaResponseOutputItem(_json = json)
                 }
                 "local_shell_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<LocalShellCallOutput>())?.let {
+                    return tryDeserialize(node, LocalShellCallOutput::class.javaObjectType)?.let {
                         BetaResponseOutputItem(localShellCallOutput = it, _json = json)
                     } ?: BetaResponseOutputItem(_json = json)
                 }
                 "shell_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseFunctionShellToolCall>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseFunctionShellToolCall::class.javaObjectType,
+                        )
                         ?.let { BetaResponseOutputItem(shellCall = it, _json = json) }
                         ?: BetaResponseOutputItem(_json = json)
                 }
                 "shell_call_output" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseFunctionShellToolCallOutput>(),
+                            BetaResponseFunctionShellToolCallOutput::class.javaObjectType,
                         )
                         ?.let { BetaResponseOutputItem(shellCallOutput = it, _json = json) }
                         ?: BetaResponseOutputItem(_json = json)
                 }
                 "apply_patch_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseApplyPatchToolCall>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseApplyPatchToolCall::class.javaObjectType,
+                        )
                         ?.let { BetaResponseOutputItem(applyPatchCall = it, _json = json) }
                         ?: BetaResponseOutputItem(_json = json)
                 }
                 "apply_patch_call_output" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseApplyPatchToolCallOutput>(),
+                            BetaResponseApplyPatchToolCallOutput::class.javaObjectType,
                         )
                         ?.let { BetaResponseOutputItem(applyPatchCallOutput = it, _json = json) }
                         ?: BetaResponseOutputItem(_json = json)
                 }
                 "mcp_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<McpCall>())?.let {
+                    return tryDeserialize(node, McpCall::class.javaObjectType)?.let {
                         BetaResponseOutputItem(mcpCall = it, _json = json)
                     } ?: BetaResponseOutputItem(_json = json)
                 }
                 "mcp_list_tools" -> {
-                    return tryDeserialize(node, jacksonTypeRef<McpListTools>())?.let {
+                    return tryDeserialize(node, McpListTools::class.javaObjectType)?.let {
                         BetaResponseOutputItem(mcpListTools = it, _json = json)
                     } ?: BetaResponseOutputItem(_json = json)
                 }
                 "mcp_approval_request" -> {
-                    return tryDeserialize(node, jacksonTypeRef<McpApprovalRequest>())?.let {
+                    return tryDeserialize(node, McpApprovalRequest::class.javaObjectType)?.let {
                         BetaResponseOutputItem(mcpApprovalRequest = it, _json = json)
                     } ?: BetaResponseOutputItem(_json = json)
                 }
                 "mcp_approval_response" -> {
-                    return tryDeserialize(node, jacksonTypeRef<McpApprovalResponse>())?.let {
+                    return tryDeserialize(node, McpApprovalResponse::class.javaObjectType)?.let {
                         BetaResponseOutputItem(mcpApprovalResponse = it, _json = json)
                     } ?: BetaResponseOutputItem(_json = json)
                 }
                 "custom_tool_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseCustomToolCall>())?.let {
-                        BetaResponseOutputItem(customToolCall = it, _json = json)
-                    } ?: BetaResponseOutputItem(_json = json)
+                    return tryDeserialize(node, BetaResponseCustomToolCall::class.javaObjectType)
+                        ?.let { BetaResponseOutputItem(customToolCall = it, _json = json) }
+                        ?: BetaResponseOutputItem(_json = json)
                 }
                 "custom_tool_call_output" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseCustomToolCallOutputItem>(),
+                            BetaResponseCustomToolCallOutputItem::class.javaObjectType,
                         )
                         ?.let { BetaResponseOutputItem(customToolCallOutput = it, _json = json) }
                         ?: BetaResponseOutputItem(_json = json)
                 }
                 "video_metadata_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseVideoMetadataCall>())
+                    return tryDeserialize(node, BetaResponseVideoMetadataCall::class.javaObjectType)
                         ?.let { BetaResponseOutputItem(videoMetadataCall = it, _json = json) }
                         ?: BetaResponseOutputItem(_json = json)
                 }
                 "video_metadata_call_output" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseVideoMetadataCallOutput>(),
+                            BetaResponseVideoMetadataCallOutput::class.javaObjectType,
                         )
                         ?.let { BetaResponseOutputItem(videoMetadataCallOutput = it, _json = json) }
                         ?: BetaResponseOutputItem(_json = json)
                 }
                 "video_read_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseVideoReadCall>())?.let {
-                        BetaResponseOutputItem(videoReadCall = it, _json = json)
-                    } ?: BetaResponseOutputItem(_json = json)
+                    return tryDeserialize(node, BetaResponseVideoReadCall::class.javaObjectType)
+                        ?.let { BetaResponseOutputItem(videoReadCall = it, _json = json) }
+                        ?: BetaResponseOutputItem(_json = json)
                 }
                 "video_read_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseVideoReadCallOutput>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseVideoReadCallOutput::class.javaObjectType,
+                        )
                         ?.let { BetaResponseOutputItem(videoReadCallOutput = it, _json = json) }
                         ?: BetaResponseOutputItem(_json = json)
                 }
@@ -2520,51 +2310,19 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitInputText(inputText: BetaResponseInputText) {
-                            inputText.validate()
-                        }
-
-                        override fun visitOutputText(outputText: BetaResponseOutputText) {
-                            outputText.validate()
-                        }
-
-                        override fun visitText(text: Text) {
-                            text.validate()
-                        }
-
-                        override fun visitSummaryText(summaryText: SummaryText) {
-                            summaryText.validate()
-                        }
-
-                        override fun visitReasoningText(reasoningText: ReasoningText) {
-                            reasoningText.validate()
-                        }
-
-                        override fun visitRefusal(refusal: BetaResponseOutputRefusal) {
-                            refusal.validate()
-                        }
-
-                        override fun visitInputImage(inputImage: BetaResponseInputImage) {
-                            inputImage.validate()
-                        }
-
-                        override fun visitComputerScreenshot(
-                            computerScreenshot: ComputerScreenshot
-                        ) {
-                            computerScreenshot.validate()
-                        }
-
-                        override fun visitInputFile(inputFile: BetaResponseInputFile) {
-                            inputFile.validate()
-                        }
-
-                        override fun visitEncrypted(encrypted: EncryptedContent) {
-                            encrypted.validate()
-                        }
-                    }
-                )
+                when {
+                    inputText != null -> inputText.validate()
+                    outputText != null -> outputText.validate()
+                    text != null -> text.validate()
+                    summaryText != null -> summaryText.validate()
+                    reasoningText != null -> reasoningText.validate()
+                    refusal != null -> refusal.validate()
+                    inputImage != null -> inputImage.validate()
+                    computerScreenshot != null -> computerScreenshot.validate()
+                    inputFile != null -> inputFile.validate()
+                    encrypted != null -> encrypted.validate()
+                    else -> throw OpenAIInvalidDataException("Unknown Content")
+                }
                 validated = true
             }
 
@@ -2584,41 +2342,19 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitInputText(inputText: BetaResponseInputText) =
-                            inputText.validity()
-
-                        override fun visitOutputText(outputText: BetaResponseOutputText) =
-                            outputText.validity()
-
-                        override fun visitText(text: Text) = text.validity()
-
-                        override fun visitSummaryText(summaryText: SummaryText) =
-                            summaryText.validity()
-
-                        override fun visitReasoningText(reasoningText: ReasoningText) =
-                            reasoningText.validity()
-
-                        override fun visitRefusal(refusal: BetaResponseOutputRefusal) =
-                            refusal.validity()
-
-                        override fun visitInputImage(inputImage: BetaResponseInputImage) =
-                            inputImage.validity()
-
-                        override fun visitComputerScreenshot(
-                            computerScreenshot: ComputerScreenshot
-                        ) = computerScreenshot.validity()
-
-                        override fun visitInputFile(inputFile: BetaResponseInputFile) =
-                            inputFile.validity()
-
-                        override fun visitEncrypted(encrypted: EncryptedContent) =
-                            encrypted.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    inputText != null -> inputText.validity()
+                    outputText != null -> outputText.validity()
+                    text != null -> text.validity()
+                    summaryText != null -> summaryText.validity()
+                    reasoningText != null -> reasoningText.validity()
+                    refusal != null -> refusal.validity()
+                    inputImage != null -> inputImage.validity()
+                    computerScreenshot != null -> computerScreenshot.validity()
+                    inputFile != null -> inputFile.validity()
+                    encrypted != null -> encrypted.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -2821,54 +2557,63 @@ private constructor(
 
                     when (type) {
                         "input_text" -> {
-                            return tryDeserialize(node, jacksonTypeRef<BetaResponseInputText>())
+                            return tryDeserialize(node, BetaResponseInputText::class.javaObjectType)
                                 ?.let { Content(inputText = it, _json = json) }
                                 ?: Content(_json = json)
                         }
                         "output_text" -> {
-                            return tryDeserialize(node, jacksonTypeRef<BetaResponseOutputText>())
+                            return tryDeserialize(
+                                    node,
+                                    BetaResponseOutputText::class.javaObjectType,
+                                )
                                 ?.let { Content(outputText = it, _json = json) }
                                 ?: Content(_json = json)
                         }
                         "text" -> {
-                            return tryDeserialize(node, jacksonTypeRef<Text>())?.let {
+                            return tryDeserialize(node, Text::class.javaObjectType)?.let {
                                 Content(text = it, _json = json)
                             } ?: Content(_json = json)
                         }
                         "summary_text" -> {
-                            return tryDeserialize(node, jacksonTypeRef<SummaryText>())?.let {
+                            return tryDeserialize(node, SummaryText::class.javaObjectType)?.let {
                                 Content(summaryText = it, _json = json)
                             } ?: Content(_json = json)
                         }
                         "reasoning_text" -> {
-                            return tryDeserialize(node, jacksonTypeRef<ReasoningText>())?.let {
+                            return tryDeserialize(node, ReasoningText::class.javaObjectType)?.let {
                                 Content(reasoningText = it, _json = json)
                             } ?: Content(_json = json)
                         }
                         "refusal" -> {
-                            return tryDeserialize(node, jacksonTypeRef<BetaResponseOutputRefusal>())
+                            return tryDeserialize(
+                                    node,
+                                    BetaResponseOutputRefusal::class.javaObjectType,
+                                )
                                 ?.let { Content(refusal = it, _json = json) }
                                 ?: Content(_json = json)
                         }
                         "input_image" -> {
-                            return tryDeserialize(node, jacksonTypeRef<BetaResponseInputImage>())
+                            return tryDeserialize(
+                                    node,
+                                    BetaResponseInputImage::class.javaObjectType,
+                                )
                                 ?.let { Content(inputImage = it, _json = json) }
                                 ?: Content(_json = json)
                         }
                         "computer_screenshot" -> {
-                            return tryDeserialize(node, jacksonTypeRef<ComputerScreenshot>())?.let {
-                                Content(computerScreenshot = it, _json = json)
-                            } ?: Content(_json = json)
+                            return tryDeserialize(node, ComputerScreenshot::class.javaObjectType)
+                                ?.let { Content(computerScreenshot = it, _json = json) }
+                                ?: Content(_json = json)
                         }
                         "input_file" -> {
-                            return tryDeserialize(node, jacksonTypeRef<BetaResponseInputFile>())
+                            return tryDeserialize(node, BetaResponseInputFile::class.javaObjectType)
                                 ?.let { Content(inputFile = it, _json = json) }
                                 ?: Content(_json = json)
                         }
                         "encrypted_content" -> {
-                            return tryDeserialize(node, jacksonTypeRef<EncryptedContent>())?.let {
-                                Content(encrypted = it, _json = json)
-                            } ?: Content(_json = json)
+                            return tryDeserialize(node, EncryptedContent::class.javaObjectType)
+                                ?.let { Content(encrypted = it, _json = json) }
+                                ?: Content(_json = json)
                         }
                     }
 

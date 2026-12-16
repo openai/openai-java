@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.core.JsonGenerator
 import com.fasterxml.jackson.core.JsonParseException
 import com.fasterxml.jackson.core.JsonParser
+import com.fasterxml.jackson.core.type.TypeReference
 import com.fasterxml.jackson.databind.DeserializationContext
 import com.fasterxml.jackson.databind.DeserializationFeature
 import com.fasterxml.jackson.databind.JsonNode
@@ -25,6 +26,7 @@ import com.fasterxml.jackson.module.kotlin.kotlinModule
 import com.openai.core.http.MultipartInputStreams
 import java.io.IOException
 import java.io.InputStream
+import java.lang.reflect.Type
 import java.time.DateTimeException
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -118,6 +120,16 @@ private val JSON_MAPPER: JsonMapper =
         .disable(MapperFeature.AUTO_DETECT_IS_GETTERS)
         .disable(MapperFeature.AUTO_DETECT_SETTERS)
         .build()
+
+// Jackson reflects on the generic superclass during construction. Declare T on the class so
+// Java 25 can resolve it even when the calling function is synthetic.
+private class ClassTypeReference<T>(private val clazz: Class<T>) : TypeReference<T>() {
+    override fun getType(): Type = clazz
+}
+
+// Preserve custom mappers' TypeReference overloads.
+@JvmSynthetic
+internal fun <T> classTypeRef(clazz: Class<T>): TypeReference<T> = ClassTypeReference(clazz)
 
 private class MultipartTokenBuffer(
     mapper: JsonMapper,

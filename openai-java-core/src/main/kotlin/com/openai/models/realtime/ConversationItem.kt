@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -212,58 +211,21 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitRealtimeConversationItemSystemMessage(
-                    realtimeConversationItemSystemMessage: RealtimeConversationItemSystemMessage
-                ) {
-                    realtimeConversationItemSystemMessage.validate()
-                }
-
-                override fun visitRealtimeConversationItemUserMessage(
-                    realtimeConversationItemUserMessage: RealtimeConversationItemUserMessage
-                ) {
-                    realtimeConversationItemUserMessage.validate()
-                }
-
-                override fun visitRealtimeConversationItemAssistantMessage(
-                    realtimeConversationItemAssistantMessage:
-                        RealtimeConversationItemAssistantMessage
-                ) {
-                    realtimeConversationItemAssistantMessage.validate()
-                }
-
-                override fun visitFunctionCall(functionCall: RealtimeConversationItemFunctionCall) {
-                    functionCall.validate()
-                }
-
-                override fun visitFunctionCallOutput(
-                    functionCallOutput: RealtimeConversationItemFunctionCallOutput
-                ) {
-                    functionCallOutput.validate()
-                }
-
-                override fun visitMcpApprovalResponse(
-                    mcpApprovalResponse: RealtimeMcpApprovalResponse
-                ) {
-                    mcpApprovalResponse.validate()
-                }
-
-                override fun visitMcpListTools(mcpListTools: RealtimeMcpListTools) {
-                    mcpListTools.validate()
-                }
-
-                override fun visitMcpCall(mcpCall: RealtimeMcpToolCall) {
-                    mcpCall.validate()
-                }
-
-                override fun visitMcpApprovalRequest(
-                    mcpApprovalRequest: RealtimeMcpApprovalRequest
-                ) {
-                    mcpApprovalRequest.validate()
-                }
-            }
-        )
+        when {
+            realtimeConversationItemSystemMessage != null ->
+                realtimeConversationItemSystemMessage.validate()
+            realtimeConversationItemUserMessage != null ->
+                realtimeConversationItemUserMessage.validate()
+            realtimeConversationItemAssistantMessage != null ->
+                realtimeConversationItemAssistantMessage.validate()
+            functionCall != null -> functionCall.validate()
+            functionCallOutput != null -> functionCallOutput.validate()
+            mcpApprovalResponse != null -> mcpApprovalResponse.validate()
+            mcpListTools != null -> mcpListTools.validate()
+            mcpCall != null -> mcpCall.validate()
+            mcpApprovalRequest != null -> mcpApprovalRequest.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ConversationItem")
+        }
         validated = true
     }
 
@@ -282,44 +244,21 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitRealtimeConversationItemSystemMessage(
-                    realtimeConversationItemSystemMessage: RealtimeConversationItemSystemMessage
-                ) = realtimeConversationItemSystemMessage.validity()
-
-                override fun visitRealtimeConversationItemUserMessage(
-                    realtimeConversationItemUserMessage: RealtimeConversationItemUserMessage
-                ) = realtimeConversationItemUserMessage.validity()
-
-                override fun visitRealtimeConversationItemAssistantMessage(
-                    realtimeConversationItemAssistantMessage:
-                        RealtimeConversationItemAssistantMessage
-                ) = realtimeConversationItemAssistantMessage.validity()
-
-                override fun visitFunctionCall(functionCall: RealtimeConversationItemFunctionCall) =
-                    functionCall.validity()
-
-                override fun visitFunctionCallOutput(
-                    functionCallOutput: RealtimeConversationItemFunctionCallOutput
-                ) = functionCallOutput.validity()
-
-                override fun visitMcpApprovalResponse(
-                    mcpApprovalResponse: RealtimeMcpApprovalResponse
-                ) = mcpApprovalResponse.validity()
-
-                override fun visitMcpListTools(mcpListTools: RealtimeMcpListTools) =
-                    mcpListTools.validity()
-
-                override fun visitMcpCall(mcpCall: RealtimeMcpToolCall) = mcpCall.validity()
-
-                override fun visitMcpApprovalRequest(
-                    mcpApprovalRequest: RealtimeMcpApprovalRequest
-                ) = mcpApprovalRequest.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            realtimeConversationItemSystemMessage != null ->
+                realtimeConversationItemSystemMessage.validity()
+            realtimeConversationItemUserMessage != null ->
+                realtimeConversationItemUserMessage.validity()
+            realtimeConversationItemAssistantMessage != null ->
+                realtimeConversationItemAssistantMessage.validity()
+            functionCall != null -> functionCall.validity()
+            functionCallOutput != null -> functionCallOutput.validity()
+            mcpApprovalResponse != null -> mcpApprovalResponse.validity()
+            mcpListTools != null -> mcpListTools.validity()
+            mcpCall != null -> mcpCall.validity()
+            mcpApprovalRequest != null -> mcpApprovalRequest.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -540,7 +479,7 @@ private constructor(
                         sequenceOf(
                                 tryDeserialize(
                                         node,
-                                        jacksonTypeRef<RealtimeConversationItemSystemMessage>(),
+                                        RealtimeConversationItemSystemMessage::class.javaObjectType,
                                     )
                                     ?.let {
                                         ConversationItem(
@@ -550,7 +489,7 @@ private constructor(
                                     },
                                 tryDeserialize(
                                         node,
-                                        jacksonTypeRef<RealtimeConversationItemUserMessage>(),
+                                        RealtimeConversationItemUserMessage::class.javaObjectType,
                                     )
                                     ?.let {
                                         ConversationItem(
@@ -560,7 +499,8 @@ private constructor(
                                     },
                                 tryDeserialize(
                                         node,
-                                        jacksonTypeRef<RealtimeConversationItemAssistantMessage>(),
+                                        RealtimeConversationItemAssistantMessage::class
+                                            .javaObjectType,
                                     )
                                     ?.let {
                                         ConversationItem(
@@ -586,7 +526,7 @@ private constructor(
                 "function_call" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<RealtimeConversationItemFunctionCall>(),
+                            RealtimeConversationItemFunctionCall::class.javaObjectType,
                         )
                         ?.let { ConversationItem(functionCall = it, _json = json) }
                         ?: ConversationItem(_json = json)
@@ -594,30 +534,30 @@ private constructor(
                 "function_call_output" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<RealtimeConversationItemFunctionCallOutput>(),
+                            RealtimeConversationItemFunctionCallOutput::class.javaObjectType,
                         )
                         ?.let { ConversationItem(functionCallOutput = it, _json = json) }
                         ?: ConversationItem(_json = json)
                 }
                 "mcp_approval_response" -> {
-                    return tryDeserialize(node, jacksonTypeRef<RealtimeMcpApprovalResponse>())
+                    return tryDeserialize(node, RealtimeMcpApprovalResponse::class.javaObjectType)
                         ?.let { ConversationItem(mcpApprovalResponse = it, _json = json) }
                         ?: ConversationItem(_json = json)
                 }
                 "mcp_list_tools" -> {
-                    return tryDeserialize(node, jacksonTypeRef<RealtimeMcpListTools>())?.let {
+                    return tryDeserialize(node, RealtimeMcpListTools::class.javaObjectType)?.let {
                         ConversationItem(mcpListTools = it, _json = json)
                     } ?: ConversationItem(_json = json)
                 }
                 "mcp_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<RealtimeMcpToolCall>())?.let {
+                    return tryDeserialize(node, RealtimeMcpToolCall::class.javaObjectType)?.let {
                         ConversationItem(mcpCall = it, _json = json)
                     } ?: ConversationItem(_json = json)
                 }
                 "mcp_approval_request" -> {
-                    return tryDeserialize(node, jacksonTypeRef<RealtimeMcpApprovalRequest>())?.let {
-                        ConversationItem(mcpApprovalRequest = it, _json = json)
-                    } ?: ConversationItem(_json = json)
+                    return tryDeserialize(node, RealtimeMcpApprovalRequest::class.javaObjectType)
+                        ?.let { ConversationItem(mcpApprovalRequest = it, _json = json) }
+                        ?: ConversationItem(_json = json)
                 }
             }
 

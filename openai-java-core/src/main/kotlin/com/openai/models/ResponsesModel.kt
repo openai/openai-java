@@ -9,7 +9,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -103,19 +102,12 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitString(string: String) {}
-
-                override fun visitChat(chat: ChatModel) {
-                    chat.validate()
-                }
-
-                override fun visitOnly(only: ResponsesOnlyModel) {
-                    only.validate()
-                }
-            }
-        )
+        when {
+            string != null -> {}
+            chat != null -> chat.validate()
+            only != null -> only.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ResponsesModel")
+        }
         validated = true
     }
 
@@ -134,17 +126,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitString(string: String) = 1
-
-                override fun visitChat(chat: ChatModel) = chat.validity()
-
-                override fun visitOnly(only: ResponsesOnlyModel) = only.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            string != null -> 1
+            chat != null -> chat.validity()
+            only != null -> only.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -215,13 +202,13 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<ChatModel>())?.let {
+                        tryDeserialize(node, ChatModel::class.javaObjectType)?.let {
                             ResponsesModel(chat = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<ResponsesOnlyModel>())?.let {
+                        tryDeserialize(node, ResponsesOnlyModel::class.javaObjectType)?.let {
                             ResponsesModel(only = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                        tryDeserialize(node, String::class.javaObjectType)?.let {
                             ResponsesModel(string = it, _json = json)
                         },
                     )

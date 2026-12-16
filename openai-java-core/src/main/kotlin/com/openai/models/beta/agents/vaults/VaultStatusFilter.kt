@@ -206,7 +206,7 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<VaultStatus>())?.let {
+                        tryDeserialize(node, VaultStatus::class.javaObjectType)?.let {
                             VaultStatusFilter(vaultStatus = it, _json = json)
                         },
                         tryDeserialize(node, jacksonTypeRef<List<VaultStatus>>())?.let {

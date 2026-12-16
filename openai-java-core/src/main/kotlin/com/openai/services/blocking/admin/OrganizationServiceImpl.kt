@@ -323,7 +323,7 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
         override fun webhooks(): WebhookService.WithRawResponse = webhooks
 
         private val retrieveHandler: Handler<OrganizationProfile> =
-            jsonHandler<OrganizationProfile>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, OrganizationProfile::class.javaObjectType)
 
         override fun retrieve(
             params: OrganizationRetrieveParams,
@@ -360,7 +360,7 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
         }
 
         private val updateHandler: Handler<OrganizationProfile> =
-            jsonHandler<OrganizationProfile>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, OrganizationProfile::class.javaObjectType)
 
         override fun update(
             params: OrganizationUpdateParams,

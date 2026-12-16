@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -106,17 +105,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitClientSecretBasic(clientSecretBasic: ClientSecretBasic) {
-                    clientSecretBasic.validate()
-                }
-
-                override fun visitClientSecretPost(clientSecretPost: ClientSecretPost) {
-                    clientSecretPost.validate()
-                }
-            }
-        )
+        when {
+            clientSecretBasic != null -> clientSecretBasic.validate()
+            clientSecretPost != null -> clientSecretPost.validate()
+            else -> throw OpenAIInvalidDataException("Unknown McpOAuthTokenEndpointAuthRotateParam")
+        }
         validated = true
     }
 
@@ -135,17 +128,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitClientSecretBasic(clientSecretBasic: ClientSecretBasic) =
-                    clientSecretBasic.validity()
-
-                override fun visitClientSecretPost(clientSecretPost: ClientSecretPost) =
-                    clientSecretPost.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            clientSecretBasic != null -> clientSecretBasic.validity()
+            clientSecretPost != null -> clientSecretPost.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -227,12 +214,12 @@ private constructor(
 
             when (type) {
                 "client_secret_basic" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ClientSecretBasic>())?.let {
+                    return tryDeserialize(node, ClientSecretBasic::class.javaObjectType)?.let {
                         McpOAuthTokenEndpointAuthRotateParam(clientSecretBasic = it, _json = json)
                     } ?: McpOAuthTokenEndpointAuthRotateParam(_json = json)
                 }
                 "client_secret_post" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ClientSecretPost>())?.let {
+                    return tryDeserialize(node, ClientSecretPost::class.javaObjectType)?.let {
                         McpOAuthTokenEndpointAuthRotateParam(clientSecretPost = it, _json = json)
                     } ?: McpOAuthTokenEndpointAuthRotateParam(_json = json)
                 }

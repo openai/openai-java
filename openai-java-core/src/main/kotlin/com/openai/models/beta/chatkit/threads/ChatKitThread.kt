@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -667,17 +666,17 @@ private constructor(
 
                 when (type) {
                     "active" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { Status(active = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: Status(_json = json)
                     }
                     "locked" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Locked>())?.let {
+                        return tryDeserialize(node, Locked::class.javaObjectType)?.let {
                             Status(locked = it, _json = json)
                         } ?: Status(_json = json)
                     }
                     "closed" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Closed>())?.let {
+                        return tryDeserialize(node, Closed::class.javaObjectType)?.let {
                             Status(closed = it, _json = json)
                         } ?: Status(_json = json)
                     }

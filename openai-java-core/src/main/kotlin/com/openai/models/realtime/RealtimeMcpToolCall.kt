@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -626,21 +625,12 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitProtocol(protocol: RealtimeMcpProtocolError) {
-                        protocol.validate()
-                    }
-
-                    override fun visitToolExecution(toolExecution: RealtimeMcpToolExecutionError) {
-                        toolExecution.validate()
-                    }
-
-                    override fun visitHttp(http: RealtimeMcphttpError) {
-                        http.validate()
-                    }
-                }
-            )
+            when {
+                protocol != null -> protocol.validate()
+                toolExecution != null -> toolExecution.validate()
+                http != null -> http.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Error")
+            }
             validated = true
         }
 
@@ -660,19 +650,12 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitProtocol(protocol: RealtimeMcpProtocolError) =
-                        protocol.validity()
-
-                    override fun visitToolExecution(toolExecution: RealtimeMcpToolExecutionError) =
-                        toolExecution.validity()
-
-                    override fun visitHttp(http: RealtimeMcphttpError) = http.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                protocol != null -> protocol.validity()
+                toolExecution != null -> toolExecution.validity()
+                http != null -> http.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -747,17 +730,19 @@ private constructor(
 
                 when (type) {
                     "protocol_error" -> {
-                        return tryDeserialize(node, jacksonTypeRef<RealtimeMcpProtocolError>())
+                        return tryDeserialize(node, RealtimeMcpProtocolError::class.javaObjectType)
                             ?.let { Error(protocol = it, _json = json) } ?: Error(_json = json)
                     }
                     "tool_execution_error" -> {
-                        return tryDeserialize(node, jacksonTypeRef<RealtimeMcpToolExecutionError>())
+                        return tryDeserialize(
+                                node,
+                                RealtimeMcpToolExecutionError::class.javaObjectType,
+                            )
                             ?.let { Error(toolExecution = it, _json = json) } ?: Error(_json = json)
                     }
                     "http_error" -> {
-                        return tryDeserialize(node, jacksonTypeRef<RealtimeMcphttpError>())?.let {
-                            Error(http = it, _json = json)
-                        } ?: Error(_json = json)
+                        return tryDeserialize(node, RealtimeMcphttpError::class.javaObjectType)
+                            ?.let { Error(http = it, _json = json) } ?: Error(_json = json)
                     }
                 }
 

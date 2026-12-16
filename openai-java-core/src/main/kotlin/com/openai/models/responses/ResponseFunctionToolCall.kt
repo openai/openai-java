@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -745,12 +744,12 @@ private constructor(
 
                 when (type) {
                     "direct" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { Caller(direct = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: Caller(_json = json)
                     }
                     "program" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Program>())?.let {
+                        return tryDeserialize(node, Program::class.javaObjectType)?.let {
                             Caller(program = it, _json = json)
                         } ?: Caller(_json = json)
                     }

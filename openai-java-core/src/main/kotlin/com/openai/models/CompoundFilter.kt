@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -351,15 +350,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitComparison(comparison: ComparisonFilter) {
-                        comparison.validate()
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {}
-                }
-            )
+            when {
+                comparison != null -> comparison.validate()
+                jsonValue != null -> {}
+                else -> throw OpenAIInvalidDataException("Unknown Filter")
+            }
             validated = true
         }
 
@@ -379,16 +374,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitComparison(comparison: ComparisonFilter) =
-                        comparison.validity()
-
-                    override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                comparison != null -> comparison.validity()
+                jsonValue != null -> 1
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -461,10 +451,10 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<ComparisonFilter>())?.let {
+                            tryDeserialize(node, ComparisonFilter::class.javaObjectType)?.let {
                                 Filter(comparison = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())?.let {
+                            tryDeserialize(node, JsonValue::class.javaObjectType)?.let {
                                 Filter(jsonValue = it, _json = json)
                             },
                         )

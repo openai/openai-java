@@ -17,6 +17,9 @@ val compatibilityTestDependencies by configurations.creating {
 dependencies {
     implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21")
     implementation("com.vanniktech:gradle-maven-publish-plugin:0.37.0")
+    // Pngtastic includes a pure Java port of Zopfli for raw DEFLATE streams.
+    implementation("com.github.depsypher:pngtastic:1.8")
+    implementation("org.apache.commons:commons-compress:1.28.0")
 
     // Resolve the compiler fixture's standard library before its offline TestKit invocation.
     compatibilityTestDependencies("org.jetbrains.kotlin:kotlin-stdlib:2.5.0")

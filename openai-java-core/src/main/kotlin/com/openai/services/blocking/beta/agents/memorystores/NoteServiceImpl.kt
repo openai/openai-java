@@ -93,7 +93,7 @@ class NoteServiceImpl internal constructor(private val clientOptions: ClientOpti
             )
 
         private val createHandler: Handler<MemoryNote> =
-            jsonHandler<MemoryNote>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, MemoryNote::class.javaObjectType)
 
         override fun create(
             params: NoteCreateParams,
@@ -135,7 +135,7 @@ class NoteServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val retrieveHandler: Handler<MemoryNote> =
-            jsonHandler<MemoryNote>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, MemoryNote::class.javaObjectType)
 
         override fun retrieve(
             params: NoteRetrieveParams,
@@ -182,7 +182,7 @@ class NoteServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val updateHandler: Handler<MemoryNote> =
-            jsonHandler<MemoryNote>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, MemoryNote::class.javaObjectType)
 
         override fun update(
             params: NoteUpdateParams,
@@ -230,7 +230,7 @@ class NoteServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val listHandler: Handler<NoteListPageResponse> =
-            jsonHandler<NoteListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, NoteListPageResponse::class.javaObjectType)
 
         override fun list(
             params: NoteListParams,
@@ -278,7 +278,7 @@ class NoteServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val deleteHandler: Handler<MemoryNoteDeleted> =
-            jsonHandler<MemoryNoteDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, MemoryNoteDeleted::class.javaObjectType)
 
         override fun delete(
             params: NoteDeleteParams,

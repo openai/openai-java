@@ -82,7 +82,7 @@ class CertificateServiceImpl internal constructor(private val clientOptions: Cli
             )
 
         private val listHandler: Handler<CertificateListPageResponse> =
-            jsonHandler<CertificateListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, CertificateListPageResponse::class.javaObjectType)
 
         override fun list(
             params: CertificateListParams,
@@ -134,7 +134,10 @@ class CertificateServiceImpl internal constructor(private val clientOptions: Cli
         }
 
         private val activateHandler: Handler<CertificateActivatePageResponse> =
-            jsonHandler<CertificateActivatePageResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                CertificateActivatePageResponse::class.javaObjectType,
+            )
 
         override fun activate(
             params: CertificateActivateParams,
@@ -188,7 +191,10 @@ class CertificateServiceImpl internal constructor(private val clientOptions: Cli
         }
 
         private val deactivateHandler: Handler<CertificateDeactivatePageResponse> =
-            jsonHandler<CertificateDeactivatePageResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                CertificateDeactivatePageResponse::class.javaObjectType,
+            )
 
         override fun deactivate(
             params: CertificateDeactivateParams,

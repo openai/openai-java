@@ -103,7 +103,10 @@ internal constructor(private val clientOptions: ClientOptions) : ExternalStorage
             )
 
         private val createHandler: Handler<ExternalStorageConfiguration> =
-            jsonHandler<ExternalStorageConfiguration>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                ExternalStorageConfiguration::class.javaObjectType,
+            )
 
         override fun create(
             params: ExternalStorageCreateParams,
@@ -144,7 +147,10 @@ internal constructor(private val clientOptions: ClientOptions) : ExternalStorage
         }
 
         private val retrieveHandler: Handler<ExternalStorageConfiguration> =
-            jsonHandler<ExternalStorageConfiguration>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                ExternalStorageConfiguration::class.javaObjectType,
+            )
 
         override fun retrieve(
             params: ExternalStorageRetrieveParams,
@@ -187,7 +193,10 @@ internal constructor(private val clientOptions: ClientOptions) : ExternalStorage
         }
 
         private val listHandler: Handler<ExternalStorageListPageResponse> =
-            jsonHandler<ExternalStorageListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                ExternalStorageListPageResponse::class.javaObjectType,
+            )
 
         override fun list(
             params: ExternalStorageListParams,
@@ -235,7 +244,7 @@ internal constructor(private val clientOptions: ClientOptions) : ExternalStorage
         }
 
         private val deleteHandler: Handler<ExternalStorageDeleted> =
-            jsonHandler<ExternalStorageDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ExternalStorageDeleted::class.javaObjectType)
 
         override fun delete(
             params: ExternalStorageDeleteParams,
@@ -279,7 +288,10 @@ internal constructor(private val clientOptions: ClientOptions) : ExternalStorage
         }
 
         private val validateHandler: Handler<ExternalStorageConfiguration> =
-            jsonHandler<ExternalStorageConfiguration>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                ExternalStorageConfiguration::class.javaObjectType,
+            )
 
         override fun validate(
             params: ExternalStorageValidateParams,

@@ -59,7 +59,7 @@ class MessageServiceAsyncImpl internal constructor(private val clientOptions: Cl
             )
 
         private val listHandler: Handler<MessageListPageResponse> =
-            jsonHandler<MessageListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, MessageListPageResponse::class.javaObjectType)
 
         override fun list(
             params: MessageListParams,

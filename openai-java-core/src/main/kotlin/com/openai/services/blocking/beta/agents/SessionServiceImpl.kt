@@ -208,7 +208,7 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         override fun turns(): TurnService.WithRawResponse = turns
 
         private val createHandler: Handler<AgentSession> =
-            jsonHandler<AgentSession>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AgentSession::class.javaObjectType)
 
         override fun create(
             params: SessionCreateParams,
@@ -310,7 +310,7 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val retrieveHandler: Handler<AgentSession> =
-            jsonHandler<AgentSession>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AgentSession::class.javaObjectType)
 
         override fun retrieve(
             params: SessionRetrieveParams,
@@ -351,7 +351,7 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val updateHandler: Handler<AgentSession> =
-            jsonHandler<AgentSession>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AgentSession::class.javaObjectType)
 
         override fun update(
             params: SessionUpdateParams,
@@ -393,7 +393,7 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val listHandler: Handler<SessionListPageResponse> =
-            jsonHandler<SessionListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SessionListPageResponse::class.javaObjectType)
 
         override fun list(
             params: SessionListParams,
@@ -438,7 +438,7 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val deleteHandler: Handler<AgentSessionDeleted> =
-            jsonHandler<AgentSessionDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AgentSessionDeleted::class.javaObjectType)
 
         override fun delete(
             params: SessionDeleteParams,

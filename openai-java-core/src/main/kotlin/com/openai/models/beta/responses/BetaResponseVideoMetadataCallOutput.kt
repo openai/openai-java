@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -636,17 +635,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitBetaResponseVideoMetadata(
-                        betaResponseVideoMetadata: BetaResponseVideoMetadata
-                    ) {
-                        betaResponseVideoMetadata.validate()
-                    }
-
-                    override fun visitString(string: String) {}
-                }
-            )
+            when {
+                betaResponseVideoMetadata != null -> betaResponseVideoMetadata.validate()
+                string != null -> {}
+                else -> throw OpenAIInvalidDataException("Unknown Output")
+            }
             validated = true
         }
 
@@ -666,17 +659,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitBetaResponseVideoMetadata(
-                        betaResponseVideoMetadata: BetaResponseVideoMetadata
-                    ) = betaResponseVideoMetadata.validity()
-
-                    override fun visitString(string: String) = 1
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                betaResponseVideoMetadata != null -> betaResponseVideoMetadata.validity()
+                string != null -> 1
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -746,10 +733,9 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<BetaResponseVideoMetadata>())?.let {
-                                Output(betaResponseVideoMetadata = it, _json = json)
-                            },
-                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                            tryDeserialize(node, BetaResponseVideoMetadata::class.javaObjectType)
+                                ?.let { Output(betaResponseVideoMetadata = it, _json = json) },
+                            tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Output(string = it, _json = json)
                             },
                         )

@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -382,19 +381,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitRealtime(realtime: RealtimeSessionCreateResponse) {
-                        realtime.validate()
-                    }
-
-                    override fun visitTranscription(
-                        transcription: RealtimeTranscriptionSessionCreateResponse
-                    ) {
-                        transcription.validate()
-                    }
-                }
-            )
+            when {
+                realtime != null -> realtime.validate()
+                transcription != null -> transcription.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Session")
+            }
             validated = true
         }
 
@@ -414,18 +405,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitRealtime(realtime: RealtimeSessionCreateResponse) =
-                        realtime.validity()
-
-                    override fun visitTranscription(
-                        transcription: RealtimeTranscriptionSessionCreateResponse
-                    ) = transcription.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                realtime != null -> realtime.validity()
+                transcription != null -> transcription.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -500,13 +484,16 @@ private constructor(
 
                 when (type) {
                     "realtime" -> {
-                        return tryDeserialize(node, jacksonTypeRef<RealtimeSessionCreateResponse>())
+                        return tryDeserialize(
+                                node,
+                                RealtimeSessionCreateResponse::class.javaObjectType,
+                            )
                             ?.let { Session(realtime = it, _json = json) } ?: Session(_json = json)
                     }
                     "transcription" -> {
                         return tryDeserialize(
                                 node,
-                                jacksonTypeRef<RealtimeTranscriptionSessionCreateResponse>(),
+                                RealtimeTranscriptionSessionCreateResponse::class.javaObjectType,
                             )
                             ?.let { Session(transcription = it, _json = json) }
                             ?: Session(_json = json)

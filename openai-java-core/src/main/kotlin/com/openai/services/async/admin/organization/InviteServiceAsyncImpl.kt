@@ -90,7 +90,8 @@ class InviteServiceAsyncImpl internal constructor(private val clientOptions: Cli
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
 
-        private val createHandler: Handler<Invite> = jsonHandler<Invite>(clientOptions.jsonMapper)
+        private val createHandler: Handler<Invite> =
+            jsonHandler(clientOptions.jsonMapper, Invite::class.javaObjectType)
 
         override fun create(
             params: InviteCreateParams,
@@ -130,7 +131,8 @@ class InviteServiceAsyncImpl internal constructor(private val clientOptions: Cli
                 }
         }
 
-        private val retrieveHandler: Handler<Invite> = jsonHandler<Invite>(clientOptions.jsonMapper)
+        private val retrieveHandler: Handler<Invite> =
+            jsonHandler(clientOptions.jsonMapper, Invite::class.javaObjectType)
 
         override fun retrieve(
             params: InviteRetrieveParams,
@@ -173,7 +175,7 @@ class InviteServiceAsyncImpl internal constructor(private val clientOptions: Cli
         }
 
         private val listHandler: Handler<InviteListPageResponse> =
-            jsonHandler<InviteListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, InviteListPageResponse::class.javaObjectType)
 
         override fun list(
             params: InviteListParams,
@@ -221,7 +223,7 @@ class InviteServiceAsyncImpl internal constructor(private val clientOptions: Cli
         }
 
         private val deleteHandler: Handler<InviteDeleteResponse> =
-            jsonHandler<InviteDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, InviteDeleteResponse::class.javaObjectType)
 
         override fun delete(
             params: InviteDeleteParams,

@@ -68,7 +68,10 @@ internal constructor(private val clientOptions: ClientOptions) : TextWatermarkin
             )
 
         private val retrieveHandler: Handler<OrganizationTextWatermarking> =
-            jsonHandler<OrganizationTextWatermarking>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                OrganizationTextWatermarking::class.javaObjectType,
+            )
 
         override fun retrieve(
             params: TextWatermarkingRetrieveParams,
@@ -108,7 +111,10 @@ internal constructor(private val clientOptions: ClientOptions) : TextWatermarkin
         }
 
         private val updateHandler: Handler<OrganizationTextWatermarking> =
-            jsonHandler<OrganizationTextWatermarking>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                OrganizationTextWatermarking::class.javaObjectType,
+            )
 
         override fun update(
             params: TextWatermarkingUpdateParams,

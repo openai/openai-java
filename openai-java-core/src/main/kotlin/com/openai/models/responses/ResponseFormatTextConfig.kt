@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -134,21 +133,12 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitText(text: ResponseFormatText) {
-                    text.validate()
-                }
-
-                override fun visitJsonSchema(jsonSchema: ResponseFormatTextJsonSchemaConfig) {
-                    jsonSchema.validate()
-                }
-
-                override fun visitJsonObject(jsonObject: ResponseFormatJsonObject) {
-                    jsonObject.validate()
-                }
-            }
-        )
+        when {
+            text != null -> text.validate()
+            jsonSchema != null -> jsonSchema.validate()
+            jsonObject != null -> jsonObject.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ResponseFormatTextConfig")
+        }
         validated = true
     }
 
@@ -167,19 +157,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitText(text: ResponseFormatText) = text.validity()
-
-                override fun visitJsonSchema(jsonSchema: ResponseFormatTextJsonSchemaConfig) =
-                    jsonSchema.validity()
-
-                override fun visitJsonObject(jsonObject: ResponseFormatJsonObject) =
-                    jsonObject.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            text != null -> text.validity()
+            jsonSchema != null -> jsonSchema.validity()
+            jsonObject != null -> jsonObject.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -279,22 +262,22 @@ private constructor(
 
             when (type) {
                 "text" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseFormatText>())?.let {
+                    return tryDeserialize(node, ResponseFormatText::class.javaObjectType)?.let {
                         ResponseFormatTextConfig(text = it, _json = json)
                     } ?: ResponseFormatTextConfig(_json = json)
                 }
                 "json_schema" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ResponseFormatTextJsonSchemaConfig>(),
+                            ResponseFormatTextJsonSchemaConfig::class.javaObjectType,
                         )
                         ?.let { ResponseFormatTextConfig(jsonSchema = it, _json = json) }
                         ?: ResponseFormatTextConfig(_json = json)
                 }
                 "json_object" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseFormatJsonObject>())?.let {
-                        ResponseFormatTextConfig(jsonObject = it, _json = json)
-                    } ?: ResponseFormatTextConfig(_json = json)
+                    return tryDeserialize(node, ResponseFormatJsonObject::class.javaObjectType)
+                        ?.let { ResponseFormatTextConfig(jsonObject = it, _json = json) }
+                        ?: ResponseFormatTextConfig(_json = json)
                 }
             }
 

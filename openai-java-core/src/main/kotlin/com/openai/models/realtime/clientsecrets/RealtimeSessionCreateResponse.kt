@@ -2024,17 +2024,11 @@ private constructor(
                         return@apply
                     }
 
-                    accept(
-                        object : Visitor<Unit> {
-                            override fun visitServerVad(serverVad: ServerVad) {
-                                serverVad.validate()
-                            }
-
-                            override fun visitSemanticVad(semanticVad: SemanticVad) {
-                                semanticVad.validate()
-                            }
-                        }
-                    )
+                    when {
+                        serverVad != null -> serverVad.validate()
+                        semanticVad != null -> semanticVad.validate()
+                        else -> throw OpenAIInvalidDataException("Unknown TurnDetection")
+                    }
                     validated = true
                 }
 
@@ -2054,16 +2048,11 @@ private constructor(
                  */
                 @JvmSynthetic
                 internal fun validity(): Int =
-                    accept(
-                        object : Visitor<Int> {
-                            override fun visitServerVad(serverVad: ServerVad) = serverVad.validity()
-
-                            override fun visitSemanticVad(semanticVad: SemanticVad) =
-                                semanticVad.validity()
-
-                            override fun unknown(json: JsonValue?) = 0
-                        }
-                    )
+                    when {
+                        serverVad != null -> serverVad.validity()
+                        semanticVad != null -> semanticVad.validity()
+                        else -> 0
+                    }
 
                 override fun equals(other: Any?): Boolean {
                     if (this === other) {
@@ -2151,14 +2140,14 @@ private constructor(
 
                         when (type) {
                             "server_vad" -> {
-                                return tryDeserialize(node, jacksonTypeRef<ServerVad>())?.let {
+                                return tryDeserialize(node, ServerVad::class.javaObjectType)?.let {
                                     TurnDetection(serverVad = it, _json = json)
                                 } ?: TurnDetection(_json = json)
                             }
                             "semantic_vad" -> {
-                                return tryDeserialize(node, jacksonTypeRef<SemanticVad>())?.let {
-                                    TurnDetection(semanticVad = it, _json = json)
-                                } ?: TurnDetection(_json = json)
+                                return tryDeserialize(node, SemanticVad::class.javaObjectType)
+                                    ?.let { TurnDetection(semanticVad = it, _json = json) }
+                                    ?: TurnDetection(_json = json)
                             }
                         }
 
@@ -4209,10 +4198,10 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { MaxOutputTokens(inf = it, _json = json) }
                                 ?.takeIf { it.isValid() },
-                            tryDeserialize(node, jacksonTypeRef<Long>())?.let {
+                            tryDeserialize(node, Long::class.javaObjectType)?.let {
                                 MaxOutputTokens(integer = it, _json = json)
                             },
                         )
@@ -4888,21 +4877,12 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitOptions(options: ToolChoiceOptions) {
-                        options.validate()
-                    }
-
-                    override fun visitFunction(function: ToolChoiceFunction) {
-                        function.validate()
-                    }
-
-                    override fun visitMcp(mcp: ToolChoiceMcp) {
-                        mcp.validate()
-                    }
-                }
-            )
+            when {
+                options != null -> options.validate()
+                function != null -> function.validate()
+                mcp != null -> mcp.validate()
+                else -> throw OpenAIInvalidDataException("Unknown ToolChoice")
+            }
             validated = true
         }
 
@@ -4922,17 +4902,12 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitOptions(options: ToolChoiceOptions) = options.validity()
-
-                    override fun visitFunction(function: ToolChoiceFunction) = function.validity()
-
-                    override fun visitMcp(mcp: ToolChoiceMcp) = mcp.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                options != null -> options.validity()
+                function != null -> function.validity()
+                mcp != null -> mcp.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -5032,13 +5007,13 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<ToolChoiceOptions>())?.let {
+                            tryDeserialize(node, ToolChoiceOptions::class.javaObjectType)?.let {
                                 ToolChoice(options = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<ToolChoiceFunction>())?.let {
+                            tryDeserialize(node, ToolChoiceFunction::class.javaObjectType)?.let {
                                 ToolChoice(function = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<ToolChoiceMcp>())?.let {
+                            tryDeserialize(node, ToolChoiceMcp::class.javaObjectType)?.let {
                                 ToolChoice(mcp = it, _json = json)
                             },
                         )
@@ -5167,17 +5142,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitRealtimeFunction(realtimeFunction: RealtimeFunctionTool) {
-                        realtimeFunction.validate()
-                    }
-
-                    override fun visitMcp(mcp: McpTool) {
-                        mcp.validate()
-                    }
-                }
-            )
+            when {
+                realtimeFunction != null -> realtimeFunction.validate()
+                mcp != null -> mcp.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Tool")
+            }
             validated = true
         }
 
@@ -5197,16 +5166,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitRealtimeFunction(realtimeFunction: RealtimeFunctionTool) =
-                        realtimeFunction.validity()
-
-                    override fun visitMcp(mcp: McpTool) = mcp.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                realtimeFunction != null -> realtimeFunction.validity()
+                mcp != null -> mcp.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -5281,10 +5245,10 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<RealtimeFunctionTool>())?.let {
+                            tryDeserialize(node, RealtimeFunctionTool::class.javaObjectType)?.let {
                                 Tool(realtimeFunction = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<McpTool>())?.let {
+                            tryDeserialize(node, McpTool::class.javaObjectType)?.let {
                                 Tool(mcp = it, _json = json)
                             },
                         )
@@ -6506,7 +6470,7 @@ private constructor(
 
                         val bestMatches =
                             sequenceOf(
-                                    tryDeserialize(node, jacksonTypeRef<McpToolFilter>())?.let {
+                                    tryDeserialize(node, McpToolFilter::class.javaObjectType)?.let {
                                         AllowedTools(mcpToolFilter = it, _json = json)
                                     },
                                     tryDeserialize(node, jacksonTypeRef<List<String>>())?.let {
@@ -7255,21 +7219,11 @@ private constructor(
                         return@apply
                     }
 
-                    accept(
-                        object : Visitor<Unit> {
-                            override fun visitMcpToolApprovalFilter(
-                                mcpToolApprovalFilter: McpToolApprovalFilter
-                            ) {
-                                mcpToolApprovalFilter.validate()
-                            }
-
-                            override fun visitMcpToolApprovalSetting(
-                                mcpToolApprovalSetting: McpToolApprovalSetting
-                            ) {
-                                mcpToolApprovalSetting.validate()
-                            }
-                        }
-                    )
+                    when {
+                        mcpToolApprovalFilter != null -> mcpToolApprovalFilter.validate()
+                        mcpToolApprovalSetting != null -> mcpToolApprovalSetting.validate()
+                        else -> throw OpenAIInvalidDataException("Unknown RequireApproval")
+                    }
                     validated = true
                 }
 
@@ -7289,19 +7243,11 @@ private constructor(
                  */
                 @JvmSynthetic
                 internal fun validity(): Int =
-                    accept(
-                        object : Visitor<Int> {
-                            override fun visitMcpToolApprovalFilter(
-                                mcpToolApprovalFilter: McpToolApprovalFilter
-                            ) = mcpToolApprovalFilter.validity()
-
-                            override fun visitMcpToolApprovalSetting(
-                                mcpToolApprovalSetting: McpToolApprovalSetting
-                            ) = mcpToolApprovalSetting.validity()
-
-                            override fun unknown(json: JsonValue?) = 0
-                        }
-                    )
+                    when {
+                        mcpToolApprovalFilter != null -> mcpToolApprovalFilter.validity()
+                        mcpToolApprovalSetting != null -> mcpToolApprovalSetting.validity()
+                        else -> 0
+                    }
 
                 override fun equals(other: Any?): Boolean {
                     if (this === other) {
@@ -7399,14 +7345,20 @@ private constructor(
 
                         val bestMatches =
                             sequenceOf(
-                                    tryDeserialize(node, jacksonTypeRef<McpToolApprovalFilter>())
+                                    tryDeserialize(
+                                            node,
+                                            McpToolApprovalFilter::class.javaObjectType,
+                                        )
                                         ?.let {
                                             RequireApproval(
                                                 mcpToolApprovalFilter = it,
                                                 _json = json,
                                             )
                                         },
-                                    tryDeserialize(node, jacksonTypeRef<McpToolApprovalSetting>())
+                                    tryDeserialize(
+                                            node,
+                                            McpToolApprovalSetting::class.javaObjectType,
+                                        )
                                         ?.let {
                                             RequireApproval(
                                                 mcpToolApprovalSetting = it,
@@ -8652,10 +8604,10 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { Tracing(auto = it, _json = json) }
                                 ?.takeIf { it.isValid() },
-                            tryDeserialize(node, jacksonTypeRef<TracingConfiguration>())?.let {
+                            tryDeserialize(node, TracingConfiguration::class.javaObjectType)?.let {
                                 Tracing(configuration = it, _json = json)
                             },
                         )

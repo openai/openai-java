@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -150,33 +149,15 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitDeveloper(developer: ChatCompletionDeveloperMessageParam) {
-                    developer.validate()
-                }
-
-                override fun visitSystem(system: ChatCompletionSystemMessageParam) {
-                    system.validate()
-                }
-
-                override fun visitUser(user: ChatCompletionUserMessageParam) {
-                    user.validate()
-                }
-
-                override fun visitAssistant(assistant: ChatCompletionAssistantMessageParam) {
-                    assistant.validate()
-                }
-
-                override fun visitTool(tool: ChatCompletionToolMessageParam) {
-                    tool.validate()
-                }
-
-                override fun visitFunction(function: ChatCompletionFunctionMessageParam) {
-                    function.validate()
-                }
-            }
-        )
+        when {
+            developer != null -> developer.validate()
+            system != null -> system.validate()
+            user != null -> user.validate()
+            assistant != null -> assistant.validate()
+            tool != null -> tool.validate()
+            function != null -> function.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ChatCompletionMessageParam")
+        }
         validated = true
     }
 
@@ -195,27 +176,15 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitDeveloper(developer: ChatCompletionDeveloperMessageParam) =
-                    developer.validity()
-
-                override fun visitSystem(system: ChatCompletionSystemMessageParam) =
-                    system.validity()
-
-                override fun visitUser(user: ChatCompletionUserMessageParam) = user.validity()
-
-                override fun visitAssistant(assistant: ChatCompletionAssistantMessageParam) =
-                    assistant.validity()
-
-                override fun visitTool(tool: ChatCompletionToolMessageParam) = tool.validity()
-
-                override fun visitFunction(function: ChatCompletionFunctionMessageParam) =
-                    function.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            developer != null -> developer.validity()
+            system != null -> system.validity()
+            user != null -> user.validity()
+            assistant != null -> assistant.validity()
+            tool != null -> tool.validity()
+            function != null -> function.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -359,38 +328,47 @@ private constructor(
                 "developer" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ChatCompletionDeveloperMessageParam>(),
+                            ChatCompletionDeveloperMessageParam::class.javaObjectType,
                         )
                         ?.let { ChatCompletionMessageParam(developer = it, _json = json) }
                         ?: ChatCompletionMessageParam(_json = json)
                 }
                 "system" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ChatCompletionSystemMessageParam>())
+                    return tryDeserialize(
+                            node,
+                            ChatCompletionSystemMessageParam::class.javaObjectType,
+                        )
                         ?.let { ChatCompletionMessageParam(system = it, _json = json) }
                         ?: ChatCompletionMessageParam(_json = json)
                 }
                 "user" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ChatCompletionUserMessageParam>())
+                    return tryDeserialize(
+                            node,
+                            ChatCompletionUserMessageParam::class.javaObjectType,
+                        )
                         ?.let { ChatCompletionMessageParam(user = it, _json = json) }
                         ?: ChatCompletionMessageParam(_json = json)
                 }
                 "assistant" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ChatCompletionAssistantMessageParam>(),
+                            ChatCompletionAssistantMessageParam::class.javaObjectType,
                         )
                         ?.let { ChatCompletionMessageParam(assistant = it, _json = json) }
                         ?: ChatCompletionMessageParam(_json = json)
                 }
                 "tool" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ChatCompletionToolMessageParam>())
+                    return tryDeserialize(
+                            node,
+                            ChatCompletionToolMessageParam::class.javaObjectType,
+                        )
                         ?.let { ChatCompletionMessageParam(tool = it, _json = json) }
                         ?: ChatCompletionMessageParam(_json = json)
                 }
                 "function" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ChatCompletionFunctionMessageParam>(),
+                            ChatCompletionFunctionMessageParam::class.javaObjectType,
                         )
                         ?.let { ChatCompletionMessageParam(function = it, _json = json) }
                         ?: ChatCompletionMessageParam(_json = json)

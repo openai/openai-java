@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -97,17 +96,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitPeriodic(periodic: PeriodicAutomation) {
-                    periodic.validate()
-                }
-
-                override fun visitOnce(once: OneTimeAutomation) {
-                    once.validate()
-                }
-            }
-        )
+        when {
+            periodic != null -> periodic.validate()
+            once != null -> once.validate()
+            else -> throw OpenAIInvalidDataException("Unknown Automation")
+        }
         validated = true
     }
 
@@ -126,15 +119,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitPeriodic(periodic: PeriodicAutomation) = periodic.validity()
-
-                override fun visitOnce(once: OneTimeAutomation) = once.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            periodic != null -> periodic.validity()
+            once != null -> once.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -200,12 +189,12 @@ private constructor(
 
             when (type) {
                 "periodic" -> {
-                    return tryDeserialize(node, jacksonTypeRef<PeriodicAutomation>())?.let {
+                    return tryDeserialize(node, PeriodicAutomation::class.javaObjectType)?.let {
                         Automation(periodic = it, _json = json)
                     } ?: Automation(_json = json)
                 }
                 "once" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OneTimeAutomation>())?.let {
+                    return tryDeserialize(node, OneTimeAutomation::class.javaObjectType)?.let {
                         Automation(once = it, _json = json)
                     } ?: Automation(_json = json)
                 }

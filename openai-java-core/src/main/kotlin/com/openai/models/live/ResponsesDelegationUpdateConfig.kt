@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -2661,51 +2660,54 @@ private constructor(
 
                 when (type) {
                     "function" -> {
-                        return tryDeserialize(node, jacksonTypeRef<LiveFunctionToolChoiceParam>())
+                        return tryDeserialize(
+                                node,
+                                LiveFunctionToolChoiceParam::class.javaObjectType,
+                            )
                             ?.let { ToolChoice(liveFunctionToolChoiceParam = it, _json = json) }
                             ?: ToolChoice(_json = json)
                     }
                     "mcp" -> {
-                        return tryDeserialize(node, jacksonTypeRef<LiveMcpToolChoiceParam>())?.let {
-                            ToolChoice(liveMcpToolChoiceParam = it, _json = json)
-                        } ?: ToolChoice(_json = json)
+                        return tryDeserialize(node, LiveMcpToolChoiceParam::class.javaObjectType)
+                            ?.let { ToolChoice(liveMcpToolChoiceParam = it, _json = json) }
+                            ?: ToolChoice(_json = json)
                     }
                     "file_search" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { ToolChoice(liveSpecificFileSearchParam = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: ToolChoice(_json = json)
                     }
                     "web_search" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { ToolChoice(liveSpecificWebSearchParam = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: ToolChoice(_json = json)
                     }
                     "web_search_preview" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let {
                                 ToolChoice(liveSpecificWebSearchPreviewParam = it, _json = json)
                             }
                             ?.takeIf { it.isValid() } ?: ToolChoice(_json = json)
                     }
                     "image_generation" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { ToolChoice(liveSpecificImageGenParam = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: ToolChoice(_json = json)
                     }
                     "computer" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { ToolChoice(liveSpecificComputerParam = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: ToolChoice(_json = json)
                     }
                     "code_interpreter" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let {
                                 ToolChoice(liveSpecificCodeInterpreterParam = it, _json = json)
                             }
                             ?.takeIf { it.isValid() } ?: ToolChoice(_json = json)
                     }
                     "programmatic_tool_calling" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let {
                                 ToolChoice(
                                     liveSpecificProgrammaticToolCallingParam = it,
@@ -2715,28 +2717,34 @@ private constructor(
                             ?.takeIf { it.isValid() } ?: ToolChoice(_json = json)
                     }
                     "shell" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { ToolChoice(specificShell = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: ToolChoice(_json = json)
                     }
                     "custom" -> {
-                        return tryDeserialize(node, jacksonTypeRef<LiveSpecificCustomToolParam>())
+                        return tryDeserialize(
+                                node,
+                                LiveSpecificCustomToolParam::class.javaObjectType,
+                            )
                             ?.let { ToolChoice(liveSpecificCustomToolParam = it, _json = json) }
                             ?: ToolChoice(_json = json)
                     }
                     "apply_patch" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { ToolChoice(specificApplyPatch = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: ToolChoice(_json = json)
                     }
                     "allowed_tools" -> {
-                        return tryDeserialize(node, jacksonTypeRef<LiveAllowedToolsChoiceParam>())
+                        return tryDeserialize(
+                                node,
+                                LiveAllowedToolsChoiceParam::class.javaObjectType,
+                            )
                             ?.let { ToolChoice(liveAllowedToolsChoiceParam = it, _json = json) }
                             ?: ToolChoice(_json = json)
                     }
                 }
 
-                return tryDeserialize(node, jacksonTypeRef<LiveToolChoiceEnum>())?.let {
+                return tryDeserialize(node, LiveToolChoiceEnum::class.javaObjectType)?.let {
                     ToolChoice(liveToolChoiceEnum = it, _json = json)
                 } ?: ToolChoice(_json = json)
             }
@@ -4646,62 +4654,62 @@ private constructor(
 
                         when (type) {
                             "function" -> {
-                                return tryDeserialize(node, jacksonTypeRef<Function>())?.let {
+                                return tryDeserialize(node, Function::class.javaObjectType)?.let {
                                     Tool(function = it, _json = json)
                                 } ?: Tool(_json = json)
                             }
                             "mcp" -> {
-                                return tryDeserialize(node, jacksonTypeRef<Mcp>())?.let {
+                                return tryDeserialize(node, Mcp::class.javaObjectType)?.let {
                                     Tool(mcp = it, _json = json)
                                 } ?: Tool(_json = json)
                             }
                             "file_search" -> {
-                                return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                                return tryDeserialize(node, JsonValue::class.javaObjectType)
                                     ?.let { Tool(fileSearch = it, _json = json) }
                                     ?.takeIf { it.isValid() } ?: Tool(_json = json)
                             }
                             "web_search" -> {
-                                return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                                return tryDeserialize(node, JsonValue::class.javaObjectType)
                                     ?.let { Tool(webSearch = it, _json = json) }
                                     ?.takeIf { it.isValid() } ?: Tool(_json = json)
                             }
                             "web_search_preview" -> {
-                                return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                                return tryDeserialize(node, JsonValue::class.javaObjectType)
                                     ?.let { Tool(webSearchPreview = it, _json = json) }
                                     ?.takeIf { it.isValid() } ?: Tool(_json = json)
                             }
                             "image_generation" -> {
-                                return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                                return tryDeserialize(node, JsonValue::class.javaObjectType)
                                     ?.let { Tool(imageGeneration = it, _json = json) }
                                     ?.takeIf { it.isValid() } ?: Tool(_json = json)
                             }
                             "computer" -> {
-                                return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                                return tryDeserialize(node, JsonValue::class.javaObjectType)
                                     ?.let { Tool(computer = it, _json = json) }
                                     ?.takeIf { it.isValid() } ?: Tool(_json = json)
                             }
                             "code_interpreter" -> {
-                                return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                                return tryDeserialize(node, JsonValue::class.javaObjectType)
                                     ?.let { Tool(codeInterpreter = it, _json = json) }
                                     ?.takeIf { it.isValid() } ?: Tool(_json = json)
                             }
                             "programmatic_tool_calling" -> {
-                                return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                                return tryDeserialize(node, JsonValue::class.javaObjectType)
                                     ?.let { Tool(programmaticToolCalling = it, _json = json) }
                                     ?.takeIf { it.isValid() } ?: Tool(_json = json)
                             }
                             "shell" -> {
-                                return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                                return tryDeserialize(node, JsonValue::class.javaObjectType)
                                     ?.let { Tool(shell = it, _json = json) }
                                     ?.takeIf { it.isValid() } ?: Tool(_json = json)
                             }
                             "custom" -> {
-                                return tryDeserialize(node, jacksonTypeRef<Custom>())?.let {
+                                return tryDeserialize(node, Custom::class.javaObjectType)?.let {
                                     Tool(custom = it, _json = json)
                                 } ?: Tool(_json = json)
                             }
                             "apply_patch" -> {
-                                return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                                return tryDeserialize(node, JsonValue::class.javaObjectType)
                                     ?.let { Tool(applyPatch = it, _json = json) }
                                     ?.takeIf { it.isValid() } ?: Tool(_json = json)
                             }
@@ -6415,67 +6423,67 @@ private constructor(
 
                 when (type) {
                     "function" -> {
-                        return tryDeserialize(node, jacksonTypeRef<FunctionTool>())?.let {
+                        return tryDeserialize(node, FunctionTool::class.javaObjectType)?.let {
                             Tool(function = it, _json = json)
                         } ?: Tool(_json = json)
                     }
                     "web_search" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { Tool(webSearch = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: Tool(_json = json)
                     }
                     "file_search" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { Tool(fileSearch = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: Tool(_json = json)
                     }
                     "code_interpreter" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { Tool(codeInterpreter = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: Tool(_json = json)
                     }
                     "shell" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Shell>())?.let {
+                        return tryDeserialize(node, Shell::class.javaObjectType)?.let {
                             Tool(shell = it, _json = json)
                         } ?: Tool(_json = json)
                     }
                     "image_generation" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { Tool(imageGeneration = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: Tool(_json = json)
                     }
                     "mcp" -> {
-                        return tryDeserialize(node, jacksonTypeRef<McpTool>())?.let {
+                        return tryDeserialize(node, McpTool::class.javaObjectType)?.let {
                             Tool(mcp = it, _json = json)
                         } ?: Tool(_json = json)
                     }
                     "custom" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { Tool(custom = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: Tool(_json = json)
                     }
                     "namespace" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { Tool(namespace = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: Tool(_json = json)
                     }
                     "tool_search" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { Tool(search = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: Tool(_json = json)
                     }
                     "programmatic_tool_calling" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { Tool(programmaticToolCalling = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: Tool(_json = json)
                     }
                     "computer" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { Tool(computer = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: Tool(_json = json)
                     }
                     "apply_patch" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { Tool(applyPatch = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: Tool(_json = json)
                     }
@@ -6852,23 +6860,12 @@ private constructor(
                         return@apply
                     }
 
-                    accept(
-                        object : Visitor<Unit> {
-                            override fun visitContainerAuto(containerAuto: ContainerAuto) {
-                                containerAuto.validate()
-                            }
-
-                            override fun visitContainerReference(
-                                containerReference: ContainerReference
-                            ) {
-                                containerReference.validate()
-                            }
-
-                            override fun visitLocal(local: Local) {
-                                local.validate()
-                            }
-                        }
-                    )
+                    when {
+                        containerAuto != null -> containerAuto.validate()
+                        containerReference != null -> containerReference.validate()
+                        local != null -> local.validate()
+                        else -> throw OpenAIInvalidDataException("Unknown Environment")
+                    }
                     validated = true
                 }
 
@@ -6888,20 +6885,12 @@ private constructor(
                  */
                 @JvmSynthetic
                 internal fun validity(): Int =
-                    accept(
-                        object : Visitor<Int> {
-                            override fun visitContainerAuto(containerAuto: ContainerAuto) =
-                                containerAuto.validity()
-
-                            override fun visitContainerReference(
-                                containerReference: ContainerReference
-                            ) = containerReference.validity()
-
-                            override fun visitLocal(local: Local) = local.validity()
-
-                            override fun unknown(json: JsonValue?) = 0
-                        }
-                    )
+                    when {
+                        containerAuto != null -> containerAuto.validity()
+                        containerReference != null -> containerReference.validity()
+                        local != null -> local.validity()
+                        else -> 0
+                    }
 
                 override fun equals(other: Any?): Boolean {
                     if (this === other) {
@@ -6985,17 +6974,20 @@ private constructor(
 
                         when (type) {
                             "container_auto" -> {
-                                return tryDeserialize(node, jacksonTypeRef<ContainerAuto>())?.let {
-                                    Environment(containerAuto = it, _json = json)
-                                } ?: Environment(_json = json)
+                                return tryDeserialize(node, ContainerAuto::class.javaObjectType)
+                                    ?.let { Environment(containerAuto = it, _json = json) }
+                                    ?: Environment(_json = json)
                             }
                             "container_reference" -> {
-                                return tryDeserialize(node, jacksonTypeRef<ContainerReference>())
+                                return tryDeserialize(
+                                        node,
+                                        ContainerReference::class.javaObjectType,
+                                    )
                                     ?.let { Environment(containerReference = it, _json = json) }
                                     ?: Environment(_json = json)
                             }
                             "local" -> {
-                                return tryDeserialize(node, jacksonTypeRef<Local>())?.let {
+                                return tryDeserialize(node, Local::class.javaObjectType)?.let {
                                     Environment(local = it, _json = json)
                                 } ?: Environment(_json = json)
                             }
@@ -7870,12 +7862,12 @@ private constructor(
 
                                 when (type) {
                                     "disabled" -> {
-                                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                                             ?.let { NetworkPolicy(disabled = it, _json = json) }
                                             ?.takeIf { it.isValid() } ?: NetworkPolicy(_json = json)
                                     }
                                     "allowlist" -> {
-                                        return tryDeserialize(node, jacksonTypeRef<Allowlist>())
+                                        return tryDeserialize(node, Allowlist::class.javaObjectType)
                                             ?.let { NetworkPolicy(allowlist = it, _json = json) }
                                             ?: NetworkPolicy(_json = json)
                                     }
@@ -8272,17 +8264,11 @@ private constructor(
                                 return@apply
                             }
 
-                            accept(
-                                object : Visitor<Unit> {
-                                    override fun visitReference(reference: SkillReference) {
-                                        reference.validate()
-                                    }
-
-                                    override fun visitInline(inline: Inline) {
-                                        inline.validate()
-                                    }
-                                }
-                            )
+                            when {
+                                reference != null -> reference.validate()
+                                inline != null -> inline.validate()
+                                else -> throw OpenAIInvalidDataException("Unknown Skill")
+                            }
                             validated = true
                         }
 
@@ -8302,16 +8288,11 @@ private constructor(
                          */
                         @JvmSynthetic
                         internal fun validity(): Int =
-                            accept(
-                                object : Visitor<Int> {
-                                    override fun visitReference(reference: SkillReference) =
-                                        reference.validity()
-
-                                    override fun visitInline(inline: Inline) = inline.validity()
-
-                                    override fun unknown(json: JsonValue?) = 0
-                                }
-                            )
+                            when {
+                                reference != null -> reference.validity()
+                                inline != null -> inline.validity()
+                                else -> 0
+                            }
 
                         override fun equals(other: Any?): Boolean {
                             if (this === other) {
@@ -8389,15 +8370,15 @@ private constructor(
                                     "skill_reference" -> {
                                         return tryDeserialize(
                                                 node,
-                                                jacksonTypeRef<SkillReference>(),
+                                                SkillReference::class.javaObjectType,
                                             )
                                             ?.let { Skill(reference = it, _json = json) }
                                             ?: Skill(_json = json)
                                     }
                                     "inline" -> {
-                                        return tryDeserialize(node, jacksonTypeRef<Inline>())?.let {
-                                            Skill(inline = it, _json = json)
-                                        } ?: Skill(_json = json)
+                                        return tryDeserialize(node, Inline::class.javaObjectType)
+                                            ?.let { Skill(inline = it, _json = json) }
+                                            ?: Skill(_json = json)
                                     }
                                 }
 

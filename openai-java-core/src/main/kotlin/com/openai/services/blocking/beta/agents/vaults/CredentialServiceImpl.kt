@@ -106,7 +106,7 @@ class CredentialServiceImpl internal constructor(private val clientOptions: Clie
             )
 
         private val createHandler: Handler<Credential> =
-            jsonHandler<Credential>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Credential::class.javaObjectType)
 
         override fun create(
             params: CredentialCreateParams,
@@ -148,7 +148,7 @@ class CredentialServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val retrieveHandler: Handler<Credential> =
-            jsonHandler<Credential>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Credential::class.javaObjectType)
 
         override fun retrieve(
             params: CredentialRetrieveParams,
@@ -194,7 +194,7 @@ class CredentialServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val updateHandler: Handler<Credential> =
-            jsonHandler<Credential>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Credential::class.javaObjectType)
 
         override fun update(
             params: CredentialUpdateParams,
@@ -241,7 +241,7 @@ class CredentialServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val listHandler: Handler<CredentialListPageResponse> =
-            jsonHandler<CredentialListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, CredentialListPageResponse::class.javaObjectType)
 
         override fun list(
             params: CredentialListParams,
@@ -289,7 +289,7 @@ class CredentialServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val deleteHandler: Handler<CredentialDeleted> =
-            jsonHandler<CredentialDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, CredentialDeleted::class.javaObjectType)
 
         override fun delete(
             params: CredentialDeleteParams,

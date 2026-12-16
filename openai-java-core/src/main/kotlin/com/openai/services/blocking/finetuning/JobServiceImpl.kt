@@ -127,7 +127,7 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
         override fun checkpoints(): CheckpointService.WithRawResponse = checkpoints
 
         private val createHandler: Handler<FineTuningJob> =
-            jsonHandler<FineTuningJob>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FineTuningJob::class.javaObjectType)
 
         @Deprecated("deprecated")
         override fun create(
@@ -166,7 +166,7 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
         }
 
         private val retrieveHandler: Handler<FineTuningJob> =
-            jsonHandler<FineTuningJob>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FineTuningJob::class.javaObjectType)
 
         @Deprecated("deprecated")
         override fun retrieve(
@@ -207,7 +207,7 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
         }
 
         private val listHandler: Handler<JobListPageResponse> =
-            jsonHandler<JobListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, JobListPageResponse::class.javaObjectType)
 
         @Deprecated("deprecated")
         override fun list(
@@ -252,7 +252,7 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
         }
 
         private val cancelHandler: Handler<FineTuningJob> =
-            jsonHandler<FineTuningJob>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FineTuningJob::class.javaObjectType)
 
         @Deprecated("deprecated")
         override fun cancel(
@@ -294,7 +294,7 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
         }
 
         private val listEventsHandler: Handler<JobListEventsPageResponse> =
-            jsonHandler<JobListEventsPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, JobListEventsPageResponse::class.javaObjectType)
 
         @Deprecated("deprecated")
         override fun listEvents(
@@ -342,7 +342,7 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
         }
 
         private val pauseHandler: Handler<FineTuningJob> =
-            jsonHandler<FineTuningJob>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FineTuningJob::class.javaObjectType)
 
         @Deprecated("deprecated")
         override fun pause(
@@ -384,7 +384,7 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
         }
 
         private val resumeHandler: Handler<FineTuningJob> =
-            jsonHandler<FineTuningJob>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FineTuningJob::class.javaObjectType)
 
         @Deprecated("deprecated")
         override fun resume(

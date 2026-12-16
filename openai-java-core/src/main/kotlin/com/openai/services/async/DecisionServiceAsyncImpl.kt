@@ -56,7 +56,7 @@ class DecisionServiceAsyncImpl internal constructor(private val clientOptions: C
             )
 
         private val createHandler: Handler<Decision> =
-            jsonHandler<Decision>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Decision::class.javaObjectType)
 
         override fun create(
             params: DecisionCreateParams,

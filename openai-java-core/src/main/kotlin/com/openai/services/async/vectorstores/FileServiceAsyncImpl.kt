@@ -119,7 +119,7 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
             )
 
         private val createHandler: Handler<VectorStoreFile> =
-            jsonHandler<VectorStoreFile>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VectorStoreFile::class.javaObjectType)
 
         override fun create(
             params: FileCreateParams,
@@ -164,7 +164,7 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val retrieveHandler: Handler<VectorStoreFile> =
-            jsonHandler<VectorStoreFile>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VectorStoreFile::class.javaObjectType)
 
         override fun retrieve(
             params: FileRetrieveParams,
@@ -213,7 +213,7 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val updateHandler: Handler<VectorStoreFile> =
-            jsonHandler<VectorStoreFile>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VectorStoreFile::class.javaObjectType)
 
         override fun update(
             params: FileUpdateParams,
@@ -263,7 +263,7 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val listHandler: Handler<FileListPageResponse> =
-            jsonHandler<FileListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FileListPageResponse::class.javaObjectType)
 
         override fun list(
             params: FileListParams,
@@ -315,7 +315,7 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val deleteHandler: Handler<VectorStoreFileDeleted> =
-            jsonHandler<VectorStoreFileDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VectorStoreFileDeleted::class.javaObjectType)
 
         override fun delete(
             params: FileDeleteParams,
@@ -365,7 +365,7 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val contentHandler: Handler<FileContentPageResponse> =
-            jsonHandler<FileContentPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FileContentPageResponse::class.javaObjectType)
 
         override fun content(
             params: FileContentParams,

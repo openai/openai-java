@@ -142,7 +142,7 @@ class VectorStoreServiceImpl internal constructor(private val clientOptions: Cli
         override fun fileBatches(): FileBatchService.WithRawResponse = fileBatches
 
         private val createHandler: Handler<VectorStore> =
-            jsonHandler<VectorStore>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VectorStore::class.javaObjectType)
 
         override fun create(
             params: VectorStoreCreateParams,
@@ -181,7 +181,7 @@ class VectorStoreServiceImpl internal constructor(private val clientOptions: Cli
         }
 
         private val retrieveHandler: Handler<VectorStore> =
-            jsonHandler<VectorStore>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VectorStore::class.javaObjectType)
 
         override fun retrieve(
             params: VectorStoreRetrieveParams,
@@ -222,7 +222,7 @@ class VectorStoreServiceImpl internal constructor(private val clientOptions: Cli
         }
 
         private val updateHandler: Handler<VectorStore> =
-            jsonHandler<VectorStore>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VectorStore::class.javaObjectType)
 
         override fun update(
             params: VectorStoreUpdateParams,
@@ -264,7 +264,7 @@ class VectorStoreServiceImpl internal constructor(private val clientOptions: Cli
         }
 
         private val listHandler: Handler<VectorStoreListPageResponse> =
-            jsonHandler<VectorStoreListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VectorStoreListPageResponse::class.javaObjectType)
 
         override fun list(
             params: VectorStoreListParams,
@@ -309,7 +309,7 @@ class VectorStoreServiceImpl internal constructor(private val clientOptions: Cli
         }
 
         private val deleteHandler: Handler<VectorStoreDeleted> =
-            jsonHandler<VectorStoreDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VectorStoreDeleted::class.javaObjectType)
 
         override fun delete(
             params: VectorStoreDeleteParams,
@@ -351,7 +351,10 @@ class VectorStoreServiceImpl internal constructor(private val clientOptions: Cli
         }
 
         private val searchHandler: Handler<VectorStoreSearchPageResponse> =
-            jsonHandler<VectorStoreSearchPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                VectorStoreSearchPageResponse::class.javaObjectType,
+            )
 
         override fun search(
             params: VectorStoreSearchParams,

@@ -107,7 +107,7 @@ class TemplateServiceAsyncImpl internal constructor(private val clientOptions: C
             )
 
         private val createHandler: Handler<EnvironmentTemplate> =
-            jsonHandler<EnvironmentTemplate>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, EnvironmentTemplate::class.javaObjectType)
 
         override fun create(
             params: TemplateCreateParams,
@@ -149,7 +149,7 @@ class TemplateServiceAsyncImpl internal constructor(private val clientOptions: C
         }
 
         private val retrieveHandler: Handler<EnvironmentTemplate> =
-            jsonHandler<EnvironmentTemplate>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, EnvironmentTemplate::class.javaObjectType)
 
         override fun retrieve(
             params: TemplateRetrieveParams,
@@ -193,7 +193,7 @@ class TemplateServiceAsyncImpl internal constructor(private val clientOptions: C
         }
 
         private val updateHandler: Handler<EnvironmentTemplate> =
-            jsonHandler<EnvironmentTemplate>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, EnvironmentTemplate::class.javaObjectType)
 
         override fun update(
             params: TemplateUpdateParams,
@@ -238,7 +238,7 @@ class TemplateServiceAsyncImpl internal constructor(private val clientOptions: C
         }
 
         private val listHandler: Handler<TemplateListPageResponse> =
-            jsonHandler<TemplateListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, TemplateListPageResponse::class.javaObjectType)
 
         override fun list(
             params: TemplateListParams,
@@ -287,7 +287,7 @@ class TemplateServiceAsyncImpl internal constructor(private val clientOptions: C
         }
 
         private val deleteHandler: Handler<EnvironmentTemplateDeleted> =
-            jsonHandler<EnvironmentTemplateDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, EnvironmentTemplateDeleted::class.javaObjectType)
 
         override fun delete(
             params: TemplateDeleteParams,

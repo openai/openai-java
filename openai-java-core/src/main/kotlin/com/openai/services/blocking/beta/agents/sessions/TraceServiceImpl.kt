@@ -60,7 +60,7 @@ class TraceServiceImpl internal constructor(private val clientOptions: ClientOpt
             )
 
         private val listHandler: Handler<TraceListPageResponse> =
-            jsonHandler<TraceListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, TraceListPageResponse::class.javaObjectType)
 
         override fun list(
             params: TraceListParams,

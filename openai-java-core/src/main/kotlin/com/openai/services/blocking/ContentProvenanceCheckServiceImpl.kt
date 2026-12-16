@@ -57,7 +57,7 @@ internal constructor(private val clientOptions: ClientOptions) : ContentProvenan
             )
 
         private val createHandler: Handler<ContentProvenanceCheck> =
-            jsonHandler<ContentProvenanceCheck>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ContentProvenanceCheck::class.javaObjectType)
 
         override fun create(
             params: ContentProvenanceCheckCreateParams,

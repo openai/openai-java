@@ -56,7 +56,7 @@ class ModerationServiceImpl internal constructor(private val clientOptions: Clie
             )
 
         private val createHandler: Handler<ModerationCreateResponse> =
-            jsonHandler<ModerationCreateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ModerationCreateResponse::class.javaObjectType)
 
         override fun create(
             params: ModerationCreateParams,

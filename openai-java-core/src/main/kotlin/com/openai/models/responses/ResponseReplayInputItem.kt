@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -136,35 +135,14 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitInput(input: ResponseInputItem) {
-                    input.validate()
-                }
-
-                override fun visitReasoningDeadlineParam(
-                    reasoningDeadlineParam: ResponseReasoningDeadlineParam
-                ) {
-                    reasoningDeadlineParam.validate()
-                }
-
-                override fun visitCurrentTimeReminderParam(
-                    currentTimeReminderParam: ResponseCurrentTimeReminderParam
-                ) {
-                    currentTimeReminderParam.validate()
-                }
-
-                override fun visitClockCallParam(clockCallParam: ResponseClockCallParam) {
-                    clockCallParam.validate()
-                }
-
-                override fun visitClockCallOutputParam(
-                    clockCallOutputParam: ResponseClockCallOutputParam
-                ) {
-                    clockCallOutputParam.validate()
-                }
-            }
-        )
+        when {
+            input != null -> input.validate()
+            reasoningDeadlineParam != null -> reasoningDeadlineParam.validate()
+            currentTimeReminderParam != null -> currentTimeReminderParam.validate()
+            clockCallParam != null -> clockCallParam.validate()
+            clockCallOutputParam != null -> clockCallOutputParam.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ResponseReplayInputItem")
+        }
         validated = true
     }
 
@@ -183,28 +161,14 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitInput(input: ResponseInputItem) = input.validity()
-
-                override fun visitReasoningDeadlineParam(
-                    reasoningDeadlineParam: ResponseReasoningDeadlineParam
-                ) = reasoningDeadlineParam.validity()
-
-                override fun visitCurrentTimeReminderParam(
-                    currentTimeReminderParam: ResponseCurrentTimeReminderParam
-                ) = currentTimeReminderParam.validity()
-
-                override fun visitClockCallParam(clockCallParam: ResponseClockCallParam) =
-                    clockCallParam.validity()
-
-                override fun visitClockCallOutputParam(
-                    clockCallOutputParam: ResponseClockCallOutputParam
-                ) = clockCallOutputParam.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            input != null -> input.validity()
+            reasoningDeadlineParam != null -> reasoningDeadlineParam.validity()
+            currentTimeReminderParam != null -> currentTimeReminderParam.validity()
+            clockCallParam != null -> clockCallParam.validity()
+            clockCallOutputParam != null -> clockCallOutputParam.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -337,29 +301,35 @@ private constructor(
 
             when (type) {
                 "reasoning_deadline" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseReasoningDeadlineParam>())
+                    return tryDeserialize(
+                            node,
+                            ResponseReasoningDeadlineParam::class.javaObjectType,
+                        )
                         ?.let { ResponseReplayInputItem(reasoningDeadlineParam = it, _json = json) }
                         ?: ResponseReplayInputItem(_json = json)
                 }
                 "current_time_reminder" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseCurrentTimeReminderParam>())
+                    return tryDeserialize(
+                            node,
+                            ResponseCurrentTimeReminderParam::class.javaObjectType,
+                        )
                         ?.let {
                             ResponseReplayInputItem(currentTimeReminderParam = it, _json = json)
                         } ?: ResponseReplayInputItem(_json = json)
                 }
                 "clock_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseClockCallParam>())?.let {
+                    return tryDeserialize(node, ResponseClockCallParam::class.javaObjectType)?.let {
                         ResponseReplayInputItem(clockCallParam = it, _json = json)
                     } ?: ResponseReplayInputItem(_json = json)
                 }
                 "clock_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseClockCallOutputParam>())
+                    return tryDeserialize(node, ResponseClockCallOutputParam::class.javaObjectType)
                         ?.let { ResponseReplayInputItem(clockCallOutputParam = it, _json = json) }
                         ?: ResponseReplayInputItem(_json = json)
                 }
             }
 
-            return tryDeserialize(node, jacksonTypeRef<ResponseInputItem>())?.let {
+            return tryDeserialize(node, ResponseInputItem::class.javaObjectType)?.let {
                 ResponseReplayInputItem(input = it, _json = json)
             } ?: ResponseReplayInputItem(_json = json)
         }

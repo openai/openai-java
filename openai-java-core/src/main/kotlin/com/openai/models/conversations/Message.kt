@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -706,47 +705,18 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitInputText(inputText: ResponseInputText) {
-                        inputText.validate()
-                    }
-
-                    override fun visitOutputText(outputText: ResponseOutputText) {
-                        outputText.validate()
-                    }
-
-                    override fun visitText(text: TextContent) {
-                        text.validate()
-                    }
-
-                    override fun visitSummaryText(summaryText: SummaryTextContent) {
-                        summaryText.validate()
-                    }
-
-                    override fun visitReasoningText(reasoningText: ReasoningText) {
-                        reasoningText.validate()
-                    }
-
-                    override fun visitRefusal(refusal: ResponseOutputRefusal) {
-                        refusal.validate()
-                    }
-
-                    override fun visitInputImage(inputImage: ResponseInputImage) {
-                        inputImage.validate()
-                    }
-
-                    override fun visitComputerScreenshot(
-                        computerScreenshot: ComputerScreenshotContent
-                    ) {
-                        computerScreenshot.validate()
-                    }
-
-                    override fun visitInputFile(inputFile: ResponseInputFile) {
-                        inputFile.validate()
-                    }
-                }
-            )
+            when {
+                inputText != null -> inputText.validate()
+                outputText != null -> outputText.validate()
+                text != null -> text.validate()
+                summaryText != null -> summaryText.validate()
+                reasoningText != null -> reasoningText.validate()
+                refusal != null -> refusal.validate()
+                inputImage != null -> inputImage.validate()
+                computerScreenshot != null -> computerScreenshot.validate()
+                inputFile != null -> inputFile.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Content")
+            }
             validated = true
         }
 
@@ -766,35 +736,18 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitInputText(inputText: ResponseInputText) = inputText.validity()
-
-                    override fun visitOutputText(outputText: ResponseOutputText) =
-                        outputText.validity()
-
-                    override fun visitText(text: TextContent) = text.validity()
-
-                    override fun visitSummaryText(summaryText: SummaryTextContent) =
-                        summaryText.validity()
-
-                    override fun visitReasoningText(reasoningText: ReasoningText) =
-                        reasoningText.validity()
-
-                    override fun visitRefusal(refusal: ResponseOutputRefusal) = refusal.validity()
-
-                    override fun visitInputImage(inputImage: ResponseInputImage) =
-                        inputImage.validity()
-
-                    override fun visitComputerScreenshot(
-                        computerScreenshot: ComputerScreenshotContent
-                    ) = computerScreenshot.validity()
-
-                    override fun visitInputFile(inputFile: ResponseInputFile) = inputFile.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                inputText != null -> inputText.validity()
+                outputText != null -> outputText.validity()
+                text != null -> text.validity()
+                summaryText != null -> summaryText.validity()
+                reasoningText != null -> reasoningText.validity()
+                refusal != null -> refusal.validity()
+                inputImage != null -> inputImage.validity()
+                computerScreenshot != null -> computerScreenshot.validity()
+                inputFile != null -> inputFile.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -971,47 +924,46 @@ private constructor(
 
                 when (type) {
                     "input_text" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ResponseInputText>())?.let {
+                        return tryDeserialize(node, ResponseInputText::class.javaObjectType)?.let {
                             Content(inputText = it, _json = json)
                         } ?: Content(_json = json)
                     }
                     "output_text" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ResponseOutputText>())?.let {
+                        return tryDeserialize(node, ResponseOutputText::class.javaObjectType)?.let {
                             Content(outputText = it, _json = json)
                         } ?: Content(_json = json)
                     }
                     "text" -> {
-                        return tryDeserialize(node, jacksonTypeRef<TextContent>())?.let {
+                        return tryDeserialize(node, TextContent::class.javaObjectType)?.let {
                             Content(text = it, _json = json)
                         } ?: Content(_json = json)
                     }
                     "summary_text" -> {
-                        return tryDeserialize(node, jacksonTypeRef<SummaryTextContent>())?.let {
+                        return tryDeserialize(node, SummaryTextContent::class.javaObjectType)?.let {
                             Content(summaryText = it, _json = json)
                         } ?: Content(_json = json)
                     }
                     "reasoning_text" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ReasoningText>())?.let {
+                        return tryDeserialize(node, ReasoningText::class.javaObjectType)?.let {
                             Content(reasoningText = it, _json = json)
                         } ?: Content(_json = json)
                     }
                     "refusal" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ResponseOutputRefusal>())?.let {
-                            Content(refusal = it, _json = json)
-                        } ?: Content(_json = json)
+                        return tryDeserialize(node, ResponseOutputRefusal::class.javaObjectType)
+                            ?.let { Content(refusal = it, _json = json) } ?: Content(_json = json)
                     }
                     "input_image" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ResponseInputImage>())?.let {
+                        return tryDeserialize(node, ResponseInputImage::class.javaObjectType)?.let {
                             Content(inputImage = it, _json = json)
                         } ?: Content(_json = json)
                     }
                     "computer_screenshot" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ComputerScreenshotContent>())
+                        return tryDeserialize(node, ComputerScreenshotContent::class.javaObjectType)
                             ?.let { Content(computerScreenshot = it, _json = json) }
                             ?: Content(_json = json)
                     }
                     "input_file" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ResponseInputFile>())?.let {
+                        return tryDeserialize(node, ResponseInputFile::class.javaObjectType)?.let {
                             Content(inputFile = it, _json = json)
                         } ?: Content(_json = json)
                     }

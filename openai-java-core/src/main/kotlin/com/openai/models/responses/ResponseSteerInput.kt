@@ -226,7 +226,7 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                        tryDeserialize(node, String::class.javaObjectType)?.let {
                             ResponseSteerInput(text = it, _json = json)
                         },
                         tryDeserialize(node, jacksonTypeRef<List<ResponseSteerInputItem>>())?.let {
@@ -344,17 +344,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitMessage(message: Message) {
-                        message.validate()
-                    }
-
-                    override fun visitFunctionCallOutput(functionCallOutput: FunctionCallOutput) {
-                        functionCallOutput.validate()
-                    }
-                }
-            )
+            when {
+                message != null -> message.validate()
+                functionCallOutput != null -> functionCallOutput.validate()
+                else -> throw OpenAIInvalidDataException("Unknown ResponseSteerInputItem")
+            }
             validated = true
         }
 
@@ -374,16 +368,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitMessage(message: Message) = message.validity()
-
-                    override fun visitFunctionCallOutput(functionCallOutput: FunctionCallOutput) =
-                        functionCallOutput.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                message != null -> message.validity()
+                functionCallOutput != null -> functionCallOutput.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -457,12 +446,12 @@ private constructor(
 
                 when (type) {
                     "message" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Message>())?.let {
+                        return tryDeserialize(node, Message::class.javaObjectType)?.let {
                             ResponseSteerInputItem(message = it, _json = json)
                         } ?: ResponseSteerInputItem(_json = json)
                     }
                     "function_call_output" -> {
-                        return tryDeserialize(node, jacksonTypeRef<FunctionCallOutput>())?.let {
+                        return tryDeserialize(node, FunctionCallOutput::class.javaObjectType)?.let {
                             ResponseSteerInputItem(functionCallOutput = it, _json = json)
                         } ?: ResponseSteerInputItem(_json = json)
                     }
@@ -1064,7 +1053,7 @@ private constructor(
 
                         val bestMatches =
                             sequenceOf(
-                                    tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                    tryDeserialize(node, String::class.javaObjectType)?.let {
                                         Content(string = it, _json = json)
                                     },
                                     tryDeserialize(
@@ -1898,7 +1887,7 @@ private constructor(
 
                         val bestMatches =
                             sequenceOf(
-                                    tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                    tryDeserialize(node, String::class.javaObjectType)?.let {
                                         Output(string = it, _json = json)
                                     },
                                     tryDeserialize(
@@ -2140,12 +2129,12 @@ private constructor(
 
                         when (type) {
                             "direct" -> {
-                                return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                                return tryDeserialize(node, JsonValue::class.javaObjectType)
                                     ?.let { Caller(direct = it, _json = json) }
                                     ?.takeIf { it.isValid() } ?: Caller(_json = json)
                             }
                             "program" -> {
-                                return tryDeserialize(node, jacksonTypeRef<Program>())?.let {
+                                return tryDeserialize(node, Program::class.javaObjectType)?.let {
                                     Caller(program = it, _json = json)
                                 } ?: Caller(_json = json)
                             }

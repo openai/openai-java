@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -1285,21 +1284,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitDiscoveryVerificationParam(
-                        discoveryVerificationParam: DiscoveryVerificationParam
-                    ) {
-                        discoveryVerificationParam.validate()
-                    }
-
-                    override fun visitUploadedJwksVerificationParam(
-                        uploadedJwksVerificationParam: UploadedJwksVerificationParam
-                    ) {
-                        uploadedJwksVerificationParam.validate()
-                    }
-                }
-            )
+            when {
+                discoveryVerificationParam != null -> discoveryVerificationParam.validate()
+                uploadedJwksVerificationParam != null -> uploadedJwksVerificationParam.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Verification")
+            }
             validated = true
         }
 
@@ -1319,19 +1308,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitDiscoveryVerificationParam(
-                        discoveryVerificationParam: DiscoveryVerificationParam
-                    ) = discoveryVerificationParam.validity()
-
-                    override fun visitUploadedJwksVerificationParam(
-                        uploadedJwksVerificationParam: UploadedJwksVerificationParam
-                    ) = uploadedJwksVerificationParam.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                discoveryVerificationParam != null -> discoveryVerificationParam.validity()
+                uploadedJwksVerificationParam != null -> uploadedJwksVerificationParam.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -1412,11 +1393,14 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<DiscoveryVerificationParam>())
+                            tryDeserialize(node, DiscoveryVerificationParam::class.javaObjectType)
                                 ?.let {
                                     Verification(discoveryVerificationParam = it, _json = json)
                                 },
-                            tryDeserialize(node, jacksonTypeRef<UploadedJwksVerificationParam>())
+                            tryDeserialize(
+                                    node,
+                                    UploadedJwksVerificationParam::class.javaObjectType,
+                                )
                                 ?.let {
                                     Verification(uploadedJwksVerificationParam = it, _json = json)
                                 },

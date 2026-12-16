@@ -277,7 +277,8 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
 
         override fun textWatermarking(): TextWatermarkingService.WithRawResponse = textWatermarking
 
-        private val createHandler: Handler<Project> = jsonHandler<Project>(clientOptions.jsonMapper)
+        private val createHandler: Handler<Project> =
+            jsonHandler(clientOptions.jsonMapper, Project::class.javaObjectType)
 
         override fun create(
             params: ProjectCreateParams,
@@ -315,7 +316,7 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val retrieveHandler: Handler<Project> =
-            jsonHandler<Project>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Project::class.javaObjectType)
 
         override fun retrieve(
             params: ProjectRetrieveParams,
@@ -354,7 +355,8 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
             }
         }
 
-        private val updateHandler: Handler<Project> = jsonHandler<Project>(clientOptions.jsonMapper)
+        private val updateHandler: Handler<Project> =
+            jsonHandler(clientOptions.jsonMapper, Project::class.javaObjectType)
 
         override fun update(
             params: ProjectUpdateParams,
@@ -395,7 +397,7 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val listHandler: Handler<ProjectListPageResponse> =
-            jsonHandler<ProjectListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectListPageResponse::class.javaObjectType)
 
         override fun list(
             params: ProjectListParams,
@@ -439,7 +441,7 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val archiveHandler: Handler<Project> =
-            jsonHandler<Project>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Project::class.javaObjectType)
 
         override fun archive(
             params: ProjectArchiveParams,

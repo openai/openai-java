@@ -92,7 +92,7 @@ class LiveServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun sessions(): SessionServiceAsync.WithRawResponse = sessions
 
         private val createHandler: Handler<LiveCreateResponse> =
-            jsonHandler<LiveCreateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, LiveCreateResponse::class.javaObjectType)
 
         override fun create(
             params: LiveCreateParams,
