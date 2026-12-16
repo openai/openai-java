@@ -55,6 +55,8 @@ import com.openai.services.blocking.admin.organization.UsageService
 import com.openai.services.blocking.admin.organization.UsageServiceImpl
 import com.openai.services.blocking.admin.organization.UserService
 import com.openai.services.blocking.admin.organization.UserServiceImpl
+import com.openai.services.blocking.admin.organization.WebhookService
+import com.openai.services.blocking.admin.organization.WebhookServiceImpl
 import com.openai.services.blocking.admin.organization.WorkloadIdentityProviderService
 import com.openai.services.blocking.admin.organization.WorkloadIdentityProviderServiceImpl
 import java.util.function.Consumer
@@ -116,6 +118,8 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
         TextWatermarkingServiceImpl(clientOptions)
     }
 
+    private val webhooks: WebhookService by lazy { WebhookServiceImpl(clientOptions) }
+
     override fun withRawResponse(): OrganizationService.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): OrganizationService =
@@ -160,6 +164,8 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
     override fun apiKeySettings(): ApiKeySettingService = apiKeySettings
 
     override fun textWatermarking(): TextWatermarkingService = textWatermarking
+
+    override fun webhooks(): WebhookService = webhooks
 
     override fun retrieve(
         params: OrganizationRetrieveParams,
@@ -262,6 +268,10 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
             TextWatermarkingServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val webhooks: WebhookService.WithRawResponse by lazy {
+            WebhookServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): OrganizationService.WithRawResponse =
@@ -309,6 +319,8 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
         override fun apiKeySettings(): ApiKeySettingService.WithRawResponse = apiKeySettings
 
         override fun textWatermarking(): TextWatermarkingService.WithRawResponse = textWatermarking
+
+        override fun webhooks(): WebhookService.WithRawResponse = webhooks
 
         private val retrieveHandler: Handler<OrganizationProfile> =
             jsonHandler<OrganizationProfile>(clientOptions.jsonMapper)

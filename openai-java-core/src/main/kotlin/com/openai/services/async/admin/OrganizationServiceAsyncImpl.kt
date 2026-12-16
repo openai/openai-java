@@ -55,6 +55,8 @@ import com.openai.services.async.admin.organization.UsageServiceAsync
 import com.openai.services.async.admin.organization.UsageServiceAsyncImpl
 import com.openai.services.async.admin.organization.UserServiceAsync
 import com.openai.services.async.admin.organization.UserServiceAsyncImpl
+import com.openai.services.async.admin.organization.WebhookServiceAsync
+import com.openai.services.async.admin.organization.WebhookServiceAsyncImpl
 import com.openai.services.async.admin.organization.WorkloadIdentityProviderServiceAsync
 import com.openai.services.async.admin.organization.WorkloadIdentityProviderServiceAsyncImpl
 import java.util.concurrent.CompletableFuture
@@ -127,6 +129,8 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
         TextWatermarkingServiceAsyncImpl(clientOptions)
     }
 
+    private val webhooks: WebhookServiceAsync by lazy { WebhookServiceAsyncImpl(clientOptions) }
+
     override fun withRawResponse(): OrganizationServiceAsync.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): OrganizationServiceAsync =
@@ -171,6 +175,8 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
     override fun apiKeySettings(): ApiKeySettingServiceAsync = apiKeySettings
 
     override fun textWatermarking(): TextWatermarkingServiceAsync = textWatermarking
+
+    override fun webhooks(): WebhookServiceAsync = webhooks
 
     override fun retrieve(
         params: OrganizationRetrieveParams,
@@ -273,6 +279,10 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
             TextWatermarkingServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val webhooks: WebhookServiceAsync.WithRawResponse by lazy {
+            WebhookServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): OrganizationServiceAsync.WithRawResponse =
@@ -322,6 +332,8 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
 
         override fun textWatermarking(): TextWatermarkingServiceAsync.WithRawResponse =
             textWatermarking
+
+        override fun webhooks(): WebhookServiceAsync.WithRawResponse = webhooks
 
         private val retrieveHandler: Handler<OrganizationProfile> =
             jsonHandler<OrganizationProfile>(clientOptions.jsonMapper)
