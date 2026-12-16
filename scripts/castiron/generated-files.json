@@ -1901,6 +1901,10 @@
       "mode": "100644",
       "sha256": "9b91fed2f81351cf5160b4a23d42bd0f8b02eb19975f475ce9712a9d61cc7b76"
     },
+    "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentSessionBudgetConsumedPercentageEvent.kt": {
+      "mode": "100644",
+      "sha256": "01e234be67c6d81382473e5540d3300c565e39805e1dc63323471b1a76e41c62"
+    },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentSessionBudgetReachedEvent.kt": {
       "mode": "100644",
       "sha256": "74844ce238d68b3a11dad329428c664454bf72dc5acf7b901e02e9b4f84f05dc"
@@ -1955,7 +1959,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentSessionEvent.kt": {
       "mode": "100644",
-      "sha256": "9d2805bcbb9f16522b3549f59699681ae49ab7673923d3851a84db563a44e026"
+      "sha256": "f7676b6a5d538bee6a4e4a36f4b088de6e31b40e1c8c73e3f325f2fd69db68e3"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/beta/agents/AgentSessionExpiration.kt": {
       "mode": "100644",
@@ -10769,6 +10773,10 @@
       "mode": "100644",
       "sha256": "713c0a6fb550d58eea5d3d0266bf5cb526b9ec85f100fe3812fe1d7a886897be"
     },
+    "openai-java-core/src/test/kotlin/com/openai/models/beta/agents/AgentSessionBudgetConsumedPercentageEventTest.kt": {
+      "mode": "100644",
+      "sha256": "9115760b30bfe9ea7df75ba268f7776667c02f092c090ee9b4106d71b72e9eb6"
+    },
     "openai-java-core/src/test/kotlin/com/openai/models/beta/agents/AgentSessionBudgetReachedEventTest.kt": {
       "mode": "100644",
       "sha256": "a265673a8bb9a273d379563f2ae110cf43a142b2846b953dada26f464d596301"
@@ -10823,7 +10831,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/beta/agents/AgentSessionEventTest.kt": {
       "mode": "100644",
-      "sha256": "0af954d23aa593be93dfecee074b9e8c5e5bb9db5d14b136acaf732adc27f032"
+      "sha256": "385980c177677dbb2fc7efc9b35e4e93e92d6565de243d3ee42f57fe8e101061"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/beta/agents/AgentSessionExpirationParamTest.kt": {
       "mode": "100644",

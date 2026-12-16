@@ -35,6 +35,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofError(error)
 
         assertThat(agentSessionEvent.error()).contains(error)
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -101,6 +102,89 @@ internal class AgentSessionEventTest {
     }
 
     @Test
+    fun ofBudgetConsumedPercentage() {
+        val budgetConsumedPercentage =
+            AgentSessionBudgetConsumedPercentageEvent.builder()
+                .eventId("event_id")
+                .sessionId("session_id")
+                .spendControl(
+                    AgentSessionBudgetConsumedPercentageEvent.SpendControl.builder()
+                        .limit(1L)
+                        .build()
+                )
+                .thresholdPercentage(1L)
+                .obfuscation("obfuscation")
+                .build()
+
+        val agentSessionEvent =
+            AgentSessionEvent.ofBudgetConsumedPercentage(budgetConsumedPercentage)
+
+        assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).contains(budgetConsumedPercentage)
+        assertThat(agentSessionEvent.environmentReady()).isEmpty
+        assertThat(agentSessionEvent.environmentSuspended()).isEmpty
+        assertThat(agentSessionEvent.environmentExpired()).isEmpty
+        assertThat(agentSessionEvent.environmentReset()).isEmpty
+        assertThat(agentSessionEvent.outputCommandExecutionOutputDelta()).isEmpty
+        assertThat(agentSessionEvent.created()).isEmpty
+        assertThat(agentSessionEvent.turnCreated()).isEmpty
+        assertThat(agentSessionEvent.turnInProgress()).isEmpty
+        assertThat(agentSessionEvent.turnCompleted()).isEmpty
+        assertThat(agentSessionEvent.turnFailed()).isEmpty
+        assertThat(agentSessionEvent.turnCancelled()).isEmpty
+        assertThat(agentSessionEvent.turnItemAdded()).isEmpty
+        assertThat(agentSessionEvent.expired()).isEmpty
+        assertThat(agentSessionEvent.idle()).isEmpty
+        assertThat(agentSessionEvent.budgetReached()).isEmpty
+        assertThat(agentSessionEvent.inProgress()).isEmpty
+        assertThat(agentSessionEvent.requiresAction()).isEmpty
+        assertThat(agentSessionEvent.failed()).isEmpty
+        assertThat(agentSessionEvent.environmentPending()).isEmpty
+        assertThat(agentSessionEvent.environmentConnected()).isEmpty
+        assertThat(agentSessionEvent.environmentDisconnected()).isEmpty
+        assertThat(agentSessionEvent.environmentFailed()).isEmpty
+        assertThat(agentSessionEvent.subagentCreated()).isEmpty
+        assertThat(agentSessionEvent.subagentActive()).isEmpty
+        assertThat(agentSessionEvent.subagentClosed()).isEmpty
+        assertThat(agentSessionEvent.turnItemDone()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+    }
+
+    @Test
+    fun ofBudgetConsumedPercentageRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val agentSessionEvent =
+            AgentSessionEvent.ofBudgetConsumedPercentage(
+                AgentSessionBudgetConsumedPercentageEvent.builder()
+                    .eventId("event_id")
+                    .sessionId("session_id")
+                    .spendControl(
+                        AgentSessionBudgetConsumedPercentageEvent.SpendControl.builder()
+                            .limit(1L)
+                            .build()
+                    )
+                    .thresholdPercentage(1L)
+                    .obfuscation("obfuscation")
+                    .build()
+            )
+
+        val roundtrippedAgentSessionEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(agentSessionEvent),
+                jacksonTypeRef<AgentSessionEvent>(),
+            )
+
+        assertThat(roundtrippedAgentSessionEvent).isEqualTo(agentSessionEvent)
+    }
+
+    @Test
     fun ofEnvironmentReady() {
         val environmentReady =
             AgentSessionEnvironmentReadyEvent.builder()
@@ -127,6 +211,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofEnvironmentReady(environmentReady)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).contains(environmentReady)
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -226,6 +311,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofEnvironmentSuspended(environmentSuspended)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).contains(environmentSuspended)
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -325,6 +411,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofEnvironmentExpired(environmentExpired)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).contains(environmentExpired)
@@ -412,6 +499,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofEnvironmentReset(environmentReset)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -489,6 +577,7 @@ internal class AgentSessionEventTest {
             AgentSessionEvent.ofOutputCommandExecutionOutputDelta(outputCommandExecutionOutputDelta)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -670,6 +759,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofCreated(created)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -892,6 +982,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofTurnCreated(turnCreated)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -1043,6 +1134,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofTurnInProgress(turnInProgress)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -1207,6 +1299,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofTurnCompleted(turnCompleted)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -1384,6 +1477,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofTurnFailed(turnFailed)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -1561,6 +1655,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofTurnCancelled(turnCancelled)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -1697,6 +1792,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofTurnItemAdded(turnItemAdded)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -1885,6 +1981,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofExpired(expired)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -2174,6 +2271,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofIdle(idle)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -2463,6 +2561,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofBudgetReached(budgetReached)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -2752,6 +2851,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofInProgress(inProgress)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -3041,6 +3141,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofRequiresAction(requiresAction)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -3330,6 +3431,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofFailed(failed)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -3527,6 +3629,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofEnvironmentPending(environmentPending)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -3626,6 +3729,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofEnvironmentConnected(environmentConnected)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -3725,6 +3829,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofEnvironmentDisconnected(environmentDisconnected)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -3824,6 +3929,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofEnvironmentFailed(environmentFailed)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -3935,6 +4041,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofSubagentCreated(subagentCreated)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -4060,6 +4167,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofSubagentActive(subagentActive)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -4185,6 +4293,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofSubagentClosed(subagentClosed)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -4294,6 +4403,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofTurnItemDone(turnItemDone)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -4379,6 +4489,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofTurnContentPartAdded(turnContentPartAdded)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -4458,6 +4569,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofTurnContentPartDone(turnContentPartDone)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -4537,6 +4649,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofTurnOutputTextDelta(turnOutputTextDelta)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -4616,6 +4729,7 @@ internal class AgentSessionEventTest {
         val agentSessionEvent = AgentSessionEvent.ofTurnOutputTextDone(turnOutputTextDone)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -4696,6 +4810,7 @@ internal class AgentSessionEventTest {
             AgentSessionEvent.ofTurnReasoningSummaryPartAdded(turnReasoningSummaryPartAdded)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -4778,6 +4893,7 @@ internal class AgentSessionEventTest {
             AgentSessionEvent.ofTurnReasoningSummaryPartDone(turnReasoningSummaryPartDone)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -4860,6 +4976,7 @@ internal class AgentSessionEventTest {
             AgentSessionEvent.ofTurnReasoningSummaryTextDelta(turnReasoningSummaryTextDelta)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
@@ -4941,6 +5058,7 @@ internal class AgentSessionEventTest {
             AgentSessionEvent.ofTurnReasoningSummaryTextDone(turnReasoningSummaryTextDone)
 
         assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
         assertThat(agentSessionEvent.environmentSuspended()).isEmpty
         assertThat(agentSessionEvent.environmentExpired()).isEmpty
