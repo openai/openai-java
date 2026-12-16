@@ -15,7 +15,7 @@ val compatibilityTestDependencies by configurations.creating {
 }
 
 dependencies {
-    implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21")
+    implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:2.5.0")
     implementation("com.vanniktech:gradle-maven-publish-plugin:0.37.0")
     // Pngtastic includes a pure Java port of Zopfli for raw DEFLATE streams.
     implementation("com.github.depsypher:pngtastic:1.8")
