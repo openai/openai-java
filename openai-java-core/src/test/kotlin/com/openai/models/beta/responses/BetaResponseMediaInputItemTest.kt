@@ -351,6 +351,11 @@ internal class BetaResponseMediaInputItemTest {
                                 .timestampSeconds(0.0)
                                 .build()
                         )
+                        .promptCacheBreakpoint(
+                            BetaResponseVideoMediaInput.PromptCacheBreakpoint.builder()
+                                .ttl(PromptCacheBreakpointTtl._30M)
+                                .build()
+                        )
                         .build()
                 )
                 .id("vrco_123")
@@ -392,6 +397,11 @@ internal class BetaResponseMediaInputItemTest {
                                 BetaResponseVideoMediaInput.Frame.builder()
                                     .imageUrl("image_url")
                                     .timestampSeconds(0.0)
+                                    .build()
+                            )
+                            .promptCacheBreakpoint(
+                                BetaResponseVideoMediaInput.PromptCacheBreakpoint.builder()
+                                    .ttl(PromptCacheBreakpointTtl._30M)
                                     .build()
                             )
                             .build()

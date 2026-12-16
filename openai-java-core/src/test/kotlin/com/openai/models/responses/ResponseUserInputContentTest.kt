@@ -284,7 +284,15 @@ internal class ResponseUserInputContentTest {
 
     @Test
     fun ofClientVideoReference() {
-        val clientVideoReference = ResponseClientVideoReference.builder().videoId("x").build()
+        val clientVideoReference =
+            ResponseClientVideoReference.builder()
+                .videoId("x")
+                .promptCacheBreakpoint(
+                    ResponseClientVideoReference.PromptCacheBreakpoint.builder()
+                        .ttl(PromptCacheBreakpointTtl._30M)
+                        .build()
+                )
+                .build()
 
         val responseUserInputContent =
             ResponseUserInputContent.ofClientVideoReference(clientVideoReference)
@@ -303,7 +311,14 @@ internal class ResponseUserInputContentTest {
         val jsonMapper = jsonMapper()
         val responseUserInputContent =
             ResponseUserInputContent.ofClientVideoReference(
-                ResponseClientVideoReference.builder().videoId("x").build()
+                ResponseClientVideoReference.builder()
+                    .videoId("x")
+                    .promptCacheBreakpoint(
+                        ResponseClientVideoReference.PromptCacheBreakpoint.builder()
+                            .ttl(PromptCacheBreakpointTtl._30M)
+                            .build()
+                    )
+                    .build()
             )
 
         val roundtrippedResponseUserInputContent =
@@ -317,7 +332,15 @@ internal class ResponseUserInputContentTest {
 
     @Test
     fun ofHostedVideoReference() {
-        val hostedVideoReference = ResponseHostedVideoReference.builder().fileId("file-123").build()
+        val hostedVideoReference =
+            ResponseHostedVideoReference.builder()
+                .fileId("file-123")
+                .promptCacheBreakpoint(
+                    ResponseHostedVideoReference.PromptCacheBreakpoint.builder()
+                        .ttl(PromptCacheBreakpointTtl._30M)
+                        .build()
+                )
+                .build()
 
         val responseUserInputContent =
             ResponseUserInputContent.ofHostedVideoReference(hostedVideoReference)
@@ -336,7 +359,14 @@ internal class ResponseUserInputContentTest {
         val jsonMapper = jsonMapper()
         val responseUserInputContent =
             ResponseUserInputContent.ofHostedVideoReference(
-                ResponseHostedVideoReference.builder().fileId("file-123").build()
+                ResponseHostedVideoReference.builder()
+                    .fileId("file-123")
+                    .promptCacheBreakpoint(
+                        ResponseHostedVideoReference.PromptCacheBreakpoint.builder()
+                            .ttl(PromptCacheBreakpointTtl._30M)
+                            .build()
+                    )
+                    .build()
             )
 
         val roundtrippedResponseUserInputContent =

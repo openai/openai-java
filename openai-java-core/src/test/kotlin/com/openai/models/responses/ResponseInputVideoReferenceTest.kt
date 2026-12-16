@@ -6,6 +6,7 @@ import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import com.openai.errors.OpenAIInvalidDataException
+import com.openai.models.PromptCacheBreakpointTtl
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -16,7 +17,15 @@ internal class ResponseInputVideoReferenceTest {
 
     @Test
     fun ofClient() {
-        val client = ResponseClientVideoReference.builder().videoId("x").build()
+        val client =
+            ResponseClientVideoReference.builder()
+                .videoId("x")
+                .promptCacheBreakpoint(
+                    ResponseClientVideoReference.PromptCacheBreakpoint.builder()
+                        .ttl(PromptCacheBreakpointTtl._30M)
+                        .build()
+                )
+                .build()
 
         val responseInputVideoReference = ResponseInputVideoReference.ofClient(client)
 
@@ -29,7 +38,14 @@ internal class ResponseInputVideoReferenceTest {
         val jsonMapper = jsonMapper()
         val responseInputVideoReference =
             ResponseInputVideoReference.ofClient(
-                ResponseClientVideoReference.builder().videoId("x").build()
+                ResponseClientVideoReference.builder()
+                    .videoId("x")
+                    .promptCacheBreakpoint(
+                        ResponseClientVideoReference.PromptCacheBreakpoint.builder()
+                            .ttl(PromptCacheBreakpointTtl._30M)
+                            .build()
+                    )
+                    .build()
             )
 
         val roundtrippedResponseInputVideoReference =
@@ -43,7 +59,15 @@ internal class ResponseInputVideoReferenceTest {
 
     @Test
     fun ofServer() {
-        val server = ResponseHostedVideoReference.builder().fileId("file-123").build()
+        val server =
+            ResponseHostedVideoReference.builder()
+                .fileId("file-123")
+                .promptCacheBreakpoint(
+                    ResponseHostedVideoReference.PromptCacheBreakpoint.builder()
+                        .ttl(PromptCacheBreakpointTtl._30M)
+                        .build()
+                )
+                .build()
 
         val responseInputVideoReference = ResponseInputVideoReference.ofServer(server)
 
@@ -56,7 +80,14 @@ internal class ResponseInputVideoReferenceTest {
         val jsonMapper = jsonMapper()
         val responseInputVideoReference =
             ResponseInputVideoReference.ofServer(
-                ResponseHostedVideoReference.builder().fileId("file-123").build()
+                ResponseHostedVideoReference.builder()
+                    .fileId("file-123")
+                    .promptCacheBreakpoint(
+                        ResponseHostedVideoReference.PromptCacheBreakpoint.builder()
+                            .ttl(PromptCacheBreakpointTtl._30M)
+                            .build()
+                    )
+                    .build()
             )
 
         val roundtrippedResponseInputVideoReference =

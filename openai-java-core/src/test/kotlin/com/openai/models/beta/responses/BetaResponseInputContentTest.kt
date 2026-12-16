@@ -228,6 +228,11 @@ internal class BetaResponseInputContentTest {
             BetaResponseReturnedVideoReference.builder()
                 .execution(BetaResponseReturnedVideoReference.Execution.CLIENT)
                 .fileId("file_id")
+                .promptCacheBreakpoint(
+                    BetaResponseReturnedVideoReference.PromptCacheBreakpoint.builder()
+                        .ttl(PromptCacheBreakpointTtl._30M)
+                        .build()
+                )
                 .videoId("video_id")
                 .build()
 
@@ -249,6 +254,11 @@ internal class BetaResponseInputContentTest {
                 BetaResponseReturnedVideoReference.builder()
                     .execution(BetaResponseReturnedVideoReference.Execution.CLIENT)
                     .fileId("file_id")
+                    .promptCacheBreakpoint(
+                        BetaResponseReturnedVideoReference.PromptCacheBreakpoint.builder()
+                            .ttl(PromptCacheBreakpointTtl._30M)
+                            .build()
+                    )
                     .videoId("video_id")
                     .build()
             )

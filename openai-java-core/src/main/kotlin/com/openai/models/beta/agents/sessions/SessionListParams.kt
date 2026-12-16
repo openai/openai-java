@@ -21,6 +21,7 @@ class SessionListParams
 private constructor(
     private val after: String?,
     private val agentId: String?,
+    private val fleetId: String?,
     private val limit: Long?,
     private val metadata: Metadata?,
     private val order: Order?,
@@ -35,6 +36,9 @@ private constructor(
      * Only return sessions whose root agent has this ID. Omit to return sessions for all agents.
      */
     fun agentId(): Optional<String> = Optional.ofNullable(agentId)
+
+    /** Filter by authenticated fleet membership, including finalizers. */
+    fun fleetId(): Optional<String> = Optional.ofNullable(fleetId)
 
     /** The maximum number of resources to return, between 1 and 100. Defaults to 20. */
     fun limit(): Optional<Long> = Optional.ofNullable(limit)
@@ -70,6 +74,7 @@ private constructor(
 
         private var after: String? = null
         private var agentId: String? = null
+        private var fleetId: String? = null
         private var limit: Long? = null
         private var metadata: Metadata? = null
         private var order: Order? = null
@@ -80,6 +85,7 @@ private constructor(
         internal fun from(sessionListParams: SessionListParams) = apply {
             after = sessionListParams.after
             agentId = sessionListParams.agentId
+            fleetId = sessionListParams.fleetId
             limit = sessionListParams.limit
             metadata = sessionListParams.metadata
             order = sessionListParams.order
@@ -101,6 +107,12 @@ private constructor(
 
         /** Alias for calling [Builder.agentId] with `agentId.orElse(null)`. */
         fun agentId(agentId: Optional<String>) = agentId(agentId.getOrNull())
+
+        /** Filter by authenticated fleet membership, including finalizers. */
+        fun fleetId(fleetId: String?) = apply { this.fleetId = fleetId }
+
+        /** Alias for calling [Builder.fleetId] with `fleetId.orElse(null)`. */
+        fun fleetId(fleetId: Optional<String>) = fleetId(fleetId.getOrNull())
 
         /** The maximum number of resources to return, between 1 and 100. Defaults to 20. */
         fun limit(limit: Long?) = apply { this.limit = limit }
@@ -238,6 +250,7 @@ private constructor(
             SessionListParams(
                 after,
                 agentId,
+                fleetId,
                 limit,
                 metadata,
                 order,
@@ -253,6 +266,7 @@ private constructor(
             .apply {
                 after?.let { put("after", it) }
                 agentId?.let { put("agent_id", it) }
+                fleetId?.let { put("fleet_id", it) }
                 limit?.let { put("limit", it.toString()) }
                 metadata?.let {
                     it._additionalProperties().keys().forEach { key ->
@@ -510,6 +524,7 @@ private constructor(
         return other is SessionListParams &&
             after == other.after &&
             agentId == other.agentId &&
+            fleetId == other.fleetId &&
             limit == other.limit &&
             metadata == other.metadata &&
             order == other.order &&
@@ -521,6 +536,7 @@ private constructor(
         Objects.hash(
             after,
             agentId,
+            fleetId,
             limit,
             metadata,
             order,
@@ -529,5 +545,5 @@ private constructor(
         )
 
     override fun toString() =
-        "SessionListParams{after=$after, agentId=$agentId, limit=$limit, metadata=$metadata, order=$order, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "SessionListParams{after=$after, agentId=$agentId, fleetId=$fleetId, limit=$limit, metadata=$metadata, order=$order, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

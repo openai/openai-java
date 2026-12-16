@@ -4064,6 +4064,11 @@ internal class BetaResponseItemTest {
                                 .imageUrl("image_url")
                                 .build()
                         )
+                        .promptCacheBreakpoint(
+                            BetaResponseVideoMedia.PromptCacheBreakpoint.builder()
+                                .ttl(PromptCacheBreakpointTtl._30M)
+                                .build()
+                        )
                         .build()
                 )
                 .build()
@@ -4140,6 +4145,11 @@ internal class BetaResponseItemTest {
                                 BetaResponseVideoMedia.Frame.builder()
                                     .timestampSeconds(0.0)
                                     .imageUrl("image_url")
+                                    .build()
+                            )
+                            .promptCacheBreakpoint(
+                                BetaResponseVideoMedia.PromptCacheBreakpoint.builder()
+                                    .ttl(PromptCacheBreakpointTtl._30M)
                                     .build()
                             )
                             .build()
