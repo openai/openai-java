@@ -1,5 +1,22 @@
 # Changelog
 
+## [5.6.0](https://github.com/openai/openai-java/compare/v5.5.0...v5.6.0) (2026-12-16)
+
+
+### Features
+
+* **api:** manage organization webhook endpoints ([#1543](https://github.com/openai/openai-java/issues/1543)) ([57182cd](https://github.com/openai/openai-java/commit/57182cdba31cd8dff4d6237ac57667b4b98e8708))
+
+
+### Bug Fixes
+
+* **api:** document model retirements and current alternatives ([#1540](https://github.com/openai/openai-java/issues/1540)) ([04ce14b](https://github.com/openai/openai-java/commit/04ce14b87d18401f56a83252c6cb4622c6620edd))
+
+
+### Chores
+
+* **api:** clarify when a transcription update disables turn detection ([#1542](https://github.com/openai/openai-java/issues/1542)) ([3bf29db](https://github.com/openai/openai-java/commit/3bf29db95c320c12b4e0cb95c0c606e33af40755))
+
 ## [5.5.0](https://github.com/openai/openai-java/compare/v5.4.0...v5.5.0) (2026-12-16)
 
 
