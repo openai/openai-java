@@ -296,7 +296,15 @@ internal class BetaResponseUserInputContentTest {
 
     @Test
     fun ofClientVideoReference() {
-        val clientVideoReference = BetaResponseClientVideoReference.builder().videoId("x").build()
+        val clientVideoReference =
+            BetaResponseClientVideoReference.builder()
+                .videoId("x")
+                .promptCacheBreakpoint(
+                    BetaResponseClientVideoReference.PromptCacheBreakpoint.builder()
+                        .ttl(PromptCacheBreakpointTtl._30M)
+                        .build()
+                )
+                .build()
 
         val betaResponseUserInputContent =
             BetaResponseUserInputContent.ofClientVideoReference(clientVideoReference)
@@ -316,7 +324,14 @@ internal class BetaResponseUserInputContentTest {
         val jsonMapper = jsonMapper()
         val betaResponseUserInputContent =
             BetaResponseUserInputContent.ofClientVideoReference(
-                BetaResponseClientVideoReference.builder().videoId("x").build()
+                BetaResponseClientVideoReference.builder()
+                    .videoId("x")
+                    .promptCacheBreakpoint(
+                        BetaResponseClientVideoReference.PromptCacheBreakpoint.builder()
+                            .ttl(PromptCacheBreakpointTtl._30M)
+                            .build()
+                    )
+                    .build()
             )
 
         val roundtrippedBetaResponseUserInputContent =
@@ -331,7 +346,14 @@ internal class BetaResponseUserInputContentTest {
     @Test
     fun ofHostedVideoReference() {
         val hostedVideoReference =
-            BetaResponseHostedVideoReference.builder().fileId("file-123").build()
+            BetaResponseHostedVideoReference.builder()
+                .fileId("file-123")
+                .promptCacheBreakpoint(
+                    BetaResponseHostedVideoReference.PromptCacheBreakpoint.builder()
+                        .ttl(PromptCacheBreakpointTtl._30M)
+                        .build()
+                )
+                .build()
 
         val betaResponseUserInputContent =
             BetaResponseUserInputContent.ofHostedVideoReference(hostedVideoReference)
@@ -351,7 +373,14 @@ internal class BetaResponseUserInputContentTest {
         val jsonMapper = jsonMapper()
         val betaResponseUserInputContent =
             BetaResponseUserInputContent.ofHostedVideoReference(
-                BetaResponseHostedVideoReference.builder().fileId("file-123").build()
+                BetaResponseHostedVideoReference.builder()
+                    .fileId("file-123")
+                    .promptCacheBreakpoint(
+                        BetaResponseHostedVideoReference.PromptCacheBreakpoint.builder()
+                            .ttl(PromptCacheBreakpointTtl._30M)
+                            .build()
+                    )
+                    .build()
             )
 
         val roundtrippedBetaResponseUserInputContent =

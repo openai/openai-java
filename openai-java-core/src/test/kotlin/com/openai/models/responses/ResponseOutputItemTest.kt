@@ -6,6 +6,7 @@ import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import com.openai.errors.OpenAIInvalidDataException
+import com.openai.models.PromptCacheBreakpointTtl
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -3050,6 +3051,11 @@ internal class ResponseOutputItemTest {
                                 .imageUrl("image_url")
                                 .build()
                         )
+                        .promptCacheBreakpoint(
+                            ResponseVideoMedia.PromptCacheBreakpoint.builder()
+                                .ttl(PromptCacheBreakpointTtl._30M)
+                                .build()
+                        )
                         .build()
                 )
                 .build()
@@ -3116,6 +3122,11 @@ internal class ResponseOutputItemTest {
                                 ResponseVideoMedia.Frame.builder()
                                     .timestampSeconds(0.0)
                                     .imageUrl("image_url")
+                                    .build()
+                            )
+                            .promptCacheBreakpoint(
+                                ResponseVideoMedia.PromptCacheBreakpoint.builder()
+                                    .ttl(PromptCacheBreakpointTtl._30M)
                                     .build()
                             )
                             .build()

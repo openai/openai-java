@@ -3337,6 +3337,11 @@ internal class ResponseItemTest {
                                 .imageUrl("image_url")
                                 .build()
                         )
+                        .promptCacheBreakpoint(
+                            ResponseVideoMedia.PromptCacheBreakpoint.builder()
+                                .ttl(PromptCacheBreakpointTtl._30M)
+                                .build()
+                        )
                         .build()
                 )
                 .build()
@@ -3405,6 +3410,11 @@ internal class ResponseItemTest {
                                 ResponseVideoMedia.Frame.builder()
                                     .timestampSeconds(0.0)
                                     .imageUrl("image_url")
+                                    .build()
+                            )
+                            .promptCacheBreakpoint(
+                                ResponseVideoMedia.PromptCacheBreakpoint.builder()
+                                    .ttl(PromptCacheBreakpointTtl._30M)
                                     .build()
                             )
                             .build()

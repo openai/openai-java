@@ -236,6 +236,11 @@ internal class ResponseContentTest {
             ResponseReturnedVideoReference.builder()
                 .execution(ResponseReturnedVideoReference.Execution.CLIENT)
                 .fileId("file_id")
+                .promptCacheBreakpoint(
+                    ResponseReturnedVideoReference.PromptCacheBreakpoint.builder()
+                        .ttl(PromptCacheBreakpointTtl._30M)
+                        .build()
+                )
                 .videoId("video_id")
                 .build()
 
@@ -259,6 +264,11 @@ internal class ResponseContentTest {
                 ResponseReturnedVideoReference.builder()
                     .execution(ResponseReturnedVideoReference.Execution.CLIENT)
                     .fileId("file_id")
+                    .promptCacheBreakpoint(
+                        ResponseReturnedVideoReference.PromptCacheBreakpoint.builder()
+                            .ttl(PromptCacheBreakpointTtl._30M)
+                            .build()
+                    )
                     .videoId("video_id")
                     .build()
             )

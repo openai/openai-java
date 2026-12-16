@@ -6,6 +6,7 @@ import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import com.openai.errors.OpenAIInvalidDataException
+import com.openai.models.PromptCacheBreakpointTtl
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -16,7 +17,15 @@ internal class BetaResponseInputVideoReferenceTest {
 
     @Test
     fun ofClient() {
-        val client = BetaResponseClientVideoReference.builder().videoId("x").build()
+        val client =
+            BetaResponseClientVideoReference.builder()
+                .videoId("x")
+                .promptCacheBreakpoint(
+                    BetaResponseClientVideoReference.PromptCacheBreakpoint.builder()
+                        .ttl(PromptCacheBreakpointTtl._30M)
+                        .build()
+                )
+                .build()
 
         val betaResponseInputVideoReference = BetaResponseInputVideoReference.ofClient(client)
 
@@ -29,7 +38,14 @@ internal class BetaResponseInputVideoReferenceTest {
         val jsonMapper = jsonMapper()
         val betaResponseInputVideoReference =
             BetaResponseInputVideoReference.ofClient(
-                BetaResponseClientVideoReference.builder().videoId("x").build()
+                BetaResponseClientVideoReference.builder()
+                    .videoId("x")
+                    .promptCacheBreakpoint(
+                        BetaResponseClientVideoReference.PromptCacheBreakpoint.builder()
+                            .ttl(PromptCacheBreakpointTtl._30M)
+                            .build()
+                    )
+                    .build()
             )
 
         val roundtrippedBetaResponseInputVideoReference =
@@ -44,7 +60,15 @@ internal class BetaResponseInputVideoReferenceTest {
 
     @Test
     fun ofServer() {
-        val server = BetaResponseHostedVideoReference.builder().fileId("file-123").build()
+        val server =
+            BetaResponseHostedVideoReference.builder()
+                .fileId("file-123")
+                .promptCacheBreakpoint(
+                    BetaResponseHostedVideoReference.PromptCacheBreakpoint.builder()
+                        .ttl(PromptCacheBreakpointTtl._30M)
+                        .build()
+                )
+                .build()
 
         val betaResponseInputVideoReference = BetaResponseInputVideoReference.ofServer(server)
 
@@ -57,7 +81,14 @@ internal class BetaResponseInputVideoReferenceTest {
         val jsonMapper = jsonMapper()
         val betaResponseInputVideoReference =
             BetaResponseInputVideoReference.ofServer(
-                BetaResponseHostedVideoReference.builder().fileId("file-123").build()
+                BetaResponseHostedVideoReference.builder()
+                    .fileId("file-123")
+                    .promptCacheBreakpoint(
+                        BetaResponseHostedVideoReference.PromptCacheBreakpoint.builder()
+                            .ttl(PromptCacheBreakpointTtl._30M)
+                            .build()
+                    )
+                    .build()
             )
 
         val roundtrippedBetaResponseInputVideoReference =

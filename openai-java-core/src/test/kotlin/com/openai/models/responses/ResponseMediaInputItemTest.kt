@@ -330,6 +330,11 @@ internal class ResponseMediaInputItemTest {
                                 .timestampSeconds(0.0)
                                 .build()
                         )
+                        .promptCacheBreakpoint(
+                            ResponseVideoMediaInput.PromptCacheBreakpoint.builder()
+                                .ttl(PromptCacheBreakpointTtl._30M)
+                                .build()
+                        )
                         .build()
                 )
                 .id("vrco_123")
@@ -370,6 +375,11 @@ internal class ResponseMediaInputItemTest {
                                 ResponseVideoMediaInput.Frame.builder()
                                     .imageUrl("image_url")
                                     .timestampSeconds(0.0)
+                                    .build()
+                            )
+                            .promptCacheBreakpoint(
+                                ResponseVideoMediaInput.PromptCacheBreakpoint.builder()
+                                    .ttl(PromptCacheBreakpointTtl._30M)
                                     .build()
                             )
                             .build()

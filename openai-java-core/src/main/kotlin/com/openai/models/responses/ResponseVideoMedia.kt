@@ -13,8 +13,11 @@ import com.openai.core.JsonValue
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
 import com.openai.core.collectAllProperties
+import com.openai.core.legacyAdditionalProperties
+import com.openai.core.serializableAdditionalProperties
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
+import com.openai.models.PromptCacheBreakpointTtl
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
@@ -26,6 +29,7 @@ class ResponseVideoMedia
 private constructor(
     private val audio: JsonField<Audio>,
     private val frames: JsonField<List<Frame>>,
+    private val promptCacheBreakpoint: JsonField<PromptCacheBreakpoint>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -33,7 +37,10 @@ private constructor(
     private constructor(
         @JsonProperty("audio") @ExcludeMissing audio: JsonField<Audio> = JsonMissing.of(),
         @JsonProperty("frames") @ExcludeMissing frames: JsonField<List<Frame>> = JsonMissing.of(),
-    ) : this(audio, frames.map { it.toImmutable() }, mutableMapOf())
+        @JsonProperty("prompt_cache_breakpoint")
+        @ExcludeMissing
+        promptCacheBreakpoint: JsonField<PromptCacheBreakpoint> = JsonMissing.of(),
+    ) : this(audio, frames.map { it.toImmutable() }, promptCacheBreakpoint, mutableMapOf())
 
     /**
      * Returns empty if the JSON property is missing or null.
@@ -60,6 +67,22 @@ private constructor(
     fun framesOrThrow(): List<Frame> = frames.getRequired("frames")
 
     /**
+     * Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the breakpoint
+     * inherits the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token
+     * block. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun promptCacheBreakpoint(): java.util.Optional<PromptCacheBreakpoint> =
+        promptCacheBreakpoint.getOptional("prompt_cache_breakpoint")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun promptCacheBreakpointOrThrow(): PromptCacheBreakpoint =
+        promptCacheBreakpoint.getRequired("prompt_cache_breakpoint")
+
+    /**
      * Returns the raw JSON value of [audio].
      *
      * Unlike [audio], this method doesn't throw if the JSON field has an unexpected type.
@@ -72,6 +95,16 @@ private constructor(
      * Unlike [frames], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("frames") @ExcludeMissing fun _frames(): JsonField<List<Frame>> = frames
+
+    /**
+     * Returns the raw JSON value of [promptCacheBreakpoint].
+     *
+     * Unlike [promptCacheBreakpoint], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("prompt_cache_breakpoint")
+    @ExcludeMissing
+    fun _promptCacheBreakpoint(): JsonField<PromptCacheBreakpoint> = promptCacheBreakpoint
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -87,7 +120,12 @@ private constructor(
      * values are preserved.
      */
     fun _allProperties(): Map<String, JsonValue> =
-        collectAllProperties(additionalProperties, "audio" to this.audio, "frames" to this.frames)
+        collectAllProperties(
+            additionalProperties,
+            "audio" to this.audio,
+            "frames" to this.frames,
+            "prompt_cache_breakpoint" to this.promptCacheBreakpoint,
+        )
 
     @JvmSynthetic
     internal fun _additionalProperties(): Map<String, JsonValue> =
@@ -110,12 +148,14 @@ private constructor(
 
         private var audio: JsonField<Audio> = JsonMissing.of()
         private var frames: JsonField<MutableList<Frame>>? = null
+        private var promptCacheBreakpoint: JsonField<PromptCacheBreakpoint> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(responseVideoMedia: ResponseVideoMedia) = apply {
             audio = responseVideoMedia.audio
             frames = responseVideoMedia.frames.map { it.toMutableList() }
+            promptCacheBreakpoint = responseVideoMedia.promptCacheBreakpoint
             additionalProperties = responseVideoMedia.additionalProperties.toMutableMap()
         }
 
@@ -154,6 +194,25 @@ private constructor(
                 }
         }
 
+        /**
+         * Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the breakpoint
+         * inherits the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token
+         * block.
+         */
+        fun promptCacheBreakpoint(promptCacheBreakpoint: PromptCacheBreakpoint) =
+            promptCacheBreakpoint(JsonField.of(promptCacheBreakpoint))
+
+        /**
+         * Sets [Builder.promptCacheBreakpoint] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.promptCacheBreakpoint] with a well-typed
+         * [PromptCacheBreakpoint] value instead. This method is primarily for setting the field to
+         * an undocumented or not yet supported value.
+         */
+        fun promptCacheBreakpoint(promptCacheBreakpoint: JsonField<PromptCacheBreakpoint>) = apply {
+            this.promptCacheBreakpoint = promptCacheBreakpoint
+        }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -182,6 +241,7 @@ private constructor(
             ResponseVideoMedia(
                 audio,
                 (frames ?: JsonMissing.of()).map { it.toImmutable() },
+                promptCacheBreakpoint,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -203,6 +263,7 @@ private constructor(
 
         audio().ifPresent { it.validate() }
         frames().ifPresent { it.forEach { it.validate() } }
+        promptCacheBreakpoint().ifPresent { it.validate() }
         validated = true
     }
 
@@ -222,7 +283,8 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (audio.asKnown().getOrNull()?.validity() ?: 0) +
-            (frames.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
+            (frames.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+            (promptCacheBreakpoint.asKnown().getOrNull()?.validity() ?: 0)
 
     class Audio
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -710,6 +772,264 @@ private constructor(
             "Frame{timestampSeconds=$timestampSeconds, imageUrl=$imageUrl, additionalProperties=$additionalProperties}"
     }
 
+    /**
+     * Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the breakpoint
+     * inherits the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token
+     * block.
+     */
+    class PromptCacheBreakpoint
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val mode: JsonValue,
+        private val ttl: JsonField<PromptCacheBreakpointTtl>,
+        private val ttlFromAdditionalProperties: Boolean,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("mode") @ExcludeMissing mode: JsonValue = JsonMissing.of(),
+            @JsonProperty("ttl")
+            @ExcludeMissing
+            ttl: JsonField<PromptCacheBreakpointTtl> = JsonMissing.of(),
+        ) : this(mode, ttl, true, mutableMapOf())
+
+        /**
+         * The breakpoint mode. Always `explicit`. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun mode(): java.util.Optional<JsonValue> {
+            val raw = mode
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("explicit")) ->
+                    throw OpenAIInvalidDataException("`mode` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun modeOrThrow(): JsonValue = mode().orElseGet { mode.getRequired("mode") }
+
+        @JsonProperty("mode") @ExcludeMissing fun _mode(): JsonField<JsonValue> = mode
+
+        /**
+         * The minimum lifetime of this cache breakpoint. Defaults to the request TTL. Returns empty
+         * if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun ttl(): java.util.Optional<PromptCacheBreakpointTtl> = ttl.getOptional("ttl")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun ttlOrThrow(): PromptCacheBreakpointTtl = ttl.getRequired("ttl")
+
+        /**
+         * Returns the raw JSON value of [ttl].
+         *
+         * Unlike [ttl], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("ttl") @ExcludeMissing fun _ttl(): JsonField<PromptCacheBreakpointTtl> = ttl
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "mode" to this.mode, "ttl" to this.ttl)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            legacyAdditionalProperties(additionalProperties, mapOf("ttl" to ttl))
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        private fun additionalProperties(): Map<String, JsonValue> =
+            serializableAdditionalProperties(additionalProperties, mapOf("ttl" to ttl))
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of [PromptCacheBreakpoint].
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [PromptCacheBreakpoint]. */
+        class Builder internal constructor() {
+
+            private var mode: JsonValue = JsonValue.from("explicit")
+            private var ttl: JsonField<PromptCacheBreakpointTtl> = JsonMissing.of()
+
+            private var ttlFromAdditionalProperties = false
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(promptCacheBreakpoint: PromptCacheBreakpoint) = apply {
+                mode = promptCacheBreakpoint.mode
+                ttl = promptCacheBreakpoint.ttl
+
+                ttlFromAdditionalProperties = promptCacheBreakpoint.ttlFromAdditionalProperties
+                additionalProperties = promptCacheBreakpoint.additionalProperties.toMutableMap()
+            }
+
+            /**
+             * Sets the field to an arbitrary JSON value.
+             *
+             * It is usually unnecessary to call this method because the field defaults to the
+             * following:
+             * ```java
+             * JsonValue.from("explicit")
+             * ```
+             *
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun mode(mode: JsonValue) = apply { this.mode = mode }
+
+            /** The minimum lifetime of this cache breakpoint. Defaults to the request TTL. */
+            fun ttl(ttl: PromptCacheBreakpointTtl) = ttl(JsonField.of(ttl))
+
+            /**
+             * Sets [Builder.ttl] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.ttl] with a well-typed [PromptCacheBreakpointTtl]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun ttl(ttl: JsonField<PromptCacheBreakpointTtl>) = apply {
+                this.ttl = ttl
+                ttlFromAdditionalProperties = false
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+
+                if (ttlFromAdditionalProperties) ttl = JsonMissing.of()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                when (key) {
+                    "ttl" -> {
+                        ttl =
+                            value
+                                .asString()
+                                .map<JsonField<PromptCacheBreakpointTtl>> {
+                                    JsonField.of(PromptCacheBreakpointTtl.of(it))
+                                }
+                                .orElse(value)
+                        ttlFromAdditionalProperties = true
+                    }
+                    else -> additionalProperties.put(key, value)
+                }
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                additionalProperties.forEach { (key, value) -> putAdditionalProperty(key, value) }
+            }
+
+            fun removeAdditionalProperty(key: String) = apply {
+                if (key == "ttl" && ttlFromAdditionalProperties) ttl = JsonMissing.of()
+                additionalProperties.remove(key)
+            }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [PromptCacheBreakpoint].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             */
+            fun build(): PromptCacheBreakpoint =
+                PromptCacheBreakpoint(
+                    mode,
+                    ttl,
+                    ttlFromAdditionalProperties,
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): PromptCacheBreakpoint = apply {
+            if (validated) {
+                return@apply
+            }
+
+            modeOrThrow()
+            ttl().ifPresent { it.validate() }
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            mode.let { if (it == JsonValue.from("explicit")) 1 else 0 } +
+                (ttl.asKnown().getOrNull()?.validity() ?: 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is PromptCacheBreakpoint &&
+                mode == other.mode &&
+                ttl == other.ttl &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy { Objects.hash(mode, ttl, additionalProperties) }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "PromptCacheBreakpoint{mode=$mode, ttl=$ttl, additionalProperties=$additionalProperties}"
+    }
+
     override fun equals(other: Any?): Boolean {
         if (this === other) {
             return true
@@ -718,13 +1038,16 @@ private constructor(
         return other is ResponseVideoMedia &&
             audio == other.audio &&
             frames == other.frames &&
+            promptCacheBreakpoint == other.promptCacheBreakpoint &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(audio, frames, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(audio, frames, promptCacheBreakpoint, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ResponseVideoMedia{audio=$audio, frames=$frames, additionalProperties=$additionalProperties}"
+        "ResponseVideoMedia{audio=$audio, frames=$frames, promptCacheBreakpoint=$promptCacheBreakpoint, additionalProperties=$additionalProperties}"
 }

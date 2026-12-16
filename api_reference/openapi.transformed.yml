@@ -33223,6 +33223,14 @@ paths:
           minLength: 0
           maxLength: 1048576
         description: Return resources after this resource ID in the selected order.
+      - name: fleet_id
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 0
+          maxLength: 1048576
+        description: Filter by authenticated fleet membership, including finalizers.
       - name: agent_id
         in: query
         required: false
@@ -73235,10 +73243,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - image_generation_call
           description: The type of the image generation call. Always `image_generation_call`.
-          x-stainless-const: true
+          const: image_generation_call
         id:
           type: string
           description: The unique ID of the image generation call.
@@ -89975,7 +89981,7 @@ components:
           description: Default prompt cache lifetime for turns in this session, when configured.
         review:
           $ref: '#/components/schemas/SessionReviewResource'
-          description: Review applied to eligible actions in this session. Omitted when review is none and automatic review is not enabled. Omission means none.
+          description: Review applied to eligible actions in this session. Omission means none.
         spend_control:
           $ref: '#/components/schemas/SessionBudgetControlResource'
           description: Spending limit and best-effort consumption, in USD cents. The limit is null for an unlimited session. Consumption is null when unavailable.
@@ -100144,10 +100150,8 @@ components:
           - type: 'null'
         type:
           type: string
-          enum:
-          - image_generation_call
           description: The type of the image generation call. Always `image_generation_call`.
-          x-stainless-const: true
+          const: image_generation_call
         id:
           type: string
           description: The unique ID of the image generation call.
@@ -112310,6 +112314,8 @@ components:
         file_id:
           type: string
           description: The uploaded file ID returned for server execution.
+        prompt_cache_breakpoint:
+          $ref: '#/components/schemas/PromptCacheBreakpointConfig'
       type: object
       required:
       - type
@@ -112486,6 +112492,11 @@ components:
           maxLength: 64
           minLength: 1
           description: The client video ID, 1 to 64 UTF-8 bytes.
+        prompt_cache_breakpoint:
+          anyOf:
+          - $ref: '#/components/schemas/PromptCacheBreakpointParam'
+            description: Marks the end of the prompt prefix through this reference, before any reads.
+          - type: 'null'
       type: object
       required:
       - type
@@ -112514,6 +112525,11 @@ components:
           maxLength: 64
           minLength: 1
           pattern: ^file[a-zA-Z0-9_-]*$
+        prompt_cache_breakpoint:
+          anyOf:
+          - $ref: '#/components/schemas/PromptCacheBreakpointParam'
+            description: Marks the end of the prompt prefix through this reference, before any reads.
+          - type: 'null'
       type: object
       required:
       - type
@@ -112877,6 +112893,11 @@ components:
           anyOf:
           - $ref: '#/components/schemas/_VideoAudioParam'
           - type: 'null'
+        prompt_cache_breakpoint:
+          anyOf:
+          - $ref: '#/components/schemas/PromptCacheBreakpointParam'
+            description: Marks the end of the prompt prefix through all frames and audio in this read.
+          - type: 'null'
       type: object
       required: []
       description: Timestamped frames and audio for a requested video interval.
@@ -113146,6 +113167,8 @@ components:
           type: array
         audio:
           $ref: '#/components/schemas/VideoAudio'
+        prompt_cache_breakpoint:
+          $ref: '#/components/schemas/PromptCacheBreakpointConfig'
       type: object
       required: []
       description: Timestamped frames and audio for a requested video interval.
@@ -113251,6 +113274,8 @@ components:
         file_id:
           type: string
           description: The uploaded file ID returned for server execution.
+        prompt_cache_breakpoint:
+          $ref: '#/components/schemas/BetaPromptCacheBreakpointConfig'
       type: object
       required:
       - type
@@ -113331,6 +113356,8 @@ components:
           type: array
         audio:
           $ref: '#/components/schemas/BetaVideoAudio'
+        prompt_cache_breakpoint:
+          $ref: '#/components/schemas/BetaPromptCacheBreakpointConfig'
       type: object
       required: []
       description: Timestamped frames and audio for a requested video interval.
@@ -113615,6 +113642,11 @@ components:
           maxLength: 64
           minLength: 1
           pattern: ^file[a-zA-Z0-9_-]*$
+        prompt_cache_breakpoint:
+          anyOf:
+          - $ref: '#/components/schemas/BetaPromptCacheBreakpointParam'
+            description: Marks the end of the prompt prefix through this reference, before any reads.
+          - type: 'null'
       type: object
       required:
       - type
@@ -113641,6 +113673,11 @@ components:
           maxLength: 64
           minLength: 1
           description: The client video ID, 1 to 64 UTF-8 bytes.
+        prompt_cache_breakpoint:
+          anyOf:
+          - $ref: '#/components/schemas/BetaPromptCacheBreakpointParam'
+            description: Marks the end of the prompt prefix through this reference, before any reads.
+          - type: 'null'
       type: object
       required:
       - type
@@ -113918,6 +113955,11 @@ components:
         audio:
           anyOf:
           - $ref: '#/components/schemas/Beta_VideoAudioParam'
+          - type: 'null'
+        prompt_cache_breakpoint:
+          anyOf:
+          - $ref: '#/components/schemas/BetaPromptCacheBreakpointParam'
+            description: Marks the end of the prompt prefix through all frames and audio in this read.
           - type: 'null'
       type: object
       required: []

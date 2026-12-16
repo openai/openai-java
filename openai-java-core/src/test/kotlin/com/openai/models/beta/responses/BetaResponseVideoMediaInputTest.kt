@@ -4,6 +4,7 @@ package com.openai.models.beta.responses
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import com.openai.models.PromptCacheBreakpointTtl
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -26,6 +27,11 @@ internal class BetaResponseVideoMediaInputTest {
                         .timestampSeconds(0.0)
                         .build()
                 )
+                .promptCacheBreakpoint(
+                    BetaResponseVideoMediaInput.PromptCacheBreakpoint.builder()
+                        .ttl(PromptCacheBreakpointTtl._30M)
+                        .build()
+                )
                 .build()
 
         assertThat(betaResponseVideoMediaInput.audio())
@@ -40,6 +46,12 @@ internal class BetaResponseVideoMediaInputTest {
                 BetaResponseVideoMediaInput.Frame.builder()
                     .imageUrl("image_url")
                     .timestampSeconds(0.0)
+                    .build()
+            )
+        assertThat(betaResponseVideoMediaInput.promptCacheBreakpoint())
+            .contains(
+                BetaResponseVideoMediaInput.PromptCacheBreakpoint.builder()
+                    .ttl(PromptCacheBreakpointTtl._30M)
                     .build()
             )
 

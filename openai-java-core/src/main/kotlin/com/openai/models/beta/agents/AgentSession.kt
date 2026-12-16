@@ -339,9 +339,8 @@ private constructor(
         promptCacheOptions.getRequired("prompt_cache_options")
 
     /**
-     * Review applied to eligible actions in this session. Omitted when review is none and automatic
-     * review is not enabled. Omission means none. Returns empty if the JSON property is missing or
-     * null.
+     * Review applied to eligible actions in this session. Omission means none. Returns empty if the
+     * JSON property is missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
@@ -901,10 +900,7 @@ private constructor(
             this.promptCacheOptions = promptCacheOptions
         }
 
-        /**
-         * Review applied to eligible actions in this session. Omitted when review is none and
-         * automatic review is not enabled. Omission means none.
-         */
+        /** Review applied to eligible actions in this session. Omission means none. */
         fun review(review: Review) = review(JsonField.of(review))
 
         /**
@@ -7360,10 +7356,7 @@ private constructor(
             "PromptCacheOptions{ttl=$ttl, additionalProperties=$additionalProperties}"
     }
 
-    /**
-     * Review applied to eligible actions in this session. Omitted when review is none and automatic
-     * review is not enabled. Omission means none.
-     */
+    /** Review applied to eligible actions in this session. Omission means none. */
     class Review @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
         /**

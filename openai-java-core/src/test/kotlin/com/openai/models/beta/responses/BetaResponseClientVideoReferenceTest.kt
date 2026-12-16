@@ -4,6 +4,7 @@ package com.openai.models.beta.responses
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import com.openai.models.PromptCacheBreakpointTtl
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -12,9 +13,22 @@ internal class BetaResponseClientVideoReferenceTest {
     @Test
     fun createAndRoundtrip() {
         val betaResponseClientVideoReference =
-            BetaResponseClientVideoReference.builder().videoId("x").build()
+            BetaResponseClientVideoReference.builder()
+                .videoId("x")
+                .promptCacheBreakpoint(
+                    BetaResponseClientVideoReference.PromptCacheBreakpoint.builder()
+                        .ttl(PromptCacheBreakpointTtl._30M)
+                        .build()
+                )
+                .build()
 
         assertThat(betaResponseClientVideoReference.videoId()).contains("x")
+        assertThat(betaResponseClientVideoReference.promptCacheBreakpoint())
+            .contains(
+                BetaResponseClientVideoReference.PromptCacheBreakpoint.builder()
+                    .ttl(PromptCacheBreakpointTtl._30M)
+                    .build()
+            )
 
         val jsonMapper = jsonMapper()
 
