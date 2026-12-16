@@ -14,20 +14,11 @@ internal class EventCreateParamsTest {
         EventCreateParams.builder()
             .sessionId("session_id")
             .idempotencyKey("x")
-            .addEvent(
-                AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult.builder()
-                    .requestId("request_id")
-                    .response(
-                        AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult.Response
-                            .builder()
-                            .decision(
-                                AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult
-                                    .Response
-                                    .Decision
-                                    .APPROVE
-                            )
-                            .build()
-                    )
+            .addAgentSessionInputSetOutcomeEvent(
+                AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                    .input("string")
+                    .maxIterations(0L)
+                    .model("model")
                     .build()
             )
             .build()
@@ -38,21 +29,11 @@ internal class EventCreateParamsTest {
         val params =
             EventCreateParams.builder()
                 .sessionId("session_id")
-                .addEvent(
-                    AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult.builder()
-                        .requestId("request_id")
-                        .response(
-                            AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult
-                                .Response
-                                .builder()
-                                .decision(
-                                    AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult
-                                        .Response
-                                        .Decision
-                                        .APPROVE
-                                )
-                                .build()
-                        )
+                .addAgentSessionInputSetOutcomeEvent(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                        .input("string")
+                        .maxIterations(0L)
+                        .model("model")
                         .build()
                 )
                 .build()
@@ -68,21 +49,11 @@ internal class EventCreateParamsTest {
             EventCreateParams.builder()
                 .sessionId("session_id")
                 .idempotencyKey("x")
-                .addEvent(
-                    AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult.builder()
-                        .requestId("request_id")
-                        .response(
-                            AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult
-                                .Response
-                                .builder()
-                                .decision(
-                                    AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult
-                                        .Response
-                                        .Decision
-                                        .APPROVE
-                                )
-                                .build()
-                        )
+                .addAgentSessionInputSetOutcomeEvent(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                        .input("string")
+                        .maxIterations(0L)
+                        .model("model")
                         .build()
                 )
                 .build()
@@ -97,21 +68,11 @@ internal class EventCreateParamsTest {
         val params =
             EventCreateParams.builder()
                 .sessionId("session_id")
-                .addEvent(
-                    AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult.builder()
-                        .requestId("request_id")
-                        .response(
-                            AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult
-                                .Response
-                                .builder()
-                                .decision(
-                                    AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult
-                                        .Response
-                                        .Decision
-                                        .APPROVE
-                                )
-                                .build()
-                        )
+                .addAgentSessionInputSetOutcomeEvent(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                        .input("string")
+                        .maxIterations(0L)
+                        .model("model")
                         .build()
                 )
                 .build()
@@ -127,21 +88,11 @@ internal class EventCreateParamsTest {
             EventCreateParams.builder()
                 .sessionId("session_id")
                 .idempotencyKey("x")
-                .addEvent(
-                    AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult.builder()
-                        .requestId("request_id")
-                        .response(
-                            AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult
-                                .Response
-                                .builder()
-                                .decision(
-                                    AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult
-                                        .Response
-                                        .Decision
-                                        .APPROVE
-                                )
-                                .build()
-                        )
+                .addAgentSessionInputSetOutcomeEvent(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                        .input("string")
+                        .maxIterations(0L)
+                        .model("model")
                         .build()
                 )
                 .build()
@@ -150,19 +101,13 @@ internal class EventCreateParamsTest {
 
         assertThat(body.eventsOrThrow())
             .containsExactly(
-                AgentSessionInputParam.ofAgentSessionInputMcpApprovalRequestResult(
-                    AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult.builder()
-                        .requestId("request_id")
-                        .response(
-                            AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult
-                                .Response
-                                .builder()
-                                .decision(
-                                    AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult
-                                        .Response
-                                        .Decision
-                                        .APPROVE
-                                )
+                AgentSessionInputParam.ofAgentSessionInputSetOutcome(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.builder()
+                        .outcome(
+                            AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                                .input("string")
+                                .maxIterations(0L)
+                                .model("model")
                                 .build()
                         )
                         .build()
@@ -175,21 +120,11 @@ internal class EventCreateParamsTest {
         val params =
             EventCreateParams.builder()
                 .sessionId("session_id")
-                .addEvent(
-                    AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult.builder()
-                        .requestId("request_id")
-                        .response(
-                            AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult
-                                .Response
-                                .builder()
-                                .decision(
-                                    AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult
-                                        .Response
-                                        .Decision
-                                        .APPROVE
-                                )
-                                .build()
-                        )
+                .addAgentSessionInputSetOutcomeEvent(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                        .input("string")
+                        .maxIterations(0L)
+                        .model("model")
                         .build()
                 )
                 .build()
@@ -198,19 +133,13 @@ internal class EventCreateParamsTest {
 
         assertThat(body.eventsOrThrow())
             .containsExactly(
-                AgentSessionInputParam.ofAgentSessionInputMcpApprovalRequestResult(
-                    AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult.builder()
-                        .requestId("request_id")
-                        .response(
-                            AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult
-                                .Response
-                                .builder()
-                                .decision(
-                                    AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult
-                                        .Response
-                                        .Decision
-                                        .APPROVE
-                                )
+                AgentSessionInputParam.ofAgentSessionInputSetOutcome(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.builder()
+                        .outcome(
+                            AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                                .input("string")
+                                .maxIterations(0L)
+                                .model("model")
                                 .build()
                         )
                         .build()

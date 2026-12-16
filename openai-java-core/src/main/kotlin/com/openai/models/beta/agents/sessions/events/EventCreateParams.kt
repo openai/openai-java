@@ -140,6 +140,29 @@ private constructor(
 
         /**
          * Alias for calling [addEvent] with
+         * `AgentSessionInputParam.ofAgentSessionInputSetOutcome(agentSessionInputSetOutcome)`.
+         */
+        fun addEvent(
+            agentSessionInputSetOutcome: AgentSessionInputParam.AgentSessionInputSetOutcome
+        ) = apply { body.addEvent(agentSessionInputSetOutcome) }
+
+        /**
+         * Alias for calling [addEvent] with the following:
+         * ```java
+         * AgentSessionInputParam.AgentSessionInputSetOutcome.builder()
+         *     .outcome(outcome)
+         *     .build()
+         * ```
+         */
+        fun addAgentSessionInputSetOutcomeEvent(
+            outcome: AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome
+        ) = apply { body.addAgentSessionInputSetOutcomeEvent(outcome) }
+
+        /** Alias for calling [addEvent] with `AgentSessionInputParam.ofClearOutcome()`. */
+        fun addEventClearOutcome() = apply { body.addEventClearOutcome() }
+
+        /**
+         * Alias for calling [addEvent] with
          * `AgentSessionInputParam.ofAgentSessionInputMcpApprovalRequestResult(agentSessionInputMcpApprovalRequestResult)`.
          */
         fun addEvent(
@@ -462,6 +485,39 @@ private constructor(
                         checkKnown("events", it).add(event)
                     }
             }
+
+            /**
+             * Alias for calling [addEvent] with
+             * `AgentSessionInputParam.ofAgentSessionInputSetOutcome(agentSessionInputSetOutcome)`.
+             */
+            fun addEvent(
+                agentSessionInputSetOutcome: AgentSessionInputParam.AgentSessionInputSetOutcome
+            ) =
+                addEvent(
+                    AgentSessionInputParam.ofAgentSessionInputSetOutcome(
+                        agentSessionInputSetOutcome
+                    )
+                )
+
+            /**
+             * Alias for calling [addEvent] with the following:
+             * ```java
+             * AgentSessionInputParam.AgentSessionInputSetOutcome.builder()
+             *     .outcome(outcome)
+             *     .build()
+             * ```
+             */
+            fun addAgentSessionInputSetOutcomeEvent(
+                outcome: AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome
+            ) =
+                addEvent(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.builder()
+                        .outcome(outcome)
+                        .build()
+                )
+
+            /** Alias for calling [addEvent] with `AgentSessionInputParam.ofClearOutcome()`. */
+            fun addEventClearOutcome() = addEvent(AgentSessionInputParam.ofClearOutcome())
 
             /**
              * Alias for calling [addEvent] with

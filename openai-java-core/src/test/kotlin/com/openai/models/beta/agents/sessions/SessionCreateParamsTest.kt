@@ -5,6 +5,7 @@ package com.openai.models.beta.agents.sessions
 import com.openai.core.JsonValue
 import com.openai.models.beta.agents.AgentReasoningParam
 import com.openai.models.beta.agents.AgentSessionExpirationParam
+import com.openai.models.beta.agents.AgentSessionInputParam
 import com.openai.models.beta.agents.AgentTextParam
 import com.openai.models.beta.agents.AgentToolParam
 import com.openai.models.beta.agents.EnvironmentParam
@@ -67,6 +68,13 @@ internal class SessionCreateParamsTest {
                     .build()
             )
             .agentId("agent_id")
+            .addAgentSessionInputSetOutcomeEvent(
+                AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                    .input("string")
+                    .maxIterations(0L)
+                    .model("model")
+                    .build()
+            )
             .expiresAfter(AgentSessionExpirationParam.builder().minutes(1L).build())
             .input("string")
             .metadata(
@@ -145,6 +153,13 @@ internal class SessionCreateParamsTest {
                         .build()
                 )
                 .agentId("agent_id")
+                .addAgentSessionInputSetOutcomeEvent(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                        .input("string")
+                        .maxIterations(0L)
+                        .model("model")
+                        .build()
+                )
                 .expiresAfter(AgentSessionExpirationParam.builder().minutes(1L).build())
                 .input("string")
                 .metadata(
@@ -218,6 +233,20 @@ internal class SessionCreateParamsTest {
                     .build()
             )
         assertThat(body.agentId()).contains("agent_id")
+        assertThat(body.events().getOrNull())
+            .containsExactly(
+                AgentSessionInputParam.ofAgentSessionInputSetOutcome(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.builder()
+                        .outcome(
+                            AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                                .input("string")
+                                .maxIterations(0L)
+                                .model("model")
+                                .build()
+                        )
+                        .build()
+                )
+            )
         assertThat(body.expiresAfter())
             .contains(AgentSessionExpirationParam.builder().minutes(1L).build())
         assertThat(body.input()).contains(SessionCreateParams.Input.ofString("string"))

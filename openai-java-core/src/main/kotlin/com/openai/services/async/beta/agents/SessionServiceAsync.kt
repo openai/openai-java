@@ -22,6 +22,7 @@ import com.openai.models.beta.agents.sessions.SessionUpdateParams
 import com.openai.services.async.beta.agents.sessions.ArtifactServiceAsync
 import com.openai.services.async.beta.agents.sessions.EventServiceAsync
 import com.openai.services.async.beta.agents.sessions.ItemServiceAsync
+import com.openai.services.async.beta.agents.sessions.OutcomeEvaluationServiceAsync
 import com.openai.services.async.beta.agents.sessions.SubagentServiceAsync
 import com.openai.services.async.beta.agents.sessions.TraceServiceAsync
 import com.openai.services.async.beta.agents.sessions.TurnServiceAsync
@@ -71,6 +72,9 @@ interface SessionServiceAsync {
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     fun turns(): TurnServiceAsync =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
+    fun outcomeEvaluations(): OutcomeEvaluationServiceAsync =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     /**
@@ -296,6 +300,11 @@ interface SessionServiceAsync {
             )
 
         fun turns(): TurnServiceAsync.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
+        fun outcomeEvaluations(): OutcomeEvaluationServiceAsync.WithRawResponse =
             throw UnsupportedOperationException(
                 "Subservice is not supported by this implementation"
             )

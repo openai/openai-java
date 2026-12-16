@@ -3,6 +3,7 @@ package com.openai.services.beta.agents
 import com.fasterxml.jackson.databind.JsonNode
 import com.openai.client.OpenAIClientImpl
 import com.openai.core.ClientOptions
+import com.openai.core.JsonValue
 import com.openai.core.RequestOptions
 import com.openai.core.http.*
 import com.openai.core.jsonMapper
@@ -20,6 +21,7 @@ import org.assertj.core.api.Assertions.*
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
 
 internal class AgentSessionStreamTest {
@@ -349,14 +351,68 @@ internal class AgentSessionStreamTest {
         assertThat(t.streamClosed).isTrue()
     }
 
+    private fun outcome() =
+        AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+            .input("Verify the result")
+            .maxIterations(2L)
+            .model("model")
+            .build()
+
+    private fun SessionCreateParams.withRawEvents() =
+        toBuilder().events(JsonValue.from(eventsOrThrow())).build()
+
     @ParameterizedTest
-    @ValueSource(booleans = [false, true])
-    fun `inputless self hosted creation ends at idle without fabricating a turn`(async: Boolean) {
-        val params =
+    @CsvSource("false,false", "false,true", "true,false", "true,true")
+    fun `initial message event waits through early idle for the root turn`(
+        async: Boolean,
+        raw: Boolean,
+    ) {
+        val typed =
+            SessionCreateParams.builder()
+                .agentId("agent")
+                .environmentNone()
+                .addAgentSessionInputSetOutcomeEvent(outcome())
+                .addAgentSessionInputMessageEvent(
+                    listOf(
+                        AgentSessionInputMessageParam.builder()
+                            .addInputTextContent("Question")
+                            .build()
+                    )
+                )
+                .build()
+        val params = if (raw) typed.withRawEvents() else typed
+        val t = Transport(creationEvents().toMutableList().apply { add(1, idle("initial-idle")) })
+        val handlers = AgentToolHandlers.builder().toolHandler("tool") { "Result" }.build()
+        val client = t.client()
+        val result =
+            if (async) {
+                val stream =
+                    client.async().beta().agents().sessions().createStreaming(params, handlers)
+                AgentTurnResults.getFinalResult(stream).get(ASYNC_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            } else {
+                client.beta().agents().sessions().createStreaming(params, handlers).use {
+                    AgentTurnResults.getFinalResult(it)
+                }
+            }
+        assertThat(result.outputText()).isEqualTo("Answer")
+        assertThat(result.turnId()).isEqualTo("root")
+        assertThat(t.posts).hasSize(1)
+        assertThat(t.streamClosed).isTrue()
+    }
+
+    @ParameterizedTest
+    @CsvSource("false,none", "true,none", "false,typed", "true,typed", "false,raw", "true,raw")
+    fun `creation without a message ends at idle without fabricating a turn`(
+        async: Boolean,
+        events: String,
+    ) {
+        val typed =
             SessionCreateParams.builder()
                 .agentId("agent")
                 .selfHostedEnvironment("/workspace")
+                .apply { if (events != "none") addAgentSessionInputSetOutcomeEvent(outcome()) }
                 .build()
+        val params = if (events == "raw") typed.withRawEvents() else typed
         val handlers =
             AgentToolHandlers.builder()
                 .toolHandler("tool") { error("No function call was received") }

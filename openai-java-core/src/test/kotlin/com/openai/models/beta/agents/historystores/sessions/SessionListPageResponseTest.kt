@@ -122,6 +122,15 @@ internal class SessionListPageResponseTest {
                                 .build()
                         )
                         .expiresAfter(AgentSessionExpiration.builder().minutes(1L).build())
+                        .outcome(
+                            AgentSession.Outcome.builder()
+                                .id("id")
+                                .input("string")
+                                .maxIterations(0L)
+                                .model("model")
+                                .remainingIterations(0L)
+                                .build()
+                        )
                         .promptCacheOptions(
                             AgentSession.PromptCacheOptions.builder()
                                 .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -231,6 +240,15 @@ internal class SessionListPageResponseTest {
                             .build()
                     )
                     .expiresAfter(AgentSessionExpiration.builder().minutes(1L).build())
+                    .outcome(
+                        AgentSession.Outcome.builder()
+                            .id("id")
+                            .input("string")
+                            .maxIterations(0L)
+                            .model("model")
+                            .remainingIterations(0L)
+                            .build()
+                    )
                     .promptCacheOptions(
                         AgentSession.PromptCacheOptions.builder()
                             .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
