@@ -14,9 +14,13 @@ import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
 import java.time.Clock
 import java.time.Duration
+import java.time.LocalDateTime
 import java.time.OffsetDateTime
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
+import java.time.format.ResolverStyle
+import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.CancellationException
 import java.util.concurrent.CompletableFuture
@@ -383,24 +387,45 @@ private constructor(
                 hint,
             )
         }
-        headers?.values("Retry-After-Ms")?.firstOrNull()?.let { value ->
-            numeric(value, TimeUnit.MILLISECONDS, DelaySource.RETRY_AFTER_MS)?.let {
-                return it
+        val milliseconds = headers?.values("Retry-After-Ms").orEmpty()
+        val msDelay =
+            milliseconds.firstOrNull()?.let {
+                numeric(it, TimeUnit.MILLISECONDS, DelaySource.RETRY_AFTER_MS)
             }
-        }
-        headers?.values("Retry-After")?.firstOrNull()?.let { value ->
+        // Negative values and NaN produce a zero wait with no server hint. Keep that
+        // fallback for repeated headers or an invalid Retry-After.
+        if (msDelay != null && (msDelay.server != null || !msDelay.planned.isZero)) return msDelay
+        val retryAfter = headers?.values("Retry-After").orEmpty()
+        if (msDelay != null && (milliseconds.size != 1 || retryAfter.size != 1)) return msDelay
+        retryAfter.firstOrNull()?.let { value ->
+            // Bound the extra decimal parse without changing how we handle a primary Retry-After.
+            if (msDelay != null && value.length > MAX_RETRY_AFTER_FALLBACK_LENGTH) return msDelay
             numeric(value, TimeUnit.SECONDS, DelaySource.RETRY_AFTER)?.let {
+                // The JVM also accepts hex, type suffixes and non-finite values.
+                if (
+                    msDelay != null &&
+                        (value.trim(' ', '\t').toBigDecimalOrNull()?.signum() ?: -1) < 0
+                )
+                    return msDelay
                 return it
             }
             try {
                 val now = OffsetDateTime.now(clock)
-                val retryAt = OffsetDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME)
+                val retryAt =
+                    if (msDelay == null)
+                        OffsetDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME)
+                    else {
+                        // Only accept the fixed-width HTTP date for a newly eligible header.
+                        if (value.length != 29) return msDelay
+                        LocalDateTime.parse(value, HTTP_DATE).atOffset(ZoneOffset.UTC)
+                    }
                 val hint = Duration.between(now, retryAt).coerceAtLeast(Duration.ZERO)
                 return RetryDelay(hint.coerceAtMost(MAX_RETRY_DELAY), DelaySource.RETRY_AFTER, hint)
             } catch (_: DateTimeParseException) {
-                // Use local backoff if the server hint isn't a date either.
+                // Keep the original fallback.
             }
         }
+        if (msDelay != null) return msDelay
 
         // Apply exponential backoff, but not more than the max.
         val backoffSeconds = min(0.5 * 2.0.pow(retries - 1), MAX_RETRY_DELAY.seconds.toDouble())
@@ -417,6 +442,10 @@ private constructor(
     companion object {
 
         private val MAX_RETRY_DELAY = Duration.ofSeconds(8)
+        private const val MAX_RETRY_AFTER_FALLBACK_LENGTH = 1_024
+        private val HTTP_DATE =
+            DateTimeFormatter.ofPattern("EEE, dd MMM uuuu HH:mm:ss 'GMT'", Locale.US)
+                .withResolverStyle(ResolverStyle.STRICT)
 
         @JvmStatic fun builder() = Builder()
     }
