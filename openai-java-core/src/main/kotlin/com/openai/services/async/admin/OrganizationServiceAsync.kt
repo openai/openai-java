@@ -26,6 +26,7 @@ import com.openai.services.async.admin.organization.SpendLimitServiceAsync
 import com.openai.services.async.admin.organization.TextWatermarkingServiceAsync
 import com.openai.services.async.admin.organization.UsageServiceAsync
 import com.openai.services.async.admin.organization.UserServiceAsync
+import com.openai.services.async.admin.organization.WebhookServiceAsync
 import com.openai.services.async.admin.organization.WorkloadIdentityProviderServiceAsync
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
@@ -100,6 +101,9 @@ interface OrganizationServiceAsync {
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     fun textWatermarking(): TextWatermarkingServiceAsync =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
+    fun webhooks(): WebhookServiceAsync =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     /** Retrieve the organization bound to the Admin API key. Requires organization.read. */
@@ -251,6 +255,11 @@ interface OrganizationServiceAsync {
             )
 
         fun textWatermarking(): TextWatermarkingServiceAsync.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
+        fun webhooks(): WebhookServiceAsync.WithRawResponse =
             throw UnsupportedOperationException(
                 "Subservice is not supported by this implementation"
             )

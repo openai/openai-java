@@ -1505,6 +1505,70 @@
       "mode": "100644",
       "sha256": "92ceec58200ae9f20ab6d491fc1cc1aa59cec8e8285ccfeb0294f4aac7fc32ec"
     },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/webhooks/OrganizationWebhookDeletion.kt": {
+      "mode": "100644",
+      "sha256": "87e2f87a628b1dc6c51c6c040f81cd7fef574054beea0b469911ae0ee96a7067"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/webhooks/OrganizationWebhookEndpoint.kt": {
+      "mode": "100644",
+      "sha256": "99fc3c46992c97028a58242539112671116d36d04a9fab0a3c5a1f7b8dd1a153"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/webhooks/OrganizationWebhookEndpointWithSecret.kt": {
+      "mode": "100644",
+      "sha256": "9a325130ac347d3bb3ad02f9d480bf51993452918c39bd948902eac1dd99d17d"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/webhooks/OrganizationWebhookEventTypeList.kt": {
+      "mode": "100644",
+      "sha256": "8af80aa1e1817ee9c4038eb1e0dae90617ef1957f42869dc9db963df4cdcf1d8"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/webhooks/OrganizationWebhookTestResult.kt": {
+      "mode": "100644",
+      "sha256": "b1329e44f85ec4dde947d7a6a05c0e765618148519adc3d34db4cb48c71a3b66"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/webhooks/WebhookCreateParams.kt": {
+      "mode": "100644",
+      "sha256": "ac6b2167a1580e77232550ad92a383849c8303e0a008c2a625c3425eaae8f524"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/webhooks/WebhookDeleteParams.kt": {
+      "mode": "100644",
+      "sha256": "03e76a9a548c96e1294c54f49ab1f1c3ceaec5b02861b77396662f7960833ea7"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/webhooks/WebhookListPage.kt": {
+      "mode": "100644",
+      "sha256": "3702732bde968a0541ce1fa11dbcf85f122b7e8e6459dca97110f1d5dfed321f"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/webhooks/WebhookListPageAsync.kt": {
+      "mode": "100644",
+      "sha256": "df719c2ca0e659358b2b15f98f94ef279122839d50fac389f3363e689548cb50"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/webhooks/WebhookListPageResponse.kt": {
+      "mode": "100644",
+      "sha256": "d1633f14d1fc104125d9ae7681bcb944f84bc623cab59f4d5186aa07c37bbb2d"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/webhooks/WebhookListParams.kt": {
+      "mode": "100644",
+      "sha256": "0e2fd3700fa8a3252a9357b606d8c1deddbc8e50949119f3e7a636dcaa394385"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/webhooks/WebhookRetrieveParams.kt": {
+      "mode": "100644",
+      "sha256": "437a9d880817717541dde48fefa606eb02d8cf6548b0e7a98a6e0da3cd9015fb"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/webhooks/WebhookRotateSecretParams.kt": {
+      "mode": "100644",
+      "sha256": "b4cb14ba0af0439b4d3d8bbab44bef7049930d73c955fe18cd9aaeeeed3be0fe"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/webhooks/WebhookTestParams.kt": {
+      "mode": "100644",
+      "sha256": "44cbedb0a4a87331c1de16e551a8effc51cba7c3a24cbb3a4316e21082723020"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/webhooks/WebhookUpdateParams.kt": {
+      "mode": "100644",
+      "sha256": "1a4d118af879bac7257799d37aa476fdd3faff6f800a2aa77fcdefc71c0e99da"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/webhooks/eventtypes/EventTypeListParams.kt": {
+      "mode": "100644",
+      "sha256": "4dcb66605f4c7dc677ff483e01351a5b67dde7a5057cb7fab4cb237514abbe6b"
+    },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/workloadidentityproviders/WorkloadIdentityProvider.kt": {
       "mode": "100644",
       "sha256": "2d366f01774036ddc0d50919d48c2052157eb24cb271f9b32936669e9255e3a0"
@@ -7247,11 +7311,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/OrganizationServiceAsync.kt": {
       "mode": "100644",
-      "sha256": "3dca83f857d65e89366c7cc3bc72d0e5fcd2a766ea58043926f5bcd871b26292"
+      "sha256": "84eaf2b87e908f52a54ee4847d82d2537da75be0dbc193c8f50810ef20028d6a"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/OrganizationServiceAsyncImpl.kt": {
       "mode": "100644",
-      "sha256": "ae98f4a93b2171b76301c21a89c79e44cb68a8f6cb4213584106c479506d45aa"
+      "sha256": "f2e7477f26f2fef71f8e1179ad15d18cf7e7f3bb7df4afa3017ecaba2f6db6e9"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/AdminApiKeyServiceAsync.kt": {
       "mode": "100644",
@@ -7396,6 +7460,14 @@
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/UserServiceAsyncImpl.kt": {
       "mode": "100644",
       "sha256": "5dbc665172d72f117e1401e3fd5f976f047a7dba5aaa574d4d0c94544ad511f1"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/WebhookServiceAsync.kt": {
+      "mode": "100644",
+      "sha256": "1b1d0dc6e9865ad5fb18e1e051d1248d63fc3032778db0c4dc4f662b53ced06c"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/WebhookServiceAsyncImpl.kt": {
+      "mode": "100644",
+      "sha256": "4b7ffb7301df21a0744b2009c686ab5c0c336cff877341ebabda90669dcddb98"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/WorkloadIdentityProviderServiceAsync.kt": {
       "mode": "100644",
@@ -7604,6 +7676,14 @@
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/users/RoleServiceAsyncImpl.kt": {
       "mode": "100644",
       "sha256": "c99df5366de458650486dc22a95fc558f50df597268454cf361ed9f61456b7f2"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/webhooks/EventTypeServiceAsync.kt": {
+      "mode": "100644",
+      "sha256": "039c8f635e8e0bc6e54bb4d6003316ee68dd37444ecf16d501cb45cf5299b11f"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/webhooks/EventTypeServiceAsyncImpl.kt": {
+      "mode": "100644",
+      "sha256": "e02aa3f5ed834c132767f2a1ba962d76a029349961a5a360b1e12a7e6854beb5"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/workloadidentityproviders/FederationRuleServiceAsync.kt": {
       "mode": "100644",
@@ -8343,11 +8423,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/OrganizationService.kt": {
       "mode": "100644",
-      "sha256": "4c1e7c5bb6a091edfbeddad8b05c351a13480152b8102b8b964544fcd24fb8d5"
+      "sha256": "fc039a8cb05044090ac48ad865c1b75b8e3ca81e6088b2835cd0a15e48d2ae13"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/OrganizationServiceImpl.kt": {
       "mode": "100644",
-      "sha256": "908c7b5726467a31b0d9fe892365dadd6837ec26da3dac631e5167f52a0bb03d"
+      "sha256": "8d963307ded1704c598a7554bbff74ebb0bacd2de557b5c736a396c3fabaacb6"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/AdminApiKeyService.kt": {
       "mode": "100644",
@@ -8492,6 +8572,14 @@
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/UserServiceImpl.kt": {
       "mode": "100644",
       "sha256": "14849bc8affbcf75dc431e3a5a7d68d3aeaafadae29b4224d7ca0991cd62d401"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/WebhookService.kt": {
+      "mode": "100644",
+      "sha256": "1317d725d135a86d4d482f6fad2adaf51ebac2f2c4c0fadfeba5f5e65d9d74c3"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/WebhookServiceImpl.kt": {
+      "mode": "100644",
+      "sha256": "3660717d8cd486b32bf145d8b3818bdc796eaa06607b167519048b8f3da32d19"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/WorkloadIdentityProviderService.kt": {
       "mode": "100644",
@@ -8700,6 +8788,14 @@
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/users/RoleServiceImpl.kt": {
       "mode": "100644",
       "sha256": "5e3ec7f6ac17b57e49b6b46b3283e0a522024be2bc19c7dcfb8244ac928454a3"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/webhooks/EventTypeService.kt": {
+      "mode": "100644",
+      "sha256": "eb2ba55ec30fa528edab612c07c6a3196e4883bca6b225f3793a1d8df15d255f"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/webhooks/EventTypeServiceImpl.kt": {
+      "mode": "100644",
+      "sha256": "b6676a179999142a7303e808cc2eb2d8d89fa8574e0a7abe9a5dd7a2b68942c5"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/workloadidentityproviders/FederationRuleService.kt": {
       "mode": "100644",
@@ -10452,6 +10548,62 @@
     "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/users/roles/RoleRetrieveResponseTest.kt": {
       "mode": "100644",
       "sha256": "d25510986e6845ac3f1fbe87951768d6bec51823f853546ca71040c9fcf08089"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/webhooks/OrganizationWebhookDeletionTest.kt": {
+      "mode": "100644",
+      "sha256": "372f542af8cdbf78d5e4c1d621aa4b6f074c43848b01dcc49fa9bfbebc5c032f"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/webhooks/OrganizationWebhookEndpointTest.kt": {
+      "mode": "100644",
+      "sha256": "572dd33b3f4ce479a7d2fa82b8aa6feeca6f55416b16a07bc09849a3451eb80c"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/webhooks/OrganizationWebhookEndpointWithSecretTest.kt": {
+      "mode": "100644",
+      "sha256": "f8af1b9a7e0628f0ec48753d076255a455b077f223c76052ef666ab7429bc73a"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/webhooks/OrganizationWebhookEventTypeListTest.kt": {
+      "mode": "100644",
+      "sha256": "4d30c70726f9a3c63b5580ffa946c9a7dbe3c59fb5c36a4c5a5c75e9ef876822"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/webhooks/OrganizationWebhookTestResultTest.kt": {
+      "mode": "100644",
+      "sha256": "13ce18268a319670aa04d330ede5a911bf7487a8460b0bf3e03c0c24fdd83972"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/webhooks/WebhookCreateParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "af6032edf86be3bf2602488ffdb4334a43bdd5355311ce5dd7a1303976844661"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/webhooks/WebhookDeleteParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "244aa5ea6924e472d1ea6bebf75db9058ffc01a108c3253604eaa9c80a9542ec"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/webhooks/WebhookListPageResponseTest.kt": {
+      "mode": "100644",
+      "sha256": "35a853a4c52d85b4f9f12c2aca0732ce9e3a9d6adf6b11020c8fff75a7b84f22"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/webhooks/WebhookListParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "b02f21294c1ad4c652da958125a16063b77aede1121a166d07482451146aae3d"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/webhooks/WebhookRetrieveParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "ce304c82dd5c759eb120d0d31c26da48fe08ac9298cbbb3b407c6a45c3c5a785"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/webhooks/WebhookRotateSecretParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "1ff754815ae488e0dd01e70856200d7205714cc3ec03e25d64607e6739d76ab9"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/webhooks/WebhookTestParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "fbe377cfb10bc1367d1d7033639c6369331c77a4da67507e97a2a5937e234244"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/webhooks/WebhookUpdateParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "57431cdc4a0f2962d9f5852f1e22d82c193eb1d1ff994c64c42a546844187428"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/webhooks/eventtypes/EventTypeListParamsTest.kt": {
+      "mode": "100644",
+      "sha256": "b2f1584607cc8d569f5a9f723b00d234fb86feb18ebda143b0e8ef58f2390d07"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/workloadidentityproviders/WorkloadIdentityProviderCreateParamsTest.kt": {
       "mode": "100644",
@@ -15677,6 +15829,14 @@
       "mode": "100644",
       "sha256": "daaa14767f327da3709f935605ec94a81865ec5f3128b04afab38c33954e6944"
     },
+    "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/WebhookServiceAsyncPaginationContractTest.kt": {
+      "mode": "100644",
+      "sha256": "0e358d1a932931910d790072e28ca9326673822d5c062c2e39749b6120ffa9f8"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/WebhookServiceAsyncTest.kt": {
+      "mode": "100644",
+      "sha256": "266decac0868f4ac018d46622d31b68cf4dabceb1ae505a73215cf9d90b80e8c"
+    },
     "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/WorkloadIdentityProviderServiceAsyncPaginationContractTest.kt": {
       "mode": "100644",
       "sha256": "79984af781bdfbd09f8f08ce367210f62143d89a1be24d05776c2115562ce636"
@@ -15840,6 +16000,10 @@
     "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/users/RoleServiceAsyncTest.kt": {
       "mode": "100644",
       "sha256": "9c8e76a2d58e573b3a0d46177aded80a492b8bc840dbfbda7a50adc4c8a51ffe"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/webhooks/EventTypeServiceAsyncTest.kt": {
+      "mode": "100644",
+      "sha256": "731b462e6739432b91a57618658e5718b5adfce9bc2a578528a64788b60f6766"
     },
     "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/workloadidentityproviders/FederationRuleServiceAsyncPaginationContractTest.kt": {
       "mode": "100644",
@@ -16453,6 +16617,14 @@
       "mode": "100644",
       "sha256": "43e14f2803e1c80ae1d473c30c84c563c164092a1c4fa3ea1ad98dcecb465b11"
     },
+    "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/WebhookServicePaginationContractTest.kt": {
+      "mode": "100644",
+      "sha256": "a20038275efb4f597baf9c4537167868339567fde4d9bf3b5404f69f81212159"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/WebhookServiceTest.kt": {
+      "mode": "100644",
+      "sha256": "9be615d36a87df212603880917f9973d4ec3ad1df1e9d2cacb4f5ee93f9d9bb6"
+    },
     "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/WorkloadIdentityProviderServicePaginationContractTest.kt": {
       "mode": "100644",
       "sha256": "786f8c6c7f3eaa77520c505a802f56106983a052b2e28487848ed8661ffd9612"
@@ -16616,6 +16788,10 @@
     "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/users/RoleServiceTest.kt": {
       "mode": "100644",
       "sha256": "c594d4c1ad1b83e1373142785f55843ae48b721931955e743b6a2d2b56a63e99"
+    },
+    "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/webhooks/EventTypeServiceTest.kt": {
+      "mode": "100644",
+      "sha256": "d3da40a00b9097b807418d40fe24b4485053cf0391cc2a4065199f5459fe7827"
     },
     "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/workloadidentityproviders/FederationRuleServicePaginationContractTest.kt": {
       "mode": "100644",
