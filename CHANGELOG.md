@@ -1,5 +1,32 @@
 # Changelog
 
+## [5.5.0](https://github.com/openai/openai-java/compare/v5.4.0...v5.5.0) (2026-12-16)
+
+
+### Features
+
+* **api:** add gpt-6.3-astra-law to Responses models ([#1532](https://github.com/openai/openai-java/issues/1532)) ([a13af20](https://github.com/openai/openai-java/commit/a13af2036f3ba987d17e46ea18c8aff1a00843d5))
+* **api:** support agent budget percentage events ([#1539](https://github.com/openai/openai-java/issues/1539)) ([dc99e48](https://github.com/openai/openai-java/commit/dc99e48732a3ec08fd9cc1ce48e3f8acb81152b4))
+* **api:** support image results in web search ([#1535](https://github.com/openai/openai-java/issues/1535)) ([06f6f3b](https://github.com/openai/openai-java/commit/06f6f3b45982c1996bc05226ca0a049372551469))
+
+
+### Chores
+
+* **api:** clarify when the API stores chat completions ([#1536](https://github.com/openai/openai-java/issues/1536)) ([edda6d5](https://github.com/openai/openai-java/commit/edda6d52d7e46772ebf1245348434302a4fa6f1f))
+
+
+### Documentation
+
+* refresh deprecated models in Java SDK examples ([#1534](https://github.com/openai/openai-java/issues/1534)) ([8495488](https://github.com/openai/openai-java/commit/8495488d47b247de6f202216aeebbed566a39bac))
+
+
+### Build System
+
+* bump graalvm/setup-graalvm from 1.6.10 to 1.6.11 ([#1527](https://github.com/openai/openai-java/issues/1527)) ([7d4a967](https://github.com/openai/openai-java/commit/7d4a967c94f0ae596b8f42734d72c26490bbca08))
+* bump org.jetbrains.kotlin:kotlin-build-tools-impl in / ([#1525](https://github.com/openai/openai-java/issues/1525)) ([920875b](https://github.com/openai/openai-java/commit/920875b9fb1a47c8c5f50170f706dd096cbc8d69))
+* bump org.jetbrains.kotlin:kotlin-scripting-compiler-embeddable in / ([#1526](https://github.com/openai/openai-java/issues/1526)) ([8f6b798](https://github.com/openai/openai-java/commit/8f6b79822e682e93aef74dacbe26fa3a7ca77c44))
+* bump org.jetbrains.kotlin:kotlin-stdlib in / ([#1524](https://github.com/openai/openai-java/issues/1524)) ([0dea478](https://github.com/openai/openai-java/commit/0dea47832b8760d0879762e86951a50ba19608d6))
+
 ## [5.4.0](https://github.com/openai/openai-java/compare/v5.3.0...v5.4.0) (2026-12-14)
 
 
