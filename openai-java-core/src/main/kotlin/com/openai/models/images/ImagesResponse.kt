@@ -109,10 +109,9 @@ private constructor(
     fun dataOrThrow(): List<Image> = data.getRequired("data")
 
     /**
-     * The image model ID for this request. For some model names, the API returns a dated version.
-     * For example, requesting `gpt-image-2` returns `gpt-image-2-2026-04-21`. Otherwise, the API
-     * returns the requested model ID or the endpoint’s default model ID. Returns empty if the JSON
-     * property is missing or null.
+     * The model used to generate the image. The API may return a dated snapshot in place of the
+     * requested alias or the endpoint’s default model ID. Returns empty if the JSON property is
+     * missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
@@ -414,9 +413,8 @@ private constructor(
         }
 
         /**
-         * The image model ID for this request. For some model names, the API returns a dated
-         * version. For example, requesting `gpt-image-2` returns `gpt-image-2-2026-04-21`.
-         * Otherwise, the API returns the requested model ID or the endpoint’s default model ID.
+         * The model used to generate the image. The API may return a dated snapshot in place of the
+         * requested alias or the endpoint’s default model ID.
          */
         fun model(model: String) = model(JsonField.of(model))
 

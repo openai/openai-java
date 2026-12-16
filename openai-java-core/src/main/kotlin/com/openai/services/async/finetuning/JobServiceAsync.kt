@@ -39,6 +39,10 @@ interface JobServiceAsync {
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     /**
+     * This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned
+     * models can serve requests until their base model shuts down. See the
+     * [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+     *
      * Creates a fine-tuning job which begins the process of creating a new model from a given
      * dataset.
      *
@@ -48,25 +52,33 @@ interface JobServiceAsync {
      * [Learn more about
      * fine-tuning](https://developers.openai.com/api/docs/guides/model-optimization)
      */
+    @Deprecated("deprecated")
     fun create(params: JobCreateParams): CompletableFuture<FineTuningJob> =
         create(params, RequestOptions.none())
 
     /** @see create */
+    @Deprecated("deprecated")
     fun create(
         params: JobCreateParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<FineTuningJob>
 
     /**
+     * This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned
+     * models can serve requests until their base model shuts down. See the
+     * [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+     *
      * Get info about a fine-tuning job.
      *
      * [Learn more about
      * fine-tuning](https://developers.openai.com/api/docs/guides/model-optimization)
      */
+    @Deprecated("deprecated")
     fun retrieve(fineTuningJobId: String): CompletableFuture<FineTuningJob> =
         retrieve(fineTuningJobId, JobRetrieveParams.none())
 
     /** @see retrieve */
+    @Deprecated("deprecated")
     fun retrieve(
         fineTuningJobId: String,
         params: JobRetrieveParams = JobRetrieveParams.none(),
@@ -75,50 +87,72 @@ interface JobServiceAsync {
         retrieve(params.toBuilder().fineTuningJobId(fineTuningJobId).build(), requestOptions)
 
     /** @see retrieve */
+    @Deprecated("deprecated")
     fun retrieve(
         fineTuningJobId: String,
         params: JobRetrieveParams = JobRetrieveParams.none(),
     ): CompletableFuture<FineTuningJob> = retrieve(fineTuningJobId, params, RequestOptions.none())
 
     /** @see retrieve */
+    @Deprecated("deprecated")
     fun retrieve(
         params: JobRetrieveParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<FineTuningJob>
 
     /** @see retrieve */
+    @Deprecated("deprecated")
     fun retrieve(params: JobRetrieveParams): CompletableFuture<FineTuningJob> =
         retrieve(params, RequestOptions.none())
 
     /** @see retrieve */
+    @Deprecated("deprecated")
     fun retrieve(
         fineTuningJobId: String,
         requestOptions: RequestOptions,
     ): CompletableFuture<FineTuningJob> =
         retrieve(fineTuningJobId, JobRetrieveParams.none(), requestOptions)
 
-    /** List your organization's fine-tuning jobs */
+    /**
+     * This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned
+     * models can serve requests until their base model shuts down. See the
+     * [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+     *
+     * List your organization's fine-tuning jobs
+     */
+    @Deprecated("deprecated")
     fun list(): CompletableFuture<JobListPageAsync> = list(JobListParams.none())
 
     /** @see list */
+    @Deprecated("deprecated")
     fun list(
         params: JobListParams = JobListParams.none(),
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<JobListPageAsync>
 
     /** @see list */
+    @Deprecated("deprecated")
     fun list(params: JobListParams = JobListParams.none()): CompletableFuture<JobListPageAsync> =
         list(params, RequestOptions.none())
 
     /** @see list */
+    @Deprecated("deprecated")
     fun list(requestOptions: RequestOptions): CompletableFuture<JobListPageAsync> =
         list(JobListParams.none(), requestOptions)
 
-    /** Immediately cancel a fine-tune job. */
+    /**
+     * This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned
+     * models can serve requests until their base model shuts down. See the
+     * [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+     *
+     * Immediately cancel a fine-tune job.
+     */
+    @Deprecated("deprecated")
     fun cancel(fineTuningJobId: String): CompletableFuture<FineTuningJob> =
         cancel(fineTuningJobId, JobCancelParams.none())
 
     /** @see cancel */
+    @Deprecated("deprecated")
     fun cancel(
         fineTuningJobId: String,
         params: JobCancelParams = JobCancelParams.none(),
@@ -127,33 +161,45 @@ interface JobServiceAsync {
         cancel(params.toBuilder().fineTuningJobId(fineTuningJobId).build(), requestOptions)
 
     /** @see cancel */
+    @Deprecated("deprecated")
     fun cancel(
         fineTuningJobId: String,
         params: JobCancelParams = JobCancelParams.none(),
     ): CompletableFuture<FineTuningJob> = cancel(fineTuningJobId, params, RequestOptions.none())
 
     /** @see cancel */
+    @Deprecated("deprecated")
     fun cancel(
         params: JobCancelParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<FineTuningJob>
 
     /** @see cancel */
+    @Deprecated("deprecated")
     fun cancel(params: JobCancelParams): CompletableFuture<FineTuningJob> =
         cancel(params, RequestOptions.none())
 
     /** @see cancel */
+    @Deprecated("deprecated")
     fun cancel(
         fineTuningJobId: String,
         requestOptions: RequestOptions,
     ): CompletableFuture<FineTuningJob> =
         cancel(fineTuningJobId, JobCancelParams.none(), requestOptions)
 
-    /** Get status updates for a fine-tuning job. */
+    /**
+     * This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned
+     * models can serve requests until their base model shuts down. See the
+     * [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+     *
+     * Get status updates for a fine-tuning job.
+     */
+    @Deprecated("deprecated")
     fun listEvents(fineTuningJobId: String): CompletableFuture<JobListEventsPageAsync> =
         listEvents(fineTuningJobId, JobListEventsParams.none())
 
     /** @see listEvents */
+    @Deprecated("deprecated")
     fun listEvents(
         fineTuningJobId: String,
         params: JobListEventsParams = JobListEventsParams.none(),
@@ -162,6 +208,7 @@ interface JobServiceAsync {
         listEvents(params.toBuilder().fineTuningJobId(fineTuningJobId).build(), requestOptions)
 
     /** @see listEvents */
+    @Deprecated("deprecated")
     fun listEvents(
         fineTuningJobId: String,
         params: JobListEventsParams = JobListEventsParams.none(),
@@ -169,27 +216,38 @@ interface JobServiceAsync {
         listEvents(fineTuningJobId, params, RequestOptions.none())
 
     /** @see listEvents */
+    @Deprecated("deprecated")
     fun listEvents(
         params: JobListEventsParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<JobListEventsPageAsync>
 
     /** @see listEvents */
+    @Deprecated("deprecated")
     fun listEvents(params: JobListEventsParams): CompletableFuture<JobListEventsPageAsync> =
         listEvents(params, RequestOptions.none())
 
     /** @see listEvents */
+    @Deprecated("deprecated")
     fun listEvents(
         fineTuningJobId: String,
         requestOptions: RequestOptions,
     ): CompletableFuture<JobListEventsPageAsync> =
         listEvents(fineTuningJobId, JobListEventsParams.none(), requestOptions)
 
-    /** Pause a fine-tune job. */
+    /**
+     * This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned
+     * models can serve requests until their base model shuts down. See the
+     * [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+     *
+     * Pause a fine-tune job.
+     */
+    @Deprecated("deprecated")
     fun pause(fineTuningJobId: String): CompletableFuture<FineTuningJob> =
         pause(fineTuningJobId, JobPauseParams.none())
 
     /** @see pause */
+    @Deprecated("deprecated")
     fun pause(
         fineTuningJobId: String,
         params: JobPauseParams = JobPauseParams.none(),
@@ -198,33 +256,45 @@ interface JobServiceAsync {
         pause(params.toBuilder().fineTuningJobId(fineTuningJobId).build(), requestOptions)
 
     /** @see pause */
+    @Deprecated("deprecated")
     fun pause(
         fineTuningJobId: String,
         params: JobPauseParams = JobPauseParams.none(),
     ): CompletableFuture<FineTuningJob> = pause(fineTuningJobId, params, RequestOptions.none())
 
     /** @see pause */
+    @Deprecated("deprecated")
     fun pause(
         params: JobPauseParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<FineTuningJob>
 
     /** @see pause */
+    @Deprecated("deprecated")
     fun pause(params: JobPauseParams): CompletableFuture<FineTuningJob> =
         pause(params, RequestOptions.none())
 
     /** @see pause */
+    @Deprecated("deprecated")
     fun pause(
         fineTuningJobId: String,
         requestOptions: RequestOptions,
     ): CompletableFuture<FineTuningJob> =
         pause(fineTuningJobId, JobPauseParams.none(), requestOptions)
 
-    /** Resume a fine-tune job. */
+    /**
+     * This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned
+     * models can serve requests until their base model shuts down. See the
+     * [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+     *
+     * Resume a fine-tune job.
+     */
+    @Deprecated("deprecated")
     fun resume(fineTuningJobId: String): CompletableFuture<FineTuningJob> =
         resume(fineTuningJobId, JobResumeParams.none())
 
     /** @see resume */
+    @Deprecated("deprecated")
     fun resume(
         fineTuningJobId: String,
         params: JobResumeParams = JobResumeParams.none(),
@@ -233,22 +303,26 @@ interface JobServiceAsync {
         resume(params.toBuilder().fineTuningJobId(fineTuningJobId).build(), requestOptions)
 
     /** @see resume */
+    @Deprecated("deprecated")
     fun resume(
         fineTuningJobId: String,
         params: JobResumeParams = JobResumeParams.none(),
     ): CompletableFuture<FineTuningJob> = resume(fineTuningJobId, params, RequestOptions.none())
 
     /** @see resume */
+    @Deprecated("deprecated")
     fun resume(
         params: JobResumeParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<FineTuningJob>
 
     /** @see resume */
+    @Deprecated("deprecated")
     fun resume(params: JobResumeParams): CompletableFuture<FineTuningJob> =
         resume(params, RequestOptions.none())
 
     /** @see resume */
+    @Deprecated("deprecated")
     fun resume(
         fineTuningJobId: String,
         requestOptions: RequestOptions,
@@ -275,10 +349,12 @@ interface JobServiceAsync {
          * Returns a raw HTTP response for `post /fine_tuning/jobs`, but is otherwise the same as
          * [JobServiceAsync.create].
          */
+        @Deprecated("deprecated")
         fun create(params: JobCreateParams): CompletableFuture<HttpResponseFor<FineTuningJob>> =
             create(params, RequestOptions.none())
 
         /** @see create */
+        @Deprecated("deprecated")
         fun create(
             params: JobCreateParams,
             requestOptions: RequestOptions = RequestOptions.none(),
@@ -288,10 +364,12 @@ interface JobServiceAsync {
          * Returns a raw HTTP response for `get /fine_tuning/jobs/{fine_tuning_job_id}`, but is
          * otherwise the same as [JobServiceAsync.retrieve].
          */
+        @Deprecated("deprecated")
         fun retrieve(fineTuningJobId: String): CompletableFuture<HttpResponseFor<FineTuningJob>> =
             retrieve(fineTuningJobId, JobRetrieveParams.none())
 
         /** @see retrieve */
+        @Deprecated("deprecated")
         fun retrieve(
             fineTuningJobId: String,
             params: JobRetrieveParams = JobRetrieveParams.none(),
@@ -300,6 +378,7 @@ interface JobServiceAsync {
             retrieve(params.toBuilder().fineTuningJobId(fineTuningJobId).build(), requestOptions)
 
         /** @see retrieve */
+        @Deprecated("deprecated")
         fun retrieve(
             fineTuningJobId: String,
             params: JobRetrieveParams = JobRetrieveParams.none(),
@@ -307,16 +386,19 @@ interface JobServiceAsync {
             retrieve(fineTuningJobId, params, RequestOptions.none())
 
         /** @see retrieve */
+        @Deprecated("deprecated")
         fun retrieve(
             params: JobRetrieveParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponseFor<FineTuningJob>>
 
         /** @see retrieve */
+        @Deprecated("deprecated")
         fun retrieve(params: JobRetrieveParams): CompletableFuture<HttpResponseFor<FineTuningJob>> =
             retrieve(params, RequestOptions.none())
 
         /** @see retrieve */
+        @Deprecated("deprecated")
         fun retrieve(
             fineTuningJobId: String,
             requestOptions: RequestOptions,
@@ -327,22 +409,26 @@ interface JobServiceAsync {
          * Returns a raw HTTP response for `get /fine_tuning/jobs`, but is otherwise the same as
          * [JobServiceAsync.list].
          */
+        @Deprecated("deprecated")
         fun list(): CompletableFuture<HttpResponseFor<JobListPageAsync>> =
             list(JobListParams.none())
 
         /** @see list */
+        @Deprecated("deprecated")
         fun list(
             params: JobListParams = JobListParams.none(),
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponseFor<JobListPageAsync>>
 
         /** @see list */
+        @Deprecated("deprecated")
         fun list(
             params: JobListParams = JobListParams.none()
         ): CompletableFuture<HttpResponseFor<JobListPageAsync>> =
             list(params, RequestOptions.none())
 
         /** @see list */
+        @Deprecated("deprecated")
         fun list(
             requestOptions: RequestOptions
         ): CompletableFuture<HttpResponseFor<JobListPageAsync>> =
@@ -352,10 +438,12 @@ interface JobServiceAsync {
          * Returns a raw HTTP response for `post /fine_tuning/jobs/{fine_tuning_job_id}/cancel`, but
          * is otherwise the same as [JobServiceAsync.cancel].
          */
+        @Deprecated("deprecated")
         fun cancel(fineTuningJobId: String): CompletableFuture<HttpResponseFor<FineTuningJob>> =
             cancel(fineTuningJobId, JobCancelParams.none())
 
         /** @see cancel */
+        @Deprecated("deprecated")
         fun cancel(
             fineTuningJobId: String,
             params: JobCancelParams = JobCancelParams.none(),
@@ -364,6 +452,7 @@ interface JobServiceAsync {
             cancel(params.toBuilder().fineTuningJobId(fineTuningJobId).build(), requestOptions)
 
         /** @see cancel */
+        @Deprecated("deprecated")
         fun cancel(
             fineTuningJobId: String,
             params: JobCancelParams = JobCancelParams.none(),
@@ -371,16 +460,19 @@ interface JobServiceAsync {
             cancel(fineTuningJobId, params, RequestOptions.none())
 
         /** @see cancel */
+        @Deprecated("deprecated")
         fun cancel(
             params: JobCancelParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponseFor<FineTuningJob>>
 
         /** @see cancel */
+        @Deprecated("deprecated")
         fun cancel(params: JobCancelParams): CompletableFuture<HttpResponseFor<FineTuningJob>> =
             cancel(params, RequestOptions.none())
 
         /** @see cancel */
+        @Deprecated("deprecated")
         fun cancel(
             fineTuningJobId: String,
             requestOptions: RequestOptions,
@@ -391,12 +483,14 @@ interface JobServiceAsync {
          * Returns a raw HTTP response for `get /fine_tuning/jobs/{fine_tuning_job_id}/events`, but
          * is otherwise the same as [JobServiceAsync.listEvents].
          */
+        @Deprecated("deprecated")
         fun listEvents(
             fineTuningJobId: String
         ): CompletableFuture<HttpResponseFor<JobListEventsPageAsync>> =
             listEvents(fineTuningJobId, JobListEventsParams.none())
 
         /** @see listEvents */
+        @Deprecated("deprecated")
         fun listEvents(
             fineTuningJobId: String,
             params: JobListEventsParams = JobListEventsParams.none(),
@@ -405,6 +499,7 @@ interface JobServiceAsync {
             listEvents(params.toBuilder().fineTuningJobId(fineTuningJobId).build(), requestOptions)
 
         /** @see listEvents */
+        @Deprecated("deprecated")
         fun listEvents(
             fineTuningJobId: String,
             params: JobListEventsParams = JobListEventsParams.none(),
@@ -412,18 +507,21 @@ interface JobServiceAsync {
             listEvents(fineTuningJobId, params, RequestOptions.none())
 
         /** @see listEvents */
+        @Deprecated("deprecated")
         fun listEvents(
             params: JobListEventsParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponseFor<JobListEventsPageAsync>>
 
         /** @see listEvents */
+        @Deprecated("deprecated")
         fun listEvents(
             params: JobListEventsParams
         ): CompletableFuture<HttpResponseFor<JobListEventsPageAsync>> =
             listEvents(params, RequestOptions.none())
 
         /** @see listEvents */
+        @Deprecated("deprecated")
         fun listEvents(
             fineTuningJobId: String,
             requestOptions: RequestOptions,
@@ -434,10 +532,12 @@ interface JobServiceAsync {
          * Returns a raw HTTP response for `post /fine_tuning/jobs/{fine_tuning_job_id}/pause`, but
          * is otherwise the same as [JobServiceAsync.pause].
          */
+        @Deprecated("deprecated")
         fun pause(fineTuningJobId: String): CompletableFuture<HttpResponseFor<FineTuningJob>> =
             pause(fineTuningJobId, JobPauseParams.none())
 
         /** @see pause */
+        @Deprecated("deprecated")
         fun pause(
             fineTuningJobId: String,
             params: JobPauseParams = JobPauseParams.none(),
@@ -446,6 +546,7 @@ interface JobServiceAsync {
             pause(params.toBuilder().fineTuningJobId(fineTuningJobId).build(), requestOptions)
 
         /** @see pause */
+        @Deprecated("deprecated")
         fun pause(
             fineTuningJobId: String,
             params: JobPauseParams = JobPauseParams.none(),
@@ -453,16 +554,19 @@ interface JobServiceAsync {
             pause(fineTuningJobId, params, RequestOptions.none())
 
         /** @see pause */
+        @Deprecated("deprecated")
         fun pause(
             params: JobPauseParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponseFor<FineTuningJob>>
 
         /** @see pause */
+        @Deprecated("deprecated")
         fun pause(params: JobPauseParams): CompletableFuture<HttpResponseFor<FineTuningJob>> =
             pause(params, RequestOptions.none())
 
         /** @see pause */
+        @Deprecated("deprecated")
         fun pause(
             fineTuningJobId: String,
             requestOptions: RequestOptions,
@@ -473,10 +577,12 @@ interface JobServiceAsync {
          * Returns a raw HTTP response for `post /fine_tuning/jobs/{fine_tuning_job_id}/resume`, but
          * is otherwise the same as [JobServiceAsync.resume].
          */
+        @Deprecated("deprecated")
         fun resume(fineTuningJobId: String): CompletableFuture<HttpResponseFor<FineTuningJob>> =
             resume(fineTuningJobId, JobResumeParams.none())
 
         /** @see resume */
+        @Deprecated("deprecated")
         fun resume(
             fineTuningJobId: String,
             params: JobResumeParams = JobResumeParams.none(),
@@ -485,6 +591,7 @@ interface JobServiceAsync {
             resume(params.toBuilder().fineTuningJobId(fineTuningJobId).build(), requestOptions)
 
         /** @see resume */
+        @Deprecated("deprecated")
         fun resume(
             fineTuningJobId: String,
             params: JobResumeParams = JobResumeParams.none(),
@@ -492,16 +599,19 @@ interface JobServiceAsync {
             resume(fineTuningJobId, params, RequestOptions.none())
 
         /** @see resume */
+        @Deprecated("deprecated")
         fun resume(
             params: JobResumeParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponseFor<FineTuningJob>>
 
         /** @see resume */
+        @Deprecated("deprecated")
         fun resume(params: JobResumeParams): CompletableFuture<HttpResponseFor<FineTuningJob>> =
             resume(params, RequestOptions.none())
 
         /** @see resume */
+        @Deprecated("deprecated")
         fun resume(
             fineTuningJobId: String,
             requestOptions: RequestOptions,

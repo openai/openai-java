@@ -747,7 +747,11 @@ private constructor(
 
         companion object {
 
-            @JvmField val GPT_LIVE_1 = of("gpt-live-1")
+            @Deprecated(
+                "Announced shutdown date: 2027-06-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_LIVE_1 = of("gpt-live-1")
 
             @JvmField val GPT_LIVE_1_1 = of("gpt-live-1.1")
 
@@ -756,6 +760,9 @@ private constructor(
 
         /** An enum containing [Model]'s known values. */
         enum class Known {
+            @Deprecated(
+                "Announced shutdown date: 2027-06-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_LIVE_1,
             GPT_LIVE_1_1,
         }
@@ -770,6 +777,9 @@ private constructor(
          * - It was constructed with an arbitrary value using the [of] method.
          */
         enum class Value {
+            @Deprecated(
+                "Announced shutdown date: 2027-06-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_LIVE_1,
             GPT_LIVE_1_1,
             /** An enum member indicating that [Model] was instantiated with an unknown value. */

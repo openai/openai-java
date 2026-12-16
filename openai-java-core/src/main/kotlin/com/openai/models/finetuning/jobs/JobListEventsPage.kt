@@ -9,6 +9,7 @@ import com.openai.services.blocking.finetuning.JobService
 import java.util.Objects
 
 /** @see JobService.listEvents */
+@Deprecated("deprecated")
 class JobListEventsPage
 private constructor(
     private val service: JobService,

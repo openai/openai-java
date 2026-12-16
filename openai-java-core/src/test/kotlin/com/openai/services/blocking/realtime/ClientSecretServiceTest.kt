@@ -70,8 +70,10 @@ internal class ClientSecretServiceTest {
                                                     .delay(AudioTranscription.Delay.MINIMAL)
                                                     .addKeyword("string")
                                                     .language("language")
-                                                    .addLanguage("string")
-                                                    .model(AudioTranscription.Model.WHISPER_1)
+                                                    .addLanguage("en")
+                                                    .model(
+                                                        AudioTranscription.Model.GPT_LIVE_TRANSCRIBE
+                                                    )
                                                     .prompt("prompt")
                                                     .build()
                                             )

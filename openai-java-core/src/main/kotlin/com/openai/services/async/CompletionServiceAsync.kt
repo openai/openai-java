@@ -32,28 +32,36 @@ interface CompletionServiceAsync {
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): CompletionServiceAsync
 
     /**
-     * Creates a completion for the provided prompt and parameters.
-     *
-     * Returns a completion object, or a sequence of completion objects if the request is streamed.
+     * All listed base models for this legacy endpoint shut down on September
+     * 28, 2026. [Migrate to Responses](https://developers.openai.com/api/docs/guides/migrate-to-responses).
+     * For short text tasks, send `input` instead of `prompt` to `POST /v1/responses` with
+     * `gpt-6-luna`. Read `output_text` in the SDK or handle `response.output_text.delta` events
+     * when streaming. The legacy `suffix` parameter has no direct equivalent.
      */
+    @Deprecated("deprecated")
     fun create(params: CompletionCreateParams): CompletableFuture<Completion> =
         create(params, RequestOptions.none())
 
     /** @see create */
+    @Deprecated("deprecated")
     fun create(
         params: CompletionCreateParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<Completion>
 
     /**
-     * Creates a completion for the provided prompt and parameters.
-     *
-     * Returns a completion object, or a sequence of completion objects if the request is streamed.
+     * All listed base models for this legacy endpoint shut down on September
+     * 28, 2026. [Migrate to Responses](https://developers.openai.com/api/docs/guides/migrate-to-responses).
+     * For short text tasks, send `input` instead of `prompt` to `POST /v1/responses` with
+     * `gpt-6-luna`. Read `output_text` in the SDK or handle `response.output_text.delta` events
+     * when streaming. The legacy `suffix` parameter has no direct equivalent.
      */
+    @Deprecated("deprecated")
     fun createStreaming(params: CompletionCreateParams): AsyncStreamResponse<Completion> =
         createStreaming(params, RequestOptions.none())
 
     /** @see createStreaming */
+    @Deprecated("deprecated")
     fun createStreaming(
         params: CompletionCreateParams,
         requestOptions: RequestOptions = RequestOptions.none(),
@@ -78,10 +86,12 @@ interface CompletionServiceAsync {
          * Returns a raw HTTP response for `post /completions`, but is otherwise the same as
          * [CompletionServiceAsync.create].
          */
+        @Deprecated("deprecated")
         fun create(params: CompletionCreateParams): CompletableFuture<HttpResponseFor<Completion>> =
             create(params, RequestOptions.none())
 
         /** @see create */
+        @Deprecated("deprecated")
         fun create(
             params: CompletionCreateParams,
             requestOptions: RequestOptions = RequestOptions.none(),
@@ -91,6 +101,7 @@ interface CompletionServiceAsync {
          * Returns a raw HTTP response for `post /completions`, but is otherwise the same as
          * [CompletionServiceAsync.createStreaming].
          */
+        @Deprecated("deprecated")
         @MustBeClosed
         fun createStreaming(
             params: CompletionCreateParams
@@ -98,6 +109,7 @@ interface CompletionServiceAsync {
             createStreaming(params, RequestOptions.none())
 
         /** @see createStreaming */
+        @Deprecated("deprecated")
         @MustBeClosed
         fun createStreaming(
             params: CompletionCreateParams,

@@ -32,12 +32,17 @@ interface PermissionServiceAsync {
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): PermissionServiceAsync
 
     /**
+     * This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned
+     * models can serve requests until their base model shuts down. See the
+     * [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+     *
      * **NOTE:** Calling this endpoint requires an
      * [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
      *
      * This enables organization owners to share fine-tuned models with other projects in their
      * organization.
      */
+    @Deprecated("deprecated")
     fun create(
         fineTunedModelCheckpoint: String,
         params: PermissionCreateParams,
@@ -45,6 +50,7 @@ interface PermissionServiceAsync {
         create(fineTunedModelCheckpoint, params, RequestOptions.none())
 
     /** @see create */
+    @Deprecated("deprecated")
     fun create(
         fineTunedModelCheckpoint: String,
         params: PermissionCreateParams,
@@ -56,16 +62,22 @@ interface PermissionServiceAsync {
         )
 
     /** @see create */
+    @Deprecated("deprecated")
     fun create(params: PermissionCreateParams): CompletableFuture<PermissionCreatePageAsync> =
         create(params, RequestOptions.none())
 
     /** @see create */
+    @Deprecated("deprecated")
     fun create(
         params: PermissionCreateParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<PermissionCreatePageAsync>
 
     /**
+     * This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned
+     * models can serve requests until their base model shuts down. See the
+     * [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+     *
      * **NOTE:** This endpoint requires an
      * [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
      *
@@ -117,16 +129,22 @@ interface PermissionServiceAsync {
         retrieve(fineTunedModelCheckpoint, PermissionRetrieveParams.none(), requestOptions)
 
     /**
+     * This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned
+     * models can serve requests until their base model shuts down. See the
+     * [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+     *
      * **NOTE:** This endpoint requires an
      * [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
      *
      * Organization owners can use this endpoint to view all permissions for a fine-tuned model
      * checkpoint.
      */
+    @Deprecated("deprecated")
     fun list(fineTunedModelCheckpoint: String): CompletableFuture<PermissionListPageAsync> =
         list(fineTunedModelCheckpoint, PermissionListParams.none())
 
     /** @see list */
+    @Deprecated("deprecated")
     fun list(
         fineTunedModelCheckpoint: String,
         params: PermissionListParams = PermissionListParams.none(),
@@ -138,6 +156,7 @@ interface PermissionServiceAsync {
         )
 
     /** @see list */
+    @Deprecated("deprecated")
     fun list(
         fineTunedModelCheckpoint: String,
         params: PermissionListParams = PermissionListParams.none(),
@@ -145,16 +164,19 @@ interface PermissionServiceAsync {
         list(fineTunedModelCheckpoint, params, RequestOptions.none())
 
     /** @see list */
+    @Deprecated("deprecated")
     fun list(
         params: PermissionListParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<PermissionListPageAsync>
 
     /** @see list */
+    @Deprecated("deprecated")
     fun list(params: PermissionListParams): CompletableFuture<PermissionListPageAsync> =
         list(params, RequestOptions.none())
 
     /** @see list */
+    @Deprecated("deprecated")
     fun list(
         fineTunedModelCheckpoint: String,
         requestOptions: RequestOptions,
@@ -162,12 +184,17 @@ interface PermissionServiceAsync {
         list(fineTunedModelCheckpoint, PermissionListParams.none(), requestOptions)
 
     /**
+     * This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned
+     * models can serve requests until their base model shuts down. See the
+     * [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+     *
      * **NOTE:** This endpoint requires an
      * [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
      *
      * Organization owners can use this endpoint to delete a permission for a fine-tuned model
      * checkpoint.
      */
+    @Deprecated("deprecated")
     fun delete(
         permissionId: String,
         params: PermissionDeleteParams,
@@ -175,6 +202,7 @@ interface PermissionServiceAsync {
         delete(permissionId, params, RequestOptions.none())
 
     /** @see delete */
+    @Deprecated("deprecated")
     fun delete(
         permissionId: String,
         params: PermissionDeleteParams,
@@ -183,10 +211,12 @@ interface PermissionServiceAsync {
         delete(params.toBuilder().permissionId(permissionId).build(), requestOptions)
 
     /** @see delete */
+    @Deprecated("deprecated")
     fun delete(params: PermissionDeleteParams): CompletableFuture<PermissionDeleteResponse> =
         delete(params, RequestOptions.none())
 
     /** @see delete */
+    @Deprecated("deprecated")
     fun delete(
         params: PermissionDeleteParams,
         requestOptions: RequestOptions = RequestOptions.none(),
@@ -212,6 +242,7 @@ interface PermissionServiceAsync {
          * /fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions`, but is otherwise the
          * same as [PermissionServiceAsync.create].
          */
+        @Deprecated("deprecated")
         fun create(
             fineTunedModelCheckpoint: String,
             params: PermissionCreateParams,
@@ -219,6 +250,7 @@ interface PermissionServiceAsync {
             create(fineTunedModelCheckpoint, params, RequestOptions.none())
 
         /** @see create */
+        @Deprecated("deprecated")
         fun create(
             fineTunedModelCheckpoint: String,
             params: PermissionCreateParams,
@@ -230,12 +262,14 @@ interface PermissionServiceAsync {
             )
 
         /** @see create */
+        @Deprecated("deprecated")
         fun create(
             params: PermissionCreateParams
         ): CompletableFuture<HttpResponseFor<PermissionCreatePageAsync>> =
             create(params, RequestOptions.none())
 
         /** @see create */
+        @Deprecated("deprecated")
         fun create(
             params: PermissionCreateParams,
             requestOptions: RequestOptions = RequestOptions.none(),
@@ -299,12 +333,14 @@ interface PermissionServiceAsync {
          * /fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions`, but is otherwise the
          * same as [PermissionServiceAsync.list].
          */
+        @Deprecated("deprecated")
         fun list(
             fineTunedModelCheckpoint: String
         ): CompletableFuture<HttpResponseFor<PermissionListPageAsync>> =
             list(fineTunedModelCheckpoint, PermissionListParams.none())
 
         /** @see list */
+        @Deprecated("deprecated")
         fun list(
             fineTunedModelCheckpoint: String,
             params: PermissionListParams = PermissionListParams.none(),
@@ -316,6 +352,7 @@ interface PermissionServiceAsync {
             )
 
         /** @see list */
+        @Deprecated("deprecated")
         fun list(
             fineTunedModelCheckpoint: String,
             params: PermissionListParams = PermissionListParams.none(),
@@ -323,18 +360,21 @@ interface PermissionServiceAsync {
             list(fineTunedModelCheckpoint, params, RequestOptions.none())
 
         /** @see list */
+        @Deprecated("deprecated")
         fun list(
             params: PermissionListParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponseFor<PermissionListPageAsync>>
 
         /** @see list */
+        @Deprecated("deprecated")
         fun list(
             params: PermissionListParams
         ): CompletableFuture<HttpResponseFor<PermissionListPageAsync>> =
             list(params, RequestOptions.none())
 
         /** @see list */
+        @Deprecated("deprecated")
         fun list(
             fineTunedModelCheckpoint: String,
             requestOptions: RequestOptions,
@@ -346,6 +386,7 @@ interface PermissionServiceAsync {
          * /fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions/{permission_id}`, but
          * is otherwise the same as [PermissionServiceAsync.delete].
          */
+        @Deprecated("deprecated")
         fun delete(
             permissionId: String,
             params: PermissionDeleteParams,
@@ -353,6 +394,7 @@ interface PermissionServiceAsync {
             delete(permissionId, params, RequestOptions.none())
 
         /** @see delete */
+        @Deprecated("deprecated")
         fun delete(
             permissionId: String,
             params: PermissionDeleteParams,
@@ -361,12 +403,14 @@ interface PermissionServiceAsync {
             delete(params.toBuilder().permissionId(permissionId).build(), requestOptions)
 
         /** @see delete */
+        @Deprecated("deprecated")
         fun delete(
             params: PermissionDeleteParams
         ): CompletableFuture<HttpResponseFor<PermissionDeleteResponse>> =
             delete(params, RequestOptions.none())
 
         /** @see delete */
+        @Deprecated("deprecated")
         fun delete(
             params: PermissionDeleteParams,
             requestOptions: RequestOptions = RequestOptions.none(),

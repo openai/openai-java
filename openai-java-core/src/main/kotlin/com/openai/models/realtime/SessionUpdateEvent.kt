@@ -46,6 +46,24 @@ import kotlin.jvm.optionals.getOrNull
  *
  * For a transcription session, use `"type":"transcription"` inside `session`. Omitting
  * `audio.input.noise_reduction` from an update leaves its current setting unchanged.
+ *
+ * This event sets an English language hint for live transcription and disables voice activity
+ * detection.
+ *
+ * ```json
+ * {
+ *   "type": "session.update",
+ *   "session": {
+ *     "type": "transcription",
+ *     "audio": {
+ *       "input": {
+ *         "transcription": {"model": "gpt-live-transcribe", "languages": ["en"]},
+ *         "turn_detection": null
+ *       }
+ *     }
+ *   }
+ * }
+ * ```
  */
 class SessionUpdateEvent
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)

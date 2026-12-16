@@ -197,10 +197,10 @@ private constructor(
         }
 
         /**
-         * ID of the model to use. You can use the
-         * [List models](https://developers.openai.com/api/reference/resources/models/methods/list)
-         * API to see all of your available models, or see our
-         * [Model overview](https://developers.openai.com/api/docs/models) for descriptions of them.
+         * Use `text-embedding-3-small` for general use or `text-embedding-3-large` for
+         * higher-quality retrieval. When changing embedding models, re-embed the corpus and queries
+         * with the same model. See the
+         * [embeddings guide](https://developers.openai.com/api/docs/guides/embeddings).
          */
         fun model(model: EmbeddingModel) = apply { body.model(model) }
 
@@ -460,11 +460,11 @@ private constructor(
         fun inputOrThrow(): Input = input.getRequired("input")
 
         /**
-         * ID of the model to use. You can use the
-         * [List models](https://developers.openai.com/api/reference/resources/models/methods/list)
-         * API to see all of your available models, or see our
-         * [Model overview](https://developers.openai.com/api/docs/models) for descriptions of them.
-         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         * Use `text-embedding-3-small` for general use or `text-embedding-3-large` for
+         * higher-quality retrieval. When changing embedding models, re-embed the corpus and queries
+         * with the same model. See the
+         * [embeddings guide](https://developers.openai.com/api/docs/guides/embeddings). The schema
+         * requires this property. Returns empty if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -665,11 +665,10 @@ private constructor(
                 input(Input.ofArrayOfTokenArrays(arrayOfTokenArrays))
 
             /**
-             * ID of the model to use. You can use the
-             * [List models](https://developers.openai.com/api/reference/resources/models/methods/list)
-             * API to see all of your available models, or see our
-             * [Model overview](https://developers.openai.com/api/docs/models) for descriptions of
-             * them.
+             * Use `text-embedding-3-small` for general use or `text-embedding-3-large` for
+             * higher-quality retrieval. When changing embedding models, re-embed the corpus and
+             * queries with the same model. See the
+             * [embeddings guide](https://developers.openai.com/api/docs/guides/embeddings).
              */
             fun model(model: EmbeddingModel) = model(JsonField.of(model))
 

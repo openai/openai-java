@@ -36,10 +36,13 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Creates a completion for the provided prompt and parameters.
- *
- * Returns a completion object, or a sequence of completion objects if the request is streamed.
+ * All listed base models for this legacy endpoint shut down on September
+ * 28, 2026. [Migrate to Responses](https://developers.openai.com/api/docs/guides/migrate-to-responses).
+ * For short text tasks, send `input` instead of `prompt` to `POST /v1/responses` with `gpt-6-luna`.
+ * Read `output_text` in the SDK or handle `response.output_text.delta` events when streaming. The
+ * legacy `suffix` parameter has no direct equivalent.
  */
+@Deprecated("deprecated")
 class CompletionCreateParams
 private constructor(
     private val body: Body,
@@ -322,10 +325,9 @@ private constructor(
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * ID of the model to use. You can use the
-         * [List models](https://developers.openai.com/api/reference/resources/models/methods/list)
-         * API to see all of your available models, or see our
-         * [Model overview](https://developers.openai.com/api/docs/models) for descriptions of them.
+         * The named base models for this legacy endpoint have shut down. Use the
+         * [Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses) for
+         * new requests.
          */
         fun model(model: Model) = apply { body.model(model) }
 
@@ -645,7 +647,8 @@ private constructor(
         fun seed(seed: JsonField<Long>) = apply { body.seed(seed) }
 
         /**
-         * Not supported with reasoning models `o3` and `o4-mini`.
+         * Omit `stop` for models that do not support stop sequences, including `gpt-6.3-astra` and
+         * `gpt-6-luna`.
          *
          * Up to 4 sequences where the API will stop generating further tokens. The returned text
          * will not contain the stop sequence.
@@ -997,11 +1000,10 @@ private constructor(
         )
 
         /**
-         * ID of the model to use. You can use the
-         * [List models](https://developers.openai.com/api/reference/resources/models/methods/list)
-         * API to see all of your available models, or see our
-         * [Model overview](https://developers.openai.com/api/docs/models) for descriptions of them.
-         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         * The named base models for this legacy endpoint have shut down. Use the
+         * [Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses) for
+         * new requests. The schema requires this property. Returns empty if the JSON property is
+         * missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -1205,7 +1207,8 @@ private constructor(
         fun seedOrThrow(): Long = seed.getRequired("seed")
 
         /**
-         * Not supported with reasoning models `o3` and `o4-mini`.
+         * Omit `stop` for models that do not support stop sequences, including `gpt-6.3-astra` and
+         * `gpt-6-luna`.
          *
          * Up to 4 sequences where the API will stop generating further tokens. The returned text
          * will not contain the stop sequence. Returns empty if the JSON property is missing or
@@ -1541,11 +1544,9 @@ private constructor(
             }
 
             /**
-             * ID of the model to use. You can use the
-             * [List models](https://developers.openai.com/api/reference/resources/models/methods/list)
-             * API to see all of your available models, or see our
-             * [Model overview](https://developers.openai.com/api/docs/models) for descriptions of
-             * them.
+             * The named base models for this legacy endpoint have shut down. Use the
+             * [Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses)
+             * for new requests.
              */
             fun model(model: Model) = model(JsonField.of(model))
 
@@ -1876,7 +1877,8 @@ private constructor(
             fun seed(seed: JsonField<Long>) = apply { this.seed = seed }
 
             /**
-             * Not supported with reasoning models `o3` and `o4-mini`.
+             * Omit `stop` for models that do not support stop sequences, including `gpt-6.3-astra`
+             * and `gpt-6-luna`.
              *
              * Up to 4 sequences where the API will stop generating further tokens. The returned
              * text will not contain the stop sequence.
@@ -2194,10 +2196,9 @@ private constructor(
     }
 
     /**
-     * ID of the model to use. You can use the
-     * [List models](https://developers.openai.com/api/reference/resources/models/methods/list) API
-     * to see all of your available models, or see our
-     * [Model overview](https://developers.openai.com/api/docs/models) for descriptions of them.
+     * The named base models for this legacy endpoint have shut down. Use the
+     * [Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses) for new
+     * requests.
      */
     class Model @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
@@ -2213,19 +2214,40 @@ private constructor(
 
         companion object {
 
-            @JvmField val GPT_3_5_TURBO_INSTRUCT = of("gpt-3.5-turbo-instruct")
+            @Deprecated(
+                "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_3_5_TURBO_INSTRUCT = of("gpt-3.5-turbo-instruct")
 
-            @JvmField val DAVINCI_002 = of("davinci-002")
+            @Deprecated(
+                "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val DAVINCI_002 = of("davinci-002")
 
-            @JvmField val BABBAGE_002 = of("babbage-002")
+            @Deprecated(
+                "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val BABBAGE_002 = of("babbage-002")
 
             @JvmStatic fun of(value: String) = Model(JsonField.of(value))
         }
 
         /** An enum containing [Model]'s known values. */
         enum class Known {
+            @Deprecated(
+                "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_3_5_TURBO_INSTRUCT,
+            @Deprecated(
+                "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             DAVINCI_002,
+            @Deprecated(
+                "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             BABBAGE_002,
         }
 
@@ -2239,8 +2261,17 @@ private constructor(
          * - It was constructed with an arbitrary value using the [of] method.
          */
         enum class Value {
+            @Deprecated(
+                "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_3_5_TURBO_INSTRUCT,
+            @Deprecated(
+                "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             DAVINCI_002,
+            @Deprecated(
+                "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             BABBAGE_002,
             /** An enum member indicating that [Model] was instantiated with an unknown value. */
             _UNKNOWN,
@@ -2762,7 +2793,8 @@ private constructor(
     }
 
     /**
-     * Not supported with reasoning models `o3` and `o4-mini`.
+     * Omit `stop` for models that do not support stop sequences, including `gpt-6.3-astra` and
+     * `gpt-6-luna`.
      *
      * Up to 4 sequences where the API will stop generating further tokens. The returned text will
      * not contain the stop sequence.

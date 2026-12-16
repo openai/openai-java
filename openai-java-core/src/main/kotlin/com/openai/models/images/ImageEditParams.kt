@@ -43,13 +43,7 @@ private constructor(
 ) : Params {
 
     /**
-     * The image(s) to edit. Must be a supported image file or an array of images.
-     *
-     * For the GPT image models (`gpt-image-1-mini`, `gpt-image-1.5`, `gpt-image-2`,
-     * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-     * `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`), each image should be a `png`,
-     * `webp`, or `jpg` file less than 50MB. You can provide up to 16 images. `chatgpt-image-latest`
-     * follows the same input constraints as GPT image models.
+     * Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller than 50 MB.
      *
      * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -112,10 +106,8 @@ private constructor(
     fun frameDurationMs(): Optional<Long> = body.frameDurationMs()
 
     /**
-     * Control how much effort the model will exert to match the style and features, especially
-     * facial features, of input images. Supports `high` and `low` on `gpt-image-1.5`;
-     * `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit this parameter. Defaults to
-     * `low` on supported models.
+     * Legacy control for matching the style and features of input images. Omit this parameter for
+     * GPT Image 2 and later.
      *
      * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -124,8 +116,8 @@ private constructor(
 
     /**
      * A transparent PNG overlaid on the first image to guide the edit. Must match that image's
-     * dimensions after orientation and contain transparent pixels. Supports GPT Image 2.5. Cannot
-     * be combined with mask.
+     * dimensions after orientation and contain transparent pixels. Supported by GPT Image 2.5 and
+     * 2.6. Cannot be combined with `mask`.
      *
      * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -144,13 +136,8 @@ private constructor(
     fun mask(): Optional<InputStream> = body.mask()
 
     /**
-     * The GPT image model to use for image editing (`gpt-image-1-mini`, `gpt-image-1.5`,
-     * `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-     * `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`, `gpt-image-2.5-flare-2026-09-08`,
-     * `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare`, or `chatgpt-image-latest`).
-     *
-     * `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-     * `gpt-image-2.5-flare` instead.
+     * Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for fine detail.
+     * Specify the model explicitly.
      *
      * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -207,9 +194,8 @@ private constructor(
     fun partialImages(): Optional<Long> = body.partialImages()
 
     /**
-     * The quality of the image that will be generated for GPT image models. The GPT image models
-     * support `low`, `medium`, and `high`. `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`,
-     * including their `2026-09-08` snapshots, also support `xhigh` and `max`. Defaults to `auto`.
+     * Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image 2.6 and 2.5
+     * Sunburst and Flare also support `xhigh` and `max`.
      *
      * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -238,15 +224,12 @@ private constructor(
     fun safetyIdentifier(): Optional<String> = body.safetyIdentifier()
 
     /**
-     * The size of the generated images. Defaults to `auto`. For `gpt-image-2`,
-     * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-     * `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`, arbitrary resolutions are
-     * supported as `WIDTHxHEIGHT` strings, for example `1536x864`. Width and height must both be
-     * divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1. Resolutions above
-     * `2560x1440` are experimental, and the maximum supported resolution is `3840x2160`. The
-     * requested size must also satisfy the model's current pixel and edge limits. The standard
-     * sizes `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models; `auto`
-     * is supported for models that allow automatic sizing.
+     * Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or `1024x1536`.
+     * Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as `1536x864`. The
+     * deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models support custom sizes until their
+     * scheduled shutdown on February 10, 2027. Both edges must be multiples of 16 and at most 3840
+     * pixels. The aspect ratio must be between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in
+     * total. For GPT Image 2.5, resolutions above `2560x1440` are experimental.
      *
      * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -482,13 +465,7 @@ private constructor(
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * The image(s) to edit. Must be a supported image file or an array of images.
-         *
-         * For the GPT image models (`gpt-image-1-mini`, `gpt-image-1.5`, `gpt-image-2`,
-         * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-         * `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`), each image should be a
-         * `png`, `webp`, or `jpg` file less than 50MB. You can provide up to 16 images.
-         * `chatgpt-image-latest` follows the same input constraints as GPT image models.
+         * Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller than 50 MB.
          */
         fun image(image: Image) = apply { body.image(image) }
 
@@ -504,24 +481,12 @@ private constructor(
         fun image(inputStream: InputStream) = apply { body.image(inputStream) }
 
         /**
-         * The image(s) to edit. Must be a supported image file or an array of images.
-         *
-         * For the GPT image models (`gpt-image-1-mini`, `gpt-image-1.5`, `gpt-image-2`,
-         * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-         * `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`), each image should be a
-         * `png`, `webp`, or `jpg` file less than 50MB. You can provide up to 16 images.
-         * `chatgpt-image-latest` follows the same input constraints as GPT image models.
+         * Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller than 50 MB.
          */
         fun image(inputStream: ByteArray) = apply { body.image(inputStream) }
 
         /**
-         * The image(s) to edit. Must be a supported image file or an array of images.
-         *
-         * For the GPT image models (`gpt-image-1-mini`, `gpt-image-1.5`, `gpt-image-2`,
-         * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-         * `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`), each image should be a
-         * `png`, `webp`, or `jpg` file less than 50MB. You can provide up to 16 images.
-         * `chatgpt-image-latest` follows the same input constraints as GPT image models.
+         * Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller than 50 MB.
          */
         fun image(path: Path) = apply { body.image(path) }
 
@@ -651,10 +616,8 @@ private constructor(
         }
 
         /**
-         * Control how much effort the model will exert to match the style and features, especially
-         * facial features, of input images. Supports `high` and `low` on `gpt-image-1.5`;
-         * `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit this parameter. Defaults
-         * to `low` on supported models.
+         * Legacy control for matching the style and features of input images. Omit this parameter
+         * for GPT Image 2 and later.
          */
         fun inputFidelity(inputFidelity: InputFidelity?) = apply {
             body.inputFidelity(inputFidelity)
@@ -677,8 +640,8 @@ private constructor(
 
         /**
          * A transparent PNG overlaid on the first image to guide the edit. Must match that image's
-         * dimensions after orientation and contain transparent pixels. Supports GPT Image 2.5.
-         * Cannot be combined with mask.
+         * dimensions after orientation and contain transparent pixels. Supported by GPT Image 2.5
+         * and 2.6. Cannot be combined with `mask`.
          */
         fun markup(markup: InputStream) = apply { body.markup(markup) }
 
@@ -693,15 +656,15 @@ private constructor(
 
         /**
          * A transparent PNG overlaid on the first image to guide the edit. Must match that image's
-         * dimensions after orientation and contain transparent pixels. Supports GPT Image 2.5.
-         * Cannot be combined with mask.
+         * dimensions after orientation and contain transparent pixels. Supported by GPT Image 2.5
+         * and 2.6. Cannot be combined with `mask`.
          */
         fun markup(markup: ByteArray) = apply { body.markup(markup) }
 
         /**
          * A transparent PNG overlaid on the first image to guide the edit. Must match that image's
-         * dimensions after orientation and contain transparent pixels. Supports GPT Image 2.5.
-         * Cannot be combined with mask.
+         * dimensions after orientation and contain transparent pixels. Supported by GPT Image 2.5
+         * and 2.6. Cannot be combined with `mask`.
          */
         fun markup(path: Path) = apply { body.markup(path) }
 
@@ -739,14 +702,8 @@ private constructor(
         fun mask(path: Path) = apply { body.mask(path) }
 
         /**
-         * The GPT image model to use for image editing (`gpt-image-1-mini`, `gpt-image-1.5`,
-         * `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-         * `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-         * `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare`, or
-         * `chatgpt-image-latest`).
-         *
-         * `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-         * `gpt-image-2.5-flare` instead.
+         * Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for fine
+         * detail. Specify the model explicitly.
          */
         fun model(model: ImageModel?) = apply { body.model(model) }
 
@@ -893,10 +850,8 @@ private constructor(
         }
 
         /**
-         * The quality of the image that will be generated for GPT image models. The GPT image
-         * models support `low`, `medium`, and `high`. `gpt-image-2.5-sunburst` and
-         * `gpt-image-2.5-flare`, including their `2026-09-08` snapshots, also support `xhigh` and
-         * `max`. Defaults to `auto`.
+         * Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image 2.6 and
+         * 2.5 Sunburst and Flare also support `xhigh` and `max`.
          */
         fun quality(quality: Quality?) = apply { body.quality(quality) }
 
@@ -964,15 +919,12 @@ private constructor(
         }
 
         /**
-         * The size of the generated images. Defaults to `auto`. For `gpt-image-2`,
-         * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-         * `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`, arbitrary resolutions are
-         * supported as `WIDTHxHEIGHT` strings, for example `1536x864`. Width and height must both
-         * be divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1.
-         * Resolutions above `2560x1440` are experimental, and the maximum supported resolution is
-         * `3840x2160`. The requested size must also satisfy the model's current pixel and edge
-         * limits. The standard sizes `1024x1024`, `1536x1024`, and `1024x1536` are supported by the
-         * GPT image models; `auto` is supported for models that allow automatic sizing.
+         * Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or `1024x1536`.
+         * Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as `1536x864`. The
+         * deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models support custom sizes until
+         * their scheduled shutdown on February 10, 2027. Both edges must be multiples of 16 and at
+         * most 3840 pixels. The aspect ratio must be between 1:3 and 3:1, with 655,360 to 8,294,400
+         * pixels in total. For GPT Image 2.5, resolutions above `2560x1440` are experimental.
          */
         fun size(size: Size?) = apply { body.size(size) }
 
@@ -1220,13 +1172,7 @@ private constructor(
     ) {
 
         /**
-         * The image(s) to edit. Must be a supported image file or an array of images.
-         *
-         * For the GPT image models (`gpt-image-1-mini`, `gpt-image-1.5`, `gpt-image-2`,
-         * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-         * `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`), each image should be a
-         * `png`, `webp`, or `jpg` file less than 50MB. You can provide up to 16 images.
-         * `chatgpt-image-latest` follows the same input constraints as GPT image models.
+         * Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller than 50 MB.
          *
          * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -1292,10 +1238,8 @@ private constructor(
             frameDurationMs.value.getOptional("frame_duration_ms")
 
         /**
-         * Control how much effort the model will exert to match the style and features, especially
-         * facial features, of input images. Supports `high` and `low` on `gpt-image-1.5`;
-         * `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit this parameter. Defaults
-         * to `low` on supported models.
+         * Legacy control for matching the style and features of input images. Omit this parameter
+         * for GPT Image 2 and later.
          *
          * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1305,8 +1249,8 @@ private constructor(
 
         /**
          * A transparent PNG overlaid on the first image to guide the edit. Must match that image's
-         * dimensions after orientation and contain transparent pixels. Supports GPT Image 2.5.
-         * Cannot be combined with mask.
+         * dimensions after orientation and contain transparent pixels. Supported by GPT Image 2.5
+         * and 2.6. Cannot be combined with `mask`.
          *
          * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1325,14 +1269,8 @@ private constructor(
         fun mask(): Optional<InputStream> = mask.value.getOptional("mask")
 
         /**
-         * The GPT image model to use for image editing (`gpt-image-1-mini`, `gpt-image-1.5`,
-         * `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-         * `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-         * `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare`, or
-         * `chatgpt-image-latest`).
-         *
-         * `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-         * `gpt-image-2.5-flare` instead.
+         * Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for fine
+         * detail. Specify the model explicitly.
          *
          * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1390,10 +1328,8 @@ private constructor(
         fun partialImages(): Optional<Long> = partialImages.value.getOptional("partial_images")
 
         /**
-         * The quality of the image that will be generated for GPT image models. The GPT image
-         * models support `low`, `medium`, and `high`. `gpt-image-2.5-sunburst` and
-         * `gpt-image-2.5-flare`, including their `2026-09-08` snapshots, also support `xhigh` and
-         * `max`. Defaults to `auto`.
+         * Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image 2.6 and
+         * 2.5 Sunburst and Flare also support `xhigh` and `max`.
          *
          * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1425,15 +1361,12 @@ private constructor(
             safetyIdentifier.value.getOptional("safety_identifier")
 
         /**
-         * The size of the generated images. Defaults to `auto`. For `gpt-image-2`,
-         * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-         * `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`, arbitrary resolutions are
-         * supported as `WIDTHxHEIGHT` strings, for example `1536x864`. Width and height must both
-         * be divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1.
-         * Resolutions above `2560x1440` are experimental, and the maximum supported resolution is
-         * `3840x2160`. The requested size must also satisfy the model's current pixel and edge
-         * limits. The standard sizes `1024x1024`, `1536x1024`, and `1024x1536` are supported by the
-         * GPT image models; `auto` is supported for models that allow automatic sizing.
+         * Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or `1024x1536`.
+         * Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as `1536x864`. The
+         * deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models support custom sizes until
+         * their scheduled shutdown on February 10, 2027. Both edges must be multiples of 16 and at
+         * most 3840 pixels. The aspect ratio must be between 1:3 and 3:1, with 655,360 to 8,294,400
+         * pixels in total. For GPT Image 2.5, resolutions above `2560x1440` are experimental.
          *
          * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1725,14 +1658,8 @@ private constructor(
             }
 
             /**
-             * The image(s) to edit. Must be a supported image file or an array of images.
-             *
-             * For the GPT image models (`gpt-image-1-mini`, `gpt-image-1.5`, `gpt-image-2`,
-             * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-             * `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`, and
-             * `gpt-image-2.5-flare-2026-09-08`), each image should be a `png`, `webp`, or `jpg`
-             * file less than 50MB. You can provide up to 16 images. `chatgpt-image-latest` follows
-             * the same input constraints as GPT image models.
+             * Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller than 50
+             * MB.
              */
             fun image(image: Image) =
                 image(
@@ -1755,26 +1682,14 @@ private constructor(
             fun image(inputStream: InputStream) = image(Image.ofInputStream(inputStream))
 
             /**
-             * The image(s) to edit. Must be a supported image file or an array of images.
-             *
-             * For the GPT image models (`gpt-image-1-mini`, `gpt-image-1.5`, `gpt-image-2`,
-             * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-             * `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`, and
-             * `gpt-image-2.5-flare-2026-09-08`), each image should be a `png`, `webp`, or `jpg`
-             * file less than 50MB. You can provide up to 16 images. `chatgpt-image-latest` follows
-             * the same input constraints as GPT image models.
+             * Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller than 50
+             * MB.
              */
             fun image(inputStream: ByteArray) = image(inputStream.inputStream())
 
             /**
-             * The image(s) to edit. Must be a supported image file or an array of images.
-             *
-             * For the GPT image models (`gpt-image-1-mini`, `gpt-image-1.5`, `gpt-image-2`,
-             * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-             * `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`, and
-             * `gpt-image-2.5-flare-2026-09-08`), each image should be a `png`, `webp`, or `jpg`
-             * file less than 50MB. You can provide up to 16 images. `chatgpt-image-latest` follows
-             * the same input constraints as GPT image models.
+             * Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller than 50
+             * MB.
              */
             fun image(path: Path) =
                 image(
@@ -1913,10 +1828,8 @@ private constructor(
             }
 
             /**
-             * Control how much effort the model will exert to match the style and features,
-             * especially facial features, of input images. Supports `high` and `low` on
-             * `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit this
-             * parameter. Defaults to `low` on supported models.
+             * Legacy control for matching the style and features of input images. Omit this
+             * parameter for GPT Image 2 and later.
              */
             fun inputFidelity(inputFidelity: InputFidelity?) =
                 inputFidelity(MultipartField.of(inputFidelity))
@@ -1938,8 +1851,8 @@ private constructor(
 
             /**
              * A transparent PNG overlaid on the first image to guide the edit. Must match that
-             * image's dimensions after orientation and contain transparent pixels. Supports GPT
-             * Image 2.5. Cannot be combined with mask.
+             * image's dimensions after orientation and contain transparent pixels. Supported by GPT
+             * Image 2.5 and 2.6. Cannot be combined with `mask`.
              */
             fun markup(markup: InputStream) = markup(MultipartField.of(markup))
 
@@ -1954,15 +1867,15 @@ private constructor(
 
             /**
              * A transparent PNG overlaid on the first image to guide the edit. Must match that
-             * image's dimensions after orientation and contain transparent pixels. Supports GPT
-             * Image 2.5. Cannot be combined with mask.
+             * image's dimensions after orientation and contain transparent pixels. Supported by GPT
+             * Image 2.5 and 2.6. Cannot be combined with `mask`.
              */
             fun markup(markup: ByteArray) = markup(markup.inputStream())
 
             /**
              * A transparent PNG overlaid on the first image to guide the edit. Must match that
-             * image's dimensions after orientation and contain transparent pixels. Supports GPT
-             * Image 2.5. Cannot be combined with mask.
+             * image's dimensions after orientation and contain transparent pixels. Supported by GPT
+             * Image 2.5 and 2.6. Cannot be combined with `mask`.
              */
             fun markup(path: Path) =
                 markup(
@@ -2012,14 +1925,8 @@ private constructor(
                 )
 
             /**
-             * The GPT image model to use for image editing (`gpt-image-1-mini`, `gpt-image-1.5`,
-             * `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-             * `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-             * `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare`, or
-             * `chatgpt-image-latest`).
-             *
-             * `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-             * `gpt-image-2.5-flare` instead.
+             * Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for fine
+             * detail. Specify the model explicitly.
              */
             fun model(model: ImageModel?) = model(MultipartField.of(model))
 
@@ -2173,10 +2080,8 @@ private constructor(
             }
 
             /**
-             * The quality of the image that will be generated for GPT image models. The GPT image
-             * models support `low`, `medium`, and `high`. `gpt-image-2.5-sunburst` and
-             * `gpt-image-2.5-flare`, including their `2026-09-08` snapshots, also support `xhigh`
-             * and `max`. Defaults to `auto`.
+             * Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image 2.6
+             * and 2.5 Sunburst and Flare also support `xhigh` and `max`.
              */
             fun quality(quality: Quality?) = quality(MultipartField.of(quality))
 
@@ -2245,17 +2150,13 @@ private constructor(
             }
 
             /**
-             * The size of the generated images. Defaults to `auto`. For `gpt-image-2`,
-             * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-             * `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`, and
-             * `gpt-image-2.5-flare-2026-09-08`, arbitrary resolutions are supported as
-             * `WIDTHxHEIGHT` strings, for example `1536x864`. Width and height must both be
-             * divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1.
-             * Resolutions above `2560x1440` are experimental, and the maximum supported resolution
-             * is `3840x2160`. The requested size must also satisfy the model's current pixel and
-             * edge limits. The standard sizes `1024x1024`, `1536x1024`, and `1024x1536` are
-             * supported by the GPT image models; `auto` is supported for models that allow
-             * automatic sizing.
+             * Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+             * `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+             * `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models support
+             * custom sizes until their scheduled shutdown on February 10, 2027. Both edges must be
+             * multiples of 16 and at most 3840 pixels. The aspect ratio must be between 1:3 and
+             * 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image 2.5, resolutions above
+             * `2560x1440` are experimental.
              */
             fun size(size: Size?) = size(MultipartField.of(size))
 
@@ -2487,15 +2388,7 @@ private constructor(
             "Body{image=$image, prompt=$prompt, background=$background, complexity=$complexity, frameCount=$frameCount, frameDurationMs=$frameDurationMs, inputFidelity=$inputFidelity, markup=$markup, mask=$mask, model=$model, moderation=$moderation, n=$n, outputCompression=$outputCompression, outputFormat=$outputFormat, partialImages=$partialImages, quality=$quality, responseFormat=$responseFormat, safetyIdentifier=$safetyIdentifier, size=$size, svg=$svg, user=$user, additionalProperties=$additionalProperties}"
     }
 
-    /**
-     * The image(s) to edit. Must be a supported image file or an array of images.
-     *
-     * For the GPT image models (`gpt-image-1-mini`, `gpt-image-1.5`, `gpt-image-2`,
-     * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-     * `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`), each image should be a `png`,
-     * `webp`, or `jpg` file less than 50MB. You can provide up to 16 images. `chatgpt-image-latest`
-     * follows the same input constraints as GPT image models.
-     */
+    /** Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller than 50 MB. */
     @JsonSerialize(using = Image.Serializer::class)
     class Image
     private constructor(
@@ -2973,10 +2866,8 @@ private constructor(
     }
 
     /**
-     * Control how much effort the model will exert to match the style and features, especially
-     * facial features, of input images. Supports `high` and `low` on `gpt-image-1.5`;
-     * `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit this parameter. Defaults to
-     * `low` on supported models.
+     * Legacy control for matching the style and features of input images. Omit this parameter for
+     * GPT Image 2 and later.
      */
     class InputFidelity @JsonCreator private constructor(private val value: JsonField<String>) :
         Enum {
@@ -3417,9 +3308,8 @@ private constructor(
     }
 
     /**
-     * The quality of the image that will be generated for GPT image models. The GPT image models
-     * support `low`, `medium`, and `high`. `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`,
-     * including their `2026-09-08` snapshots, also support `xhigh` and `max`. Defaults to `auto`.
+     * Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image 2.6 and 2.5
+     * Sunburst and Flare also support `xhigh` and `max`.
      */
     class Quality @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
@@ -3739,15 +3629,12 @@ private constructor(
     }
 
     /**
-     * The size of the generated images. Defaults to `auto`. For `gpt-image-2`,
-     * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-     * `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`, arbitrary resolutions are
-     * supported as `WIDTHxHEIGHT` strings, for example `1536x864`. Width and height must both be
-     * divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1. Resolutions above
-     * `2560x1440` are experimental, and the maximum supported resolution is `3840x2160`. The
-     * requested size must also satisfy the model's current pixel and edge limits. The standard
-     * sizes `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models; `auto`
-     * is supported for models that allow automatic sizing.
+     * Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or `1024x1536`.
+     * Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as `1536x864`. The
+     * deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models support custom sizes until their
+     * scheduled shutdown on February 10, 2027. Both edges must be multiples of 16 and at most 3840
+     * pixels. The aspect ratio must be between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in
+     * total. For GPT Image 2.5, resolutions above `2560x1440` are experimental.
      */
     class Size @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 

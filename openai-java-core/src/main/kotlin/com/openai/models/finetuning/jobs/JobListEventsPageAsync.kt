@@ -11,6 +11,7 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executor
 
 /** @see JobServiceAsync.listEvents */
+@Deprecated("deprecated")
 class JobListEventsPageAsync
 private constructor(
     private val service: JobServiceAsync,

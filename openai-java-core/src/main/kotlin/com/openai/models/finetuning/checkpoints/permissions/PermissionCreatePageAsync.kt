@@ -12,6 +12,7 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executor
 
 /** @see PermissionServiceAsync.create */
+@Deprecated("deprecated")
 class PermissionCreatePageAsync
 private constructor(
     private val service: PermissionServiceAsync,

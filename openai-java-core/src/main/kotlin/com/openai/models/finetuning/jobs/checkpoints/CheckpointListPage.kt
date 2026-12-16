@@ -9,6 +9,7 @@ import com.openai.services.blocking.finetuning.jobs.CheckpointService
 import java.util.Objects
 
 /** @see CheckpointService.list */
+@Deprecated("deprecated")
 class CheckpointListPage
 private constructor(
     private val service: CheckpointService,

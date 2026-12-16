@@ -781,6 +781,9 @@ private constructor(
          * of models with different capabilities, performance characteristics, and price points.
          * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
          * compare available models.
+         *
+         * For [audio input or output](https://developers.openai.com/api/docs/guides/audio), use
+         * `gpt-audio-1.5` with Chat Completions.
          */
         fun model(model: ChatModel) = apply { body.model(model) }
 
@@ -1059,7 +1062,7 @@ private constructor(
          *
          * `["text"]`
          *
-         * The `gpt-4o-audio-preview` model can also be used to
+         * The `gpt-audio-1.5` model can also be used to
          * [generate audio](https://developers.openai.com/api/docs/guides/audio). To request that
          * this model generate both text and audio responses, you can use:
          *
@@ -1483,7 +1486,8 @@ private constructor(
         }
 
         /**
-         * Not supported with reasoning models `o3` and `o4-mini`.
+         * Omit `stop` for models that do not support stop sequences, including `gpt-6.3-astra` and
+         * `gpt-6-luna`.
          *
          * Up to 4 sequences where the API will stop generating further tokens. The returned text
          * will not contain the stop sequence.
@@ -2160,8 +2164,11 @@ private constructor(
          * Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a wide range
          * of models with different capabilities, performance characteristics, and price points.
          * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
-         * compare available models. The schema requires this property. Returns empty if the JSON
-         * property is missing or null.
+         * compare available models.
+         *
+         * For [audio input or output](https://developers.openai.com/api/docs/guides/audio), use
+         * `gpt-audio-1.5` with Chat Completions. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -2346,7 +2353,7 @@ private constructor(
          *
          * `["text"]`
          *
-         * The `gpt-4o-audio-preview` model can also be used to
+         * The `gpt-audio-1.5` model can also be used to
          * [generate audio](https://developers.openai.com/api/docs/guides/audio). To request that
          * this model generate both text and audio responses, you can use:
          *
@@ -2622,7 +2629,8 @@ private constructor(
         fun serviceTierOrThrow(): ServiceTier = serviceTier.getRequired("service_tier")
 
         /**
-         * Not supported with reasoning models `o3` and `o4-mini`.
+         * Omit `stop` for models that do not support stop sequences, including `gpt-6.3-astra` and
+         * `gpt-6-luna`.
          *
          * Up to 4 sequences where the API will stop generating further tokens. The returned text
          * will not contain the stop sequence. Returns empty if the JSON property is missing or
@@ -3516,6 +3524,9 @@ private constructor(
              * range of models with different capabilities, performance characteristics, and price
              * points. Refer to the [model guide](https://developers.openai.com/api/docs/models) to
              * browse and compare available models.
+             *
+             * For [audio input or output](https://developers.openai.com/api/docs/guides/audio), use
+             * `gpt-audio-1.5` with Chat Completions.
              */
             fun model(model: ChatModel) = model(JsonField.of(model))
 
@@ -3807,7 +3818,7 @@ private constructor(
              *
              * `["text"]`
              *
-             * The `gpt-4o-audio-preview` model can also be used to
+             * The `gpt-audio-1.5` model can also be used to
              * [generate audio](https://developers.openai.com/api/docs/guides/audio). To request
              * that this model generate both text and audio responses, you can use:
              *
@@ -4222,7 +4233,8 @@ private constructor(
             }
 
             /**
-             * Not supported with reasoning models `o3` and `o4-mini`.
+             * Omit `stop` for models that do not support stop sequences, including `gpt-6.3-astra`
+             * and `gpt-6-luna`.
              *
              * Up to 4 sequences where the API will stop generating further tokens. The returned
              * text will not contain the stop sequence.
@@ -8252,7 +8264,8 @@ private constructor(
     }
 
     /**
-     * Not supported with reasoning models `o3` and `o4-mini`.
+     * Omit `stop` for models that do not support stop sequences, including `gpt-6.3-astra` and
+     * `gpt-6-luna`.
      *
      * Up to 4 sequences where the API will stop generating further tokens. The returned text will
      * not contain the stop sequence.

@@ -9,7 +9,14 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Get status updates for a fine-tuning job. */
+/**
+ * This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned
+ * models can serve requests until their base model shuts down. See the
+ * [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+ *
+ * Get status updates for a fine-tuning job.
+ */
+@Deprecated("deprecated")
 class JobListEventsParams
 private constructor(
     private val fineTuningJobId: String?,

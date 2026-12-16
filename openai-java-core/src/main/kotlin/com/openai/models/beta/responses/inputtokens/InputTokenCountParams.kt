@@ -374,10 +374,10 @@ private constructor(
         }
 
         /**
-         * Model ID used to generate the response, like `gpt-4o` or `o3`. OpenAI offers a wide range
-         * of models with different capabilities, performance characteristics, and price points.
-         * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
-         * compare available models.
+         * Use the same model ID as in your Responses request. OpenAI offers a wide range of models
+         * with different capabilities, performance characteristics, and price points. Refer to the
+         * [model guide](https://developers.openai.com/api/docs/models) to browse and compare
+         * available models.
          */
         fun model(model: String?) = apply { body.model(model) }
 
@@ -475,7 +475,7 @@ private constructor(
         }
 
         /**
-         * **gpt-5 and o-series models only** Configuration options for
+         * Configuration options for
          * [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
          */
         fun reasoning(reasoning: Reasoning?) = apply { body.reasoning(reasoning) }
@@ -1018,10 +1018,10 @@ private constructor(
         fun instructionsOrThrow(): String = instructions.getRequired("instructions")
 
         /**
-         * Model ID used to generate the response, like `gpt-4o` or `o3`. OpenAI offers a wide range
-         * of models with different capabilities, performance characteristics, and price points.
-         * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
-         * compare available models. Returns empty if the JSON property is missing or null.
+         * Use the same model ID as in your Responses request. OpenAI offers a wide range of models
+         * with different capabilities, performance characteristics, and price points. Refer to the
+         * [model guide](https://developers.openai.com/api/docs/models) to browse and compare
+         * available models. Returns empty if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -1084,7 +1084,7 @@ private constructor(
             previousResponseId.getRequired("previous_response_id")
 
         /**
-         * **gpt-5 and o-series models only** Configuration options for
+         * Configuration options for
          * [reasoning models](https://developers.openai.com/api/docs/guides/reasoning). Returns
          * empty if the JSON property is missing or null.
          *
@@ -1476,10 +1476,10 @@ private constructor(
             }
 
             /**
-             * Model ID used to generate the response, like `gpt-4o` or `o3`. OpenAI offers a wide
-             * range of models with different capabilities, performance characteristics, and price
-             * points. Refer to the [model guide](https://developers.openai.com/api/docs/models) to
-             * browse and compare available models.
+             * Use the same model ID as in your Responses request. OpenAI offers a wide range of
+             * models with different capabilities, performance characteristics, and price points.
+             * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse
+             * and compare available models.
              */
             fun model(model: String?) = model(JsonField.ofNullable(model))
 
@@ -1579,7 +1579,7 @@ private constructor(
             }
 
             /**
-             * **gpt-5 and o-series models only** Configuration options for
+             * Configuration options for
              * [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
              */
             fun reasoning(reasoning: Reasoning?) = reasoning(JsonField.ofNullable(reasoning))
@@ -2653,7 +2653,7 @@ private constructor(
     }
 
     /**
-     * **gpt-5 and o-series models only** Configuration options for
+     * Configuration options for
      * [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
      */
     class Reasoning
@@ -2774,8 +2774,8 @@ private constructor(
          * A summary of the reasoning performed by the model. This can be useful for debugging and
          * understanding the model's reasoning process. One of `auto`, `concise`, or `detailed`.
          *
-         * `concise` is supported for `computer-use-preview` models and all reasoning models after
-         * `gpt-5`. Returns empty if the JSON property is missing or null.
+         * Summary formats vary by model. Use `auto` to select the most detailed supported summary.
+         * Returns empty if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -3013,8 +3013,8 @@ private constructor(
              * and understanding the model's reasoning process. One of `auto`, `concise`, or
              * `detailed`.
              *
-             * `concise` is supported for `computer-use-preview` models and all reasoning models
-             * after `gpt-5`.
+             * Summary formats vary by model. Use `auto` to select the most detailed supported
+             * summary.
              */
             fun summary(summary: Summary?) = summary(JsonField.ofNullable(summary))
 
@@ -4288,8 +4288,7 @@ private constructor(
          * A summary of the reasoning performed by the model. This can be useful for debugging and
          * understanding the model's reasoning process. One of `auto`, `concise`, or `detailed`.
          *
-         * `concise` is supported for `computer-use-preview` models and all reasoning models after
-         * `gpt-5`.
+         * Summary formats vary by model. Use `auto` to select the most detailed supported summary.
          */
         class Summary @JsonCreator private constructor(private val value: JsonField<String>) :
             Enum {
@@ -4503,8 +4502,6 @@ private constructor(
          *
          * The default format is `{ "type": "text" }` with no additional options.
          *
-         * **Not recommended for gpt-4o and newer models:**
-         *
          * Setting to `{ "type": "json_object" }` enables the older JSON mode, which ensures the
          * message the model generates is valid JSON. Using `json_schema` is preferred for models
          * that support it. Returns empty if the JSON property is missing or null.
@@ -4612,8 +4609,6 @@ private constructor(
              * [Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs).
              *
              * The default format is `{ "type": "text" }` with no additional options.
-             *
-             * **Not recommended for gpt-4o and newer models:**
              *
              * Setting to `{ "type": "json_object" }` enables the older JSON mode, which ensures the
              * message the model generates is valid JSON. Using `json_schema` is preferred for

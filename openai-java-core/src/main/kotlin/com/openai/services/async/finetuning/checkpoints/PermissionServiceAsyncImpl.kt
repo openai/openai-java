@@ -44,6 +44,7 @@ class PermissionServiceAsyncImpl internal constructor(private val clientOptions:
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): PermissionServiceAsync =
         PermissionServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
+    @Deprecated("deprecated")
     override fun create(
         params: PermissionCreateParams,
         requestOptions: RequestOptions,
@@ -63,6 +64,7 @@ class PermissionServiceAsyncImpl internal constructor(private val clientOptions:
             withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
         }
 
+    @Deprecated("deprecated")
     override fun list(
         params: PermissionListParams,
         requestOptions: RequestOptions,
@@ -72,6 +74,7 @@ class PermissionServiceAsyncImpl internal constructor(private val clientOptions:
             withRawResponse().list(params, requestOptions).thenApply { it.parse() }
         }
 
+    @Deprecated("deprecated")
     override fun delete(
         params: PermissionDeleteParams,
         requestOptions: RequestOptions,
@@ -97,6 +100,7 @@ class PermissionServiceAsyncImpl internal constructor(private val clientOptions:
         private val createHandler: Handler<PermissionCreatePageResponse> =
             jsonHandler<PermissionCreatePageResponse>(clientOptions.jsonMapper)
 
+        @Deprecated("deprecated")
         override fun create(
             params: PermissionCreateParams,
             requestOptions: RequestOptions,
@@ -203,6 +207,7 @@ class PermissionServiceAsyncImpl internal constructor(private val clientOptions:
         private val listHandler: Handler<PermissionListPageResponse> =
             jsonHandler<PermissionListPageResponse>(clientOptions.jsonMapper)
 
+        @Deprecated("deprecated")
         override fun list(
             params: PermissionListParams,
             requestOptions: RequestOptions,
@@ -259,6 +264,7 @@ class PermissionServiceAsyncImpl internal constructor(private val clientOptions:
         private val deleteHandler: Handler<PermissionDeleteResponse> =
             jsonHandler<PermissionDeleteResponse>(clientOptions.jsonMapper)
 
+        @Deprecated("deprecated")
         override fun delete(
             params: PermissionDeleteParams,
             requestOptions: RequestOptions,

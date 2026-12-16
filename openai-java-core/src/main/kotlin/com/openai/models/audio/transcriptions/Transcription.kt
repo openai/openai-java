@@ -88,9 +88,9 @@ private constructor(
     fun languagesOrThrow(): List<TranscriptionLanguage> = languages.getRequired("languages")
 
     /**
-     * The log probabilities of the tokens in the transcription. Only returned with the models
-     * `gpt-4o-transcribe` and `gpt-4o-mini-transcribe` if `logprobs` is added to the `include`
-     * array. Returns empty if the JSON property is missing or null.
+     * Token log probabilities for the transcription. Returned when `include` contains `logprobs`
+     * with `response_format=json` on `gpt-transcribe` or a supported legacy transcription model.
+     * Returns empty if the JSON property is missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
@@ -248,9 +248,9 @@ private constructor(
         }
 
         /**
-         * The log probabilities of the tokens in the transcription. Only returned with the models
-         * `gpt-4o-transcribe` and `gpt-4o-mini-transcribe` if `logprobs` is added to the `include`
-         * array.
+         * Token log probabilities for the transcription. Returned when `include` contains
+         * `logprobs` with `response_format=json` on `gpt-transcribe` or a supported legacy
+         * transcription model.
          */
         fun logprobs(logprobs: List<Logprob>) = logprobs(JsonField.of(logprobs))
 

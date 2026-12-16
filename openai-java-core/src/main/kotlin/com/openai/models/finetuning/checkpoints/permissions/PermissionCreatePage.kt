@@ -10,6 +10,7 @@ import com.openai.services.blocking.finetuning.checkpoints.PermissionService
 import java.util.Objects
 
 /** @see PermissionService.create */
+@Deprecated("deprecated")
 class PermissionCreatePage
 private constructor(
     private val service: PermissionService,

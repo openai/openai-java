@@ -30,7 +30,10 @@ interface TranscriptionServiceAsync {
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): TranscriptionServiceAsync
 
     /**
-     * Transcribes audio into the input language.
+     * Transcribes audio into the input language. Use `gpt-transcribe` for files. The legacy models
+     * used for diarization and timestamp examples are scheduled to
+     * [shut down on February 26, 2027](https://developers.openai.com/api/docs/deprecations). These
+     * formats require the indicated legacy models.
      *
      * Returns a transcription object in `json`, `diarized_json`, or `verbose_json` format, plain
      * text in `text`, `srt`, or `vtt` format, or a stream of transcript events. Supported formats
@@ -46,7 +49,10 @@ interface TranscriptionServiceAsync {
     ): CompletableFuture<TranscriptionCreateResponse>
 
     /**
-     * Transcribes audio into the input language.
+     * Transcribes audio into the input language. Use `gpt-transcribe` for files. The legacy models
+     * used for diarization and timestamp examples are scheduled to
+     * [shut down on February 26, 2027](https://developers.openai.com/api/docs/deprecations). These
+     * formats require the indicated legacy models.
      *
      * Returns a transcription object in `json`, `diarized_json`, or `verbose_json` format, plain
      * text in `text`, `srt`, or `vtt` format, or a stream of transcript events. Supported formats

@@ -153,8 +153,9 @@ private constructor(
     /**
      * Additional fields to include in server outputs.
      *
-     * `item.input_audio_transcription.logprobs`: Include logprobs for input audio transcription.
-     * Returns empty if the JSON property is missing or null.
+     * `item.input_audio_transcription.logprobs`: Include logprobs for input audio transcription on
+     * supported models. Omit this option with `gpt-live-transcribe`. Returns empty if the JSON
+     * property is missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
@@ -234,7 +235,7 @@ private constructor(
 
     /**
      * Whether the model may call multiple tools in parallel. Only supported by reasoning Realtime
-     * models such as `gpt-realtime-2`. Returns empty if the JSON property is missing or null.
+     * models such as `gpt-realtime-2.1`. Returns empty if the JSON property is missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
@@ -265,7 +266,7 @@ private constructor(
     @Deprecated("deprecated") fun promptOrThrow(): ResponsePrompt = prompt.getRequired("prompt")
 
     /**
-     * Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`. Returns empty
+     * Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`. Returns empty
      * if the JSON property is missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
@@ -579,8 +580,8 @@ private constructor(
         /**
          * Additional fields to include in server outputs.
          *
-         * `item.input_audio_transcription.logprobs`: Include logprobs for input audio
-         * transcription.
+         * `item.input_audio_transcription.logprobs`: Include logprobs for input audio transcription
+         * on supported models. Omit this option with `gpt-live-transcribe`.
          */
         fun include(include: List<Include>) = include(JsonField.of(include))
 
@@ -708,7 +709,7 @@ private constructor(
 
         /**
          * Whether the model may call multiple tools in parallel. Only supported by reasoning
-         * Realtime models such as `gpt-realtime-2`.
+         * Realtime models such as `gpt-realtime-2.1`.
          */
         fun parallelToolCalls(parallelToolCalls: Boolean) =
             parallelToolCalls(JsonField.of(parallelToolCalls))
@@ -748,7 +749,7 @@ private constructor(
         @Deprecated("deprecated")
         fun prompt(prompt: JsonField<ResponsePrompt>) = apply { this.prompt = prompt }
 
-        /** Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`. */
+        /** Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`. */
         fun reasoning(reasoning: RealtimeReasoning) = reasoning(JsonField.of(reasoning))
 
         /**
@@ -1405,7 +1406,11 @@ private constructor(
 
             @JvmField val GPT_REALTIME_1_5 = of("gpt-realtime-1.5")
 
-            @JvmField val GPT_REALTIME_2 = of("gpt-realtime-2")
+            @Deprecated(
+                "Announced shutdown date: 2027-06-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_REALTIME_2 = of("gpt-realtime-2")
 
             @JvmField val GPT_REALTIME_2_1 = of("gpt-realtime-2.1")
 
@@ -1417,19 +1422,39 @@ private constructor(
             @JvmField
             val GPT_REALTIME_2025_08_28 = of("gpt-realtime-2025-08-28")
 
-            @JvmField val GPT_4O_REALTIME_PREVIEW = of("gpt-4o-realtime-preview")
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_4O_REALTIME_PREVIEW = of("gpt-4o-realtime-preview")
 
+            @Deprecated(
+                "Announced shutdown date: 2025-10-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             @JvmField
             val GPT_4O_REALTIME_PREVIEW_2024_10_01 = of("gpt-4o-realtime-preview-2024-10-01")
 
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             @JvmField
             val GPT_4O_REALTIME_PREVIEW_2024_12_17 = of("gpt-4o-realtime-preview-2024-12-17")
 
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             @JvmField
             val GPT_4O_REALTIME_PREVIEW_2025_06_03 = of("gpt-4o-realtime-preview-2025-06-03")
 
-            @JvmField val GPT_4O_MINI_REALTIME_PREVIEW = of("gpt-4o-mini-realtime-preview")
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_4O_MINI_REALTIME_PREVIEW = of("gpt-4o-mini-realtime-preview")
 
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             @JvmField
             val GPT_4O_MINI_REALTIME_PREVIEW_2024_12_17 =
                 of("gpt-4o-mini-realtime-preview-2024-12-17")
@@ -1440,7 +1465,11 @@ private constructor(
             @JvmField
             val GPT_REALTIME_MINI = of("gpt-realtime-mini")
 
-            @JvmField val GPT_REALTIME_MINI_2025_10_06 = of("gpt-realtime-mini-2025-10-06")
+            @Deprecated(
+                "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_REALTIME_MINI_2025_10_06 = of("gpt-realtime-mini-2025-10-06")
 
             @Deprecated(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -1456,7 +1485,11 @@ private constructor(
             @JvmField
             val GPT_AUDIO_MINI = of("gpt-audio-mini")
 
-            @JvmField val GPT_AUDIO_MINI_2025_10_06 = of("gpt-audio-mini-2025-10-06")
+            @Deprecated(
+                "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_AUDIO_MINI_2025_10_06 = of("gpt-audio-mini-2025-10-06")
 
             @Deprecated(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -1474,6 +1507,9 @@ private constructor(
             )
             GPT_REALTIME,
             GPT_REALTIME_1_5,
+            @Deprecated(
+                "Announced shutdown date: 2027-06-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_REALTIME_2,
             GPT_REALTIME_2_1,
             GPT_REALTIME_2_1_MINI,
@@ -1481,16 +1517,37 @@ private constructor(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             GPT_REALTIME_2025_08_28,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW,
+            @Deprecated(
+                "Announced shutdown date: 2025-10-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW_2024_10_01,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW_2024_12_17,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW_2025_06_03,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_MINI_REALTIME_PREVIEW,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_MINI_REALTIME_PREVIEW_2024_12_17,
             @Deprecated(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             GPT_REALTIME_MINI,
+            @Deprecated(
+                "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_REALTIME_MINI_2025_10_06,
             @Deprecated(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -1501,6 +1558,9 @@ private constructor(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             GPT_AUDIO_MINI,
+            @Deprecated(
+                "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_AUDIO_MINI_2025_10_06,
             @Deprecated(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -1523,6 +1583,9 @@ private constructor(
             )
             GPT_REALTIME,
             GPT_REALTIME_1_5,
+            @Deprecated(
+                "Announced shutdown date: 2027-06-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_REALTIME_2,
             GPT_REALTIME_2_1,
             GPT_REALTIME_2_1_MINI,
@@ -1530,16 +1593,37 @@ private constructor(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             GPT_REALTIME_2025_08_28,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW,
+            @Deprecated(
+                "Announced shutdown date: 2025-10-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW_2024_10_01,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW_2024_12_17,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW_2025_06_03,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_MINI_REALTIME_PREVIEW,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_MINI_REALTIME_PREVIEW_2024_12_17,
             @Deprecated(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             GPT_REALTIME_MINI,
+            @Deprecated(
+                "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_REALTIME_MINI_2025_10_06,
             @Deprecated(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -1550,6 +1634,9 @@ private constructor(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             GPT_AUDIO_MINI,
+            @Deprecated(
+                "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_AUDIO_MINI_2025_10_06,
             @Deprecated(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."

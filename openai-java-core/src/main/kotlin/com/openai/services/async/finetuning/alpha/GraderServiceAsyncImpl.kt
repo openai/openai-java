@@ -36,6 +36,7 @@ class GraderServiceAsyncImpl internal constructor(private val clientOptions: Cli
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): GraderServiceAsync =
         GraderServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
+    @Deprecated("deprecated")
     override fun run(
         params: GraderRunParams,
         requestOptions: RequestOptions,
@@ -45,6 +46,7 @@ class GraderServiceAsyncImpl internal constructor(private val clientOptions: Cli
             withRawResponse().run(params, requestOptions).thenApply { it.parse() }
         }
 
+    @Deprecated("deprecated")
     override fun validate(
         params: GraderValidateParams,
         requestOptions: RequestOptions,
@@ -70,6 +72,7 @@ class GraderServiceAsyncImpl internal constructor(private val clientOptions: Cli
         private val runHandler: Handler<GraderRunResponse> =
             jsonHandler<GraderRunResponse>(clientOptions.jsonMapper)
 
+        @Deprecated("deprecated")
         override fun run(
             params: GraderRunParams,
             requestOptions: RequestOptions,
@@ -111,6 +114,7 @@ class GraderServiceAsyncImpl internal constructor(private val clientOptions: Cli
         private val validateHandler: Handler<GraderValidateResponse> =
             jsonHandler<GraderValidateResponse>(clientOptions.jsonMapper)
 
+        @Deprecated("deprecated")
         override fun validate(
             params: GraderValidateParams,
             requestOptions: RequestOptions,

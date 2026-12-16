@@ -29,9 +29,9 @@ interface TranslationServiceAsync {
      * Translates audio into English.
      *
      * This endpoint supports only `whisper-1`. The endpoint and model are deprecated and scheduled
-     * to shut down on February 26, 2027. Migrate to `/v1/realtime/translations`, which requires a
-     * separate integration. See the
-     * [deprecation schedule](https://developers.openai.com/api/docs/deprecations) for details.
+     * to shut down on February 26, 2027. Migrate to `/v1/realtime/translations` with
+     * `gpt-realtime-translate` for streaming translation. This requires a separate integration. See
+     * the [deprecation schedule](https://developers.openai.com/api/docs/deprecations) for details.
      */
     @Deprecated("deprecated")
     fun create(params: TranslationCreateParams): CompletableFuture<TranslationCreateResponse> =

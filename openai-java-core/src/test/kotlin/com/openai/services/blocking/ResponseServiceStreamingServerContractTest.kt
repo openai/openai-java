@@ -70,7 +70,7 @@ internal class ResponseServiceStreamingServerContractTest {
                             .putAdditionalProperty("foo", JsonValue.from("string"))
                             .build()
                     )
-                    .model("gpt-6.3-astra")
+                    .model("gpt-6.2-sol")
                     .moderation(
                         ResponseCreateParams.Moderation.builder()
                             .model("model")

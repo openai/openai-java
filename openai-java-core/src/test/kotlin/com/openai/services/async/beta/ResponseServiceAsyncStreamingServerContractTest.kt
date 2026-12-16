@@ -68,7 +68,7 @@ internal class ResponseServiceAsyncStreamingServerContractTest {
                             .putAdditionalProperty("foo", JsonValue.from("string"))
                             .build()
                     )
-                    .model(ResponseCreateParams.Model.GPT_6_3_ASTRA)
+                    .model(ResponseCreateParams.Model.GPT_6_2_SOL)
                     .moderation(
                         ResponseCreateParams.Moderation.builder()
                             .model("model")

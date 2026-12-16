@@ -52,8 +52,7 @@ internal class ModelServiceAsyncTest {
                 .build()
         val modelServiceAsync = client.models()
 
-        val modelDeletedFuture =
-            modelServiceAsync.delete("ft:gpt-4.1-mini-2025-04-14:acemeco:suffix:abc123")
+        val modelDeletedFuture = modelServiceAsync.delete("YOUR_FINE_TUNED_MODEL_ID")
 
         val modelDeleted = modelDeletedFuture.get()
         modelDeleted.validate()

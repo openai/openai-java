@@ -408,8 +408,8 @@ private constructor(
     fun tracingOrThrow(): Tracing = tracing.getRequired("tracing")
 
     /**
-     * Configuration for turn detection, ether Server VAD or Semantic VAD. This can be set to `null`
-     * to turn off, in which case the client must manually trigger model response.
+     * Configuration for turn detection, either Server VAD or Semantic VAD. This can be set to
+     * `null` to turn off, in which case the client must manually trigger model response.
      *
      * Server VAD means that the model will detect the start and end of speech based on audio volume
      * and respond at the end of user speech.
@@ -420,8 +420,9 @@ private constructor(
      * score a low probability of turn end and wait longer for the user to continue speaking. This
      * can be useful for more natural conversations, but may have a higher latency.
      *
-     * For `gpt-realtime-whisper` transcription sessions, turn detection must be set to `null`; VAD
-     * is not supported. Returns empty if the JSON property is missing or null.
+     * For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn detection
+     * must be set to `null`. These models do not support VAD. Returns empty if the JSON property is
+     * missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
@@ -1096,7 +1097,7 @@ private constructor(
             tracing(Tracing.ofConfiguration(configuration))
 
         /**
-         * Configuration for turn detection, ether Server VAD or Semantic VAD. This can be set to
+         * Configuration for turn detection, either Server VAD or Semantic VAD. This can be set to
          * `null` to turn off, in which case the client must manually trigger model response.
          *
          * Server VAD means that the model will detect the start and end of speech based on audio
@@ -1109,8 +1110,8 @@ private constructor(
          * speaking. This can be useful for more natural conversations, but may have a higher
          * latency.
          *
-         * For `gpt-realtime-whisper` transcription sessions, turn detection must be set to `null`;
-         * VAD is not supported.
+         * For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn
+         * detection must be set to `null`. These models do not support VAD.
          */
         fun turnDetection(turnDetection: TurnDetection?) =
             turnDetection(JsonField.ofNullable(turnDetection))
@@ -2143,19 +2144,39 @@ private constructor(
             @JvmField
             val GPT_REALTIME_2025_08_28 = of("gpt-realtime-2025-08-28")
 
-            @JvmField val GPT_4O_REALTIME_PREVIEW = of("gpt-4o-realtime-preview")
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_4O_REALTIME_PREVIEW = of("gpt-4o-realtime-preview")
 
+            @Deprecated(
+                "Announced shutdown date: 2025-10-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             @JvmField
             val GPT_4O_REALTIME_PREVIEW_2024_10_01 = of("gpt-4o-realtime-preview-2024-10-01")
 
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             @JvmField
             val GPT_4O_REALTIME_PREVIEW_2024_12_17 = of("gpt-4o-realtime-preview-2024-12-17")
 
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             @JvmField
             val GPT_4O_REALTIME_PREVIEW_2025_06_03 = of("gpt-4o-realtime-preview-2025-06-03")
 
-            @JvmField val GPT_4O_MINI_REALTIME_PREVIEW = of("gpt-4o-mini-realtime-preview")
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_4O_MINI_REALTIME_PREVIEW = of("gpt-4o-mini-realtime-preview")
 
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             @JvmField
             val GPT_4O_MINI_REALTIME_PREVIEW_2024_12_17 =
                 of("gpt-4o-mini-realtime-preview-2024-12-17")
@@ -2166,7 +2187,11 @@ private constructor(
             @JvmField
             val GPT_REALTIME_MINI = of("gpt-realtime-mini")
 
-            @JvmField val GPT_REALTIME_MINI_2025_10_06 = of("gpt-realtime-mini-2025-10-06")
+            @Deprecated(
+                "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_REALTIME_MINI_2025_10_06 = of("gpt-realtime-mini-2025-10-06")
 
             @Deprecated(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -2182,7 +2207,11 @@ private constructor(
             @JvmField
             val GPT_AUDIO_MINI = of("gpt-audio-mini")
 
-            @JvmField val GPT_AUDIO_MINI_2025_10_06 = of("gpt-audio-mini-2025-10-06")
+            @Deprecated(
+                "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_AUDIO_MINI_2025_10_06 = of("gpt-audio-mini-2025-10-06")
 
             @Deprecated(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -2204,16 +2233,37 @@ private constructor(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             GPT_REALTIME_2025_08_28,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW,
+            @Deprecated(
+                "Announced shutdown date: 2025-10-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW_2024_10_01,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW_2024_12_17,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW_2025_06_03,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_MINI_REALTIME_PREVIEW,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_MINI_REALTIME_PREVIEW_2024_12_17,
             @Deprecated(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             GPT_REALTIME_MINI,
+            @Deprecated(
+                "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_REALTIME_MINI_2025_10_06,
             @Deprecated(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -2224,6 +2274,9 @@ private constructor(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             GPT_AUDIO_MINI,
+            @Deprecated(
+                "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_AUDIO_MINI_2025_10_06,
             @Deprecated(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -2250,16 +2303,37 @@ private constructor(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             GPT_REALTIME_2025_08_28,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW,
+            @Deprecated(
+                "Announced shutdown date: 2025-10-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW_2024_10_01,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW_2024_12_17,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW_2025_06_03,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_MINI_REALTIME_PREVIEW,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_MINI_REALTIME_PREVIEW_2024_12_17,
             @Deprecated(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             GPT_REALTIME_MINI,
+            @Deprecated(
+                "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_REALTIME_MINI_2025_10_06,
             @Deprecated(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -2270,6 +2344,9 @@ private constructor(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             GPT_AUDIO_MINI,
+            @Deprecated(
+                "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_AUDIO_MINI_2025_10_06,
             @Deprecated(
                 "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -3204,8 +3281,8 @@ private constructor(
     }
 
     /**
-     * Configuration for turn detection, ether Server VAD or Semantic VAD. This can be set to `null`
-     * to turn off, in which case the client must manually trigger model response.
+     * Configuration for turn detection, either Server VAD or Semantic VAD. This can be set to
+     * `null` to turn off, in which case the client must manually trigger model response.
      *
      * Server VAD means that the model will detect the start and end of speech based on audio volume
      * and respond at the end of user speech.
@@ -3216,8 +3293,8 @@ private constructor(
      * score a low probability of turn end and wait longer for the user to continue speaking. This
      * can be useful for more natural conversations, but may have a higher latency.
      *
-     * For `gpt-realtime-whisper` transcription sessions, turn detection must be set to `null`; VAD
-     * is not supported.
+     * For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn detection
+     * must be set to `null`. These models do not support VAD.
      */
     @JsonDeserialize(using = TurnDetection.Deserializer::class)
     @JsonSerialize(using = TurnDetection.Serializer::class)

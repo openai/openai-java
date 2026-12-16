@@ -71,7 +71,7 @@ internal class ResponseServiceTest {
                             .putAdditionalProperty("foo", JsonValue.from("string"))
                             .build()
                     )
-                    .model(ResponseCreateParams.Model.GPT_6_3_ASTRA)
+                    .model(ResponseCreateParams.Model.GPT_6_2_SOL)
                     .moderation(
                         ResponseCreateParams.Moderation.builder()
                             .model("model")
@@ -279,7 +279,7 @@ internal class ResponseServiceTest {
             responseService.compact(
                 ResponseCompactParams.builder()
                     .addBeta(ResponseCompactParams.Beta.RESPONSES_MULTI_AGENT_V1)
-                    .model(ResponseCompactParams.Model.GPT_6_ASTRA)
+                    .model(ResponseCompactParams.Model.GPT_6_3_ASTRA)
                     .image(
                         ResponseCompactParams.Image.builder()
                             .contextCompression(ResponseCompactParams.Image.ContextCompression.AUTO)

@@ -9,20 +9,14 @@ internal class ModelDeleteParamsTest {
 
     @Test
     fun create() {
-        ModelDeleteParams.builder()
-            .model("ft:gpt-4.1-mini-2025-04-14:acemeco:suffix:abc123")
-            .build()
+        ModelDeleteParams.builder().model("YOUR_FINE_TUNED_MODEL_ID").build()
     }
 
     @Test
     fun pathParams() {
-        val params =
-            ModelDeleteParams.builder()
-                .model("ft:gpt-4.1-mini-2025-04-14:acemeco:suffix:abc123")
-                .build()
+        val params = ModelDeleteParams.builder().model("YOUR_FINE_TUNED_MODEL_ID").build()
 
-        assertThat(params._pathParam(0))
-            .isEqualTo("ft:gpt-4.1-mini-2025-04-14:acemeco:suffix:abc123")
+        assertThat(params._pathParam(0)).isEqualTo("YOUR_FINE_TUNED_MODEL_ID")
         // out-of-bound path param
         assertThat(params._pathParam(1)).isEqualTo("")
     }

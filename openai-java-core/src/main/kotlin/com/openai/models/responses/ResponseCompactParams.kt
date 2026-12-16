@@ -272,11 +272,8 @@ private constructor(
          * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
          * compare available models.
          *
-         * The Daybreak Blue and Daybreak Red latest aliases are deprecated. For organizations with
-         * an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit
-         * model ID available to your project. For response creation requests, choose an
-         * access_programs.cyber value compatible with the model and your approved access. See
-         * https://developers.openai.com/api/docs/guides/daybreak.
+         * For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an explicit
+         * model ID approved for your project.
          */
         fun model(model: Model?) = apply { body.model(model) }
 
@@ -903,12 +900,9 @@ private constructor(
          * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
          * compare available models.
          *
-         * The Daybreak Blue and Daybreak Red latest aliases are deprecated. For organizations with
-         * an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit
-         * model ID available to your project. For response creation requests, choose an
-         * access_programs.cyber value compatible with the model and your approved access. See
-         * https://developers.openai.com/api/docs/guides/daybreak. The schema requires this
-         * property. Returns empty if the JSON property is missing or null.
+         * For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an explicit
+         * model ID approved for your project. The schema requires this property. Returns empty if
+         * the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -1316,11 +1310,8 @@ private constructor(
              * points. Refer to the [model guide](https://developers.openai.com/api/docs/models) to
              * browse and compare available models.
              *
-             * The Daybreak Blue and Daybreak Red latest aliases are deprecated. For organizations
-             * with an approved exception, retirement is scheduled for 2026-12-14. Use a supported
-             * explicit model ID available to your project. For response creation requests, choose
-             * an access_programs.cyber value compatible with the model and your approved access.
-             * See https://developers.openai.com/api/docs/guides/daybreak.
+             * For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+             * explicit model ID approved for your project.
              */
             fun model(model: Model?) = model(JsonField.ofNullable(model))
 
@@ -1913,11 +1904,8 @@ private constructor(
      * the [model guide](https://developers.openai.com/api/docs/models) to browse and compare
      * available models.
      *
-     * The Daybreak Blue and Daybreak Red latest aliases are deprecated. For organizations with an
-     * approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit model ID
-     * available to your project. For response creation requests, choose an access_programs.cyber
-     * value compatible with the model and your approved access. See
-     * https://developers.openai.com/api/docs/guides/daybreak.
+     * For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an explicit model
+     * ID approved for your project.
      */
     class Model @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
@@ -2480,13 +2468,13 @@ private constructor(
             val GPT_5_1_CODEX_MAX = of("gpt-5.1-codex-max")
 
             @Deprecated(
-                "The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated. For organizations with an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit model ID available to your project. For response creation requests, choose an access_programs.cyber value compatible with the model and your approved access. See https://developers.openai.com/api/docs/guides/daybreak."
+                "This alias retired on December 14, 2026 for organizations with an approved exception. Use an explicit model ID approved for your project. For response creation requests, choose an `access_programs.cyber` value compatible with the model and your access. See https://developers.openai.com/api/docs/guides/daybreak."
             )
             @JvmField
             val GPT_DAYBREAK_BLUE_LATEST = of("gpt-daybreak-blue-latest")
 
             @Deprecated(
-                "The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated. For organizations with an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit model ID available to your project. For response creation requests, choose an access_programs.cyber value compatible with the model and your approved access. See https://developers.openai.com/api/docs/guides/daybreak."
+                "This alias retired on December 14, 2026 for organizations with an approved exception. Use an explicit model ID approved for your project. For response creation requests, choose an `access_programs.cyber` value compatible with the model and your access. See https://developers.openai.com/api/docs/guides/daybreak."
             )
             @JvmField
             val GPT_DAYBREAK_RED_LATEST = of("gpt-daybreak-red-latest")
@@ -2878,11 +2866,11 @@ private constructor(
             )
             GPT_5_1_CODEX_MAX,
             @Deprecated(
-                "The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated. For organizations with an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit model ID available to your project. For response creation requests, choose an access_programs.cyber value compatible with the model and your approved access. See https://developers.openai.com/api/docs/guides/daybreak."
+                "This alias retired on December 14, 2026 for organizations with an approved exception. Use an explicit model ID approved for your project. For response creation requests, choose an `access_programs.cyber` value compatible with the model and your access. See https://developers.openai.com/api/docs/guides/daybreak."
             )
             GPT_DAYBREAK_BLUE_LATEST,
             @Deprecated(
-                "The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated. For organizations with an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit model ID available to your project. For response creation requests, choose an access_programs.cyber value compatible with the model and your approved access. See https://developers.openai.com/api/docs/guides/daybreak."
+                "This alias retired on December 14, 2026 for organizations with an approved exception. Use an explicit model ID approved for your project. For response creation requests, choose an `access_programs.cyber` value compatible with the model and your access. See https://developers.openai.com/api/docs/guides/daybreak."
             )
             GPT_DAYBREAK_RED_LATEST,
             GPT_5_6_CYBER,
@@ -3266,11 +3254,11 @@ private constructor(
             )
             GPT_5_1_CODEX_MAX,
             @Deprecated(
-                "The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated. For organizations with an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit model ID available to your project. For response creation requests, choose an access_programs.cyber value compatible with the model and your approved access. See https://developers.openai.com/api/docs/guides/daybreak."
+                "This alias retired on December 14, 2026 for organizations with an approved exception. Use an explicit model ID approved for your project. For response creation requests, choose an `access_programs.cyber` value compatible with the model and your access. See https://developers.openai.com/api/docs/guides/daybreak."
             )
             GPT_DAYBREAK_BLUE_LATEST,
             @Deprecated(
-                "The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated. For organizations with an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit model ID available to your project. For response creation requests, choose an access_programs.cyber value compatible with the model and your approved access. See https://developers.openai.com/api/docs/guides/daybreak."
+                "This alias retired on December 14, 2026 for organizations with an approved exception. Use an explicit model ID approved for your project. For response creation requests, choose an `access_programs.cyber` value compatible with the model and your access. See https://developers.openai.com/api/docs/guides/daybreak."
             )
             GPT_DAYBREAK_RED_LATEST,
             GPT_5_6_CYBER,

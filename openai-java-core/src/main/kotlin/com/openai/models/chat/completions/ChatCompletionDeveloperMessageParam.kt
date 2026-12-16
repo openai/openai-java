@@ -32,7 +32,7 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * Developer-provided instructions that the model should follow, regardless of messages sent by the
- * user. With o1 models and newer, `developer` messages replace the previous `system` messages.
+ * user. On current reasoning models, `developer` messages replace `system` messages.
  */
 class ChatCompletionDeveloperMessageParam
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)

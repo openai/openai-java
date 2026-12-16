@@ -18,7 +18,7 @@ internal class AudioTranscriptionTest {
                 .addKeyword("string")
                 .language("language")
                 .addLanguage("string")
-                .model(AudioTranscription.Model.WHISPER_1)
+                .model(AudioTranscription.Model.GPT_LIVE_TRANSCRIBE)
                 .prompt("prompt")
                 .build()
 
@@ -26,7 +26,8 @@ internal class AudioTranscriptionTest {
         assertThat(audioTranscription.keywords().getOrNull()).containsExactly("string")
         assertThat(audioTranscription.language()).contains("language")
         assertThat(audioTranscription.languages().getOrNull()).containsExactly("string")
-        assertThat(audioTranscription.model()).contains(AudioTranscription.Model.WHISPER_1)
+        assertThat(audioTranscription.model())
+            .contains(AudioTranscription.Model.GPT_LIVE_TRANSCRIBE)
         assertThat(audioTranscription.prompt()).contains("prompt")
 
         val jsonMapper = jsonMapper()

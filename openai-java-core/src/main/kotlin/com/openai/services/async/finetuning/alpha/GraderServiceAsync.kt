@@ -27,21 +27,37 @@ interface GraderServiceAsync {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): GraderServiceAsync
 
-    /** Run a grader. */
+    /**
+     * This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned
+     * models can serve requests until their base model shuts down. See the
+     * [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+     *
+     * Run a grader.
+     */
+    @Deprecated("deprecated")
     fun run(params: GraderRunParams): CompletableFuture<GraderRunResponse> =
         run(params, RequestOptions.none())
 
     /** @see run */
+    @Deprecated("deprecated")
     fun run(
         params: GraderRunParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<GraderRunResponse>
 
-    /** Validate a grader. */
+    /**
+     * This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned
+     * models can serve requests until their base model shuts down. See the
+     * [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+     *
+     * Validate a grader.
+     */
+    @Deprecated("deprecated")
     fun validate(params: GraderValidateParams): CompletableFuture<GraderValidateResponse> =
         validate(params, RequestOptions.none())
 
     /** @see validate */
+    @Deprecated("deprecated")
     fun validate(
         params: GraderValidateParams,
         requestOptions: RequestOptions = RequestOptions.none(),
@@ -65,10 +81,12 @@ interface GraderServiceAsync {
          * Returns a raw HTTP response for `post /fine_tuning/alpha/graders/run`, but is otherwise
          * the same as [GraderServiceAsync.run].
          */
+        @Deprecated("deprecated")
         fun run(params: GraderRunParams): CompletableFuture<HttpResponseFor<GraderRunResponse>> =
             run(params, RequestOptions.none())
 
         /** @see run */
+        @Deprecated("deprecated")
         fun run(
             params: GraderRunParams,
             requestOptions: RequestOptions = RequestOptions.none(),
@@ -78,12 +96,14 @@ interface GraderServiceAsync {
          * Returns a raw HTTP response for `post /fine_tuning/alpha/graders/validate`, but is
          * otherwise the same as [GraderServiceAsync.validate].
          */
+        @Deprecated("deprecated")
         fun validate(
             params: GraderValidateParams
         ): CompletableFuture<HttpResponseFor<GraderValidateResponse>> =
             validate(params, RequestOptions.none())
 
         /** @see validate */
+        @Deprecated("deprecated")
         fun validate(
             params: GraderValidateParams,
             requestOptions: RequestOptions = RequestOptions.none(),

@@ -11,6 +11,7 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executor
 
 /** @see CheckpointServiceAsync.list */
+@Deprecated("deprecated")
 class CheckpointListPageAsync
 private constructor(
     private val service: CheckpointServiceAsync,

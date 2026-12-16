@@ -80,8 +80,9 @@ private constructor(
     /**
      * Additional fields to include in server outputs.
      *
-     * `item.input_audio_transcription.logprobs`: Include logprobs for input audio transcription.
-     * Returns empty if the JSON property is missing or null.
+     * `item.input_audio_transcription.logprobs`: Include logprobs for input audio transcription on
+     * supported models. Omit this option with `gpt-live-transcribe`. Returns empty if the JSON
+     * property is missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
@@ -198,8 +199,8 @@ private constructor(
         /**
          * Additional fields to include in server outputs.
          *
-         * `item.input_audio_transcription.logprobs`: Include logprobs for input audio
-         * transcription.
+         * `item.input_audio_transcription.logprobs`: Include logprobs for input audio transcription
+         * on supported models. Omit this option with `gpt-live-transcribe`.
          */
         fun include(include: List<Include>) = include(JsonField.of(include))
 
