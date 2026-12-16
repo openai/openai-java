@@ -71,7 +71,7 @@ internal class ResponseServiceAsyncTest {
                             .putAdditionalProperty("foo", JsonValue.from("string"))
                             .build()
                     )
-                    .model("gpt-6.3-astra")
+                    .model("gpt-6.2-sol")
                     .moderation(
                         ResponseCreateParams.Moderation.builder()
                             .model("model")
@@ -259,7 +259,7 @@ internal class ResponseServiceAsyncTest {
         val compactedResponseFuture =
             responseServiceAsync.compact(
                 ResponseCompactParams.builder()
-                    .model(ResponseCompactParams.Model.GPT_6_ASTRA)
+                    .model(ResponseCompactParams.Model.GPT_6_3_ASTRA)
                     .image(
                         ResponseCompactParams.Image.builder()
                             .contextCompression(ResponseCompactParams.Image.ContextCompression.AUTO)

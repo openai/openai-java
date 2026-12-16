@@ -50,7 +50,7 @@ internal class ModelServiceTest {
                 .build()
         val modelService = client.models()
 
-        val modelDeleted = modelService.delete("ft:gpt-4.1-mini-2025-04-14:acemeco:suffix:abc123")
+        val modelDeleted = modelService.delete("YOUR_FINE_TUNED_MODEL_ID")
 
         modelDeleted.validate()
     }

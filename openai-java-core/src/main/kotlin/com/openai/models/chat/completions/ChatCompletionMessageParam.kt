@@ -20,7 +20,7 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * Developer-provided instructions that the model should follow, regardless of messages sent by the
- * user. With o1 models and newer, `developer` messages replace the previous `system` messages.
+ * user. On current reasoning models, `developer` messages replace `system` messages.
  */
 @JsonDeserialize(using = ChatCompletionMessageParam.Deserializer::class)
 @JsonSerialize(using = ChatCompletionMessageParam.Serializer::class)
@@ -37,14 +37,13 @@ private constructor(
 
     /**
      * Developer-provided instructions that the model should follow, regardless of messages sent by
-     * the user. With o1 models and newer, `developer` messages replace the previous `system`
-     * messages.
+     * the user. On current reasoning models, `developer` messages replace `system` messages.
      */
     fun developer(): Optional<ChatCompletionDeveloperMessageParam> = Optional.ofNullable(developer)
 
     /**
      * Developer-provided instructions that the model should follow, regardless of messages sent by
-     * the user. With o1 models and newer, use `developer` messages for this purpose instead.
+     * the user. Use `developer` messages for instructions on current reasoning models.
      */
     fun system(): Optional<ChatCompletionSystemMessageParam> = Optional.ofNullable(system)
 
@@ -73,14 +72,13 @@ private constructor(
 
     /**
      * Developer-provided instructions that the model should follow, regardless of messages sent by
-     * the user. With o1 models and newer, `developer` messages replace the previous `system`
-     * messages.
+     * the user. On current reasoning models, `developer` messages replace `system` messages.
      */
     fun asDeveloper(): ChatCompletionDeveloperMessageParam = developer.getOrThrow("developer")
 
     /**
      * Developer-provided instructions that the model should follow, regardless of messages sent by
-     * the user. With o1 models and newer, use `developer` messages for this purpose instead.
+     * the user. Use `developer` messages for instructions on current reasoning models.
      */
     fun asSystem(): ChatCompletionSystemMessageParam = system.getOrThrow("system")
 
@@ -268,8 +266,7 @@ private constructor(
 
         /**
          * Developer-provided instructions that the model should follow, regardless of messages sent
-         * by the user. With o1 models and newer, `developer` messages replace the previous `system`
-         * messages.
+         * by the user. On current reasoning models, `developer` messages replace `system` messages.
          */
         @JvmStatic
         fun ofDeveloper(developer: ChatCompletionDeveloperMessageParam) =
@@ -277,7 +274,7 @@ private constructor(
 
         /**
          * Developer-provided instructions that the model should follow, regardless of messages sent
-         * by the user. With o1 models and newer, use `developer` messages for this purpose instead.
+         * by the user. Use `developer` messages for instructions on current reasoning models.
          */
         @JvmStatic
         fun ofSystem(system: ChatCompletionSystemMessageParam) =
@@ -309,15 +306,14 @@ private constructor(
 
         /**
          * Developer-provided instructions that the model should follow, regardless of messages sent
-         * by the user. With o1 models and newer, `developer` messages replace the previous `system`
-         * messages.
+         * by the user. On current reasoning models, `developer` messages replace `system` messages.
          */
         fun visitDeveloper(developer: ChatCompletionDeveloperMessageParam): T =
             unknown(JsonValue.from(developer))
 
         /**
          * Developer-provided instructions that the model should follow, regardless of messages sent
-         * by the user. With o1 models and newer, use `developer` messages for this purpose instead.
+         * by the user. Use `developer` messages for instructions on current reasoning models.
          */
         fun visitSystem(system: ChatCompletionSystemMessageParam): T =
             unknown(JsonValue.from(system))

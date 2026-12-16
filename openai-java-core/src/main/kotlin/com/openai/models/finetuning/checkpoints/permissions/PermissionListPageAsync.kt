@@ -12,6 +12,7 @@ import java.util.concurrent.Executor
 import kotlin.jvm.optionals.getOrNull
 
 /** @see PermissionServiceAsync.list */
+@Deprecated("deprecated")
 class PermissionListPageAsync
 private constructor(
     private val service: PermissionServiceAsync,

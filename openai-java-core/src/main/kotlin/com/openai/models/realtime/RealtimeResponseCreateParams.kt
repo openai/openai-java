@@ -220,7 +220,7 @@ private constructor(
 
     /**
      * Whether the model may call multiple tools in parallel. Only supported by reasoning Realtime
-     * models such as `gpt-realtime-2`. Returns empty if the JSON property is missing or null.
+     * models such as `gpt-realtime-2.1`. Returns empty if the JSON property is missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
@@ -251,7 +251,7 @@ private constructor(
     @Deprecated("deprecated") fun promptOrThrow(): ResponsePrompt = prompt.getRequired("prompt")
 
     /**
-     * Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`. Returns empty
+     * Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`. Returns empty
      * if the JSON property is missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
@@ -754,7 +754,7 @@ private constructor(
 
         /**
          * Whether the model may call multiple tools in parallel. Only supported by reasoning
-         * Realtime models such as `gpt-realtime-2`.
+         * Realtime models such as `gpt-realtime-2.1`.
          */
         fun parallelToolCalls(parallelToolCalls: Boolean) =
             parallelToolCalls(JsonField.of(parallelToolCalls))
@@ -794,7 +794,7 @@ private constructor(
         @Deprecated("deprecated")
         fun prompt(prompt: JsonField<ResponsePrompt>) = apply { this.prompt = prompt }
 
-        /** Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`. */
+        /** Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`. */
         fun reasoning(reasoning: RealtimeReasoning) = reasoning(JsonField.of(reasoning))
 
         /**

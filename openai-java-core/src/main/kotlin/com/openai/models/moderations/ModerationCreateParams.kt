@@ -146,10 +146,8 @@ private constructor(
         ) = apply { body.inputOfModerationMultiModalArray(moderationMultiModalArray) }
 
         /**
-         * The content moderation model you would like to use. Learn more in
-         * [the moderation guide](https://developers.openai.com/api/docs/guides/moderation), and
-         * learn about available models
-         * [here](https://developers.openai.com/api/docs/guides/moderation).
+         * Use `omni-moderation-latest` for
+         * [text and image moderation](https://developers.openai.com/api/docs/guides/moderation).
          */
         fun model(model: ModerationModel) = apply { body.model(model) }
 
@@ -346,11 +344,9 @@ private constructor(
         fun inputOrThrow(): Input = input.getRequired("input")
 
         /**
-         * The content moderation model you would like to use. Learn more in
-         * [the moderation guide](https://developers.openai.com/api/docs/guides/moderation), and
-         * learn about available models
-         * [here](https://developers.openai.com/api/docs/guides/moderation). Returns empty if the
-         * JSON property is missing or null.
+         * Use `omni-moderation-latest` for
+         * [text and image moderation](https://developers.openai.com/api/docs/guides/moderation).
+         * Returns empty if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -459,10 +455,8 @@ private constructor(
             ) = input(Input.ofModerationMultiModalArray(moderationMultiModalArray))
 
             /**
-             * The content moderation model you would like to use. Learn more in
-             * [the moderation guide](https://developers.openai.com/api/docs/guides/moderation), and
-             * learn about available models
-             * [here](https://developers.openai.com/api/docs/guides/moderation).
+             * Use `omni-moderation-latest` for
+             * [text and image moderation](https://developers.openai.com/api/docs/guides/moderation).
              */
             fun model(model: ModerationModel) = model(JsonField.of(model))
 

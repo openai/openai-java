@@ -437,14 +437,8 @@ private constructor(
         }
 
         /**
-         * The GPT image model to use for image generation. Specify a model explicitly. Supported
-         * models include `gpt-image-1-mini`, `gpt-image-1.5`, `gpt-image-2`,
-         * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-         * `gpt-image-2.5-flare`, `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
-         * `gpt-image-2.6-flare`, and `chatgpt-image-latest`.
-         *
-         * `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-         * `gpt-image-2.5-flare` instead.
+         * Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for fine
+         * detail. Specify the model explicitly.
          */
         fun model(model: ImageModel?) = apply { body.model(model) }
 
@@ -591,11 +585,8 @@ private constructor(
         }
 
         /**
-         * The quality of the image that will be generated.
-         * - `auto` (default value) will automatically select the best quality for the given model.
-         * - `high`, `medium` and `low` are supported for the GPT image models.
-         * - `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`, including their `2026-09-08`
-         *   snapshots, also support `xhigh` and `max`.
+         * Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image 2.6 and
+         * 2.5 Sunburst and Flare also support `xhigh` and `max`.
          */
         fun quality(quality: Quality?) = apply { body.quality(quality) }
 
@@ -663,15 +654,12 @@ private constructor(
         }
 
         /**
-         * The size of the generated images. For `gpt-image-2`, `gpt-image-2-2026-04-21`,
-         * `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`, and
-         * `gpt-image-2.5-flare-2026-09-08`, arbitrary resolutions are supported as `WIDTHxHEIGHT`
-         * strings, for example `1536x864`. Width and height must both be divisible by 16 and the
-         * requested aspect ratio must be between 1:3 and 3:1. Resolutions above `2560x1440` are
-         * experimental, and the maximum supported resolution is `3840x2160`. The requested size
-         * must also satisfy the model's current pixel and edge limits. The standard sizes
-         * `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models; `auto`
-         * is supported for models that allow automatic sizing.
+         * Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or `1024x1536`.
+         * Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as `1536x864`. The
+         * deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models support custom sizes until
+         * their scheduled shutdown on February 10, 2027. Both edges must be multiples of 16 and at
+         * most 3840 pixels. The aspect ratio must be between 1:3 and 3:1, with 655,360 to 8,294,400
+         * pixels in total. For GPT Image 2.5, resolutions above `2560x1440` are experimental.
          */
         fun size(size: Size?) = apply { body.size(size) }
 
@@ -1060,14 +1048,9 @@ private constructor(
         fun frameDurationMsOrThrow(): Long = frameDurationMs.getRequired("frame_duration_ms")
 
         /**
-         * The GPT image model to use for image generation. Specify a model explicitly. Supported
-         * models include `gpt-image-1-mini`, `gpt-image-1.5`, `gpt-image-2`,
-         * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-         * `gpt-image-2.5-flare`, `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
-         * `gpt-image-2.6-flare`, and `chatgpt-image-latest`.
-         *
-         * `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-         * `gpt-image-2.5-flare` instead. Returns empty if the JSON property is missing or null.
+         * Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for fine
+         * detail. Specify the model explicitly. Returns empty if the JSON property is missing or
+         * null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -1159,12 +1142,9 @@ private constructor(
         fun partialImagesOrThrow(): Long = partialImages.getRequired("partial_images")
 
         /**
-         * The quality of the image that will be generated.
-         * - `auto` (default value) will automatically select the best quality for the given model.
-         * - `high`, `medium` and `low` are supported for the GPT image models.
-         * - `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`, including their `2026-09-08`
-         *   snapshots, also support `xhigh` and `max`. Returns empty if the JSON property is
-         *   missing or null.
+         * Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image 2.6 and
+         * 2.5 Sunburst and Flare also support `xhigh` and `max`. Returns empty if the JSON property
+         * is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -1214,16 +1194,13 @@ private constructor(
         fun safetyIdentifierOrThrow(): String = safetyIdentifier.getRequired("safety_identifier")
 
         /**
-         * The size of the generated images. For `gpt-image-2`, `gpt-image-2-2026-04-21`,
-         * `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`, and
-         * `gpt-image-2.5-flare-2026-09-08`, arbitrary resolutions are supported as `WIDTHxHEIGHT`
-         * strings, for example `1536x864`. Width and height must both be divisible by 16 and the
-         * requested aspect ratio must be between 1:3 and 3:1. Resolutions above `2560x1440` are
-         * experimental, and the maximum supported resolution is `3840x2160`. The requested size
-         * must also satisfy the model's current pixel and edge limits. The standard sizes
-         * `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models; `auto`
-         * is supported for models that allow automatic sizing. Returns empty if the JSON property
-         * is missing or null.
+         * Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or `1024x1536`.
+         * Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as `1536x864`. The
+         * deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models support custom sizes until
+         * their scheduled shutdown on February 10, 2027. Both edges must be multiples of 16 and at
+         * most 3840 pixels. The aspect ratio must be between 1:3 and 3:1, with 655,360 to 8,294,400
+         * pixels in total. For GPT Image 2.5, resolutions above `2560x1440` are experimental.
+         * Returns empty if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -1668,15 +1645,8 @@ private constructor(
             }
 
             /**
-             * The GPT image model to use for image generation. Specify a model explicitly.
-             * Supported models include `gpt-image-1-mini`, `gpt-image-1.5`, `gpt-image-2`,
-             * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-             * `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-             * `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare`,
-             * and `chatgpt-image-latest`.
-             *
-             * `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-             * `gpt-image-2.5-flare` instead.
+             * Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for fine
+             * detail. Specify the model explicitly.
              */
             fun model(model: ImageModel?) = model(JsonField.ofNullable(model))
 
@@ -1832,12 +1802,8 @@ private constructor(
             }
 
             /**
-             * The quality of the image that will be generated.
-             * - `auto` (default value) will automatically select the best quality for the given
-             *   model.
-             * - `high`, `medium` and `low` are supported for the GPT image models.
-             * - `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`, including their `2026-09-08`
-             *   snapshots, also support `xhigh` and `max`.
+             * Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image 2.6
+             * and 2.5 Sunburst and Flare also support `xhigh` and `max`.
              */
             fun quality(quality: Quality?) = quality(JsonField.ofNullable(quality))
 
@@ -1906,16 +1872,13 @@ private constructor(
             }
 
             /**
-             * The size of the generated images. For `gpt-image-2`, `gpt-image-2-2026-04-21`,
-             * `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-             * and `gpt-image-2.5-flare-2026-09-08`, arbitrary resolutions are supported as
-             * `WIDTHxHEIGHT` strings, for example `1536x864`. Width and height must both be
-             * divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1.
-             * Resolutions above `2560x1440` are experimental, and the maximum supported resolution
-             * is `3840x2160`. The requested size must also satisfy the model's current pixel and
-             * edge limits. The standard sizes `1024x1024`, `1536x1024`, and `1024x1536` are
-             * supported by the GPT image models; `auto` is supported for models that allow
-             * automatic sizing.
+             * Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+             * `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+             * `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models support
+             * custom sizes until their scheduled shutdown on February 10, 2027. Both edges must be
+             * multiples of 16 and at most 3840 pixels. The aspect ratio must be between 1:3 and
+             * 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image 2.5, resolutions above
+             * `2560x1440` are experimental.
              */
             fun size(size: Size?) = size(JsonField.ofNullable(size))
 
@@ -2780,11 +2743,8 @@ private constructor(
     }
 
     /**
-     * The quality of the image that will be generated.
-     * - `auto` (default value) will automatically select the best quality for the given model.
-     * - `high`, `medium` and `low` are supported for the GPT image models.
-     * - `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`, including their `2026-09-08` snapshots,
-     *   also support `xhigh` and `max`.
+     * Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image 2.6 and 2.5
+     * Sunburst and Flare also support `xhigh` and `max`.
      */
     class Quality @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
@@ -3120,15 +3080,12 @@ private constructor(
     }
 
     /**
-     * The size of the generated images. For `gpt-image-2`, `gpt-image-2-2026-04-21`,
-     * `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`, and
-     * `gpt-image-2.5-flare-2026-09-08`, arbitrary resolutions are supported as `WIDTHxHEIGHT`
-     * strings, for example `1536x864`. Width and height must both be divisible by 16 and the
-     * requested aspect ratio must be between 1:3 and 3:1. Resolutions above `2560x1440` are
-     * experimental, and the maximum supported resolution is `3840x2160`. The requested size must
-     * also satisfy the model's current pixel and edge limits. The standard sizes `1024x1024`,
-     * `1536x1024`, and `1024x1536` are supported by the GPT image models; `auto` is supported for
-     * models that allow automatic sizing.
+     * Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or `1024x1536`.
+     * Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as `1536x864`. The
+     * deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models support custom sizes until their
+     * scheduled shutdown on February 10, 2027. Both edges must be multiples of 16 and at most 3840
+     * pixels. The aspect ratio must be between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in
+     * total. For GPT Image 2.5, resolutions above `2560x1440` are experimental.
      */
     class Size @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 

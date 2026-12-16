@@ -35,12 +35,14 @@ class GraderServiceImpl internal constructor(private val clientOptions: ClientOp
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): GraderService =
         GraderServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
+    @Deprecated("deprecated")
     override fun run(params: GraderRunParams, requestOptions: RequestOptions): GraderRunResponse =
         // post /fine_tuning/alpha/graders/run
         requestOptions.observeCall(clientOptions) { requestOptions ->
             withRawResponse().run(params, requestOptions).parse()
         }
 
+    @Deprecated("deprecated")
     override fun validate(
         params: GraderValidateParams,
         requestOptions: RequestOptions,
@@ -66,6 +68,7 @@ class GraderServiceImpl internal constructor(private val clientOptions: ClientOp
         private val runHandler: Handler<GraderRunResponse> =
             jsonHandler<GraderRunResponse>(clientOptions.jsonMapper)
 
+        @Deprecated("deprecated")
         override fun run(
             params: GraderRunParams,
             requestOptions: RequestOptions,
@@ -104,6 +107,7 @@ class GraderServiceImpl internal constructor(private val clientOptions: ClientOp
         private val validateHandler: Handler<GraderValidateResponse> =
             jsonHandler<GraderValidateResponse>(clientOptions.jsonMapper)
 
+        @Deprecated("deprecated")
         override fun validate(
             params: GraderValidateParams,
             requestOptions: RequestOptions,

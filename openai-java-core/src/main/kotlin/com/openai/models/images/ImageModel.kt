@@ -20,9 +20,17 @@ class ImageModel @JsonCreator private constructor(private val value: JsonField<S
 
     companion object {
 
-        @JvmField val GPT_IMAGE_2 = of("gpt-image-2")
+        @Deprecated(
+            "Announced shutdown date: 2027-02-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
+        @JvmField
+        val GPT_IMAGE_2 = of("gpt-image-2")
 
-        @JvmField val GPT_IMAGE_2_2026_04_21 = of("gpt-image-2-2026-04-21")
+        @Deprecated(
+            "Announced shutdown date: 2027-02-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
+        @JvmField
+        val GPT_IMAGE_2_2026_04_21 = of("gpt-image-2-2026-04-21")
 
         @JvmField val GPT_IMAGE_2_5_SUNBURST = of("gpt-image-2.5-sunburst")
 
@@ -41,7 +49,13 @@ class ImageModel @JsonCreator private constructor(private val value: JsonField<S
 
     /** An enum containing [ImageModel]'s known values. */
     enum class Known {
+        @Deprecated(
+            "Announced shutdown date: 2027-02-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
         GPT_IMAGE_2,
+        @Deprecated(
+            "Announced shutdown date: 2027-02-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
         GPT_IMAGE_2_2026_04_21,
         GPT_IMAGE_2_5_SUNBURST,
         GPT_IMAGE_2_5_SUNBURST_2026_09_08,
@@ -61,7 +75,13 @@ class ImageModel @JsonCreator private constructor(private val value: JsonField<S
      * - It was constructed with an arbitrary value using the [of] method.
      */
     enum class Value {
+        @Deprecated(
+            "Announced shutdown date: 2027-02-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
         GPT_IMAGE_2,
+        @Deprecated(
+            "Announced shutdown date: 2027-02-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
         GPT_IMAGE_2_2026_04_21,
         GPT_IMAGE_2_5_SUNBURST,
         GPT_IMAGE_2_5_SUNBURST_2026_09_08,

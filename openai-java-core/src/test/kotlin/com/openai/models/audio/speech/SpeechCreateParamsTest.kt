@@ -11,7 +11,7 @@ internal class SpeechCreateParamsTest {
     fun create() {
         SpeechCreateParams.builder()
             .input("input")
-            .model(SpeechModel.TTS_1)
+            .model(SpeechModel.GPT_4O_MINI_TTS)
             .voice(SpeechCreateParams.Voice.UnionMember1.ALLOY)
             .instructions("instructions")
             .responseFormat(SpeechCreateParams.ResponseFormat.MP3)
@@ -25,7 +25,7 @@ internal class SpeechCreateParamsTest {
         val params =
             SpeechCreateParams.builder()
                 .input("input")
-                .model(SpeechModel.TTS_1)
+                .model(SpeechModel.GPT_4O_MINI_TTS)
                 .voice(SpeechCreateParams.Voice.UnionMember1.ALLOY)
                 .instructions("instructions")
                 .responseFormat(SpeechCreateParams.ResponseFormat.MP3)
@@ -36,7 +36,7 @@ internal class SpeechCreateParamsTest {
         val body = params._body()
 
         assertThat(body.inputOrThrow()).isEqualTo("input")
-        assertThat(body.modelOrThrow()).isEqualTo(SpeechModel.TTS_1)
+        assertThat(body.modelOrThrow()).isEqualTo(SpeechModel.GPT_4O_MINI_TTS)
         assertThat(body.voiceOrThrow())
             .isEqualTo(
                 SpeechCreateParams.Voice.ofUnionMember1(SpeechCreateParams.Voice.UnionMember1.ALLOY)
@@ -52,14 +52,14 @@ internal class SpeechCreateParamsTest {
         val params =
             SpeechCreateParams.builder()
                 .input("input")
-                .model(SpeechModel.TTS_1)
+                .model(SpeechModel.GPT_4O_MINI_TTS)
                 .voice(SpeechCreateParams.Voice.UnionMember1.ALLOY)
                 .build()
 
         val body = params._body()
 
         assertThat(body.inputOrThrow()).isEqualTo("input")
-        assertThat(body.modelOrThrow()).isEqualTo(SpeechModel.TTS_1)
+        assertThat(body.modelOrThrow()).isEqualTo(SpeechModel.GPT_4O_MINI_TTS)
         assertThat(body.voiceOrThrow())
             .isEqualTo(
                 SpeechCreateParams.Voice.ofUnionMember1(SpeechCreateParams.Voice.UnionMember1.ALLOY)

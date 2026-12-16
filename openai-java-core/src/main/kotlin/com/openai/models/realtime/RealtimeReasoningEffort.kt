@@ -8,7 +8,7 @@ import com.openai.core.JsonField
 import com.openai.errors.OpenAIInvalidDataException
 
 /**
- * Constrains effort on reasoning for reasoning-capable Realtime models such as `gpt-realtime-2`.
+ * Constrains effort on reasoning for reasoning-capable Realtime models such as `gpt-realtime-2.1`.
  */
 class RealtimeReasoningEffort
 @JsonCreator

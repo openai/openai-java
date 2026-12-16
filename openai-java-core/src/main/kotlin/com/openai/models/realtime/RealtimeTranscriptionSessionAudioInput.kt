@@ -75,14 +75,11 @@ private constructor(
     fun noiseReductionOrThrow(): NoiseReduction = noiseReduction.getRequired("noise_reduction")
 
     /**
-     * Configuration for input audio transcription, defaults to off and can be set to `null` to turn
-     * off once on. Input audio transcription is not native to the model, since the model consumes
-     * audio directly. Transcription runs asynchronously through
-     * [the /audio/transcriptions endpoint](https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create)
-     * and should be treated as guidance of input audio content rather than precisely what the model
-     * heard. The client can optionally set the language and prompt for transcription, these offer
-     * additional guidance to the transcription service. Returns empty if the JSON property is
-     * missing or null.
+     * Configure
+     * [live transcription](https://developers.openai.com/api/docs/guides/realtime-transcription)
+     * with `gpt-live-transcribe`. Use `languages` for expected languages and `prompt` or `keywords`
+     * for context. For transcription after a committed audio turn over WebSocket, use
+     * `gpt-transcribe`. Returns empty if the JSON property is missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
@@ -95,8 +92,8 @@ private constructor(
     fun transcriptionOrThrow(): AudioTranscription = transcription.getRequired("transcription")
 
     /**
-     * Configuration for turn detection, ether Server VAD or Semantic VAD. This can be set to `null`
-     * to turn off, in which case the client must manually trigger model response.
+     * Configuration for turn detection, either Server VAD or Semantic VAD. This can be set to
+     * `null` to turn off, in which case the client must manually trigger model response.
      *
      * Server VAD means that the model will detect the start and end of speech based on audio volume
      * and respond at the end of user speech.
@@ -107,8 +104,9 @@ private constructor(
      * score a low probability of turn end and wait longer for the user to continue speaking. This
      * can be useful for more natural conversations, but may have a higher latency.
      *
-     * For `gpt-realtime-whisper` transcription sessions, turn detection must be set to `null`; VAD
-     * is not supported. Returns empty if the JSON property is missing or null.
+     * For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn detection
+     * must be set to `null`. These models do not support VAD. Returns empty if the JSON property is
+     * missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
@@ -268,13 +266,11 @@ private constructor(
         }
 
         /**
-         * Configuration for input audio transcription, defaults to off and can be set to `null` to
-         * turn off once on. Input audio transcription is not native to the model, since the model
-         * consumes audio directly. Transcription runs asynchronously through
-         * [the /audio/transcriptions endpoint](https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create)
-         * and should be treated as guidance of input audio content rather than precisely what the
-         * model heard. The client can optionally set the language and prompt for transcription,
-         * these offer additional guidance to the transcription service.
+         * Configure
+         * [live transcription](https://developers.openai.com/api/docs/guides/realtime-transcription)
+         * with `gpt-live-transcribe`. Use `languages` for expected languages and `prompt` or
+         * `keywords` for context. For transcription after a committed audio turn over WebSocket,
+         * use `gpt-transcribe`.
          */
         fun transcription(transcription: AudioTranscription) =
             transcription(JsonField.of(transcription))
@@ -291,7 +287,7 @@ private constructor(
         }
 
         /**
-         * Configuration for turn detection, ether Server VAD or Semantic VAD. This can be set to
+         * Configuration for turn detection, either Server VAD or Semantic VAD. This can be set to
          * `null` to turn off, in which case the client must manually trigger model response.
          *
          * Server VAD means that the model will detect the start and end of speech based on audio
@@ -304,8 +300,8 @@ private constructor(
          * speaking. This can be useful for more natural conversations, but may have a higher
          * latency.
          *
-         * For `gpt-realtime-whisper` transcription sessions, turn detection must be set to `null`;
-         * VAD is not supported.
+         * For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn
+         * detection must be set to `null`. These models do not support VAD.
          */
         fun turnDetection(turnDetection: RealtimeTranscriptionSessionAudioInputTurnDetection?) =
             turnDetection(JsonField.ofNullable(turnDetection))

@@ -25,9 +25,17 @@ class ModerationModel @JsonCreator private constructor(private val value: JsonFi
 
         @JvmField val OMNI_MODERATION_2024_09_26 = of("omni-moderation-2024-09-26")
 
-        @JvmField val TEXT_MODERATION_LATEST = of("text-moderation-latest")
+        @Deprecated(
+            "Announced shutdown date: 2025-10-27. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
+        @JvmField
+        val TEXT_MODERATION_LATEST = of("text-moderation-latest")
 
-        @JvmField val TEXT_MODERATION_STABLE = of("text-moderation-stable")
+        @Deprecated(
+            "Announced shutdown date: 2025-10-27. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
+        @JvmField
+        val TEXT_MODERATION_STABLE = of("text-moderation-stable")
 
         @JvmStatic fun of(value: String) = ModerationModel(JsonField.of(value))
     }
@@ -36,7 +44,13 @@ class ModerationModel @JsonCreator private constructor(private val value: JsonFi
     enum class Known {
         OMNI_MODERATION_LATEST,
         OMNI_MODERATION_2024_09_26,
+        @Deprecated(
+            "Announced shutdown date: 2025-10-27. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
         TEXT_MODERATION_LATEST,
+        @Deprecated(
+            "Announced shutdown date: 2025-10-27. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
         TEXT_MODERATION_STABLE,
     }
 
@@ -52,7 +66,13 @@ class ModerationModel @JsonCreator private constructor(private val value: JsonFi
     enum class Value {
         OMNI_MODERATION_LATEST,
         OMNI_MODERATION_2024_09_26,
+        @Deprecated(
+            "Announced shutdown date: 2025-10-27. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
         TEXT_MODERATION_LATEST,
+        @Deprecated(
+            "Announced shutdown date: 2025-10-27. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
         TEXT_MODERATION_STABLE,
         /**
          * An enum member indicating that [ModerationModel] was instantiated with an unknown value.

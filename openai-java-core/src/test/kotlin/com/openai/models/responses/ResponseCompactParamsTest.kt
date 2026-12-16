@@ -14,7 +14,7 @@ internal class ResponseCompactParamsTest {
     @Test
     fun create() {
         ResponseCompactParams.builder()
-            .model(ResponseCompactParams.Model.GPT_6_ASTRA)
+            .model(ResponseCompactParams.Model.GPT_6_3_ASTRA)
             .image(
                 ResponseCompactParams.Image.builder()
                     .contextCompression(ResponseCompactParams.Image.ContextCompression.AUTO)
@@ -78,7 +78,7 @@ internal class ResponseCompactParamsTest {
     fun body() {
         val params =
             ResponseCompactParams.builder()
-                .model(ResponseCompactParams.Model.GPT_6_ASTRA)
+                .model(ResponseCompactParams.Model.GPT_6_3_ASTRA)
                 .image(
                     ResponseCompactParams.Image.builder()
                         .contextCompression(ResponseCompactParams.Image.ContextCompression.AUTO)
@@ -139,7 +139,7 @@ internal class ResponseCompactParamsTest {
 
         val body = params._body()
 
-        assertThat(body.model()).contains(ResponseCompactParams.Model.GPT_6_ASTRA)
+        assertThat(body.model()).contains(ResponseCompactParams.Model.GPT_6_3_ASTRA)
         assertThat(body.image())
             .contains(
                 ResponseCompactParams.Image.builder()
@@ -208,10 +208,10 @@ internal class ResponseCompactParamsTest {
     @Test
     fun bodyWithoutOptionalFields() {
         val params =
-            ResponseCompactParams.builder().model(ResponseCompactParams.Model.GPT_6_ASTRA).build()
+            ResponseCompactParams.builder().model(ResponseCompactParams.Model.GPT_6_3_ASTRA).build()
 
         val body = params._body()
 
-        assertThat(body.model()).contains(ResponseCompactParams.Model.GPT_6_ASTRA)
+        assertThat(body.model()).contains(ResponseCompactParams.Model.GPT_6_3_ASTRA)
     }
 }

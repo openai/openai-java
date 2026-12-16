@@ -328,12 +328,9 @@ private constructor(
      * the [model guide](https://developers.openai.com/api/docs/models) to browse and compare
      * available models.
      *
-     * The Daybreak Blue and Daybreak Red latest aliases are deprecated. For organizations with an
-     * approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit model ID
-     * available to your project. For response creation requests, choose an access_programs.cyber
-     * value compatible with the model and your approved access. See
-     * https://developers.openai.com/api/docs/guides/daybreak. The schema requires this property.
-     * Returns empty if the JSON property is missing or null.
+     * For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an explicit model
+     * ID approved for your project. Set `access_programs.cyber` to match your approved access. The
+     * schema requires this property. Returns empty if the JSON property is missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
@@ -738,8 +735,10 @@ private constructor(
      *   Responses or Chat Completions. The response will show `service_tier=priority` regardless of
      *   if you specify `service_tier=fast` or `priority` in your request.
      * - If set to 'ultrafast', then the request will be processed with the access-controlled
-     *   Ultrafast Processing service tier. This tier is currently available for `gpt-5.6-sol`; a
-     *   response served through it will show `service_tier=ultrafast`.
+     *   Ultrafast Processing service tier. Check
+     *   [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode) for eligible
+     *   models and access requirements. A response served through this tier shows
+     *   `service_tier=ultrafast`.
      * - When not set, the default behavior is 'auto'.
      *
      *   When the `service_tier` parameter is set, the response body will include the `service_tier`
@@ -1502,11 +1501,9 @@ private constructor(
          * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
          * compare available models.
          *
-         * The Daybreak Blue and Daybreak Red latest aliases are deprecated. For organizations with
-         * an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit
-         * model ID available to your project. For response creation requests, choose an
-         * access_programs.cyber value compatible with the model and your approved access. See
-         * https://developers.openai.com/api/docs/guides/daybreak.
+         * For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an explicit
+         * model ID approved for your project. Set `access_programs.cyber` to match your approved
+         * access.
          */
         fun model(model: ResponsesModel) = model(JsonField.of(model))
 
@@ -2488,8 +2485,10 @@ private constructor(
          *   for Responses or Chat Completions. The response will show `service_tier=priority`
          *   regardless of if you specify `service_tier=fast` or `priority` in your request.
          * - If set to 'ultrafast', then the request will be processed with the access-controlled
-         *   Ultrafast Processing service tier. This tier is currently available for `gpt-5.6-sol`;
-         *   a response served through it will show `service_tier=ultrafast`.
+         *   Ultrafast Processing service tier. Check
+         *   [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode) for
+         *   eligible models and access requirements. A response served through this tier shows
+         *   `service_tier=ultrafast`.
          * - When not set, the default behavior is 'auto'.
          *
          *   When the `service_tier` parameter is set, the response body will include the
@@ -10209,8 +10208,10 @@ private constructor(
      *   Responses or Chat Completions. The response will show `service_tier=priority` regardless of
      *   if you specify `service_tier=fast` or `priority` in your request.
      * - If set to 'ultrafast', then the request will be processed with the access-controlled
-     *   Ultrafast Processing service tier. This tier is currently available for `gpt-5.6-sol`; a
-     *   response served through it will show `service_tier=ultrafast`.
+     *   Ultrafast Processing service tier. Check
+     *   [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode) for eligible
+     *   models and access requirements. A response served through this tier shows
+     *   `service_tier=ultrafast`.
      * - When not set, the default behavior is 'auto'.
      *
      *   When the `service_tier` parameter is set, the response body will include the `service_tier`

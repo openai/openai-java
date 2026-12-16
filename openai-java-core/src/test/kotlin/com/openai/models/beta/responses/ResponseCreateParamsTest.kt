@@ -50,7 +50,7 @@ internal class ResponseCreateParamsTest {
                     .putAdditionalProperty("foo", JsonValue.from("string"))
                     .build()
             )
-            .model(ResponseCreateParams.Model.GPT_6_3_ASTRA)
+            .model(ResponseCreateParams.Model.GPT_6_2_SOL)
             .moderation(
                 ResponseCreateParams.Moderation.builder()
                     .model("model")
@@ -204,7 +204,7 @@ internal class ResponseCreateParamsTest {
                         .putAdditionalProperty("foo", JsonValue.from("string"))
                         .build()
                 )
-                .model(ResponseCreateParams.Model.GPT_6_3_ASTRA)
+                .model(ResponseCreateParams.Model.GPT_6_2_SOL)
                 .moderation(
                     ResponseCreateParams.Moderation.builder()
                         .model("model")
@@ -378,7 +378,7 @@ internal class ResponseCreateParamsTest {
                         .putAdditionalProperty("foo", JsonValue.from("string"))
                         .build()
                 )
-                .model(ResponseCreateParams.Model.GPT_6_3_ASTRA)
+                .model(ResponseCreateParams.Model.GPT_6_2_SOL)
                 .moderation(
                     ResponseCreateParams.Moderation.builder()
                         .model("model")
@@ -545,7 +545,7 @@ internal class ResponseCreateParamsTest {
                     .putAdditionalProperty("foo", JsonValue.from("string"))
                     .build()
             )
-        assertThat(body.model()).contains(ResponseCreateParams.Model.GPT_6_3_ASTRA)
+        assertThat(body.model()).contains(ResponseCreateParams.Model.GPT_6_2_SOL)
         assertThat(body.moderation())
             .contains(
                 ResponseCreateParams.Moderation.builder()

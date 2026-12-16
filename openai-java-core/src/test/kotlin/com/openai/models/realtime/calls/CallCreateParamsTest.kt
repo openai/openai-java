@@ -51,8 +51,8 @@ internal class CallCreateParamsTest {
                                             .delay(AudioTranscription.Delay.MINIMAL)
                                             .addKeyword("string")
                                             .language("language")
-                                            .addLanguage("string")
-                                            .model(AudioTranscription.Model.WHISPER_1)
+                                            .addLanguage("en")
+                                            .model(AudioTranscription.Model.GPT_LIVE_TRANSCRIBE)
                                             .prompt("prompt")
                                             .build()
                                     )
@@ -148,8 +148,8 @@ internal class CallCreateParamsTest {
                                                 .delay(AudioTranscription.Delay.MINIMAL)
                                                 .addKeyword("string")
                                                 .language("language")
-                                                .addLanguage("string")
-                                                .model(AudioTranscription.Model.WHISPER_1)
+                                                .addLanguage("en")
+                                                .model(AudioTranscription.Model.GPT_LIVE_TRANSCRIBE)
                                                 .prompt("prompt")
                                                 .build()
                                         )
@@ -263,9 +263,10 @@ internal class CallCreateParamsTest {
                                                             .delay(AudioTranscription.Delay.MINIMAL)
                                                             .addKeyword("string")
                                                             .language("language")
-                                                            .addLanguage("string")
+                                                            .addLanguage("en")
                                                             .model(
-                                                                AudioTranscription.Model.WHISPER_1
+                                                                AudioTranscription.Model
+                                                                    .GPT_LIVE_TRANSCRIBE
                                                             )
                                                             .prompt("prompt")
                                                             .build()

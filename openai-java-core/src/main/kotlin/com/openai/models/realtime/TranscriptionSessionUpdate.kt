@@ -21,7 +21,12 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Send this event to update a transcription session. */
+/**
+ * The flat event below is shown for historical reference. The current Realtime WebSocket API
+ * rejects `transcription_session.update`. Send `session.update` with `session.type` set to
+ * `transcription`. Place `transcription` and `turn_detection` under `session.audio.input`. For live
+ * transcription with `gpt-live-transcribe`, set `turn_detection` to `null`.
+ */
 class TranscriptionSessionUpdate
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
@@ -384,9 +389,10 @@ private constructor(
             inputAudioTranscription.getRequired("input_audio_transcription")
 
         /**
-         * Configuration for turn detection. Can be set to `null` to turn off. Server VAD means that
-         * the model will detect the start and end of speech based on audio volume and respond at
-         * the end of user speech. Returns empty if the JSON property is missing or null.
+         * Set `turn_detection` to `null` to disable voice activity detection (VAD). When updating a
+         * session, omitting this field keeps its previous value. Server VAD detects when speech
+         * starts and stops based on audio volume. Returns empty if the JSON property is missing or
+         * null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -596,9 +602,9 @@ private constructor(
                 }
 
             /**
-             * Configuration for turn detection. Can be set to `null` to turn off. Server VAD means
-             * that the model will detect the start and end of speech based on audio volume and
-             * respond at the end of user speech.
+             * Set `turn_detection` to `null` to disable voice activity detection (VAD). When
+             * updating a session, omitting this field keeps its previous value. Server VAD detects
+             * when speech starts and stops based on audio volume.
              */
             fun turnDetection(turnDetection: TurnDetection) =
                 turnDetection(JsonField.of(turnDetection))
@@ -1181,9 +1187,9 @@ private constructor(
         }
 
         /**
-         * Configuration for turn detection. Can be set to `null` to turn off. Server VAD means that
-         * the model will detect the start and end of speech based on audio volume and respond at
-         * the end of user speech.
+         * Set `turn_detection` to `null` to disable voice activity detection (VAD). When updating a
+         * session, omitting this field keeps its previous value. Server VAD detects when speech
+         * starts and stops based on audio volume.
          */
         class TurnDetection
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)

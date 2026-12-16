@@ -36,6 +36,7 @@ class CheckpointServiceAsyncImpl internal constructor(private val clientOptions:
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): CheckpointServiceAsync =
         CheckpointServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
+    @Deprecated("deprecated")
     override fun list(
         params: CheckpointListParams,
         requestOptions: RequestOptions,
@@ -61,6 +62,7 @@ class CheckpointServiceAsyncImpl internal constructor(private val clientOptions:
         private val listHandler: Handler<CheckpointListPageResponse> =
             jsonHandler<CheckpointListPageResponse>(clientOptions.jsonMapper)
 
+        @Deprecated("deprecated")
         override fun list(
             params: CheckpointListParams,
             requestOptions: RequestOptions,

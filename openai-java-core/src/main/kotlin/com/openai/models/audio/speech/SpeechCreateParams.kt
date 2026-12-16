@@ -209,9 +209,10 @@ private constructor(
         fun input(input: JsonField<String>) = apply { body.input(input) }
 
         /**
-         * One of the available
-         * [TTS models](https://developers.openai.com/api/docs/guides/text-to-speech): `tts-1`,
-         * `tts-1-hd`, `gpt-4o-mini-tts`, or `gpt-4o-mini-tts-2025-12-15`.
+         * All Speech API models are deprecated and scheduled to shut down on January 6, 2027. Use
+         * `gpt-4o-mini-tts` only for existing integrations. For new integrations, use
+         * `gpt-realtime-2.1-mini` on the
+         * [Realtime API](https://developers.openai.com/api/docs/guides/realtime).
          */
         fun model(model: SpeechModel) = apply { body.model(model) }
 
@@ -526,10 +527,11 @@ private constructor(
         fun inputOrThrow(): String = input.getRequired("input")
 
         /**
-         * One of the available
-         * [TTS models](https://developers.openai.com/api/docs/guides/text-to-speech): `tts-1`,
-         * `tts-1-hd`, `gpt-4o-mini-tts`, or `gpt-4o-mini-tts-2025-12-15`. The schema requires this
-         * property. Returns empty if the JSON property is missing or null.
+         * All Speech API models are deprecated and scheduled to shut down on January 6, 2027. Use
+         * `gpt-4o-mini-tts` only for existing integrations. For new integrations, use
+         * `gpt-realtime-2.1-mini` on the
+         * [Realtime API](https://developers.openai.com/api/docs/guides/realtime). The schema
+         * requires this property. Returns empty if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -765,9 +767,10 @@ private constructor(
             fun input(input: JsonField<String>) = apply { this.input = input }
 
             /**
-             * One of the available
-             * [TTS models](https://developers.openai.com/api/docs/guides/text-to-speech): `tts-1`,
-             * `tts-1-hd`, `gpt-4o-mini-tts`, or `gpt-4o-mini-tts-2025-12-15`.
+             * All Speech API models are deprecated and scheduled to shut down on January 6, 2027.
+             * Use `gpt-4o-mini-tts` only for existing integrations. For new integrations, use
+             * `gpt-realtime-2.1-mini` on the
+             * [Realtime API](https://developers.openai.com/api/docs/guides/realtime).
              */
             fun model(model: SpeechModel) = model(JsonField.of(model))
 

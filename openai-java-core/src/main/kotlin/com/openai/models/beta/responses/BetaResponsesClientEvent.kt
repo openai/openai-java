@@ -1140,12 +1140,9 @@ private constructor(
          * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
          * compare available models.
          *
-         * The Daybreak Blue and Daybreak Red latest aliases are deprecated. For organizations with
-         * an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit
-         * model ID available to your project. For response creation requests, choose an
-         * access_programs.cyber value compatible with the model and your approved access. See
-         * https://developers.openai.com/api/docs/guides/daybreak. Returns empty if the JSON
-         * property is missing or null.
+         * For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an explicit
+         * model ID approved for your project. Set `access_programs.cyber` to match your approved
+         * access. Returns empty if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -1357,8 +1354,10 @@ private constructor(
          *   for Responses or Chat Completions. The response will show `service_tier=priority`
          *   regardless of if you specify `service_tier=fast` or `priority` in your request.
          * - If set to 'ultrafast', then the request will be processed with the access-controlled
-         *   Ultrafast Processing service tier. This tier is currently available for `gpt-5.6-sol`;
-         *   a response served through it will show `service_tier=ultrafast`.
+         *   Ultrafast Processing service tier. Check
+         *   [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode) for
+         *   eligible models and access requirements. A response served through this tier shows
+         *   `service_tier=ultrafast`.
          * - When not set, the default behavior is 'auto'.
          *
          *   When the `service_tier` parameter is set, the response body will include the
@@ -2468,11 +2467,9 @@ private constructor(
              * points. Refer to the [model guide](https://developers.openai.com/api/docs/models) to
              * browse and compare available models.
              *
-             * The Daybreak Blue and Daybreak Red latest aliases are deprecated. For organizations
-             * with an approved exception, retirement is scheduled for 2026-12-14. Use a supported
-             * explicit model ID available to your project. For response creation requests, choose
-             * an access_programs.cyber value compatible with the model and your approved access.
-             * See https://developers.openai.com/api/docs/guides/daybreak.
+             * For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+             * explicit model ID approved for your project. Set `access_programs.cyber` to match
+             * your approved access.
              */
             fun model(model: Model) = model(JsonField.of(model))
 
@@ -2758,8 +2755,9 @@ private constructor(
              *   `service_tier=priority` regardless of if you specify `service_tier=fast` or
              *   `priority` in your request.
              * - If set to 'ultrafast', then the request will be processed with the
-             *   access-controlled Ultrafast Processing service tier. This tier is currently
-             *   available for `gpt-5.6-sol`; a response served through it will show
+             *   access-controlled Ultrafast Processing service tier. Check
+             *   [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode) for
+             *   eligible models and access requirements. A response served through this tier shows
              *   `service_tier=ultrafast`.
              * - When not set, the default behavior is 'auto'.
              *
@@ -5568,11 +5566,9 @@ private constructor(
          * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
          * compare available models.
          *
-         * The Daybreak Blue and Daybreak Red latest aliases are deprecated. For organizations with
-         * an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit
-         * model ID available to your project. For response creation requests, choose an
-         * access_programs.cyber value compatible with the model and your approved access. See
-         * https://developers.openai.com/api/docs/guides/daybreak.
+         * For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an explicit
+         * model ID approved for your project. Set `access_programs.cyber` to match your approved
+         * access.
          */
         class Model @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
@@ -6137,13 +6133,13 @@ private constructor(
                 val GPT_5_1_CODEX_MAX = of("gpt-5.1-codex-max")
 
                 @Deprecated(
-                    "The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated. For organizations with an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit model ID available to your project. For response creation requests, choose an access_programs.cyber value compatible with the model and your approved access. See https://developers.openai.com/api/docs/guides/daybreak."
+                    "This alias retired on December 14, 2026 for organizations with an approved exception. Use an explicit model ID approved for your project. For response creation requests, choose an `access_programs.cyber` value compatible with the model and your access. See https://developers.openai.com/api/docs/guides/daybreak."
                 )
                 @JvmField
                 val GPT_DAYBREAK_BLUE_LATEST = of("gpt-daybreak-blue-latest")
 
                 @Deprecated(
-                    "The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated. For organizations with an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit model ID available to your project. For response creation requests, choose an access_programs.cyber value compatible with the model and your approved access. See https://developers.openai.com/api/docs/guides/daybreak."
+                    "This alias retired on December 14, 2026 for organizations with an approved exception. Use an explicit model ID approved for your project. For response creation requests, choose an `access_programs.cyber` value compatible with the model and your access. See https://developers.openai.com/api/docs/guides/daybreak."
                 )
                 @JvmField
                 val GPT_DAYBREAK_RED_LATEST = of("gpt-daybreak-red-latest")
@@ -6536,11 +6532,11 @@ private constructor(
                 )
                 GPT_5_1_CODEX_MAX,
                 @Deprecated(
-                    "The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated. For organizations with an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit model ID available to your project. For response creation requests, choose an access_programs.cyber value compatible with the model and your approved access. See https://developers.openai.com/api/docs/guides/daybreak."
+                    "This alias retired on December 14, 2026 for organizations with an approved exception. Use an explicit model ID approved for your project. For response creation requests, choose an `access_programs.cyber` value compatible with the model and your access. See https://developers.openai.com/api/docs/guides/daybreak."
                 )
                 GPT_DAYBREAK_BLUE_LATEST,
                 @Deprecated(
-                    "The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated. For organizations with an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit model ID available to your project. For response creation requests, choose an access_programs.cyber value compatible with the model and your approved access. See https://developers.openai.com/api/docs/guides/daybreak."
+                    "This alias retired on December 14, 2026 for organizations with an approved exception. Use an explicit model ID approved for your project. For response creation requests, choose an `access_programs.cyber` value compatible with the model and your access. See https://developers.openai.com/api/docs/guides/daybreak."
                 )
                 GPT_DAYBREAK_RED_LATEST,
                 GPT_5_6_CYBER,
@@ -6925,11 +6921,11 @@ private constructor(
                 )
                 GPT_5_1_CODEX_MAX,
                 @Deprecated(
-                    "The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated. For organizations with an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit model ID available to your project. For response creation requests, choose an access_programs.cyber value compatible with the model and your approved access. See https://developers.openai.com/api/docs/guides/daybreak."
+                    "This alias retired on December 14, 2026 for organizations with an approved exception. Use an explicit model ID approved for your project. For response creation requests, choose an `access_programs.cyber` value compatible with the model and your access. See https://developers.openai.com/api/docs/guides/daybreak."
                 )
                 GPT_DAYBREAK_BLUE_LATEST,
                 @Deprecated(
-                    "The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are deprecated. For organizations with an approved exception, retirement is scheduled for 2026-12-14. Use a supported explicit model ID available to your project. For response creation requests, choose an access_programs.cyber value compatible with the model and your approved access. See https://developers.openai.com/api/docs/guides/daybreak."
+                    "This alias retired on December 14, 2026 for organizations with an approved exception. Use an explicit model ID approved for your project. For response creation requests, choose an `access_programs.cyber` value compatible with the model and your access. See https://developers.openai.com/api/docs/guides/daybreak."
                 )
                 GPT_DAYBREAK_RED_LATEST,
                 GPT_5_6_CYBER,
@@ -9666,8 +9662,8 @@ private constructor(
              * and understanding the model's reasoning process. One of `auto`, `concise`, or
              * `detailed`.
              *
-             * `concise` is supported for `computer-use-preview` models and all reasoning models
-             * after `gpt-5`. Returns empty if the JSON property is missing or null.
+             * Summary formats vary by model. Use `auto` to select the most detailed supported
+             * summary. Returns empty if the JSON property is missing or null.
              *
              * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
@@ -9909,8 +9905,8 @@ private constructor(
                  * debugging and understanding the model's reasoning process. One of `auto`,
                  * `concise`, or `detailed`.
                  *
-                 * `concise` is supported for `computer-use-preview` models and all reasoning models
-                 * after `gpt-5`.
+                 * Summary formats vary by model. Use `auto` to select the most detailed supported
+                 * summary.
                  */
                 fun summary(summary: Summary?) = summary(JsonField.ofNullable(summary))
 
@@ -11207,8 +11203,8 @@ private constructor(
              * and understanding the model's reasoning process. One of `auto`, `concise`, or
              * `detailed`.
              *
-             * `concise` is supported for `computer-use-preview` models and all reasoning models
-             * after `gpt-5`.
+             * Summary formats vary by model. Use `auto` to select the most detailed supported
+             * summary.
              */
             class Summary @JsonCreator private constructor(private val value: JsonField<String>) :
                 Enum {
@@ -11403,8 +11399,10 @@ private constructor(
          *   for Responses or Chat Completions. The response will show `service_tier=priority`
          *   regardless of if you specify `service_tier=fast` or `priority` in your request.
          * - If set to 'ultrafast', then the request will be processed with the access-controlled
-         *   Ultrafast Processing service tier. This tier is currently available for `gpt-5.6-sol`;
-         *   a response served through it will show `service_tier=ultrafast`.
+         *   Ultrafast Processing service tier. Check
+         *   [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode) for
+         *   eligible models and access requirements. A response served through this tier shows
+         *   `service_tier=ultrafast`.
          * - When not set, the default behavior is 'auto'.
          *
          *   When the `service_tier` parameter is set, the response body will include the

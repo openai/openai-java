@@ -3636,8 +3636,9 @@ private constructor(
                 fun apiKeyIdOrThrow(): String = apiKeyId.getRequired("api_key_id")
 
                 /**
-                 * When `group_by=model`, this field provides the model name of the grouped usage
-                 * result. Returns empty if the JSON property is missing or null.
+                 * When grouped by `model`, the resolved model identifier for this usage bucket. It
+                 * can differ from the alias used in the request. Otherwise this field is null.
+                 * Returns empty if the JSON property is missing or null.
                  *
                  * @throws OpenAIInvalidDataException if the value has an unexpected type.
                  */
@@ -3873,8 +3874,9 @@ private constructor(
                     fun apiKeyId(apiKeyId: JsonField<String>) = apply { this.apiKeyId = apiKeyId }
 
                     /**
-                     * When `group_by=model`, this field provides the model name of the grouped
-                     * usage result.
+                     * When grouped by `model`, the resolved model identifier for this usage bucket.
+                     * It can differ from the alias used in the request. Otherwise this field is
+                     * null.
                      */
                     fun model(model: String?) = model(JsonField.ofNullable(model))
 
@@ -4184,8 +4186,9 @@ private constructor(
                 fun apiKeyIdOrThrow(): String = apiKeyId.getRequired("api_key_id")
 
                 /**
-                 * When `group_by=model`, this field provides the model name of the grouped usage
-                 * result. Returns empty if the JSON property is missing or null.
+                 * When grouped by `model`, the resolved model identifier for this usage bucket. It
+                 * can differ from the alias used in the request. Otherwise this field is null.
+                 * Returns empty if the JSON property is missing or null.
                  *
                  * @throws OpenAIInvalidDataException if the value has an unexpected type.
                  */
@@ -4421,8 +4424,9 @@ private constructor(
                     fun apiKeyId(apiKeyId: JsonField<String>) = apply { this.apiKeyId = apiKeyId }
 
                     /**
-                     * When `group_by=model`, this field provides the model name of the grouped
-                     * usage result.
+                     * When grouped by `model`, the resolved model identifier for this usage bucket.
+                     * It can differ from the alias used in the request. Otherwise this field is
+                     * null.
                      */
                     fun model(model: String?) = model(JsonField.ofNullable(model))
 
@@ -4741,8 +4745,9 @@ private constructor(
                 fun apiKeyIdOrThrow(): String = apiKeyId.getRequired("api_key_id")
 
                 /**
-                 * When `group_by=model`, this field provides the model name of the grouped usage
-                 * result. Returns empty if the JSON property is missing or null.
+                 * When grouped by `model`, the resolved model identifier for this usage bucket. It
+                 * can differ from the alias used in the request. Otherwise this field is null.
+                 * Returns empty if the JSON property is missing or null.
                  *
                  * @throws OpenAIInvalidDataException if the value has an unexpected type.
                  */
@@ -5025,8 +5030,9 @@ private constructor(
                     fun apiKeyId(apiKeyId: JsonField<String>) = apply { this.apiKeyId = apiKeyId }
 
                     /**
-                     * When `group_by=model`, this field provides the model name of the grouped
-                     * usage result.
+                     * When grouped by `model`, the resolved model identifier for this usage bucket.
+                     * It can differ from the alias used in the request. Otherwise this field is
+                     * null.
                      */
                     fun model(model: String?) = model(JsonField.ofNullable(model))
 
@@ -5381,8 +5387,9 @@ private constructor(
                 fun apiKeyIdOrThrow(): String = apiKeyId.getRequired("api_key_id")
 
                 /**
-                 * When `group_by=model`, this field provides the model name of the grouped usage
-                 * result. Returns empty if the JSON property is missing or null.
+                 * When grouped by `model`, the resolved model identifier for this usage bucket. It
+                 * can differ from the alias used in the request. Otherwise this field is null.
+                 * Returns empty if the JSON property is missing or null.
                  *
                  * @throws OpenAIInvalidDataException if the value has an unexpected type.
                  */
@@ -5618,8 +5625,9 @@ private constructor(
                     fun apiKeyId(apiKeyId: JsonField<String>) = apply { this.apiKeyId = apiKeyId }
 
                     /**
-                     * When `group_by=model`, this field provides the model name of the grouped
-                     * usage result.
+                     * When grouped by `model`, the resolved model identifier for this usage bucket.
+                     * It can differ from the alias used in the request. Otherwise this field is
+                     * null.
                      */
                     fun model(model: String?) = model(JsonField.ofNullable(model))
 
@@ -5929,8 +5937,9 @@ private constructor(
                 fun apiKeyIdOrThrow(): String = apiKeyId.getRequired("api_key_id")
 
                 /**
-                 * When `group_by=model`, this field provides the model name of the grouped usage
-                 * result. Returns empty if the JSON property is missing or null.
+                 * When grouped by `model`, the resolved model identifier for this usage bucket. It
+                 * can differ from the alias used in the request. Otherwise this field is null.
+                 * Returns empty if the JSON property is missing or null.
                  *
                  * @throws OpenAIInvalidDataException if the value has an unexpected type.
                  */
@@ -6165,8 +6174,9 @@ private constructor(
                     fun apiKeyId(apiKeyId: JsonField<String>) = apply { this.apiKeyId = apiKeyId }
 
                     /**
-                     * When `group_by=model`, this field provides the model name of the grouped
-                     * usage result.
+                     * When grouped by `model`, the resolved model identifier for this usage bucket.
+                     * It can differ from the alias used in the request. Otherwise this field is
+                     * null.
                      */
                     fun model(model: String?) = model(JsonField.ofNullable(model))
 

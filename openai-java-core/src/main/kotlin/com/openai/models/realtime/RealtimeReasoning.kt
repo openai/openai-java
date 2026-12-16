@@ -17,7 +17,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`. */
+/** Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`. */
 class RealtimeReasoning
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
@@ -34,7 +34,7 @@ private constructor(
 
     /**
      * Constrains effort on reasoning for reasoning-capable Realtime models such as
-     * `gpt-realtime-2`. Returns empty if the JSON property is missing or null.
+     * `gpt-realtime-2.1`. Returns empty if the JSON property is missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
@@ -100,7 +100,7 @@ private constructor(
 
         /**
          * Constrains effort on reasoning for reasoning-capable Realtime models such as
-         * `gpt-realtime-2`.
+         * `gpt-realtime-2.1`.
          */
         fun effort(effort: RealtimeReasoningEffort) = effort(JsonField.of(effort))
 

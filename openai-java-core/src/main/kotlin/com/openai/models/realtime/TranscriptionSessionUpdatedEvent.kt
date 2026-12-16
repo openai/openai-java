@@ -400,9 +400,9 @@ private constructor(
         fun modalitiesOrThrow(): List<Modality> = modalities.getRequired("modalities")
 
         /**
-         * Configuration for turn detection. Can be set to `null` to turn off. Server VAD means that
-         * the model will detect the start and end of speech based on audio volume and respond at
-         * the end of user speech. Returns empty if the JSON property is missing or null.
+         * This field is `null` when voice activity detection (VAD) is disabled. Server VAD detects
+         * when speech starts and stops based on audio volume. Returns empty if the JSON property is
+         * missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -606,9 +606,8 @@ private constructor(
             }
 
             /**
-             * Configuration for turn detection. Can be set to `null` to turn off. Server VAD means
-             * that the model will detect the start and end of speech based on audio volume and
-             * respond at the end of user speech.
+             * This field is `null` when voice activity detection (VAD) is disabled. Server VAD
+             * detects when speech starts and stops based on audio volume.
              */
             fun turnDetection(turnDetection: TurnDetection) =
                 turnDetection(JsonField.of(turnDetection))
@@ -1115,9 +1114,8 @@ private constructor(
         }
 
         /**
-         * Configuration for turn detection. Can be set to `null` to turn off. Server VAD means that
-         * the model will detect the start and end of speech based on audio volume and respond at
-         * the end of user speech.
+         * This field is `null` when voice activity detection (VAD) is disabled. Server VAD detects
+         * when speech starts and stops based on audio volume.
          */
         class TurnDetection
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)

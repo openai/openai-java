@@ -37,7 +37,9 @@ private constructor(
     ) : this(input, output, mutableMapOf())
 
     /**
-     * Returns empty if the JSON property is missing or null.
+     * Leave turn detection at its default for automatic replies. The example uses manual turns for
+     * live transcription. Send `input_audio_buffer.commit` after each turn, then `response.create`
+     * to trigger a reply. Returns empty if the JSON property is missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
@@ -122,6 +124,11 @@ private constructor(
             additionalProperties = realtimeAudioConfig.additionalProperties.toMutableMap()
         }
 
+        /**
+         * Leave turn detection at its default for automatic replies. The example uses manual turns
+         * for live transcription. Send `input_audio_buffer.commit` after each turn, then
+         * `response.create` to trigger a reply.
+         */
         fun input(input: RealtimeAudioConfigInput) = input(JsonField.of(input))
 
         /**

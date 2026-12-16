@@ -29,7 +29,7 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Configuration for turn detection, ether Server VAD or Semantic VAD. This can be set to `null` to
+ * Configuration for turn detection, either Server VAD or Semantic VAD. This can be set to `null` to
  * turn off, in which case the client must manually trigger model response.
  *
  * Server VAD means that the model will detect the start and end of speech based on audio volume and
@@ -41,8 +41,8 @@ import kotlin.jvm.optionals.getOrNull
  * score a low probability of turn end and wait longer for the user to continue speaking. This can
  * be useful for more natural conversations, but may have a higher latency.
  *
- * For `gpt-realtime-whisper` transcription sessions, turn detection must be set to `null`; VAD is
- * not supported.
+ * For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn detection must
+ * be set to `null`. These models do not support VAD.
  */
 @JsonDeserialize(using = RealtimeTranscriptionSessionAudioInputTurnDetection.Deserializer::class)
 @JsonSerialize(using = RealtimeTranscriptionSessionAudioInputTurnDetection.Serializer::class)

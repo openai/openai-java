@@ -10,6 +10,7 @@ import java.util.Objects
 import kotlin.jvm.optionals.getOrNull
 
 /** @see PermissionService.list */
+@Deprecated("deprecated")
 class PermissionListPage
 private constructor(
     private val service: PermissionService,

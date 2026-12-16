@@ -126,8 +126,9 @@ private constructor(
 
     /**
      * Additional fields to include in server outputs.
-     * - `item.input_audio_transcription.logprobs`: Include logprobs for input audio transcription.
-     *   Returns empty if the JSON property is missing or null.
+     * - `item.input_audio_transcription.logprobs`: Include logprobs for input audio transcription
+     *   on supported models. Omit this option with `gpt-live-transcribe`. Returns empty if the JSON
+     *   property is missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
@@ -308,7 +309,7 @@ private constructor(
         /**
          * Additional fields to include in server outputs.
          * - `item.input_audio_transcription.logprobs`: Include logprobs for input audio
-         *   transcription.
+         *   transcription on supported models. Omit this option with `gpt-live-transcribe`.
          */
         fun include(include: List<Include>) = include(JsonField.of(include))
 
@@ -648,10 +649,9 @@ private constructor(
                 transcription.getRequired("transcription")
 
             /**
-             * Configuration for turn detection. Can be set to `null` to turn off. Server VAD means
-             * that the model will detect the start and end of speech based on audio volume and
-             * respond at the end of user speech. For `gpt-realtime-whisper`, this must be `null`;
-             * VAD is not supported. Returns empty if the JSON property is missing or null.
+             * On supported models, server VAD detects the start and end of speech based on audio
+             * volume and responds at the end of a turn. Returns empty if the JSON property is
+             * missing or null.
              *
              * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
@@ -820,10 +820,8 @@ private constructor(
                 }
 
                 /**
-                 * Configuration for turn detection. Can be set to `null` to turn off. Server VAD
-                 * means that the model will detect the start and end of speech based on audio
-                 * volume and respond at the end of user speech. For `gpt-realtime-whisper`, this
-                 * must be `null`; VAD is not supported.
+                 * On supported models, server VAD detects the start and end of speech based on
+                 * audio volume and responds at the end of a turn.
                  */
                 fun turnDetection(turnDetection: RealtimeTranscriptionSessionTurnDetection?) =
                     turnDetection(JsonField.ofNullable(turnDetection))

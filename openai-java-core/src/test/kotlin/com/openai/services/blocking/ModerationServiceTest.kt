@@ -26,7 +26,7 @@ internal class ModerationServiceTest {
             moderationService.create(
                 ModerationCreateParams.builder()
                     .input("...text to classify goes here...")
-                    .model(ModerationModel.OMNI_MODERATION_2024_09_26)
+                    .model(ModerationModel.OMNI_MODERATION_LATEST)
                     .build()
             )
 

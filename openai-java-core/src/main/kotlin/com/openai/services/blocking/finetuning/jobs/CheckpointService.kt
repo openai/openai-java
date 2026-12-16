@@ -25,11 +25,19 @@ interface CheckpointService {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): CheckpointService
 
-    /** List checkpoints for a fine-tuning job. */
+    /**
+     * This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned
+     * models can serve requests until their base model shuts down. See the
+     * [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+     *
+     * List checkpoints for a fine-tuning job.
+     */
+    @Deprecated("deprecated")
     fun list(fineTuningJobId: String): CheckpointListPage =
         list(fineTuningJobId, CheckpointListParams.none())
 
     /** @see list */
+    @Deprecated("deprecated")
     fun list(
         fineTuningJobId: String,
         params: CheckpointListParams = CheckpointListParams.none(),
@@ -38,21 +46,25 @@ interface CheckpointService {
         list(params.toBuilder().fineTuningJobId(fineTuningJobId).build(), requestOptions)
 
     /** @see list */
+    @Deprecated("deprecated")
     fun list(
         fineTuningJobId: String,
         params: CheckpointListParams = CheckpointListParams.none(),
     ): CheckpointListPage = list(fineTuningJobId, params, RequestOptions.none())
 
     /** @see list */
+    @Deprecated("deprecated")
     fun list(
         params: CheckpointListParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CheckpointListPage
 
     /** @see list */
+    @Deprecated("deprecated")
     fun list(params: CheckpointListParams): CheckpointListPage = list(params, RequestOptions.none())
 
     /** @see list */
+    @Deprecated("deprecated")
     fun list(fineTuningJobId: String, requestOptions: RequestOptions): CheckpointListPage =
         list(fineTuningJobId, CheckpointListParams.none(), requestOptions)
 
@@ -72,11 +84,13 @@ interface CheckpointService {
          * Returns a raw HTTP response for `get /fine_tuning/jobs/{fine_tuning_job_id}/checkpoints`,
          * but is otherwise the same as [CheckpointService.list].
          */
+        @Deprecated("deprecated")
         @MustBeClosed
         fun list(fineTuningJobId: String): HttpResponseFor<CheckpointListPage> =
             list(fineTuningJobId, CheckpointListParams.none())
 
         /** @see list */
+        @Deprecated("deprecated")
         @MustBeClosed
         fun list(
             fineTuningJobId: String,
@@ -86,6 +100,7 @@ interface CheckpointService {
             list(params.toBuilder().fineTuningJobId(fineTuningJobId).build(), requestOptions)
 
         /** @see list */
+        @Deprecated("deprecated")
         @MustBeClosed
         fun list(
             fineTuningJobId: String,
@@ -94,6 +109,7 @@ interface CheckpointService {
             list(fineTuningJobId, params, RequestOptions.none())
 
         /** @see list */
+        @Deprecated("deprecated")
         @MustBeClosed
         fun list(
             params: CheckpointListParams,
@@ -101,11 +117,13 @@ interface CheckpointService {
         ): HttpResponseFor<CheckpointListPage>
 
         /** @see list */
+        @Deprecated("deprecated")
         @MustBeClosed
         fun list(params: CheckpointListParams): HttpResponseFor<CheckpointListPage> =
             list(params, RequestOptions.none())
 
         /** @see list */
+        @Deprecated("deprecated")
         @MustBeClosed
         fun list(
             fineTuningJobId: String,

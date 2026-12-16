@@ -39,6 +39,10 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
+ * This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned
+ * models can serve requests until their base model shuts down. See the
+ * [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+ *
  * Creates a fine-tuning job which begins the process of creating a new model from a given dataset.
  *
  * Response includes details of the enqueued job including job status and the name of the fine-tuned
@@ -46,6 +50,7 @@ import kotlin.jvm.optionals.getOrNull
  *
  * [Learn more about fine-tuning](https://developers.openai.com/api/docs/guides/model-optimization)
  */
+@Deprecated("deprecated")
 class JobCreateParams
 private constructor(
     private val body: Body,
@@ -226,8 +231,9 @@ private constructor(
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * The name of the model to fine-tune. You can select one of the
-         * [supported models](https://developers.openai.com/api/docs/guides/model-optimization#fine-tuning-methods).
+         * The base model of a historical or restricted-access fine-tuning job. Self-serve training
+         * ended on December 15, 2026. See the
+         * [fine-tuning timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
          */
         fun model(model: Model) = apply { body.model(model) }
 
@@ -626,8 +632,9 @@ private constructor(
         )
 
         /**
-         * The name of the model to fine-tune. You can select one of the
-         * [supported models](https://developers.openai.com/api/docs/guides/model-optimization#fine-tuning-methods).
+         * The base model of a historical or restricted-access fine-tuning job. Self-serve training
+         * ended on December 15, 2026. See the
+         * [fine-tuning timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
          * The schema requires this property. Returns empty if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
@@ -950,8 +957,9 @@ private constructor(
             }
 
             /**
-             * The name of the model to fine-tune. You can select one of the
-             * [supported models](https://developers.openai.com/api/docs/guides/model-optimization#fine-tuning-methods).
+             * The base model of a historical or restricted-access fine-tuning job. Self-serve
+             * training ended on December 15, 2026. See the
+             * [fine-tuning timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
              */
             fun model(model: Model) = model(JsonField.of(model))
 
@@ -1309,8 +1317,9 @@ private constructor(
     }
 
     /**
-     * The name of the model to fine-tune. You can select one of the
-     * [supported models](https://developers.openai.com/api/docs/guides/model-optimization#fine-tuning-methods).
+     * The base model of a historical or restricted-access fine-tuning job. Self-serve training
+     * ended on December 15, 2026. See the
+     * [fine-tuning timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
      */
     class Model @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
@@ -1326,22 +1335,50 @@ private constructor(
 
         companion object {
 
-            @JvmField val BABBAGE_002 = of("babbage-002")
+            @Deprecated(
+                "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val BABBAGE_002 = of("babbage-002")
 
-            @JvmField val DAVINCI_002 = of("davinci-002")
+            @Deprecated(
+                "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val DAVINCI_002 = of("davinci-002")
 
-            @JvmField val GPT_3_5_TURBO = of("gpt-3.5-turbo")
+            @Deprecated(
+                "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_3_5_TURBO = of("gpt-3.5-turbo")
 
-            @JvmField val GPT_4O_MINI = of("gpt-4o-mini")
+            @Deprecated(
+                "Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_4O_MINI = of("gpt-4o-mini")
 
             @JvmStatic fun of(value: String) = Model(JsonField.of(value))
         }
 
         /** An enum containing [Model]'s known values. */
         enum class Known {
+            @Deprecated(
+                "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             BABBAGE_002,
+            @Deprecated(
+                "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             DAVINCI_002,
+            @Deprecated(
+                "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_3_5_TURBO,
+            @Deprecated(
+                "Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_MINI,
         }
 
@@ -1355,9 +1392,21 @@ private constructor(
          * - It was constructed with an arbitrary value using the [of] method.
          */
         enum class Value {
+            @Deprecated(
+                "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             BABBAGE_002,
+            @Deprecated(
+                "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             DAVINCI_002,
+            @Deprecated(
+                "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_3_5_TURBO,
+            @Deprecated(
+                "Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_MINI,
             /** An enum member indicating that [Model] was instantiated with an unknown value. */
             _UNKNOWN,

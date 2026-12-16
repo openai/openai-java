@@ -35,6 +35,7 @@ class CheckpointServiceImpl internal constructor(private val clientOptions: Clie
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): CheckpointService =
         CheckpointServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
+    @Deprecated("deprecated")
     override fun list(
         params: CheckpointListParams,
         requestOptions: RequestOptions,
@@ -60,6 +61,7 @@ class CheckpointServiceImpl internal constructor(private val clientOptions: Clie
         private val listHandler: Handler<CheckpointListPageResponse> =
             jsonHandler<CheckpointListPageResponse>(clientOptions.jsonMapper)
 
+        @Deprecated("deprecated")
         override fun list(
             params: CheckpointListParams,
             requestOptions: RequestOptions,

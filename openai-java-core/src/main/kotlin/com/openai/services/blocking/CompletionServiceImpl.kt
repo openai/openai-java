@@ -41,6 +41,7 @@ class CompletionServiceImpl internal constructor(private val clientOptions: Clie
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): CompletionService =
         CompletionServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
+    @Deprecated("deprecated")
     override fun create(
         params: CompletionCreateParams,
         requestOptions: RequestOptions,
@@ -50,6 +51,7 @@ class CompletionServiceImpl internal constructor(private val clientOptions: Clie
             withRawResponse().create(params, requestOptions).parse()
         }
 
+    @Deprecated("deprecated")
     override fun createStreaming(
         params: CompletionCreateParams,
         requestOptions: RequestOptions,
@@ -75,6 +77,7 @@ class CompletionServiceImpl internal constructor(private val clientOptions: Clie
         private val createHandler: Handler<Completion> =
             jsonHandler<Completion>(clientOptions.jsonMapper)
 
+        @Deprecated("deprecated")
         override fun create(
             params: CompletionCreateParams,
             requestOptions: RequestOptions,
@@ -113,6 +116,7 @@ class CompletionServiceImpl internal constructor(private val clientOptions: Clie
         private val createStreamingHandler: Handler<StreamResponse<Completion>> =
             sseHandler(clientOptions.jsonMapper).mapJson<Completion>()
 
+        @Deprecated("deprecated")
         override fun createStreaming(
             params: CompletionCreateParams,
             requestOptions: RequestOptions,
