@@ -15,6 +15,87 @@ import org.junit.jupiter.params.provider.EnumSource
 internal class AgentSessionInputParamTest {
 
     @Test
+    fun ofAgentSessionInputSetOutcome() {
+        val agentSessionInputSetOutcome =
+            AgentSessionInputParam.AgentSessionInputSetOutcome.builder()
+                .outcome(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                        .input("string")
+                        .maxIterations(0L)
+                        .model("model")
+                        .build()
+                )
+                .build()
+
+        val agentSessionInputParam =
+            AgentSessionInputParam.ofAgentSessionInputSetOutcome(agentSessionInputSetOutcome)
+
+        assertThat(agentSessionInputParam.agentSessionInputSetOutcome())
+            .contains(agentSessionInputSetOutcome)
+        assertThat(agentSessionInputParam.clearOutcome()).isEmpty
+        assertThat(agentSessionInputParam.agentSessionInputMcpApprovalRequestResult()).isEmpty
+        assertThat(agentSessionInputParam.agentSessionInputComputerUseApprovalRequestResult())
+            .isEmpty
+        assertThat(agentSessionInputParam.agentSessionInputMessage()).isEmpty
+        assertThat(agentSessionInputParam.agentSessionInputCancel()).isEmpty
+        assertThat(agentSessionInputParam.agentSessionInputToolResult()).isEmpty
+    }
+
+    @Test
+    fun ofAgentSessionInputSetOutcomeRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val agentSessionInputParam =
+            AgentSessionInputParam.ofAgentSessionInputSetOutcome(
+                AgentSessionInputParam.AgentSessionInputSetOutcome.builder()
+                    .outcome(
+                        AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                            .input("string")
+                            .maxIterations(0L)
+                            .model("model")
+                            .build()
+                    )
+                    .build()
+            )
+
+        val roundtrippedAgentSessionInputParam =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(agentSessionInputParam),
+                jacksonTypeRef<AgentSessionInputParam>(),
+            )
+
+        assertThat(roundtrippedAgentSessionInputParam).isEqualTo(agentSessionInputParam)
+    }
+
+    @Test
+    fun ofClearOutcome() {
+        val agentSessionInputParam = AgentSessionInputParam.ofClearOutcome()
+
+        assertThat(agentSessionInputParam.agentSessionInputSetOutcome()).isEmpty
+        assertThat(agentSessionInputParam.clearOutcome())
+            .contains(JsonValue.from(mapOf("type" to "agent.session.input.clear_outcome")))
+        assertThat(agentSessionInputParam.agentSessionInputMcpApprovalRequestResult()).isEmpty
+        assertThat(agentSessionInputParam.agentSessionInputComputerUseApprovalRequestResult())
+            .isEmpty
+        assertThat(agentSessionInputParam.agentSessionInputMessage()).isEmpty
+        assertThat(agentSessionInputParam.agentSessionInputCancel()).isEmpty
+        assertThat(agentSessionInputParam.agentSessionInputToolResult()).isEmpty
+    }
+
+    @Test
+    fun ofClearOutcomeRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val agentSessionInputParam = AgentSessionInputParam.ofClearOutcome()
+
+        val roundtrippedAgentSessionInputParam =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(agentSessionInputParam),
+                jacksonTypeRef<AgentSessionInputParam>(),
+            )
+
+        assertThat(roundtrippedAgentSessionInputParam).isEqualTo(agentSessionInputParam)
+    }
+
+    @Test
     fun ofAgentSessionInputMcpApprovalRequestResult() {
         val agentSessionInputMcpApprovalRequestResult =
             AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult.builder()
@@ -37,6 +118,8 @@ internal class AgentSessionInputParamTest {
                 agentSessionInputMcpApprovalRequestResult
             )
 
+        assertThat(agentSessionInputParam.agentSessionInputSetOutcome()).isEmpty
+        assertThat(agentSessionInputParam.clearOutcome()).isEmpty
         assertThat(agentSessionInputParam.agentSessionInputMcpApprovalRequestResult())
             .contains(agentSessionInputMcpApprovalRequestResult)
         assertThat(agentSessionInputParam.agentSessionInputComputerUseApprovalRequestResult())
@@ -99,6 +182,8 @@ internal class AgentSessionInputParamTest {
                 agentSessionInputComputerUseApprovalRequestResult
             )
 
+        assertThat(agentSessionInputParam.agentSessionInputSetOutcome()).isEmpty
+        assertThat(agentSessionInputParam.clearOutcome()).isEmpty
         assertThat(agentSessionInputParam.agentSessionInputMcpApprovalRequestResult()).isEmpty
         assertThat(agentSessionInputParam.agentSessionInputComputerUseApprovalRequestResult())
             .contains(agentSessionInputComputerUseApprovalRequestResult)
@@ -152,6 +237,8 @@ internal class AgentSessionInputParamTest {
         val agentSessionInputParam =
             AgentSessionInputParam.ofAgentSessionInputMessage(agentSessionInputMessage)
 
+        assertThat(agentSessionInputParam.agentSessionInputSetOutcome()).isEmpty
+        assertThat(agentSessionInputParam.clearOutcome()).isEmpty
         assertThat(agentSessionInputParam.agentSessionInputMcpApprovalRequestResult()).isEmpty
         assertThat(agentSessionInputParam.agentSessionInputComputerUseApprovalRequestResult())
             .isEmpty
@@ -189,6 +276,8 @@ internal class AgentSessionInputParamTest {
     fun ofAgentSessionInputCancel() {
         val agentSessionInputParam = AgentSessionInputParam.ofAgentSessionInputCancel()
 
+        assertThat(agentSessionInputParam.agentSessionInputSetOutcome()).isEmpty
+        assertThat(agentSessionInputParam.clearOutcome()).isEmpty
         assertThat(agentSessionInputParam.agentSessionInputMcpApprovalRequestResult()).isEmpty
         assertThat(agentSessionInputParam.agentSessionInputComputerUseApprovalRequestResult())
             .isEmpty
@@ -226,6 +315,8 @@ internal class AgentSessionInputParamTest {
         val agentSessionInputParam =
             AgentSessionInputParam.ofAgentSessionInputToolResult(agentSessionInputToolResult)
 
+        assertThat(agentSessionInputParam.agentSessionInputSetOutcome()).isEmpty
+        assertThat(agentSessionInputParam.clearOutcome()).isEmpty
         assertThat(agentSessionInputParam.agentSessionInputMcpApprovalRequestResult()).isEmpty
         assertThat(agentSessionInputParam.agentSessionInputComputerUseApprovalRequestResult())
             .isEmpty

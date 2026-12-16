@@ -10,6 +10,8 @@ import com.fasterxml.jackson.databind.JsonDeserializer
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.deser.ContextualDeserializer
 import com.fasterxml.jackson.databind.deser.std.StdDeserializer
+import java.lang.reflect.ParameterizedType
+import java.lang.reflect.Type
 import kotlin.reflect.KClass
 
 abstract class BaseDeserializer<T : Any>(type: KClass<T>) :
@@ -34,15 +36,25 @@ abstract class BaseDeserializer<T : Any>(type: KClass<T>) :
 
     protected fun <T> ObjectCodec.tryDeserialize(node: JsonNode, type: TypeReference<T>): T? =
         try {
-            readValue(treeAsTokens(node), type)
+            freezeList(
+                readValue(treeAsTokens(node), type),
+                (type.type as? ParameterizedType)?.rawType,
+            )
         } catch (e: Exception) {
             null
         }
 
     protected fun <T> ObjectCodec.tryDeserialize(node: JsonNode, type: JavaType): T? =
         try {
-            readValue(treeAsTokens(node), type)
+            freezeList(readValue<T>(treeAsTokens(node), type), type.rawClass)
         } catch (e: Exception) {
             null
         }
+
+    // Both union variants and JsonField retain decoded lists directly. Preserve concrete types.
+    private fun <T> freezeList(value: T, rawType: Type?): T {
+        if (value !is List<*> || rawType != List::class.java) return value
+        @Suppress("UNCHECKED_CAST")
+        return value.toImmutable() as T
+    }
 }

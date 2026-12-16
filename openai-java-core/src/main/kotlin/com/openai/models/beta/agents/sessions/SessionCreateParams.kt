@@ -33,6 +33,7 @@ import com.openai.errors.OpenAIInvalidDataException
 import com.openai.models.beta.agents.AgentReasoningParam
 import com.openai.models.beta.agents.AgentSessionExpirationParam
 import com.openai.models.beta.agents.AgentSessionInputMessageParam
+import com.openai.models.beta.agents.AgentSessionInputParam
 import com.openai.models.beta.agents.AgentTextParam
 import com.openai.models.beta.agents.AgentToolParam
 import com.openai.models.beta.agents.EnvironmentParam
@@ -77,6 +78,12 @@ private constructor(
 
     /** @see Body.agentIdOrThrow */
     fun agentIdOrThrow(): String = body.agentIdOrThrow()
+
+    /** @see Body.events */
+    fun events(): java.util.Optional<List<AgentSessionInputParam>> = body.events()
+
+    /** @see Body.eventsOrThrow */
+    fun eventsOrThrow(): List<AgentSessionInputParam> = body.eventsOrThrow()
 
     /** @see Body.expiresAfter */
     fun expiresAfter(): java.util.Optional<AgentSessionExpirationParam> = body.expiresAfter()
@@ -153,6 +160,13 @@ private constructor(
      * Unlike [agentId], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _agentId(): JsonField<String> = body._agentId()
+
+    /**
+     * Returns the raw JSON value of [events].
+     *
+     * Unlike [events], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _events(): JsonField<List<AgentSessionInputParam>> = body._events()
 
     /**
      * Returns the raw JSON value of [expiresAfter].
@@ -257,7 +271,7 @@ private constructor(
          * - [accessPrograms]
          * - [agent]
          * - [agentId]
-         * - [expiresAfter]
+         * - [events]
          * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
@@ -341,6 +355,106 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun agentId(agentId: JsonField<String>) = apply { body.agentId(agentId) }
+
+        /**
+         * Initial events may contain a set_outcome command, a message, or both in that order.
+         * Supply a message in either input or events, never both.
+         */
+        fun events(events: List<AgentSessionInputParam>?) = apply { body.events(events) }
+
+        /** Alias for calling [Builder.events] with `events.orElse(null)`. */
+        fun events(events: Optional<List<AgentSessionInputParam>>) = events(events.getOrNull())
+
+        /**
+         * Sets [Builder.events] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.events] with a well-typed `List<AgentSessionInputParam>`
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun events(events: JsonField<List<AgentSessionInputParam>>) = apply { body.events(events) }
+
+        /**
+         * Adds a single [AgentSessionInputParam] to [events].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addEvent(event: AgentSessionInputParam) = apply { body.addEvent(event) }
+
+        /**
+         * Alias for calling [addEvent] with
+         * `AgentSessionInputParam.ofAgentSessionInputSetOutcome(agentSessionInputSetOutcome)`.
+         */
+        fun addEvent(
+            agentSessionInputSetOutcome: AgentSessionInputParam.AgentSessionInputSetOutcome
+        ) = apply { body.addEvent(agentSessionInputSetOutcome) }
+
+        /**
+         * Alias for calling [addEvent] with the following:
+         * ```java
+         * AgentSessionInputParam.AgentSessionInputSetOutcome.builder()
+         *     .outcome(outcome)
+         *     .build()
+         * ```
+         */
+        fun addAgentSessionInputSetOutcomeEvent(
+            outcome: AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome
+        ) = apply { body.addAgentSessionInputSetOutcomeEvent(outcome) }
+
+        /** Alias for calling [addEvent] with `AgentSessionInputParam.ofClearOutcome()`. */
+        fun addEventClearOutcome() = apply { body.addEventClearOutcome() }
+
+        /**
+         * Alias for calling [addEvent] with
+         * `AgentSessionInputParam.ofAgentSessionInputMcpApprovalRequestResult(agentSessionInputMcpApprovalRequestResult)`.
+         */
+        fun addEvent(
+            agentSessionInputMcpApprovalRequestResult:
+                AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult
+        ) = apply { body.addEvent(agentSessionInputMcpApprovalRequestResult) }
+
+        /**
+         * Alias for calling [addEvent] with
+         * `AgentSessionInputParam.ofAgentSessionInputComputerUseApprovalRequestResult(agentSessionInputComputerUseApprovalRequestResult)`.
+         */
+        fun addEvent(
+            agentSessionInputComputerUseApprovalRequestResult:
+                AgentSessionInputParam.AgentSessionInputComputerUseApprovalRequestResult
+        ) = apply { body.addEvent(agentSessionInputComputerUseApprovalRequestResult) }
+
+        /**
+         * Alias for calling [addEvent] with
+         * `AgentSessionInputParam.ofAgentSessionInputMessage(agentSessionInputMessage)`.
+         */
+        fun addEvent(agentSessionInputMessage: AgentSessionInputParam.AgentSessionInputMessage) =
+            apply {
+                body.addEvent(agentSessionInputMessage)
+            }
+
+        /**
+         * Alias for calling [addEvent] with the following:
+         * ```java
+         * AgentSessionInputParam.AgentSessionInputMessage.builder()
+         *     .input(input)
+         *     .build()
+         * ```
+         */
+        fun addAgentSessionInputMessageEvent(input: List<AgentSessionInputMessageParam>) = apply {
+            body.addAgentSessionInputMessageEvent(input)
+        }
+
+        /**
+         * Alias for calling [addEvent] with `AgentSessionInputParam.ofAgentSessionInputCancel()`.
+         */
+        fun addEventAgentSessionInputCancel() = apply { body.addEventAgentSessionInputCancel() }
+
+        /**
+         * Alias for calling [addEvent] with
+         * `AgentSessionInputParam.ofAgentSessionInputToolResult(agentSessionInputToolResult)`.
+         */
+        fun addEvent(
+            agentSessionInputToolResult: AgentSessionInputParam.AgentSessionInputToolResult
+        ) = apply { body.addEvent(agentSessionInputToolResult) }
 
         /**
          * Inactivity timeout. Send null to disable expiration. If session expiration is
@@ -655,6 +769,7 @@ private constructor(
         private val accessPrograms: JsonField<AccessPrograms>,
         private val agent: JsonField<Agent>,
         private val agentId: JsonField<String>,
+        private val events: JsonField<List<AgentSessionInputParam>>,
         private val expiresAfter: JsonField<AgentSessionExpirationParam>,
         private val input: JsonField<Input>,
         private val metadata: JsonField<Metadata>,
@@ -676,6 +791,9 @@ private constructor(
             accessPrograms: JsonField<AccessPrograms> = JsonMissing.of(),
             @JsonProperty("agent") @ExcludeMissing agent: JsonField<Agent> = JsonMissing.of(),
             @JsonProperty("agent_id") @ExcludeMissing agentId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("events")
+            @ExcludeMissing
+            events: JsonField<List<AgentSessionInputParam>> = JsonMissing.of(),
             @JsonProperty("expires_after")
             @ExcludeMissing
             expiresAfter: JsonField<AgentSessionExpirationParam> = JsonMissing.of(),
@@ -701,6 +819,7 @@ private constructor(
             accessPrograms,
             agent,
             agentId,
+            events,
             expiresAfter,
             input,
             metadata,
@@ -770,6 +889,22 @@ private constructor(
          * invalid.
          */
         fun agentIdOrThrow(): String = agentId.getRequired("agent_id")
+
+        /**
+         * Initial events may contain a set_outcome command, a message, or both in that order.
+         * Supply a message in either input or events, never both. Returns empty if the JSON
+         * property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun events(): java.util.Optional<List<AgentSessionInputParam>> =
+            events.getOptional("events")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun eventsOrThrow(): List<AgentSessionInputParam> = events.getRequired("events")
 
         /**
          * Inactivity timeout. Send null to disable expiration. If session expiration is
@@ -927,6 +1062,15 @@ private constructor(
         @JsonProperty("agent_id") @ExcludeMissing fun _agentId(): JsonField<String> = agentId
 
         /**
+         * Returns the raw JSON value of [events].
+         *
+         * Unlike [events], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("events")
+        @ExcludeMissing
+        fun _events(): JsonField<List<AgentSessionInputParam>> = events
+
+        /**
          * Returns the raw JSON value of [expiresAfter].
          *
          * Unlike [expiresAfter], this method doesn't throw if the JSON field has an unexpected
@@ -1016,6 +1160,7 @@ private constructor(
                 "access_programs" to this.accessPrograms,
                 "agent" to this.agent,
                 "agent_id" to this.agentId,
+                "events" to this.events,
                 "expires_after" to this.expiresAfter,
                 "input" to this.input,
                 "metadata" to this.metadata,
@@ -1056,6 +1201,7 @@ private constructor(
             private var accessPrograms: JsonField<AccessPrograms> = JsonMissing.of()
             private var agent: JsonField<Agent> = JsonMissing.of()
             private var agentId: JsonField<String> = JsonMissing.of()
+            private var events: JsonField<MutableList<AgentSessionInputParam>>? = null
             private var expiresAfter: JsonField<AgentSessionExpirationParam> = JsonMissing.of()
             private var input: JsonField<Input> = JsonMissing.of()
             private var metadata: JsonField<Metadata> = JsonMissing.of()
@@ -1072,6 +1218,7 @@ private constructor(
                 accessPrograms = body.accessPrograms
                 agent = body.agent
                 agentId = body.agentId
+                events = body.events.map { it.toMutableList() }
                 expiresAfter = body.expiresAfter
                 input = body.input
                 metadata = body.metadata
@@ -1170,6 +1317,143 @@ private constructor(
              * supported value.
              */
             fun agentId(agentId: JsonField<String>) = apply { this.agentId = agentId }
+
+            /**
+             * Initial events may contain a set_outcome command, a message, or both in that order.
+             * Supply a message in either input or events, never both.
+             */
+            fun events(events: List<AgentSessionInputParam>?) = events(JsonField.ofNullable(events))
+
+            /** Alias for calling [Builder.events] with `events.orElse(null)`. */
+            fun events(events: Optional<List<AgentSessionInputParam>>) = events(events.getOrNull())
+
+            /**
+             * Sets [Builder.events] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.events] with a well-typed
+             * `List<AgentSessionInputParam>` value instead. This method is primarily for setting
+             * the field to an undocumented or not yet supported value.
+             */
+            fun events(events: JsonField<List<AgentSessionInputParam>>) = apply {
+                this.events = events.map { it.toMutableList() }
+            }
+
+            /**
+             * Adds a single [AgentSessionInputParam] to [events].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addEvent(event: AgentSessionInputParam) = apply {
+                events =
+                    (events?.takeUnless { it.isMissing() } ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("events", it).add(event)
+                    }
+            }
+
+            /**
+             * Alias for calling [addEvent] with
+             * `AgentSessionInputParam.ofAgentSessionInputSetOutcome(agentSessionInputSetOutcome)`.
+             */
+            fun addEvent(
+                agentSessionInputSetOutcome: AgentSessionInputParam.AgentSessionInputSetOutcome
+            ) =
+                addEvent(
+                    AgentSessionInputParam.ofAgentSessionInputSetOutcome(
+                        agentSessionInputSetOutcome
+                    )
+                )
+
+            /**
+             * Alias for calling [addEvent] with the following:
+             * ```java
+             * AgentSessionInputParam.AgentSessionInputSetOutcome.builder()
+             *     .outcome(outcome)
+             *     .build()
+             * ```
+             */
+            fun addAgentSessionInputSetOutcomeEvent(
+                outcome: AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome
+            ) =
+                addEvent(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.builder()
+                        .outcome(outcome)
+                        .build()
+                )
+
+            /** Alias for calling [addEvent] with `AgentSessionInputParam.ofClearOutcome()`. */
+            fun addEventClearOutcome() = addEvent(AgentSessionInputParam.ofClearOutcome())
+
+            /**
+             * Alias for calling [addEvent] with
+             * `AgentSessionInputParam.ofAgentSessionInputMcpApprovalRequestResult(agentSessionInputMcpApprovalRequestResult)`.
+             */
+            fun addEvent(
+                agentSessionInputMcpApprovalRequestResult:
+                    AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult
+            ) =
+                addEvent(
+                    AgentSessionInputParam.ofAgentSessionInputMcpApprovalRequestResult(
+                        agentSessionInputMcpApprovalRequestResult
+                    )
+                )
+
+            /**
+             * Alias for calling [addEvent] with
+             * `AgentSessionInputParam.ofAgentSessionInputComputerUseApprovalRequestResult(agentSessionInputComputerUseApprovalRequestResult)`.
+             */
+            fun addEvent(
+                agentSessionInputComputerUseApprovalRequestResult:
+                    AgentSessionInputParam.AgentSessionInputComputerUseApprovalRequestResult
+            ) =
+                addEvent(
+                    AgentSessionInputParam.ofAgentSessionInputComputerUseApprovalRequestResult(
+                        agentSessionInputComputerUseApprovalRequestResult
+                    )
+                )
+
+            /**
+             * Alias for calling [addEvent] with
+             * `AgentSessionInputParam.ofAgentSessionInputMessage(agentSessionInputMessage)`.
+             */
+            fun addEvent(
+                agentSessionInputMessage: AgentSessionInputParam.AgentSessionInputMessage
+            ) =
+                addEvent(
+                    AgentSessionInputParam.ofAgentSessionInputMessage(agentSessionInputMessage)
+                )
+
+            /**
+             * Alias for calling [addEvent] with the following:
+             * ```java
+             * AgentSessionInputParam.AgentSessionInputMessage.builder()
+             *     .input(input)
+             *     .build()
+             * ```
+             */
+            fun addAgentSessionInputMessageEvent(input: List<AgentSessionInputMessageParam>) =
+                addEvent(
+                    AgentSessionInputParam.AgentSessionInputMessage.builder().input(input).build()
+                )
+
+            /**
+             * Alias for calling [addEvent] with
+             * `AgentSessionInputParam.ofAgentSessionInputCancel()`.
+             */
+            fun addEventAgentSessionInputCancel() =
+                addEvent(AgentSessionInputParam.ofAgentSessionInputCancel())
+
+            /**
+             * Alias for calling [addEvent] with
+             * `AgentSessionInputParam.ofAgentSessionInputToolResult(agentSessionInputToolResult)`.
+             */
+            fun addEvent(
+                agentSessionInputToolResult: AgentSessionInputParam.AgentSessionInputToolResult
+            ) =
+                addEvent(
+                    AgentSessionInputParam.ofAgentSessionInputToolResult(
+                        agentSessionInputToolResult
+                    )
+                )
 
             /**
              * Inactivity timeout. Send null to disable expiration. If session expiration is
@@ -1380,6 +1664,7 @@ private constructor(
                     accessPrograms,
                     agent,
                     agentId,
+                    (events ?: JsonMissing.of()).map { it.toImmutable() },
                     expiresAfter,
                     input,
                     metadata,
@@ -1412,6 +1697,7 @@ private constructor(
             accessPrograms().ifPresent { it.validate() }
             agent().ifPresent { it.validate() }
             agentId()
+            events().ifPresent { it.forEach { it.validate() } }
             expiresAfter().ifPresent { it.validate() }
             input().ifPresent { it.validate() }
             metadata().ifPresent { it.validate() }
@@ -1443,6 +1729,7 @@ private constructor(
                 (accessPrograms.asKnown().getOrNull()?.validity() ?: 0) +
                 (agent.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (agentId.asKnown().isPresent) 1 else 0) +
+                (events.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
                 (expiresAfter.asKnown().getOrNull()?.validity() ?: 0) +
                 (input.asKnown().getOrNull()?.validity() ?: 0) +
                 (metadata.asKnown().getOrNull()?.validity() ?: 0) +
@@ -1462,6 +1749,7 @@ private constructor(
                 accessPrograms == other.accessPrograms &&
                 agent == other.agent &&
                 agentId == other.agentId &&
+                events == other.events &&
                 expiresAfter == other.expiresAfter &&
                 input == other.input &&
                 metadata == other.metadata &&
@@ -1479,6 +1767,7 @@ private constructor(
                 accessPrograms,
                 agent,
                 agentId,
+                events,
                 expiresAfter,
                 input,
                 metadata,
@@ -1494,7 +1783,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{environment=$environment, accessPrograms=$accessPrograms, agent=$agent, agentId=$agentId, expiresAfter=$expiresAfter, input=$input, metadata=$metadata, promptCacheOptions=$promptCacheOptions, review=$review, spendControl=$spendControl, streamOptions=$streamOptions, vaultIds=$vaultIds, additionalProperties=$additionalProperties}"
+            "Body{environment=$environment, accessPrograms=$accessPrograms, agent=$agent, agentId=$agentId, events=$events, expiresAfter=$expiresAfter, input=$input, metadata=$metadata, promptCacheOptions=$promptCacheOptions, review=$review, spendControl=$spendControl, streamOptions=$streamOptions, vaultIds=$vaultIds, additionalProperties=$additionalProperties}"
     }
 
     /** Cyber access program for all turns in this session. Omit to use the model default. */

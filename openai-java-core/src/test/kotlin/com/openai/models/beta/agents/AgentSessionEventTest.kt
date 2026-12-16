@@ -6,6 +6,7 @@ import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import com.openai.errors.OpenAIInvalidDataException
+import com.openai.models.beta.agents.sessions.outcomeevaluations.OutcomeEvaluation
 import com.openai.models.beta.agents.sessions.turns.Turn
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -70,6 +71,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -155,6 +163,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -246,6 +261,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -346,6 +368,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -446,6 +475,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -534,6 +570,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -613,6 +656,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -745,6 +795,15 @@ internal class AgentSessionEventTest {
                                 .build()
                         )
                         .expiresAfter(AgentSessionExpiration.builder().minutes(1L).build())
+                        .outcome(
+                            AgentSession.Outcome.builder()
+                                .id("id")
+                                .input("string")
+                                .maxIterations(0L)
+                                .model("model")
+                                .remainingIterations(0L)
+                                .build()
+                        )
                         .promptCacheOptions(
                             AgentSession.PromptCacheOptions.builder()
                                 .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -794,6 +853,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -909,6 +975,15 @@ internal class AgentSessionEventTest {
                                     .build()
                             )
                             .expiresAfter(AgentSessionExpiration.builder().minutes(1L).build())
+                            .outcome(
+                                AgentSession.Outcome.builder()
+                                    .id("id")
+                                    .input("string")
+                                    .maxIterations(0L)
+                                    .model("model")
+                                    .remainingIterations(0L)
+                                    .build()
+                            )
                             .promptCacheOptions(
                                 AgentSession.PromptCacheOptions.builder()
                                     .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -1017,6 +1092,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -1169,6 +1251,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -1334,6 +1423,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -1512,6 +1608,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -1690,6 +1793,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -1827,6 +1937,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -1967,6 +2084,15 @@ internal class AgentSessionEventTest {
                                 .build()
                         )
                         .expiresAfter(AgentSessionExpiration.builder().minutes(1L).build())
+                        .outcome(
+                            AgentSession.Outcome.builder()
+                                .id("id")
+                                .input("string")
+                                .maxIterations(0L)
+                                .model("model")
+                                .remainingIterations(0L)
+                                .build()
+                        )
                         .promptCacheOptions(
                             AgentSession.PromptCacheOptions.builder()
                                 .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -2016,6 +2142,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -2131,6 +2264,15 @@ internal class AgentSessionEventTest {
                                     .build()
                             )
                             .expiresAfter(AgentSessionExpiration.builder().minutes(1L).build())
+                            .outcome(
+                                AgentSession.Outcome.builder()
+                                    .id("id")
+                                    .input("string")
+                                    .maxIterations(0L)
+                                    .model("model")
+                                    .remainingIterations(0L)
+                                    .build()
+                            )
                             .promptCacheOptions(
                                 AgentSession.PromptCacheOptions.builder()
                                     .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -2257,6 +2399,15 @@ internal class AgentSessionEventTest {
                                 .build()
                         )
                         .expiresAfter(AgentSessionExpiration.builder().minutes(1L).build())
+                        .outcome(
+                            AgentSession.Outcome.builder()
+                                .id("id")
+                                .input("string")
+                                .maxIterations(0L)
+                                .model("model")
+                                .remainingIterations(0L)
+                                .build()
+                        )
                         .promptCacheOptions(
                             AgentSession.PromptCacheOptions.builder()
                                 .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -2306,6 +2457,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -2421,6 +2579,15 @@ internal class AgentSessionEventTest {
                                     .build()
                             )
                             .expiresAfter(AgentSessionExpiration.builder().minutes(1L).build())
+                            .outcome(
+                                AgentSession.Outcome.builder()
+                                    .id("id")
+                                    .input("string")
+                                    .maxIterations(0L)
+                                    .model("model")
+                                    .remainingIterations(0L)
+                                    .build()
+                            )
                             .promptCacheOptions(
                                 AgentSession.PromptCacheOptions.builder()
                                     .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -2547,6 +2714,15 @@ internal class AgentSessionEventTest {
                                 .build()
                         )
                         .expiresAfter(AgentSessionExpiration.builder().minutes(1L).build())
+                        .outcome(
+                            AgentSession.Outcome.builder()
+                                .id("id")
+                                .input("string")
+                                .maxIterations(0L)
+                                .model("model")
+                                .remainingIterations(0L)
+                                .build()
+                        )
                         .promptCacheOptions(
                             AgentSession.PromptCacheOptions.builder()
                                 .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -2596,6 +2772,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -2711,6 +2894,15 @@ internal class AgentSessionEventTest {
                                     .build()
                             )
                             .expiresAfter(AgentSessionExpiration.builder().minutes(1L).build())
+                            .outcome(
+                                AgentSession.Outcome.builder()
+                                    .id("id")
+                                    .input("string")
+                                    .maxIterations(0L)
+                                    .model("model")
+                                    .remainingIterations(0L)
+                                    .build()
+                            )
                             .promptCacheOptions(
                                 AgentSession.PromptCacheOptions.builder()
                                     .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -2837,6 +3029,15 @@ internal class AgentSessionEventTest {
                                 .build()
                         )
                         .expiresAfter(AgentSessionExpiration.builder().minutes(1L).build())
+                        .outcome(
+                            AgentSession.Outcome.builder()
+                                .id("id")
+                                .input("string")
+                                .maxIterations(0L)
+                                .model("model")
+                                .remainingIterations(0L)
+                                .build()
+                        )
                         .promptCacheOptions(
                             AgentSession.PromptCacheOptions.builder()
                                 .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -2886,6 +3087,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -3001,6 +3209,15 @@ internal class AgentSessionEventTest {
                                     .build()
                             )
                             .expiresAfter(AgentSessionExpiration.builder().minutes(1L).build())
+                            .outcome(
+                                AgentSession.Outcome.builder()
+                                    .id("id")
+                                    .input("string")
+                                    .maxIterations(0L)
+                                    .model("model")
+                                    .remainingIterations(0L)
+                                    .build()
+                            )
                             .promptCacheOptions(
                                 AgentSession.PromptCacheOptions.builder()
                                     .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -3127,6 +3344,15 @@ internal class AgentSessionEventTest {
                                 .build()
                         )
                         .expiresAfter(AgentSessionExpiration.builder().minutes(1L).build())
+                        .outcome(
+                            AgentSession.Outcome.builder()
+                                .id("id")
+                                .input("string")
+                                .maxIterations(0L)
+                                .model("model")
+                                .remainingIterations(0L)
+                                .build()
+                        )
                         .promptCacheOptions(
                             AgentSession.PromptCacheOptions.builder()
                                 .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -3176,6 +3402,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -3291,6 +3524,15 @@ internal class AgentSessionEventTest {
                                     .build()
                             )
                             .expiresAfter(AgentSessionExpiration.builder().minutes(1L).build())
+                            .outcome(
+                                AgentSession.Outcome.builder()
+                                    .id("id")
+                                    .input("string")
+                                    .maxIterations(0L)
+                                    .model("model")
+                                    .remainingIterations(0L)
+                                    .build()
+                            )
                             .promptCacheOptions(
                                 AgentSession.PromptCacheOptions.builder()
                                     .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -3417,6 +3659,15 @@ internal class AgentSessionEventTest {
                                 .build()
                         )
                         .expiresAfter(AgentSessionExpiration.builder().minutes(1L).build())
+                        .outcome(
+                            AgentSession.Outcome.builder()
+                                .id("id")
+                                .input("string")
+                                .maxIterations(0L)
+                                .model("model")
+                                .remainingIterations(0L)
+                                .build()
+                        )
                         .promptCacheOptions(
                             AgentSession.PromptCacheOptions.builder()
                                 .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -3466,6 +3717,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -3581,6 +3839,15 @@ internal class AgentSessionEventTest {
                                     .build()
                             )
                             .expiresAfter(AgentSessionExpiration.builder().minutes(1L).build())
+                            .outcome(
+                                AgentSession.Outcome.builder()
+                                    .id("id")
+                                    .input("string")
+                                    .maxIterations(0L)
+                                    .model("model")
+                                    .remainingIterations(0L)
+                                    .build()
+                            )
                             .promptCacheOptions(
                                 AgentSession.PromptCacheOptions.builder()
                                     .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
@@ -3664,6 +3931,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -3764,6 +4038,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -3864,6 +4145,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -3964,6 +4252,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -4076,6 +4371,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -4202,6 +4504,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -4328,6 +4637,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -4438,6 +4754,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -4524,6 +4847,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -4604,6 +4934,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -4684,6 +5021,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -4764,6 +5108,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -4846,6 +5197,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -4929,6 +5287,13 @@ internal class AgentSessionEventTest {
             .contains(turnReasoningSummaryPartDone)
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -5012,6 +5377,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta())
             .contains(turnReasoningSummaryTextDelta)
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -5094,6 +5466,13 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone())
             .contains(turnReasoningSummaryTextDone)
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -5108,6 +5487,906 @@ internal class AgentSessionEventTest {
                     .sessionId("session_id")
                     .summaryIndex(0L)
                     .text("text")
+                    .turnId("turn_id")
+                    .obfuscation("obfuscation")
+                    .build()
+            )
+
+        val roundtrippedAgentSessionEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(agentSessionEvent),
+                jacksonTypeRef<AgentSessionEvent>(),
+            )
+
+        assertThat(roundtrippedAgentSessionEvent).isEqualTo(agentSessionEvent)
+    }
+
+    @Test
+    fun ofOutcomeSet() {
+        val outcomeSet =
+            AgentSessionEvent.AgentSessionOutcomeSet.builder()
+                .eventId("event_id")
+                .outcomeId("outcome_id")
+                .sessionId("session_id")
+                .obfuscation("obfuscation")
+                .build()
+
+        val agentSessionEvent = AgentSessionEvent.ofOutcomeSet(outcomeSet)
+
+        assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
+        assertThat(agentSessionEvent.environmentReady()).isEmpty
+        assertThat(agentSessionEvent.environmentSuspended()).isEmpty
+        assertThat(agentSessionEvent.environmentExpired()).isEmpty
+        assertThat(agentSessionEvent.environmentReset()).isEmpty
+        assertThat(agentSessionEvent.outputCommandExecutionOutputDelta()).isEmpty
+        assertThat(agentSessionEvent.created()).isEmpty
+        assertThat(agentSessionEvent.turnCreated()).isEmpty
+        assertThat(agentSessionEvent.turnInProgress()).isEmpty
+        assertThat(agentSessionEvent.turnCompleted()).isEmpty
+        assertThat(agentSessionEvent.turnFailed()).isEmpty
+        assertThat(agentSessionEvent.turnCancelled()).isEmpty
+        assertThat(agentSessionEvent.turnItemAdded()).isEmpty
+        assertThat(agentSessionEvent.expired()).isEmpty
+        assertThat(agentSessionEvent.idle()).isEmpty
+        assertThat(agentSessionEvent.budgetReached()).isEmpty
+        assertThat(agentSessionEvent.inProgress()).isEmpty
+        assertThat(agentSessionEvent.requiresAction()).isEmpty
+        assertThat(agentSessionEvent.failed()).isEmpty
+        assertThat(agentSessionEvent.environmentPending()).isEmpty
+        assertThat(agentSessionEvent.environmentConnected()).isEmpty
+        assertThat(agentSessionEvent.environmentDisconnected()).isEmpty
+        assertThat(agentSessionEvent.environmentFailed()).isEmpty
+        assertThat(agentSessionEvent.subagentCreated()).isEmpty
+        assertThat(agentSessionEvent.subagentActive()).isEmpty
+        assertThat(agentSessionEvent.subagentClosed()).isEmpty
+        assertThat(agentSessionEvent.turnItemDone()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).contains(outcomeSet)
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
+    }
+
+    @Test
+    fun ofOutcomeSetRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val agentSessionEvent =
+            AgentSessionEvent.ofOutcomeSet(
+                AgentSessionEvent.AgentSessionOutcomeSet.builder()
+                    .eventId("event_id")
+                    .outcomeId("outcome_id")
+                    .sessionId("session_id")
+                    .obfuscation("obfuscation")
+                    .build()
+            )
+
+        val roundtrippedAgentSessionEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(agentSessionEvent),
+                jacksonTypeRef<AgentSessionEvent>(),
+            )
+
+        assertThat(roundtrippedAgentSessionEvent).isEqualTo(agentSessionEvent)
+    }
+
+    @Test
+    fun ofOutcomeCleared() {
+        val outcomeCleared =
+            AgentSessionEvent.AgentSessionOutcomeCleared.builder()
+                .eventId("event_id")
+                .outcomeId("outcome_id")
+                .sessionId("session_id")
+                .obfuscation("obfuscation")
+                .build()
+
+        val agentSessionEvent = AgentSessionEvent.ofOutcomeCleared(outcomeCleared)
+
+        assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
+        assertThat(agentSessionEvent.environmentReady()).isEmpty
+        assertThat(agentSessionEvent.environmentSuspended()).isEmpty
+        assertThat(agentSessionEvent.environmentExpired()).isEmpty
+        assertThat(agentSessionEvent.environmentReset()).isEmpty
+        assertThat(agentSessionEvent.outputCommandExecutionOutputDelta()).isEmpty
+        assertThat(agentSessionEvent.created()).isEmpty
+        assertThat(agentSessionEvent.turnCreated()).isEmpty
+        assertThat(agentSessionEvent.turnInProgress()).isEmpty
+        assertThat(agentSessionEvent.turnCompleted()).isEmpty
+        assertThat(agentSessionEvent.turnFailed()).isEmpty
+        assertThat(agentSessionEvent.turnCancelled()).isEmpty
+        assertThat(agentSessionEvent.turnItemAdded()).isEmpty
+        assertThat(agentSessionEvent.expired()).isEmpty
+        assertThat(agentSessionEvent.idle()).isEmpty
+        assertThat(agentSessionEvent.budgetReached()).isEmpty
+        assertThat(agentSessionEvent.inProgress()).isEmpty
+        assertThat(agentSessionEvent.requiresAction()).isEmpty
+        assertThat(agentSessionEvent.failed()).isEmpty
+        assertThat(agentSessionEvent.environmentPending()).isEmpty
+        assertThat(agentSessionEvent.environmentConnected()).isEmpty
+        assertThat(agentSessionEvent.environmentDisconnected()).isEmpty
+        assertThat(agentSessionEvent.environmentFailed()).isEmpty
+        assertThat(agentSessionEvent.subagentCreated()).isEmpty
+        assertThat(agentSessionEvent.subagentActive()).isEmpty
+        assertThat(agentSessionEvent.subagentClosed()).isEmpty
+        assertThat(agentSessionEvent.turnItemDone()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).contains(outcomeCleared)
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
+    }
+
+    @Test
+    fun ofOutcomeClearedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val agentSessionEvent =
+            AgentSessionEvent.ofOutcomeCleared(
+                AgentSessionEvent.AgentSessionOutcomeCleared.builder()
+                    .eventId("event_id")
+                    .outcomeId("outcome_id")
+                    .sessionId("session_id")
+                    .obfuscation("obfuscation")
+                    .build()
+            )
+
+        val roundtrippedAgentSessionEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(agentSessionEvent),
+                jacksonTypeRef<AgentSessionEvent>(),
+            )
+
+        assertThat(roundtrippedAgentSessionEvent).isEqualTo(agentSessionEvent)
+    }
+
+    @Test
+    fun ofOutcomeEvaluationStarted() {
+        val outcomeEvaluationStarted =
+            AgentSessionEvent.AgentSessionOutcomeEvaluationStarted.builder()
+                .evaluation(
+                    OutcomeEvaluation.builder()
+                        .id("id")
+                        .error(
+                            OutcomeEvaluation.Error.builder()
+                                .code("code")
+                                .message("message")
+                                .build()
+                        )
+                        .feedback("feedback")
+                        .iteration(0L)
+                        .outcomeId("outcome_id")
+                        .sessionId("session_id")
+                        .status(OutcomeEvaluation.Status.QUEUED)
+                        .turnId("turn_id")
+                        .usage(
+                            TokenUsage.builder()
+                                .inputTokens(0L)
+                                .inputTokensDetails(
+                                    TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
+                                )
+                                .outputTokens(0L)
+                                .outputTokensDetails(
+                                    TokenUsage.OutputTokensDetails.builder()
+                                        .reasoningTokens(0L)
+                                        .build()
+                                )
+                                .totalTokens(0L)
+                                .build()
+                        )
+                        .verdict(OutcomeEvaluation.Verdict.PASS)
+                        .build()
+                )
+                .eventId("event_id")
+                .sessionId("session_id")
+                .turnId("turn_id")
+                .obfuscation("obfuscation")
+                .build()
+
+        val agentSessionEvent =
+            AgentSessionEvent.ofOutcomeEvaluationStarted(outcomeEvaluationStarted)
+
+        assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
+        assertThat(agentSessionEvent.environmentReady()).isEmpty
+        assertThat(agentSessionEvent.environmentSuspended()).isEmpty
+        assertThat(agentSessionEvent.environmentExpired()).isEmpty
+        assertThat(agentSessionEvent.environmentReset()).isEmpty
+        assertThat(agentSessionEvent.outputCommandExecutionOutputDelta()).isEmpty
+        assertThat(agentSessionEvent.created()).isEmpty
+        assertThat(agentSessionEvent.turnCreated()).isEmpty
+        assertThat(agentSessionEvent.turnInProgress()).isEmpty
+        assertThat(agentSessionEvent.turnCompleted()).isEmpty
+        assertThat(agentSessionEvent.turnFailed()).isEmpty
+        assertThat(agentSessionEvent.turnCancelled()).isEmpty
+        assertThat(agentSessionEvent.turnItemAdded()).isEmpty
+        assertThat(agentSessionEvent.expired()).isEmpty
+        assertThat(agentSessionEvent.idle()).isEmpty
+        assertThat(agentSessionEvent.budgetReached()).isEmpty
+        assertThat(agentSessionEvent.inProgress()).isEmpty
+        assertThat(agentSessionEvent.requiresAction()).isEmpty
+        assertThat(agentSessionEvent.failed()).isEmpty
+        assertThat(agentSessionEvent.environmentPending()).isEmpty
+        assertThat(agentSessionEvent.environmentConnected()).isEmpty
+        assertThat(agentSessionEvent.environmentDisconnected()).isEmpty
+        assertThat(agentSessionEvent.environmentFailed()).isEmpty
+        assertThat(agentSessionEvent.subagentCreated()).isEmpty
+        assertThat(agentSessionEvent.subagentActive()).isEmpty
+        assertThat(agentSessionEvent.subagentClosed()).isEmpty
+        assertThat(agentSessionEvent.turnItemDone()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).contains(outcomeEvaluationStarted)
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
+    }
+
+    @Test
+    fun ofOutcomeEvaluationStartedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val agentSessionEvent =
+            AgentSessionEvent.ofOutcomeEvaluationStarted(
+                AgentSessionEvent.AgentSessionOutcomeEvaluationStarted.builder()
+                    .evaluation(
+                        OutcomeEvaluation.builder()
+                            .id("id")
+                            .error(
+                                OutcomeEvaluation.Error.builder()
+                                    .code("code")
+                                    .message("message")
+                                    .build()
+                            )
+                            .feedback("feedback")
+                            .iteration(0L)
+                            .outcomeId("outcome_id")
+                            .sessionId("session_id")
+                            .status(OutcomeEvaluation.Status.QUEUED)
+                            .turnId("turn_id")
+                            .usage(
+                                TokenUsage.builder()
+                                    .inputTokens(0L)
+                                    .inputTokensDetails(
+                                        TokenUsage.InputTokensDetails.builder()
+                                            .cachedTokens(0L)
+                                            .build()
+                                    )
+                                    .outputTokens(0L)
+                                    .outputTokensDetails(
+                                        TokenUsage.OutputTokensDetails.builder()
+                                            .reasoningTokens(0L)
+                                            .build()
+                                    )
+                                    .totalTokens(0L)
+                                    .build()
+                            )
+                            .verdict(OutcomeEvaluation.Verdict.PASS)
+                            .build()
+                    )
+                    .eventId("event_id")
+                    .sessionId("session_id")
+                    .turnId("turn_id")
+                    .obfuscation("obfuscation")
+                    .build()
+            )
+
+        val roundtrippedAgentSessionEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(agentSessionEvent),
+                jacksonTypeRef<AgentSessionEvent>(),
+            )
+
+        assertThat(roundtrippedAgentSessionEvent).isEqualTo(agentSessionEvent)
+    }
+
+    @Test
+    fun ofOutcomeEvaluationHeartbeat() {
+        val outcomeEvaluationHeartbeat =
+            AgentSessionEvent.AgentSessionOutcomeEvaluationHeartbeat.builder()
+                .evaluation(
+                    OutcomeEvaluation.builder()
+                        .id("id")
+                        .error(
+                            OutcomeEvaluation.Error.builder()
+                                .code("code")
+                                .message("message")
+                                .build()
+                        )
+                        .feedback("feedback")
+                        .iteration(0L)
+                        .outcomeId("outcome_id")
+                        .sessionId("session_id")
+                        .status(OutcomeEvaluation.Status.QUEUED)
+                        .turnId("turn_id")
+                        .usage(
+                            TokenUsage.builder()
+                                .inputTokens(0L)
+                                .inputTokensDetails(
+                                    TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
+                                )
+                                .outputTokens(0L)
+                                .outputTokensDetails(
+                                    TokenUsage.OutputTokensDetails.builder()
+                                        .reasoningTokens(0L)
+                                        .build()
+                                )
+                                .totalTokens(0L)
+                                .build()
+                        )
+                        .verdict(OutcomeEvaluation.Verdict.PASS)
+                        .build()
+                )
+                .eventId("event_id")
+                .sessionId("session_id")
+                .turnId("turn_id")
+                .obfuscation("obfuscation")
+                .build()
+
+        val agentSessionEvent =
+            AgentSessionEvent.ofOutcomeEvaluationHeartbeat(outcomeEvaluationHeartbeat)
+
+        assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
+        assertThat(agentSessionEvent.environmentReady()).isEmpty
+        assertThat(agentSessionEvent.environmentSuspended()).isEmpty
+        assertThat(agentSessionEvent.environmentExpired()).isEmpty
+        assertThat(agentSessionEvent.environmentReset()).isEmpty
+        assertThat(agentSessionEvent.outputCommandExecutionOutputDelta()).isEmpty
+        assertThat(agentSessionEvent.created()).isEmpty
+        assertThat(agentSessionEvent.turnCreated()).isEmpty
+        assertThat(agentSessionEvent.turnInProgress()).isEmpty
+        assertThat(agentSessionEvent.turnCompleted()).isEmpty
+        assertThat(agentSessionEvent.turnFailed()).isEmpty
+        assertThat(agentSessionEvent.turnCancelled()).isEmpty
+        assertThat(agentSessionEvent.turnItemAdded()).isEmpty
+        assertThat(agentSessionEvent.expired()).isEmpty
+        assertThat(agentSessionEvent.idle()).isEmpty
+        assertThat(agentSessionEvent.budgetReached()).isEmpty
+        assertThat(agentSessionEvent.inProgress()).isEmpty
+        assertThat(agentSessionEvent.requiresAction()).isEmpty
+        assertThat(agentSessionEvent.failed()).isEmpty
+        assertThat(agentSessionEvent.environmentPending()).isEmpty
+        assertThat(agentSessionEvent.environmentConnected()).isEmpty
+        assertThat(agentSessionEvent.environmentDisconnected()).isEmpty
+        assertThat(agentSessionEvent.environmentFailed()).isEmpty
+        assertThat(agentSessionEvent.subagentCreated()).isEmpty
+        assertThat(agentSessionEvent.subagentActive()).isEmpty
+        assertThat(agentSessionEvent.subagentClosed()).isEmpty
+        assertThat(agentSessionEvent.turnItemDone()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat())
+            .contains(outcomeEvaluationHeartbeat)
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
+    }
+
+    @Test
+    fun ofOutcomeEvaluationHeartbeatRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val agentSessionEvent =
+            AgentSessionEvent.ofOutcomeEvaluationHeartbeat(
+                AgentSessionEvent.AgentSessionOutcomeEvaluationHeartbeat.builder()
+                    .evaluation(
+                        OutcomeEvaluation.builder()
+                            .id("id")
+                            .error(
+                                OutcomeEvaluation.Error.builder()
+                                    .code("code")
+                                    .message("message")
+                                    .build()
+                            )
+                            .feedback("feedback")
+                            .iteration(0L)
+                            .outcomeId("outcome_id")
+                            .sessionId("session_id")
+                            .status(OutcomeEvaluation.Status.QUEUED)
+                            .turnId("turn_id")
+                            .usage(
+                                TokenUsage.builder()
+                                    .inputTokens(0L)
+                                    .inputTokensDetails(
+                                        TokenUsage.InputTokensDetails.builder()
+                                            .cachedTokens(0L)
+                                            .build()
+                                    )
+                                    .outputTokens(0L)
+                                    .outputTokensDetails(
+                                        TokenUsage.OutputTokensDetails.builder()
+                                            .reasoningTokens(0L)
+                                            .build()
+                                    )
+                                    .totalTokens(0L)
+                                    .build()
+                            )
+                            .verdict(OutcomeEvaluation.Verdict.PASS)
+                            .build()
+                    )
+                    .eventId("event_id")
+                    .sessionId("session_id")
+                    .turnId("turn_id")
+                    .obfuscation("obfuscation")
+                    .build()
+            )
+
+        val roundtrippedAgentSessionEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(agentSessionEvent),
+                jacksonTypeRef<AgentSessionEvent>(),
+            )
+
+        assertThat(roundtrippedAgentSessionEvent).isEqualTo(agentSessionEvent)
+    }
+
+    @Test
+    fun ofOutcomeEvaluationCompleted() {
+        val outcomeEvaluationCompleted =
+            AgentSessionEvent.AgentSessionOutcomeEvaluationCompleted.builder()
+                .evaluation(
+                    OutcomeEvaluation.builder()
+                        .id("id")
+                        .error(
+                            OutcomeEvaluation.Error.builder()
+                                .code("code")
+                                .message("message")
+                                .build()
+                        )
+                        .feedback("feedback")
+                        .iteration(0L)
+                        .outcomeId("outcome_id")
+                        .sessionId("session_id")
+                        .status(OutcomeEvaluation.Status.QUEUED)
+                        .turnId("turn_id")
+                        .usage(
+                            TokenUsage.builder()
+                                .inputTokens(0L)
+                                .inputTokensDetails(
+                                    TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
+                                )
+                                .outputTokens(0L)
+                                .outputTokensDetails(
+                                    TokenUsage.OutputTokensDetails.builder()
+                                        .reasoningTokens(0L)
+                                        .build()
+                                )
+                                .totalTokens(0L)
+                                .build()
+                        )
+                        .verdict(OutcomeEvaluation.Verdict.PASS)
+                        .build()
+                )
+                .eventId("event_id")
+                .sessionId("session_id")
+                .turnId("turn_id")
+                .obfuscation("obfuscation")
+                .build()
+
+        val agentSessionEvent =
+            AgentSessionEvent.ofOutcomeEvaluationCompleted(outcomeEvaluationCompleted)
+
+        assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
+        assertThat(agentSessionEvent.environmentReady()).isEmpty
+        assertThat(agentSessionEvent.environmentSuspended()).isEmpty
+        assertThat(agentSessionEvent.environmentExpired()).isEmpty
+        assertThat(agentSessionEvent.environmentReset()).isEmpty
+        assertThat(agentSessionEvent.outputCommandExecutionOutputDelta()).isEmpty
+        assertThat(agentSessionEvent.created()).isEmpty
+        assertThat(agentSessionEvent.turnCreated()).isEmpty
+        assertThat(agentSessionEvent.turnInProgress()).isEmpty
+        assertThat(agentSessionEvent.turnCompleted()).isEmpty
+        assertThat(agentSessionEvent.turnFailed()).isEmpty
+        assertThat(agentSessionEvent.turnCancelled()).isEmpty
+        assertThat(agentSessionEvent.turnItemAdded()).isEmpty
+        assertThat(agentSessionEvent.expired()).isEmpty
+        assertThat(agentSessionEvent.idle()).isEmpty
+        assertThat(agentSessionEvent.budgetReached()).isEmpty
+        assertThat(agentSessionEvent.inProgress()).isEmpty
+        assertThat(agentSessionEvent.requiresAction()).isEmpty
+        assertThat(agentSessionEvent.failed()).isEmpty
+        assertThat(agentSessionEvent.environmentPending()).isEmpty
+        assertThat(agentSessionEvent.environmentConnected()).isEmpty
+        assertThat(agentSessionEvent.environmentDisconnected()).isEmpty
+        assertThat(agentSessionEvent.environmentFailed()).isEmpty
+        assertThat(agentSessionEvent.subagentCreated()).isEmpty
+        assertThat(agentSessionEvent.subagentActive()).isEmpty
+        assertThat(agentSessionEvent.subagentClosed()).isEmpty
+        assertThat(agentSessionEvent.turnItemDone()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted())
+            .contains(outcomeEvaluationCompleted)
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
+    }
+
+    @Test
+    fun ofOutcomeEvaluationCompletedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val agentSessionEvent =
+            AgentSessionEvent.ofOutcomeEvaluationCompleted(
+                AgentSessionEvent.AgentSessionOutcomeEvaluationCompleted.builder()
+                    .evaluation(
+                        OutcomeEvaluation.builder()
+                            .id("id")
+                            .error(
+                                OutcomeEvaluation.Error.builder()
+                                    .code("code")
+                                    .message("message")
+                                    .build()
+                            )
+                            .feedback("feedback")
+                            .iteration(0L)
+                            .outcomeId("outcome_id")
+                            .sessionId("session_id")
+                            .status(OutcomeEvaluation.Status.QUEUED)
+                            .turnId("turn_id")
+                            .usage(
+                                TokenUsage.builder()
+                                    .inputTokens(0L)
+                                    .inputTokensDetails(
+                                        TokenUsage.InputTokensDetails.builder()
+                                            .cachedTokens(0L)
+                                            .build()
+                                    )
+                                    .outputTokens(0L)
+                                    .outputTokensDetails(
+                                        TokenUsage.OutputTokensDetails.builder()
+                                            .reasoningTokens(0L)
+                                            .build()
+                                    )
+                                    .totalTokens(0L)
+                                    .build()
+                            )
+                            .verdict(OutcomeEvaluation.Verdict.PASS)
+                            .build()
+                    )
+                    .eventId("event_id")
+                    .sessionId("session_id")
+                    .turnId("turn_id")
+                    .obfuscation("obfuscation")
+                    .build()
+            )
+
+        val roundtrippedAgentSessionEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(agentSessionEvent),
+                jacksonTypeRef<AgentSessionEvent>(),
+            )
+
+        assertThat(roundtrippedAgentSessionEvent).isEqualTo(agentSessionEvent)
+    }
+
+    @Test
+    fun ofOutcomeEvaluationFailed() {
+        val outcomeEvaluationFailed =
+            AgentSessionEvent.AgentSessionOutcomeEvaluationFailed.builder()
+                .evaluation(
+                    OutcomeEvaluation.builder()
+                        .id("id")
+                        .error(
+                            OutcomeEvaluation.Error.builder()
+                                .code("code")
+                                .message("message")
+                                .build()
+                        )
+                        .feedback("feedback")
+                        .iteration(0L)
+                        .outcomeId("outcome_id")
+                        .sessionId("session_id")
+                        .status(OutcomeEvaluation.Status.QUEUED)
+                        .turnId("turn_id")
+                        .usage(
+                            TokenUsage.builder()
+                                .inputTokens(0L)
+                                .inputTokensDetails(
+                                    TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
+                                )
+                                .outputTokens(0L)
+                                .outputTokensDetails(
+                                    TokenUsage.OutputTokensDetails.builder()
+                                        .reasoningTokens(0L)
+                                        .build()
+                                )
+                                .totalTokens(0L)
+                                .build()
+                        )
+                        .verdict(OutcomeEvaluation.Verdict.PASS)
+                        .build()
+                )
+                .eventId("event_id")
+                .sessionId("session_id")
+                .turnId("turn_id")
+                .obfuscation("obfuscation")
+                .build()
+
+        val agentSessionEvent = AgentSessionEvent.ofOutcomeEvaluationFailed(outcomeEvaluationFailed)
+
+        assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
+        assertThat(agentSessionEvent.environmentReady()).isEmpty
+        assertThat(agentSessionEvent.environmentSuspended()).isEmpty
+        assertThat(agentSessionEvent.environmentExpired()).isEmpty
+        assertThat(agentSessionEvent.environmentReset()).isEmpty
+        assertThat(agentSessionEvent.outputCommandExecutionOutputDelta()).isEmpty
+        assertThat(agentSessionEvent.created()).isEmpty
+        assertThat(agentSessionEvent.turnCreated()).isEmpty
+        assertThat(agentSessionEvent.turnInProgress()).isEmpty
+        assertThat(agentSessionEvent.turnCompleted()).isEmpty
+        assertThat(agentSessionEvent.turnFailed()).isEmpty
+        assertThat(agentSessionEvent.turnCancelled()).isEmpty
+        assertThat(agentSessionEvent.turnItemAdded()).isEmpty
+        assertThat(agentSessionEvent.expired()).isEmpty
+        assertThat(agentSessionEvent.idle()).isEmpty
+        assertThat(agentSessionEvent.budgetReached()).isEmpty
+        assertThat(agentSessionEvent.inProgress()).isEmpty
+        assertThat(agentSessionEvent.requiresAction()).isEmpty
+        assertThat(agentSessionEvent.failed()).isEmpty
+        assertThat(agentSessionEvent.environmentPending()).isEmpty
+        assertThat(agentSessionEvent.environmentConnected()).isEmpty
+        assertThat(agentSessionEvent.environmentDisconnected()).isEmpty
+        assertThat(agentSessionEvent.environmentFailed()).isEmpty
+        assertThat(agentSessionEvent.subagentCreated()).isEmpty
+        assertThat(agentSessionEvent.subagentActive()).isEmpty
+        assertThat(agentSessionEvent.subagentClosed()).isEmpty
+        assertThat(agentSessionEvent.turnItemDone()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).contains(outcomeEvaluationFailed)
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
+    }
+
+    @Test
+    fun ofOutcomeEvaluationFailedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val agentSessionEvent =
+            AgentSessionEvent.ofOutcomeEvaluationFailed(
+                AgentSessionEvent.AgentSessionOutcomeEvaluationFailed.builder()
+                    .evaluation(
+                        OutcomeEvaluation.builder()
+                            .id("id")
+                            .error(
+                                OutcomeEvaluation.Error.builder()
+                                    .code("code")
+                                    .message("message")
+                                    .build()
+                            )
+                            .feedback("feedback")
+                            .iteration(0L)
+                            .outcomeId("outcome_id")
+                            .sessionId("session_id")
+                            .status(OutcomeEvaluation.Status.QUEUED)
+                            .turnId("turn_id")
+                            .usage(
+                                TokenUsage.builder()
+                                    .inputTokens(0L)
+                                    .inputTokensDetails(
+                                        TokenUsage.InputTokensDetails.builder()
+                                            .cachedTokens(0L)
+                                            .build()
+                                    )
+                                    .outputTokens(0L)
+                                    .outputTokensDetails(
+                                        TokenUsage.OutputTokensDetails.builder()
+                                            .reasoningTokens(0L)
+                                            .build()
+                                    )
+                                    .totalTokens(0L)
+                                    .build()
+                            )
+                            .verdict(OutcomeEvaluation.Verdict.PASS)
+                            .build()
+                    )
+                    .eventId("event_id")
+                    .sessionId("session_id")
+                    .turnId("turn_id")
+                    .obfuscation("obfuscation")
+                    .build()
+            )
+
+        val roundtrippedAgentSessionEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(agentSessionEvent),
+                jacksonTypeRef<AgentSessionEvent>(),
+            )
+
+        assertThat(roundtrippedAgentSessionEvent).isEqualTo(agentSessionEvent)
+    }
+
+    @Test
+    fun ofOutcomeEvaluationInterrupted() {
+        val outcomeEvaluationInterrupted =
+            AgentSessionEvent.AgentSessionOutcomeEvaluationInterrupted.builder()
+                .evaluation(
+                    OutcomeEvaluation.builder()
+                        .id("id")
+                        .error(
+                            OutcomeEvaluation.Error.builder()
+                                .code("code")
+                                .message("message")
+                                .build()
+                        )
+                        .feedback("feedback")
+                        .iteration(0L)
+                        .outcomeId("outcome_id")
+                        .sessionId("session_id")
+                        .status(OutcomeEvaluation.Status.QUEUED)
+                        .turnId("turn_id")
+                        .usage(
+                            TokenUsage.builder()
+                                .inputTokens(0L)
+                                .inputTokensDetails(
+                                    TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
+                                )
+                                .outputTokens(0L)
+                                .outputTokensDetails(
+                                    TokenUsage.OutputTokensDetails.builder()
+                                        .reasoningTokens(0L)
+                                        .build()
+                                )
+                                .totalTokens(0L)
+                                .build()
+                        )
+                        .verdict(OutcomeEvaluation.Verdict.PASS)
+                        .build()
+                )
+                .eventId("event_id")
+                .sessionId("session_id")
+                .turnId("turn_id")
+                .obfuscation("obfuscation")
+                .build()
+
+        val agentSessionEvent =
+            AgentSessionEvent.ofOutcomeEvaluationInterrupted(outcomeEvaluationInterrupted)
+
+        assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
+        assertThat(agentSessionEvent.environmentReady()).isEmpty
+        assertThat(agentSessionEvent.environmentSuspended()).isEmpty
+        assertThat(agentSessionEvent.environmentExpired()).isEmpty
+        assertThat(agentSessionEvent.environmentReset()).isEmpty
+        assertThat(agentSessionEvent.outputCommandExecutionOutputDelta()).isEmpty
+        assertThat(agentSessionEvent.created()).isEmpty
+        assertThat(agentSessionEvent.turnCreated()).isEmpty
+        assertThat(agentSessionEvent.turnInProgress()).isEmpty
+        assertThat(agentSessionEvent.turnCompleted()).isEmpty
+        assertThat(agentSessionEvent.turnFailed()).isEmpty
+        assertThat(agentSessionEvent.turnCancelled()).isEmpty
+        assertThat(agentSessionEvent.turnItemAdded()).isEmpty
+        assertThat(agentSessionEvent.expired()).isEmpty
+        assertThat(agentSessionEvent.idle()).isEmpty
+        assertThat(agentSessionEvent.budgetReached()).isEmpty
+        assertThat(agentSessionEvent.inProgress()).isEmpty
+        assertThat(agentSessionEvent.requiresAction()).isEmpty
+        assertThat(agentSessionEvent.failed()).isEmpty
+        assertThat(agentSessionEvent.environmentPending()).isEmpty
+        assertThat(agentSessionEvent.environmentConnected()).isEmpty
+        assertThat(agentSessionEvent.environmentDisconnected()).isEmpty
+        assertThat(agentSessionEvent.environmentFailed()).isEmpty
+        assertThat(agentSessionEvent.subagentCreated()).isEmpty
+        assertThat(agentSessionEvent.subagentActive()).isEmpty
+        assertThat(agentSessionEvent.subagentClosed()).isEmpty
+        assertThat(agentSessionEvent.turnItemDone()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted())
+            .contains(outcomeEvaluationInterrupted)
+    }
+
+    @Test
+    fun ofOutcomeEvaluationInterruptedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val agentSessionEvent =
+            AgentSessionEvent.ofOutcomeEvaluationInterrupted(
+                AgentSessionEvent.AgentSessionOutcomeEvaluationInterrupted.builder()
+                    .evaluation(
+                        OutcomeEvaluation.builder()
+                            .id("id")
+                            .error(
+                                OutcomeEvaluation.Error.builder()
+                                    .code("code")
+                                    .message("message")
+                                    .build()
+                            )
+                            .feedback("feedback")
+                            .iteration(0L)
+                            .outcomeId("outcome_id")
+                            .sessionId("session_id")
+                            .status(OutcomeEvaluation.Status.QUEUED)
+                            .turnId("turn_id")
+                            .usage(
+                                TokenUsage.builder()
+                                    .inputTokens(0L)
+                                    .inputTokensDetails(
+                                        TokenUsage.InputTokensDetails.builder()
+                                            .cachedTokens(0L)
+                                            .build()
+                                    )
+                                    .outputTokens(0L)
+                                    .outputTokensDetails(
+                                        TokenUsage.OutputTokensDetails.builder()
+                                            .reasoningTokens(0L)
+                                            .build()
+                                    )
+                                    .totalTokens(0L)
+                                    .build()
+                            )
+                            .verdict(OutcomeEvaluation.Verdict.PASS)
+                            .build()
+                    )
+                    .eventId("event_id")
+                    .sessionId("session_id")
                     .turnId("turn_id")
                     .obfuscation("obfuscation")
                     .build()

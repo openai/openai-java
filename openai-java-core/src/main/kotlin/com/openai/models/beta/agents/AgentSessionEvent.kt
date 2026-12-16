@@ -2,6 +2,10 @@
 
 package com.openai.models.beta.agents
 
+import com.fasterxml.jackson.annotation.JsonAnyGetter
+import com.fasterxml.jackson.annotation.JsonAnySetter
+import com.fasterxml.jackson.annotation.JsonCreator
+import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.core.JsonGenerator
 import com.fasterxml.jackson.core.ObjectCodec
 import com.fasterxml.jackson.databind.JsonNode
@@ -10,9 +14,16 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
+import com.openai.core.ExcludeMissing
+import com.openai.core.JsonField
+import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
+import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.errors.OpenAIInvalidDataException
+import com.openai.models.beta.agents.sessions.outcomeevaluations.OutcomeEvaluation
+import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
@@ -61,6 +72,13 @@ private constructor(
     private val turnReasoningSummaryTextDelta: AgentSessionTurnReasoningSummaryTextDeltaEvent? =
         null,
     private val turnReasoningSummaryTextDone: AgentSessionTurnReasoningSummaryTextDoneEvent? = null,
+    private val outcomeSet: AgentSessionOutcomeSet? = null,
+    private val outcomeCleared: AgentSessionOutcomeCleared? = null,
+    private val outcomeEvaluationStarted: AgentSessionOutcomeEvaluationStarted? = null,
+    private val outcomeEvaluationHeartbeat: AgentSessionOutcomeEvaluationHeartbeat? = null,
+    private val outcomeEvaluationCompleted: AgentSessionOutcomeEvaluationCompleted? = null,
+    private val outcomeEvaluationFailed: AgentSessionOutcomeEvaluationFailed? = null,
+    private val outcomeEvaluationInterrupted: AgentSessionOutcomeEvaluationInterrupted? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -205,6 +223,27 @@ private constructor(
     fun turnReasoningSummaryTextDone(): Optional<AgentSessionTurnReasoningSummaryTextDoneEvent> =
         Optional.ofNullable(turnReasoningSummaryTextDone)
 
+    /** The outcome is available for evaluation lookups, even before the first turn. */
+    fun outcomeSet(): Optional<AgentSessionOutcomeSet> = Optional.ofNullable(outcomeSet)
+
+    /** The outcome removed by a clear_outcome command. */
+    fun outcomeCleared(): Optional<AgentSessionOutcomeCleared> = Optional.ofNullable(outcomeCleared)
+
+    fun outcomeEvaluationStarted(): Optional<AgentSessionOutcomeEvaluationStarted> =
+        Optional.ofNullable(outcomeEvaluationStarted)
+
+    fun outcomeEvaluationHeartbeat(): Optional<AgentSessionOutcomeEvaluationHeartbeat> =
+        Optional.ofNullable(outcomeEvaluationHeartbeat)
+
+    fun outcomeEvaluationCompleted(): Optional<AgentSessionOutcomeEvaluationCompleted> =
+        Optional.ofNullable(outcomeEvaluationCompleted)
+
+    fun outcomeEvaluationFailed(): Optional<AgentSessionOutcomeEvaluationFailed> =
+        Optional.ofNullable(outcomeEvaluationFailed)
+
+    fun outcomeEvaluationInterrupted(): Optional<AgentSessionOutcomeEvaluationInterrupted> =
+        Optional.ofNullable(outcomeEvaluationInterrupted)
+
     fun isError(): Boolean = error != null
 
     fun isBudgetConsumedPercentage(): Boolean = budgetConsumedPercentage != null
@@ -276,6 +315,20 @@ private constructor(
     fun isTurnReasoningSummaryTextDelta(): Boolean = turnReasoningSummaryTextDelta != null
 
     fun isTurnReasoningSummaryTextDone(): Boolean = turnReasoningSummaryTextDone != null
+
+    fun isOutcomeSet(): Boolean = outcomeSet != null
+
+    fun isOutcomeCleared(): Boolean = outcomeCleared != null
+
+    fun isOutcomeEvaluationStarted(): Boolean = outcomeEvaluationStarted != null
+
+    fun isOutcomeEvaluationHeartbeat(): Boolean = outcomeEvaluationHeartbeat != null
+
+    fun isOutcomeEvaluationCompleted(): Boolean = outcomeEvaluationCompleted != null
+
+    fun isOutcomeEvaluationFailed(): Boolean = outcomeEvaluationFailed != null
+
+    fun isOutcomeEvaluationInterrupted(): Boolean = outcomeEvaluationInterrupted != null
 
     /** Emitted when a turn or session fails. */
     fun asError(): AgentSessionErrorEvent = error.getOrThrow("error")
@@ -418,6 +471,27 @@ private constructor(
     fun asTurnReasoningSummaryTextDone(): AgentSessionTurnReasoningSummaryTextDoneEvent =
         turnReasoningSummaryTextDone.getOrThrow("turnReasoningSummaryTextDone")
 
+    /** The outcome is available for evaluation lookups, even before the first turn. */
+    fun asOutcomeSet(): AgentSessionOutcomeSet = outcomeSet.getOrThrow("outcomeSet")
+
+    /** The outcome removed by a clear_outcome command. */
+    fun asOutcomeCleared(): AgentSessionOutcomeCleared = outcomeCleared.getOrThrow("outcomeCleared")
+
+    fun asOutcomeEvaluationStarted(): AgentSessionOutcomeEvaluationStarted =
+        outcomeEvaluationStarted.getOrThrow("outcomeEvaluationStarted")
+
+    fun asOutcomeEvaluationHeartbeat(): AgentSessionOutcomeEvaluationHeartbeat =
+        outcomeEvaluationHeartbeat.getOrThrow("outcomeEvaluationHeartbeat")
+
+    fun asOutcomeEvaluationCompleted(): AgentSessionOutcomeEvaluationCompleted =
+        outcomeEvaluationCompleted.getOrThrow("outcomeEvaluationCompleted")
+
+    fun asOutcomeEvaluationFailed(): AgentSessionOutcomeEvaluationFailed =
+        outcomeEvaluationFailed.getOrThrow("outcomeEvaluationFailed")
+
+    fun asOutcomeEvaluationInterrupted(): AgentSessionOutcomeEvaluationInterrupted =
+        outcomeEvaluationInterrupted.getOrThrow("outcomeEvaluationInterrupted")
+
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
     /**
@@ -494,6 +568,18 @@ private constructor(
                 visitor.visitTurnReasoningSummaryTextDelta(turnReasoningSummaryTextDelta)
             turnReasoningSummaryTextDone != null ->
                 visitor.visitTurnReasoningSummaryTextDone(turnReasoningSummaryTextDone)
+            outcomeSet != null -> visitor.visitOutcomeSet(outcomeSet)
+            outcomeCleared != null -> visitor.visitOutcomeCleared(outcomeCleared)
+            outcomeEvaluationStarted != null ->
+                visitor.visitOutcomeEvaluationStarted(outcomeEvaluationStarted)
+            outcomeEvaluationHeartbeat != null ->
+                visitor.visitOutcomeEvaluationHeartbeat(outcomeEvaluationHeartbeat)
+            outcomeEvaluationCompleted != null ->
+                visitor.visitOutcomeEvaluationCompleted(outcomeEvaluationCompleted)
+            outcomeEvaluationFailed != null ->
+                visitor.visitOutcomeEvaluationFailed(outcomeEvaluationFailed)
+            outcomeEvaluationInterrupted != null ->
+                visitor.visitOutcomeEvaluationInterrupted(outcomeEvaluationInterrupted)
             else -> visitor.unknown(_json)
         }
 
@@ -550,6 +636,13 @@ private constructor(
             turnReasoningSummaryPartDone != null -> turnReasoningSummaryPartDone.validate()
             turnReasoningSummaryTextDelta != null -> turnReasoningSummaryTextDelta.validate()
             turnReasoningSummaryTextDone != null -> turnReasoningSummaryTextDone.validate()
+            outcomeSet != null -> outcomeSet.validate()
+            outcomeCleared != null -> outcomeCleared.validate()
+            outcomeEvaluationStarted != null -> outcomeEvaluationStarted.validate()
+            outcomeEvaluationHeartbeat != null -> outcomeEvaluationHeartbeat.validate()
+            outcomeEvaluationCompleted != null -> outcomeEvaluationCompleted.validate()
+            outcomeEvaluationFailed != null -> outcomeEvaluationFailed.validate()
+            outcomeEvaluationInterrupted != null -> outcomeEvaluationInterrupted.validate()
             else -> throw OpenAIInvalidDataException("Unknown AgentSessionEvent")
         }
         validated = true
@@ -608,6 +701,13 @@ private constructor(
             turnReasoningSummaryPartDone != null -> turnReasoningSummaryPartDone.validity()
             turnReasoningSummaryTextDelta != null -> turnReasoningSummaryTextDelta.validity()
             turnReasoningSummaryTextDone != null -> turnReasoningSummaryTextDone.validity()
+            outcomeSet != null -> outcomeSet.validity()
+            outcomeCleared != null -> outcomeCleared.validity()
+            outcomeEvaluationStarted != null -> outcomeEvaluationStarted.validity()
+            outcomeEvaluationHeartbeat != null -> outcomeEvaluationHeartbeat.validity()
+            outcomeEvaluationCompleted != null -> outcomeEvaluationCompleted.validity()
+            outcomeEvaluationFailed != null -> outcomeEvaluationFailed.validity()
+            outcomeEvaluationInterrupted != null -> outcomeEvaluationInterrupted.validity()
             else -> 0
         }
 
@@ -653,6 +753,13 @@ private constructor(
             turnReasoningSummaryPartDone == other.turnReasoningSummaryPartDone &&
             turnReasoningSummaryTextDelta == other.turnReasoningSummaryTextDelta &&
             turnReasoningSummaryTextDone == other.turnReasoningSummaryTextDone &&
+            outcomeSet == other.outcomeSet &&
+            outcomeCleared == other.outcomeCleared &&
+            outcomeEvaluationStarted == other.outcomeEvaluationStarted &&
+            outcomeEvaluationHeartbeat == other.outcomeEvaluationHeartbeat &&
+            outcomeEvaluationCompleted == other.outcomeEvaluationCompleted &&
+            outcomeEvaluationFailed == other.outcomeEvaluationFailed &&
+            outcomeEvaluationInterrupted == other.outcomeEvaluationInterrupted &&
             (error != null ||
                 budgetConsumedPercentage != null ||
                 environmentReady != null ||
@@ -689,6 +796,13 @@ private constructor(
                 turnReasoningSummaryPartDone != null ||
                 turnReasoningSummaryTextDelta != null ||
                 turnReasoningSummaryTextDone != null ||
+                outcomeSet != null ||
+                outcomeCleared != null ||
+                outcomeEvaluationStarted != null ||
+                outcomeEvaluationHeartbeat != null ||
+                outcomeEvaluationCompleted != null ||
+                outcomeEvaluationFailed != null ||
+                outcomeEvaluationInterrupted != null ||
                 _json == other._json)
     }
 
@@ -729,7 +843,14 @@ private constructor(
                 turnReasoningSummaryPartAdded == null &&
                 turnReasoningSummaryPartDone == null &&
                 turnReasoningSummaryTextDelta == null &&
-                turnReasoningSummaryTextDone == null
+                turnReasoningSummaryTextDone == null &&
+                outcomeSet == null &&
+                outcomeCleared == null &&
+                outcomeEvaluationStarted == null &&
+                outcomeEvaluationHeartbeat == null &&
+                outcomeEvaluationCompleted == null &&
+                outcomeEvaluationFailed == null &&
+                outcomeEvaluationInterrupted == null
         )
             Objects.hash(_json)
         else
@@ -770,6 +891,13 @@ private constructor(
                 turnReasoningSummaryPartDone,
                 turnReasoningSummaryTextDelta,
                 turnReasoningSummaryTextDone,
+                outcomeSet,
+                outcomeCleared,
+                outcomeEvaluationStarted,
+                outcomeEvaluationHeartbeat,
+                outcomeEvaluationCompleted,
+                outcomeEvaluationFailed,
+                outcomeEvaluationInterrupted,
             )
 
     override fun toString(): String =
@@ -825,6 +953,18 @@ private constructor(
                 "AgentSessionEvent{turnReasoningSummaryTextDelta=$turnReasoningSummaryTextDelta}"
             turnReasoningSummaryTextDone != null ->
                 "AgentSessionEvent{turnReasoningSummaryTextDone=$turnReasoningSummaryTextDone}"
+            outcomeSet != null -> "AgentSessionEvent{outcomeSet=$outcomeSet}"
+            outcomeCleared != null -> "AgentSessionEvent{outcomeCleared=$outcomeCleared}"
+            outcomeEvaluationStarted != null ->
+                "AgentSessionEvent{outcomeEvaluationStarted=$outcomeEvaluationStarted}"
+            outcomeEvaluationHeartbeat != null ->
+                "AgentSessionEvent{outcomeEvaluationHeartbeat=$outcomeEvaluationHeartbeat}"
+            outcomeEvaluationCompleted != null ->
+                "AgentSessionEvent{outcomeEvaluationCompleted=$outcomeEvaluationCompleted}"
+            outcomeEvaluationFailed != null ->
+                "AgentSessionEvent{outcomeEvaluationFailed=$outcomeEvaluationFailed}"
+            outcomeEvaluationInterrupted != null ->
+                "AgentSessionEvent{outcomeEvaluationInterrupted=$outcomeEvaluationInterrupted}"
             _json != null -> "AgentSessionEvent{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid AgentSessionEvent")
         }
@@ -1016,6 +1156,41 @@ private constructor(
         fun ofTurnReasoningSummaryTextDone(
             turnReasoningSummaryTextDone: AgentSessionTurnReasoningSummaryTextDoneEvent
         ) = AgentSessionEvent(turnReasoningSummaryTextDone = turnReasoningSummaryTextDone)
+
+        /** The outcome is available for evaluation lookups, even before the first turn. */
+        @JvmStatic
+        fun ofOutcomeSet(outcomeSet: AgentSessionOutcomeSet) =
+            AgentSessionEvent(outcomeSet = outcomeSet)
+
+        /** The outcome removed by a clear_outcome command. */
+        @JvmStatic
+        fun ofOutcomeCleared(outcomeCleared: AgentSessionOutcomeCleared) =
+            AgentSessionEvent(outcomeCleared = outcomeCleared)
+
+        @JvmStatic
+        fun ofOutcomeEvaluationStarted(
+            outcomeEvaluationStarted: AgentSessionOutcomeEvaluationStarted
+        ) = AgentSessionEvent(outcomeEvaluationStarted = outcomeEvaluationStarted)
+
+        @JvmStatic
+        fun ofOutcomeEvaluationHeartbeat(
+            outcomeEvaluationHeartbeat: AgentSessionOutcomeEvaluationHeartbeat
+        ) = AgentSessionEvent(outcomeEvaluationHeartbeat = outcomeEvaluationHeartbeat)
+
+        @JvmStatic
+        fun ofOutcomeEvaluationCompleted(
+            outcomeEvaluationCompleted: AgentSessionOutcomeEvaluationCompleted
+        ) = AgentSessionEvent(outcomeEvaluationCompleted = outcomeEvaluationCompleted)
+
+        @JvmStatic
+        fun ofOutcomeEvaluationFailed(
+            outcomeEvaluationFailed: AgentSessionOutcomeEvaluationFailed
+        ) = AgentSessionEvent(outcomeEvaluationFailed = outcomeEvaluationFailed)
+
+        @JvmStatic
+        fun ofOutcomeEvaluationInterrupted(
+            outcomeEvaluationInterrupted: AgentSessionOutcomeEvaluationInterrupted
+        ) = AgentSessionEvent(outcomeEvaluationInterrupted = outcomeEvaluationInterrupted)
     }
 
     /**
@@ -1178,6 +1353,34 @@ private constructor(
         fun visitTurnReasoningSummaryTextDone(
             turnReasoningSummaryTextDone: AgentSessionTurnReasoningSummaryTextDoneEvent
         ): T = unknown(JsonValue.from(turnReasoningSummaryTextDone))
+
+        /** The outcome is available for evaluation lookups, even before the first turn. */
+        fun visitOutcomeSet(outcomeSet: AgentSessionOutcomeSet): T =
+            unknown(JsonValue.from(outcomeSet))
+
+        /** The outcome removed by a clear_outcome command. */
+        fun visitOutcomeCleared(outcomeCleared: AgentSessionOutcomeCleared): T =
+            unknown(JsonValue.from(outcomeCleared))
+
+        fun visitOutcomeEvaluationStarted(
+            outcomeEvaluationStarted: AgentSessionOutcomeEvaluationStarted
+        ): T = unknown(JsonValue.from(outcomeEvaluationStarted))
+
+        fun visitOutcomeEvaluationHeartbeat(
+            outcomeEvaluationHeartbeat: AgentSessionOutcomeEvaluationHeartbeat
+        ): T = unknown(JsonValue.from(outcomeEvaluationHeartbeat))
+
+        fun visitOutcomeEvaluationCompleted(
+            outcomeEvaluationCompleted: AgentSessionOutcomeEvaluationCompleted
+        ): T = unknown(JsonValue.from(outcomeEvaluationCompleted))
+
+        fun visitOutcomeEvaluationFailed(
+            outcomeEvaluationFailed: AgentSessionOutcomeEvaluationFailed
+        ): T = unknown(JsonValue.from(outcomeEvaluationFailed))
+
+        fun visitOutcomeEvaluationInterrupted(
+            outcomeEvaluationInterrupted: AgentSessionOutcomeEvaluationInterrupted
+        ): T = unknown(JsonValue.from(outcomeEvaluationInterrupted))
 
         /**
          * Maps an unknown variant of [AgentSessionEvent] to a value of type [T].
@@ -1467,6 +1670,56 @@ private constructor(
                         ?.let { AgentSessionEvent(turnReasoningSummaryTextDone = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
                 }
+                "agent.session.outcome.set" -> {
+                    return tryDeserialize(node, AgentSessionOutcomeSet::class.javaObjectType)?.let {
+                        AgentSessionEvent(outcomeSet = it, _json = json)
+                    } ?: AgentSessionEvent(_json = json)
+                }
+                "agent.session.outcome.cleared" -> {
+                    return tryDeserialize(node, AgentSessionOutcomeCleared::class.javaObjectType)
+                        ?.let { AgentSessionEvent(outcomeCleared = it, _json = json) }
+                        ?: AgentSessionEvent(_json = json)
+                }
+                "agent.session.outcome.evaluation.started" -> {
+                    return tryDeserialize(
+                            node,
+                            AgentSessionOutcomeEvaluationStarted::class.javaObjectType,
+                        )
+                        ?.let { AgentSessionEvent(outcomeEvaluationStarted = it, _json = json) }
+                        ?: AgentSessionEvent(_json = json)
+                }
+                "agent.session.outcome.evaluation.heartbeat" -> {
+                    return tryDeserialize(
+                            node,
+                            AgentSessionOutcomeEvaluationHeartbeat::class.javaObjectType,
+                        )
+                        ?.let { AgentSessionEvent(outcomeEvaluationHeartbeat = it, _json = json) }
+                        ?: AgentSessionEvent(_json = json)
+                }
+                "agent.session.outcome.evaluation.completed" -> {
+                    return tryDeserialize(
+                            node,
+                            AgentSessionOutcomeEvaluationCompleted::class.javaObjectType,
+                        )
+                        ?.let { AgentSessionEvent(outcomeEvaluationCompleted = it, _json = json) }
+                        ?: AgentSessionEvent(_json = json)
+                }
+                "agent.session.outcome.evaluation.failed" -> {
+                    return tryDeserialize(
+                            node,
+                            AgentSessionOutcomeEvaluationFailed::class.javaObjectType,
+                        )
+                        ?.let { AgentSessionEvent(outcomeEvaluationFailed = it, _json = json) }
+                        ?: AgentSessionEvent(_json = json)
+                }
+                "agent.session.outcome.evaluation.interrupted" -> {
+                    return tryDeserialize(
+                            node,
+                            AgentSessionOutcomeEvaluationInterrupted::class.javaObjectType,
+                        )
+                        ?.let { AgentSessionEvent(outcomeEvaluationInterrupted = it, _json = json) }
+                        ?: AgentSessionEvent(_json = json)
+                }
             }
 
             return AgentSessionEvent(_json = json)
@@ -1529,9 +1782,2966 @@ private constructor(
                     generator.writeObject(value.turnReasoningSummaryTextDelta)
                 value.turnReasoningSummaryTextDone != null ->
                     generator.writeObject(value.turnReasoningSummaryTextDone)
+                value.outcomeSet != null -> generator.writeObject(value.outcomeSet)
+                value.outcomeCleared != null -> generator.writeObject(value.outcomeCleared)
+                value.outcomeEvaluationStarted != null ->
+                    generator.writeObject(value.outcomeEvaluationStarted)
+                value.outcomeEvaluationHeartbeat != null ->
+                    generator.writeObject(value.outcomeEvaluationHeartbeat)
+                value.outcomeEvaluationCompleted != null ->
+                    generator.writeObject(value.outcomeEvaluationCompleted)
+                value.outcomeEvaluationFailed != null ->
+                    generator.writeObject(value.outcomeEvaluationFailed)
+                value.outcomeEvaluationInterrupted != null ->
+                    generator.writeObject(value.outcomeEvaluationInterrupted)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid AgentSessionEvent")
             }
         }
+    }
+
+    /** The outcome is available for evaluation lookups, even before the first turn. */
+    class AgentSessionOutcomeSet
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val eventId: JsonField<String>,
+        private val outcomeId: JsonField<String>,
+        private val sessionId: JsonField<String>,
+        private val type: JsonValue,
+        private val obfuscation: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("event_id") @ExcludeMissing eventId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("outcome_id")
+            @ExcludeMissing
+            outcomeId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("session_id")
+            @ExcludeMissing
+            sessionId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+            @JsonProperty("obfuscation")
+            @ExcludeMissing
+            obfuscation: JsonField<String> = JsonMissing.of(),
+        ) : this(eventId, outcomeId, sessionId, type, obfuscation, mutableMapOf())
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun eventId(): java.util.Optional<String> = eventId.getOptional("event_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun eventIdOrThrow(): String = eventId.getRequired("event_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun outcomeId(): java.util.Optional<String> = outcomeId.getOptional("outcome_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun outcomeIdOrThrow(): String = outcomeId.getRequired("outcome_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun sessionId(): java.util.Optional<String> = sessionId.getOptional("session_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun sessionIdOrThrow(): String = sessionId.getRequired("session_id")
+
+        /**
+         * The type of the object. Always `agent.session.outcome.set`. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("agent.session.outcome.set")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * Random alphanumeric padding. Present when stream obfuscation is enabled. Returns empty if
+         * the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun obfuscation(): java.util.Optional<String> = obfuscation.getOptional("obfuscation")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun obfuscationOrThrow(): String = obfuscation.getRequired("obfuscation")
+
+        /**
+         * Returns the raw JSON value of [eventId].
+         *
+         * Unlike [eventId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("event_id") @ExcludeMissing fun _eventId(): JsonField<String> = eventId
+
+        /**
+         * Returns the raw JSON value of [outcomeId].
+         *
+         * Unlike [outcomeId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("outcome_id") @ExcludeMissing fun _outcomeId(): JsonField<String> = outcomeId
+
+        /**
+         * Returns the raw JSON value of [sessionId].
+         *
+         * Unlike [sessionId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("session_id") @ExcludeMissing fun _sessionId(): JsonField<String> = sessionId
+
+        /**
+         * Returns the raw JSON value of [obfuscation].
+         *
+         * Unlike [obfuscation], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("obfuscation")
+        @ExcludeMissing
+        fun _obfuscation(): JsonField<String> = obfuscation
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "event_id" to this.eventId,
+                "outcome_id" to this.outcomeId,
+                "session_id" to this.sessionId,
+                "type" to this.type,
+                "obfuscation" to this.obfuscation,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of [AgentSessionOutcomeSet].
+             *
+             * The following fields are required:
+             * ```java
+             * .eventId()
+             * .outcomeId()
+             * .sessionId()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [AgentSessionOutcomeSet]. */
+        class Builder internal constructor() {
+
+            private var eventId: JsonField<String>? = null
+            private var outcomeId: JsonField<String>? = null
+            private var sessionId: JsonField<String>? = null
+            private var type: JsonValue = JsonValue.from("agent.session.outcome.set")
+            private var obfuscation: JsonField<String> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(agentSessionOutcomeSet: AgentSessionOutcomeSet) = apply {
+                eventId = agentSessionOutcomeSet.eventId
+                outcomeId = agentSessionOutcomeSet.outcomeId
+                sessionId = agentSessionOutcomeSet.sessionId
+                type = agentSessionOutcomeSet.type
+                obfuscation = agentSessionOutcomeSet.obfuscation
+                additionalProperties = agentSessionOutcomeSet.additionalProperties.toMutableMap()
+            }
+
+            fun eventId(eventId: String) = eventId(JsonField.of(eventId))
+
+            /**
+             * Sets [Builder.eventId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.eventId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun eventId(eventId: JsonField<String>) = apply { this.eventId = eventId }
+
+            fun outcomeId(outcomeId: String) = outcomeId(JsonField.of(outcomeId))
+
+            /**
+             * Sets [Builder.outcomeId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.outcomeId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun outcomeId(outcomeId: JsonField<String>) = apply { this.outcomeId = outcomeId }
+
+            fun sessionId(sessionId: String) = sessionId(JsonField.of(sessionId))
+
+            /**
+             * Sets [Builder.sessionId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.sessionId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun sessionId(sessionId: JsonField<String>) = apply { this.sessionId = sessionId }
+
+            /**
+             * Sets the field to an arbitrary JSON value.
+             *
+             * It is usually unnecessary to call this method because the field defaults to the
+             * following:
+             * ```java
+             * JsonValue.from("agent.session.outcome.set")
+             * ```
+             *
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun type(type: JsonValue) = apply { this.type = type }
+
+            /** Random alphanumeric padding. Present when stream obfuscation is enabled. */
+            fun obfuscation(obfuscation: String) = obfuscation(JsonField.of(obfuscation))
+
+            /**
+             * Sets [Builder.obfuscation] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.obfuscation] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun obfuscation(obfuscation: JsonField<String>) = apply {
+                this.obfuscation = obfuscation
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [AgentSessionOutcomeSet].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .eventId()
+             * .outcomeId()
+             * .sessionId()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): AgentSessionOutcomeSet =
+                AgentSessionOutcomeSet(
+                    checkRequired("eventId", eventId),
+                    checkRequired("outcomeId", outcomeId),
+                    checkRequired("sessionId", sessionId),
+                    type,
+                    obfuscation,
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): AgentSessionOutcomeSet = apply {
+            if (validated) {
+                return@apply
+            }
+
+            eventIdOrThrow()
+            outcomeIdOrThrow()
+            sessionIdOrThrow()
+            typeOrThrow()
+            obfuscation()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (eventId.asKnown().isPresent) 1 else 0) +
+                (if (outcomeId.asKnown().isPresent) 1 else 0) +
+                (if (sessionId.asKnown().isPresent) 1 else 0) +
+                type.let { if (it == JsonValue.from("agent.session.outcome.set")) 1 else 0 } +
+                (if (obfuscation.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is AgentSessionOutcomeSet &&
+                eventId == other.eventId &&
+                outcomeId == other.outcomeId &&
+                sessionId == other.sessionId &&
+                type == other.type &&
+                obfuscation == other.obfuscation &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(eventId, outcomeId, sessionId, type, obfuscation, additionalProperties)
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "AgentSessionOutcomeSet{eventId=$eventId, outcomeId=$outcomeId, sessionId=$sessionId, type=$type, obfuscation=$obfuscation, additionalProperties=$additionalProperties}"
+    }
+
+    /** The outcome removed by a clear_outcome command. */
+    class AgentSessionOutcomeCleared
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val eventId: JsonField<String>,
+        private val outcomeId: JsonField<String>,
+        private val sessionId: JsonField<String>,
+        private val type: JsonValue,
+        private val obfuscation: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("event_id") @ExcludeMissing eventId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("outcome_id")
+            @ExcludeMissing
+            outcomeId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("session_id")
+            @ExcludeMissing
+            sessionId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+            @JsonProperty("obfuscation")
+            @ExcludeMissing
+            obfuscation: JsonField<String> = JsonMissing.of(),
+        ) : this(eventId, outcomeId, sessionId, type, obfuscation, mutableMapOf())
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun eventId(): java.util.Optional<String> = eventId.getOptional("event_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun eventIdOrThrow(): String = eventId.getRequired("event_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun outcomeId(): java.util.Optional<String> = outcomeId.getOptional("outcome_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun outcomeIdOrThrow(): String = outcomeId.getRequired("outcome_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun sessionId(): java.util.Optional<String> = sessionId.getOptional("session_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun sessionIdOrThrow(): String = sessionId.getRequired("session_id")
+
+        /**
+         * The type of the object. Always `agent.session.outcome.cleared`. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("agent.session.outcome.cleared")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * Random alphanumeric padding. Present when stream obfuscation is enabled. Returns empty if
+         * the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun obfuscation(): java.util.Optional<String> = obfuscation.getOptional("obfuscation")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun obfuscationOrThrow(): String = obfuscation.getRequired("obfuscation")
+
+        /**
+         * Returns the raw JSON value of [eventId].
+         *
+         * Unlike [eventId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("event_id") @ExcludeMissing fun _eventId(): JsonField<String> = eventId
+
+        /**
+         * Returns the raw JSON value of [outcomeId].
+         *
+         * Unlike [outcomeId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("outcome_id") @ExcludeMissing fun _outcomeId(): JsonField<String> = outcomeId
+
+        /**
+         * Returns the raw JSON value of [sessionId].
+         *
+         * Unlike [sessionId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("session_id") @ExcludeMissing fun _sessionId(): JsonField<String> = sessionId
+
+        /**
+         * Returns the raw JSON value of [obfuscation].
+         *
+         * Unlike [obfuscation], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("obfuscation")
+        @ExcludeMissing
+        fun _obfuscation(): JsonField<String> = obfuscation
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "event_id" to this.eventId,
+                "outcome_id" to this.outcomeId,
+                "session_id" to this.sessionId,
+                "type" to this.type,
+                "obfuscation" to this.obfuscation,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of
+             * [AgentSessionOutcomeCleared].
+             *
+             * The following fields are required:
+             * ```java
+             * .eventId()
+             * .outcomeId()
+             * .sessionId()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [AgentSessionOutcomeCleared]. */
+        class Builder internal constructor() {
+
+            private var eventId: JsonField<String>? = null
+            private var outcomeId: JsonField<String>? = null
+            private var sessionId: JsonField<String>? = null
+            private var type: JsonValue = JsonValue.from("agent.session.outcome.cleared")
+            private var obfuscation: JsonField<String> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(agentSessionOutcomeCleared: AgentSessionOutcomeCleared) = apply {
+                eventId = agentSessionOutcomeCleared.eventId
+                outcomeId = agentSessionOutcomeCleared.outcomeId
+                sessionId = agentSessionOutcomeCleared.sessionId
+                type = agentSessionOutcomeCleared.type
+                obfuscation = agentSessionOutcomeCleared.obfuscation
+                additionalProperties =
+                    agentSessionOutcomeCleared.additionalProperties.toMutableMap()
+            }
+
+            fun eventId(eventId: String) = eventId(JsonField.of(eventId))
+
+            /**
+             * Sets [Builder.eventId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.eventId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun eventId(eventId: JsonField<String>) = apply { this.eventId = eventId }
+
+            fun outcomeId(outcomeId: String) = outcomeId(JsonField.of(outcomeId))
+
+            /**
+             * Sets [Builder.outcomeId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.outcomeId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun outcomeId(outcomeId: JsonField<String>) = apply { this.outcomeId = outcomeId }
+
+            fun sessionId(sessionId: String) = sessionId(JsonField.of(sessionId))
+
+            /**
+             * Sets [Builder.sessionId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.sessionId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun sessionId(sessionId: JsonField<String>) = apply { this.sessionId = sessionId }
+
+            /**
+             * Sets the field to an arbitrary JSON value.
+             *
+             * It is usually unnecessary to call this method because the field defaults to the
+             * following:
+             * ```java
+             * JsonValue.from("agent.session.outcome.cleared")
+             * ```
+             *
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun type(type: JsonValue) = apply { this.type = type }
+
+            /** Random alphanumeric padding. Present when stream obfuscation is enabled. */
+            fun obfuscation(obfuscation: String) = obfuscation(JsonField.of(obfuscation))
+
+            /**
+             * Sets [Builder.obfuscation] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.obfuscation] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun obfuscation(obfuscation: JsonField<String>) = apply {
+                this.obfuscation = obfuscation
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [AgentSessionOutcomeCleared].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .eventId()
+             * .outcomeId()
+             * .sessionId()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): AgentSessionOutcomeCleared =
+                AgentSessionOutcomeCleared(
+                    checkRequired("eventId", eventId),
+                    checkRequired("outcomeId", outcomeId),
+                    checkRequired("sessionId", sessionId),
+                    type,
+                    obfuscation,
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): AgentSessionOutcomeCleared = apply {
+            if (validated) {
+                return@apply
+            }
+
+            eventIdOrThrow()
+            outcomeIdOrThrow()
+            sessionIdOrThrow()
+            typeOrThrow()
+            obfuscation()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (eventId.asKnown().isPresent) 1 else 0) +
+                (if (outcomeId.asKnown().isPresent) 1 else 0) +
+                (if (sessionId.asKnown().isPresent) 1 else 0) +
+                type.let { if (it == JsonValue.from("agent.session.outcome.cleared")) 1 else 0 } +
+                (if (obfuscation.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is AgentSessionOutcomeCleared &&
+                eventId == other.eventId &&
+                outcomeId == other.outcomeId &&
+                sessionId == other.sessionId &&
+                type == other.type &&
+                obfuscation == other.obfuscation &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(eventId, outcomeId, sessionId, type, obfuscation, additionalProperties)
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "AgentSessionOutcomeCleared{eventId=$eventId, outcomeId=$outcomeId, sessionId=$sessionId, type=$type, obfuscation=$obfuscation, additionalProperties=$additionalProperties}"
+    }
+
+    class AgentSessionOutcomeEvaluationStarted
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val evaluation: JsonField<OutcomeEvaluation>,
+        private val eventId: JsonField<String>,
+        private val sessionId: JsonField<String>,
+        private val turnId: JsonField<String>,
+        private val type: JsonValue,
+        private val obfuscation: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("evaluation")
+            @ExcludeMissing
+            evaluation: JsonField<OutcomeEvaluation> = JsonMissing.of(),
+            @JsonProperty("event_id") @ExcludeMissing eventId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("session_id")
+            @ExcludeMissing
+            sessionId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("turn_id") @ExcludeMissing turnId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+            @JsonProperty("obfuscation")
+            @ExcludeMissing
+            obfuscation: JsonField<String> = JsonMissing.of(),
+        ) : this(evaluation, eventId, sessionId, turnId, type, obfuscation, mutableMapOf())
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun evaluation(): java.util.Optional<OutcomeEvaluation> =
+            evaluation.getOptional("evaluation")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun evaluationOrThrow(): OutcomeEvaluation = evaluation.getRequired("evaluation")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun eventId(): java.util.Optional<String> = eventId.getOptional("event_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun eventIdOrThrow(): String = eventId.getRequired("event_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun sessionId(): java.util.Optional<String> = sessionId.getOptional("session_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun sessionIdOrThrow(): String = sessionId.getRequired("session_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun turnId(): java.util.Optional<String> = turnId.getOptional("turn_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun turnIdOrThrow(): String = turnId.getRequired("turn_id")
+
+        /**
+         * The type of the object. Always `agent.session.outcome.evaluation.started`. The schema
+         * requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("agent.session.outcome.evaluation.started")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * Random alphanumeric padding. Present when stream obfuscation is enabled. Returns empty if
+         * the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun obfuscation(): java.util.Optional<String> = obfuscation.getOptional("obfuscation")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun obfuscationOrThrow(): String = obfuscation.getRequired("obfuscation")
+
+        /**
+         * Returns the raw JSON value of [evaluation].
+         *
+         * Unlike [evaluation], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("evaluation")
+        @ExcludeMissing
+        fun _evaluation(): JsonField<OutcomeEvaluation> = evaluation
+
+        /**
+         * Returns the raw JSON value of [eventId].
+         *
+         * Unlike [eventId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("event_id") @ExcludeMissing fun _eventId(): JsonField<String> = eventId
+
+        /**
+         * Returns the raw JSON value of [sessionId].
+         *
+         * Unlike [sessionId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("session_id") @ExcludeMissing fun _sessionId(): JsonField<String> = sessionId
+
+        /**
+         * Returns the raw JSON value of [turnId].
+         *
+         * Unlike [turnId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("turn_id") @ExcludeMissing fun _turnId(): JsonField<String> = turnId
+
+        /**
+         * Returns the raw JSON value of [obfuscation].
+         *
+         * Unlike [obfuscation], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("obfuscation")
+        @ExcludeMissing
+        fun _obfuscation(): JsonField<String> = obfuscation
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "evaluation" to this.evaluation,
+                "event_id" to this.eventId,
+                "session_id" to this.sessionId,
+                "turn_id" to this.turnId,
+                "type" to this.type,
+                "obfuscation" to this.obfuscation,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of
+             * [AgentSessionOutcomeEvaluationStarted].
+             *
+             * The following fields are required:
+             * ```java
+             * .evaluation()
+             * .eventId()
+             * .sessionId()
+             * .turnId()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [AgentSessionOutcomeEvaluationStarted]. */
+        class Builder internal constructor() {
+
+            private var evaluation: JsonField<OutcomeEvaluation>? = null
+            private var eventId: JsonField<String>? = null
+            private var sessionId: JsonField<String>? = null
+            private var turnId: JsonField<String>? = null
+            private var type: JsonValue = JsonValue.from("agent.session.outcome.evaluation.started")
+            private var obfuscation: JsonField<String> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(
+                agentSessionOutcomeEvaluationStarted: AgentSessionOutcomeEvaluationStarted
+            ) = apply {
+                evaluation = agentSessionOutcomeEvaluationStarted.evaluation
+                eventId = agentSessionOutcomeEvaluationStarted.eventId
+                sessionId = agentSessionOutcomeEvaluationStarted.sessionId
+                turnId = agentSessionOutcomeEvaluationStarted.turnId
+                type = agentSessionOutcomeEvaluationStarted.type
+                obfuscation = agentSessionOutcomeEvaluationStarted.obfuscation
+                additionalProperties =
+                    agentSessionOutcomeEvaluationStarted.additionalProperties.toMutableMap()
+            }
+
+            fun evaluation(evaluation: OutcomeEvaluation) = evaluation(JsonField.of(evaluation))
+
+            /**
+             * Sets [Builder.evaluation] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.evaluation] with a well-typed [OutcomeEvaluation]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun evaluation(evaluation: JsonField<OutcomeEvaluation>) = apply {
+                this.evaluation = evaluation
+            }
+
+            fun eventId(eventId: String) = eventId(JsonField.of(eventId))
+
+            /**
+             * Sets [Builder.eventId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.eventId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun eventId(eventId: JsonField<String>) = apply { this.eventId = eventId }
+
+            fun sessionId(sessionId: String) = sessionId(JsonField.of(sessionId))
+
+            /**
+             * Sets [Builder.sessionId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.sessionId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun sessionId(sessionId: JsonField<String>) = apply { this.sessionId = sessionId }
+
+            fun turnId(turnId: String) = turnId(JsonField.of(turnId))
+
+            /**
+             * Sets [Builder.turnId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.turnId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun turnId(turnId: JsonField<String>) = apply { this.turnId = turnId }
+
+            /**
+             * Sets the field to an arbitrary JSON value.
+             *
+             * It is usually unnecessary to call this method because the field defaults to the
+             * following:
+             * ```java
+             * JsonValue.from("agent.session.outcome.evaluation.started")
+             * ```
+             *
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun type(type: JsonValue) = apply { this.type = type }
+
+            /** Random alphanumeric padding. Present when stream obfuscation is enabled. */
+            fun obfuscation(obfuscation: String) = obfuscation(JsonField.of(obfuscation))
+
+            /**
+             * Sets [Builder.obfuscation] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.obfuscation] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun obfuscation(obfuscation: JsonField<String>) = apply {
+                this.obfuscation = obfuscation
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [AgentSessionOutcomeEvaluationStarted].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .evaluation()
+             * .eventId()
+             * .sessionId()
+             * .turnId()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): AgentSessionOutcomeEvaluationStarted =
+                AgentSessionOutcomeEvaluationStarted(
+                    checkRequired("evaluation", evaluation),
+                    checkRequired("eventId", eventId),
+                    checkRequired("sessionId", sessionId),
+                    checkRequired("turnId", turnId),
+                    type,
+                    obfuscation,
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): AgentSessionOutcomeEvaluationStarted = apply {
+            if (validated) {
+                return@apply
+            }
+
+            evaluationOrThrow().validate()
+            eventIdOrThrow()
+            sessionIdOrThrow()
+            turnIdOrThrow()
+            typeOrThrow()
+            obfuscation()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (evaluation.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (eventId.asKnown().isPresent) 1 else 0) +
+                (if (sessionId.asKnown().isPresent) 1 else 0) +
+                (if (turnId.asKnown().isPresent) 1 else 0) +
+                type.let {
+                    if (it == JsonValue.from("agent.session.outcome.evaluation.started")) 1 else 0
+                } +
+                (if (obfuscation.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is AgentSessionOutcomeEvaluationStarted &&
+                evaluation == other.evaluation &&
+                eventId == other.eventId &&
+                sessionId == other.sessionId &&
+                turnId == other.turnId &&
+                type == other.type &&
+                obfuscation == other.obfuscation &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(
+                evaluation,
+                eventId,
+                sessionId,
+                turnId,
+                type,
+                obfuscation,
+                additionalProperties,
+            )
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "AgentSessionOutcomeEvaluationStarted{evaluation=$evaluation, eventId=$eventId, sessionId=$sessionId, turnId=$turnId, type=$type, obfuscation=$obfuscation, additionalProperties=$additionalProperties}"
+    }
+
+    class AgentSessionOutcomeEvaluationHeartbeat
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val evaluation: JsonField<OutcomeEvaluation>,
+        private val eventId: JsonField<String>,
+        private val sessionId: JsonField<String>,
+        private val turnId: JsonField<String>,
+        private val type: JsonValue,
+        private val obfuscation: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("evaluation")
+            @ExcludeMissing
+            evaluation: JsonField<OutcomeEvaluation> = JsonMissing.of(),
+            @JsonProperty("event_id") @ExcludeMissing eventId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("session_id")
+            @ExcludeMissing
+            sessionId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("turn_id") @ExcludeMissing turnId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+            @JsonProperty("obfuscation")
+            @ExcludeMissing
+            obfuscation: JsonField<String> = JsonMissing.of(),
+        ) : this(evaluation, eventId, sessionId, turnId, type, obfuscation, mutableMapOf())
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun evaluation(): java.util.Optional<OutcomeEvaluation> =
+            evaluation.getOptional("evaluation")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun evaluationOrThrow(): OutcomeEvaluation = evaluation.getRequired("evaluation")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun eventId(): java.util.Optional<String> = eventId.getOptional("event_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun eventIdOrThrow(): String = eventId.getRequired("event_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun sessionId(): java.util.Optional<String> = sessionId.getOptional("session_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun sessionIdOrThrow(): String = sessionId.getRequired("session_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun turnId(): java.util.Optional<String> = turnId.getOptional("turn_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun turnIdOrThrow(): String = turnId.getRequired("turn_id")
+
+        /**
+         * The type of the object. Always `agent.session.outcome.evaluation.heartbeat`. The schema
+         * requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("agent.session.outcome.evaluation.heartbeat")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * Random alphanumeric padding. Present when stream obfuscation is enabled. Returns empty if
+         * the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun obfuscation(): java.util.Optional<String> = obfuscation.getOptional("obfuscation")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun obfuscationOrThrow(): String = obfuscation.getRequired("obfuscation")
+
+        /**
+         * Returns the raw JSON value of [evaluation].
+         *
+         * Unlike [evaluation], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("evaluation")
+        @ExcludeMissing
+        fun _evaluation(): JsonField<OutcomeEvaluation> = evaluation
+
+        /**
+         * Returns the raw JSON value of [eventId].
+         *
+         * Unlike [eventId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("event_id") @ExcludeMissing fun _eventId(): JsonField<String> = eventId
+
+        /**
+         * Returns the raw JSON value of [sessionId].
+         *
+         * Unlike [sessionId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("session_id") @ExcludeMissing fun _sessionId(): JsonField<String> = sessionId
+
+        /**
+         * Returns the raw JSON value of [turnId].
+         *
+         * Unlike [turnId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("turn_id") @ExcludeMissing fun _turnId(): JsonField<String> = turnId
+
+        /**
+         * Returns the raw JSON value of [obfuscation].
+         *
+         * Unlike [obfuscation], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("obfuscation")
+        @ExcludeMissing
+        fun _obfuscation(): JsonField<String> = obfuscation
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "evaluation" to this.evaluation,
+                "event_id" to this.eventId,
+                "session_id" to this.sessionId,
+                "turn_id" to this.turnId,
+                "type" to this.type,
+                "obfuscation" to this.obfuscation,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of
+             * [AgentSessionOutcomeEvaluationHeartbeat].
+             *
+             * The following fields are required:
+             * ```java
+             * .evaluation()
+             * .eventId()
+             * .sessionId()
+             * .turnId()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [AgentSessionOutcomeEvaluationHeartbeat]. */
+        class Builder internal constructor() {
+
+            private var evaluation: JsonField<OutcomeEvaluation>? = null
+            private var eventId: JsonField<String>? = null
+            private var sessionId: JsonField<String>? = null
+            private var turnId: JsonField<String>? = null
+            private var type: JsonValue =
+                JsonValue.from("agent.session.outcome.evaluation.heartbeat")
+            private var obfuscation: JsonField<String> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(
+                agentSessionOutcomeEvaluationHeartbeat: AgentSessionOutcomeEvaluationHeartbeat
+            ) = apply {
+                evaluation = agentSessionOutcomeEvaluationHeartbeat.evaluation
+                eventId = agentSessionOutcomeEvaluationHeartbeat.eventId
+                sessionId = agentSessionOutcomeEvaluationHeartbeat.sessionId
+                turnId = agentSessionOutcomeEvaluationHeartbeat.turnId
+                type = agentSessionOutcomeEvaluationHeartbeat.type
+                obfuscation = agentSessionOutcomeEvaluationHeartbeat.obfuscation
+                additionalProperties =
+                    agentSessionOutcomeEvaluationHeartbeat.additionalProperties.toMutableMap()
+            }
+
+            fun evaluation(evaluation: OutcomeEvaluation) = evaluation(JsonField.of(evaluation))
+
+            /**
+             * Sets [Builder.evaluation] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.evaluation] with a well-typed [OutcomeEvaluation]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun evaluation(evaluation: JsonField<OutcomeEvaluation>) = apply {
+                this.evaluation = evaluation
+            }
+
+            fun eventId(eventId: String) = eventId(JsonField.of(eventId))
+
+            /**
+             * Sets [Builder.eventId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.eventId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun eventId(eventId: JsonField<String>) = apply { this.eventId = eventId }
+
+            fun sessionId(sessionId: String) = sessionId(JsonField.of(sessionId))
+
+            /**
+             * Sets [Builder.sessionId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.sessionId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun sessionId(sessionId: JsonField<String>) = apply { this.sessionId = sessionId }
+
+            fun turnId(turnId: String) = turnId(JsonField.of(turnId))
+
+            /**
+             * Sets [Builder.turnId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.turnId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun turnId(turnId: JsonField<String>) = apply { this.turnId = turnId }
+
+            /**
+             * Sets the field to an arbitrary JSON value.
+             *
+             * It is usually unnecessary to call this method because the field defaults to the
+             * following:
+             * ```java
+             * JsonValue.from("agent.session.outcome.evaluation.heartbeat")
+             * ```
+             *
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun type(type: JsonValue) = apply { this.type = type }
+
+            /** Random alphanumeric padding. Present when stream obfuscation is enabled. */
+            fun obfuscation(obfuscation: String) = obfuscation(JsonField.of(obfuscation))
+
+            /**
+             * Sets [Builder.obfuscation] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.obfuscation] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun obfuscation(obfuscation: JsonField<String>) = apply {
+                this.obfuscation = obfuscation
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [AgentSessionOutcomeEvaluationHeartbeat].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .evaluation()
+             * .eventId()
+             * .sessionId()
+             * .turnId()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): AgentSessionOutcomeEvaluationHeartbeat =
+                AgentSessionOutcomeEvaluationHeartbeat(
+                    checkRequired("evaluation", evaluation),
+                    checkRequired("eventId", eventId),
+                    checkRequired("sessionId", sessionId),
+                    checkRequired("turnId", turnId),
+                    type,
+                    obfuscation,
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): AgentSessionOutcomeEvaluationHeartbeat = apply {
+            if (validated) {
+                return@apply
+            }
+
+            evaluationOrThrow().validate()
+            eventIdOrThrow()
+            sessionIdOrThrow()
+            turnIdOrThrow()
+            typeOrThrow()
+            obfuscation()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (evaluation.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (eventId.asKnown().isPresent) 1 else 0) +
+                (if (sessionId.asKnown().isPresent) 1 else 0) +
+                (if (turnId.asKnown().isPresent) 1 else 0) +
+                type.let {
+                    if (it == JsonValue.from("agent.session.outcome.evaluation.heartbeat")) 1 else 0
+                } +
+                (if (obfuscation.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is AgentSessionOutcomeEvaluationHeartbeat &&
+                evaluation == other.evaluation &&
+                eventId == other.eventId &&
+                sessionId == other.sessionId &&
+                turnId == other.turnId &&
+                type == other.type &&
+                obfuscation == other.obfuscation &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(
+                evaluation,
+                eventId,
+                sessionId,
+                turnId,
+                type,
+                obfuscation,
+                additionalProperties,
+            )
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "AgentSessionOutcomeEvaluationHeartbeat{evaluation=$evaluation, eventId=$eventId, sessionId=$sessionId, turnId=$turnId, type=$type, obfuscation=$obfuscation, additionalProperties=$additionalProperties}"
+    }
+
+    class AgentSessionOutcomeEvaluationCompleted
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val evaluation: JsonField<OutcomeEvaluation>,
+        private val eventId: JsonField<String>,
+        private val sessionId: JsonField<String>,
+        private val turnId: JsonField<String>,
+        private val type: JsonValue,
+        private val obfuscation: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("evaluation")
+            @ExcludeMissing
+            evaluation: JsonField<OutcomeEvaluation> = JsonMissing.of(),
+            @JsonProperty("event_id") @ExcludeMissing eventId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("session_id")
+            @ExcludeMissing
+            sessionId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("turn_id") @ExcludeMissing turnId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+            @JsonProperty("obfuscation")
+            @ExcludeMissing
+            obfuscation: JsonField<String> = JsonMissing.of(),
+        ) : this(evaluation, eventId, sessionId, turnId, type, obfuscation, mutableMapOf())
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun evaluation(): java.util.Optional<OutcomeEvaluation> =
+            evaluation.getOptional("evaluation")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun evaluationOrThrow(): OutcomeEvaluation = evaluation.getRequired("evaluation")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun eventId(): java.util.Optional<String> = eventId.getOptional("event_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun eventIdOrThrow(): String = eventId.getRequired("event_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun sessionId(): java.util.Optional<String> = sessionId.getOptional("session_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun sessionIdOrThrow(): String = sessionId.getRequired("session_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun turnId(): java.util.Optional<String> = turnId.getOptional("turn_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun turnIdOrThrow(): String = turnId.getRequired("turn_id")
+
+        /**
+         * The type of the object. Always `agent.session.outcome.evaluation.completed`. The schema
+         * requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("agent.session.outcome.evaluation.completed")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * Random alphanumeric padding. Present when stream obfuscation is enabled. Returns empty if
+         * the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun obfuscation(): java.util.Optional<String> = obfuscation.getOptional("obfuscation")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun obfuscationOrThrow(): String = obfuscation.getRequired("obfuscation")
+
+        /**
+         * Returns the raw JSON value of [evaluation].
+         *
+         * Unlike [evaluation], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("evaluation")
+        @ExcludeMissing
+        fun _evaluation(): JsonField<OutcomeEvaluation> = evaluation
+
+        /**
+         * Returns the raw JSON value of [eventId].
+         *
+         * Unlike [eventId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("event_id") @ExcludeMissing fun _eventId(): JsonField<String> = eventId
+
+        /**
+         * Returns the raw JSON value of [sessionId].
+         *
+         * Unlike [sessionId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("session_id") @ExcludeMissing fun _sessionId(): JsonField<String> = sessionId
+
+        /**
+         * Returns the raw JSON value of [turnId].
+         *
+         * Unlike [turnId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("turn_id") @ExcludeMissing fun _turnId(): JsonField<String> = turnId
+
+        /**
+         * Returns the raw JSON value of [obfuscation].
+         *
+         * Unlike [obfuscation], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("obfuscation")
+        @ExcludeMissing
+        fun _obfuscation(): JsonField<String> = obfuscation
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "evaluation" to this.evaluation,
+                "event_id" to this.eventId,
+                "session_id" to this.sessionId,
+                "turn_id" to this.turnId,
+                "type" to this.type,
+                "obfuscation" to this.obfuscation,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of
+             * [AgentSessionOutcomeEvaluationCompleted].
+             *
+             * The following fields are required:
+             * ```java
+             * .evaluation()
+             * .eventId()
+             * .sessionId()
+             * .turnId()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [AgentSessionOutcomeEvaluationCompleted]. */
+        class Builder internal constructor() {
+
+            private var evaluation: JsonField<OutcomeEvaluation>? = null
+            private var eventId: JsonField<String>? = null
+            private var sessionId: JsonField<String>? = null
+            private var turnId: JsonField<String>? = null
+            private var type: JsonValue =
+                JsonValue.from("agent.session.outcome.evaluation.completed")
+            private var obfuscation: JsonField<String> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(
+                agentSessionOutcomeEvaluationCompleted: AgentSessionOutcomeEvaluationCompleted
+            ) = apply {
+                evaluation = agentSessionOutcomeEvaluationCompleted.evaluation
+                eventId = agentSessionOutcomeEvaluationCompleted.eventId
+                sessionId = agentSessionOutcomeEvaluationCompleted.sessionId
+                turnId = agentSessionOutcomeEvaluationCompleted.turnId
+                type = agentSessionOutcomeEvaluationCompleted.type
+                obfuscation = agentSessionOutcomeEvaluationCompleted.obfuscation
+                additionalProperties =
+                    agentSessionOutcomeEvaluationCompleted.additionalProperties.toMutableMap()
+            }
+
+            fun evaluation(evaluation: OutcomeEvaluation) = evaluation(JsonField.of(evaluation))
+
+            /**
+             * Sets [Builder.evaluation] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.evaluation] with a well-typed [OutcomeEvaluation]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun evaluation(evaluation: JsonField<OutcomeEvaluation>) = apply {
+                this.evaluation = evaluation
+            }
+
+            fun eventId(eventId: String) = eventId(JsonField.of(eventId))
+
+            /**
+             * Sets [Builder.eventId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.eventId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun eventId(eventId: JsonField<String>) = apply { this.eventId = eventId }
+
+            fun sessionId(sessionId: String) = sessionId(JsonField.of(sessionId))
+
+            /**
+             * Sets [Builder.sessionId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.sessionId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun sessionId(sessionId: JsonField<String>) = apply { this.sessionId = sessionId }
+
+            fun turnId(turnId: String) = turnId(JsonField.of(turnId))
+
+            /**
+             * Sets [Builder.turnId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.turnId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun turnId(turnId: JsonField<String>) = apply { this.turnId = turnId }
+
+            /**
+             * Sets the field to an arbitrary JSON value.
+             *
+             * It is usually unnecessary to call this method because the field defaults to the
+             * following:
+             * ```java
+             * JsonValue.from("agent.session.outcome.evaluation.completed")
+             * ```
+             *
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun type(type: JsonValue) = apply { this.type = type }
+
+            /** Random alphanumeric padding. Present when stream obfuscation is enabled. */
+            fun obfuscation(obfuscation: String) = obfuscation(JsonField.of(obfuscation))
+
+            /**
+             * Sets [Builder.obfuscation] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.obfuscation] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun obfuscation(obfuscation: JsonField<String>) = apply {
+                this.obfuscation = obfuscation
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [AgentSessionOutcomeEvaluationCompleted].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .evaluation()
+             * .eventId()
+             * .sessionId()
+             * .turnId()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): AgentSessionOutcomeEvaluationCompleted =
+                AgentSessionOutcomeEvaluationCompleted(
+                    checkRequired("evaluation", evaluation),
+                    checkRequired("eventId", eventId),
+                    checkRequired("sessionId", sessionId),
+                    checkRequired("turnId", turnId),
+                    type,
+                    obfuscation,
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): AgentSessionOutcomeEvaluationCompleted = apply {
+            if (validated) {
+                return@apply
+            }
+
+            evaluationOrThrow().validate()
+            eventIdOrThrow()
+            sessionIdOrThrow()
+            turnIdOrThrow()
+            typeOrThrow()
+            obfuscation()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (evaluation.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (eventId.asKnown().isPresent) 1 else 0) +
+                (if (sessionId.asKnown().isPresent) 1 else 0) +
+                (if (turnId.asKnown().isPresent) 1 else 0) +
+                type.let {
+                    if (it == JsonValue.from("agent.session.outcome.evaluation.completed")) 1 else 0
+                } +
+                (if (obfuscation.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is AgentSessionOutcomeEvaluationCompleted &&
+                evaluation == other.evaluation &&
+                eventId == other.eventId &&
+                sessionId == other.sessionId &&
+                turnId == other.turnId &&
+                type == other.type &&
+                obfuscation == other.obfuscation &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(
+                evaluation,
+                eventId,
+                sessionId,
+                turnId,
+                type,
+                obfuscation,
+                additionalProperties,
+            )
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "AgentSessionOutcomeEvaluationCompleted{evaluation=$evaluation, eventId=$eventId, sessionId=$sessionId, turnId=$turnId, type=$type, obfuscation=$obfuscation, additionalProperties=$additionalProperties}"
+    }
+
+    class AgentSessionOutcomeEvaluationFailed
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val evaluation: JsonField<OutcomeEvaluation>,
+        private val eventId: JsonField<String>,
+        private val sessionId: JsonField<String>,
+        private val turnId: JsonField<String>,
+        private val type: JsonValue,
+        private val obfuscation: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("evaluation")
+            @ExcludeMissing
+            evaluation: JsonField<OutcomeEvaluation> = JsonMissing.of(),
+            @JsonProperty("event_id") @ExcludeMissing eventId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("session_id")
+            @ExcludeMissing
+            sessionId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("turn_id") @ExcludeMissing turnId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+            @JsonProperty("obfuscation")
+            @ExcludeMissing
+            obfuscation: JsonField<String> = JsonMissing.of(),
+        ) : this(evaluation, eventId, sessionId, turnId, type, obfuscation, mutableMapOf())
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun evaluation(): java.util.Optional<OutcomeEvaluation> =
+            evaluation.getOptional("evaluation")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun evaluationOrThrow(): OutcomeEvaluation = evaluation.getRequired("evaluation")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun eventId(): java.util.Optional<String> = eventId.getOptional("event_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun eventIdOrThrow(): String = eventId.getRequired("event_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun sessionId(): java.util.Optional<String> = sessionId.getOptional("session_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun sessionIdOrThrow(): String = sessionId.getRequired("session_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun turnId(): java.util.Optional<String> = turnId.getOptional("turn_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun turnIdOrThrow(): String = turnId.getRequired("turn_id")
+
+        /**
+         * The type of the object. Always `agent.session.outcome.evaluation.failed`. The schema
+         * requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("agent.session.outcome.evaluation.failed")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * Random alphanumeric padding. Present when stream obfuscation is enabled. Returns empty if
+         * the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun obfuscation(): java.util.Optional<String> = obfuscation.getOptional("obfuscation")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun obfuscationOrThrow(): String = obfuscation.getRequired("obfuscation")
+
+        /**
+         * Returns the raw JSON value of [evaluation].
+         *
+         * Unlike [evaluation], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("evaluation")
+        @ExcludeMissing
+        fun _evaluation(): JsonField<OutcomeEvaluation> = evaluation
+
+        /**
+         * Returns the raw JSON value of [eventId].
+         *
+         * Unlike [eventId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("event_id") @ExcludeMissing fun _eventId(): JsonField<String> = eventId
+
+        /**
+         * Returns the raw JSON value of [sessionId].
+         *
+         * Unlike [sessionId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("session_id") @ExcludeMissing fun _sessionId(): JsonField<String> = sessionId
+
+        /**
+         * Returns the raw JSON value of [turnId].
+         *
+         * Unlike [turnId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("turn_id") @ExcludeMissing fun _turnId(): JsonField<String> = turnId
+
+        /**
+         * Returns the raw JSON value of [obfuscation].
+         *
+         * Unlike [obfuscation], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("obfuscation")
+        @ExcludeMissing
+        fun _obfuscation(): JsonField<String> = obfuscation
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "evaluation" to this.evaluation,
+                "event_id" to this.eventId,
+                "session_id" to this.sessionId,
+                "turn_id" to this.turnId,
+                "type" to this.type,
+                "obfuscation" to this.obfuscation,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of
+             * [AgentSessionOutcomeEvaluationFailed].
+             *
+             * The following fields are required:
+             * ```java
+             * .evaluation()
+             * .eventId()
+             * .sessionId()
+             * .turnId()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [AgentSessionOutcomeEvaluationFailed]. */
+        class Builder internal constructor() {
+
+            private var evaluation: JsonField<OutcomeEvaluation>? = null
+            private var eventId: JsonField<String>? = null
+            private var sessionId: JsonField<String>? = null
+            private var turnId: JsonField<String>? = null
+            private var type: JsonValue = JsonValue.from("agent.session.outcome.evaluation.failed")
+            private var obfuscation: JsonField<String> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(
+                agentSessionOutcomeEvaluationFailed: AgentSessionOutcomeEvaluationFailed
+            ) = apply {
+                evaluation = agentSessionOutcomeEvaluationFailed.evaluation
+                eventId = agentSessionOutcomeEvaluationFailed.eventId
+                sessionId = agentSessionOutcomeEvaluationFailed.sessionId
+                turnId = agentSessionOutcomeEvaluationFailed.turnId
+                type = agentSessionOutcomeEvaluationFailed.type
+                obfuscation = agentSessionOutcomeEvaluationFailed.obfuscation
+                additionalProperties =
+                    agentSessionOutcomeEvaluationFailed.additionalProperties.toMutableMap()
+            }
+
+            fun evaluation(evaluation: OutcomeEvaluation) = evaluation(JsonField.of(evaluation))
+
+            /**
+             * Sets [Builder.evaluation] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.evaluation] with a well-typed [OutcomeEvaluation]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun evaluation(evaluation: JsonField<OutcomeEvaluation>) = apply {
+                this.evaluation = evaluation
+            }
+
+            fun eventId(eventId: String) = eventId(JsonField.of(eventId))
+
+            /**
+             * Sets [Builder.eventId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.eventId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun eventId(eventId: JsonField<String>) = apply { this.eventId = eventId }
+
+            fun sessionId(sessionId: String) = sessionId(JsonField.of(sessionId))
+
+            /**
+             * Sets [Builder.sessionId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.sessionId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun sessionId(sessionId: JsonField<String>) = apply { this.sessionId = sessionId }
+
+            fun turnId(turnId: String) = turnId(JsonField.of(turnId))
+
+            /**
+             * Sets [Builder.turnId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.turnId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun turnId(turnId: JsonField<String>) = apply { this.turnId = turnId }
+
+            /**
+             * Sets the field to an arbitrary JSON value.
+             *
+             * It is usually unnecessary to call this method because the field defaults to the
+             * following:
+             * ```java
+             * JsonValue.from("agent.session.outcome.evaluation.failed")
+             * ```
+             *
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun type(type: JsonValue) = apply { this.type = type }
+
+            /** Random alphanumeric padding. Present when stream obfuscation is enabled. */
+            fun obfuscation(obfuscation: String) = obfuscation(JsonField.of(obfuscation))
+
+            /**
+             * Sets [Builder.obfuscation] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.obfuscation] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun obfuscation(obfuscation: JsonField<String>) = apply {
+                this.obfuscation = obfuscation
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [AgentSessionOutcomeEvaluationFailed].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .evaluation()
+             * .eventId()
+             * .sessionId()
+             * .turnId()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): AgentSessionOutcomeEvaluationFailed =
+                AgentSessionOutcomeEvaluationFailed(
+                    checkRequired("evaluation", evaluation),
+                    checkRequired("eventId", eventId),
+                    checkRequired("sessionId", sessionId),
+                    checkRequired("turnId", turnId),
+                    type,
+                    obfuscation,
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): AgentSessionOutcomeEvaluationFailed = apply {
+            if (validated) {
+                return@apply
+            }
+
+            evaluationOrThrow().validate()
+            eventIdOrThrow()
+            sessionIdOrThrow()
+            turnIdOrThrow()
+            typeOrThrow()
+            obfuscation()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (evaluation.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (eventId.asKnown().isPresent) 1 else 0) +
+                (if (sessionId.asKnown().isPresent) 1 else 0) +
+                (if (turnId.asKnown().isPresent) 1 else 0) +
+                type.let {
+                    if (it == JsonValue.from("agent.session.outcome.evaluation.failed")) 1 else 0
+                } +
+                (if (obfuscation.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is AgentSessionOutcomeEvaluationFailed &&
+                evaluation == other.evaluation &&
+                eventId == other.eventId &&
+                sessionId == other.sessionId &&
+                turnId == other.turnId &&
+                type == other.type &&
+                obfuscation == other.obfuscation &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(
+                evaluation,
+                eventId,
+                sessionId,
+                turnId,
+                type,
+                obfuscation,
+                additionalProperties,
+            )
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "AgentSessionOutcomeEvaluationFailed{evaluation=$evaluation, eventId=$eventId, sessionId=$sessionId, turnId=$turnId, type=$type, obfuscation=$obfuscation, additionalProperties=$additionalProperties}"
+    }
+
+    class AgentSessionOutcomeEvaluationInterrupted
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val evaluation: JsonField<OutcomeEvaluation>,
+        private val eventId: JsonField<String>,
+        private val sessionId: JsonField<String>,
+        private val turnId: JsonField<String>,
+        private val type: JsonValue,
+        private val obfuscation: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("evaluation")
+            @ExcludeMissing
+            evaluation: JsonField<OutcomeEvaluation> = JsonMissing.of(),
+            @JsonProperty("event_id") @ExcludeMissing eventId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("session_id")
+            @ExcludeMissing
+            sessionId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("turn_id") @ExcludeMissing turnId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+            @JsonProperty("obfuscation")
+            @ExcludeMissing
+            obfuscation: JsonField<String> = JsonMissing.of(),
+        ) : this(evaluation, eventId, sessionId, turnId, type, obfuscation, mutableMapOf())
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun evaluation(): java.util.Optional<OutcomeEvaluation> =
+            evaluation.getOptional("evaluation")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun evaluationOrThrow(): OutcomeEvaluation = evaluation.getRequired("evaluation")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun eventId(): java.util.Optional<String> = eventId.getOptional("event_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun eventIdOrThrow(): String = eventId.getRequired("event_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun sessionId(): java.util.Optional<String> = sessionId.getOptional("session_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun sessionIdOrThrow(): String = sessionId.getRequired("session_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun turnId(): java.util.Optional<String> = turnId.getOptional("turn_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun turnIdOrThrow(): String = turnId.getRequired("turn_id")
+
+        /**
+         * The type of the object. Always `agent.session.outcome.evaluation.interrupted`. The schema
+         * requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("agent.session.outcome.evaluation.interrupted")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * Random alphanumeric padding. Present when stream obfuscation is enabled. Returns empty if
+         * the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun obfuscation(): java.util.Optional<String> = obfuscation.getOptional("obfuscation")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun obfuscationOrThrow(): String = obfuscation.getRequired("obfuscation")
+
+        /**
+         * Returns the raw JSON value of [evaluation].
+         *
+         * Unlike [evaluation], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("evaluation")
+        @ExcludeMissing
+        fun _evaluation(): JsonField<OutcomeEvaluation> = evaluation
+
+        /**
+         * Returns the raw JSON value of [eventId].
+         *
+         * Unlike [eventId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("event_id") @ExcludeMissing fun _eventId(): JsonField<String> = eventId
+
+        /**
+         * Returns the raw JSON value of [sessionId].
+         *
+         * Unlike [sessionId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("session_id") @ExcludeMissing fun _sessionId(): JsonField<String> = sessionId
+
+        /**
+         * Returns the raw JSON value of [turnId].
+         *
+         * Unlike [turnId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("turn_id") @ExcludeMissing fun _turnId(): JsonField<String> = turnId
+
+        /**
+         * Returns the raw JSON value of [obfuscation].
+         *
+         * Unlike [obfuscation], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("obfuscation")
+        @ExcludeMissing
+        fun _obfuscation(): JsonField<String> = obfuscation
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "evaluation" to this.evaluation,
+                "event_id" to this.eventId,
+                "session_id" to this.sessionId,
+                "turn_id" to this.turnId,
+                "type" to this.type,
+                "obfuscation" to this.obfuscation,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of
+             * [AgentSessionOutcomeEvaluationInterrupted].
+             *
+             * The following fields are required:
+             * ```java
+             * .evaluation()
+             * .eventId()
+             * .sessionId()
+             * .turnId()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [AgentSessionOutcomeEvaluationInterrupted]. */
+        class Builder internal constructor() {
+
+            private var evaluation: JsonField<OutcomeEvaluation>? = null
+            private var eventId: JsonField<String>? = null
+            private var sessionId: JsonField<String>? = null
+            private var turnId: JsonField<String>? = null
+            private var type: JsonValue =
+                JsonValue.from("agent.session.outcome.evaluation.interrupted")
+            private var obfuscation: JsonField<String> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(
+                agentSessionOutcomeEvaluationInterrupted: AgentSessionOutcomeEvaluationInterrupted
+            ) = apply {
+                evaluation = agentSessionOutcomeEvaluationInterrupted.evaluation
+                eventId = agentSessionOutcomeEvaluationInterrupted.eventId
+                sessionId = agentSessionOutcomeEvaluationInterrupted.sessionId
+                turnId = agentSessionOutcomeEvaluationInterrupted.turnId
+                type = agentSessionOutcomeEvaluationInterrupted.type
+                obfuscation = agentSessionOutcomeEvaluationInterrupted.obfuscation
+                additionalProperties =
+                    agentSessionOutcomeEvaluationInterrupted.additionalProperties.toMutableMap()
+            }
+
+            fun evaluation(evaluation: OutcomeEvaluation) = evaluation(JsonField.of(evaluation))
+
+            /**
+             * Sets [Builder.evaluation] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.evaluation] with a well-typed [OutcomeEvaluation]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun evaluation(evaluation: JsonField<OutcomeEvaluation>) = apply {
+                this.evaluation = evaluation
+            }
+
+            fun eventId(eventId: String) = eventId(JsonField.of(eventId))
+
+            /**
+             * Sets [Builder.eventId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.eventId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun eventId(eventId: JsonField<String>) = apply { this.eventId = eventId }
+
+            fun sessionId(sessionId: String) = sessionId(JsonField.of(sessionId))
+
+            /**
+             * Sets [Builder.sessionId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.sessionId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun sessionId(sessionId: JsonField<String>) = apply { this.sessionId = sessionId }
+
+            fun turnId(turnId: String) = turnId(JsonField.of(turnId))
+
+            /**
+             * Sets [Builder.turnId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.turnId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun turnId(turnId: JsonField<String>) = apply { this.turnId = turnId }
+
+            /**
+             * Sets the field to an arbitrary JSON value.
+             *
+             * It is usually unnecessary to call this method because the field defaults to the
+             * following:
+             * ```java
+             * JsonValue.from("agent.session.outcome.evaluation.interrupted")
+             * ```
+             *
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun type(type: JsonValue) = apply { this.type = type }
+
+            /** Random alphanumeric padding. Present when stream obfuscation is enabled. */
+            fun obfuscation(obfuscation: String) = obfuscation(JsonField.of(obfuscation))
+
+            /**
+             * Sets [Builder.obfuscation] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.obfuscation] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun obfuscation(obfuscation: JsonField<String>) = apply {
+                this.obfuscation = obfuscation
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [AgentSessionOutcomeEvaluationInterrupted].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .evaluation()
+             * .eventId()
+             * .sessionId()
+             * .turnId()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): AgentSessionOutcomeEvaluationInterrupted =
+                AgentSessionOutcomeEvaluationInterrupted(
+                    checkRequired("evaluation", evaluation),
+                    checkRequired("eventId", eventId),
+                    checkRequired("sessionId", sessionId),
+                    checkRequired("turnId", turnId),
+                    type,
+                    obfuscation,
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): AgentSessionOutcomeEvaluationInterrupted = apply {
+            if (validated) {
+                return@apply
+            }
+
+            evaluationOrThrow().validate()
+            eventIdOrThrow()
+            sessionIdOrThrow()
+            turnIdOrThrow()
+            typeOrThrow()
+            obfuscation()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (evaluation.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (eventId.asKnown().isPresent) 1 else 0) +
+                (if (sessionId.asKnown().isPresent) 1 else 0) +
+                (if (turnId.asKnown().isPresent) 1 else 0) +
+                type.let {
+                    if (it == JsonValue.from("agent.session.outcome.evaluation.interrupted")) 1
+                    else 0
+                } +
+                (if (obfuscation.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is AgentSessionOutcomeEvaluationInterrupted &&
+                evaluation == other.evaluation &&
+                eventId == other.eventId &&
+                sessionId == other.sessionId &&
+                turnId == other.turnId &&
+                type == other.type &&
+                obfuscation == other.obfuscation &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(
+                evaluation,
+                eventId,
+                sessionId,
+                turnId,
+                type,
+                obfuscation,
+                additionalProperties,
+            )
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "AgentSessionOutcomeEvaluationInterrupted{evaluation=$evaluation, eventId=$eventId, sessionId=$sessionId, turnId=$turnId, type=$type, obfuscation=$obfuscation, additionalProperties=$additionalProperties}"
     }
 }
