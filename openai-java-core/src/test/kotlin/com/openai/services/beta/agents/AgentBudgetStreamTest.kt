@@ -3,9 +3,12 @@ package com.openai.services.beta.agents
 import com.fasterxml.jackson.databind.JsonNode
 import com.openai.client.OpenAIClientImpl
 import com.openai.core.ClientOptions
+import com.openai.core.JsonValue
 import com.openai.core.RequestOptions
 import com.openai.core.http.*
 import com.openai.core.jsonMapper
+import com.openai.errors.OpenAIInvalidDataException
+import com.openai.models.beta.agents.AgentSessionBudgetConsumedPercentageEvent
 import com.openai.models.beta.agents.AgentSessionEvent
 import com.openai.models.beta.agents.AgentSessionStreamParams
 import com.openai.models.beta.agents.AgentToolHandlers
@@ -18,6 +21,7 @@ import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executor
 import java.util.concurrent.TimeUnit
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
@@ -46,6 +50,46 @@ internal class AgentBudgetStreamTest {
 
     private fun followUp() =
         AgentSessionStreamParams.builder().sessionId("s").input("Question").build()
+
+    @Test
+    fun `budget warnings reach visitors once and allow later output`() {
+        val warning =
+            """{"type":"agent.session.budget_consumed_percentage","event_id":"warning","session_id":"s","threshold_percentage":83,"spend_control":{"currency":"usd","limit":12345}}"""
+        val delta =
+            """{"type":"agent.session.turn.output_text.delta","event_id":"text","session_id":"s","turn_id":"root","item_id":"item","output_index":0,"content_index":0,"delta":"answer"}"""
+        val transport =
+            Transport(listOf(turn("created"), warning, warning, delta, turn("completed"), idle))
+        val events = mutableListOf<AgentSessionEvent>()
+        transport.client().useClient { client ->
+            client.beta().agents().sessions().stream(followUp()).use {
+                it.stream().forEach { events.add(it) }
+            }
+        }
+        assertThat(events).hasSize(5)
+        assertThat(events[2].asTurnOutputTextDelta().deltaOrThrow()).isEqualTo("answer")
+        assertThat(events.last().isIdle()).isTrue()
+
+        val event = events[1].validate()
+        val typed =
+            event.accept(
+                object : AgentSessionEvent.Visitor<AgentSessionBudgetConsumedPercentageEvent> {
+                    override fun visitBudgetConsumedPercentage(
+                        budgetConsumedPercentage: AgentSessionBudgetConsumedPercentageEvent
+                    ) = budgetConsumedPercentage
+                }
+            )
+        assertThat(typed.thresholdPercentageOrThrow()).isEqualTo(83L)
+        assertThat(typed.spendControlOrThrow().limitOrThrow()).isEqualTo(12345L)
+
+        val legacy =
+            object : AgentSessionEvent.Visitor<JsonValue?> {
+                override fun unknown(json: JsonValue?) = json
+            }
+        assertThat(event.accept(legacy)).isEqualTo(JsonValue.from(typed))
+        assertThrows<OpenAIInvalidDataException> {
+            event.accept(object : AgentSessionEvent.Visitor<Unit> {})
+        }
+    }
 
     @ParameterizedTest
     @ValueSource(booleans = [false, true])

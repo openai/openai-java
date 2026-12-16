@@ -24,6 +24,7 @@ import kotlin.jvm.optionals.getOrNull
 class AgentSessionEvent
 private constructor(
     private val error: AgentSessionErrorEvent? = null,
+    private val budgetConsumedPercentage: AgentSessionBudgetConsumedPercentageEvent? = null,
     private val environmentReady: AgentSessionEnvironmentReadyEvent? = null,
     private val environmentSuspended: AgentSessionEnvironmentSuspendedEvent? = null,
     private val environmentExpired: AgentSessionEnvironmentExpiredEvent? = null,
@@ -66,6 +67,13 @@ private constructor(
 
     /** Emitted when a turn or session fails. */
     fun error(): Optional<AgentSessionErrorEvent> = Optional.ofNullable(error)
+
+    /**
+     * Emitted when recorded spend crosses an OpenAI-defined percentage of the session limit. A jump
+     * across several thresholds emits only the highest newly crossed threshold.
+     */
+    fun budgetConsumedPercentage(): Optional<AgentSessionBudgetConsumedPercentageEvent> =
+        Optional.ofNullable(budgetConsumedPercentage)
 
     /** Emitted when a hosted session environment is ready to connect. */
     fun environmentReady(): Optional<AgentSessionEnvironmentReadyEvent> =
@@ -200,6 +208,8 @@ private constructor(
 
     fun isError(): Boolean = error != null
 
+    fun isBudgetConsumedPercentage(): Boolean = budgetConsumedPercentage != null
+
     fun isEnvironmentReady(): Boolean = environmentReady != null
 
     fun isEnvironmentSuspended(): Boolean = environmentSuspended != null
@@ -270,6 +280,13 @@ private constructor(
 
     /** Emitted when a turn or session fails. */
     fun asError(): AgentSessionErrorEvent = error.getOrThrow("error")
+
+    /**
+     * Emitted when recorded spend crosses an OpenAI-defined percentage of the session limit. A jump
+     * across several thresholds emits only the highest newly crossed threshold.
+     */
+    fun asBudgetConsumedPercentage(): AgentSessionBudgetConsumedPercentageEvent =
+        budgetConsumedPercentage.getOrThrow("budgetConsumedPercentage")
 
     /** Emitted when a hosted session environment is ready to connect. */
     fun asEnvironmentReady(): AgentSessionEnvironmentReadyEvent =
@@ -436,6 +453,8 @@ private constructor(
     fun <T> accept(visitor: Visitor<T>): T =
         when {
             error != null -> visitor.visitError(error)
+            budgetConsumedPercentage != null ->
+                visitor.visitBudgetConsumedPercentage(budgetConsumedPercentage)
             environmentReady != null -> visitor.visitEnvironmentReady(environmentReady)
             environmentSuspended != null -> visitor.visitEnvironmentSuspended(environmentSuspended)
             environmentExpired != null -> visitor.visitEnvironmentExpired(environmentExpired)
@@ -498,6 +517,12 @@ private constructor(
             object : Visitor<Unit> {
                 override fun visitError(error: AgentSessionErrorEvent) {
                     error.validate()
+                }
+
+                override fun visitBudgetConsumedPercentage(
+                    budgetConsumedPercentage: AgentSessionBudgetConsumedPercentageEvent
+                ) {
+                    budgetConsumedPercentage.validate()
                 }
 
                 override fun visitEnvironmentReady(
@@ -695,6 +720,10 @@ private constructor(
             object : Visitor<Int> {
                 override fun visitError(error: AgentSessionErrorEvent) = error.validity()
 
+                override fun visitBudgetConsumedPercentage(
+                    budgetConsumedPercentage: AgentSessionBudgetConsumedPercentageEvent
+                ) = budgetConsumedPercentage.validity()
+
                 override fun visitEnvironmentReady(
                     environmentReady: AgentSessionEnvironmentReadyEvent
                 ) = environmentReady.validity()
@@ -822,6 +851,7 @@ private constructor(
 
         return other is AgentSessionEvent &&
             error == other.error &&
+            budgetConsumedPercentage == other.budgetConsumedPercentage &&
             environmentReady == other.environmentReady &&
             environmentSuspended == other.environmentSuspended &&
             environmentExpired == other.environmentExpired &&
@@ -857,6 +887,7 @@ private constructor(
             turnReasoningSummaryTextDelta == other.turnReasoningSummaryTextDelta &&
             turnReasoningSummaryTextDone == other.turnReasoningSummaryTextDone &&
             (error != null ||
+                budgetConsumedPercentage != null ||
                 environmentReady != null ||
                 environmentSuspended != null ||
                 environmentExpired != null ||
@@ -897,6 +928,7 @@ private constructor(
     override fun hashCode(): Int =
         if (
             error == null &&
+                budgetConsumedPercentage == null &&
                 environmentReady == null &&
                 environmentSuspended == null &&
                 environmentExpired == null &&
@@ -936,6 +968,7 @@ private constructor(
         else
             Objects.hash(
                 error,
+                budgetConsumedPercentage,
                 environmentReady,
                 environmentSuspended,
                 environmentExpired,
@@ -975,6 +1008,8 @@ private constructor(
     override fun toString(): String =
         when {
             error != null -> "AgentSessionEvent{error=$error}"
+            budgetConsumedPercentage != null ->
+                "AgentSessionEvent{budgetConsumedPercentage=$budgetConsumedPercentage}"
             environmentReady != null -> "AgentSessionEvent{environmentReady=$environmentReady}"
             environmentSuspended != null ->
                 "AgentSessionEvent{environmentSuspended=$environmentSuspended}"
@@ -1031,6 +1066,15 @@ private constructor(
 
         /** Emitted when a turn or session fails. */
         @JvmStatic fun ofError(error: AgentSessionErrorEvent) = AgentSessionEvent(error = error)
+
+        /**
+         * Emitted when recorded spend crosses an OpenAI-defined percentage of the session limit. A
+         * jump across several thresholds emits only the highest newly crossed threshold.
+         */
+        @JvmStatic
+        fun ofBudgetConsumedPercentage(
+            budgetConsumedPercentage: AgentSessionBudgetConsumedPercentageEvent
+        ) = AgentSessionEvent(budgetConsumedPercentage = budgetConsumedPercentage)
 
         /** Emitted when a hosted session environment is ready to connect. */
         @JvmStatic
@@ -1216,6 +1260,14 @@ private constructor(
         /** Emitted when a turn or session fails. */
         fun visitError(error: AgentSessionErrorEvent): T = unknown(JsonValue.from(error))
 
+        /**
+         * Emitted when recorded spend crosses an OpenAI-defined percentage of the session limit. A
+         * jump across several thresholds emits only the highest newly crossed threshold.
+         */
+        fun visitBudgetConsumedPercentage(
+            budgetConsumedPercentage: AgentSessionBudgetConsumedPercentageEvent
+        ): T = unknown(JsonValue.from(budgetConsumedPercentage))
+
         /** Emitted when a hosted session environment is ready to connect. */
         fun visitEnvironmentReady(environmentReady: AgentSessionEnvironmentReadyEvent): T =
             unknown(JsonValue.from(environmentReady))
@@ -1388,6 +1440,14 @@ private constructor(
                     return tryDeserialize(node, jacksonTypeRef<AgentSessionErrorEvent>())?.let {
                         AgentSessionEvent(error = it, _json = json)
                     } ?: AgentSessionEvent(_json = json)
+                }
+                "agent.session.budget_consumed_percentage" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<AgentSessionBudgetConsumedPercentageEvent>(),
+                        )
+                        ?.let { AgentSessionEvent(budgetConsumedPercentage = it, _json = json) }
+                        ?: AgentSessionEvent(_json = json)
                 }
                 "agent.session.environment.ready" -> {
                     return tryDeserialize(node, jacksonTypeRef<AgentSessionEnvironmentReadyEvent>())
@@ -1622,6 +1682,8 @@ private constructor(
         ) {
             when {
                 value.error != null -> generator.writeObject(value.error)
+                value.budgetConsumedPercentage != null ->
+                    generator.writeObject(value.budgetConsumedPercentage)
                 value.environmentReady != null -> generator.writeObject(value.environmentReady)
                 value.environmentSuspended != null ->
                     generator.writeObject(value.environmentSuspended)
