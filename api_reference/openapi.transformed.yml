@@ -10081,6 +10081,15 @@ paths:
         description: A cursor for use in pagination. Corresponding to the `next_page` field from the previous response.
         schema:
           type: string
+      - name: api_source
+        in: query
+        description: Filter by product attribution. agents_api selects activity attributed to Agents; unlabeled selects all other activity this endpoint reports, including missing or unknown attribution. Unlabeled does not necessarily mean Direct API usage. Omit to include all eligible sources.
+        required: false
+        schema:
+          type: string
+          enum:
+          - agents_api
+          - unlabeled
       responses:
         '200':
           description: Costs data retrieved successfully.
@@ -16036,6 +16045,15 @@ paths:
         description: A cursor for use in pagination. Corresponding to the `next_page` field from the previous response.
         schema:
           type: string
+      - name: api_source
+        in: query
+        description: Filter by product attribution. agents_api selects activity attributed to Agents; unlabeled selects all other activity this endpoint reports, including missing or unknown attribution. Unlabeled does not necessarily mean Direct API usage. Omit to include all eligible sources.
+        required: false
+        schema:
+          type: string
+          enum:
+          - agents_api
+          - unlabeled
       responses:
         '200':
           description: Usage data retrieved successfully.
@@ -41824,6 +41842,11 @@ components:
           anyOf:
           - type: string
             description: 'The billed token category: `input`, `output`, `input_cached`, `input_cache_write_30m`, `input_cache_write_12h`, or `total`. For inference charges, `input` excludes separately billed cache reads and writes. For Scale Tier purchases, these categories describe purchased capacity. Null when line_item is null or when the category is unknown or inapplicable. Additional values may be introduced in the future.'
+          - type: 'null'
+        model_family:
+          anyOf:
+          - type: string
+            description: Billing reporting-family label when grouped by model_family. Null for charges without a mapping, or when not grouped by family, even if filtered. New labels may be added, and some labels describe non-model charges.
           - type: 'null'
         completion_window:
           anyOf:
@@ -111079,6 +111102,11 @@ components:
         quantity_unit:
           anyOf:
           - $ref: '#/components/schemas/OrganizationCostQuantityUnit'
+          - type: 'null'
+        model_family:
+          anyOf:
+          - type: string
+            description: Billing reporting-family label when grouped by model_family. Null for charges without a mapping, or when not grouped by family, even if filtered. New labels may be added, and some labels describe non-model charges.
           - type: 'null'
       type: object
       required:

@@ -20,6 +20,7 @@ class UsageCompletionsParams
 private constructor(
     private val startTime: Long,
     private val apiKeyIds: List<String>?,
+    private val apiSource: ApiSource?,
     private val batch: Boolean?,
     private val bucketWidth: BucketWidth?,
     private val endTime: Long?,
@@ -38,6 +39,13 @@ private constructor(
 
     /** Return only usage for these API keys. */
     fun apiKeyIds(): Optional<List<String>> = Optional.ofNullable(apiKeyIds)
+
+    /**
+     * Filter by product attribution. agents_api selects activity attributed to Agents; unlabeled
+     * selects all other activity this endpoint reports, including missing or unknown attribution.
+     * Unlabeled does not necessarily mean Direct API usage. Omit to include all eligible sources.
+     */
+    fun apiSource(): Optional<ApiSource> = Optional.ofNullable(apiSource)
 
     /**
      * If `true`, return batch jobs only. If `false`, return non-batch jobs only. By default, return
@@ -117,6 +125,7 @@ private constructor(
 
         private var startTime: Long? = null
         private var apiKeyIds: MutableList<String>? = null
+        private var apiSource: ApiSource? = null
         private var batch: Boolean? = null
         private var bucketWidth: BucketWidth? = null
         private var endTime: Long? = null
@@ -133,6 +142,7 @@ private constructor(
         internal fun from(usageCompletionsParams: UsageCompletionsParams) = apply {
             startTime = usageCompletionsParams.startTime
             apiKeyIds = usageCompletionsParams.apiKeyIds?.toMutableList()
+            apiSource = usageCompletionsParams.apiSource
             batch = usageCompletionsParams.batch
             bucketWidth = usageCompletionsParams.bucketWidth
             endTime = usageCompletionsParams.endTime
@@ -165,6 +175,17 @@ private constructor(
         fun addApiKeyId(apiKeyId: String) = apply {
             apiKeyIds = (apiKeyIds ?: mutableListOf()).apply { add(apiKeyId) }
         }
+
+        /**
+         * Filter by product attribution. agents_api selects activity attributed to Agents;
+         * unlabeled selects all other activity this endpoint reports, including missing or unknown
+         * attribution. Unlabeled does not necessarily mean Direct API usage. Omit to include all
+         * eligible sources.
+         */
+        fun apiSource(apiSource: ApiSource?) = apply { this.apiSource = apiSource }
+
+        /** Alias for calling [Builder.apiSource] with `apiSource.orElse(null)`. */
+        fun apiSource(apiSource: Optional<ApiSource>) = apiSource(apiSource.getOrNull())
 
         /**
          * If `true`, return batch jobs only. If `false`, return non-batch jobs only. By default,
@@ -419,6 +440,7 @@ private constructor(
             UsageCompletionsParams(
                 checkRequired("startTime", startTime),
                 apiKeyIds?.toImmutable(),
+                apiSource,
                 batch,
                 bucketWidth,
                 endTime,
@@ -440,6 +462,7 @@ private constructor(
             .apply {
                 put("start_time", startTime.toString())
                 apiKeyIds?.forEach { put("api_key_ids[]", it) }
+                apiSource?.let { put("api_source", it.toString()) }
                 batch?.let { put("batch", it.toString()) }
                 bucketWidth?.let { put("bucket_width", it.toString()) }
                 endTime?.let { put("end_time", it.toString()) }
@@ -452,6 +475,147 @@ private constructor(
                 putAll(additionalQueryParams)
             }
             .build()
+
+    /**
+     * Filter by product attribution. agents_api selects activity attributed to Agents; unlabeled
+     * selects all other activity this endpoint reports, including missing or unknown attribution.
+     * Unlabeled does not necessarily mean Direct API usage. Omit to include all eligible sources.
+     */
+    class ApiSource @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val AGENTS_API = of("agents_api")
+
+            @JvmField val UNLABELED = of("unlabeled")
+
+            @JvmStatic fun of(value: String) = ApiSource(JsonField.of(value))
+        }
+
+        /** An enum containing [ApiSource]'s known values. */
+        enum class Known {
+            AGENTS_API,
+            UNLABELED,
+        }
+
+        /**
+         * An enum containing [ApiSource]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [ApiSource] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            AGENTS_API,
+            UNLABELED,
+            /**
+             * An enum member indicating that [ApiSource] was instantiated with an unknown value.
+             */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                AGENTS_API -> Value.AGENTS_API
+                UNLABELED -> Value.UNLABELED
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws OpenAIInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                AGENTS_API -> Known.AGENTS_API
+                UNLABELED -> Known.UNLABELED
+                else -> throw OpenAIInvalidDataException("Unknown ApiSource: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws OpenAIInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow { OpenAIInvalidDataException("Value is not a String") }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): ApiSource = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is ApiSource && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
 
     /**
      * Width of each time bucket in response. Currently `1m`, `1h` and `1d` are supported, default
@@ -778,6 +942,7 @@ private constructor(
         return other is UsageCompletionsParams &&
             startTime == other.startTime &&
             apiKeyIds == other.apiKeyIds &&
+            apiSource == other.apiSource &&
             batch == other.batch &&
             bucketWidth == other.bucketWidth &&
             endTime == other.endTime &&
@@ -795,6 +960,7 @@ private constructor(
         Objects.hash(
             startTime,
             apiKeyIds,
+            apiSource,
             batch,
             bucketWidth,
             endTime,
@@ -809,5 +975,5 @@ private constructor(
         )
 
     override fun toString() =
-        "UsageCompletionsParams{startTime=$startTime, apiKeyIds=$apiKeyIds, batch=$batch, bucketWidth=$bucketWidth, endTime=$endTime, groupBy=$groupBy, limit=$limit, models=$models, page=$page, projectIds=$projectIds, userIds=$userIds, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "UsageCompletionsParams{startTime=$startTime, apiKeyIds=$apiKeyIds, apiSource=$apiSource, batch=$batch, bucketWidth=$bucketWidth, endTime=$endTime, groupBy=$groupBy, limit=$limit, models=$models, page=$page, projectIds=$projectIds, userIds=$userIds, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }
