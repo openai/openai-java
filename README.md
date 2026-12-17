@@ -1269,100 +1269,63 @@ The SDK throws custom unchecked exception types:
 
 ## Pagination
 
-The SDK defines methods that return a paginated lists of results. It provides convenient ways to access the results either one page at a time or item-by-item across all pages.
+You can iterate over all files in your project or request one page at a time.
 
 ### Auto-pagination
 
-To iterate through all results across all pages, use the `autoPager()` method, which automatically fetches more pages as needed.
-
-When using the synchronous client, the method returns an [`Iterable`](https://docs.oracle.com/javase/8/docs/api/java/lang/Iterable.html)
+The synchronous client's `autoPager()` fetches pages as needed. Use it as an
+[`Iterable`](https://docs.oracle.com/javase/8/docs/api/java/lang/Iterable.html):
 
 ```java
-import com.openai.models.finetuning.jobs.FineTuningJob;
-import com.openai.models.finetuning.jobs.JobListPage;
+import com.openai.models.files.FileListPage;
+import com.openai.models.files.FileObject;
 
-JobListPage page = client.fineTuning().jobs().list();
-
-// Process as an Iterable
-for (FineTuningJob job : page.autoPager()) {
-    System.out.println(job);
+FileListPage page = client.files().list();
+for (FileObject file : page.autoPager()) {
+    file.id().ifPresent(System.out::println);
 }
-
-// Process as a Stream
-page.autoPager()
-    .stream()
-    .limit(50)
-    .forEach(job -> System.out.println(job));
 ```
 
-When using the asynchronous client, the method returns an [`AsyncStreamResponse`](openai-java-core/src/main/kotlin/com/openai/core/http/AsyncStreamResponse.kt):
+Alternatively, use a stream to process up to 50 files:
 
 ```java
-import com.openai.core.http.AsyncStreamResponse;
-import com.openai.models.finetuning.jobs.FineTuningJob;
-import com.openai.models.finetuning.jobs.JobListPageAsync;
-import java.util.Optional;
+client.files().list().autoPager().stream()
+    .limit(50)
+    .forEach(file -> file.id().ifPresent(System.out::println));
+```
+
+With the asynchronous client, `autoPager()` returns an
+[`AsyncStreamResponse`](openai-java-core/src/main/kotlin/com/openai/core/http/AsyncStreamResponse.kt).
+Use `thenCompose` to wait for the first page and the entire subscription.
+The resulting future completes exceptionally if either step fails.
+
+```java
 import java.util.concurrent.CompletableFuture;
 
-CompletableFuture<JobListPageAsync> pageFuture = client.async().fineTuning().jobs().list();
+CompletableFuture<Void> done = client.async().files().list()
+    .thenCompose(page -> page.autoPager()
+        .subscribe(file -> file.id().ifPresent(System.out::println))
+        .onCompleteFuture());
 
-pageFuture.thenAccept(page -> page.autoPager().subscribe(job -> {
-    System.out.println(job);
-}));
-
-// If you need to handle errors or completion of the stream
-pageFuture.thenAccept(page -> page.autoPager().subscribe(new AsyncStreamResponse.Handler<>() {
-    @Override
-    public void onNext(FineTuningJob job) {
-        System.out.println(job);
-    }
-
-    @Override
-    public void onComplete(Optional<Throwable> error) {
-        if (error.isPresent()) {
-            System.out.println("Something went wrong!");
-            throw new RuntimeException(error.get());
-        } else {
-            System.out.println("No more!");
-        }
-    }
-}));
-
-// Or use futures
-pageFuture.thenAccept(page -> page.autoPager()
-    .subscribe(job -> {
-        System.out.println(job);
-    })
-    .onCompleteFuture()
-    .whenComplete((unused, error) -> {
-        if (error != null) {
-            System.out.println("Something went wrong!");
-            throw new RuntimeException(error);
-        } else {
-            System.out.println("No more!");
-        }
-    }));
+done.join();
 ```
 
 ### Manual pagination
 
-To access individual page items and manually request the next page, use the `items()`,
-`hasNextPage()`, and `nextPage()` methods:
+Use `items()` for the current page and check `hasNextPage()` before calling `nextPage()`:
 
 ```java
-import com.openai.models.finetuning.jobs.FineTuningJob;
-import com.openai.models.finetuning.jobs.JobListPage;
+import com.openai.models.files.FileListPage;
+import com.openai.models.files.FileObject;
 
-JobListPage page = client.fineTuning().jobs().list();
+FileListPage page = client.files().list();
 while (true) {
-    for (FineTuningJob job : page.items()) {
-        System.out.println(job);
+    for (FileObject file : page.items()) {
+        file.id().ifPresent(System.out::println);
     }
-
     if (!page.hasNextPage()) {
         break;
     }
-
     page = page.nextPage();
 }
 ```
