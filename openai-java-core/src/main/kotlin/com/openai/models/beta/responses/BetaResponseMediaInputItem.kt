@@ -18,8 +18,8 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * An input item for response creation or compaction, including user media and replay of client or
- * hosted video reads.
+ * An input item for response creation or compaction, including user media, tool audio, and replay
+ * of client or hosted video reads.
  */
 @JsonDeserialize(using = BetaResponseMediaInputItem.Deserializer::class)
 @JsonSerialize(using = BetaResponseMediaInputItem.Serializer::class)

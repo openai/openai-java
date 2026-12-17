@@ -32,6 +32,7 @@ internal class ResponseFunctionCallOutputItemTest {
         assertThat(responseFunctionCallOutputItem.inputText()).contains(inputText)
         assertThat(responseFunctionCallOutputItem.inputImage()).isEmpty
         assertThat(responseFunctionCallOutputItem.inputFile()).isEmpty
+        assertThat(responseFunctionCallOutputItem.inputAudio()).isEmpty
     }
 
     @Test
@@ -78,6 +79,7 @@ internal class ResponseFunctionCallOutputItemTest {
         assertThat(responseFunctionCallOutputItem.inputText()).isEmpty
         assertThat(responseFunctionCallOutputItem.inputImage()).contains(inputImage)
         assertThat(responseFunctionCallOutputItem.inputFile()).isEmpty
+        assertThat(responseFunctionCallOutputItem.inputAudio()).isEmpty
     }
 
     @Test
@@ -128,6 +130,7 @@ internal class ResponseFunctionCallOutputItemTest {
         assertThat(responseFunctionCallOutputItem.inputText()).isEmpty
         assertThat(responseFunctionCallOutputItem.inputImage()).isEmpty
         assertThat(responseFunctionCallOutputItem.inputFile()).contains(inputFile)
+        assertThat(responseFunctionCallOutputItem.inputAudio()).isEmpty
     }
 
     @Test
@@ -143,6 +146,55 @@ internal class ResponseFunctionCallOutputItemTest {
                     .filename("filename")
                     .promptCacheBreakpoint(
                         ResponseInputFileContent.PromptCacheBreakpoint.builder()
+                            .ttl(PromptCacheBreakpointTtl._30M)
+                            .build()
+                    )
+                    .build()
+            )
+
+        val roundtrippedResponseFunctionCallOutputItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(responseFunctionCallOutputItem),
+                jacksonTypeRef<ResponseFunctionCallOutputItem>(),
+            )
+
+        assertThat(roundtrippedResponseFunctionCallOutputItem)
+            .isEqualTo(responseFunctionCallOutputItem)
+    }
+
+    @Test
+    fun ofInputAudio() {
+        val inputAudio =
+            ResponseToolAudio.builder()
+                .audioUrl("https://example.com")
+                .fileId("file_id")
+                .format(ResponseToolAudio.Format.builder().type("type").sampleRate(0L).build())
+                .promptCacheBreakpoint(
+                    ResponseToolAudio.PromptCacheBreakpoint.builder()
+                        .ttl(PromptCacheBreakpointTtl._30M)
+                        .build()
+                )
+                .build()
+
+        val responseFunctionCallOutputItem = ResponseFunctionCallOutputItem.ofInputAudio(inputAudio)
+
+        assertThat(responseFunctionCallOutputItem.inputText()).isEmpty
+        assertThat(responseFunctionCallOutputItem.inputImage()).isEmpty
+        assertThat(responseFunctionCallOutputItem.inputFile()).isEmpty
+        assertThat(responseFunctionCallOutputItem.inputAudio()).contains(inputAudio)
+    }
+
+    @Test
+    fun ofInputAudioRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val responseFunctionCallOutputItem =
+            ResponseFunctionCallOutputItem.ofInputAudio(
+                ResponseToolAudio.builder()
+                    .audioUrl("https://example.com")
+                    .fileId("file_id")
+                    .format(ResponseToolAudio.Format.builder().type("type").sampleRate(0L).build())
+                    .promptCacheBreakpoint(
+                        ResponseToolAudio.PromptCacheBreakpoint.builder()
                             .ttl(PromptCacheBreakpointTtl._30M)
                             .build()
                     )

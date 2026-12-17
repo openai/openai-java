@@ -278,7 +278,10 @@ private constructor(
         }
     }
 
-    /** The output of a function tool call. */
+    /**
+     * `response.steer` currently accepts only user messages. The function output variant is
+     * reserved for future use. Send tool results, including audio, with `response.create`.
+     */
     @JsonDeserialize(using = ResponseSteerInputItem.Deserializer::class)
     @JsonSerialize(using = ResponseSteerInputItem.Serializer::class)
     class ResponseSteerInputItem
@@ -1445,7 +1448,11 @@ private constructor(
             )
 
             /**
-             * Text, image, or file output of the function tool call. The schema requires this
+             * Tool output can mix text, images, files, and audio. Each audio part requires either
+             * an uploaded file ID in `file_id` or a base64 data URL in `audio_url`, never both.
+             * Submit tool audio when creating a response over HTTP or WebSocket
+             * (`response.create`), counting input tokens, or compacting. `response.steer` and
+             * direct Conversations writes do not support tool audio. The schema requires this
              * property. Returns empty if the JSON property is missing or null.
              *
              * @throws OpenAIInvalidDataException if the value has an unexpected type.
@@ -1718,7 +1725,13 @@ private constructor(
                     additionalProperties = functionCallOutput.additionalProperties.toMutableMap()
                 }
 
-                /** Text, image, or file output of the function tool call. */
+                /**
+                 * Tool output can mix text, images, files, and audio. Each audio part requires
+                 * either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+                 * never both. Submit tool audio when creating a response over HTTP or WebSocket
+                 * (`response.create`), counting input tokens, or compacting. `response.steer` and
+                 * direct Conversations writes do not support tool audio.
+                 */
                 fun output(output: Output) = output(JsonField.of(output))
 
                 /**
@@ -1992,7 +2005,13 @@ private constructor(
                     (if (namespace.asKnown().isPresent) 1 else 0) +
                     (status.asKnown().getOrNull()?.validity() ?: 0)
 
-            /** Text, image, or file output of the function tool call. */
+            /**
+             * Tool output can mix text, images, files, and audio. Each audio part requires either
+             * an uploaded file ID in `file_id` or a base64 data URL in `audio_url`, never both.
+             * Submit tool audio when creating a response over HTTP or WebSocket
+             * (`response.create`), counting input tokens, or compacting. `response.steer` and
+             * direct Conversations writes do not support tool audio.
+             */
             @JsonDeserialize(using = Output.Deserializer::class)
             @JsonSerialize(using = Output.Serializer::class)
             class Output
@@ -2007,7 +2026,13 @@ private constructor(
                 /** A JSON string of the output of the function tool call. */
                 fun string(): Optional<String> = Optional.ofNullable(string)
 
-                /** An array of content outputs (text, image, file) for the function tool call. */
+                /**
+                 * Tool output can mix text, images, files, and audio. Each audio part requires
+                 * either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+                 * never both. Submit tool audio when creating a response over HTTP or WebSocket
+                 * (`response.create`), counting input tokens, or compacting. `response.steer` and
+                 * direct Conversations writes do not support tool audio.
+                 */
                 fun betaResponseFunctionCallOutputItemList():
                     Optional<List<BetaResponseFunctionCallOutputItem>> =
                     Optional.ofNullable(betaResponseFunctionCallOutputItemList)
@@ -2020,7 +2045,13 @@ private constructor(
                 /** A JSON string of the output of the function tool call. */
                 fun asString(): String = string.getOrThrow("string")
 
-                /** An array of content outputs (text, image, file) for the function tool call. */
+                /**
+                 * Tool output can mix text, images, files, and audio. Each audio part requires
+                 * either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+                 * never both. Submit tool audio when creating a response over HTTP or WebSocket
+                 * (`response.create`), counting input tokens, or compacting. `response.steer` and
+                 * direct Conversations writes do not support tool audio.
+                 */
                 fun asBetaResponseFunctionCallOutputItemList():
                     List<BetaResponseFunctionCallOutputItem> =
                     betaResponseFunctionCallOutputItemList.getOrThrow(
@@ -2167,7 +2198,11 @@ private constructor(
                     @JvmStatic fun ofString(string: String) = Output(string = string)
 
                     /**
-                     * An array of content outputs (text, image, file) for the function tool call.
+                     * Tool output can mix text, images, files, and audio. Each audio part requires
+                     * either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+                     * never both. Submit tool audio when creating a response over HTTP or WebSocket
+                     * (`response.create`), counting input tokens, or compacting. `response.steer`
+                     * and direct Conversations writes do not support tool audio.
                      */
                     @JvmStatic
                     fun ofBetaResponseFunctionCallOutputItemList(
@@ -2190,7 +2225,11 @@ private constructor(
                     fun visitString(string: String): T = unknown(JsonValue.from(string))
 
                     /**
-                     * An array of content outputs (text, image, file) for the function tool call.
+                     * Tool output can mix text, images, files, and audio. Each audio part requires
+                     * either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+                     * never both. Submit tool audio when creating a response over HTTP or WebSocket
+                     * (`response.create`), counting input tokens, or compacting. `response.steer`
+                     * and direct Conversations writes do not support tool audio.
                      */
                     fun visitBetaResponseFunctionCallOutputItemList(
                         betaResponseFunctionCallOutputItemList:

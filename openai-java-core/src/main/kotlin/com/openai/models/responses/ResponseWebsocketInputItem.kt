@@ -18,8 +18,8 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * An input item for a response over WebSocket. Existing input items remain accepted; user messages
- * may also reference temporary content buffers.
+ * An input item for a response over WebSocket, including tool audio. Only user messages may
+ * reference temporary content buffers.
  */
 @JsonDeserialize(using = ResponseWebsocketInputItem.Deserializer::class)
 @JsonSerialize(using = ResponseWebsocketInputItem.Serializer::class)

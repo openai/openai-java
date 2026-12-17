@@ -22,7 +22,7 @@ import kotlin.jvm.optionals.getOrNull
 /**
  * Injects input items into an active response over a WebSocket connection. The items are validated
  * and committed atomically. Currently, the server accepts client-owned tool outputs that resume a
- * waiting agent.
+ * waiting agent. Function and custom tool outputs can include audio.
  */
 class BetaResponseInjectEvent
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)

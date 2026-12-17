@@ -20,8 +20,8 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * An audio input in a user message, supplied through the Files API. The uploaded file must be at
- * most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3, .m4a, .webm, .ogg, or
+ * Audio in a user message or tool result, supplied through the Files API. The uploaded file must be
+ * at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3, .m4a, .webm, .ogg, or
  * .pcm filename extension. Container formats may omit `format`; raw PCM requires it.
  */
 class BetaResponseInputAudioFile
