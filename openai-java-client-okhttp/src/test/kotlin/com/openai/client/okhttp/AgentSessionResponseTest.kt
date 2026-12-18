@@ -1,12 +1,16 @@
 package com.openai.client.okhttp
 
+import com.fasterxml.jackson.databind.JsonNode
 import com.openai.client.OpenAIClient
 import com.openai.core.JsonMissing
+import com.openai.core.JsonNull
 import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import com.openai.errors.OpenAIInvalidDataException
 import com.openai.models.beta.agents.AgentSession
 import com.openai.models.beta.agents.AgentSessionExpirationParam
+import com.openai.models.beta.agents.AgentUpdateParams
+import com.openai.models.beta.agents.MultiAgentConfigParam
 import com.openai.models.beta.agents.sessions.SessionCreateParams
 import com.openai.models.beta.agents.sessions.SessionUpdateParams
 import com.openai.models.beta.agents.sessions.turns.TurnRetrieveParams
@@ -412,6 +416,111 @@ internal class AgentSessionResponseTest {
                 "/agents/history_stores/hist/sessions?page=resume",
             )
     }
+
+    @Test
+    fun overridesSavedAgentWithoutSendingRetrievedIdentity() = withClient { client, server ->
+        val config =
+            MultiAgentConfigParam.builder().enabled(true).maxConcurrentSubagents(2L).build()
+        val overrides =
+            SessionCreateParams.Agent.builder().multiAgent(Optional.of(config)).build().validate()
+        val read: Optional<MultiAgentConfigParam> = overrides.multiAgent()
+        assertThat(read).contains(config)
+        val mapper = jsonMapper()
+        val expectedOverrides =
+            mapper.readTree("""{"multi_agent":{"enabled":true,"max_concurrent_subagents":2}}""")
+
+        val create =
+            SessionCreateParams.builder()
+                .agentId("agent-probe")
+                .agent(overrides)
+                .input("Hello")
+                .build()
+        for ((params, expectedEnvironment) in
+            listOf(
+                create to null,
+                create.toBuilder().environmentNone().build() to
+                    mapper.readTree("""{"type":"none"}"""),
+            )) {
+            server.enqueue(jsonResponse(sessionJson()))
+            client.beta().agents().sessions().create(params)
+            val body = server.postBody("/agents/sessions")
+            assertThat(body["environment"]).isEqualTo(expectedEnvironment)
+            assertThat(body["agent_id"].asText()).isEqualTo("agent-probe")
+            assertThat(body["agent"]).isEqualTo(expectedOverrides)
+        }
+    }
+
+    @Test
+    fun replaysRetrievedAgentWithSubagentsDisabled() = withClient { client, server ->
+        val agents = client.beta().agents()
+        val original =
+            agentJson(
+                """
+                {
+                  "type":"openai_hosted","container_size":"large","network":null,"desktop":null,
+                  "setup_commands":null,"packages":{"python":["numpy"],"system":[],"npm":[]},
+                  "skills":[{"type":"skill_reference","skill_id":"skill-probe","version":null}]
+                }
+                """
+                    .trimIndent()
+            )
+        server.enqueue(jsonResponse(original))
+        val saved = agents.retrieve("agent-probe").validate()
+        assertThat(server.takeRequest(1, TimeUnit.SECONDS)?.path).isEqualTo("/agents/agent-probe")
+        val hosted = saved.defaultEnvironmentOrThrow().asOpenAIHosted()
+        assertThat(hosted.packagesOrThrow().pythonOrThrow()).containsExactly("numpy")
+        val skill = hosted.skillsOrThrow().single()
+        assertThat(skill.version()).isEmpty()
+        assertThat(skill._version().isNull()).isTrue()
+
+        val replay =
+            jsonMapper().convertValue(saved, SessionCreateParams.Agent::class.java).validate()
+        server.enqueue(jsonResponse(sessionJson()))
+        agents.sessions().create(SessionCreateParams.builder().agent(replay).input("Hello").build())
+        val body = server.postBody("/agents/sessions")
+        assertThat(body.has("agent_id")).isFalse()
+        assertThat(body["agent"]).isEqualTo(jsonMapper().readTree(original))
+    }
+
+    @Test
+    fun distinguishesOmissionFromClearingDefaultEnvironment() = withClient { client, server ->
+        val agents = client.beta().agents()
+        val update = AgentUpdateParams.builder().agentId("agent-probe").name("Renamed").build()
+        server.enqueue(jsonResponse(agentJson()))
+        val renamed = agents.update(update).validate()
+        assertThat(renamed.defaultEnvironment()).isEmpty()
+        assertThat(renamed._defaultEnvironment().isMissing()).isTrue()
+        assertThat(server.postBody("/agents/agent-probe").has("default_environment")).isFalse()
+
+        server.enqueue(jsonResponse(agentJson("null")))
+        val clear = update.toBuilder().defaultEnvironment(JsonNull.of()).build()
+        val cleared = agents.update(clear).validate()
+        assertThat(cleared.defaultEnvironment()).isEmpty()
+        assertThat(cleared._defaultEnvironment().isNull()).isTrue()
+        assertThat(server.postBody("/agents/agent-probe").path("default_environment").isNull)
+            .isTrue()
+    }
+
+    private fun MockWebServer.postBody(path: String): JsonNode {
+        val request = takeRequest(1, TimeUnit.SECONDS)!!
+        assertThat(request.method).isEqualTo("POST")
+        assertThat(request.path).isEqualTo(path)
+        return jsonMapper().readTree(request.body.readUtf8())
+    }
+
+    private fun agentJson(defaultEnvironment: String? = null) =
+        """
+        {
+          ${defaultEnvironment?.let { "\"default_environment\": $it," }.orEmpty()}
+          "id":"agent-probe","object":"agent","created_at":1,"updated_at":2,
+          "name":null,"metadata":{},"model":"gpt-5","instructions":null,
+          "reasoning":{"effort":null,"summary":null},
+          "text":{"format":{"type":"text"},"verbosity":"low"},
+          "service_tier":"auto","tools":[],
+          "multi_agent":{"enabled":false,"max_concurrent_subagents":null}
+        }
+        """
+            .trimIndent()
 
     private fun sessionJson(
         extraField: String = "",

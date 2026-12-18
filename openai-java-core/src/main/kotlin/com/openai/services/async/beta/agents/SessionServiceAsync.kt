@@ -82,28 +82,45 @@ interface SessionServiceAsync {
      * streams its events when stream is true. See
      * [running sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions).
      */
-    fun create(params: SessionCreateParams): CompletableFuture<AgentSession> =
-        create(params, RequestOptions.none())
+    fun create(): CompletableFuture<AgentSession> = create(SessionCreateParams.none())
 
     /** @see create */
     fun create(
-        params: SessionCreateParams,
+        params: SessionCreateParams = SessionCreateParams.none(),
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<AgentSession>
+
+    /** @see create */
+    fun create(
+        params: SessionCreateParams = SessionCreateParams.none()
+    ): CompletableFuture<AgentSession> = create(params, RequestOptions.none())
+
+    /** @see create */
+    fun create(requestOptions: RequestOptions): CompletableFuture<AgentSession> =
+        create(SessionCreateParams.none(), requestOptions)
 
     /**
      * Creates a managed agent session, optionally submits initial input, and returns the session or
      * streams its events when stream is true. See
      * [running sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions).
      */
-    fun createStreaming(params: SessionCreateParams): AsyncStreamResponse<AgentSessionEvent> =
-        createStreaming(params, RequestOptions.none())
+    fun createStreaming(): AsyncStreamResponse<AgentSessionEvent> =
+        createStreaming(SessionCreateParams.none())
 
     /** @see createStreaming */
     fun createStreaming(
-        params: SessionCreateParams,
+        params: SessionCreateParams = SessionCreateParams.none(),
         requestOptions: RequestOptions = RequestOptions.none(),
     ): AsyncStreamResponse<AgentSessionEvent>
+
+    /** @see createStreaming */
+    fun createStreaming(
+        params: SessionCreateParams = SessionCreateParams.none()
+    ): AsyncStreamResponse<AgentSessionEvent> = createStreaming(params, RequestOptions.none())
+
+    /** @see createStreaming */
+    fun createStreaming(requestOptions: RequestOptions): AsyncStreamResponse<AgentSessionEvent> =
+        createStreaming(SessionCreateParams.none(), requestOptions)
 
     /** Creates and handles the initial turn using local function callbacks. */
     fun createStreaming(
@@ -313,31 +330,55 @@ interface SessionServiceAsync {
          * Returns a raw HTTP response for `post /agents/sessions`, but is otherwise the same as
          * [SessionServiceAsync.create].
          */
-        fun create(params: SessionCreateParams): CompletableFuture<HttpResponseFor<AgentSession>> =
-            create(params, RequestOptions.none())
+        fun create(): CompletableFuture<HttpResponseFor<AgentSession>> =
+            create(SessionCreateParams.none())
 
         /** @see create */
         fun create(
-            params: SessionCreateParams,
+            params: SessionCreateParams = SessionCreateParams.none(),
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponseFor<AgentSession>>
+
+        /** @see create */
+        fun create(
+            params: SessionCreateParams = SessionCreateParams.none()
+        ): CompletableFuture<HttpResponseFor<AgentSession>> = create(params, RequestOptions.none())
+
+        /** @see create */
+        fun create(
+            requestOptions: RequestOptions
+        ): CompletableFuture<HttpResponseFor<AgentSession>> =
+            create(SessionCreateParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `post /agents/sessions`, but is otherwise the same as
          * [SessionServiceAsync.createStreaming].
          */
         @MustBeClosed
+        fun createStreaming():
+            CompletableFuture<HttpResponseFor<StreamResponse<AgentSessionEvent>>> =
+            createStreaming(SessionCreateParams.none())
+
+        /** @see createStreaming */
+        @MustBeClosed
         fun createStreaming(
-            params: SessionCreateParams
+            params: SessionCreateParams = SessionCreateParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<StreamResponse<AgentSessionEvent>>>
+
+        /** @see createStreaming */
+        @MustBeClosed
+        fun createStreaming(
+            params: SessionCreateParams = SessionCreateParams.none()
         ): CompletableFuture<HttpResponseFor<StreamResponse<AgentSessionEvent>>> =
             createStreaming(params, RequestOptions.none())
 
         /** @see createStreaming */
         @MustBeClosed
         fun createStreaming(
-            params: SessionCreateParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponseFor<StreamResponse<AgentSessionEvent>>>
+            requestOptions: RequestOptions
+        ): CompletableFuture<HttpResponseFor<StreamResponse<AgentSessionEvent>>> =
+            createStreaming(SessionCreateParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `get /agents/sessions/{session_id}`, but is otherwise the

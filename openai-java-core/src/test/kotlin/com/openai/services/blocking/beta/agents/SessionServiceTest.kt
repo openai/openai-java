@@ -32,7 +32,6 @@ internal class SessionServiceTest {
         val agentSession =
             sessionService.create(
                 SessionCreateParams.builder()
-                    .environmentNone()
                     .accessPrograms(
                         SessionCreateParams.AccessPrograms.builder()
                             .cyber(SessionCreateParams.AccessPrograms.Cyber.STANDARD)
@@ -40,15 +39,23 @@ internal class SessionServiceTest {
                     )
                     .agent(
                         SessionCreateParams.Agent.builder()
+                            .id("id")
                             .compaction(
                                 SessionCreateParams.Agent.Compaction.builder().async(true).build()
                             )
+                            .createdAt(0L)
+                            .defaultEnvironmentNone()
                             .experimental(
                                 SessionCreateParams.Agent.Experimental.builder()
                                     .timeAwareness(true)
                                     .build()
                             )
                             .instructions("instructions")
+                            .metadata(
+                                SessionCreateParams.Agent.Metadata.builder()
+                                    .putAdditionalProperty("foo", JsonValue.from("string"))
+                                    .build()
+                            )
                             .model("model")
                             .multiAgent(
                                 MultiAgentConfigParam.builder()
@@ -56,6 +63,8 @@ internal class SessionServiceTest {
                                     .maxConcurrentSubagents(1L)
                                     .build()
                             )
+                            .name("name")
+                            .object_(SessionCreateParams.Agent.Object.AGENT)
                             .reasoning(
                                 AgentReasoningParam.builder()
                                     .effort(AgentReasoningParam.Effort.NONE)
@@ -82,9 +91,11 @@ internal class SessionServiceTest {
                                     .deferLoading(true)
                                     .build()
                             )
+                            .updatedAt(0L)
                             .build()
                     )
-                    .agentId("agent_id")
+                    .agentId("agent_123")
+                    .environmentNone()
                     .addAgentSessionInputSetOutcomeEvent(
                         AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
                             .input("string")
@@ -93,7 +104,7 @@ internal class SessionServiceTest {
                             .build()
                     )
                     .expiresAfter(AgentSessionExpirationParam.builder().minutes(1L).build())
-                    .input("string")
+                    .input("Hello")
                     .metadata(
                         SessionCreateParams.Metadata.builder()
                             .putAdditionalProperty("foo", JsonValue.from("string"))

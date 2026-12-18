@@ -82,13 +82,21 @@ interface SessionService {
      * streams its events when stream is true. See
      * [running sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions).
      */
-    fun create(params: SessionCreateParams): AgentSession = create(params, RequestOptions.none())
+    fun create(): AgentSession = create(SessionCreateParams.none())
 
     /** @see create */
     fun create(
-        params: SessionCreateParams,
+        params: SessionCreateParams = SessionCreateParams.none(),
         requestOptions: RequestOptions = RequestOptions.none(),
     ): AgentSession
+
+    /** @see create */
+    fun create(params: SessionCreateParams = SessionCreateParams.none()): AgentSession =
+        create(params, RequestOptions.none())
+
+    /** @see create */
+    fun create(requestOptions: RequestOptions): AgentSession =
+        create(SessionCreateParams.none(), requestOptions)
 
     /**
      * Creates a managed agent session, optionally submits initial input, and returns the session or
@@ -96,15 +104,26 @@ interface SessionService {
      * [running sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions).
      */
     @MustBeClosed
-    fun createStreaming(params: SessionCreateParams): StreamResponse<AgentSessionEvent> =
-        createStreaming(params, RequestOptions.none())
+    fun createStreaming(): StreamResponse<AgentSessionEvent> =
+        createStreaming(SessionCreateParams.none())
 
     /** @see createStreaming */
     @MustBeClosed
     fun createStreaming(
-        params: SessionCreateParams,
+        params: SessionCreateParams = SessionCreateParams.none(),
         requestOptions: RequestOptions = RequestOptions.none(),
     ): StreamResponse<AgentSessionEvent>
+
+    /** @see createStreaming */
+    @MustBeClosed
+    fun createStreaming(
+        params: SessionCreateParams = SessionCreateParams.none()
+    ): StreamResponse<AgentSessionEvent> = createStreaming(params, RequestOptions.none())
+
+    /** @see createStreaming */
+    @MustBeClosed
+    fun createStreaming(requestOptions: RequestOptions): StreamResponse<AgentSessionEvent> =
+        createStreaming(SessionCreateParams.none(), requestOptions)
 
     /** Creates and handles the initial turn using local function callbacks. */
     @MustBeClosed
@@ -300,32 +319,54 @@ interface SessionService {
          * [SessionService.create].
          */
         @MustBeClosed
-        fun create(params: SessionCreateParams): HttpResponseFor<AgentSession> =
-            create(params, RequestOptions.none())
+        fun create(): HttpResponseFor<AgentSession> = create(SessionCreateParams.none())
 
         /** @see create */
         @MustBeClosed
         fun create(
-            params: SessionCreateParams,
+            params: SessionCreateParams = SessionCreateParams.none(),
             requestOptions: RequestOptions = RequestOptions.none(),
         ): HttpResponseFor<AgentSession>
+
+        /** @see create */
+        @MustBeClosed
+        fun create(
+            params: SessionCreateParams = SessionCreateParams.none()
+        ): HttpResponseFor<AgentSession> = create(params, RequestOptions.none())
+
+        /** @see create */
+        @MustBeClosed
+        fun create(requestOptions: RequestOptions): HttpResponseFor<AgentSession> =
+            create(SessionCreateParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `post /agents/sessions`, but is otherwise the same as
          * [SessionService.createStreaming].
          */
         @MustBeClosed
+        fun createStreaming(): HttpResponseFor<StreamResponse<AgentSessionEvent>> =
+            createStreaming(SessionCreateParams.none())
+
+        /** @see createStreaming */
+        @MustBeClosed
         fun createStreaming(
-            params: SessionCreateParams
+            params: SessionCreateParams = SessionCreateParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<StreamResponse<AgentSessionEvent>>
+
+        /** @see createStreaming */
+        @MustBeClosed
+        fun createStreaming(
+            params: SessionCreateParams = SessionCreateParams.none()
         ): HttpResponseFor<StreamResponse<AgentSessionEvent>> =
             createStreaming(params, RequestOptions.none())
 
         /** @see createStreaming */
         @MustBeClosed
         fun createStreaming(
-            params: SessionCreateParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<StreamResponse<AgentSessionEvent>>
+            requestOptions: RequestOptions
+        ): HttpResponseFor<StreamResponse<AgentSessionEvent>> =
+            createStreaming(SessionCreateParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `get /agents/sessions/{session_id}`, but is otherwise the
