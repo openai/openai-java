@@ -1819,6 +1819,24 @@ private constructor(
         fun addOutput(videoReadCallOutput: BetaResponseVideoReadCallOutput) =
             addOutput(BetaResponseOutputItem.ofVideoReadCallOutput(videoReadCallOutput))
 
+        /**
+         * Alias for calling [addOutput] with
+         * `BetaResponseOutputItem.ofConfigurationUpdate(configurationUpdate)`.
+         */
+        fun addOutput(configurationUpdate: BetaResponseConfigurationUpdateItem) =
+            addOutput(BetaResponseOutputItem.ofConfigurationUpdate(configurationUpdate))
+
+        /**
+         * Alias for calling [addOutput] with the following:
+         * ```java
+         * BetaResponseConfigurationUpdateItem.builder()
+         *     .id(id)
+         *     .build()
+         * ```
+         */
+        fun addConfigurationUpdateOutput(id: String) =
+            addOutput(BetaResponseConfigurationUpdateItem.builder().id(id).build())
+
         /** Whether to allow the model to run tool calls in parallel. */
         fun parallelToolCalls(parallelToolCalls: Boolean) =
             parallelToolCalls(JsonField.of(parallelToolCalls))

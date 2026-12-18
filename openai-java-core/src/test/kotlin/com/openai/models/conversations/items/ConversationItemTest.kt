@@ -13,6 +13,7 @@ import com.openai.models.conversations.Message
 import com.openai.models.responses.ComputerAction
 import com.openai.models.responses.FunctionTool
 import com.openai.models.responses.McpToolCallError
+import com.openai.models.responses.ReplaceToolUpdate
 import com.openai.models.responses.ResponseApplyPatchToolCall
 import com.openai.models.responses.ResponseApplyPatchToolCallOutput
 import com.openai.models.responses.ResponseCodeInterpreterToolCall
@@ -35,6 +36,8 @@ import com.openai.models.responses.ResponseLocalEnvironment
 import com.openai.models.responses.ResponseReasoningItem
 import com.openai.models.responses.ResponseToolSearchCall
 import com.openai.models.responses.ResponseToolSearchOutputItem
+import com.openai.models.responses.ToolDefinition
+import com.openai.models.responses.ToolDefinitionEntry
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -1102,6 +1105,32 @@ internal class ConversationItemTest {
                         .format(ResponseFormatText.builder().build())
                         .build()
                 )
+                .tools(
+                    ReplaceToolUpdate.builder()
+                        .addReplace(
+                            ToolDefinitionEntry.builder()
+                                .definition(
+                                    ToolDefinition.Function.builder()
+                                        .name("name")
+                                        .addAllowedCaller(
+                                            ToolDefinition.Function.AllowedCaller.DIRECT
+                                        )
+                                        .async(true)
+                                        .deferLoading(true)
+                                        .description("description")
+                                        .outputSchema(
+                                            ToolDefinition.Function.OutputSchema.builder()
+                                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                                .build()
+                                        )
+                                        .parameters(JsonValue.from(mapOf<String, Any>()))
+                                        .strict(true)
+                                        .build()
+                                )
+                                .build()
+                        )
+                        .build()
+                )
                 .build()
 
         val conversationItem = ConversationItem.ofConfigurationUpdate(configurationUpdate)
@@ -1169,6 +1198,35 @@ internal class ConversationItemTest {
                     .text(
                         ResponseConfigurationUpdateItem.Text.builder()
                             .format(ResponseFormatText.builder().build())
+                            .build()
+                    )
+                    .tools(
+                        ReplaceToolUpdate.builder()
+                            .addReplace(
+                                ToolDefinitionEntry.builder()
+                                    .definition(
+                                        ToolDefinition.Function.builder()
+                                            .name("name")
+                                            .addAllowedCaller(
+                                                ToolDefinition.Function.AllowedCaller.DIRECT
+                                            )
+                                            .async(true)
+                                            .deferLoading(true)
+                                            .description("description")
+                                            .outputSchema(
+                                                ToolDefinition.Function.OutputSchema.builder()
+                                                    .putAdditionalProperty(
+                                                        "foo",
+                                                        JsonValue.from("bar"),
+                                                    )
+                                                    .build()
+                                            )
+                                            .parameters(JsonValue.from(mapOf<String, Any>()))
+                                            .strict(true)
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .build()
                     )
                     .build()

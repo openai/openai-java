@@ -149,7 +149,7 @@ private constructor(
 
     /**
      * A configuration update for subsequent responses. Each setting stays in effect until a later
-     * update replaces that setting.
+     * update changes it.
      */
     fun configurationUpdate(): Optional<BetaResponseConfigurationUpdateItem> =
         Optional.ofNullable(configurationUpdate)
@@ -398,7 +398,7 @@ private constructor(
 
     /**
      * A configuration update for subsequent responses. Each setting stays in effect until a later
-     * update replaces that setting.
+     * update changes it.
      */
     fun asConfigurationUpdate(): BetaResponseConfigurationUpdateItem =
         configurationUpdate.getOrThrow("configurationUpdate")
@@ -1033,7 +1033,7 @@ private constructor(
 
         /**
          * A configuration update for subsequent responses. Each setting stays in effect until a
-         * later update replaces that setting.
+         * later update changes it.
          */
         @JvmStatic
         fun ofConfigurationUpdate(configurationUpdate: BetaResponseConfigurationUpdateItem) =
@@ -1249,7 +1249,7 @@ private constructor(
 
         /**
          * A configuration update for subsequent responses. Each setting stays in effect until a
-         * later update replaces that setting.
+         * later update changes it.
          */
         fun visitConfigurationUpdate(configurationUpdate: BetaResponseConfigurationUpdateItem): T =
             unknown(JsonValue.from(configurationUpdate))

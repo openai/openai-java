@@ -464,6 +464,24 @@ private constructor(
         fun item(videoReadCallOutput: BetaResponseVideoReadCallOutput) =
             item(BetaResponseOutputItem.ofVideoReadCallOutput(videoReadCallOutput))
 
+        /**
+         * Alias for calling [item] with
+         * `BetaResponseOutputItem.ofConfigurationUpdate(configurationUpdate)`.
+         */
+        fun item(configurationUpdate: BetaResponseConfigurationUpdateItem) =
+            item(BetaResponseOutputItem.ofConfigurationUpdate(configurationUpdate))
+
+        /**
+         * Alias for calling [item] with the following:
+         * ```java
+         * BetaResponseConfigurationUpdateItem.builder()
+         *     .id(id)
+         *     .build()
+         * ```
+         */
+        fun configurationUpdateItem(id: String) =
+            item(BetaResponseConfigurationUpdateItem.builder().id(id).build())
+
         /** The index of the output item that was marked done. */
         fun outputIndex(outputIndex: Long) = outputIndex(JsonField.of(outputIndex))
 

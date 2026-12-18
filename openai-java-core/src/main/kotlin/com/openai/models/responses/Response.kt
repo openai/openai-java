@@ -1786,6 +1786,24 @@ private constructor(
         fun addOutput(videoReadCallOutput: ResponseVideoReadCallOutput) =
             addOutput(ResponseOutputItem.ofVideoReadCallOutput(videoReadCallOutput))
 
+        /**
+         * Alias for calling [addOutput] with
+         * `ResponseOutputItem.ofConfigurationUpdate(configurationUpdate)`.
+         */
+        fun addOutput(configurationUpdate: ResponseConfigurationUpdateItem) =
+            addOutput(ResponseOutputItem.ofConfigurationUpdate(configurationUpdate))
+
+        /**
+         * Alias for calling [addOutput] with the following:
+         * ```java
+         * ResponseConfigurationUpdateItem.builder()
+         *     .id(id)
+         *     .build()
+         * ```
+         */
+        fun addConfigurationUpdateOutput(id: String) =
+            addOutput(ResponseConfigurationUpdateItem.builder().id(id).build())
+
         /** Whether to allow the model to run tool calls in parallel. */
         fun parallelToolCalls(parallelToolCalls: Boolean) =
             parallelToolCalls(JsonField.of(parallelToolCalls))
