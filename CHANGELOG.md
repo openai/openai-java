@@ -1,5 +1,18 @@
 # Changelog
 
+## [5.8.0](https://github.com/openai/openai-java/compare/v5.7.0...v5.8.0) (2026-12-18)
+
+
+### Features
+
+* **api:** support audio in Responses tool results ([#1554](https://github.com/openai/openai-java/issues/1554)) ([202ed32](https://github.com/openai/openai-java/commit/202ed32834413725f99205f80b92532d8539bdcd))
+* **api:** support saved agent environments in sessions ([#1555](https://github.com/openai/openai-java/issues/1555)) ([58b4abf](https://github.com/openai/openai-java/commit/58b4abfdf9db4b27a329c435dc6bbca725ba6dc7))
+
+
+### Documentation
+
+* demonstrate sync and async pagination with the Files API ([#1552](https://github.com/openai/openai-java/issues/1552)) ([19646b7](https://github.com/openai/openai-java/commit/19646b7dc1751fb7d6150ab297344abee3b5fe83))
+
 ## [5.7.0](https://github.com/openai/openai-java/compare/v5.6.0...v5.7.0) (2026-12-16)
 
 
