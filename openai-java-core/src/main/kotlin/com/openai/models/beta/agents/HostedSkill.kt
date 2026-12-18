@@ -37,7 +37,7 @@ private constructor(
     private val _json: JsonValue? = null,
 ) {
 
-    /** A skill installed from the Skills API. */
+    /** A skill installed by reference. */
     fun skillReference(): Optional<HostedSkillReference> = Optional.ofNullable(skillReference)
 
     /** A skill installed from an inline ZIP archive. */
@@ -47,7 +47,7 @@ private constructor(
 
     fun isInline(): Boolean = inline != null
 
-    /** A skill installed from the Skills API. */
+    /** A skill installed by reference. */
     fun asSkillReference(): HostedSkillReference = skillReference.getOrThrow("skillReference")
 
     /** A skill installed from an inline ZIP archive. */
@@ -160,7 +160,7 @@ private constructor(
 
     companion object {
 
-        /** A skill installed from the Skills API. */
+        /** A skill installed by reference. */
         @JvmStatic
         fun ofSkillReference(skillReference: HostedSkillReference) =
             HostedSkill(skillReference = skillReference)
@@ -174,7 +174,7 @@ private constructor(
      */
     interface Visitor<out T> {
 
-        /** A skill installed from the Skills API. */
+        /** A skill installed by reference. */
         fun visitSkillReference(skillReference: HostedSkillReference): T =
             unknown(JsonValue.from(skillReference))
 

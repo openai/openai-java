@@ -14,6 +14,7 @@ internal class AgentCreateParamsTest {
         AgentCreateParams.builder()
             .model("model")
             .compaction(AgentCreateParams.Compaction.builder().async(true).build())
+            .defaultEnvironmentNone()
             .experimental(AgentCreateParams.Experimental.builder().timeAwareness(true).build())
             .instructions("instructions")
             .metadata(
@@ -60,6 +61,7 @@ internal class AgentCreateParamsTest {
             AgentCreateParams.builder()
                 .model("model")
                 .compaction(AgentCreateParams.Compaction.builder().async(true).build())
+                .defaultEnvironmentNone()
                 .experimental(AgentCreateParams.Experimental.builder().timeAwareness(true).build())
                 .instructions("instructions")
                 .metadata(
@@ -104,6 +106,8 @@ internal class AgentCreateParamsTest {
         assertThat(body.modelOrThrow()).isEqualTo("model")
         assertThat(body.compaction())
             .contains(AgentCreateParams.Compaction.builder().async(true).build())
+        assertThat(body.defaultEnvironment())
+            .contains(AgentCreateParams.DefaultEnvironment.ofNone())
         assertThat(body.experimental())
             .contains(AgentCreateParams.Experimental.builder().timeAwareness(true).build())
         assertThat(body.instructions()).contains("instructions")

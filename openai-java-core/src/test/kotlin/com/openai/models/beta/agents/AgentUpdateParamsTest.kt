@@ -14,6 +14,7 @@ internal class AgentUpdateParamsTest {
         AgentUpdateParams.builder()
             .agentId("agent_id")
             .compaction(AgentUpdateParams.Compaction.builder().async(true).build())
+            .defaultEnvironmentNone()
             .experimental(AgentUpdateParams.Experimental.builder().timeAwareness(true).build())
             .instructions("instructions")
             .metadata(
@@ -70,6 +71,7 @@ internal class AgentUpdateParamsTest {
             AgentUpdateParams.builder()
                 .agentId("agent_id")
                 .compaction(AgentUpdateParams.Compaction.builder().async(true).build())
+                .defaultEnvironmentNone()
                 .experimental(AgentUpdateParams.Experimental.builder().timeAwareness(true).build())
                 .instructions("instructions")
                 .metadata(
@@ -114,6 +116,8 @@ internal class AgentUpdateParamsTest {
 
         assertThat(body.compaction())
             .contains(AgentUpdateParams.Compaction.builder().async(true).build())
+        assertThat(body.defaultEnvironment())
+            .contains(AgentUpdateParams.DefaultEnvironment.ofNone())
         assertThat(body.experimental())
             .contains(AgentUpdateParams.Experimental.builder().timeAwareness(true).build())
         assertThat(body.instructions()).contains("instructions")

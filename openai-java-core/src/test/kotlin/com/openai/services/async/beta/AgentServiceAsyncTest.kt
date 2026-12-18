@@ -32,6 +32,7 @@ internal class AgentServiceAsyncTest {
                 AgentCreateParams.builder()
                     .model("model")
                     .compaction(AgentCreateParams.Compaction.builder().async(true).build())
+                    .defaultEnvironmentNone()
                     .experimental(
                         AgentCreateParams.Experimental.builder().timeAwareness(true).build()
                     )
@@ -112,6 +113,7 @@ internal class AgentServiceAsyncTest {
                 AgentUpdateParams.builder()
                     .agentId("agent_id")
                     .compaction(AgentUpdateParams.Compaction.builder().async(true).build())
+                    .defaultEnvironmentNone()
                     .experimental(
                         AgentUpdateParams.Experimental.builder().timeAwareness(true).build()
                     )

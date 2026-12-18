@@ -51,6 +51,7 @@ internal class AgentTest {
                 )
                 .updatedAt(0L)
                 .compaction(Agent.Compaction.builder().async(true).build())
+                .defaultEnvironmentNone()
                 .experimental(Agent.Experimental.builder().timeAwareness(true).build())
                 .build()
 
@@ -95,6 +96,7 @@ internal class AgentTest {
             )
         assertThat(agent.updatedAt()).contains(0L)
         assertThat(agent.compaction()).contains(Agent.Compaction.builder().async(true).build())
+        assertThat(agent.defaultEnvironment()).contains(Agent.DefaultEnvironment.ofNone())
         assertThat(agent.experimental())
             .contains(Agent.Experimental.builder().timeAwareness(true).build())
 
