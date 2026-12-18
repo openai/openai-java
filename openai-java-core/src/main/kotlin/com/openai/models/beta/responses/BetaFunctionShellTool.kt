@@ -91,12 +91,16 @@ private constructor(
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun environment(): java.util.Optional<Environment> = environment.getOptional("environment")
+    fun environment(): java.util.Optional<Environment> =
+        if (environment.asUnknown().isPresent && !environment.isMissing() && !environment.isNull())
+            throw OpenAIInvalidDataException("`environment` is invalid, received [REDACTED]")
+        else environment.getOptional("environment")
 
     /**
      * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun environmentOrThrow(): Environment = environment.getRequired("environment")
+    fun environmentOrThrow(): Environment =
+        environment().orElseGet { environment.getRequired("environment") }
 
     /**
      * Returns the raw JSON value of [allowedCallers].
@@ -607,7 +611,7 @@ private constructor(
                 containerAuto != null -> "Environment{containerAuto=$containerAuto}"
                 local != null -> "Environment{local=$local}"
                 containerReference != null -> "Environment{containerReference=$containerReference}"
-                _json != null -> "Environment{_unknown=$_json}"
+                _json != null -> "Environment{_unknown=<redacted>}"
                 else -> throw IllegalStateException("Invalid Environment")
             }
 
@@ -720,6 +724,14 @@ private constructor(
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "BetaFunctionShellTool{type=$type, allowedCallers=$allowedCallers, environment=$environment, additionalProperties=$additionalProperties}"
+    override fun toString(): String {
+
+        val environmentDiagnostic =
+            if (environment is JsonValue) "[REDACTED]" else environment.toString()
+        val diagnosticProperties =
+            additionalProperties.mapValues { (key, value) ->
+                if (key == "environment") JsonValue.from("[REDACTED]") else value
+            }
+        return "BetaFunctionShellTool{type=$type, allowedCallers=$allowedCallers, environment=$environmentDiagnostic, additionalProperties=$diagnosticProperties}"
+    }
 }

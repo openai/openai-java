@@ -78,6 +78,7 @@ private constructor(
     private val videoMetadataCallOutput: BetaResponseVideoMetadataCallOutput? = null,
     private val videoReadCall: BetaResponseVideoReadCall? = null,
     private val videoReadCallOutput: BetaResponseVideoReadCallOutput? = null,
+    private val configurationUpdate: BetaResponseConfigurationUpdateItem? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -232,6 +233,13 @@ private constructor(
     fun videoReadCallOutput(): Optional<BetaResponseVideoReadCallOutput> =
         Optional.ofNullable(videoReadCallOutput)
 
+    /**
+     * A configuration update for subsequent responses. Each setting stays in effect until a later
+     * update changes it.
+     */
+    fun configurationUpdate(): Optional<BetaResponseConfigurationUpdateItem> =
+        Optional.ofNullable(configurationUpdate)
+
     fun isMessage(): Boolean = message != null
 
     fun isFileSearchCall(): Boolean = fileSearchCall != null
@@ -309,6 +317,8 @@ private constructor(
     fun isVideoReadCall(): Boolean = videoReadCall != null
 
     fun isVideoReadCallOutput(): Boolean = videoReadCallOutput != null
+
+    fun isConfigurationUpdate(): Boolean = configurationUpdate != null
 
     /** An output message from the model. */
     fun asMessage(): BetaResponseOutputMessage = message.getOrThrow("message")
@@ -461,6 +471,13 @@ private constructor(
     fun asVideoReadCallOutput(): BetaResponseVideoReadCallOutput =
         videoReadCallOutput.getOrThrow("videoReadCallOutput")
 
+    /**
+     * A configuration update for subsequent responses. Each setting stays in effect until a later
+     * update changes it.
+     */
+    fun asConfigurationUpdate(): BetaResponseConfigurationUpdateItem =
+        configurationUpdate.getOrThrow("configurationUpdate")
+
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
     /**
@@ -534,6 +551,7 @@ private constructor(
                 visitor.visitVideoMetadataCallOutput(videoMetadataCallOutput)
             videoReadCall != null -> visitor.visitVideoReadCall(videoReadCall)
             videoReadCallOutput != null -> visitor.visitVideoReadCallOutput(videoReadCallOutput)
+            configurationUpdate != null -> visitor.visitConfigurationUpdate(configurationUpdate)
             else -> visitor.unknown(_json)
         }
 
@@ -592,6 +610,7 @@ private constructor(
             videoMetadataCallOutput != null -> videoMetadataCallOutput.validate()
             videoReadCall != null -> videoReadCall.validate()
             videoReadCallOutput != null -> videoReadCallOutput.validate()
+            configurationUpdate != null -> configurationUpdate.validate()
             else -> throw OpenAIInvalidDataException("Unknown BetaResponseOutputItem")
         }
         validated = true
@@ -652,6 +671,7 @@ private constructor(
             videoMetadataCallOutput != null -> videoMetadataCallOutput.validity()
             videoReadCall != null -> videoReadCall.validity()
             videoReadCallOutput != null -> videoReadCallOutput.validity()
+            configurationUpdate != null -> configurationUpdate.validity()
             else -> 0
         }
 
@@ -700,6 +720,7 @@ private constructor(
             videoMetadataCallOutput == other.videoMetadataCallOutput &&
             videoReadCall == other.videoReadCall &&
             videoReadCallOutput == other.videoReadCallOutput &&
+            configurationUpdate == other.configurationUpdate &&
             (message != null ||
                 fileSearchCall != null ||
                 functionCall != null ||
@@ -739,6 +760,7 @@ private constructor(
                 videoMetadataCallOutput != null ||
                 videoReadCall != null ||
                 videoReadCallOutput != null ||
+                configurationUpdate != null ||
                 _json == other._json)
     }
 
@@ -782,7 +804,8 @@ private constructor(
                 videoMetadataCall == null &&
                 videoMetadataCallOutput == null &&
                 videoReadCall == null &&
-                videoReadCallOutput == null
+                videoReadCallOutput == null &&
+                configurationUpdate == null
         )
             Objects.hash(_json)
         else
@@ -826,6 +849,7 @@ private constructor(
                 videoMetadataCallOutput,
                 videoReadCall,
                 videoReadCallOutput,
+                configurationUpdate,
             )
 
     override fun toString(): String =
@@ -884,6 +908,8 @@ private constructor(
             videoReadCall != null -> "BetaResponseOutputItem{videoReadCall=$videoReadCall}"
             videoReadCallOutput != null ->
                 "BetaResponseOutputItem{videoReadCallOutput=$videoReadCallOutput}"
+            configurationUpdate != null ->
+                "BetaResponseOutputItem{configurationUpdate=$configurationUpdate}"
             _json != null -> "BetaResponseOutputItem{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid BetaResponseOutputItem")
         }
@@ -1095,6 +1121,14 @@ private constructor(
         @JvmStatic
         fun ofVideoReadCallOutput(videoReadCallOutput: BetaResponseVideoReadCallOutput) =
             BetaResponseOutputItem(videoReadCallOutput = videoReadCallOutput)
+
+        /**
+         * A configuration update for subsequent responses. Each setting stays in effect until a
+         * later update changes it.
+         */
+        @JvmStatic
+        fun ofConfigurationUpdate(configurationUpdate: BetaResponseConfigurationUpdateItem) =
+            BetaResponseOutputItem(configurationUpdate = configurationUpdate)
     }
 
     /**
@@ -1269,6 +1303,13 @@ private constructor(
         /** Frames, audio, or a diagnostic returned in response to a video read call. */
         fun visitVideoReadCallOutput(videoReadCallOutput: BetaResponseVideoReadCallOutput): T =
             unknown(JsonValue.from(videoReadCallOutput))
+
+        /**
+         * A configuration update for subsequent responses. Each setting stays in effect until a
+         * later update changes it.
+         */
+        fun visitConfigurationUpdate(configurationUpdate: BetaResponseConfigurationUpdateItem): T =
+            unknown(JsonValue.from(configurationUpdate))
 
         /**
          * Maps an unknown variant of [BetaResponseOutputItem] to a value of type [T].
@@ -1529,6 +1570,14 @@ private constructor(
                         ?.let { BetaResponseOutputItem(videoReadCallOutput = it, _json = json) }
                         ?: BetaResponseOutputItem(_json = json)
                 }
+                "configuration_update" -> {
+                    return tryDeserialize(
+                            node,
+                            BetaResponseConfigurationUpdateItem::class.javaObjectType,
+                        )
+                        ?.let { BetaResponseOutputItem(configurationUpdate = it, _json = json) }
+                        ?: BetaResponseOutputItem(_json = json)
+                }
             }
 
             return BetaResponseOutputItem(_json = json)
@@ -1593,6 +1642,8 @@ private constructor(
                 value.videoReadCall != null -> generator.writeObject(value.videoReadCall)
                 value.videoReadCallOutput != null ->
                     generator.writeObject(value.videoReadCallOutput)
+                value.configurationUpdate != null ->
+                    generator.writeObject(value.configurationUpdate)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid BetaResponseOutputItem")
             }

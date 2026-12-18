@@ -72,6 +72,7 @@ private constructor(
     private val videoMetadataCallOutput: ResponseVideoMetadataCallOutput? = null,
     private val videoReadCall: ResponseVideoReadCall? = null,
     private val videoReadCallOutput: ResponseVideoReadCallOutput? = null,
+    private val configurationUpdate: ResponseConfigurationUpdateItem? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -215,6 +216,13 @@ private constructor(
     fun videoReadCallOutput(): Optional<ResponseVideoReadCallOutput> =
         Optional.ofNullable(videoReadCallOutput)
 
+    /**
+     * A configuration update for subsequent responses. Each setting stays in effect until a later
+     * update changes it.
+     */
+    fun configurationUpdate(): Optional<ResponseConfigurationUpdateItem> =
+        Optional.ofNullable(configurationUpdate)
+
     fun isMessage(): Boolean = message != null
 
     fun isFileSearchCall(): Boolean = fileSearchCall != null
@@ -286,6 +294,8 @@ private constructor(
     fun isVideoReadCall(): Boolean = videoReadCall != null
 
     fun isVideoReadCallOutput(): Boolean = videoReadCallOutput != null
+
+    fun isConfigurationUpdate(): Boolean = configurationUpdate != null
 
     /** An output message from the model. */
     fun asMessage(): ResponseOutputMessage = message.getOrThrow("message")
@@ -428,6 +438,13 @@ private constructor(
     fun asVideoReadCallOutput(): ResponseVideoReadCallOutput =
         videoReadCallOutput.getOrThrow("videoReadCallOutput")
 
+    /**
+     * A configuration update for subsequent responses. Each setting stays in effect until a later
+     * update changes it.
+     */
+    fun asConfigurationUpdate(): ResponseConfigurationUpdateItem =
+        configurationUpdate.getOrThrow("configurationUpdate")
+
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
     /**
@@ -498,6 +515,7 @@ private constructor(
                 visitor.visitVideoMetadataCallOutput(videoMetadataCallOutput)
             videoReadCall != null -> visitor.visitVideoReadCall(videoReadCall)
             videoReadCallOutput != null -> visitor.visitVideoReadCallOutput(videoReadCallOutput)
+            configurationUpdate != null -> visitor.visitConfigurationUpdate(configurationUpdate)
             else -> visitor.unknown(_json)
         }
 
@@ -553,6 +571,7 @@ private constructor(
             videoMetadataCallOutput != null -> videoMetadataCallOutput.validate()
             videoReadCall != null -> videoReadCall.validate()
             videoReadCallOutput != null -> videoReadCallOutput.validate()
+            configurationUpdate != null -> configurationUpdate.validate()
             else -> throw OpenAIInvalidDataException("Unknown ResponseOutputItem")
         }
         validated = true
@@ -610,6 +629,7 @@ private constructor(
             videoMetadataCallOutput != null -> videoMetadataCallOutput.validity()
             videoReadCall != null -> videoReadCall.validity()
             videoReadCallOutput != null -> videoReadCallOutput.validity()
+            configurationUpdate != null -> configurationUpdate.validity()
             else -> 0
         }
 
@@ -655,6 +675,7 @@ private constructor(
             videoMetadataCallOutput == other.videoMetadataCallOutput &&
             videoReadCall == other.videoReadCall &&
             videoReadCallOutput == other.videoReadCallOutput &&
+            configurationUpdate == other.configurationUpdate &&
             (message != null ||
                 fileSearchCall != null ||
                 functionCall != null ||
@@ -691,6 +712,7 @@ private constructor(
                 videoMetadataCallOutput != null ||
                 videoReadCall != null ||
                 videoReadCallOutput != null ||
+                configurationUpdate != null ||
                 _json == other._json)
     }
 
@@ -731,7 +753,8 @@ private constructor(
                 videoMetadataCall == null &&
                 videoMetadataCallOutput == null &&
                 videoReadCall == null &&
-                videoReadCallOutput == null
+                videoReadCallOutput == null &&
+                configurationUpdate == null
         )
             Objects.hash(_json)
         else
@@ -772,6 +795,7 @@ private constructor(
                 videoMetadataCallOutput,
                 videoReadCall,
                 videoReadCallOutput,
+                configurationUpdate,
             )
 
     override fun toString(): String =
@@ -824,6 +848,8 @@ private constructor(
             videoReadCall != null -> "ResponseOutputItem{videoReadCall=$videoReadCall}"
             videoReadCallOutput != null ->
                 "ResponseOutputItem{videoReadCallOutput=$videoReadCallOutput}"
+            configurationUpdate != null ->
+                "ResponseOutputItem{configurationUpdate=$configurationUpdate}"
             _json != null -> "ResponseOutputItem{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid ResponseOutputItem")
         }
@@ -1020,6 +1046,14 @@ private constructor(
         @JvmStatic
         fun ofVideoReadCallOutput(videoReadCallOutput: ResponseVideoReadCallOutput) =
             ResponseOutputItem(videoReadCallOutput = videoReadCallOutput)
+
+        /**
+         * A configuration update for subsequent responses. Each setting stays in effect until a
+         * later update changes it.
+         */
+        @JvmStatic
+        fun ofConfigurationUpdate(configurationUpdate: ResponseConfigurationUpdateItem) =
+            ResponseOutputItem(configurationUpdate = configurationUpdate)
     }
 
     /**
@@ -1183,6 +1217,13 @@ private constructor(
         /** Frames, audio, or a diagnostic returned in response to a video read call. */
         fun visitVideoReadCallOutput(videoReadCallOutput: ResponseVideoReadCallOutput): T =
             unknown(JsonValue.from(videoReadCallOutput))
+
+        /**
+         * A configuration update for subsequent responses. Each setting stays in effect until a
+         * later update changes it.
+         */
+        fun visitConfigurationUpdate(configurationUpdate: ResponseConfigurationUpdateItem): T =
+            unknown(JsonValue.from(configurationUpdate))
 
         /**
          * Maps an unknown variant of [ResponseOutputItem] to a value of type [T].
@@ -1409,6 +1450,14 @@ private constructor(
                         ?.let { ResponseOutputItem(videoReadCallOutput = it, _json = json) }
                         ?: ResponseOutputItem(_json = json)
                 }
+                "configuration_update" -> {
+                    return tryDeserialize(
+                            node,
+                            ResponseConfigurationUpdateItem::class.javaObjectType,
+                        )
+                        ?.let { ResponseOutputItem(configurationUpdate = it, _json = json) }
+                        ?: ResponseOutputItem(_json = json)
+                }
             }
 
             return ResponseOutputItem(_json = json)
@@ -1468,6 +1517,8 @@ private constructor(
                 value.videoReadCall != null -> generator.writeObject(value.videoReadCall)
                 value.videoReadCallOutput != null ->
                     generator.writeObject(value.videoReadCallOutput)
+                value.configurationUpdate != null ->
+                    generator.writeObject(value.configurationUpdate)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid ResponseOutputItem")
             }

@@ -1637,6 +1637,32 @@ internal class BetaResponseInputItemTest {
                         .build()
                 )
                 .text(BetaResponseConfigurationUpdateItemParam.Text.builder().formatText().build())
+                .tools(
+                    BetaReplaceToolUpdate.builder()
+                        .addReplace(
+                            BetaToolDefinitionEntry.builder()
+                                .definition(
+                                    BetaToolDefinition.Function.builder()
+                                        .name("name")
+                                        .addAllowedCaller(
+                                            BetaToolDefinition.Function.AllowedCaller.DIRECT
+                                        )
+                                        .async(true)
+                                        .deferLoading(true)
+                                        .description("description")
+                                        .outputSchema(
+                                            BetaToolDefinition.Function.OutputSchema.builder()
+                                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                                .build()
+                                        )
+                                        .parameters(JsonValue.from(mapOf<String, Any>()))
+                                        .strict(true)
+                                        .build()
+                                )
+                                .build()
+                        )
+                        .build()
+                )
                 .build()
 
         val betaResponseInputItem = BetaResponseInputItem.ofConfigurationUpdate(configurationUpdate)
@@ -1721,6 +1747,35 @@ internal class BetaResponseInputItemTest {
                     )
                     .text(
                         BetaResponseConfigurationUpdateItemParam.Text.builder().formatText().build()
+                    )
+                    .tools(
+                        BetaReplaceToolUpdate.builder()
+                            .addReplace(
+                                BetaToolDefinitionEntry.builder()
+                                    .definition(
+                                        BetaToolDefinition.Function.builder()
+                                            .name("name")
+                                            .addAllowedCaller(
+                                                BetaToolDefinition.Function.AllowedCaller.DIRECT
+                                            )
+                                            .async(true)
+                                            .deferLoading(true)
+                                            .description("description")
+                                            .outputSchema(
+                                                BetaToolDefinition.Function.OutputSchema.builder()
+                                                    .putAdditionalProperty(
+                                                        "foo",
+                                                        JsonValue.from("bar"),
+                                                    )
+                                                    .build()
+                                            )
+                                            .parameters(JsonValue.from(mapOf<String, Any>()))
+                                            .strict(true)
+                                            .build()
+                                    )
+                                    .build()
+                            )
+                            .build()
                     )
                     .build()
             )

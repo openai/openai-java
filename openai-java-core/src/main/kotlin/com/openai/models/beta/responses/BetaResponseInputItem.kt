@@ -157,8 +157,8 @@ private constructor(
     fun additionalTools(): Optional<AdditionalTools> = Optional.ofNullable(additionalTools)
 
     /**
-     * An update to the conversation's response configuration. Supply reasoning, text, or both. Each
-     * setting stays in effect until a later update replaces it.
+     * An update to the conversation's response configuration. Supply one or more of `reasoning`,
+     * `text`, and `tools`. Each setting stays in effect until a later update changes it.
      */
     fun configurationUpdate(): Optional<BetaResponseConfigurationUpdateItemParam> =
         Optional.ofNullable(configurationUpdate)
@@ -399,8 +399,8 @@ private constructor(
     fun asAdditionalTools(): AdditionalTools = additionalTools.getOrThrow("additionalTools")
 
     /**
-     * An update to the conversation's response configuration. Supply reasoning, text, or both. Each
-     * setting stays in effect until a later update replaces it.
+     * An update to the conversation's response configuration. Supply one or more of `reasoning`,
+     * `text`, and `tools`. Each setting stays in effect until a later update changes it.
      */
     fun asConfigurationUpdate(): BetaResponseConfigurationUpdateItemParam =
         configurationUpdate.getOrThrow("configurationUpdate")
@@ -1021,8 +1021,9 @@ private constructor(
             BetaResponseInputItem(additionalTools = additionalTools)
 
         /**
-         * An update to the conversation's response configuration. Supply reasoning, text, or both.
-         * Each setting stays in effect until a later update replaces it.
+         * An update to the conversation's response configuration. Supply one or more of
+         * `reasoning`, `text`, and `tools`. Each setting stays in effect until a later update
+         * changes it.
          */
         @JvmStatic
         fun ofConfigurationUpdate(configurationUpdate: BetaResponseConfigurationUpdateItemParam) =
@@ -1234,8 +1235,9 @@ private constructor(
             unknown(JsonValue.from(additionalTools))
 
         /**
-         * An update to the conversation's response configuration. Supply reasoning, text, or both.
-         * Each setting stays in effect until a later update replaces it.
+         * An update to the conversation's response configuration. Supply one or more of
+         * `reasoning`, `text`, and `tools`. Each setting stays in effect until a later update
+         * changes it.
          */
         fun visitConfigurationUpdate(
             configurationUpdate: BetaResponseConfigurationUpdateItemParam

@@ -82,6 +82,10 @@ class StructuredResponseOutputItem<T : Any>(
     /** @see ResponseOutputItem.compaction */
     fun compaction(): Optional<ResponseCompactionItem> = rawOutputItem.compaction()
 
+    /** @see ResponseOutputItem.configurationUpdate */
+    fun configurationUpdate(): Optional<ResponseConfigurationUpdateItem> =
+        rawOutputItem.configurationUpdate()
+
     /** @see ResponseOutputItem.codeInterpreterCall */
     fun codeInterpreterCall(): Optional<ResponseCodeInterpreterToolCall> =
         rawOutputItem.codeInterpreterCall()
@@ -201,6 +205,9 @@ class StructuredResponseOutputItem<T : Any>(
     /** @see ResponseOutputItem.isCompaction */
     fun isCompaction(): Boolean = rawOutputItem.isCompaction()
 
+    /** @see ResponseOutputItem.isConfigurationUpdate */
+    fun isConfigurationUpdate(): Boolean = rawOutputItem.isConfigurationUpdate()
+
     /** @see ResponseOutputItem.isCodeInterpreterCall */
     fun isCodeInterpreterCall(): Boolean = rawOutputItem.isCodeInterpreterCall()
 
@@ -315,6 +322,10 @@ class StructuredResponseOutputItem<T : Any>(
     /** @see ResponseOutputItem.asCompaction */
     fun asCompaction(): ResponseCompactionItem = rawOutputItem.asCompaction()
 
+    /** @see ResponseOutputItem.asConfigurationUpdate */
+    fun asConfigurationUpdate(): ResponseConfigurationUpdateItem =
+        rawOutputItem.asConfigurationUpdate()
+
     /** @see ResponseOutputItem.asCodeInterpreterCall */
     fun asCodeInterpreterCall(): ResponseCodeInterpreterToolCall =
         rawOutputItem.asCodeInterpreterCall()
@@ -401,6 +412,7 @@ class StructuredResponseOutputItem<T : Any>(
             isProgram() -> visitor.visitProgram(asProgram())
             isProgramOutput() -> visitor.visitProgramOutput(asProgramOutput())
             isCompaction() -> visitor.visitCompaction(asCompaction())
+            isConfigurationUpdate() -> visitor.visitConfigurationUpdate(asConfigurationUpdate())
             isCodeInterpreterCall() -> visitor.visitCodeInterpreterCall(asCodeInterpreterCall())
             isImageGenerationCall() -> visitor.visitImageGenerationCall(asImageGenerationCall())
             isLocalShellCall() -> visitor.visitLocalShellCall(asLocalShellCall())
@@ -531,6 +543,12 @@ class StructuredResponseOutputItem<T : Any>(
 
                 override fun visitCompaction(compaction: ResponseCompactionItem) {
                     compaction.validate()
+                }
+
+                override fun visitConfigurationUpdate(
+                    configurationUpdate: ResponseConfigurationUpdateItem
+                ) {
+                    configurationUpdate.validate()
                 }
 
                 override fun visitCodeInterpreterCall(
@@ -697,6 +715,10 @@ class StructuredResponseOutputItem<T : Any>(
         /** @see ResponseOutputItem.Visitor.visitCompaction */
         fun visitCompaction(compaction: ResponseCompactionItem): T
 
+        /** @see ResponseOutputItem.Visitor.visitConfigurationUpdate */
+        fun visitConfigurationUpdate(configurationUpdate: ResponseConfigurationUpdateItem): T =
+            unknown(JsonValue.from(configurationUpdate))
+
         /** @see ResponseOutputItem.Visitor.visitCodeInterpreterCall */
         fun visitCodeInterpreterCall(codeInterpreterCall: ResponseCodeInterpreterToolCall): T
 
@@ -760,7 +782,7 @@ class StructuredResponseOutputItem<T : Any>(
 
         /** @see ResponseOutputItem.Visitor.unknown */
         fun unknown(json: JsonValue?): T {
-            throw OpenAIInvalidDataException("Unknown ResponseOutputItem: $json")
+            throw OpenAIInvalidDataException("Unknown ResponseOutputItem")
         }
     }
 }

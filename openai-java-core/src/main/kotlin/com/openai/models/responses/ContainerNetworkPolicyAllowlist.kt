@@ -89,13 +89,19 @@ private constructor(
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
     fun domainSecrets(): java.util.Optional<List<ContainerNetworkPolicyDomainSecret>> =
-        domainSecrets.getOptional("domain_secrets")
+        if (
+            domainSecrets.asUnknown().isPresent &&
+                !domainSecrets.isMissing() &&
+                !domainSecrets.isNull()
+        )
+            throw OpenAIInvalidDataException("`domain_secrets` is invalid, received [REDACTED]")
+        else domainSecrets.getOptional("domain_secrets")
 
     /**
      * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
     fun domainSecretsOrThrow(): List<ContainerNetworkPolicyDomainSecret> =
-        domainSecrets.getRequired("domain_secrets")
+        domainSecrets().orElseGet { domainSecrets.getRequired("domain_secrets") }
 
     /**
      * Returns the raw JSON value of [allowedDomains].
@@ -304,9 +310,18 @@ private constructor(
             return@apply
         }
 
-        allowedDomainsOrThrow()
+        allowedDomainsOrThrow().forEach { item: String? ->
+            if (item == null)
+                throw OpenAIInvalidDataException("'allowedDomains' contains a null element")
+        }
         typeOrThrow()
-        domainSecrets().ifPresent { it.forEach { it.validate() } }
+        domainSecrets().ifPresent {
+            it.forEach { item: ContainerNetworkPolicyDomainSecret? ->
+                if (item == null)
+                    throw OpenAIInvalidDataException("'domainSecrets' contains a null element")
+                item.validate()
+            }
+        }
         validated = true
     }
 
@@ -325,9 +340,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        (allowedDomains.asKnown().getOrNull()?.size ?: 0) +
+        (allowedDomains.asKnown().getOrNull()?.count { item: String? -> item != null } ?: 0) +
             type.let { if (it == JsonValue.from("allowlist")) 1 else 0 } +
-            (domainSecrets.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
+            (domainSecrets.asKnown().getOrNull()?.sumOf { item: ContainerNetworkPolicyDomainSecret?
+                ->
+                (item?.validity() ?: 0).toInt()
+            } ?: 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -347,6 +365,14 @@ private constructor(
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "ContainerNetworkPolicyAllowlist{allowedDomains=$allowedDomains, type=$type, domainSecrets=$domainSecrets, additionalProperties=$additionalProperties}"
+    override fun toString(): String {
+
+        val domainSecretsDiagnostic =
+            if (domainSecrets is JsonValue) "[REDACTED]" else domainSecrets.toString()
+        val diagnosticProperties =
+            additionalProperties.mapValues { (key, value) ->
+                if (key == "domain_secrets") JsonValue.from("[REDACTED]") else value
+            }
+        return "ContainerNetworkPolicyAllowlist{allowedDomains=$allowedDomains, type=$type, domainSecrets=$domainSecretsDiagnostic, additionalProperties=$diagnosticProperties}"
+    }
 }
