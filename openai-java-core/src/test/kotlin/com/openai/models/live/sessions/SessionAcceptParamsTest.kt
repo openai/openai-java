@@ -8,6 +8,7 @@ import com.openai.models.live.ClientDelegation
 import com.openai.models.live.DecisionQuestion
 import com.openai.models.live.DecisionTrigger
 import com.openai.models.live.InitialItem
+import com.openai.models.live.SpeechEagerness
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -45,6 +46,7 @@ internal class SessionAcceptParamsTest {
                     )
                     .instructions("instructions")
                     .safetyIdentifier("safety_identifier")
+                    .speechEagerness(SpeechEagerness.LOW)
                     .store(true)
                     .addTrigger(
                         DecisionTrigger.builder()
@@ -122,6 +124,7 @@ internal class SessionAcceptParamsTest {
                         )
                         .instructions("instructions")
                         .safetyIdentifier("safety_identifier")
+                        .speechEagerness(SpeechEagerness.LOW)
                         .store(true)
                         .addTrigger(
                             DecisionTrigger.builder()
@@ -179,6 +182,7 @@ internal class SessionAcceptParamsTest {
                     )
                     .instructions("instructions")
                     .safetyIdentifier("safety_identifier")
+                    .speechEagerness(SpeechEagerness.LOW)
                     .store(true)
                     .addTrigger(
                         DecisionTrigger.builder()

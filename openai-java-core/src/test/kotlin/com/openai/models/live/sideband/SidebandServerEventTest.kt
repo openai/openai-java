@@ -40,6 +40,7 @@ import com.openai.models.live.SessionStartedEvent
 import com.openai.models.live.SessionUpdatedEvent
 import com.openai.models.live.SessionUsage
 import com.openai.models.live.SessionUsageUpdatedEvent
+import com.openai.models.live.SpeechEagerness
 import com.openai.models.live.ThinkingAppendedEvent
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -58,7 +59,7 @@ internal class SidebandServerEventTest {
                     SessionResource.builder()
                         .id("live_abc123")
                         .expiresAt(1788555600L)
-                        .model(SessionResource.Model.GPT_LIVE_1_1)
+                        .model(SessionResource.Model.GPT_LIVE_1)
                         .audio(
                             SessionResource.Audio.builder()
                                 .audioPcmFormat(AudioFormat.AudioPcm.Rate._24000)
@@ -85,6 +86,7 @@ internal class SidebandServerEventTest {
                             "Help the caller plan a restaurant reservation. Confirm details before booking."
                         )
                         .safetyIdentifier("safety_identifier")
+                        .speechEagerness(SpeechEagerness.MEDIUM)
                         .store(true)
                         .addTrigger(
                             DecisionTrigger.builder()
@@ -157,7 +159,7 @@ internal class SidebandServerEventTest {
                         SessionResource.builder()
                             .id("live_abc123")
                             .expiresAt(1788555600L)
-                            .model(SessionResource.Model.GPT_LIVE_1_1)
+                            .model(SessionResource.Model.GPT_LIVE_1)
                             .audio(
                                 SessionResource.Audio.builder()
                                     .audioPcmFormat(AudioFormat.AudioPcm.Rate._24000)
@@ -186,6 +188,7 @@ internal class SidebandServerEventTest {
                                 "Help the caller plan a restaurant reservation. Confirm details before booking."
                             )
                             .safetyIdentifier("safety_identifier")
+                            .speechEagerness(SpeechEagerness.MEDIUM)
                             .store(true)
                             .addTrigger(
                                 DecisionTrigger.builder()
@@ -234,7 +237,7 @@ internal class SidebandServerEventTest {
                     SessionResource.builder()
                         .id("live_def456")
                         .expiresAt(1788555600L)
-                        .model(SessionResource.Model.GPT_LIVE_1_1)
+                        .model(SessionResource.Model.GPT_LIVE_1)
                         .audio(
                             SessionResource.Audio.builder()
                                 .audioPcmFormat(AudioFormat.AudioPcm.Rate._24000)
@@ -260,6 +263,7 @@ internal class SidebandServerEventTest {
                                 .responses(
                                     ResponsesDelegationConfig.builder()
                                         .model("gpt-6.3-astra")
+                                        .includeInputAudio(true)
                                         .instructions(
                                             "Check restaurant availability. Ask before confirming a booking."
                                         )
@@ -299,6 +303,7 @@ internal class SidebandServerEventTest {
                             "Help the caller plan a restaurant reservation. Confirm details before booking."
                         )
                         .safetyIdentifier("safety_identifier")
+                        .speechEagerness(SpeechEagerness.MEDIUM)
                         .store(true)
                         .addTrigger(
                             DecisionTrigger.builder()
@@ -371,7 +376,7 @@ internal class SidebandServerEventTest {
                         SessionResource.builder()
                             .id("live_def456")
                             .expiresAt(1788555600L)
-                            .model(SessionResource.Model.GPT_LIVE_1_1)
+                            .model(SessionResource.Model.GPT_LIVE_1)
                             .audio(
                                 SessionResource.Audio.builder()
                                     .audioPcmFormat(AudioFormat.AudioPcm.Rate._24000)
@@ -397,6 +402,7 @@ internal class SidebandServerEventTest {
                                     .responses(
                                         ResponsesDelegationConfig.builder()
                                             .model("gpt-6.3-astra")
+                                            .includeInputAudio(true)
                                             .instructions(
                                                 "Check restaurant availability. Ask before confirming a booking."
                                             )
@@ -438,6 +444,7 @@ internal class SidebandServerEventTest {
                                 "Help the caller plan a restaurant reservation. Confirm details before booking."
                             )
                             .safetyIdentifier("safety_identifier")
+                            .speechEagerness(SpeechEagerness.MEDIUM)
                             .store(true)
                             .addTrigger(
                                 DecisionTrigger.builder()
@@ -1736,7 +1743,7 @@ internal class SidebandServerEventTest {
                     SessionResource.builder()
                         .id("live_abc123")
                         .expiresAt(1788555600L)
-                        .model(SessionResource.Model.GPT_LIVE_1_1)
+                        .model(SessionResource.Model.GPT_LIVE_1)
                         .audio(
                             SessionResource.Audio.builder()
                                 .audioPcmFormat(AudioFormat.AudioPcm.Rate._24000)
@@ -1763,6 +1770,7 @@ internal class SidebandServerEventTest {
                             "Help the caller plan a restaurant reservation. Confirm details before booking."
                         )
                         .safetyIdentifier("safety_identifier")
+                        .speechEagerness(SpeechEagerness.MEDIUM)
                         .store(true)
                         .addTrigger(
                             DecisionTrigger.builder()
@@ -1839,7 +1847,7 @@ internal class SidebandServerEventTest {
                         SessionResource.builder()
                             .id("live_abc123")
                             .expiresAt(1788555600L)
-                            .model(SessionResource.Model.GPT_LIVE_1_1)
+                            .model(SessionResource.Model.GPT_LIVE_1)
                             .audio(
                                 SessionResource.Audio.builder()
                                     .audioPcmFormat(AudioFormat.AudioPcm.Rate._24000)
@@ -1868,6 +1876,7 @@ internal class SidebandServerEventTest {
                                 "Help the caller plan a restaurant reservation. Confirm details before booking."
                             )
                             .safetyIdentifier("safety_identifier")
+                            .speechEagerness(SpeechEagerness.MEDIUM)
                             .store(true)
                             .addTrigger(
                                 DecisionTrigger.builder()

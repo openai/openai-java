@@ -22,6 +22,7 @@ import com.openai.models.live.FunctionTool
 import com.openai.models.live.InitialItem
 import com.openai.models.live.MediaSessionForkConfig
 import com.openai.models.live.ResponsesDelegationUpdateConfig
+import com.openai.models.live.SpeechEagerness
 import com.openai.models.live.sessions.SessionAcceptParams
 import com.openai.models.live.sessions.SessionForkParams
 import com.openai.models.live.sessions.SessionReferParams
@@ -80,6 +81,7 @@ internal class SessionServiceAsyncTest {
                             )
                             .instructions("instructions")
                             .safetyIdentifier("safety_identifier")
+                            .speechEagerness(SpeechEagerness.LOW)
                             .store(true)
                             .addTrigger(
                                 DecisionTrigger.builder()

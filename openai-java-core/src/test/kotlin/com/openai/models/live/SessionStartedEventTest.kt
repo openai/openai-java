@@ -19,7 +19,7 @@ internal class SessionStartedEventTest {
                     SessionResource.builder()
                         .id("live_abc123")
                         .expiresAt(1788555600L)
-                        .model(SessionResource.Model.GPT_LIVE_1_1)
+                        .model(SessionResource.Model.GPT_LIVE_1)
                         .audio(
                             SessionResource.Audio.builder()
                                 .audioPcmFormat(AudioFormat.AudioPcm.Rate._24000)
@@ -46,6 +46,7 @@ internal class SessionStartedEventTest {
                             "Help the caller plan a restaurant reservation. Confirm details before booking."
                         )
                         .safetyIdentifier("safety_identifier")
+                        .speechEagerness(SpeechEagerness.MEDIUM)
                         .store(true)
                         .addTrigger(
                             DecisionTrigger.builder()
@@ -79,7 +80,7 @@ internal class SessionStartedEventTest {
                 SessionResource.builder()
                     .id("live_abc123")
                     .expiresAt(1788555600L)
-                    .model(SessionResource.Model.GPT_LIVE_1_1)
+                    .model(SessionResource.Model.GPT_LIVE_1)
                     .audio(
                         SessionResource.Audio.builder()
                             .audioPcmFormat(AudioFormat.AudioPcm.Rate._24000)
@@ -106,6 +107,7 @@ internal class SessionStartedEventTest {
                         "Help the caller plan a restaurant reservation. Confirm details before booking."
                     )
                     .safetyIdentifier("safety_identifier")
+                    .speechEagerness(SpeechEagerness.MEDIUM)
                     .store(true)
                     .addTrigger(
                         DecisionTrigger.builder()

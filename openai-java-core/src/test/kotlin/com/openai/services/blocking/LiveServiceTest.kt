@@ -14,6 +14,7 @@ import com.openai.models.live.DecisionTrigger
 import com.openai.models.live.InitialItem
 import com.openai.models.live.LiveCreateParams
 import com.openai.models.live.MediaSessionConfig
+import com.openai.models.live.SpeechEagerness
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 
@@ -74,6 +75,7 @@ internal class LiveServiceTest {
                             )
                             .instructions("instructions")
                             .safetyIdentifier("safety_identifier")
+                            .speechEagerness(SpeechEagerness.LOW)
                             .store(true)
                             .addTrigger(
                                 DecisionTrigger.builder()
