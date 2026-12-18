@@ -18,7 +18,9 @@ import com.openai.helpers.LiveWebSocketOptions
 import com.openai.models.live.ClientEvent
 import com.openai.models.live.SessionCloseEvent
 import com.openai.models.live.SessionConfig
+import com.openai.models.live.SessionResource
 import com.openai.models.live.SessionStartEvent
+import com.openai.models.live.SpeechEagerness
 import java.io.IOException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -50,6 +52,32 @@ class LiveConnectionTest {
         )
 
     private fun finish() = ClientEvent.ofSessionClose(SessionCloseEvent.builder().build())
+
+    @Test
+    fun strictValidationAcceptsOlderSessionSnapshots() {
+        val session = SessionResource.builder().id("s").expiresAt(1L).model("gpt-live-1.1").build()
+        MockWebServer().use { server ->
+            val peer = Peer()
+            server.enqueue(MockResponse().withWebSocketUpgrade(peer))
+            OkHttpClient.builder().build().use { http ->
+                val strict = options(server, http).toBuilder().responseValidation(true).build()
+                LiveConnection.connect(strict).use { live ->
+                    val socket = peer.socket.get(8, TimeUnit.SECONDS)
+                    socket.send(
+                        """{"type":"session.started","event_id":"e1","session":${mapper.writeValueAsString(session)}}"""
+                    )
+                    val started = live.receive().asSessionStarted().sessionOrThrow()
+                    assertThat(started.speechEagerness()).isEmpty()
+
+                    socket.send(
+                        """{"type":"session.updated","event_id":"e2","session":{"id":"s","expires_at":1,"model":"gpt-live-1.1","status":"active","speech_eagerness":"high"}}"""
+                    )
+                    val updated = live.receive().asSessionUpdated().sessionOrThrow()
+                    assertThat(updated.speechEagerness()).contains(SpeechEagerness.HIGH)
+                }
+            }
+        }
+    }
 
     @Test
     fun nullableDecisionFieldsSurviveSyncAndAsyncTransport() {

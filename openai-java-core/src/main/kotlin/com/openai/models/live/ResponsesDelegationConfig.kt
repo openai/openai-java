@@ -37,6 +37,7 @@ class ResponsesDelegationConfig
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val model: JsonField<String>,
+    private val includeInputAudio: JsonField<Boolean>,
     private val instructions: JsonField<String>,
     private val maxOutputTokens: JsonField<Long>,
     private val parallelToolCalls: JsonField<Boolean>,
@@ -51,6 +52,9 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("model") @ExcludeMissing model: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("include_input_audio")
+        @ExcludeMissing
+        includeInputAudio: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("instructions")
         @ExcludeMissing
         instructions: JsonField<String> = JsonMissing.of(),
@@ -73,6 +77,7 @@ private constructor(
         @JsonProperty("tools") @ExcludeMissing tools: JsonField<List<Tool>> = JsonMissing.of(),
     ) : this(
         model,
+        includeInputAudio,
         instructions,
         maxOutputTokens,
         parallelToolCalls,
@@ -96,6 +101,21 @@ private constructor(
      * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
     fun modelOrThrow(): String = model.getRequired("model")
+
+    /**
+     * Whether to include audio from the most recent user turn alongside the transcript in each
+     * delegated request. Requires a Responses model that supports audio input. Set only at session
+     * creation. Defaults to false. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun includeInputAudio(): java.util.Optional<Boolean> =
+        includeInputAudio.getOptional("include_input_audio")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun includeInputAudioOrThrow(): Boolean = includeInputAudio.getRequired("include_input_audio")
 
     /**
      * Instructions for the delegated Responses model, separate from Live instructions. See
@@ -212,6 +232,16 @@ private constructor(
     @JsonProperty("model") @ExcludeMissing fun _model(): JsonField<String> = model
 
     /**
+     * Returns the raw JSON value of [includeInputAudio].
+     *
+     * Unlike [includeInputAudio], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("include_input_audio")
+    @ExcludeMissing
+    fun _includeInputAudio(): JsonField<Boolean> = includeInputAudio
+
+    /**
      * Returns the raw JSON value of [instructions].
      *
      * Unlike [instructions], this method doesn't throw if the JSON field has an unexpected type.
@@ -295,6 +325,7 @@ private constructor(
         collectAllProperties(
             additionalProperties,
             "model" to this.model,
+            "include_input_audio" to this.includeInputAudio,
             "instructions" to this.instructions,
             "max_output_tokens" to this.maxOutputTokens,
             "parallel_tool_calls" to this.parallelToolCalls,
@@ -332,6 +363,7 @@ private constructor(
     class Builder internal constructor() {
 
         private var model: JsonField<String>? = null
+        private var includeInputAudio: JsonField<Boolean> = JsonMissing.of()
         private var instructions: JsonField<String> = JsonMissing.of()
         private var maxOutputTokens: JsonField<Long> = JsonMissing.of()
         private var parallelToolCalls: JsonField<Boolean> = JsonMissing.of()
@@ -345,6 +377,7 @@ private constructor(
         @JvmSynthetic
         internal fun from(responsesDelegationConfig: ResponsesDelegationConfig) = apply {
             model = responsesDelegationConfig.model
+            includeInputAudio = responsesDelegationConfig.includeInputAudio
             instructions = responsesDelegationConfig.instructions
             maxOutputTokens = responsesDelegationConfig.maxOutputTokens
             parallelToolCalls = responsesDelegationConfig.parallelToolCalls
@@ -366,6 +399,25 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun model(model: JsonField<String>) = apply { this.model = model }
+
+        /**
+         * Whether to include audio from the most recent user turn alongside the transcript in each
+         * delegated request. Requires a Responses model that supports audio input. Set only at
+         * session creation. Defaults to false.
+         */
+        fun includeInputAudio(includeInputAudio: Boolean) =
+            includeInputAudio(JsonField.of(includeInputAudio))
+
+        /**
+         * Sets [Builder.includeInputAudio] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.includeInputAudio] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun includeInputAudio(includeInputAudio: JsonField<Boolean>) = apply {
+            this.includeInputAudio = includeInputAudio
+        }
 
         /**
          * Instructions for the delegated Responses model, separate from Live instructions. See
@@ -695,6 +747,7 @@ private constructor(
         fun build(): ResponsesDelegationConfig =
             ResponsesDelegationConfig(
                 checkRequired("model", model),
+                includeInputAudio,
                 instructions,
                 maxOutputTokens,
                 parallelToolCalls,
@@ -723,6 +776,7 @@ private constructor(
         }
 
         modelOrThrow()
+        includeInputAudio()
         instructions()
         maxOutputTokens()
         parallelToolCalls()
@@ -750,6 +804,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (model.asKnown().isPresent) 1 else 0) +
+            (if (includeInputAudio.asKnown().isPresent) 1 else 0) +
             (if (instructions.asKnown().isPresent) 1 else 0) +
             (if (maxOutputTokens.asKnown().isPresent) 1 else 0) +
             (if (parallelToolCalls.asKnown().isPresent) 1 else 0) +
@@ -10328,6 +10383,7 @@ private constructor(
 
         return other is ResponsesDelegationConfig &&
             model == other.model &&
+            includeInputAudio == other.includeInputAudio &&
             instructions == other.instructions &&
             maxOutputTokens == other.maxOutputTokens &&
             parallelToolCalls == other.parallelToolCalls &&
@@ -10342,6 +10398,7 @@ private constructor(
     private val hashCode: Int by lazy {
         Objects.hash(
             model,
+            includeInputAudio,
             instructions,
             maxOutputTokens,
             parallelToolCalls,
@@ -10357,5 +10414,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ResponsesDelegationConfig{model=$model, instructions=$instructions, maxOutputTokens=$maxOutputTokens, parallelToolCalls=$parallelToolCalls, reasoning=$reasoning, serviceTier=$serviceTier, text=$text, toolChoice=$toolChoice, tools=$tools, additionalProperties=$additionalProperties}"
+        "ResponsesDelegationConfig{model=$model, includeInputAudio=$includeInputAudio, instructions=$instructions, maxOutputTokens=$maxOutputTokens, parallelToolCalls=$parallelToolCalls, reasoning=$reasoning, serviceTier=$serviceTier, text=$text, toolChoice=$toolChoice, tools=$tools, additionalProperties=$additionalProperties}"
 }

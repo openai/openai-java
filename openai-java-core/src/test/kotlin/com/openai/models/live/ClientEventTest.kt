@@ -22,7 +22,7 @@ internal class ClientEventTest {
             SessionStartEvent.builder()
                 .session(
                     SessionConfig.builder()
-                        .model(SessionConfig.Model.GPT_LIVE_1_1)
+                        .model(SessionConfig.Model.GPT_LIVE_1)
                         .audio(
                             SessionConfig.Audio.builder()
                                 .audioPcmFormat(AudioFormat.AudioPcm.Rate._24000)
@@ -61,6 +61,7 @@ internal class ClientEventTest {
                             "Help the caller plan a restaurant reservation. Confirm details before booking."
                         )
                         .safetyIdentifier("safety_identifier")
+                        .speechEagerness(SpeechEagerness.LOW)
                         .store(true)
                         .addTrigger(
                             DecisionTrigger.builder()
@@ -115,7 +116,7 @@ internal class ClientEventTest {
                 SessionStartEvent.builder()
                     .session(
                         SessionConfig.builder()
-                            .model(SessionConfig.Model.GPT_LIVE_1_1)
+                            .model(SessionConfig.Model.GPT_LIVE_1)
                             .audio(
                                 SessionConfig.Audio.builder()
                                     .audioPcmFormat(AudioFormat.AudioPcm.Rate._24000)
@@ -156,6 +157,7 @@ internal class ClientEventTest {
                                 "Help the caller plan a restaurant reservation. Confirm details before booking."
                             )
                             .safetyIdentifier("safety_identifier")
+                            .speechEagerness(SpeechEagerness.LOW)
                             .store(true)
                             .addTrigger(
                                 DecisionTrigger.builder()

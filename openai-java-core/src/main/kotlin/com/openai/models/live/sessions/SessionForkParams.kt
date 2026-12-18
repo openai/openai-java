@@ -559,8 +559,9 @@ private constructor(
         ) : this(sdp, type, mutableMapOf())
 
         /**
-         * Session Description Protocol message for the WebRTC connection. The schema requires this
-         * property. Returns empty if the JSON property is missing or null.
+         * SDP offer in the request or SDP answer in the response. The offer must include audio. For
+         * video input, include a video media section with H.264 enabled in the initial offer. The
+         * schema requires this property. Returns empty if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -656,7 +657,11 @@ private constructor(
                 additionalProperties = transport.additionalProperties.toMutableMap()
             }
 
-            /** Session Description Protocol message for the WebRTC connection. */
+            /**
+             * SDP offer in the request or SDP answer in the response. The offer must include audio.
+             * For video input, include a video media section with H.264 enabled in the initial
+             * offer.
+             */
             fun sdp(sdp: String) = sdp(JsonField.of(sdp))
 
             /**
