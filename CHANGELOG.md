@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.9.0](https://github.com/openai/openai-java/compare/v5.8.0...v5.9.0) (2026-12-18)
+
+
+### Features
+
+* **api:** add Live speech eagerness, audio delegation and WebRTC video ([#1556](https://github.com/openai/openai-java/issues/1556)) ([4abb36c](https://github.com/openai/openai-java/commit/4abb36c7dd18782a97ff5dda8f54d618ee153458))
+
 ## [5.8.0](https://github.com/openai/openai-java/compare/v5.7.0...v5.8.0) (2026-12-18)
 
 
