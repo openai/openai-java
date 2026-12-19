@@ -175,7 +175,8 @@ private constructor(
                 if (failure != null) cancellationRegistration?.close()
                 if (failure is CancellationException) call.cancel()
             }
-            requestOptions.trackAttempt(future)
+            // Uploads use the caller's cancellation exception to report cleanup failures.
+            if (cancellationRegistration == null) requestOptions.trackAttempt(future)
             call.enqueue(
                 object : Callback {
                     override fun onResponse(call: Call, response: Response) {
