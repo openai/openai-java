@@ -44,7 +44,14 @@ import okio.BufferedSink
 import okio.buffer
 import okio.sink
 
-// A pinned 5.0.0 runtime has no registrar. Guard only the lookup, never the handler itself.
+// Older runtimes lack these registrars. Guard only the lookups, never the handlers themselves.
+private val trackAttempt: RequestOptions.(CompletableFuture<*>) -> Unit =
+    try {
+        RequestOptions.attemptCancellationRegistrar
+    } catch (_: NoSuchMethodError) {
+        { _ -> }
+    }
+
 private val onUploadCancellation: HttpRequestBody?.((Throwable) -> Unit) -> AutoCloseable? =
     try {
         uploadCancellationRegistrar
@@ -168,6 +175,7 @@ private constructor(
                 if (failure != null) cancellationRegistration?.close()
                 if (failure is CancellationException) call.cancel()
             }
+            requestOptions.trackAttempt(future)
             call.enqueue(
                 object : Callback {
                     override fun onResponse(call: Call, response: Response) {
