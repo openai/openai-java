@@ -35,6 +35,11 @@ private constructor(
                 .build()
 
         @JvmStatic fun builder() = Builder()
+
+        // Only transports that close an undeliverable response may register their own future.
+        @get:JvmSynthetic
+        internal val attemptCancellationRegistrar: RequestOptions.(CompletableFuture<*>) -> Unit
+            get() = { attempt -> retryCancellation?.track(attempt) }
     }
 
     fun applyDefaults(options: RequestOptions): RequestOptions =
@@ -74,7 +79,7 @@ private constructor(
             onCallFinished,
             if (observed) CallObservation(retry, finished) else null,
             disableTelemetry,
-            if (observed) null else RetryCancellation(),
+            if (async) RetryCancellation() else null,
         )
     }
 
@@ -209,17 +214,17 @@ private constructor(
     }
 }
 
-/** A single unobserved async call can be cancelled before or during a retry wait. */
+/** An async call can be cancelled during a transport attempt or a retry wait. */
 internal class RetryCancellation {
     @Volatile
     var cancelled = false
         private set
 
-    @Volatile private var pending: CompletableFuture<Void>? = null
+    @Volatile private var pending: CompletableFuture<*>? = null
 
-    fun track(wait: CompletableFuture<Void>) {
-        pending = wait
-        if (cancelled) wait.cancel(false)
+    fun track(operation: CompletableFuture<*>) {
+        pending = operation
+        if (cancelled) operation.cancel(false)
     }
 
     fun cancel() {
