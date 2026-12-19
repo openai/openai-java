@@ -129,15 +129,15 @@ internal class JsonSchemaValidator private constructor() {
          * The maximum total length of all strings used in the schema for property names, definition
          * names, enum values and const values. The OpenAI specification states:
          * > In a schema, total string length of all property names, definition names, enum values,
-         * > and const values cannot exceed 15,000 characters.
+         * > and const values cannot exceed 120,000 characters.
          */
-        private const val MAX_TOTAL_STRING_LENGTH = 15_000
+        private const val MAX_TOTAL_STRING_LENGTH = 120_000
 
-        /** The maximum number of object properties allowed in a schema. */
-        private const val MAX_OBJECT_PROPERTIES = 100
+        /** The maximum number of object properties in the root or one definition. */
+        private const val MAX_OBJECT_PROPERTIES = 5_000
 
         /** The maximum number of enum values across all enums in the schema. */
-        private const val MAX_ENUM_VALUES = 500
+        private const val MAX_ENUM_VALUES = 1_000
 
         /**
          * The number of enum values in any one enum with string values beyond which a limit of
@@ -150,7 +150,7 @@ internal class JsonSchemaValidator private constructor() {
          * The maximum total length of all string values of a single enum where the number of values
          * exceeds [UNRESTRICTED_ENUM_VALUES_LIMIT].
          */
-        private const val MAX_ENUM_TOTAL_STRING_LENGTH = 7_500
+        private const val MAX_ENUM_TOTAL_STRING_LENGTH = 15_000
 
         /** The maximum depth (number of levels) of nesting allowed in a schema. */
         private const val MAX_NESTING_DEPTH = 10
@@ -230,7 +230,7 @@ internal class JsonSchemaValidator private constructor() {
         check(!isValidationComplete) { "Validation already complete." }
         isValidationComplete = true
 
-        validateSchema(rootSchema, ROOT_PATH, ROOT_DEPTH)
+        validateSchema(rootSchema, ROOT_PATH, ROOT_DEPTH, checkPropertyCount = true)
 
         // Verify total counts/lengths. These are not localized to a specific element in the schema,
         // as no one element is the cause of the error; it is the combination of all elements that
@@ -241,10 +241,6 @@ internal class JsonSchemaValidator private constructor() {
         verify(totalStringLength <= MAX_TOTAL_STRING_LENGTH, ROOT_PATH) {
             "Total string length of all values ($totalStringLength) exceeds " +
                 "limit of $MAX_TOTAL_STRING_LENGTH."
-        }
-        verify(totalObjectProperties <= MAX_OBJECT_PROPERTIES, ROOT_PATH) {
-            "Total number of object properties ($totalObjectProperties) exceeds " +
-                "limit of $MAX_OBJECT_PROPERTIES."
         }
 
         return this
@@ -268,7 +264,12 @@ internal class JsonSchemaValidator private constructor() {
      *   depth increases with each recursion into a nested sub-schema. For the root schema, the
      *   nesting depth is zero; all other sub-schemas will have a nesting depth greater than zero.
      */
-    private fun validateSchema(schema: JsonNode, path: String, depth: Int) {
+    private fun validateSchema(
+        schema: JsonNode,
+        path: String,
+        depth: Int,
+        checkPropertyCount: Boolean = false,
+    ) {
         verify(depth <= MAX_NESTING_DEPTH, path) {
             "Current nesting depth is $depth, but maximum is $MAX_NESTING_DEPTH."
         }
@@ -305,9 +306,17 @@ internal class JsonSchemaValidator private constructor() {
             return
         }
 
+        // Definitions have already been counted. Inline descendants share this scope's limit.
+        val previousCount = totalObjectProperties
         validateAnyOfSchema(schema, path, depth)
         validateTypeSchema(schema, path, depth)
         validateRefSchema(schema, path, depth)
+        if (checkPropertyCount) {
+            val count = totalObjectProperties - previousCount
+            verify(count <= MAX_OBJECT_PROPERTIES, path) {
+                "Total number of object properties ($count) exceeds limit of $MAX_OBJECT_PROPERTIES."
+            }
+        }
     }
 
     /**
@@ -517,20 +526,14 @@ internal class JsonSchemaValidator private constructor() {
         val enumField = schema.get(ENUM)
 
         // OpenAI API specification: "For a single enum property with string values, the total
-        // string length of all enum values cannot exceed 7,500 characters when there are more than
+        // string length of all enum values cannot exceed 15,000 characters when there are more than
         // 250 enum values."
         val isString = typeName == TYPE_STRING
         var numEnumValues = 0
         var stringLength = 0
 
         enumField?.forEach { value ->
-            // OpenAI places limits on the total string length of all enum values across all enums
-            // without being specific about the type of those enums (unlike for enums with string
-            // values, which have their own restrictions noted above). The specification does not
-            // indicate how to count the string length for boolean or number values. Here it is
-            // assumed that their simple string representations should be counted.
-            val length = value.asText().length
-
+            val length = value.textValue()?.characterCount() ?: 0
             totalStringLength += length
             totalEnumValues++
 
@@ -550,8 +553,10 @@ internal class JsonSchemaValidator private constructor() {
                 "values exceeds limit of $MAX_ENUM_TOTAL_STRING_LENGTH."
         }
 
-        schema.get(CONST)?.let { constValue -> totalStringLength += constValue.asText().length }
+        totalStringLength += schema.get(CONST)?.textValue()?.characterCount() ?: 0
     }
+
+    private fun String.characterCount(): Int = codePointCount(0, length)
 
     /**
      * Validates that the definitions (if present) contain fields that each define a valid schema.
@@ -590,8 +595,13 @@ internal class JsonSchemaValidator private constructor() {
 
         // Second, recursively validate the definition sub-schemas.
         defs?.fieldNames()?.asSequence()?.forEach { defName ->
-            totalStringLength += defName.length
-            validateSchema(defs.get(defName), "$path/$DEFS/$defName", depth + 1)
+            totalStringLength += defName.characterCount()
+            validateSchema(
+                defs.get(defName),
+                "$path/$defName",
+                depth + 1,
+                checkPropertyCount = true,
+            )
         }
     }
 
@@ -631,7 +641,7 @@ internal class JsonSchemaValidator private constructor() {
 
         propertyNames.forEach { propertyName ->
             totalObjectProperties++
-            totalStringLength += propertyName.length
+            totalStringLength += propertyName.characterCount()
             validateSchema(properties.get(propertyName), "$path/$propertyName", depth + 1)
         }
     }
