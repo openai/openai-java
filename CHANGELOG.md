@@ -1,5 +1,18 @@
 # Changelog
 
+## [5.10.1](https://github.com/openai/openai-java/compare/v5.10.0...v5.10.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* accept supported schema sizes in local Structured Outputs validation ([#1562](https://github.com/openai/openai-java/issues/1562)) ([1813587](https://github.com/openai/openai-java/commit/1813587d77f92583e3ff7a1589c4a3b32d735085))
+* **client:** cancel pending OkHttp requests when an async stream closes ([#1563](https://github.com/openai/openai-java/issues/1563)) ([2330bf2](https://github.com/openai/openai-java/commit/2330bf2659b4e67d4af84ac6ed525bf5b28517bb))
+
+
+### Chores
+
+* **api:** correct audio and image reference examples ([#1560](https://github.com/openai/openai-java/issues/1560)) ([d3eee31](https://github.com/openai/openai-java/commit/d3eee3151404344fb233c20e282fbf92da56cf42))
+
 ## [5.10.0](https://github.com/openai/openai-java/compare/v5.9.0...v5.10.0) (2026-12-18)
 
 
