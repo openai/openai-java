@@ -1819,6 +1819,24 @@ private constructor(
         fun addOutput(videoReadCallOutput: BetaResponseVideoReadCallOutput) =
             addOutput(BetaResponseOutputItem.ofVideoReadCallOutput(videoReadCallOutput))
 
+        /**
+         * Alias for calling [addOutput] with
+         * `BetaResponseOutputItem.ofConfigurationUpdate(configurationUpdate)`.
+         */
+        fun addOutput(configurationUpdate: BetaResponseConfigurationUpdateItem) =
+            addOutput(BetaResponseOutputItem.ofConfigurationUpdate(configurationUpdate))
+
+        /**
+         * Alias for calling [addOutput] with the following:
+         * ```java
+         * BetaResponseConfigurationUpdateItem.builder()
+         *     .id(id)
+         *     .build()
+         * ```
+         */
+        fun addConfigurationUpdateOutput(id: String) =
+            addOutput(BetaResponseConfigurationUpdateItem.builder().id(id).build())
+
         /** Whether to allow the model to run tool calls in parallel. */
         fun parallelToolCalls(parallelToolCalls: Boolean) =
             parallelToolCalls(JsonField.of(parallelToolCalls))
@@ -3780,7 +3798,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                            tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Instructions(string = it, _json = json)
                             },
                             tryDeserialize(node, jacksonTypeRef<List<BetaResponseInputItem>>())
@@ -6214,7 +6232,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let {
                                     ToolChoice(
                                         betaSpecificProgrammaticToolCallingParam = it,
@@ -6222,28 +6240,26 @@ private constructor(
                                     )
                                 }
                                 ?.takeIf { it.isValid() },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceOptions>())?.let {
+                            tryDeserialize(node, BetaToolChoiceOptions::class.javaObjectType)?.let {
                                 ToolChoice(betaToolChoiceOptions = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceAllowed>())?.let {
+                            tryDeserialize(node, BetaToolChoiceAllowed::class.javaObjectType)?.let {
                                 ToolChoice(betaToolChoiceAllowed = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceTypes>())?.let {
+                            tryDeserialize(node, BetaToolChoiceTypes::class.javaObjectType)?.let {
                                 ToolChoice(betaToolChoiceTypes = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceFunction>())?.let {
-                                ToolChoice(betaToolChoiceFunction = it, _json = json)
-                            },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceMcp>())?.let {
+                            tryDeserialize(node, BetaToolChoiceFunction::class.javaObjectType)
+                                ?.let { ToolChoice(betaToolChoiceFunction = it, _json = json) },
+                            tryDeserialize(node, BetaToolChoiceMcp::class.javaObjectType)?.let {
                                 ToolChoice(betaToolChoiceMcp = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceCustom>())?.let {
+                            tryDeserialize(node, BetaToolChoiceCustom::class.javaObjectType)?.let {
                                 ToolChoice(betaToolChoiceCustom = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceApplyPatch>())?.let {
-                                ToolChoice(betaToolChoiceApplyPatch = it, _json = json)
-                            },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceShell>())?.let {
+                            tryDeserialize(node, BetaToolChoiceApplyPatch::class.javaObjectType)
+                                ?.let { ToolChoice(betaToolChoiceApplyPatch = it, _json = json) },
+                            tryDeserialize(node, BetaToolChoiceShell::class.javaObjectType)?.let {
                                 ToolChoice(betaToolChoiceShell = it, _json = json)
                             },
                         )
@@ -7637,17 +7653,11 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitModerationResult(moderationResult: ModerationResult) {
-                            moderationResult.validate()
-                        }
-
-                        override fun visitError(error: Error) {
-                            error.validate()
-                        }
-                    }
-                )
+                when {
+                    moderationResult != null -> moderationResult.validate()
+                    error != null -> error.validate()
+                    else -> throw OpenAIInvalidDataException("Unknown Input")
+                }
                 validated = true
             }
 
@@ -7667,16 +7677,11 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitModerationResult(moderationResult: ModerationResult) =
-                            moderationResult.validity()
-
-                        override fun visitError(error: Error) = error.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    moderationResult != null -> moderationResult.validity()
+                    error != null -> error.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -7753,12 +7758,12 @@ private constructor(
 
                     when (type) {
                         "moderation_result" -> {
-                            return tryDeserialize(node, jacksonTypeRef<ModerationResult>())?.let {
-                                Input(moderationResult = it, _json = json)
-                            } ?: Input(_json = json)
+                            return tryDeserialize(node, ModerationResult::class.javaObjectType)
+                                ?.let { Input(moderationResult = it, _json = json) }
+                                ?: Input(_json = json)
                         }
                         "error" -> {
-                            return tryDeserialize(node, jacksonTypeRef<Error>())?.let {
+                            return tryDeserialize(node, Error::class.javaObjectType)?.let {
                                 Input(error = it, _json = json)
                             } ?: Input(_json = json)
                         }
@@ -9070,17 +9075,11 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitModerationResult(moderationResult: ModerationResult) {
-                            moderationResult.validate()
-                        }
-
-                        override fun visitError(error: Error) {
-                            error.validate()
-                        }
-                    }
-                )
+                when {
+                    moderationResult != null -> moderationResult.validate()
+                    error != null -> error.validate()
+                    else -> throw OpenAIInvalidDataException("Unknown Output")
+                }
                 validated = true
             }
 
@@ -9100,16 +9099,11 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitModerationResult(moderationResult: ModerationResult) =
-                            moderationResult.validity()
-
-                        override fun visitError(error: Error) = error.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    moderationResult != null -> moderationResult.validity()
+                    error != null -> error.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -9186,12 +9180,12 @@ private constructor(
 
                     when (type) {
                         "moderation_result" -> {
-                            return tryDeserialize(node, jacksonTypeRef<ModerationResult>())?.let {
-                                Output(moderationResult = it, _json = json)
-                            } ?: Output(_json = json)
+                            return tryDeserialize(node, ModerationResult::class.javaObjectType)
+                                ?.let { Output(moderationResult = it, _json = json) }
+                                ?: Output(_json = json)
                         }
                         "error" -> {
-                            return tryDeserialize(node, jacksonTypeRef<Error>())?.let {
+                            return tryDeserialize(node, Error::class.javaObjectType)?.let {
                                 Output(error = it, _json = json)
                             } ?: Output(_json = json)
                         }
@@ -10724,17 +10718,17 @@ private constructor(
 
                 when (type) {
                     "cache_miss" -> {
-                        return tryDeserialize(node, jacksonTypeRef<CacheMiss>())?.let {
+                        return tryDeserialize(node, CacheMiss::class.javaObjectType)?.let {
                             PromptCacheDiagnostics(cacheMiss = it, _json = json)
                         } ?: PromptCacheDiagnostics(_json = json)
                     }
                     "cache_hit" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { PromptCacheDiagnostics(cacheHit = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: PromptCacheDiagnostics(_json = json)
                     }
                     "comparison_response_not_found" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let {
                                 PromptCacheDiagnostics(
                                     comparisonResponseNotFound = it,
@@ -10744,7 +10738,7 @@ private constructor(
                             ?.takeIf { it.isValid() } ?: PromptCacheDiagnostics(_json = json)
                     }
                     "unavailable" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { PromptCacheDiagnostics(unavailable = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: PromptCacheDiagnostics(_json = json)
                     }

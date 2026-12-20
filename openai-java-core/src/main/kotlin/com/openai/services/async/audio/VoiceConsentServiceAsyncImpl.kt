@@ -104,7 +104,7 @@ class VoiceConsentServiceAsyncImpl internal constructor(private val clientOption
             )
 
         private val createHandler: Handler<VoiceConsent> =
-            jsonHandler<VoiceConsent>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VoiceConsent::class.javaObjectType)
 
         override fun create(
             params: VoiceConsentCreateParams,
@@ -145,7 +145,7 @@ class VoiceConsentServiceAsyncImpl internal constructor(private val clientOption
         }
 
         private val retrieveHandler: Handler<VoiceConsent> =
-            jsonHandler<VoiceConsent>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VoiceConsent::class.javaObjectType)
 
         override fun retrieve(
             params: VoiceConsentRetrieveParams,
@@ -188,7 +188,7 @@ class VoiceConsentServiceAsyncImpl internal constructor(private val clientOption
         }
 
         private val updateHandler: Handler<VoiceConsent> =
-            jsonHandler<VoiceConsent>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VoiceConsent::class.javaObjectType)
 
         override fun update(
             params: VoiceConsentUpdateParams,
@@ -232,7 +232,10 @@ class VoiceConsentServiceAsyncImpl internal constructor(private val clientOption
         }
 
         private val listHandler: Handler<VoiceConsentListPageResponse> =
-            jsonHandler<VoiceConsentListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                VoiceConsentListPageResponse::class.javaObjectType,
+            )
 
         override fun list(
             params: VoiceConsentListParams,
@@ -280,7 +283,7 @@ class VoiceConsentServiceAsyncImpl internal constructor(private val clientOption
         }
 
         private val deleteHandler: Handler<VoiceConsentDeleted> =
-            jsonHandler<VoiceConsentDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VoiceConsentDeleted::class.javaObjectType)
 
         override fun delete(
             params: VoiceConsentDeleteParams,

@@ -66,7 +66,7 @@ class DataRetentionServiceAsyncImpl internal constructor(private val clientOptio
             )
 
         private val retrieveHandler: Handler<OrganizationDataRetention> =
-            jsonHandler<OrganizationDataRetention>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, OrganizationDataRetention::class.javaObjectType)
 
         override fun retrieve(
             params: DataRetentionRetrieveParams,
@@ -106,7 +106,7 @@ class DataRetentionServiceAsyncImpl internal constructor(private val clientOptio
         }
 
         private val updateHandler: Handler<OrganizationDataRetention> =
-            jsonHandler<OrganizationDataRetention>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, OrganizationDataRetention::class.javaObjectType)
 
         override fun update(
             params: DataRetentionUpdateParams,

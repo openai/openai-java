@@ -9,7 +9,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -104,19 +103,12 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitString(string: String) {}
-
-                override fun visitChatModel(chatModel: ChatModel) {
-                    chatModel.validate()
-                }
-
-                override fun visitResponsesOnlyModel(responsesOnlyModel: ResponsesOnlyModel) {
-                    responsesOnlyModel.validate()
-                }
-            }
-        )
+        when {
+            string != null -> {}
+            chatModel != null -> chatModel.validate()
+            responsesOnlyModel != null -> responsesOnlyModel.validate()
+            else -> throw OpenAIInvalidDataException("Unknown AllModels")
+        }
         validated = true
     }
 
@@ -135,18 +127,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitString(string: String) = 1
-
-                override fun visitChatModel(chatModel: ChatModel) = chatModel.validity()
-
-                override fun visitResponsesOnlyModel(responsesOnlyModel: ResponsesOnlyModel) =
-                    responsesOnlyModel.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            string != null -> 1
+            chatModel != null -> chatModel.validity()
+            responsesOnlyModel != null -> responsesOnlyModel.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -220,13 +206,13 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<ChatModel>())?.let {
+                        tryDeserialize(node, ChatModel::class.javaObjectType)?.let {
                             AllModels(chatModel = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<ResponsesOnlyModel>())?.let {
+                        tryDeserialize(node, ResponsesOnlyModel::class.javaObjectType)?.let {
                             AllModels(responsesOnlyModel = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                        tryDeserialize(node, String::class.javaObjectType)?.let {
                             AllModels(string = it, _json = json)
                         },
                     )

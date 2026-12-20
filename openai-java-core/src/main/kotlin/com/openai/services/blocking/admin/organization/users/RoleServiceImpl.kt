@@ -87,7 +87,7 @@ class RoleServiceImpl internal constructor(private val clientOptions: ClientOpti
             )
 
         private val createHandler: Handler<RoleCreateResponse> =
-            jsonHandler<RoleCreateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, RoleCreateResponse::class.javaObjectType)
 
         override fun create(
             params: RoleCreateParams,
@@ -128,7 +128,7 @@ class RoleServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val retrieveHandler: Handler<RoleRetrieveResponse> =
-            jsonHandler<RoleRetrieveResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, RoleRetrieveResponse::class.javaObjectType)
 
         override fun retrieve(
             params: RoleRetrieveParams,
@@ -174,7 +174,7 @@ class RoleServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val listHandler: Handler<RoleListPageResponse> =
-            jsonHandler<RoleListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, RoleListPageResponse::class.javaObjectType)
 
         override fun list(
             params: RoleListParams,
@@ -221,7 +221,7 @@ class RoleServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val deleteHandler: Handler<RoleDeleteResponse> =
-            jsonHandler<RoleDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, RoleDeleteResponse::class.javaObjectType)
 
         override fun delete(
             params: RoleDeleteParams,

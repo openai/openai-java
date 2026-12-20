@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -38,7 +37,7 @@ private constructor(
     private val _json: JsonValue? = null,
 ) {
 
-    /** A skill installed from the Skills API. */
+    /** A skill installed by reference. */
     fun skillReference(): Optional<HostedSkillReference> = Optional.ofNullable(skillReference)
 
     /** A skill installed from an inline ZIP archive. */
@@ -48,7 +47,7 @@ private constructor(
 
     fun isInline(): Boolean = inline != null
 
-    /** A skill installed from the Skills API. */
+    /** A skill installed by reference. */
     fun asSkillReference(): HostedSkillReference = skillReference.getOrThrow("skillReference")
 
     /** A skill installed from an inline ZIP archive. */
@@ -107,17 +106,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitSkillReference(skillReference: HostedSkillReference) {
-                    skillReference.validate()
-                }
-
-                override fun visitInline(inline: Inline) {
-                    inline.validate()
-                }
-            }
-        )
+        when {
+            skillReference != null -> skillReference.validate()
+            inline != null -> inline.validate()
+            else -> throw OpenAIInvalidDataException("Unknown HostedSkill")
+        }
         validated = true
     }
 
@@ -136,16 +129,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitSkillReference(skillReference: HostedSkillReference) =
-                    skillReference.validity()
-
-                override fun visitInline(inline: Inline) = inline.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            skillReference != null -> skillReference.validity()
+            inline != null -> inline.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -172,7 +160,7 @@ private constructor(
 
     companion object {
 
-        /** A skill installed from the Skills API. */
+        /** A skill installed by reference. */
         @JvmStatic
         fun ofSkillReference(skillReference: HostedSkillReference) =
             HostedSkill(skillReference = skillReference)
@@ -186,7 +174,7 @@ private constructor(
      */
     interface Visitor<out T> {
 
-        /** A skill installed from the Skills API. */
+        /** A skill installed by reference. */
         fun visitSkillReference(skillReference: HostedSkillReference): T =
             unknown(JsonValue.from(skillReference))
 
@@ -217,12 +205,12 @@ private constructor(
 
             when (type) {
                 "skill_reference" -> {
-                    return tryDeserialize(node, jacksonTypeRef<HostedSkillReference>())?.let {
+                    return tryDeserialize(node, HostedSkillReference::class.javaObjectType)?.let {
                         HostedSkill(skillReference = it, _json = json)
                     } ?: HostedSkill(_json = json)
                 }
                 "inline" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Inline>())?.let {
+                    return tryDeserialize(node, Inline::class.javaObjectType)?.let {
                         HostedSkill(inline = it, _json = json)
                     } ?: HostedSkill(_json = json)
                 }

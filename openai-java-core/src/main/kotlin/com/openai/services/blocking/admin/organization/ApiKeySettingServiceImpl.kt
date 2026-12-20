@@ -65,7 +65,7 @@ class ApiKeySettingServiceImpl internal constructor(private val clientOptions: C
             )
 
         private val retrieveHandler: Handler<OrganizationApiKeySettings> =
-            jsonHandler<OrganizationApiKeySettings>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, OrganizationApiKeySettings::class.javaObjectType)
 
         override fun retrieve(
             params: ApiKeySettingRetrieveParams,
@@ -102,7 +102,7 @@ class ApiKeySettingServiceImpl internal constructor(private val clientOptions: C
         }
 
         private val updateHandler: Handler<OrganizationApiKeySettings> =
-            jsonHandler<OrganizationApiKeySettings>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, OrganizationApiKeySettings::class.javaObjectType)
 
         override fun update(
             params: ApiKeySettingUpdateParams,

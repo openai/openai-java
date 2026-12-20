@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -237,10 +236,10 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { RealtimeTracingConfig(auto = it, _json = json) }
                             ?.takeIf { it.isValid() },
-                        tryDeserialize(node, jacksonTypeRef<TracingConfiguration>())?.let {
+                        tryDeserialize(node, TracingConfiguration::class.javaObjectType)?.let {
                             RealtimeTracingConfig(tracingConfiguration = it, _json = json)
                         },
                     )

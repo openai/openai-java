@@ -71,7 +71,8 @@ class ModelServiceImpl internal constructor(private val clientOptions: ClientOpt
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
 
-        private val retrieveHandler: Handler<Model> = jsonHandler<Model>(clientOptions.jsonMapper)
+        private val retrieveHandler: Handler<Model> =
+            jsonHandler(clientOptions.jsonMapper, Model::class.javaObjectType)
 
         override fun retrieve(
             params: ModelRetrieveParams,
@@ -111,7 +112,7 @@ class ModelServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val listHandler: Handler<ModelListPageResponse> =
-            jsonHandler<ModelListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ModelListPageResponse::class.javaObjectType)
 
         override fun list(
             params: ModelListParams,
@@ -155,7 +156,7 @@ class ModelServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val deleteHandler: Handler<ModelDeleted> =
-            jsonHandler<ModelDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ModelDeleted::class.javaObjectType)
 
         override fun delete(
             params: ModelDeleteParams,

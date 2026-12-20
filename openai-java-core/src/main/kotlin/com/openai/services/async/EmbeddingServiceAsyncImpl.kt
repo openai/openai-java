@@ -60,7 +60,7 @@ class EmbeddingServiceAsyncImpl internal constructor(private val clientOptions: 
             )
 
         private val createHandler: Handler<CreateEmbeddingResponse> =
-            jsonHandler<CreateEmbeddingResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, CreateEmbeddingResponse::class.javaObjectType)
 
         override fun create(
             params: EmbeddingCreateParams,

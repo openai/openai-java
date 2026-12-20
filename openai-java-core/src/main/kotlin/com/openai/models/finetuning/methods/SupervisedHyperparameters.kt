@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -498,10 +497,10 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { BatchSize(auto = it, _json = json) }
                                 ?.takeIf { it.isValid() },
-                            tryDeserialize(node, jacksonTypeRef<Long>())?.let {
+                            tryDeserialize(node, Long::class.javaObjectType)?.let {
                                 BatchSize(integer = it, _json = json)
                             },
                         )
@@ -724,10 +723,10 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { LearningRateMultiplier(auto = it, _json = json) }
                                 ?.takeIf { it.isValid() },
-                            tryDeserialize(node, jacksonTypeRef<Double>())?.let {
+                            tryDeserialize(node, Double::class.javaObjectType)?.let {
                                 LearningRateMultiplier(number = it, _json = json)
                             },
                         )
@@ -950,10 +949,10 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { NEpochs(auto = it, _json = json) }
                                 ?.takeIf { it.isValid() },
-                            tryDeserialize(node, jacksonTypeRef<Long>())?.let {
+                            tryDeserialize(node, Long::class.javaObjectType)?.let {
                                 NEpochs(integer = it, _json = json)
                             },
                         )

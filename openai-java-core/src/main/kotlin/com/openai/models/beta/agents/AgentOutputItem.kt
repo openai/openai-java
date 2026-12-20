@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -249,77 +248,23 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitMessage(message: AgentSessionAssistantMessage) {
-                    message.validate()
-                }
-
-                override fun visitReasoning(reasoning: AgentReasoningItem) {
-                    reasoning.validate()
-                }
-
-                override fun visitFunctionCall(functionCall: AgentFunctionCallItem) {
-                    functionCall.validate()
-                }
-
-                override fun visitMcpCall(mcpCall: AgentMcpCallItem) {
-                    mcpCall.validate()
-                }
-
-                override fun visitComputerUseCall(computerUseCall: ComputerUseCall) {
-                    computerUseCall.validate()
-                }
-
-                override fun visitComputerUseApprovalRequest(
-                    computerUseApprovalRequest: ComputerUseApprovalRequest
-                ) {
-                    computerUseApprovalRequest.validate()
-                }
-
-                override fun visitWebSearchCall(webSearchCall: AgentWebSearchCallItem) {
-                    webSearchCall.validate()
-                }
-
-                override fun visitCommandExecution(commandExecution: AgentCommandExecutionItem) {
-                    commandExecution.validate()
-                }
-
-                override fun visitCreateSubagentCall(
-                    createSubagentCall: AgentCreateSubagentCallItem
-                ) {
-                    createSubagentCall.validate()
-                }
-
-                override fun visitSendSubagentInputCall(
-                    sendSubagentInputCall: AgentSendSubagentInputCallItem
-                ) {
-                    sendSubagentInputCall.validate()
-                }
-
-                override fun visitResumeSubagentCall(
-                    resumeSubagentCall: AgentResumeSubagentCallItem
-                ) {
-                    resumeSubagentCall.validate()
-                }
-
-                override fun visitWaitForSubagentsCall(
-                    waitForSubagentsCall: AgentWaitForSubagentsCallItem
-                ) {
-                    waitForSubagentsCall.validate()
-                }
-
-                override fun visitInterruptSubagentCall(
-                    interruptSubagentCall: AgentInterruptSubagentCallItem
-                ) {
-                    interruptSubagentCall.validate()
-                }
-
-                override fun visitCloseSubagentCall(closeSubagentCall: AgentCloseSubagentCallItem) {
-                    closeSubagentCall.validate()
-                }
-            }
-        )
+        when {
+            message != null -> message.validate()
+            reasoning != null -> reasoning.validate()
+            functionCall != null -> functionCall.validate()
+            mcpCall != null -> mcpCall.validate()
+            computerUseCall != null -> computerUseCall.validate()
+            computerUseApprovalRequest != null -> computerUseApprovalRequest.validate()
+            webSearchCall != null -> webSearchCall.validate()
+            commandExecution != null -> commandExecution.validate()
+            createSubagentCall != null -> createSubagentCall.validate()
+            sendSubagentInputCall != null -> sendSubagentInputCall.validate()
+            resumeSubagentCall != null -> resumeSubagentCall.validate()
+            waitForSubagentsCall != null -> waitForSubagentsCall.validate()
+            interruptSubagentCall != null -> interruptSubagentCall.validate()
+            closeSubagentCall != null -> closeSubagentCall.validate()
+            else -> throw OpenAIInvalidDataException("Unknown AgentOutputItem")
+        }
         validated = true
     }
 
@@ -338,57 +283,23 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitMessage(message: AgentSessionAssistantMessage) =
-                    message.validity()
-
-                override fun visitReasoning(reasoning: AgentReasoningItem) = reasoning.validity()
-
-                override fun visitFunctionCall(functionCall: AgentFunctionCallItem) =
-                    functionCall.validity()
-
-                override fun visitMcpCall(mcpCall: AgentMcpCallItem) = mcpCall.validity()
-
-                override fun visitComputerUseCall(computerUseCall: ComputerUseCall) =
-                    computerUseCall.validity()
-
-                override fun visitComputerUseApprovalRequest(
-                    computerUseApprovalRequest: ComputerUseApprovalRequest
-                ) = computerUseApprovalRequest.validity()
-
-                override fun visitWebSearchCall(webSearchCall: AgentWebSearchCallItem) =
-                    webSearchCall.validity()
-
-                override fun visitCommandExecution(commandExecution: AgentCommandExecutionItem) =
-                    commandExecution.validity()
-
-                override fun visitCreateSubagentCall(
-                    createSubagentCall: AgentCreateSubagentCallItem
-                ) = createSubagentCall.validity()
-
-                override fun visitSendSubagentInputCall(
-                    sendSubagentInputCall: AgentSendSubagentInputCallItem
-                ) = sendSubagentInputCall.validity()
-
-                override fun visitResumeSubagentCall(
-                    resumeSubagentCall: AgentResumeSubagentCallItem
-                ) = resumeSubagentCall.validity()
-
-                override fun visitWaitForSubagentsCall(
-                    waitForSubagentsCall: AgentWaitForSubagentsCallItem
-                ) = waitForSubagentsCall.validity()
-
-                override fun visitInterruptSubagentCall(
-                    interruptSubagentCall: AgentInterruptSubagentCallItem
-                ) = interruptSubagentCall.validity()
-
-                override fun visitCloseSubagentCall(closeSubagentCall: AgentCloseSubagentCallItem) =
-                    closeSubagentCall.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            message != null -> message.validity()
+            reasoning != null -> reasoning.validity()
+            functionCall != null -> functionCall.validity()
+            mcpCall != null -> mcpCall.validity()
+            computerUseCall != null -> computerUseCall.validity()
+            computerUseApprovalRequest != null -> computerUseApprovalRequest.validity()
+            webSearchCall != null -> webSearchCall.validity()
+            commandExecution != null -> commandExecution.validity()
+            createSubagentCall != null -> createSubagentCall.validity()
+            sendSubagentInputCall != null -> sendSubagentInputCall.validity()
+            resumeSubagentCall != null -> resumeSubagentCall.validity()
+            waitForSubagentsCall != null -> waitForSubagentsCall.validity()
+            interruptSubagentCall != null -> interruptSubagentCall.validity()
+            closeSubagentCall != null -> closeSubagentCall.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -642,74 +553,80 @@ private constructor(
 
             when (type) {
                 "message" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSessionAssistantMessage>())
+                    return tryDeserialize(node, AgentSessionAssistantMessage::class.javaObjectType)
                         ?.let { AgentOutputItem(message = it, _json = json) }
                         ?: AgentOutputItem(_json = json)
                 }
                 "reasoning" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentReasoningItem>())?.let {
+                    return tryDeserialize(node, AgentReasoningItem::class.javaObjectType)?.let {
                         AgentOutputItem(reasoning = it, _json = json)
                     } ?: AgentOutputItem(_json = json)
                 }
                 "function_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentFunctionCallItem>())?.let {
+                    return tryDeserialize(node, AgentFunctionCallItem::class.javaObjectType)?.let {
                         AgentOutputItem(functionCall = it, _json = json)
                     } ?: AgentOutputItem(_json = json)
                 }
                 "mcp_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentMcpCallItem>())?.let {
+                    return tryDeserialize(node, AgentMcpCallItem::class.javaObjectType)?.let {
                         AgentOutputItem(mcpCall = it, _json = json)
                     } ?: AgentOutputItem(_json = json)
                 }
                 "computer_use_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ComputerUseCall>())?.let {
+                    return tryDeserialize(node, ComputerUseCall::class.javaObjectType)?.let {
                         AgentOutputItem(computerUseCall = it, _json = json)
                     } ?: AgentOutputItem(_json = json)
                 }
                 "computer_use_approval_request" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ComputerUseApprovalRequest>())?.let {
-                        AgentOutputItem(computerUseApprovalRequest = it, _json = json)
-                    } ?: AgentOutputItem(_json = json)
+                    return tryDeserialize(node, ComputerUseApprovalRequest::class.javaObjectType)
+                        ?.let { AgentOutputItem(computerUseApprovalRequest = it, _json = json) }
+                        ?: AgentOutputItem(_json = json)
                 }
                 "web_search_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentWebSearchCallItem>())?.let {
+                    return tryDeserialize(node, AgentWebSearchCallItem::class.javaObjectType)?.let {
                         AgentOutputItem(webSearchCall = it, _json = json)
                     } ?: AgentOutputItem(_json = json)
                 }
                 "command_execution" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentCommandExecutionItem>())?.let {
-                        AgentOutputItem(commandExecution = it, _json = json)
-                    } ?: AgentOutputItem(_json = json)
+                    return tryDeserialize(node, AgentCommandExecutionItem::class.javaObjectType)
+                        ?.let { AgentOutputItem(commandExecution = it, _json = json) }
+                        ?: AgentOutputItem(_json = json)
                 }
                 "create_subagent_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentCreateSubagentCallItem>())
+                    return tryDeserialize(node, AgentCreateSubagentCallItem::class.javaObjectType)
                         ?.let { AgentOutputItem(createSubagentCall = it, _json = json) }
                         ?: AgentOutputItem(_json = json)
                 }
                 "send_subagent_input_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentSendSubagentInputCallItem>())
+                    return tryDeserialize(
+                            node,
+                            AgentSendSubagentInputCallItem::class.javaObjectType,
+                        )
                         ?.let { AgentOutputItem(sendSubagentInputCall = it, _json = json) }
                         ?: AgentOutputItem(_json = json)
                 }
                 "resume_subagent_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentResumeSubagentCallItem>())
+                    return tryDeserialize(node, AgentResumeSubagentCallItem::class.javaObjectType)
                         ?.let { AgentOutputItem(resumeSubagentCall = it, _json = json) }
                         ?: AgentOutputItem(_json = json)
                 }
                 "wait_for_subagents_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentWaitForSubagentsCallItem>())
+                    return tryDeserialize(node, AgentWaitForSubagentsCallItem::class.javaObjectType)
                         ?.let { AgentOutputItem(waitForSubagentsCall = it, _json = json) }
                         ?: AgentOutputItem(_json = json)
                 }
                 "interrupt_subagent_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentInterruptSubagentCallItem>())
+                    return tryDeserialize(
+                            node,
+                            AgentInterruptSubagentCallItem::class.javaObjectType,
+                        )
                         ?.let { AgentOutputItem(interruptSubagentCall = it, _json = json) }
                         ?: AgentOutputItem(_json = json)
                 }
                 "close_subagent_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AgentCloseSubagentCallItem>())?.let {
-                        AgentOutputItem(closeSubagentCall = it, _json = json)
-                    } ?: AgentOutputItem(_json = json)
+                    return tryDeserialize(node, AgentCloseSubagentCallItem::class.javaObjectType)
+                        ?.let { AgentOutputItem(closeSubagentCall = it, _json = json) }
+                        ?: AgentOutputItem(_json = json)
                 }
             }
 

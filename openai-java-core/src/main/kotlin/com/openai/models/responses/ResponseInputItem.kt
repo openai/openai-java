@@ -139,8 +139,8 @@ private constructor(
     fun additionalTools(): Optional<AdditionalTools> = Optional.ofNullable(additionalTools)
 
     /**
-     * An update to the conversation's response configuration. Supply reasoning, text, or both. Each
-     * setting stays in effect until a later update replaces it.
+     * An update to the conversation's response configuration. Supply one or more of `reasoning`,
+     * `text`, and `tools`. Each setting stays in effect until a later update changes it.
      */
     fun configurationUpdate(): Optional<ResponseConfigurationUpdateItemParam> =
         Optional.ofNullable(configurationUpdate)
@@ -346,8 +346,8 @@ private constructor(
     fun asAdditionalTools(): AdditionalTools = additionalTools.getOrThrow("additionalTools")
 
     /**
-     * An update to the conversation's response configuration. Supply reasoning, text, or both. Each
-     * setting stays in effect until a later update replaces it.
+     * An update to the conversation's response configuration. Supply one or more of `reasoning`,
+     * `text`, and `tools`. Each setting stays in effect until a later update changes it.
      */
     fun asConfigurationUpdate(): ResponseConfigurationUpdateItemParam =
         configurationUpdate.getOrThrow("configurationUpdate")
@@ -510,151 +510,42 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitEasyInputMessage(easyInputMessage: EasyInputMessage) {
-                    easyInputMessage.validate()
-                }
-
-                override fun visitMessage(message: Message) {
-                    message.validate()
-                }
-
-                override fun visitResponseOutputMessage(
-                    responseOutputMessage: ResponseOutputMessage
-                ) {
-                    responseOutputMessage.validate()
-                }
-
-                override fun visitFileSearchCall(fileSearchCall: ResponseFileSearchToolCall) {
-                    fileSearchCall.validate()
-                }
-
-                override fun visitComputerCall(computerCall: ResponseComputerToolCall) {
-                    computerCall.validate()
-                }
-
-                override fun visitComputerCallOutput(computerCallOutput: ComputerCallOutput) {
-                    computerCallOutput.validate()
-                }
-
-                override fun visitWebSearchCall(webSearchCall: ResponseFunctionWebSearch) {
-                    webSearchCall.validate()
-                }
-
-                override fun visitFunctionCall(functionCall: ResponseFunctionToolCall) {
-                    functionCall.validate()
-                }
-
-                override fun visitFunctionCallOutput(functionCallOutput: FunctionCallOutput) {
-                    functionCallOutput.validate()
-                }
-
-                override fun visitToolSearchCall(toolSearchCall: ToolSearchCall) {
-                    toolSearchCall.validate()
-                }
-
-                override fun visitToolSearchOutput(
-                    toolSearchOutput: ResponseToolSearchOutputItemParam
-                ) {
-                    toolSearchOutput.validate()
-                }
-
-                override fun visitAdditionalTools(additionalTools: AdditionalTools) {
-                    additionalTools.validate()
-                }
-
-                override fun visitConfigurationUpdate(
-                    configurationUpdate: ResponseConfigurationUpdateItemParam
-                ) {
-                    configurationUpdate.validate()
-                }
-
-                override fun visitReasoning(reasoning: ResponseReasoningItem) {
-                    reasoning.validate()
-                }
-
-                override fun visitCompaction(compaction: ResponseCompactionItemParam) {
-                    compaction.validate()
-                }
-
-                override fun visitImageGenerationCall(imageGenerationCall: ImageGenerationCall) {
-                    imageGenerationCall.validate()
-                }
-
-                override fun visitCodeInterpreterCall(
-                    codeInterpreterCall: ResponseCodeInterpreterToolCall
-                ) {
-                    codeInterpreterCall.validate()
-                }
-
-                override fun visitLocalShellCall(localShellCall: LocalShellCall) {
-                    localShellCall.validate()
-                }
-
-                override fun visitLocalShellCallOutput(localShellCallOutput: LocalShellCallOutput) {
-                    localShellCallOutput.validate()
-                }
-
-                override fun visitShellCall(shellCall: ShellCall) {
-                    shellCall.validate()
-                }
-
-                override fun visitShellCallOutput(shellCallOutput: ShellCallOutput) {
-                    shellCallOutput.validate()
-                }
-
-                override fun visitApplyPatchCall(applyPatchCall: ApplyPatchCall) {
-                    applyPatchCall.validate()
-                }
-
-                override fun visitApplyPatchCallOutput(applyPatchCallOutput: ApplyPatchCallOutput) {
-                    applyPatchCallOutput.validate()
-                }
-
-                override fun visitMcpListTools(mcpListTools: McpListTools) {
-                    mcpListTools.validate()
-                }
-
-                override fun visitMcpApprovalRequest(mcpApprovalRequest: McpApprovalRequest) {
-                    mcpApprovalRequest.validate()
-                }
-
-                override fun visitMcpApprovalResponse(mcpApprovalResponse: McpApprovalResponse) {
-                    mcpApprovalResponse.validate()
-                }
-
-                override fun visitMcpCall(mcpCall: McpCall) {
-                    mcpCall.validate()
-                }
-
-                override fun visitCustomToolCallOutput(
-                    customToolCallOutput: ResponseCustomToolCallOutput
-                ) {
-                    customToolCallOutput.validate()
-                }
-
-                override fun visitCustomToolCall(customToolCall: ResponseCustomToolCall) {
-                    customToolCall.validate()
-                }
-
-                override fun visitCompactionTrigger(compactionTrigger: CompactionTrigger) {
-                    compactionTrigger.validate()
-                }
-
-                override fun visitItemReference(itemReference: ItemReference) {
-                    itemReference.validate()
-                }
-
-                override fun visitProgram(program: Program) {
-                    program.validate()
-                }
-
-                override fun visitProgramOutput(programOutput: ProgramOutput) {
-                    programOutput.validate()
-                }
-            }
-        )
+        when {
+            easyInputMessage != null -> easyInputMessage.validate()
+            message != null -> message.validate()
+            responseOutputMessage != null -> responseOutputMessage.validate()
+            fileSearchCall != null -> fileSearchCall.validate()
+            computerCall != null -> computerCall.validate()
+            computerCallOutput != null -> computerCallOutput.validate()
+            webSearchCall != null -> webSearchCall.validate()
+            functionCall != null -> functionCall.validate()
+            functionCallOutput != null -> functionCallOutput.validate()
+            toolSearchCall != null -> toolSearchCall.validate()
+            toolSearchOutput != null -> toolSearchOutput.validate()
+            additionalTools != null -> additionalTools.validate()
+            configurationUpdate != null -> configurationUpdate.validate()
+            reasoning != null -> reasoning.validate()
+            compaction != null -> compaction.validate()
+            imageGenerationCall != null -> imageGenerationCall.validate()
+            codeInterpreterCall != null -> codeInterpreterCall.validate()
+            localShellCall != null -> localShellCall.validate()
+            localShellCallOutput != null -> localShellCallOutput.validate()
+            shellCall != null -> shellCall.validate()
+            shellCallOutput != null -> shellCallOutput.validate()
+            applyPatchCall != null -> applyPatchCall.validate()
+            applyPatchCallOutput != null -> applyPatchCallOutput.validate()
+            mcpListTools != null -> mcpListTools.validate()
+            mcpApprovalRequest != null -> mcpApprovalRequest.validate()
+            mcpApprovalResponse != null -> mcpApprovalResponse.validate()
+            mcpCall != null -> mcpCall.validate()
+            customToolCallOutput != null -> customToolCallOutput.validate()
+            customToolCall != null -> customToolCall.validate()
+            compactionTrigger != null -> compactionTrigger.validate()
+            itemReference != null -> itemReference.validate()
+            program != null -> program.validate()
+            programOutput != null -> programOutput.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ResponseInputItem")
+        }
         validated = true
     }
 
@@ -673,109 +564,42 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitEasyInputMessage(easyInputMessage: EasyInputMessage) =
-                    easyInputMessage.validity()
-
-                override fun visitMessage(message: Message) = message.validity()
-
-                override fun visitResponseOutputMessage(
-                    responseOutputMessage: ResponseOutputMessage
-                ) = responseOutputMessage.validity()
-
-                override fun visitFileSearchCall(fileSearchCall: ResponseFileSearchToolCall) =
-                    fileSearchCall.validity()
-
-                override fun visitComputerCall(computerCall: ResponseComputerToolCall) =
-                    computerCall.validity()
-
-                override fun visitComputerCallOutput(computerCallOutput: ComputerCallOutput) =
-                    computerCallOutput.validity()
-
-                override fun visitWebSearchCall(webSearchCall: ResponseFunctionWebSearch) =
-                    webSearchCall.validity()
-
-                override fun visitFunctionCall(functionCall: ResponseFunctionToolCall) =
-                    functionCall.validity()
-
-                override fun visitFunctionCallOutput(functionCallOutput: FunctionCallOutput) =
-                    functionCallOutput.validity()
-
-                override fun visitToolSearchCall(toolSearchCall: ToolSearchCall) =
-                    toolSearchCall.validity()
-
-                override fun visitToolSearchOutput(
-                    toolSearchOutput: ResponseToolSearchOutputItemParam
-                ) = toolSearchOutput.validity()
-
-                override fun visitAdditionalTools(additionalTools: AdditionalTools) =
-                    additionalTools.validity()
-
-                override fun visitConfigurationUpdate(
-                    configurationUpdate: ResponseConfigurationUpdateItemParam
-                ) = configurationUpdate.validity()
-
-                override fun visitReasoning(reasoning: ResponseReasoningItem) = reasoning.validity()
-
-                override fun visitCompaction(compaction: ResponseCompactionItemParam) =
-                    compaction.validity()
-
-                override fun visitImageGenerationCall(imageGenerationCall: ImageGenerationCall) =
-                    imageGenerationCall.validity()
-
-                override fun visitCodeInterpreterCall(
-                    codeInterpreterCall: ResponseCodeInterpreterToolCall
-                ) = codeInterpreterCall.validity()
-
-                override fun visitLocalShellCall(localShellCall: LocalShellCall) =
-                    localShellCall.validity()
-
-                override fun visitLocalShellCallOutput(localShellCallOutput: LocalShellCallOutput) =
-                    localShellCallOutput.validity()
-
-                override fun visitShellCall(shellCall: ShellCall) = shellCall.validity()
-
-                override fun visitShellCallOutput(shellCallOutput: ShellCallOutput) =
-                    shellCallOutput.validity()
-
-                override fun visitApplyPatchCall(applyPatchCall: ApplyPatchCall) =
-                    applyPatchCall.validity()
-
-                override fun visitApplyPatchCallOutput(applyPatchCallOutput: ApplyPatchCallOutput) =
-                    applyPatchCallOutput.validity()
-
-                override fun visitMcpListTools(mcpListTools: McpListTools) = mcpListTools.validity()
-
-                override fun visitMcpApprovalRequest(mcpApprovalRequest: McpApprovalRequest) =
-                    mcpApprovalRequest.validity()
-
-                override fun visitMcpApprovalResponse(mcpApprovalResponse: McpApprovalResponse) =
-                    mcpApprovalResponse.validity()
-
-                override fun visitMcpCall(mcpCall: McpCall) = mcpCall.validity()
-
-                override fun visitCustomToolCallOutput(
-                    customToolCallOutput: ResponseCustomToolCallOutput
-                ) = customToolCallOutput.validity()
-
-                override fun visitCustomToolCall(customToolCall: ResponseCustomToolCall) =
-                    customToolCall.validity()
-
-                override fun visitCompactionTrigger(compactionTrigger: CompactionTrigger) =
-                    compactionTrigger.validity()
-
-                override fun visitItemReference(itemReference: ItemReference) =
-                    itemReference.validity()
-
-                override fun visitProgram(program: Program) = program.validity()
-
-                override fun visitProgramOutput(programOutput: ProgramOutput) =
-                    programOutput.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            easyInputMessage != null -> easyInputMessage.validity()
+            message != null -> message.validity()
+            responseOutputMessage != null -> responseOutputMessage.validity()
+            fileSearchCall != null -> fileSearchCall.validity()
+            computerCall != null -> computerCall.validity()
+            computerCallOutput != null -> computerCallOutput.validity()
+            webSearchCall != null -> webSearchCall.validity()
+            functionCall != null -> functionCall.validity()
+            functionCallOutput != null -> functionCallOutput.validity()
+            toolSearchCall != null -> toolSearchCall.validity()
+            toolSearchOutput != null -> toolSearchOutput.validity()
+            additionalTools != null -> additionalTools.validity()
+            configurationUpdate != null -> configurationUpdate.validity()
+            reasoning != null -> reasoning.validity()
+            compaction != null -> compaction.validity()
+            imageGenerationCall != null -> imageGenerationCall.validity()
+            codeInterpreterCall != null -> codeInterpreterCall.validity()
+            localShellCall != null -> localShellCall.validity()
+            localShellCallOutput != null -> localShellCallOutput.validity()
+            shellCall != null -> shellCall.validity()
+            shellCallOutput != null -> shellCallOutput.validity()
+            applyPatchCall != null -> applyPatchCall.validity()
+            applyPatchCallOutput != null -> applyPatchCallOutput.validity()
+            mcpListTools != null -> mcpListTools.validity()
+            mcpApprovalRequest != null -> mcpApprovalRequest.validity()
+            mcpApprovalResponse != null -> mcpApprovalResponse.validity()
+            mcpCall != null -> mcpCall.validity()
+            customToolCallOutput != null -> customToolCallOutput.validity()
+            customToolCall != null -> customToolCall.validity()
+            compactionTrigger != null -> compactionTrigger.validity()
+            itemReference != null -> itemReference.validity()
+            program != null -> program.validity()
+            programOutput != null -> programOutput.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -1059,8 +883,9 @@ private constructor(
             ResponseInputItem(additionalTools = additionalTools)
 
         /**
-         * An update to the conversation's response configuration. Supply reasoning, text, or both.
-         * Each setting stays in effect until a later update replaces it.
+         * An update to the conversation's response configuration. Supply one or more of
+         * `reasoning`, `text`, and `tools`. Each setting stays in effect until a later update
+         * changes it.
          */
         @JvmStatic
         fun ofConfigurationUpdate(configurationUpdate: ResponseConfigurationUpdateItemParam) =
@@ -1260,8 +1085,9 @@ private constructor(
             unknown(JsonValue.from(additionalTools))
 
         /**
-         * An update to the conversation's response configuration. Supply reasoning, text, or both.
-         * Each setting stays in effect until a later update replaces it.
+         * An update to the conversation's response configuration. Supply one or more of
+         * `reasoning`, `text`, and `tools`. Each setting stays in effect until a later update
+         * changes it.
          */
         fun visitConfigurationUpdate(configurationUpdate: ResponseConfigurationUpdateItemParam): T =
             unknown(JsonValue.from(configurationUpdate))
@@ -1376,15 +1202,16 @@ private constructor(
                 "message" -> {
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<EasyInputMessage>())?.let {
+                                tryDeserialize(node, EasyInputMessage::class.javaObjectType)?.let {
                                     ResponseInputItem(easyInputMessage = it, _json = json)
                                 },
-                                tryDeserialize(node, jacksonTypeRef<Message>())?.let {
+                                tryDeserialize(node, Message::class.javaObjectType)?.let {
                                     ResponseInputItem(message = it, _json = json)
                                 },
-                                tryDeserialize(node, jacksonTypeRef<ResponseOutputMessage>())?.let {
-                                    ResponseInputItem(responseOutputMessage = it, _json = json)
-                                },
+                                tryDeserialize(node, ResponseOutputMessage::class.javaObjectType)
+                                    ?.let {
+                                        ResponseInputItem(responseOutputMessage = it, _json = json)
+                                    },
                             )
                             .filterNotNull()
                             .allMaxBy { it.validity() }
@@ -1401,155 +1228,161 @@ private constructor(
                     }
                 }
                 "file_search_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseFileSearchToolCall>())?.let {
-                        ResponseInputItem(fileSearchCall = it, _json = json)
-                    } ?: ResponseInputItem(_json = json)
+                    return tryDeserialize(node, ResponseFileSearchToolCall::class.javaObjectType)
+                        ?.let { ResponseInputItem(fileSearchCall = it, _json = json) }
+                        ?: ResponseInputItem(_json = json)
                 }
                 "computer_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseComputerToolCall>())?.let {
-                        ResponseInputItem(computerCall = it, _json = json)
-                    } ?: ResponseInputItem(_json = json)
+                    return tryDeserialize(node, ResponseComputerToolCall::class.javaObjectType)
+                        ?.let { ResponseInputItem(computerCall = it, _json = json) }
+                        ?: ResponseInputItem(_json = json)
                 }
                 "computer_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ComputerCallOutput>())?.let {
+                    return tryDeserialize(node, ComputerCallOutput::class.javaObjectType)?.let {
                         ResponseInputItem(computerCallOutput = it, _json = json)
                     } ?: ResponseInputItem(_json = json)
                 }
                 "web_search_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseFunctionWebSearch>())?.let {
-                        ResponseInputItem(webSearchCall = it, _json = json)
-                    } ?: ResponseInputItem(_json = json)
+                    return tryDeserialize(node, ResponseFunctionWebSearch::class.javaObjectType)
+                        ?.let { ResponseInputItem(webSearchCall = it, _json = json) }
+                        ?: ResponseInputItem(_json = json)
                 }
                 "function_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseFunctionToolCall>())?.let {
-                        ResponseInputItem(functionCall = it, _json = json)
-                    } ?: ResponseInputItem(_json = json)
+                    return tryDeserialize(node, ResponseFunctionToolCall::class.javaObjectType)
+                        ?.let { ResponseInputItem(functionCall = it, _json = json) }
+                        ?: ResponseInputItem(_json = json)
                 }
                 "function_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<FunctionCallOutput>())?.let {
+                    return tryDeserialize(node, FunctionCallOutput::class.javaObjectType)?.let {
                         ResponseInputItem(functionCallOutput = it, _json = json)
                     } ?: ResponseInputItem(_json = json)
                 }
                 "tool_search_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ToolSearchCall>())?.let {
+                    return tryDeserialize(node, ToolSearchCall::class.javaObjectType)?.let {
                         ResponseInputItem(toolSearchCall = it, _json = json)
                     } ?: ResponseInputItem(_json = json)
                 }
                 "tool_search_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseToolSearchOutputItemParam>())
+                    return tryDeserialize(
+                            node,
+                            ResponseToolSearchOutputItemParam::class.javaObjectType,
+                        )
                         ?.let { ResponseInputItem(toolSearchOutput = it, _json = json) }
                         ?: ResponseInputItem(_json = json)
                 }
                 "additional_tools" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AdditionalTools>())?.let {
+                    return tryDeserialize(node, AdditionalTools::class.javaObjectType)?.let {
                         ResponseInputItem(additionalTools = it, _json = json)
                     } ?: ResponseInputItem(_json = json)
                 }
                 "configuration_update" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ResponseConfigurationUpdateItemParam>(),
+                            ResponseConfigurationUpdateItemParam::class.javaObjectType,
                         )
                         ?.let { ResponseInputItem(configurationUpdate = it, _json = json) }
                         ?: ResponseInputItem(_json = json)
                 }
                 "reasoning" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseReasoningItem>())?.let {
+                    return tryDeserialize(node, ResponseReasoningItem::class.javaObjectType)?.let {
                         ResponseInputItem(reasoning = it, _json = json)
                     } ?: ResponseInputItem(_json = json)
                 }
                 "compaction" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseCompactionItemParam>())
+                    return tryDeserialize(node, ResponseCompactionItemParam::class.javaObjectType)
                         ?.let { ResponseInputItem(compaction = it, _json = json) }
                         ?: ResponseInputItem(_json = json)
                 }
                 "image_generation_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ImageGenerationCall>())?.let {
+                    return tryDeserialize(node, ImageGenerationCall::class.javaObjectType)?.let {
                         ResponseInputItem(imageGenerationCall = it, _json = json)
                     } ?: ResponseInputItem(_json = json)
                 }
                 "code_interpreter_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseCodeInterpreterToolCall>())
+                    return tryDeserialize(
+                            node,
+                            ResponseCodeInterpreterToolCall::class.javaObjectType,
+                        )
                         ?.let { ResponseInputItem(codeInterpreterCall = it, _json = json) }
                         ?: ResponseInputItem(_json = json)
                 }
                 "local_shell_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<LocalShellCall>())?.let {
+                    return tryDeserialize(node, LocalShellCall::class.javaObjectType)?.let {
                         ResponseInputItem(localShellCall = it, _json = json)
                     } ?: ResponseInputItem(_json = json)
                 }
                 "local_shell_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<LocalShellCallOutput>())?.let {
+                    return tryDeserialize(node, LocalShellCallOutput::class.javaObjectType)?.let {
                         ResponseInputItem(localShellCallOutput = it, _json = json)
                     } ?: ResponseInputItem(_json = json)
                 }
                 "shell_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ShellCall>())?.let {
+                    return tryDeserialize(node, ShellCall::class.javaObjectType)?.let {
                         ResponseInputItem(shellCall = it, _json = json)
                     } ?: ResponseInputItem(_json = json)
                 }
                 "shell_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ShellCallOutput>())?.let {
+                    return tryDeserialize(node, ShellCallOutput::class.javaObjectType)?.let {
                         ResponseInputItem(shellCallOutput = it, _json = json)
                     } ?: ResponseInputItem(_json = json)
                 }
                 "apply_patch_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ApplyPatchCall>())?.let {
+                    return tryDeserialize(node, ApplyPatchCall::class.javaObjectType)?.let {
                         ResponseInputItem(applyPatchCall = it, _json = json)
                     } ?: ResponseInputItem(_json = json)
                 }
                 "apply_patch_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ApplyPatchCallOutput>())?.let {
+                    return tryDeserialize(node, ApplyPatchCallOutput::class.javaObjectType)?.let {
                         ResponseInputItem(applyPatchCallOutput = it, _json = json)
                     } ?: ResponseInputItem(_json = json)
                 }
                 "mcp_list_tools" -> {
-                    return tryDeserialize(node, jacksonTypeRef<McpListTools>())?.let {
+                    return tryDeserialize(node, McpListTools::class.javaObjectType)?.let {
                         ResponseInputItem(mcpListTools = it, _json = json)
                     } ?: ResponseInputItem(_json = json)
                 }
                 "mcp_approval_request" -> {
-                    return tryDeserialize(node, jacksonTypeRef<McpApprovalRequest>())?.let {
+                    return tryDeserialize(node, McpApprovalRequest::class.javaObjectType)?.let {
                         ResponseInputItem(mcpApprovalRequest = it, _json = json)
                     } ?: ResponseInputItem(_json = json)
                 }
                 "mcp_approval_response" -> {
-                    return tryDeserialize(node, jacksonTypeRef<McpApprovalResponse>())?.let {
+                    return tryDeserialize(node, McpApprovalResponse::class.javaObjectType)?.let {
                         ResponseInputItem(mcpApprovalResponse = it, _json = json)
                     } ?: ResponseInputItem(_json = json)
                 }
                 "mcp_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<McpCall>())?.let {
+                    return tryDeserialize(node, McpCall::class.javaObjectType)?.let {
                         ResponseInputItem(mcpCall = it, _json = json)
                     } ?: ResponseInputItem(_json = json)
                 }
                 "custom_tool_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseCustomToolCallOutput>())
+                    return tryDeserialize(node, ResponseCustomToolCallOutput::class.javaObjectType)
                         ?.let { ResponseInputItem(customToolCallOutput = it, _json = json) }
                         ?: ResponseInputItem(_json = json)
                 }
                 "custom_tool_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseCustomToolCall>())?.let {
+                    return tryDeserialize(node, ResponseCustomToolCall::class.javaObjectType)?.let {
                         ResponseInputItem(customToolCall = it, _json = json)
                     } ?: ResponseInputItem(_json = json)
                 }
                 "compaction_trigger" -> {
-                    return tryDeserialize(node, jacksonTypeRef<CompactionTrigger>())?.let {
+                    return tryDeserialize(node, CompactionTrigger::class.javaObjectType)?.let {
                         ResponseInputItem(compactionTrigger = it, _json = json)
                     } ?: ResponseInputItem(_json = json)
                 }
                 "item_reference" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ItemReference>())?.let {
+                    return tryDeserialize(node, ItemReference::class.javaObjectType)?.let {
                         ResponseInputItem(itemReference = it, _json = json)
                     } ?: ResponseInputItem(_json = json)
                 }
                 "program" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Program>())?.let {
+                    return tryDeserialize(node, Program::class.javaObjectType)?.let {
                         ResponseInputItem(program = it, _json = json)
                     } ?: ResponseInputItem(_json = json)
                 }
                 "program_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ProgramOutput>())?.let {
+                    return tryDeserialize(node, ProgramOutput::class.javaObjectType)?.let {
                         ResponseInputItem(programOutput = it, _json = json)
                     } ?: ResponseInputItem(_json = json)
                 }
@@ -1557,13 +1390,13 @@ private constructor(
 
             if (node.isObject && !node.hasNonNull("type")) {
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<EasyInputMessage>())
+                        tryDeserialize(node, EasyInputMessage::class.javaObjectType)
                             ?.takeIf { it.isValid() }
                             ?.let { ResponseInputItem(easyInputMessage = it, _json = json) },
-                        tryDeserialize(node, jacksonTypeRef<Message>())
+                        tryDeserialize(node, Message::class.javaObjectType)
                             ?.takeIf { it.isValid() }
                             ?.let { ResponseInputItem(message = it, _json = json) },
-                        tryDeserialize(node, jacksonTypeRef<ItemReference>())
+                        tryDeserialize(node, ItemReference::class.javaObjectType)
                             ?.takeIf { it.isValid() }
                             ?.let { ResponseInputItem(itemReference = it, _json = json) },
                     )
@@ -3431,8 +3264,12 @@ private constructor(
         ) : this(output, type, id, callId, caller, name, namespace, status, mutableMapOf())
 
         /**
-         * Text, image, or file output of the function tool call. The schema requires this property.
-         * Returns empty if the JSON property is missing or null.
+         * Tool output can mix text, images, files, and audio. Each audio part requires either an
+         * uploaded file ID in `file_id` or a base64 data URL in `audio_url`, never both. Submit
+         * tool audio when creating a response over HTTP or WebSocket (`response.create`), counting
+         * input tokens, or compacting. `response.steer` and direct Conversations writes do not
+         * support tool audio. The schema requires this property. Returns empty if the JSON property
+         * is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -3676,7 +3513,13 @@ private constructor(
                 additionalProperties = functionCallOutput.additionalProperties.toMutableMap()
             }
 
-            /** Text, image, or file output of the function tool call. */
+            /**
+             * Tool output can mix text, images, files, and audio. Each audio part requires either
+             * an uploaded file ID in `file_id` or a base64 data URL in `audio_url`, never both.
+             * Submit tool audio when creating a response over HTTP or WebSocket
+             * (`response.create`), counting input tokens, or compacting. `response.steer` and
+             * direct Conversations writes do not support tool audio.
+             */
             fun output(output: Output) = output(JsonField.of(output))
 
             /**
@@ -3931,7 +3774,13 @@ private constructor(
                 (if (namespace.asKnown().isPresent) 1 else 0) +
                 (status.asKnown().getOrNull()?.validity() ?: 0)
 
-        /** Text, image, or file output of the function tool call. */
+        /**
+         * Tool output can mix text, images, files, and audio. Each audio part requires either an
+         * uploaded file ID in `file_id` or a base64 data URL in `audio_url`, never both. Submit
+         * tool audio when creating a response over HTTP or WebSocket (`response.create`), counting
+         * input tokens, or compacting. `response.steer` and direct Conversations writes do not
+         * support tool audio.
+         */
         @JsonDeserialize(using = Output.Deserializer::class)
         @JsonSerialize(using = Output.Serializer::class)
         class Output
@@ -3945,7 +3794,13 @@ private constructor(
             /** A JSON string of the output of the function tool call. */
             fun string(): Optional<String> = Optional.ofNullable(string)
 
-            /** An array of content outputs (text, image, file) for the function tool call. */
+            /**
+             * Tool output can mix text, images, files, and audio. Each audio part requires either
+             * an uploaded file ID in `file_id` or a base64 data URL in `audio_url`, never both.
+             * Submit tool audio when creating a response over HTTP or WebSocket
+             * (`response.create`), counting input tokens, or compacting. `response.steer` and
+             * direct Conversations writes do not support tool audio.
+             */
             fun responseFunctionCallOutputItemList():
                 Optional<List<ResponseFunctionCallOutputItem>> =
                 Optional.ofNullable(responseFunctionCallOutputItemList)
@@ -3958,7 +3813,13 @@ private constructor(
             /** A JSON string of the output of the function tool call. */
             fun asString(): String = string.getOrThrow("string")
 
-            /** An array of content outputs (text, image, file) for the function tool call. */
+            /**
+             * Tool output can mix text, images, files, and audio. Each audio part requires either
+             * an uploaded file ID in `file_id` or a base64 data URL in `audio_url`, never both.
+             * Submit tool audio when creating a response over HTTP or WebSocket
+             * (`response.create`), counting input tokens, or compacting. `response.steer` and
+             * direct Conversations writes do not support tool audio.
+             */
             fun asResponseFunctionCallOutputItemList(): List<ResponseFunctionCallOutputItem> =
                 responseFunctionCallOutputItemList.getOrThrow("responseFunctionCallOutputItemList")
 
@@ -4096,7 +3957,13 @@ private constructor(
                 /** A JSON string of the output of the function tool call. */
                 @JvmStatic fun ofString(string: String) = Output(string = string)
 
-                /** An array of content outputs (text, image, file) for the function tool call. */
+                /**
+                 * Tool output can mix text, images, files, and audio. Each audio part requires
+                 * either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+                 * never both. Submit tool audio when creating a response over HTTP or WebSocket
+                 * (`response.create`), counting input tokens, or compacting. `response.steer` and
+                 * direct Conversations writes do not support tool audio.
+                 */
                 @JvmStatic
                 fun ofResponseFunctionCallOutputItemList(
                     responseFunctionCallOutputItemList: List<ResponseFunctionCallOutputItem>
@@ -4115,7 +3982,13 @@ private constructor(
                 /** A JSON string of the output of the function tool call. */
                 fun visitString(string: String): T = unknown(JsonValue.from(string))
 
-                /** An array of content outputs (text, image, file) for the function tool call. */
+                /**
+                 * Tool output can mix text, images, files, and audio. Each audio part requires
+                 * either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+                 * never both. Submit tool audio when creating a response over HTTP or WebSocket
+                 * (`response.create`), counting input tokens, or compacting. `response.steer` and
+                 * direct Conversations writes do not support tool audio.
+                 */
                 fun visitResponseFunctionCallOutputItemList(
                     responseFunctionCallOutputItemList: List<ResponseFunctionCallOutputItem>
                 ): T = unknown(JsonValue.from(responseFunctionCallOutputItemList))
@@ -4144,7 +4017,7 @@ private constructor(
 
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                tryDeserialize(node, String::class.javaObjectType)?.let {
                                     Output(string = it, _json = json)
                                 },
                                 tryDeserialize(
@@ -4384,12 +4257,12 @@ private constructor(
 
                     when (type) {
                         "direct" -> {
-                            return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            return tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { Caller(direct = it, _json = json) }
                                 ?.takeIf { it.isValid() } ?: Caller(_json = json)
                         }
                         "program" -> {
-                            return tryDeserialize(node, jacksonTypeRef<Program>())?.let {
+                            return tryDeserialize(node, Program::class.javaObjectType)?.let {
                                 Caller(program = it, _json = json)
                             } ?: Caller(_json = json)
                         }
@@ -11577,12 +11450,12 @@ private constructor(
 
                     when (type) {
                         "direct" -> {
-                            return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            return tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { Caller(direct = it, _json = json) }
                                 ?.takeIf { it.isValid() } ?: Caller(_json = json)
                         }
                         "program" -> {
-                            return tryDeserialize(node, jacksonTypeRef<Program>())?.let {
+                            return tryDeserialize(node, Program::class.javaObjectType)?.let {
                                 Caller(program = it, _json = json)
                             } ?: Caller(_json = json)
                         }
@@ -11941,19 +11814,11 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitLocal(local: LocalEnvironment) {
-                            local.validate()
-                        }
-
-                        override fun visitContainerReference(
-                            containerReference: ContainerReference
-                        ) {
-                            containerReference.validate()
-                        }
-                    }
-                )
+                when {
+                    local != null -> local.validate()
+                    containerReference != null -> containerReference.validate()
+                    else -> throw OpenAIInvalidDataException("Unknown Environment")
+                }
                 validated = true
             }
 
@@ -11973,17 +11838,11 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitLocal(local: LocalEnvironment) = local.validity()
-
-                        override fun visitContainerReference(
-                            containerReference: ContainerReference
-                        ) = containerReference.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    local != null -> local.validity()
+                    containerReference != null -> containerReference.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -12054,14 +11913,14 @@ private constructor(
 
                     when (type) {
                         "local" -> {
-                            return tryDeserialize(node, jacksonTypeRef<LocalEnvironment>())?.let {
-                                Environment(local = it, _json = json)
-                            } ?: Environment(_json = json)
+                            return tryDeserialize(node, LocalEnvironment::class.javaObjectType)
+                                ?.let { Environment(local = it, _json = json) }
+                                ?: Environment(_json = json)
                         }
                         "container_reference" -> {
-                            return tryDeserialize(node, jacksonTypeRef<ContainerReference>())?.let {
-                                Environment(containerReference = it, _json = json)
-                            } ?: Environment(_json = json)
+                            return tryDeserialize(node, ContainerReference::class.javaObjectType)
+                                ?.let { Environment(containerReference = it, _json = json) }
+                                ?: Environment(_json = json)
                         }
                     }
 
@@ -12974,12 +12833,12 @@ private constructor(
 
                     when (type) {
                         "direct" -> {
-                            return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            return tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { Caller(direct = it, _json = json) }
                                 ?.takeIf { it.isValid() } ?: Caller(_json = json)
                         }
                         "program" -> {
-                            return tryDeserialize(node, jacksonTypeRef<Program>())?.let {
+                            return tryDeserialize(node, Program::class.javaObjectType)?.let {
                                 Caller(program = it, _json = json)
                             } ?: Caller(_json = json)
                         }
@@ -13973,21 +13832,12 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitCreateFile(createFile: CreateFile) {
-                            createFile.validate()
-                        }
-
-                        override fun visitDeleteFile(deleteFile: DeleteFile) {
-                            deleteFile.validate()
-                        }
-
-                        override fun visitUpdateFile(updateFile: UpdateFile) {
-                            updateFile.validate()
-                        }
-                    }
-                )
+                when {
+                    createFile != null -> createFile.validate()
+                    deleteFile != null -> deleteFile.validate()
+                    updateFile != null -> updateFile.validate()
+                    else -> throw OpenAIInvalidDataException("Unknown Operation")
+                }
                 validated = true
             }
 
@@ -14007,17 +13857,12 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitCreateFile(createFile: CreateFile) = createFile.validity()
-
-                        override fun visitDeleteFile(deleteFile: DeleteFile) = deleteFile.validity()
-
-                        override fun visitUpdateFile(updateFile: UpdateFile) = updateFile.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    createFile != null -> createFile.validity()
+                    deleteFile != null -> deleteFile.validity()
+                    updateFile != null -> updateFile.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -14103,17 +13948,17 @@ private constructor(
 
                     when (type) {
                         "create_file" -> {
-                            return tryDeserialize(node, jacksonTypeRef<CreateFile>())?.let {
+                            return tryDeserialize(node, CreateFile::class.javaObjectType)?.let {
                                 Operation(createFile = it, _json = json)
                             } ?: Operation(_json = json)
                         }
                         "delete_file" -> {
-                            return tryDeserialize(node, jacksonTypeRef<DeleteFile>())?.let {
+                            return tryDeserialize(node, DeleteFile::class.javaObjectType)?.let {
                                 Operation(deleteFile = it, _json = json)
                             } ?: Operation(_json = json)
                         }
                         "update_file" -> {
-                            return tryDeserialize(node, jacksonTypeRef<UpdateFile>())?.let {
+                            return tryDeserialize(node, UpdateFile::class.javaObjectType)?.let {
                                 Operation(updateFile = it, _json = json)
                             } ?: Operation(_json = json)
                         }
@@ -15315,12 +15160,12 @@ private constructor(
 
                     when (type) {
                         "direct" -> {
-                            return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            return tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { Caller(direct = it, _json = json) }
                                 ?.takeIf { it.isValid() } ?: Caller(_json = json)
                         }
                         "program" -> {
-                            return tryDeserialize(node, jacksonTypeRef<Program>())?.let {
+                            return tryDeserialize(node, Program::class.javaObjectType)?.let {
                                 Caller(program = it, _json = json)
                             } ?: Caller(_json = json)
                         }
@@ -16375,12 +16220,12 @@ private constructor(
 
                     when (type) {
                         "direct" -> {
-                            return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            return tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { Caller(direct = it, _json = json) }
                                 ?.takeIf { it.isValid() } ?: Caller(_json = json)
                         }
                         "program" -> {
-                            return tryDeserialize(node, jacksonTypeRef<Program>())?.let {
+                            return tryDeserialize(node, Program::class.javaObjectType)?.let {
                                 Caller(program = it, _json = json)
                             } ?: Caller(_json = json)
                         }

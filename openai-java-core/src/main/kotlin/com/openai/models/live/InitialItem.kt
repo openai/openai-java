@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -122,21 +121,12 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitDeveloper(developer: Developer) {
-                    developer.validate()
-                }
-
-                override fun visitUser(user: User) {
-                    user.validate()
-                }
-
-                override fun visitAssistant(assistant: Assistant) {
-                    assistant.validate()
-                }
-            }
-        )
+        when {
+            developer != null -> developer.validate()
+            user != null -> user.validate()
+            assistant != null -> assistant.validate()
+            else -> throw OpenAIInvalidDataException("Unknown InitialItem")
+        }
         validated = true
     }
 
@@ -155,17 +145,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitDeveloper(developer: Developer) = developer.validity()
-
-                override fun visitUser(user: User) = user.validity()
-
-                override fun visitAssistant(assistant: Assistant) = assistant.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            developer != null -> developer.validity()
+            user != null -> user.validity()
+            assistant != null -> assistant.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -242,17 +227,17 @@ private constructor(
 
             when (role) {
                 "developer" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Developer>())?.let {
+                    return tryDeserialize(node, Developer::class.javaObjectType)?.let {
                         InitialItem(developer = it, _json = json)
                     } ?: InitialItem(_json = json)
                 }
                 "user" -> {
-                    return tryDeserialize(node, jacksonTypeRef<User>())?.let {
+                    return tryDeserialize(node, User::class.javaObjectType)?.let {
                         InitialItem(user = it, _json = json)
                     } ?: InitialItem(_json = json)
                 }
                 "assistant" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Assistant>())?.let {
+                    return tryDeserialize(node, Assistant::class.javaObjectType)?.let {
                         InitialItem(assistant = it, _json = json)
                     } ?: InitialItem(_json = json)
                 }
@@ -2897,17 +2882,11 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitText(text: Text) {
-                            text.validate()
-                        }
-
-                        override fun visitOutputText(outputText: OutputText) {
-                            outputText.validate()
-                        }
-                    }
-                )
+                when {
+                    text != null -> text.validate()
+                    outputText != null -> outputText.validate()
+                    else -> throw OpenAIInvalidDataException("Unknown Content")
+                }
                 validated = true
             }
 
@@ -2927,15 +2906,11 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitText(text: Text) = text.validity()
-
-                        override fun visitOutputText(outputText: OutputText) = outputText.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    text != null -> text.validity()
+                    outputText != null -> outputText.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -3013,12 +2988,12 @@ private constructor(
 
                     when (type) {
                         "text" -> {
-                            return tryDeserialize(node, jacksonTypeRef<Text>())?.let {
+                            return tryDeserialize(node, Text::class.javaObjectType)?.let {
                                 Content(text = it, _json = json)
                             } ?: Content(_json = json)
                         }
                         "output_text" -> {
-                            return tryDeserialize(node, jacksonTypeRef<OutputText>())?.let {
+                            return tryDeserialize(node, OutputText::class.javaObjectType)?.let {
                                 Content(outputText = it, _json = json)
                             } ?: Content(_json = json)
                         }

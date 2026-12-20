@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -31,7 +30,7 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * A configuration update for subsequent responses. Each setting stays in effect until a later
- * update replaces that setting.
+ * update changes it.
  */
 class BetaResponseConfigurationUpdateItem
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -41,6 +40,7 @@ private constructor(
     private val agent: JsonField<Agent>,
     private val reasoning: JsonField<Reasoning>,
     private val text: JsonField<Text>,
+    private val tools: JsonField<BetaToolUpdate>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -53,7 +53,8 @@ private constructor(
         @ExcludeMissing
         reasoning: JsonField<Reasoning> = JsonMissing.of(),
         @JsonProperty("text") @ExcludeMissing text: JsonField<Text> = JsonMissing.of(),
-    ) : this(id, type, agent, reasoning, text, mutableMapOf())
+        @JsonProperty("tools") @ExcludeMissing tools: JsonField<BetaToolUpdate> = JsonMissing.of(),
+    ) : this(id, type, agent, reasoning, text, tools, mutableMapOf())
 
     /**
      * The unique ID of the configuration update item. The schema requires this property. Returns
@@ -130,6 +131,21 @@ private constructor(
     fun textOrThrow(): Text = text.getRequired("text")
 
     /**
+     * The tool changes made by this update. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun tools(): java.util.Optional<BetaToolUpdate> =
+        if (tools.asUnknown().isPresent && !tools.isMissing() && !tools.isNull())
+            throw OpenAIInvalidDataException("`tools` is invalid, received [REDACTED]")
+        else tools.getOptional("tools")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun toolsOrThrow(): BetaToolUpdate = tools().orElseGet { tools.getRequired("tools") }
+
+    /**
      * Returns the raw JSON value of [id].
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
@@ -157,6 +173,13 @@ private constructor(
      */
     @JsonProperty("text") @ExcludeMissing fun _text(): JsonField<Text> = text
 
+    /**
+     * Returns the raw JSON value of [tools].
+     *
+     * Unlike [tools], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("tools") @ExcludeMissing fun _tools(): JsonField<BetaToolUpdate> = tools
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -178,6 +201,7 @@ private constructor(
             "agent" to this.agent,
             "reasoning" to this.reasoning,
             "text" to this.text,
+            "tools" to this.tools,
         )
 
     @JvmSynthetic
@@ -212,6 +236,7 @@ private constructor(
         private var agent: JsonField<Agent> = JsonMissing.of()
         private var reasoning: JsonField<Reasoning> = JsonMissing.of()
         private var text: JsonField<Text> = JsonMissing.of()
+        private var tools: JsonField<BetaToolUpdate> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -223,6 +248,7 @@ private constructor(
             agent = betaResponseConfigurationUpdateItem.agent
             reasoning = betaResponseConfigurationUpdateItem.reasoning
             text = betaResponseConfigurationUpdateItem.text
+            tools = betaResponseConfigurationUpdateItem.tools
             additionalProperties =
                 betaResponseConfigurationUpdateItem.additionalProperties.toMutableMap()
         }
@@ -300,6 +326,26 @@ private constructor(
         fun formatText(jsonSchema: BetaResponseFormatTextJsonSchemaConfig) =
             formatText(Text.Format.ofJsonSchema(jsonSchema))
 
+        /** The tool changes made by this update. */
+        fun tools(tools: BetaToolUpdate) = tools(JsonField.of(tools))
+
+        /**
+         * Sets [Builder.tools] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.tools] with a well-typed [BetaToolUpdate] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun tools(tools: JsonField<BetaToolUpdate>) = apply { this.tools = tools }
+
+        /** Alias for calling [tools] with `BetaToolUpdate.ofReplaceTool(replaceTool)`. */
+        fun tools(replaceTool: BetaReplaceToolUpdate) =
+            tools(BetaToolUpdate.ofReplaceTool(replaceTool))
+
+        /** Alias for calling [tools] with `BetaToolUpdate.ofIncrementalTool(incrementalTool)`. */
+        fun tools(incrementalTool: BetaIncrementalToolUpdate) =
+            tools(BetaToolUpdate.ofIncrementalTool(incrementalTool))
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -338,6 +384,7 @@ private constructor(
                 agent,
                 reasoning,
                 text,
+                tools,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -362,6 +409,7 @@ private constructor(
         agent().ifPresent { it.validate() }
         reasoning().ifPresent { it.validate() }
         text().ifPresent { it.validate() }
+        tools().ifPresent { it.validate() }
         validated = true
     }
 
@@ -384,7 +432,8 @@ private constructor(
             type.let { if (it == JsonValue.from("configuration_update")) 1 else 0 } +
             (agent.asKnown().getOrNull()?.validity() ?: 0) +
             (reasoning.asKnown().getOrNull()?.validity() ?: 0) +
-            (text.asKnown().getOrNull()?.validity() ?: 0)
+            (text.asKnown().getOrNull()?.validity() ?: 0) +
+            (tools.asKnown().getOrNull()?.validity() ?: 0)
 
     /** The agent that produced this item. */
     class Agent
@@ -1920,14 +1969,14 @@ private constructor(
 
                     when (type) {
                         "text" -> {
-                            return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            return tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { Format(text = it, _json = json) }
                                 ?.takeIf { it.isValid() } ?: Format(_json = json)
                         }
                         "json_schema" -> {
                             return tryDeserialize(
                                     node,
-                                    jacksonTypeRef<BetaResponseFormatTextJsonSchemaConfig>(),
+                                    BetaResponseFormatTextJsonSchemaConfig::class.javaObjectType,
                                 )
                                 ?.let { Format(jsonSchema = it, _json = json) }
                                 ?: Format(_json = json)
@@ -1983,15 +2032,23 @@ private constructor(
             agent == other.agent &&
             reasoning == other.reasoning &&
             text == other.text &&
+            tools == other.tools &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(id, type, agent, reasoning, text, additionalProperties)
+        Objects.hash(id, type, agent, reasoning, text, tools, additionalProperties)
     }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "BetaResponseConfigurationUpdateItem{id=$id, type=$type, agent=$agent, reasoning=$reasoning, text=$text, additionalProperties=$additionalProperties}"
+    override fun toString(): String {
+
+        val toolsDiagnostic = if (tools is JsonValue) "[REDACTED]" else tools.toString()
+        val diagnosticProperties =
+            additionalProperties.mapValues { (key, value) ->
+                if (key == "tools") JsonValue.from("[REDACTED]") else value
+            }
+        return "BetaResponseConfigurationUpdateItem{id=$id, type=$type, agent=$agent, reasoning=$reasoning, text=$text, tools=$toolsDiagnostic, additionalProperties=$diagnosticProperties}"
+    }
 }

@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -286,17 +285,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitTitleUpdate(titleUpdate: TitleUpdate) {
-                        titleUpdate.validate()
-                    }
-
-                    override fun visitDescriptionUpdate(descriptionUpdate: DescriptionUpdate) {
-                        descriptionUpdate.validate()
-                    }
-                }
-            )
+            when {
+                titleUpdate != null -> titleUpdate.validate()
+                descriptionUpdate != null -> descriptionUpdate.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Body")
+            }
             validated = true
         }
 
@@ -316,16 +309,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitTitleUpdate(titleUpdate: TitleUpdate) = titleUpdate.validity()
-
-                    override fun visitDescriptionUpdate(descriptionUpdate: DescriptionUpdate) =
-                        descriptionUpdate.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                titleUpdate != null -> titleUpdate.validity()
+                descriptionUpdate != null -> descriptionUpdate.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -390,10 +378,10 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<TitleUpdate>())?.let {
+                            tryDeserialize(node, TitleUpdate::class.javaObjectType)?.let {
                                 Body(titleUpdate = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<DescriptionUpdate>())?.let {
+                            tryDeserialize(node, DescriptionUpdate::class.javaObjectType)?.let {
                                 Body(descriptionUpdate = it, _json = json)
                             },
                         )

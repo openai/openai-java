@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -557,17 +556,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitLogs(logs: Logs) {
-                        logs.validate()
-                    }
-
-                    override fun visitImage(image: Image) {
-                        image.validate()
-                    }
-                }
-            )
+            when {
+                logs != null -> logs.validate()
+                image != null -> image.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Output")
+            }
             validated = true
         }
 
@@ -587,15 +580,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitLogs(logs: Logs) = logs.validity()
-
-                    override fun visitImage(image: Image) = image.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                logs != null -> logs.validity()
+                image != null -> image.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -662,12 +651,12 @@ private constructor(
 
                 when (type) {
                     "logs" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Logs>())?.let {
+                        return tryDeserialize(node, Logs::class.javaObjectType)?.let {
                             Output(logs = it, _json = json)
                         } ?: Output(_json = json)
                     }
                     "image" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Image>())?.let {
+                        return tryDeserialize(node, Image::class.javaObjectType)?.let {
                             Output(image = it, _json = json)
                         } ?: Output(_json = json)
                     }

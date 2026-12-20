@@ -1,5 +1,6 @@
 package com.openai.client.okhttp
 
+import com.openai.core.CallFinishedEvent
 import com.openai.core.jsonMapper
 import com.openai.helpers.ChatCompletionAccumulator
 import com.openai.helpers.ResponseAccumulator
@@ -7,7 +8,10 @@ import com.openai.models.chat.completions.ChatCompletionCreateParams
 import com.openai.models.responses.Response
 import com.openai.models.responses.ResponseCreateParams
 import com.openai.models.responses.ResponseStreamEvent
+import java.io.IOException
 import java.time.Duration
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -25,6 +29,41 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 
 class StreamingAccumulationContractTest {
+    @ParameterizedTest
+    @CsvSource("false, false", "false, true", "true, false", "true, true")
+    fun closeCancelsPendingStreamRequest(chat: Boolean, observed: Boolean) {
+        val pending = CompletableFuture<Call>()
+        val release = CountDownLatch(1)
+        val summaries = CopyOnWriteArrayList<CallFinishedEvent>()
+        val client =
+            OpenAIOkHttpClientAsync.builder()
+                .apiKey("test-key")
+                .baseUrl("https://example.test")
+                .addInterceptor { chain ->
+                    pending.complete(chain.call())
+                    check(release.await(10, TimeUnit.SECONDS))
+                    throw IOException("Stream closed before headers")
+                }
+                .apply { if (observed) onCallFinished(summaries::add) }
+                .build()
+        try {
+            val stream =
+                if (chat) client.chat().completions().createStreaming(chatParams())
+                else client.responses().createStreaming(responseParams())
+            val call = pending.get(5, TimeUnit.SECONDS)
+            stream.close()
+            assertThat(call.isCanceled()).isTrue()
+            if (observed) {
+                val summary = summaries.single()
+                assertThat(summary.outcome).isEqualTo(CallFinishedEvent.Outcome.CANCELLED)
+                assertThat(summary.attemptsSent).isOne()
+            }
+        } finally {
+            release.countDown()
+            client.close()
+        }
+    }
+
     @Test
     fun closeAbortsBlockedSynchronousStreamRead() {
         val call = AtomicReference<Call>()

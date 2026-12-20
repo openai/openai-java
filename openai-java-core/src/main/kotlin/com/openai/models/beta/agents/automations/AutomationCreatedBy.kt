@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -217,12 +216,12 @@ private constructor(
 
             when (type) {
                 "developer" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                    return tryDeserialize(node, JsonValue::class.javaObjectType)
                         ?.let { AutomationCreatedBy(developer = it, _json = json) }
                         ?.takeIf { it.isValid() } ?: AutomationCreatedBy(_json = json)
                 }
                 "agent" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Agent>())?.let {
+                    return tryDeserialize(node, Agent::class.javaObjectType)?.let {
                         AutomationCreatedBy(agent = it, _json = json)
                     } ?: AutomationCreatedBy(_json = json)
                 }

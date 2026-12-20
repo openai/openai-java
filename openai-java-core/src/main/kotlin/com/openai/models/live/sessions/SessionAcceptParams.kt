@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -37,6 +36,7 @@ import com.openai.models.live.DecisionTrigger
 import com.openai.models.live.DecisionsDelegationConfig
 import com.openai.models.live.InitialItem
 import com.openai.models.live.ResponsesDelegationConfig
+import com.openai.models.live.SpeechEagerness
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
@@ -489,6 +489,7 @@ private constructor(
         private val input: JsonField<List<InitialItem>>,
         private val instructions: JsonField<String>,
         private val safetyIdentifier: JsonField<String>,
+        private val speechEagerness: JsonField<SpeechEagerness>,
         private val store: JsonField<Boolean>,
         private val triggers: JsonField<List<DecisionTrigger>>,
         private val additionalProperties: MutableMap<String, JsonValue>,
@@ -511,6 +512,9 @@ private constructor(
             @JsonProperty("safety_identifier")
             @ExcludeMissing
             safetyIdentifier: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("speech_eagerness")
+            @ExcludeMissing
+            speechEagerness: JsonField<SpeechEagerness> = JsonMissing.of(),
             @JsonProperty("store") @ExcludeMissing store: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("triggers")
             @ExcludeMissing
@@ -523,6 +527,7 @@ private constructor(
             input.map { it.toImmutable() },
             instructions,
             safetyIdentifier,
+            speechEagerness,
             store,
             triggers.map { it.toImmutable() },
             mutableMapOf(),
@@ -647,6 +652,24 @@ private constructor(
         fun safetyIdentifierOrThrow(): String = safetyIdentifier.getRequired("safety_identifier")
 
         /**
+         * How readily the model starts speaking during a pause. Defaults to `medium`. With `low`,
+         * the model gives the caller more time to continue speaking. With `high`, the model may
+         * reply sooner or interrupt a caller who pauses to think. Immutable after startup. Returns
+         * empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun speechEagerness(): java.util.Optional<SpeechEagerness> =
+            speechEagerness.getOptional("speech_eagerness")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun speechEagernessOrThrow(): SpeechEagerness =
+            speechEagerness.getRequired("speech_eagerness")
+
+        /**
          * Whether to store the session for later forking and recording download. Defaults to false
          * for new sessions. Returns empty if the JSON property is missing or null.
          *
@@ -727,6 +750,16 @@ private constructor(
         fun _safetyIdentifier(): JsonField<String> = safetyIdentifier
 
         /**
+         * Returns the raw JSON value of [speechEagerness].
+         *
+         * Unlike [speechEagerness], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("speech_eagerness")
+        @ExcludeMissing
+        fun _speechEagerness(): JsonField<SpeechEagerness> = speechEagerness
+
+        /**
          * Returns the raw JSON value of [store].
          *
          * Unlike [store], this method doesn't throw if the JSON field has an unexpected type.
@@ -765,6 +798,7 @@ private constructor(
                 "input" to this.input,
                 "instructions" to this.instructions,
                 "safety_identifier" to this.safetyIdentifier,
+                "speech_eagerness" to this.speechEagerness,
                 "store" to this.store,
                 "triggers" to this.triggers,
             )
@@ -802,6 +836,7 @@ private constructor(
             private var input: JsonField<MutableList<InitialItem>>? = null
             private var instructions: JsonField<String> = JsonMissing.of()
             private var safetyIdentifier: JsonField<String> = JsonMissing.of()
+            private var speechEagerness: JsonField<SpeechEagerness> = JsonMissing.of()
             private var store: JsonField<Boolean> = JsonMissing.of()
             private var triggers: JsonField<MutableList<DecisionTrigger>>? = null
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -815,6 +850,7 @@ private constructor(
                 input = session.input.map { it.toMutableList() }
                 instructions = session.instructions
                 safetyIdentifier = session.safetyIdentifier
+                speechEagerness = session.speechEagerness
                 store = session.store
                 triggers = session.triggers.map { it.toMutableList() }
                 additionalProperties = session.additionalProperties.toMutableMap()
@@ -1026,6 +1062,26 @@ private constructor(
             }
 
             /**
+             * How readily the model starts speaking during a pause. Defaults to `medium`. With
+             * `low`, the model gives the caller more time to continue speaking. With `high`, the
+             * model may reply sooner or interrupt a caller who pauses to think. Immutable after
+             * startup.
+             */
+            fun speechEagerness(speechEagerness: SpeechEagerness) =
+                speechEagerness(JsonField.of(speechEagerness))
+
+            /**
+             * Sets [Builder.speechEagerness] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.speechEagerness] with a well-typed [SpeechEagerness]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun speechEagerness(speechEagerness: JsonField<SpeechEagerness>) = apply {
+                this.speechEagerness = speechEagerness
+            }
+
+            /**
              * Whether to store the session for later forking and recording download. Defaults to
              * false for new sessions.
              */
@@ -1109,6 +1165,7 @@ private constructor(
                     (input ?: JsonMissing.of()).map { it.toImmutable() },
                     instructions,
                     safetyIdentifier,
+                    speechEagerness,
                     store,
                     (triggers ?: JsonMissing.of()).map { it.toImmutable() },
                     additionalProperties.toMutableMap(),
@@ -1138,6 +1195,7 @@ private constructor(
             input().ifPresent { it.forEach { it.validate() } }
             instructions()
             safetyIdentifier()
+            speechEagerness().ifPresent { it.validate() }
             store()
             triggers().ifPresent { it.forEach { it.validate() } }
             validated = true
@@ -1166,6 +1224,7 @@ private constructor(
                 (input.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
                 (if (instructions.asKnown().isPresent) 1 else 0) +
                 (if (safetyIdentifier.asKnown().isPresent) 1 else 0) +
+                (speechEagerness.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (store.asKnown().isPresent) 1 else 0) +
                 (triggers.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
 
@@ -1753,19 +1812,12 @@ private constructor(
                             return@apply
                         }
 
-                        accept(
-                            object : Visitor<Unit> {
-                                override fun visitString(string: String) {}
-
-                                override fun visitBuiltIn(builtIn: BuiltInVoice) {
-                                    builtIn.validate()
-                                }
-
-                                override fun visitCustom(custom: CustomVoice) {
-                                    custom.validate()
-                                }
-                            }
-                        )
+                        when {
+                            string != null -> {}
+                            builtIn != null -> builtIn.validate()
+                            custom != null -> custom.validate()
+                            else -> throw OpenAIInvalidDataException("Unknown Voice")
+                        }
                         validated = true
                     }
 
@@ -1785,18 +1837,12 @@ private constructor(
                      */
                     @JvmSynthetic
                     internal fun validity(): Int =
-                        accept(
-                            object : Visitor<Int> {
-                                override fun visitString(string: String) = 1
-
-                                override fun visitBuiltIn(builtIn: BuiltInVoice) =
-                                    builtIn.validity()
-
-                                override fun visitCustom(custom: CustomVoice) = custom.validity()
-
-                                override fun unknown(json: JsonValue?) = 0
-                            }
-                        )
+                        when {
+                            string != null -> 1
+                            builtIn != null -> builtIn.validity()
+                            custom != null -> custom.validity()
+                            else -> 0
+                        }
 
                     override fun equals(other: Any?): Boolean {
                         if (this === other) {
@@ -1874,13 +1920,11 @@ private constructor(
 
                             val bestMatches =
                                 sequenceOf(
-                                        tryDeserialize(node, jacksonTypeRef<BuiltInVoice>())?.let {
-                                            Voice(builtIn = it, _json = json)
-                                        },
-                                        tryDeserialize(node, jacksonTypeRef<CustomVoice>())?.let {
-                                            Voice(custom = it, _json = json)
-                                        },
-                                        tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                        tryDeserialize(node, BuiltInVoice::class.javaObjectType)
+                                            ?.let { Voice(builtIn = it, _json = json) },
+                                        tryDeserialize(node, CustomVoice::class.javaObjectType)
+                                            ?.let { Voice(custom = it, _json = json) },
+                                        tryDeserialize(node, String::class.javaObjectType)?.let {
                                             Voice(string = it, _json = json)
                                         },
                                     )
@@ -2055,21 +2099,12 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitClient(client: ClientDelegation) {
-                            client.validate()
-                        }
-
-                        override fun visitResponses(responses: Responses) {
-                            responses.validate()
-                        }
-
-                        override fun visitDecisions(decisions: Decisions) {
-                            decisions.validate()
-                        }
-                    }
-                )
+                when {
+                    client != null -> client.validate()
+                    responses != null -> responses.validate()
+                    decisions != null -> decisions.validate()
+                    else -> throw OpenAIInvalidDataException("Unknown Delegation")
+                }
                 validated = true
             }
 
@@ -2089,17 +2124,12 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitClient(client: ClientDelegation) = client.validity()
-
-                        override fun visitResponses(responses: Responses) = responses.validity()
-
-                        override fun visitDecisions(decisions: Decisions) = decisions.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    client != null -> client.validity()
+                    responses != null -> responses.validity()
+                    decisions != null -> decisions.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -2184,13 +2214,13 @@ private constructor(
 
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<ClientDelegation>())?.let {
+                                tryDeserialize(node, ClientDelegation::class.javaObjectType)?.let {
                                     Delegation(client = it, _json = json)
                                 },
-                                tryDeserialize(node, jacksonTypeRef<Responses>())?.let {
+                                tryDeserialize(node, Responses::class.javaObjectType)?.let {
                                     Delegation(responses = it, _json = json)
                                 },
-                                tryDeserialize(node, jacksonTypeRef<Decisions>())?.let {
+                                tryDeserialize(node, Decisions::class.javaObjectType)?.let {
                                     Delegation(decisions = it, _json = json)
                                 },
                             )
@@ -2883,6 +2913,7 @@ private constructor(
                 input == other.input &&
                 instructions == other.instructions &&
                 safetyIdentifier == other.safetyIdentifier &&
+                speechEagerness == other.speechEagerness &&
                 store == other.store &&
                 triggers == other.triggers &&
                 additionalProperties == other.additionalProperties
@@ -2897,6 +2928,7 @@ private constructor(
                 input,
                 instructions,
                 safetyIdentifier,
+                speechEagerness,
                 store,
                 triggers,
                 additionalProperties,
@@ -2906,7 +2938,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Session{model=$model, type=$type, audio=$audio, delegation=$delegation, input=$input, instructions=$instructions, safetyIdentifier=$safetyIdentifier, store=$store, triggers=$triggers, additionalProperties=$additionalProperties}"
+            "Session{model=$model, type=$type, audio=$audio, delegation=$delegation, input=$input, instructions=$instructions, safetyIdentifier=$safetyIdentifier, speechEagerness=$speechEagerness, store=$store, triggers=$triggers, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

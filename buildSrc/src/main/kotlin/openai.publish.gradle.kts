@@ -1,3 +1,4 @@
+import com.openai.gradle.compressBinaryJar
 import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.JavaPlatform
 import com.vanniktech.maven.publish.KotlinJvm
@@ -80,6 +81,12 @@ configure<MavenPublishBaseExtension> {
 }
 
 if (!isPlatform) {
+    // Keep the original producer so verification, attestation and signing consume the same bytes.
+    tasks.named<Jar>("jar") {
+        val binary = archiveFile
+        doLast { compressBinaryJar(binary.get().asFile) }
+    }
+
     dependencies {
         add("api", platform(project(":openai-java-bom")))
     }

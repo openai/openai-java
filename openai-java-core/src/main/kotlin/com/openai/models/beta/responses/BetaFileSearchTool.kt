@@ -397,7 +397,10 @@ private constructor(
         }
 
         typeOrThrow()
-        vectorStoreIdsOrThrow()
+        vectorStoreIdsOrThrow().forEach { item: String? ->
+            if (item == null)
+                throw OpenAIInvalidDataException("'vectorStoreIds' contains a null element")
+        }
         filters().ifPresent { it.validate() }
         maxNumResults()
         rankingOptions().ifPresent { it.validate() }
@@ -420,7 +423,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         type.let { if (it == JsonValue.from("file_search")) 1 else 0 } +
-            (vectorStoreIds.asKnown().getOrNull()?.size ?: 0) +
+            (vectorStoreIds.asKnown().getOrNull()?.count { item: String? -> item != null } ?: 0) +
             (filters.asKnown().getOrNull()?.validity() ?: 0) +
             (if (maxNumResults.asKnown().isPresent) 1 else 0) +
             (rankingOptions.asKnown().getOrNull()?.validity() ?: 0)
@@ -511,17 +514,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitComparisonFilter(comparisonFilter: ComparisonFilter) {
-                        comparisonFilter.validate()
-                    }
-
-                    override fun visitCompoundFilter(compoundFilter: CompoundFilter) {
-                        compoundFilter.validate()
-                    }
-                }
-            )
+            when {
+                comparisonFilter != null -> comparisonFilter.validate()
+                compoundFilter != null -> compoundFilter.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Filters")
+            }
             validated = true
         }
 
@@ -541,17 +538,19 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitComparisonFilter(comparisonFilter: ComparisonFilter) =
-                        comparisonFilter.validity()
+            when {
+                comparisonFilter != null -> comparisonFilter.validity()
+                compoundFilter != null -> compoundFilter.validity()
+                else -> 0
+            }
 
-                    override fun visitCompoundFilter(compoundFilter: CompoundFilter) =
-                        compoundFilter.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+        // A Double-backed getter may round a stored integer ID. Compare the filter
+        // sent on replay, keeping equivalent numbers such as 1 and 1.0 equal.
+        private fun comparisonValue(json: JsonValue = _json ?: JsonValue.from(this)): Any =
+            json.asNumber().orElse(null)?.toString()?.toBigDecimalOrNull()?.stripTrailingZeros()
+                ?: json.asArray().orElse(null)?.map { comparisonValue(it) }
+                ?: json.asObject().orElse(null)?.mapValues { comparisonValue(it.value) }
+                ?: json
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -561,12 +560,13 @@ private constructor(
             return other is Filters &&
                 comparisonFilter == other.comparisonFilter &&
                 compoundFilter == other.compoundFilter &&
+                comparisonValue() == other.comparisonValue() &&
                 (comparisonFilter != null || compoundFilter != null || _json == other._json)
         }
 
         override fun hashCode(): Int =
             if (comparisonFilter == null && compoundFilter == null) Objects.hash(_json)
-            else Objects.hash(comparisonFilter, compoundFilter)
+            else Objects.hash(comparisonValue(), comparisonFilter, compoundFilter)
 
         override fun toString(): String =
             when {
@@ -632,10 +632,10 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<ComparisonFilter>())?.let {
+                            tryDeserialize(node, ComparisonFilter::class.javaObjectType)?.let {
                                 Filters(comparisonFilter = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<CompoundFilter>())?.let {
+                            tryDeserialize(node, CompoundFilter::class.javaObjectType)?.let {
                                 Filters(compoundFilter = it, _json = json)
                             },
                         )
@@ -663,9 +663,9 @@ private constructor(
                 provider: SerializerProvider,
             ) {
                 when {
+                    value._json != null -> generator.writeObject(value._json)
                     value.comparisonFilter != null -> generator.writeObject(value.comparisonFilter)
                     value.compoundFilter != null -> generator.writeObject(value.compoundFilter)
-                    value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid Filters")
                 }
             }
@@ -1278,6 +1278,11 @@ private constructor(
                             override fun visitComparisonFilterValueItems(
                                 comparisonFilterValueItems: List<ComparisonFilterValueItem>
                             ) {
+                                if (comparisonFilterValueItems.any { item: Any? -> item == null }) {
+                                    throw OpenAIInvalidDataException(
+                                        "'comparisonFilterValueItems' contains a null element"
+                                    )
+                                }
                                 comparisonFilterValueItems.forEach { it.validate() }
                             }
                         }
@@ -1311,11 +1316,27 @@ private constructor(
 
                             override fun visitComparisonFilterValueItems(
                                 comparisonFilterValueItems: List<ComparisonFilterValueItem>
-                            ) = comparisonFilterValueItems.sumOf { it.validity().toInt() }
+                            ) =
+                                comparisonFilterValueItems.asSequence().filterNotNull().sumOf {
+                                    it.validity().toInt()
+                                }
 
                             override fun unknown(json: JsonValue?) = 0
                         }
                     )
+
+                // A Double-backed getter may round a stored integer ID. Compare the filter
+                // sent on replay, keeping equivalent numbers such as 1 and 1.0 equal.
+                private fun comparisonValue(json: JsonValue = _json ?: JsonValue.from(this)): Any =
+                    json
+                        .asNumber()
+                        .orElse(null)
+                        ?.toString()
+                        ?.toBigDecimalOrNull()
+                        ?.stripTrailingZeros()
+                        ?: json.asArray().orElse(null)?.map { comparisonValue(it) }
+                        ?: json.asObject().orElse(null)?.mapValues { comparisonValue(it.value) }
+                        ?: json
 
                 override fun equals(other: Any?): Boolean {
                     if (this === other) {
@@ -1327,6 +1348,7 @@ private constructor(
                         number == other.number &&
                         bool == other.bool &&
                         comparisonFilterValueItems == other.comparisonFilterValueItems &&
+                        comparisonValue() == other.comparisonValue() &&
                         (string != null ||
                             number != null ||
                             bool != null ||
@@ -1342,7 +1364,14 @@ private constructor(
                             comparisonFilterValueItems == null
                     )
                         Objects.hash(_json)
-                    else Objects.hash(string, number, bool, comparisonFilterValueItems)
+                    else
+                        Objects.hash(
+                            comparisonValue(),
+                            string,
+                            number,
+                            bool,
+                            comparisonFilterValueItems,
+                        )
 
                 override fun toString(): String =
                     when {
@@ -1409,13 +1438,13 @@ private constructor(
 
                         val bestMatches =
                             sequenceOf(
-                                    tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                    tryDeserialize(node, String::class.javaObjectType)?.let {
                                         Value(string = it, _json = json)
                                     },
-                                    tryDeserialize(node, jacksonTypeRef<Double>())?.let {
+                                    tryDeserialize(node, Double::class.javaObjectType)?.let {
                                         Value(number = it, _json = json)
                                     },
-                                    tryDeserialize(node, jacksonTypeRef<Boolean>())?.let {
+                                    tryDeserialize(node, Boolean::class.javaObjectType)?.let {
                                         Value(bool = it, _json = json)
                                     },
                                     tryDeserialize(
@@ -1451,12 +1480,12 @@ private constructor(
                         provider: SerializerProvider,
                     ) {
                         when {
+                            value._json != null -> generator.writeObject(value._json)
                             value.string != null -> generator.writeObject(value.string)
                             value.number != null -> generator.writeObject(value.number)
                             value.bool != null -> generator.writeObject(value.bool)
                             value.comparisonFilterValueItems != null ->
                                 generator.writeObject(value.comparisonFilterValueItems)
-                            value._json != null -> generator.writeObject(value._json)
                             else -> throw IllegalStateException("Invalid Value")
                         }
                     }
@@ -1540,13 +1569,14 @@ private constructor(
                             return@apply
                         }
 
-                        accept(
-                            object : Visitor<Unit> {
-                                override fun visitString(string: String) {}
-
-                                override fun visitNumber(number: Double) {}
-                            }
-                        )
+                        when {
+                            string != null -> {}
+                            number != null -> {}
+                            else ->
+                                throw OpenAIInvalidDataException(
+                                    "Unknown ComparisonFilterValueItem"
+                                )
+                        }
                         validated = true
                     }
 
@@ -1566,15 +1596,26 @@ private constructor(
                      */
                     @JvmSynthetic
                     internal fun validity(): Int =
-                        accept(
-                            object : Visitor<Int> {
-                                override fun visitString(string: String) = 1
+                        when {
+                            string != null -> 1
+                            number != null -> 1
+                            else -> 0
+                        }
 
-                                override fun visitNumber(number: Double) = 1
-
-                                override fun unknown(json: JsonValue?) = 0
-                            }
-                        )
+                    // A Double-backed getter may round a stored integer ID. Compare the filter
+                    // sent on replay, keeping equivalent numbers such as 1 and 1.0 equal.
+                    private fun comparisonValue(
+                        json: JsonValue = _json ?: JsonValue.from(this)
+                    ): Any =
+                        json
+                            .asNumber()
+                            .orElse(null)
+                            ?.toString()
+                            ?.toBigDecimalOrNull()
+                            ?.stripTrailingZeros()
+                            ?: json.asArray().orElse(null)?.map { comparisonValue(it) }
+                            ?: json.asObject().orElse(null)?.mapValues { comparisonValue(it.value) }
+                            ?: json
 
                     override fun equals(other: Any?): Boolean {
                         if (this === other) {
@@ -1584,12 +1625,13 @@ private constructor(
                         return other is ComparisonFilterValueItem &&
                             string == other.string &&
                             number == other.number &&
+                            comparisonValue() == other.comparisonValue() &&
                             (string != null || number != null || _json == other._json)
                     }
 
                     override fun hashCode(): Int =
                         if (string == null && number == null) Objects.hash(_json)
-                        else Objects.hash(string, number)
+                        else Objects.hash(comparisonValue(), string, number)
 
                     override fun toString(): String =
                         when {
@@ -1648,10 +1690,10 @@ private constructor(
 
                             val bestMatches =
                                 sequenceOf(
-                                        tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                        tryDeserialize(node, String::class.javaObjectType)?.let {
                                             ComparisonFilterValueItem(string = it, _json = json)
                                         },
-                                        tryDeserialize(node, jacksonTypeRef<Double>())?.let {
+                                        tryDeserialize(node, Double::class.javaObjectType)?.let {
                                             ComparisonFilterValueItem(number = it, _json = json)
                                         },
                                     )
@@ -1684,9 +1726,9 @@ private constructor(
                             provider: SerializerProvider,
                         ) {
                             when {
+                                value._json != null -> generator.writeObject(value._json)
                                 value.string != null -> generator.writeObject(value.string)
                                 value.number != null -> generator.writeObject(value.number)
-                                value._json != null -> generator.writeObject(value._json)
                                 else ->
                                     throw IllegalStateException("Invalid ComparisonFilterValueItem")
                             }
@@ -1943,7 +1985,11 @@ private constructor(
                     return@apply
                 }
 
-                filtersOrThrow().forEach { it.validate() }
+                filtersOrThrow().forEach { item: Filter? ->
+                    if (item == null)
+                        throw OpenAIInvalidDataException("'filters' contains a null element")
+                    item.validate()
+                }
                 typeOrThrow().validate()
                 validated = true
             }
@@ -1964,8 +2010,9 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                (filters.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
-                    (type.asKnown().getOrNull()?.validity() ?: 0)
+                (filters.asKnown().getOrNull()?.sumOf { item: Filter? ->
+                    (item?.validity() ?: 0).toInt()
+                } ?: 0) + (type.asKnown().getOrNull()?.validity() ?: 0)
 
             /**
              * A filter used to compare a specified attribute key to a given value using a defined
@@ -2056,15 +2103,11 @@ private constructor(
                         return@apply
                     }
 
-                    accept(
-                        object : Visitor<Unit> {
-                            override fun visitComparison(comparison: ComparisonFilter) {
-                                comparison.validate()
-                            }
-
-                            override fun visitJsonValue(jsonValue: JsonValue) {}
-                        }
-                    )
+                    when {
+                        comparison != null -> comparison.validate()
+                        jsonValue != null -> {}
+                        else -> throw OpenAIInvalidDataException("Unknown Filter")
+                    }
                     validated = true
                 }
 
@@ -2084,16 +2127,11 @@ private constructor(
                  */
                 @JvmSynthetic
                 internal fun validity(): Int =
-                    accept(
-                        object : Visitor<Int> {
-                            override fun visitComparison(comparison: ComparisonFilter) =
-                                comparison.validity()
-
-                            override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                            override fun unknown(json: JsonValue?) = 0
-                        }
-                    )
+                    when {
+                        comparison != null -> comparison.validity()
+                        jsonValue != null -> 1
+                        else -> 0
+                    }
 
                 override fun equals(other: Any?): Boolean {
                     if (this === other) {
@@ -2169,10 +2207,9 @@ private constructor(
 
                         val bestMatches =
                             sequenceOf(
-                                    tryDeserialize(node, jacksonTypeRef<ComparisonFilter>())?.let {
-                                        Filter(comparison = it, _json = json)
-                                    },
-                                    tryDeserialize(node, jacksonTypeRef<JsonValue>())?.let {
+                                    tryDeserialize(node, ComparisonFilter::class.javaObjectType)
+                                        ?.let { Filter(comparison = it, _json = json) },
+                                    tryDeserialize(node, JsonValue::class.javaObjectType)?.let {
                                         Filter(jsonValue = it, _json = json)
                                     },
                                 )
@@ -2841,6 +2878,15 @@ private constructor(
                                     override fun visitComparisonFilterValueItems(
                                         comparisonFilterValueItems: List<ComparisonFilterValueItem>
                                     ) {
+                                        if (
+                                            comparisonFilterValueItems.any { item: Any? ->
+                                                item == null
+                                            }
+                                        ) {
+                                            throw OpenAIInvalidDataException(
+                                                "'comparisonFilterValueItems' contains a null element"
+                                            )
+                                        }
                                         comparisonFilterValueItems.forEach { it.validate() }
                                     }
                                 }
@@ -2874,11 +2920,32 @@ private constructor(
 
                                     override fun visitComparisonFilterValueItems(
                                         comparisonFilterValueItems: List<ComparisonFilterValueItem>
-                                    ) = comparisonFilterValueItems.sumOf { it.validity().toInt() }
+                                    ) =
+                                        comparisonFilterValueItems
+                                            .asSequence()
+                                            .filterNotNull()
+                                            .sumOf { it.validity().toInt() }
 
                                     override fun unknown(json: JsonValue?) = 0
                                 }
                             )
+
+                        // A Double-backed getter may round a stored integer ID. Compare the filter
+                        // sent on replay, keeping equivalent numbers such as 1 and 1.0 equal.
+                        private fun comparisonValue(
+                            json: JsonValue = _json ?: JsonValue.from(this)
+                        ): Any =
+                            json
+                                .asNumber()
+                                .orElse(null)
+                                ?.toString()
+                                ?.toBigDecimalOrNull()
+                                ?.stripTrailingZeros()
+                                ?: json.asArray().orElse(null)?.map { comparisonValue(it) }
+                                ?: json.asObject().orElse(null)?.mapValues {
+                                    comparisonValue(it.value)
+                                }
+                                ?: json
 
                         override fun equals(other: Any?): Boolean {
                             if (this === other) {
@@ -2890,6 +2957,7 @@ private constructor(
                                 number == other.number &&
                                 bool == other.bool &&
                                 comparisonFilterValueItems == other.comparisonFilterValueItems &&
+                                comparisonValue() == other.comparisonValue() &&
                                 (string != null ||
                                     number != null ||
                                     bool != null ||
@@ -2905,7 +2973,14 @@ private constructor(
                                     comparisonFilterValueItems == null
                             )
                                 Objects.hash(_json)
-                            else Objects.hash(string, number, bool, comparisonFilterValueItems)
+                            else
+                                Objects.hash(
+                                    comparisonValue(),
+                                    string,
+                                    number,
+                                    bool,
+                                    comparisonFilterValueItems,
+                                )
 
                         override fun toString(): String =
                             when {
@@ -2976,15 +3051,12 @@ private constructor(
 
                                 val bestMatches =
                                     sequenceOf(
-                                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
-                                                Value(string = it, _json = json)
-                                            },
-                                            tryDeserialize(node, jacksonTypeRef<Double>())?.let {
-                                                Value(number = it, _json = json)
-                                            },
-                                            tryDeserialize(node, jacksonTypeRef<Boolean>())?.let {
-                                                Value(bool = it, _json = json)
-                                            },
+                                            tryDeserialize(node, String::class.javaObjectType)
+                                                ?.let { Value(string = it, _json = json) },
+                                            tryDeserialize(node, Double::class.javaObjectType)
+                                                ?.let { Value(number = it, _json = json) },
+                                            tryDeserialize(node, Boolean::class.javaObjectType)
+                                                ?.let { Value(bool = it, _json = json) },
                                             tryDeserialize(
                                                     node,
                                                     jacksonTypeRef<
@@ -3025,12 +3097,12 @@ private constructor(
                                 provider: SerializerProvider,
                             ) {
                                 when {
+                                    value._json != null -> generator.writeObject(value._json)
                                     value.string != null -> generator.writeObject(value.string)
                                     value.number != null -> generator.writeObject(value.number)
                                     value.bool != null -> generator.writeObject(value.bool)
                                     value.comparisonFilterValueItems != null ->
                                         generator.writeObject(value.comparisonFilterValueItems)
-                                    value._json != null -> generator.writeObject(value._json)
                                     else -> throw IllegalStateException("Invalid Value")
                                 }
                             }
@@ -3114,13 +3186,14 @@ private constructor(
                                     return@apply
                                 }
 
-                                accept(
-                                    object : Visitor<Unit> {
-                                        override fun visitString(string: String) {}
-
-                                        override fun visitNumber(number: Double) {}
-                                    }
-                                )
+                                when {
+                                    string != null -> {}
+                                    number != null -> {}
+                                    else ->
+                                        throw OpenAIInvalidDataException(
+                                            "Unknown ComparisonFilterValueItem"
+                                        )
+                                }
                                 validated = true
                             }
 
@@ -3140,15 +3213,29 @@ private constructor(
                              */
                             @JvmSynthetic
                             internal fun validity(): Int =
-                                accept(
-                                    object : Visitor<Int> {
-                                        override fun visitString(string: String) = 1
+                                when {
+                                    string != null -> 1
+                                    number != null -> 1
+                                    else -> 0
+                                }
 
-                                        override fun visitNumber(number: Double) = 1
-
-                                        override fun unknown(json: JsonValue?) = 0
+                            // A Double-backed getter may round a stored integer ID. Compare the
+                            // filter
+                            // sent on replay, keeping equivalent numbers such as 1 and 1.0 equal.
+                            private fun comparisonValue(
+                                json: JsonValue = _json ?: JsonValue.from(this)
+                            ): Any =
+                                json
+                                    .asNumber()
+                                    .orElse(null)
+                                    ?.toString()
+                                    ?.toBigDecimalOrNull()
+                                    ?.stripTrailingZeros()
+                                    ?: json.asArray().orElse(null)?.map { comparisonValue(it) }
+                                    ?: json.asObject().orElse(null)?.mapValues {
+                                        comparisonValue(it.value)
                                     }
-                                )
+                                    ?: json
 
                             override fun equals(other: Any?): Boolean {
                                 if (this === other) {
@@ -3158,12 +3245,13 @@ private constructor(
                                 return other is ComparisonFilterValueItem &&
                                     string == other.string &&
                                     number == other.number &&
+                                    comparisonValue() == other.comparisonValue() &&
                                     (string != null || number != null || _json == other._json)
                             }
 
                             override fun hashCode(): Int =
                                 if (string == null && number == null) Objects.hash(_json)
-                                else Objects.hash(string, number)
+                                else Objects.hash(comparisonValue(), string, number)
 
                             override fun toString(): String =
                                 when {
@@ -3230,14 +3318,14 @@ private constructor(
 
                                     val bestMatches =
                                         sequenceOf(
-                                                tryDeserialize(node, jacksonTypeRef<String>())
+                                                tryDeserialize(node, String::class.javaObjectType)
                                                     ?.let {
                                                         ComparisonFilterValueItem(
                                                             string = it,
                                                             _json = json,
                                                         )
                                                     },
-                                                tryDeserialize(node, jacksonTypeRef<Double>())
+                                                tryDeserialize(node, Double::class.javaObjectType)
                                                     ?.let {
                                                         ComparisonFilterValueItem(
                                                             number = it,
@@ -3275,9 +3363,9 @@ private constructor(
                                     provider: SerializerProvider,
                                 ) {
                                     when {
+                                        value._json != null -> generator.writeObject(value._json)
                                         value.string != null -> generator.writeObject(value.string)
                                         value.number != null -> generator.writeObject(value.number)
-                                        value._json != null -> generator.writeObject(value._json)
                                         else ->
                                             throw IllegalStateException(
                                                 "Invalid ComparisonFilterValueItem"

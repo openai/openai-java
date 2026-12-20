@@ -21,6 +21,7 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonNull
 import com.openai.core.JsonValue
+import com.openai.core.allMaxBy
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
 import com.openai.core.collectAllProperties
@@ -51,6 +52,7 @@ private constructor(
     private val vaultIds: JsonField<List<String>>,
     private val accessPrograms: JsonField<AccessPrograms>,
     private val expiresAfter: JsonField<AgentSessionExpiration>,
+    private val outcome: JsonField<Outcome>,
     private val promptCacheOptions: JsonField<PromptCacheOptions>,
     private val review: JsonField<Review>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -87,6 +89,7 @@ private constructor(
         @JsonProperty("expires_after")
         @ExcludeMissing
         expiresAfter: JsonField<AgentSessionExpiration> = JsonMissing.of(),
+        @JsonProperty("outcome") @ExcludeMissing outcome: JsonField<Outcome> = JsonMissing.of(),
         @JsonProperty("prompt_cache_options")
         @ExcludeMissing
         promptCacheOptions: JsonField<PromptCacheOptions> = JsonMissing.of(),
@@ -107,6 +110,7 @@ private constructor(
         vaultIds.map { it.toImmutable() },
         accessPrograms,
         expiresAfter,
+        outcome,
         promptCacheOptions,
         review,
         mutableMapOf(),
@@ -324,6 +328,19 @@ private constructor(
     fun expiresAfterOrThrow(): AgentSessionExpiration = expiresAfter.getRequired("expires_after")
 
     /**
+     * The outcome configured by input events, if any. Returns empty if the JSON property is missing
+     * or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun outcome(): java.util.Optional<Outcome> = outcome.getOptional("outcome")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun outcomeOrThrow(): Outcome = outcome.getRequired("outcome")
+
+    /**
      * Default prompt cache lifetime for turns in this session, when configured. Returns empty if
      * the JSON property is missing or null.
      *
@@ -462,6 +479,13 @@ private constructor(
     fun _expiresAfter(): JsonField<AgentSessionExpiration> = expiresAfter
 
     /**
+     * Returns the raw JSON value of [outcome].
+     *
+     * Unlike [outcome], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("outcome") @ExcludeMissing fun _outcome(): JsonField<Outcome> = outcome
+
+    /**
      * Returns the raw JSON value of [promptCacheOptions].
      *
      * Unlike [promptCacheOptions], this method doesn't throw if the JSON field has an unexpected
@@ -509,6 +533,7 @@ private constructor(
             "vault_ids" to this.vaultIds,
             "access_programs" to this.accessPrograms,
             "expires_after" to this.expiresAfter,
+            "outcome" to this.outcome,
             "prompt_cache_options" to this.promptCacheOptions,
             "review" to this.review,
         )
@@ -563,6 +588,7 @@ private constructor(
         private var vaultIds: JsonField<MutableList<String>>? = null
         private var accessPrograms: JsonField<AccessPrograms> = JsonMissing.of()
         private var expiresAfter: JsonField<AgentSessionExpiration> = JsonMissing.of()
+        private var outcome: JsonField<Outcome> = JsonMissing.of()
         private var promptCacheOptions: JsonField<PromptCacheOptions> = JsonMissing.of()
         private var review: JsonField<Review> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -584,6 +610,7 @@ private constructor(
             vaultIds = agentSession.vaultIds.map { it.toMutableList() }
             accessPrograms = agentSession.accessPrograms
             expiresAfter = agentSession.expiresAfter
+            outcome = agentSession.outcome
             promptCacheOptions = agentSession.promptCacheOptions
             review = agentSession.review
             additionalProperties = agentSession.additionalProperties.toMutableMap()
@@ -879,6 +906,20 @@ private constructor(
             this.expiresAfter = expiresAfter
         }
 
+        /** The outcome configured by input events, if any. */
+        fun outcome(outcome: Outcome?) = outcome(JsonField.ofNullable(outcome))
+
+        /** Alias for calling [Builder.outcome] with `outcome.orElse(null)`. */
+        fun outcome(outcome: Optional<Outcome>) = outcome(outcome.getOrNull())
+
+        /**
+         * Sets [Builder.outcome] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.outcome] with a well-typed [Outcome] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun outcome(outcome: JsonField<Outcome>) = apply { this.outcome = outcome }
+
         /** Default prompt cache lifetime for turns in this session, when configured. */
         fun promptCacheOptions(promptCacheOptions: PromptCacheOptions?) =
             promptCacheOptions(JsonField.ofNullable(promptCacheOptions))
@@ -967,6 +1008,7 @@ private constructor(
                 checkRequired("vaultIds", vaultIds).map { it.toImmutable() },
                 accessPrograms,
                 expiresAfter,
+                outcome,
                 promptCacheOptions,
                 review,
                 additionalProperties.toMutableMap(),
@@ -1003,6 +1045,7 @@ private constructor(
         vaultIdsOrThrow()
         accessPrograms().ifPresent { it.validate() }
         expiresAfter().ifPresent { it.validate() }
+        outcome().ifPresent { it.validate() }
         promptCacheOptions().ifPresent { it.validate() }
         review().ifPresent { it.validate() }
         validated = true
@@ -1038,6 +1081,7 @@ private constructor(
             (vaultIds.asKnown().getOrNull()?.size ?: 0) +
             (accessPrograms.asKnown().getOrNull()?.validity() ?: 0) +
             (expiresAfter.asKnown().getOrNull()?.validity() ?: 0) +
+            (outcome.asKnown().getOrNull()?.validity() ?: 0) +
             (promptCacheOptions.asKnown().getOrNull()?.validity() ?: 0) +
             (review.asKnown().getOrNull()?.validity() ?: 0)
 
@@ -2624,29 +2668,13 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitMcpApprovalRequest(mcpApprovalRequest: McpApprovalRequest) {
-                        mcpApprovalRequest.validate()
-                    }
-
-                    override fun visitComputerUseApprovalRequest(
-                        computerUseApprovalRequest: ComputerUseApprovalRequest
-                    ) {
-                        computerUseApprovalRequest.validate()
-                    }
-
-                    override fun visitFunctionCall(functionCall: FunctionCall) {
-                        functionCall.validate()
-                    }
-
-                    override fun visitEnvironmentConnection(
-                        environmentConnection: EnvironmentConnection
-                    ) {
-                        environmentConnection.validate()
-                    }
-                }
-            )
+            when {
+                mcpApprovalRequest != null -> mcpApprovalRequest.validate()
+                computerUseApprovalRequest != null -> computerUseApprovalRequest.validate()
+                functionCall != null -> functionCall.validate()
+                environmentConnection != null -> environmentConnection.validate()
+                else -> throw OpenAIInvalidDataException("Unknown RequiredAction")
+            }
             validated = true
         }
 
@@ -2666,25 +2694,13 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitMcpApprovalRequest(mcpApprovalRequest: McpApprovalRequest) =
-                        mcpApprovalRequest.validity()
-
-                    override fun visitComputerUseApprovalRequest(
-                        computerUseApprovalRequest: ComputerUseApprovalRequest
-                    ) = computerUseApprovalRequest.validity()
-
-                    override fun visitFunctionCall(functionCall: FunctionCall) =
-                        functionCall.validity()
-
-                    override fun visitEnvironmentConnection(
-                        environmentConnection: EnvironmentConnection
-                    ) = environmentConnection.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                mcpApprovalRequest != null -> mcpApprovalRequest.validity()
+                computerUseApprovalRequest != null -> computerUseApprovalRequest.validity()
+                functionCall != null -> functionCall.validity()
+                environmentConnection != null -> environmentConnection.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -2804,24 +2820,27 @@ private constructor(
 
                 when (type) {
                     "mcp_approval_request" -> {
-                        return tryDeserialize(node, jacksonTypeRef<McpApprovalRequest>())?.let {
+                        return tryDeserialize(node, McpApprovalRequest::class.javaObjectType)?.let {
                             RequiredAction(mcpApprovalRequest = it, _json = json)
                         } ?: RequiredAction(_json = json)
                     }
                     "computer_use_approval_request" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ComputerUseApprovalRequest>())
+                        return tryDeserialize(
+                                node,
+                                ComputerUseApprovalRequest::class.javaObjectType,
+                            )
                             ?.let { RequiredAction(computerUseApprovalRequest = it, _json = json) }
                             ?: RequiredAction(_json = json)
                     }
                     "function_call" -> {
-                        return tryDeserialize(node, jacksonTypeRef<FunctionCall>())?.let {
+                        return tryDeserialize(node, FunctionCall::class.javaObjectType)?.let {
                             RequiredAction(functionCall = it, _json = json)
                         } ?: RequiredAction(_json = json)
                     }
                     "environment_connection" -> {
-                        return tryDeserialize(node, jacksonTypeRef<EnvironmentConnection>())?.let {
-                            RequiredAction(environmentConnection = it, _json = json)
-                        } ?: RequiredAction(_json = json)
+                        return tryDeserialize(node, EnvironmentConnection::class.javaObjectType)
+                            ?.let { RequiredAction(environmentConnection = it, _json = json) }
+                            ?: RequiredAction(_json = json)
                     }
                 }
 
@@ -4006,21 +4025,11 @@ private constructor(
                         return@apply
                     }
 
-                    accept(
-                        object : Visitor<Unit> {
-                            override fun visitBrowserAuthentication(
-                                browserAuthentication: BrowserAuthentication
-                            ) {
-                                browserAuthentication.validate()
-                            }
-
-                            override fun visitBrowserOriginAccess(
-                                browserOriginAccess: BrowserOriginAccess
-                            ) {
-                                browserOriginAccess.validate()
-                            }
-                        }
-                    )
+                    when {
+                        browserAuthentication != null -> browserAuthentication.validate()
+                        browserOriginAccess != null -> browserOriginAccess.validate()
+                        else -> throw OpenAIInvalidDataException("Unknown Request")
+                    }
                     validated = true
                 }
 
@@ -4040,19 +4049,11 @@ private constructor(
                  */
                 @JvmSynthetic
                 internal fun validity(): Int =
-                    accept(
-                        object : Visitor<Int> {
-                            override fun visitBrowserAuthentication(
-                                browserAuthentication: BrowserAuthentication
-                            ) = browserAuthentication.validity()
-
-                            override fun visitBrowserOriginAccess(
-                                browserOriginAccess: BrowserOriginAccess
-                            ) = browserOriginAccess.validity()
-
-                            override fun unknown(json: JsonValue?) = 0
-                        }
-                    )
+                    when {
+                        browserAuthentication != null -> browserAuthentication.validity()
+                        browserOriginAccess != null -> browserOriginAccess.validity()
+                        else -> 0
+                    }
 
                 override fun equals(other: Any?): Boolean {
                     if (this === other) {
@@ -4135,12 +4136,18 @@ private constructor(
 
                         when (type) {
                             "browser_authentication" -> {
-                                return tryDeserialize(node, jacksonTypeRef<BrowserAuthentication>())
+                                return tryDeserialize(
+                                        node,
+                                        BrowserAuthentication::class.javaObjectType,
+                                    )
                                     ?.let { Request(browserAuthentication = it, _json = json) }
                                     ?: Request(_json = json)
                             }
                             "browser_origin_access" -> {
-                                return tryDeserialize(node, jacksonTypeRef<BrowserOriginAccess>())
+                                return tryDeserialize(
+                                        node,
+                                        BrowserOriginAccess::class.javaObjectType,
+                                    )
                                     ?.let { Request(browserOriginAccess = it, _json = json) }
                                     ?: Request(_json = json)
                             }
@@ -7035,6 +7042,616 @@ private constructor(
             "AccessPrograms{cyber=$cyber, additionalProperties=$additionalProperties}"
     }
 
+    /** The outcome configured by input events, if any. */
+    class Outcome
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val id: JsonField<String>,
+        private val input: JsonField<Input>,
+        private val maxIterations: JsonField<Long>,
+        private val model: JsonField<String>,
+        private val remainingIterations: JsonField<Long>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("input") @ExcludeMissing input: JsonField<Input> = JsonMissing.of(),
+            @JsonProperty("max_iterations")
+            @ExcludeMissing
+            maxIterations: JsonField<Long> = JsonMissing.of(),
+            @JsonProperty("model") @ExcludeMissing model: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("remaining_iterations")
+            @ExcludeMissing
+            remainingIterations: JsonField<Long> = JsonMissing.of(),
+        ) : this(id, input, maxIterations, model, remainingIterations, mutableMapOf())
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun id(): java.util.Optional<String> = id.getOptional("id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun idOrThrow(): String = id.getRequired("id")
+
+        /**
+         * The evaluation criteria, optionally accompanied by reference images. The schema requires
+         * this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun input(): java.util.Optional<Input> = input.getOptional("input")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun inputOrThrow(): Input = input.getRequired("input")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun maxIterations(): java.util.Optional<Long> = maxIterations.getOptional("max_iterations")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun maxIterationsOrThrow(): Long = maxIterations.getRequired("max_iterations")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun model(): java.util.Optional<String> = model.getOptional("model")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun modelOrThrow(): String = model.getRequired("model")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun remainingIterations(): java.util.Optional<Long> =
+            remainingIterations.getOptional("remaining_iterations")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun remainingIterationsOrThrow(): Long =
+            remainingIterations.getRequired("remaining_iterations")
+
+        /**
+         * Returns the raw JSON value of [id].
+         *
+         * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+
+        /**
+         * Returns the raw JSON value of [input].
+         *
+         * Unlike [input], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("input") @ExcludeMissing fun _input(): JsonField<Input> = input
+
+        /**
+         * Returns the raw JSON value of [maxIterations].
+         *
+         * Unlike [maxIterations], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("max_iterations")
+        @ExcludeMissing
+        fun _maxIterations(): JsonField<Long> = maxIterations
+
+        /**
+         * Returns the raw JSON value of [model].
+         *
+         * Unlike [model], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("model") @ExcludeMissing fun _model(): JsonField<String> = model
+
+        /**
+         * Returns the raw JSON value of [remainingIterations].
+         *
+         * Unlike [remainingIterations], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("remaining_iterations")
+        @ExcludeMissing
+        fun _remainingIterations(): JsonField<Long> = remainingIterations
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "id" to this.id,
+                "input" to this.input,
+                "max_iterations" to this.maxIterations,
+                "model" to this.model,
+                "remaining_iterations" to this.remainingIterations,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of [Outcome].
+             *
+             * The following fields are required:
+             * ```java
+             * .id()
+             * .input()
+             * .maxIterations()
+             * .model()
+             * .remainingIterations()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [Outcome]. */
+        class Builder internal constructor() {
+
+            private var id: JsonField<String>? = null
+            private var input: JsonField<Input>? = null
+            private var maxIterations: JsonField<Long>? = null
+            private var model: JsonField<String>? = null
+            private var remainingIterations: JsonField<Long>? = null
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(outcome: Outcome) = apply {
+                id = outcome.id
+                input = outcome.input
+                maxIterations = outcome.maxIterations
+                model = outcome.model
+                remainingIterations = outcome.remainingIterations
+                additionalProperties = outcome.additionalProperties.toMutableMap()
+            }
+
+            fun id(id: String) = id(JsonField.of(id))
+
+            /**
+             * Sets [Builder.id] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.id] with a well-typed [String] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun id(id: JsonField<String>) = apply { this.id = id }
+
+            /** The evaluation criteria, optionally accompanied by reference images. */
+            fun input(input: Input) = input(JsonField.of(input))
+
+            /**
+             * Sets [Builder.input] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.input] with a well-typed [Input] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun input(input: JsonField<Input>) = apply { this.input = input }
+
+            /** Alias for calling [input] with `Input.ofString(string)`. */
+            fun input(string: String) = input(Input.ofString(string))
+
+            /** Alias for calling [input] with `Input.ofContents(contents)`. */
+            fun inputOfContents(contents: List<InputContent>) = input(Input.ofContents(contents))
+
+            fun maxIterations(maxIterations: Long) = maxIterations(JsonField.of(maxIterations))
+
+            /**
+             * Sets [Builder.maxIterations] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.maxIterations] with a well-typed [Long] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun maxIterations(maxIterations: JsonField<Long>) = apply {
+                this.maxIterations = maxIterations
+            }
+
+            fun model(model: String) = model(JsonField.of(model))
+
+            /**
+             * Sets [Builder.model] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.model] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun model(model: JsonField<String>) = apply { this.model = model }
+
+            fun remainingIterations(remainingIterations: Long) =
+                remainingIterations(JsonField.of(remainingIterations))
+
+            /**
+             * Sets [Builder.remainingIterations] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.remainingIterations] with a well-typed [Long] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun remainingIterations(remainingIterations: JsonField<Long>) = apply {
+                this.remainingIterations = remainingIterations
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [Outcome].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .id()
+             * .input()
+             * .maxIterations()
+             * .model()
+             * .remainingIterations()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): Outcome =
+                Outcome(
+                    checkRequired("id", id),
+                    checkRequired("input", input),
+                    checkRequired("maxIterations", maxIterations),
+                    checkRequired("model", model),
+                    checkRequired("remainingIterations", remainingIterations),
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Outcome = apply {
+            if (validated) {
+                return@apply
+            }
+
+            idOrThrow()
+            inputOrThrow().validate()
+            maxIterationsOrThrow()
+            modelOrThrow()
+            remainingIterationsOrThrow()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (id.asKnown().isPresent) 1 else 0) +
+                (input.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (maxIterations.asKnown().isPresent) 1 else 0) +
+                (if (model.asKnown().isPresent) 1 else 0) +
+                (if (remainingIterations.asKnown().isPresent) 1 else 0)
+
+        /** The evaluation criteria, optionally accompanied by reference images. */
+        @JsonDeserialize(using = Input.Deserializer::class)
+        @JsonSerialize(using = Input.Serializer::class)
+        class Input
+        private constructor(
+            private val string: String? = null,
+            private val contents: List<InputContent>? = null,
+            private val _json: JsonValue? = null,
+        ) {
+
+            fun string(): Optional<String> = Optional.ofNullable(string)
+
+            fun contents(): Optional<List<InputContent>> = Optional.ofNullable(contents)
+
+            fun isString(): Boolean = string != null
+
+            fun isContents(): Boolean = contents != null
+
+            fun asString(): String = string.getOrThrow("string")
+
+            fun asContents(): List<InputContent> = contents.getOrThrow("contents")
+
+            fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
+
+            /**
+             * Maps this instance's current variant to a value of type [T] using the given
+             * [visitor].
+             *
+             * Note that this method is _not_ forwards compatible with new variants from the API,
+             * unless [visitor] overrides [Visitor.unknown]. To handle variants not known to this
+             * version of the SDK gracefully, consider overriding [Visitor.unknown]:
+             * ```java
+             * import com.openai.core.JsonValue;
+             * import java.util.Optional;
+             *
+             * Optional<String> result = input.accept(new Input.Visitor<Optional<String>>() {
+             *     @Override
+             *     public Optional<String> visitString(String string) {
+             *         return Optional.of(string.toString());
+             *     }
+             *
+             *     // ...
+             *
+             *     @Override
+             *     public Optional<String> unknown(JsonValue json) {
+             *         // Or inspect the `json`.
+             *         return Optional.empty();
+             *     }
+             * });
+             * ```
+             *
+             * @throws OpenAIInvalidDataException if [Visitor.unknown] is not overridden in
+             *   [visitor] and the current variant is unknown.
+             */
+            fun <T> accept(visitor: Visitor<T>): T =
+                when {
+                    string != null -> visitor.visitString(string)
+                    contents != null -> visitor.visitContents(contents)
+                    else -> visitor.unknown(_json)
+                }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): Input = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                accept(
+                    object : Visitor<Unit> {
+                        override fun visitString(string: String) {}
+
+                        override fun visitContents(contents: List<InputContent>) {
+                            contents.forEach { it.validate() }
+                        }
+                    }
+                )
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: OpenAIInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic
+            internal fun validity(): Int =
+                accept(
+                    object : Visitor<Int> {
+                        override fun visitString(string: String) = 1
+
+                        override fun visitContents(contents: List<InputContent>) =
+                            contents.sumOf { it.validity().toInt() }
+
+                        override fun unknown(json: JsonValue?) = 0
+                    }
+                )
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is Input &&
+                    string == other.string &&
+                    contents == other.contents &&
+                    (string != null || contents != null || _json == other._json)
+            }
+
+            override fun hashCode(): Int =
+                if (string == null && contents == null) Objects.hash(_json)
+                else Objects.hash(string, contents)
+
+            override fun toString(): String =
+                when {
+                    string != null -> "Input{string=$string}"
+                    contents != null -> "Input{contents=$contents}"
+                    _json != null -> "Input{_unknown=$_json}"
+                    else -> throw IllegalStateException("Invalid Input")
+                }
+
+            companion object {
+
+                @JvmStatic fun ofString(string: String) = Input(string = string)
+
+                @JvmStatic
+                fun ofContents(contents: List<InputContent>) =
+                    Input(contents = contents.toImmutable())
+            }
+
+            /**
+             * An interface that defines how to map each variant of [Input] to a value of type [T].
+             */
+            interface Visitor<out T> {
+
+                fun visitString(string: String): T = unknown(JsonValue.from(string))
+
+                fun visitContents(contents: List<InputContent>): T =
+                    unknown(JsonValue.from(contents))
+
+                /**
+                 * Maps an unknown variant of [Input] to a value of type [T].
+                 *
+                 * An instance of [Input] can contain an unknown variant if it was deserialized from
+                 * data that doesn't match any known variant. For example, if the SDK is on an older
+                 * version than the API, then the API may respond with new variants that the SDK is
+                 * unaware of.
+                 *
+                 * Unhandled known JSON variants reach this method as JSON values.
+                 *
+                 * @throws OpenAIInvalidDataException in the default implementation.
+                 */
+                fun unknown(json: JsonValue?): T {
+                    throw OpenAIInvalidDataException("Unknown Input")
+                }
+            }
+
+            internal class Deserializer : BaseDeserializer<Input>(Input::class) {
+
+                override fun ObjectCodec.deserialize(node: JsonNode): Input {
+                    val json = JsonValue.fromJsonNode(node)
+
+                    val bestMatches =
+                        sequenceOf(
+                                tryDeserialize(node, String::class.javaObjectType)?.let {
+                                    Input(string = it, _json = json)
+                                },
+                                tryDeserialize(node, jacksonTypeRef<List<InputContent>>())?.let {
+                                    Input(contents = it, _json = json)
+                                },
+                            )
+                            .filterNotNull()
+                            .allMaxBy { it.validity() }
+                            .toList()
+                    return when (bestMatches.size) {
+                        // This can happen if what we're deserializing is completely incompatible
+                        // with all the possible variants (e.g. deserializing from boolean).
+                        0 -> Input(_json = json)
+                        1 -> bestMatches.single()
+                        // If there's more than one match with the highest validity, then use the
+                        // first completely valid match, or simply the first match if none are
+                        // completely valid.
+                        else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
+                    }
+                }
+            }
+
+            internal class Serializer : BaseSerializer<Input>(Input::class) {
+
+                override fun serialize(
+                    value: Input,
+                    generator: JsonGenerator,
+                    provider: SerializerProvider,
+                ) {
+                    when {
+                        value.string != null -> generator.writeObject(value.string)
+                        value.contents != null -> generator.writeObject(value.contents)
+                        value._json != null -> generator.writeObject(value._json)
+                        else -> throw IllegalStateException("Invalid Input")
+                    }
+                }
+            }
+        }
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Outcome &&
+                id == other.id &&
+                input == other.input &&
+                maxIterations == other.maxIterations &&
+                model == other.model &&
+                remainingIterations == other.remainingIterations &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(id, input, maxIterations, model, remainingIterations, additionalProperties)
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "Outcome{id=$id, input=$input, maxIterations=$maxIterations, model=$model, remainingIterations=$remainingIterations, additionalProperties=$additionalProperties}"
+    }
+
     /** Default prompt cache lifetime for turns in this session, when configured. */
     class PromptCacheOptions
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -7512,6 +8129,7 @@ private constructor(
             vaultIds == other.vaultIds &&
             accessPrograms == other.accessPrograms &&
             expiresAfter == other.expiresAfter &&
+            outcome == other.outcome &&
             promptCacheOptions == other.promptCacheOptions &&
             review == other.review &&
             additionalProperties == other.additionalProperties
@@ -7534,6 +8152,7 @@ private constructor(
             vaultIds,
             accessPrograms,
             expiresAfter,
+            outcome,
             promptCacheOptions,
             review,
             additionalProperties,
@@ -7543,5 +8162,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "AgentSession{id=$id, agent=$agent, createdAt=$createdAt, environment=$environment, error=$error, lastActiveAt=$lastActiveAt, metadata=$metadata, object_=$object_, requiredActions=$requiredActions, spendControl=$spendControl, status=$status, usage=$usage, vaultIds=$vaultIds, accessPrograms=$accessPrograms, expiresAfter=$expiresAfter, promptCacheOptions=$promptCacheOptions, review=$review, additionalProperties=$additionalProperties}"
+        "AgentSession{id=$id, agent=$agent, createdAt=$createdAt, environment=$environment, error=$error, lastActiveAt=$lastActiveAt, metadata=$metadata, object_=$object_, requiredActions=$requiredActions, spendControl=$spendControl, status=$status, usage=$usage, vaultIds=$vaultIds, accessPrograms=$accessPrograms, expiresAfter=$expiresAfter, outcome=$outcome, promptCacheOptions=$promptCacheOptions, review=$review, additionalProperties=$additionalProperties}"
 }

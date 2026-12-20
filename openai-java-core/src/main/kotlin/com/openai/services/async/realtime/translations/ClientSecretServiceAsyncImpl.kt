@@ -56,7 +56,10 @@ class ClientSecretServiceAsyncImpl internal constructor(private val clientOption
             )
 
         private val createHandler: Handler<RealtimeTranslationClientSecretCreateResponse> =
-            jsonHandler<RealtimeTranslationClientSecretCreateResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                RealtimeTranslationClientSecretCreateResponse::class.javaObjectType,
+            )
 
         override fun create(
             params: ClientSecretCreateParams,

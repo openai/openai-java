@@ -2608,7 +2608,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                            tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Prompt(string = it, _json = json)
                             },
                             tryDeserialize(node, jacksonTypeRef<List<String>>())?.let {
@@ -2970,7 +2970,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                            tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Stop(string = it, _json = json)
                             },
                             tryDeserialize(node, jacksonTypeRef<List<String>>())?.let {

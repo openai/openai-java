@@ -137,29 +137,14 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitDecisionInputMessage(decisionInputMessage: DecisionInputMessage) {
-                    decisionInputMessage.validate()
-                }
-
-                override fun visitFunctionCall(functionCall: FunctionCall) {
-                    functionCall.validate()
-                }
-
-                override fun visitFunctionCallOutput(functionCallOutput: FunctionCallOutput) {
-                    functionCallOutput.validate()
-                }
-
-                override fun visitCustomToolCall(customToolCall: CustomToolCall) {
-                    customToolCall.validate()
-                }
-
-                override fun visitCustomToolCallOutput(customToolCallOutput: CustomToolCallOutput) {
-                    customToolCallOutput.validate()
-                }
-            }
-        )
+        when {
+            decisionInputMessage != null -> decisionInputMessage.validate()
+            functionCall != null -> functionCall.validate()
+            functionCallOutput != null -> functionCallOutput.validate()
+            customToolCall != null -> customToolCall.validate()
+            customToolCallOutput != null -> customToolCallOutput.validate()
+            else -> throw OpenAIInvalidDataException("Unknown DecisionInputItem")
+        }
         validated = true
     }
 
@@ -178,25 +163,14 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitDecisionInputMessage(decisionInputMessage: DecisionInputMessage) =
-                    decisionInputMessage.validity()
-
-                override fun visitFunctionCall(functionCall: FunctionCall) = functionCall.validity()
-
-                override fun visitFunctionCallOutput(functionCallOutput: FunctionCallOutput) =
-                    functionCallOutput.validity()
-
-                override fun visitCustomToolCall(customToolCall: CustomToolCall) =
-                    customToolCall.validity()
-
-                override fun visitCustomToolCallOutput(customToolCallOutput: CustomToolCallOutput) =
-                    customToolCallOutput.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            decisionInputMessage != null -> decisionInputMessage.validity()
+            functionCall != null -> functionCall.validity()
+            functionCallOutput != null -> functionCallOutput.validity()
+            customToolCall != null -> customToolCall.validity()
+            customToolCallOutput != null -> customToolCallOutput.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -319,28 +293,28 @@ private constructor(
 
             when (type) {
                 "function_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<FunctionCall>())?.let {
+                    return tryDeserialize(node, FunctionCall::class.javaObjectType)?.let {
                         DecisionInputItem(functionCall = it, _json = json)
                     } ?: DecisionInputItem(_json = json)
                 }
                 "function_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<FunctionCallOutput>())?.let {
+                    return tryDeserialize(node, FunctionCallOutput::class.javaObjectType)?.let {
                         DecisionInputItem(functionCallOutput = it, _json = json)
                     } ?: DecisionInputItem(_json = json)
                 }
                 "custom_tool_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<CustomToolCall>())?.let {
+                    return tryDeserialize(node, CustomToolCall::class.javaObjectType)?.let {
                         DecisionInputItem(customToolCall = it, _json = json)
                     } ?: DecisionInputItem(_json = json)
                 }
                 "custom_tool_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<CustomToolCallOutput>())?.let {
+                    return tryDeserialize(node, CustomToolCallOutput::class.javaObjectType)?.let {
                         DecisionInputItem(customToolCallOutput = it, _json = json)
                     } ?: DecisionInputItem(_json = json)
                 }
             }
 
-            return tryDeserialize(node, jacksonTypeRef<DecisionInputMessage>())?.let {
+            return tryDeserialize(node, DecisionInputMessage::class.javaObjectType)?.let {
                 DecisionInputItem(decisionInputMessage = it, _json = json)
             } ?: DecisionInputItem(_json = json)
         }
@@ -1522,7 +1496,7 @@ private constructor(
 
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                tryDeserialize(node, String::class.javaObjectType)?.let {
                                     Output(string = it, _json = json)
                                 },
                                 tryDeserialize(
@@ -1655,17 +1629,14 @@ private constructor(
                         return@apply
                     }
 
-                    accept(
-                        object : Visitor<Unit> {
-                            override fun visitInputText(inputText: DecisionInputText) {
-                                inputText.validate()
-                            }
-
-                            override fun visitInputImage(inputImage: DecisionInputImage) {
-                                inputImage.validate()
-                            }
-                        }
-                    )
+                    when {
+                        inputText != null -> inputText.validate()
+                        inputImage != null -> inputImage.validate()
+                        else ->
+                            throw OpenAIInvalidDataException(
+                                "Unknown UnnamedSchemaWithArrayParent1"
+                            )
+                    }
                     validated = true
                 }
 
@@ -1685,17 +1656,11 @@ private constructor(
                  */
                 @JvmSynthetic
                 internal fun validity(): Int =
-                    accept(
-                        object : Visitor<Int> {
-                            override fun visitInputText(inputText: DecisionInputText) =
-                                inputText.validity()
-
-                            override fun visitInputImage(inputImage: DecisionInputImage) =
-                                inputImage.validity()
-
-                            override fun unknown(json: JsonValue?) = 0
-                        }
-                    )
+                    when {
+                        inputText != null -> inputText.validity()
+                        inputImage != null -> inputImage.validity()
+                        else -> 0
+                    }
 
                 override fun equals(other: Any?): Boolean {
                     if (this === other) {
@@ -1783,13 +1748,16 @@ private constructor(
 
                         when (type) {
                             "input_text" -> {
-                                return tryDeserialize(node, jacksonTypeRef<DecisionInputText>())
+                                return tryDeserialize(node, DecisionInputText::class.javaObjectType)
                                     ?.let {
                                         UnnamedSchemaWithArrayParent1(inputText = it, _json = json)
                                     } ?: UnnamedSchemaWithArrayParent1(_json = json)
                             }
                             "input_image" -> {
-                                return tryDeserialize(node, jacksonTypeRef<DecisionInputImage>())
+                                return tryDeserialize(
+                                        node,
+                                        DecisionInputImage::class.javaObjectType,
+                                    )
                                     ?.let {
                                         UnnamedSchemaWithArrayParent1(inputImage = it, _json = json)
                                     } ?: UnnamedSchemaWithArrayParent1(_json = json)
@@ -3144,7 +3112,7 @@ private constructor(
 
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                tryDeserialize(node, String::class.javaObjectType)?.let {
                                     Output(string = it, _json = json)
                                 },
                                 tryDeserialize(
@@ -3277,17 +3245,14 @@ private constructor(
                         return@apply
                     }
 
-                    accept(
-                        object : Visitor<Unit> {
-                            override fun visitInputText(inputText: DecisionInputText) {
-                                inputText.validate()
-                            }
-
-                            override fun visitInputImage(inputImage: DecisionInputImage) {
-                                inputImage.validate()
-                            }
-                        }
-                    )
+                    when {
+                        inputText != null -> inputText.validate()
+                        inputImage != null -> inputImage.validate()
+                        else ->
+                            throw OpenAIInvalidDataException(
+                                "Unknown UnnamedSchemaWithArrayParent2"
+                            )
+                    }
                     validated = true
                 }
 
@@ -3307,17 +3272,11 @@ private constructor(
                  */
                 @JvmSynthetic
                 internal fun validity(): Int =
-                    accept(
-                        object : Visitor<Int> {
-                            override fun visitInputText(inputText: DecisionInputText) =
-                                inputText.validity()
-
-                            override fun visitInputImage(inputImage: DecisionInputImage) =
-                                inputImage.validity()
-
-                            override fun unknown(json: JsonValue?) = 0
-                        }
-                    )
+                    when {
+                        inputText != null -> inputText.validity()
+                        inputImage != null -> inputImage.validity()
+                        else -> 0
+                    }
 
                 override fun equals(other: Any?): Boolean {
                     if (this === other) {
@@ -3405,13 +3364,16 @@ private constructor(
 
                         when (type) {
                             "input_text" -> {
-                                return tryDeserialize(node, jacksonTypeRef<DecisionInputText>())
+                                return tryDeserialize(node, DecisionInputText::class.javaObjectType)
                                     ?.let {
                                         UnnamedSchemaWithArrayParent2(inputText = it, _json = json)
                                     } ?: UnnamedSchemaWithArrayParent2(_json = json)
                             }
                             "input_image" -> {
-                                return tryDeserialize(node, jacksonTypeRef<DecisionInputImage>())
+                                return tryDeserialize(
+                                        node,
+                                        DecisionInputImage::class.javaObjectType,
+                                    )
                                     ?.let {
                                         UnnamedSchemaWithArrayParent2(inputImage = it, _json = json)
                                     } ?: UnnamedSchemaWithArrayParent2(_json = json)

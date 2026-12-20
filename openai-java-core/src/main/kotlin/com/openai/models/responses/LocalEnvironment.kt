@@ -63,12 +63,15 @@ private constructor(
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun skills(): java.util.Optional<List<LocalSkill>> = skills.getOptional("skills")
+    fun skills(): java.util.Optional<List<LocalSkill>> =
+        if (skills.asUnknown().isPresent && !skills.isMissing() && !skills.isNull())
+            throw OpenAIInvalidDataException("`skills` is invalid, received [REDACTED]")
+        else skills.getOptional("skills")
 
     /**
      * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun skillsOrThrow(): List<LocalSkill> = skills.getRequired("skills")
+    fun skillsOrThrow(): List<LocalSkill> = skills().orElseGet { skills.getRequired("skills") }
 
     /**
      * Returns the raw JSON value of [skills].
@@ -211,7 +214,16 @@ private constructor(
         }
 
         typeOrThrow()
-        skills().ifPresent { it.forEach { it.validate() } }
+        skills().ifPresent {
+            it.forEachIndexed { index, item: LocalSkill? ->
+                if (item == null)
+                    throw OpenAIInvalidDataException("'skills' contains a null element")
+                if (!item.isValid())
+                    throw OpenAIInvalidDataException(
+                        "'skills' contains an invalid element at index $index"
+                    )
+            }
+        }
         validated = true
     }
 
@@ -231,7 +243,9 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         type.let { if (it == JsonValue.from("local")) 1 else 0 } +
-            (skills.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
+            (skills.asKnown().getOrNull()?.sumOf { item: LocalSkill? ->
+                (item?.validity() ?: 0).toInt()
+            } ?: 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -248,6 +262,12 @@ private constructor(
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "LocalEnvironment{type=$type, skills=$skills, additionalProperties=$additionalProperties}"
+    override fun toString(): String {
+        val diagnosticProperties =
+            additionalProperties.mapValues { (key, value) ->
+                if (key == "network_policy" || key == "skills") JsonValue.from("[REDACTED]")
+                else value
+            }
+        return "LocalEnvironment{type=$type, skills=[REDACTED], additionalProperties=$diagnosticProperties}"
+    }
 }

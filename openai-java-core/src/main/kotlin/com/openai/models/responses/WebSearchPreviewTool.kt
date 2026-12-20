@@ -350,7 +350,13 @@ private constructor(
         }
 
         typeOrThrow().validate()
-        searchContentTypes().ifPresent { it.forEach { it.validate() } }
+        searchContentTypes().ifPresent {
+            it.forEach { item: SearchContentType? ->
+                if (item == null)
+                    throw OpenAIInvalidDataException("'searchContentTypes' contains a null element")
+                item.validate()
+            }
+        }
         searchContextSize().ifPresent { it.validate() }
         userLocation().ifPresent { it.validate() }
         validated = true
@@ -372,7 +378,9 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (type.asKnown().getOrNull()?.validity() ?: 0) +
-            (searchContentTypes.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+            (searchContentTypes.asKnown().getOrNull()?.sumOf { item: SearchContentType? ->
+                (item?.validity() ?: 0).toInt()
+            } ?: 0) +
             (searchContextSize.asKnown().getOrNull()?.validity() ?: 0) +
             (userLocation.asKnown().getOrNull()?.validity() ?: 0)
 

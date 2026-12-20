@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -588,21 +587,12 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitCreateFile(createFile: CreateFile) {
-                        createFile.validate()
-                    }
-
-                    override fun visitDeleteFile(deleteFile: DeleteFile) {
-                        deleteFile.validate()
-                    }
-
-                    override fun visitUpdateFile(updateFile: UpdateFile) {
-                        updateFile.validate()
-                    }
-                }
-            )
+            when {
+                createFile != null -> createFile.validate()
+                deleteFile != null -> deleteFile.validate()
+                updateFile != null -> updateFile.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Operation")
+            }
             validated = true
         }
 
@@ -622,17 +612,12 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitCreateFile(createFile: CreateFile) = createFile.validity()
-
-                    override fun visitDeleteFile(deleteFile: DeleteFile) = deleteFile.validity()
-
-                    override fun visitUpdateFile(updateFile: UpdateFile) = updateFile.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                createFile != null -> createFile.validity()
+                deleteFile != null -> deleteFile.validity()
+                updateFile != null -> updateFile.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -713,17 +698,17 @@ private constructor(
 
                 when (type) {
                     "create_file" -> {
-                        return tryDeserialize(node, jacksonTypeRef<CreateFile>())?.let {
+                        return tryDeserialize(node, CreateFile::class.javaObjectType)?.let {
                             Operation(createFile = it, _json = json)
                         } ?: Operation(_json = json)
                     }
                     "delete_file" -> {
-                        return tryDeserialize(node, jacksonTypeRef<DeleteFile>())?.let {
+                        return tryDeserialize(node, DeleteFile::class.javaObjectType)?.let {
                             Operation(deleteFile = it, _json = json)
                         } ?: Operation(_json = json)
                     }
                     "update_file" -> {
-                        return tryDeserialize(node, jacksonTypeRef<UpdateFile>())?.let {
+                        return tryDeserialize(node, UpdateFile::class.javaObjectType)?.let {
                             Operation(updateFile = it, _json = json)
                         } ?: Operation(_json = json)
                     }
@@ -1894,12 +1879,12 @@ private constructor(
 
                 when (type) {
                     "direct" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { Caller(direct = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: Caller(_json = json)
                     }
                     "program" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Program>())?.let {
+                        return tryDeserialize(node, Program::class.javaObjectType)?.let {
                             Caller(program = it, _json = json)
                         } ?: Caller(_json = json)
                     }

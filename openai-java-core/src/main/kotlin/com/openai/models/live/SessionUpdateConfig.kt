@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -376,21 +375,12 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitClient(client: ClientDelegation) {
-                        client.validate()
-                    }
-
-                    override fun visitResponses(responses: Responses) {
-                        responses.validate()
-                    }
-
-                    override fun visitDecisions(decisions: Decisions) {
-                        decisions.validate()
-                    }
-                }
-            )
+            when {
+                client != null -> client.validate()
+                responses != null -> responses.validate()
+                decisions != null -> decisions.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Delegation")
+            }
             validated = true
         }
 
@@ -410,17 +400,12 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitClient(client: ClientDelegation) = client.validity()
-
-                    override fun visitResponses(responses: Responses) = responses.validity()
-
-                    override fun visitDecisions(decisions: Decisions) = decisions.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                client != null -> client.validity()
+                responses != null -> responses.validity()
+                decisions != null -> decisions.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -508,17 +493,17 @@ private constructor(
 
                 when (type) {
                     "client" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ClientDelegation>())?.let {
+                        return tryDeserialize(node, ClientDelegation::class.javaObjectType)?.let {
                             Delegation(client = it, _json = json)
                         } ?: Delegation(_json = json)
                     }
                     "responses" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Responses>())?.let {
+                        return tryDeserialize(node, Responses::class.javaObjectType)?.let {
                             Delegation(responses = it, _json = json)
                         } ?: Delegation(_json = json)
                     }
                     "decisions" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Decisions>())?.let {
+                        return tryDeserialize(node, Decisions::class.javaObjectType)?.let {
                             Delegation(decisions = it, _json = json)
                         } ?: Delegation(_json = json)
                     }

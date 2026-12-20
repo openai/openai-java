@@ -135,7 +135,7 @@ class AutomationServiceImpl internal constructor(private val clientOptions: Clie
         override fun invocations(): InvocationService.WithRawResponse = invocations
 
         private val createHandler: Handler<Automation> =
-            jsonHandler<Automation>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Automation::class.javaObjectType)
 
         override fun create(
             params: AutomationCreateParams,
@@ -174,7 +174,7 @@ class AutomationServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val retrieveHandler: Handler<Automation> =
-            jsonHandler<Automation>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Automation::class.javaObjectType)
 
         override fun retrieve(
             params: AutomationRetrieveParams,
@@ -215,7 +215,7 @@ class AutomationServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val updateHandler: Handler<Automation> =
-            jsonHandler<Automation>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Automation::class.javaObjectType)
 
         override fun update(
             params: AutomationUpdateParams,
@@ -257,7 +257,7 @@ class AutomationServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val listHandler: Handler<AutomationListPageResponse> =
-            jsonHandler<AutomationListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AutomationListPageResponse::class.javaObjectType)
 
         override fun list(
             params: AutomationListParams,
@@ -302,7 +302,7 @@ class AutomationServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val deleteHandler: Handler<AutomationDeleted> =
-            jsonHandler<AutomationDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AutomationDeleted::class.javaObjectType)
 
         override fun delete(
             params: AutomationDeleteParams,
@@ -344,7 +344,7 @@ class AutomationServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val pauseHandler: Handler<Automation> =
-            jsonHandler<Automation>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Automation::class.javaObjectType)
 
         override fun pause(
             params: AutomationPauseParams,
@@ -386,7 +386,7 @@ class AutomationServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val resumeHandler: Handler<Automation> =
-            jsonHandler<Automation>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Automation::class.javaObjectType)
 
         override fun resume(
             params: AutomationResumeParams,

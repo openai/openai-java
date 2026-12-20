@@ -4949,19 +4949,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitMode(mode: FunctionCallMode) {
-                        mode.validate()
-                    }
-
-                    override fun visitFunctionCallOption(
-                        functionCallOption: ChatCompletionFunctionCallOption
-                    ) {
-                        functionCallOption.validate()
-                    }
-                }
-            )
+            when {
+                mode != null -> mode.validate()
+                functionCallOption != null -> functionCallOption.validate()
+                else -> throw OpenAIInvalidDataException("Unknown FunctionCall")
+            }
             validated = true
         }
 
@@ -4981,17 +4973,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitMode(mode: FunctionCallMode) = mode.validity()
-
-                    override fun visitFunctionCallOption(
-                        functionCallOption: ChatCompletionFunctionCallOption
-                    ) = functionCallOption.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                mode != null -> mode.validity()
+                functionCallOption != null -> functionCallOption.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -5076,10 +5062,13 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<FunctionCallMode>())?.let {
+                            tryDeserialize(node, FunctionCallMode::class.javaObjectType)?.let {
                                 FunctionCall(mode = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<ChatCompletionFunctionCallOption>())
+                            tryDeserialize(
+                                    node,
+                                    ChatCompletionFunctionCallOption::class.javaObjectType,
+                                )
                                 ?.let { FunctionCall(functionCallOption = it, _json = json) },
                         )
                         .filterNotNull()
@@ -7899,21 +7888,12 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitText(text: ResponseFormatText) {
-                        text.validate()
-                    }
-
-                    override fun visitJsonSchema(jsonSchema: ResponseFormatJsonSchema) {
-                        jsonSchema.validate()
-                    }
-
-                    override fun visitJsonObject(jsonObject: ResponseFormatJsonObject) {
-                        jsonObject.validate()
-                    }
-                }
-            )
+            when {
+                text != null -> text.validate()
+                jsonSchema != null -> jsonSchema.validate()
+                jsonObject != null -> jsonObject.validate()
+                else -> throw OpenAIInvalidDataException("Unknown ResponseFormat")
+            }
             validated = true
         }
 
@@ -7933,19 +7913,12 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitText(text: ResponseFormatText) = text.validity()
-
-                    override fun visitJsonSchema(jsonSchema: ResponseFormatJsonSchema) =
-                        jsonSchema.validity()
-
-                    override fun visitJsonObject(jsonObject: ResponseFormatJsonObject) =
-                        jsonObject.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                text != null -> text.validity()
+                jsonSchema != null -> jsonSchema.validity()
+                jsonObject != null -> jsonObject.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -8046,17 +8019,17 @@ private constructor(
 
                 when (type) {
                     "text" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ResponseFormatText>())?.let {
+                        return tryDeserialize(node, ResponseFormatText::class.javaObjectType)?.let {
                             ResponseFormat(text = it, _json = json)
                         } ?: ResponseFormat(_json = json)
                     }
                     "json_schema" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ResponseFormatJsonSchema>())
+                        return tryDeserialize(node, ResponseFormatJsonSchema::class.javaObjectType)
                             ?.let { ResponseFormat(jsonSchema = it, _json = json) }
                             ?: ResponseFormat(_json = json)
                     }
                     "json_object" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ResponseFormatJsonObject>())
+                        return tryDeserialize(node, ResponseFormatJsonObject::class.javaObjectType)
                             ?.let { ResponseFormat(jsonObject = it, _json = json) }
                             ?: ResponseFormat(_json = json)
                     }
@@ -8441,7 +8414,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                            tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Stop(string = it, _json = json)
                             },
                             tryDeserialize(node, jacksonTypeRef<List<String>>())?.let {

@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -103,17 +102,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitInputText(inputText: DecisionInputText) {
-                    inputText.validate()
-                }
-
-                override fun visitInputImage(inputImage: InputImage) {
-                    inputImage.validate()
-                }
-            }
-        )
+        when {
+            inputText != null -> inputText.validate()
+            inputImage != null -> inputImage.validate()
+            else -> throw OpenAIInvalidDataException("Unknown DecisionToolOutputContentPart")
+        }
         validated = true
     }
 
@@ -132,15 +125,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitInputText(inputText: DecisionInputText) = inputText.validity()
-
-                override fun visitInputImage(inputImage: InputImage) = inputImage.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            inputText != null -> inputText.validity()
+            inputImage != null -> inputImage.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -212,12 +201,12 @@ private constructor(
 
             when (type) {
                 "input_text" -> {
-                    return tryDeserialize(node, jacksonTypeRef<DecisionInputText>())?.let {
+                    return tryDeserialize(node, DecisionInputText::class.javaObjectType)?.let {
                         DecisionToolOutputContentPart(inputText = it, _json = json)
                     } ?: DecisionToolOutputContentPart(_json = json)
                 }
                 "input_image" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InputImage>())?.let {
+                    return tryDeserialize(node, InputImage::class.javaObjectType)?.let {
                         DecisionToolOutputContentPart(inputImage = it, _json = json)
                     } ?: DecisionToolOutputContentPart(_json = json)
                 }

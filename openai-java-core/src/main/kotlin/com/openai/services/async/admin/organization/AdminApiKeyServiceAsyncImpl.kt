@@ -92,7 +92,7 @@ class AdminApiKeyServiceAsyncImpl internal constructor(private val clientOptions
             )
 
         private val createHandler: Handler<AdminApiKeyCreateResponse> =
-            jsonHandler<AdminApiKeyCreateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AdminApiKeyCreateResponse::class.javaObjectType)
 
         override fun create(
             params: AdminApiKeyCreateParams,
@@ -133,7 +133,7 @@ class AdminApiKeyServiceAsyncImpl internal constructor(private val clientOptions
         }
 
         private val retrieveHandler: Handler<AdminApiKey> =
-            jsonHandler<AdminApiKey>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AdminApiKey::class.javaObjectType)
 
         override fun retrieve(
             params: AdminApiKeyRetrieveParams,
@@ -176,7 +176,7 @@ class AdminApiKeyServiceAsyncImpl internal constructor(private val clientOptions
         }
 
         private val listHandler: Handler<AdminApiKeyListPageResponse> =
-            jsonHandler<AdminApiKeyListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AdminApiKeyListPageResponse::class.javaObjectType)
 
         override fun list(
             params: AdminApiKeyListParams,
@@ -224,7 +224,7 @@ class AdminApiKeyServiceAsyncImpl internal constructor(private val clientOptions
         }
 
         private val deleteHandler: Handler<AdminApiKeyDeleteResponse> =
-            jsonHandler<AdminApiKeyDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AdminApiKeyDeleteResponse::class.javaObjectType)
 
         override fun delete(
             params: AdminApiKeyDeleteParams,

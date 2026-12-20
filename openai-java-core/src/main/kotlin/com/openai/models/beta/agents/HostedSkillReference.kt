@@ -16,7 +16,7 @@ import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
 import java.util.Objects
 
-/** A skill installed from the Skills API. */
+/** A skill installed by reference. */
 class HostedSkillReference
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(

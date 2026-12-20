@@ -100,7 +100,7 @@ class ExternalKeyServiceImpl internal constructor(private val clientOptions: Cli
             )
 
         private val createHandler: Handler<ExternalKey> =
-            jsonHandler<ExternalKey>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ExternalKey::class.javaObjectType)
 
         override fun create(
             params: ExternalKeyCreateParams,
@@ -138,7 +138,7 @@ class ExternalKeyServiceImpl internal constructor(private val clientOptions: Cli
         }
 
         private val retrieveHandler: Handler<ExternalKey> =
-            jsonHandler<ExternalKey>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ExternalKey::class.javaObjectType)
 
         override fun retrieve(
             params: ExternalKeyRetrieveParams,
@@ -178,7 +178,7 @@ class ExternalKeyServiceImpl internal constructor(private val clientOptions: Cli
         }
 
         private val listHandler: Handler<ExternalKeyListPageResponse> =
-            jsonHandler<ExternalKeyListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ExternalKeyListPageResponse::class.javaObjectType)
 
         override fun list(
             params: ExternalKeyListParams,
@@ -222,7 +222,7 @@ class ExternalKeyServiceImpl internal constructor(private val clientOptions: Cli
         }
 
         private val deleteHandler: Handler<ExternalKey> =
-            jsonHandler<ExternalKey>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ExternalKey::class.javaObjectType)
 
         override fun delete(
             params: ExternalKeyDeleteParams,
@@ -263,7 +263,7 @@ class ExternalKeyServiceImpl internal constructor(private val clientOptions: Cli
         }
 
         private val validateHandler: Handler<ExternalKeyValidateResponse> =
-            jsonHandler<ExternalKeyValidateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ExternalKeyValidateResponse::class.javaObjectType)
 
         override fun validate(
             params: ExternalKeyValidateParams,

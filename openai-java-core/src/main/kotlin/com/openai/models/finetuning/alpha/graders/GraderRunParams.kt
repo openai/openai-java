@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -760,29 +759,14 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitStringCheck(stringCheck: StringCheckGrader) {
-                        stringCheck.validate()
-                    }
-
-                    override fun visitTextSimilarity(textSimilarity: TextSimilarityGrader) {
-                        textSimilarity.validate()
-                    }
-
-                    override fun visitPython(python: PythonGrader) {
-                        python.validate()
-                    }
-
-                    override fun visitScoreModel(scoreModel: ScoreModelGrader) {
-                        scoreModel.validate()
-                    }
-
-                    override fun visitMulti(multi: MultiGrader) {
-                        multi.validate()
-                    }
-                }
-            )
+            when {
+                stringCheck != null -> stringCheck.validate()
+                textSimilarity != null -> textSimilarity.validate()
+                python != null -> python.validate()
+                scoreModel != null -> scoreModel.validate()
+                multi != null -> multi.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Grader")
+            }
             validated = true
         }
 
@@ -802,24 +786,14 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitStringCheck(stringCheck: StringCheckGrader) =
-                        stringCheck.validity()
-
-                    override fun visitTextSimilarity(textSimilarity: TextSimilarityGrader) =
-                        textSimilarity.validity()
-
-                    override fun visitPython(python: PythonGrader) = python.validity()
-
-                    override fun visitScoreModel(scoreModel: ScoreModelGrader) =
-                        scoreModel.validity()
-
-                    override fun visitMulti(multi: MultiGrader) = multi.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                stringCheck != null -> stringCheck.validity()
+                textSimilarity != null -> textSimilarity.validity()
+                python != null -> python.validity()
+                scoreModel != null -> scoreModel.validity()
+                multi != null -> multi.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -942,27 +916,27 @@ private constructor(
 
                 when (type) {
                     "string_check" -> {
-                        return tryDeserialize(node, jacksonTypeRef<StringCheckGrader>())?.let {
+                        return tryDeserialize(node, StringCheckGrader::class.javaObjectType)?.let {
                             Grader(stringCheck = it, _json = json)
                         } ?: Grader(_json = json)
                     }
                     "text_similarity" -> {
-                        return tryDeserialize(node, jacksonTypeRef<TextSimilarityGrader>())?.let {
-                            Grader(textSimilarity = it, _json = json)
-                        } ?: Grader(_json = json)
+                        return tryDeserialize(node, TextSimilarityGrader::class.javaObjectType)
+                            ?.let { Grader(textSimilarity = it, _json = json) }
+                            ?: Grader(_json = json)
                     }
                     "python" -> {
-                        return tryDeserialize(node, jacksonTypeRef<PythonGrader>())?.let {
+                        return tryDeserialize(node, PythonGrader::class.javaObjectType)?.let {
                             Grader(python = it, _json = json)
                         } ?: Grader(_json = json)
                     }
                     "score_model" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ScoreModelGrader>())?.let {
+                        return tryDeserialize(node, ScoreModelGrader::class.javaObjectType)?.let {
                             Grader(scoreModel = it, _json = json)
                         } ?: Grader(_json = json)
                     }
                     "multi" -> {
-                        return tryDeserialize(node, jacksonTypeRef<MultiGrader>())?.let {
+                        return tryDeserialize(node, MultiGrader::class.javaObjectType)?.let {
                             Grader(multi = it, _json = json)
                         } ?: Grader(_json = json)
                     }

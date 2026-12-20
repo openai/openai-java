@@ -93,7 +93,7 @@ private constructor(
     /**
      * Injects input items into an active response over a WebSocket connection. The items are
      * validated and committed atomically. Currently, the server accepts client-owned tool outputs
-     * that resume a waiting agent.
+     * that resume a waiting agent. Function and custom tool outputs can include audio.
      */
     fun responseInject(): Optional<BetaResponseInjectEvent> = Optional.ofNullable(responseInject)
 
@@ -182,7 +182,7 @@ private constructor(
     /**
      * Injects input items into an active response over a WebSocket connection. The items are
      * validated and committed atomically. Currently, the server accepts client-owned tool outputs
-     * that resume a waiting agent.
+     * that resume a waiting agent. Function and custom tool outputs can include audio.
      */
     fun asResponseInject(): BetaResponseInjectEvent = responseInject.getOrThrow("responseInject")
 
@@ -272,39 +272,15 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitResponseCreate(responseCreate: ResponseCreate) {
-                    responseCreate.validate()
-                }
-
-                override fun visitResponseSteer(responseSteer: BetaResponseSteerEvent) {
-                    responseSteer.validate()
-                }
-
-                override fun visitResponseInject(responseInject: BetaResponseInjectEvent) {
-                    responseInject.validate()
-                }
-
-                override fun visitContentPartBufferCreate(
-                    contentPartBufferCreate: BetaResponseContentPartBufferCreateEvent
-                ) {
-                    contentPartBufferCreate.validate()
-                }
-
-                override fun visitContentPartBufferAppend(
-                    contentPartBufferAppend: BetaResponseContentPartBufferAppendEvent
-                ) {
-                    contentPartBufferAppend.validate()
-                }
-
-                override fun visitContentPartBufferDelete(
-                    contentPartBufferDelete: BetaResponseContentPartBufferDeleteEvent
-                ) {
-                    contentPartBufferDelete.validate()
-                }
-            }
-        )
+        when {
+            responseCreate != null -> responseCreate.validate()
+            responseSteer != null -> responseSteer.validate()
+            responseInject != null -> responseInject.validate()
+            contentPartBufferCreate != null -> contentPartBufferCreate.validate()
+            contentPartBufferAppend != null -> contentPartBufferAppend.validate()
+            contentPartBufferDelete != null -> contentPartBufferDelete.validate()
+            else -> throw OpenAIInvalidDataException("Unknown BetaResponsesClientEvent")
+        }
         validated = true
     }
 
@@ -323,32 +299,15 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitResponseCreate(responseCreate: ResponseCreate) =
-                    responseCreate.validity()
-
-                override fun visitResponseSteer(responseSteer: BetaResponseSteerEvent) =
-                    responseSteer.validity()
-
-                override fun visitResponseInject(responseInject: BetaResponseInjectEvent) =
-                    responseInject.validity()
-
-                override fun visitContentPartBufferCreate(
-                    contentPartBufferCreate: BetaResponseContentPartBufferCreateEvent
-                ) = contentPartBufferCreate.validity()
-
-                override fun visitContentPartBufferAppend(
-                    contentPartBufferAppend: BetaResponseContentPartBufferAppendEvent
-                ) = contentPartBufferAppend.validity()
-
-                override fun visitContentPartBufferDelete(
-                    contentPartBufferDelete: BetaResponseContentPartBufferDeleteEvent
-                ) = contentPartBufferDelete.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            responseCreate != null -> responseCreate.validity()
+            responseSteer != null -> responseSteer.validity()
+            responseInject != null -> responseInject.validity()
+            contentPartBufferCreate != null -> contentPartBufferCreate.validity()
+            contentPartBufferAppend != null -> contentPartBufferAppend.validity()
+            contentPartBufferDelete != null -> contentPartBufferDelete.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -459,7 +418,7 @@ private constructor(
         /**
          * Injects input items into an active response over a WebSocket connection. The items are
          * validated and committed atomically. Currently, the server accepts client-owned tool
-         * outputs that resume a waiting agent.
+         * outputs that resume a waiting agent. Function and custom tool outputs can include audio.
          */
         @JvmStatic
         fun ofResponseInject(responseInject: BetaResponseInjectEvent) =
@@ -554,7 +513,7 @@ private constructor(
         /**
          * Injects input items into an active response over a WebSocket connection. The items are
          * validated and committed atomically. Currently, the server accepts client-owned tool
-         * outputs that resume a waiting agent.
+         * outputs that resume a waiting agent. Function and custom tool outputs can include audio.
          */
         fun visitResponseInject(responseInject: BetaResponseInjectEvent): T =
             unknown(JsonValue.from(responseInject))
@@ -615,24 +574,24 @@ private constructor(
 
             when (type) {
                 "response.create" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseCreate>())?.let {
+                    return tryDeserialize(node, ResponseCreate::class.javaObjectType)?.let {
                         BetaResponsesClientEvent(responseCreate = it, _json = json)
                     } ?: BetaResponsesClientEvent(_json = json)
                 }
                 "response.steer" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseSteerEvent>())?.let {
+                    return tryDeserialize(node, BetaResponseSteerEvent::class.javaObjectType)?.let {
                         BetaResponsesClientEvent(responseSteer = it, _json = json)
                     } ?: BetaResponsesClientEvent(_json = json)
                 }
                 "response.inject" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseInjectEvent>())?.let {
-                        BetaResponsesClientEvent(responseInject = it, _json = json)
-                    } ?: BetaResponsesClientEvent(_json = json)
+                    return tryDeserialize(node, BetaResponseInjectEvent::class.javaObjectType)
+                        ?.let { BetaResponsesClientEvent(responseInject = it, _json = json) }
+                        ?: BetaResponsesClientEvent(_json = json)
                 }
                 "content_part_buffer.create" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseContentPartBufferCreateEvent>(),
+                            BetaResponseContentPartBufferCreateEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesClientEvent(contentPartBufferCreate = it, _json = json)
@@ -641,7 +600,7 @@ private constructor(
                 "content_part_buffer.append" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseContentPartBufferAppendEvent>(),
+                            BetaResponseContentPartBufferAppendEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesClientEvent(contentPartBufferAppend = it, _json = json)
@@ -650,7 +609,7 @@ private constructor(
                 "content_part_buffer.delete" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseContentPartBufferDeleteEvent>(),
+                            BetaResponseContentPartBufferDeleteEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesClientEvent(contentPartBufferDelete = it, _json = json)
@@ -4607,17 +4566,12 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitId(id: String) {}
-
-                        override fun visitBetaResponseConversationParam(
-                            betaResponseConversationParam: BetaResponseConversationParam
-                        ) {
-                            betaResponseConversationParam.validate()
-                        }
-                    }
-                )
+                when {
+                    id != null -> {}
+                    betaResponseConversationParam != null ->
+                        betaResponseConversationParam.validate()
+                    else -> throw OpenAIInvalidDataException("Unknown Conversation")
+                }
                 validated = true
             }
 
@@ -4637,17 +4591,12 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitId(id: String) = 1
-
-                        override fun visitBetaResponseConversationParam(
-                            betaResponseConversationParam: BetaResponseConversationParam
-                        ) = betaResponseConversationParam.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    id != null -> 1
+                    betaResponseConversationParam != null ->
+                        betaResponseConversationParam.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -4725,7 +4674,7 @@ private constructor(
                         sequenceOf(
                                 tryDeserialize(
                                         node,
-                                        jacksonTypeRef<BetaResponseConversationParam>(),
+                                        BetaResponseConversationParam::class.javaObjectType,
                                     )
                                     ?.let {
                                         Conversation(
@@ -4733,7 +4682,7 @@ private constructor(
                                             _json = json,
                                         )
                                     },
-                                tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                tryDeserialize(node, String::class.javaObjectType)?.let {
                                     Conversation(id = it, _json = json)
                                 },
                             )
@@ -5376,7 +5325,7 @@ private constructor(
 
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                tryDeserialize(node, String::class.javaObjectType)?.let {
                                     Input(text = it, _json = json)
                                 },
                                 tryDeserialize(node, jacksonTypeRef<List<BetaResponseInputItem>>())
@@ -12539,7 +12488,7 @@ private constructor(
 
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                                tryDeserialize(node, JsonValue::class.javaObjectType)
                                     ?.let {
                                         ToolChoice(
                                             betaSpecificProgrammaticToolCallingParam = it,
@@ -12547,30 +12496,25 @@ private constructor(
                                         )
                                     }
                                     ?.takeIf { it.isValid() },
-                                tryDeserialize(node, jacksonTypeRef<BetaToolChoiceOptions>())?.let {
-                                    ToolChoice(betaToolChoiceOptions = it, _json = json)
-                                },
-                                tryDeserialize(node, jacksonTypeRef<BetaToolChoiceAllowed>())?.let {
-                                    ToolChoice(betaToolChoiceAllowed = it, _json = json)
-                                },
-                                tryDeserialize(node, jacksonTypeRef<BetaToolChoiceTypes>())?.let {
-                                    ToolChoice(betaToolChoiceTypes = it, _json = json)
-                                },
-                                tryDeserialize(node, jacksonTypeRef<BetaToolChoiceFunction>())
+                                tryDeserialize(node, BetaToolChoiceOptions::class.javaObjectType)
+                                    ?.let { ToolChoice(betaToolChoiceOptions = it, _json = json) },
+                                tryDeserialize(node, BetaToolChoiceAllowed::class.javaObjectType)
+                                    ?.let { ToolChoice(betaToolChoiceAllowed = it, _json = json) },
+                                tryDeserialize(node, BetaToolChoiceTypes::class.javaObjectType)
+                                    ?.let { ToolChoice(betaToolChoiceTypes = it, _json = json) },
+                                tryDeserialize(node, BetaToolChoiceFunction::class.javaObjectType)
                                     ?.let { ToolChoice(betaToolChoiceFunction = it, _json = json) },
-                                tryDeserialize(node, jacksonTypeRef<BetaToolChoiceMcp>())?.let {
+                                tryDeserialize(node, BetaToolChoiceMcp::class.javaObjectType)?.let {
                                     ToolChoice(betaToolChoiceMcp = it, _json = json)
                                 },
-                                tryDeserialize(node, jacksonTypeRef<BetaToolChoiceCustom>())?.let {
-                                    ToolChoice(betaToolChoiceCustom = it, _json = json)
-                                },
-                                tryDeserialize(node, jacksonTypeRef<BetaToolChoiceApplyPatch>())
+                                tryDeserialize(node, BetaToolChoiceCustom::class.javaObjectType)
+                                    ?.let { ToolChoice(betaToolChoiceCustom = it, _json = json) },
+                                tryDeserialize(node, BetaToolChoiceApplyPatch::class.javaObjectType)
                                     ?.let {
                                         ToolChoice(betaToolChoiceApplyPatch = it, _json = json)
                                     },
-                                tryDeserialize(node, jacksonTypeRef<BetaToolChoiceShell>())?.let {
-                                    ToolChoice(betaToolChoiceShell = it, _json = json)
-                                },
+                                tryDeserialize(node, BetaToolChoiceShell::class.javaObjectType)
+                                    ?.let { ToolChoice(betaToolChoiceShell = it, _json = json) },
                             )
                             .filterNotNull()
                             .allMaxBy { it.validity() }

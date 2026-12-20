@@ -43,6 +43,8 @@ import com.openai.services.blocking.beta.agents.sessions.EventService
 import com.openai.services.blocking.beta.agents.sessions.EventServiceImpl
 import com.openai.services.blocking.beta.agents.sessions.ItemService
 import com.openai.services.blocking.beta.agents.sessions.ItemServiceImpl
+import com.openai.services.blocking.beta.agents.sessions.OutcomeEvaluationService
+import com.openai.services.blocking.beta.agents.sessions.OutcomeEvaluationServiceImpl
 import com.openai.services.blocking.beta.agents.sessions.SubagentService
 import com.openai.services.blocking.beta.agents.sessions.SubagentServiceImpl
 import com.openai.services.blocking.beta.agents.sessions.TraceService
@@ -76,6 +78,10 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
 
     private val turns: TurnService by lazy { TurnServiceImpl(clientOptions) }
 
+    private val outcomeEvaluations: OutcomeEvaluationService by lazy {
+        OutcomeEvaluationServiceImpl(clientOptions)
+    }
+
     override fun stream(
         params: AgentSessionStreamParams,
         requestOptions: RequestOptions,
@@ -102,6 +108,8 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
     override fun traces(): TraceService = traces
 
     override fun turns(): TurnService = turns
+
+    override fun outcomeEvaluations(): OutcomeEvaluationService = outcomeEvaluations
 
     override fun create(params: SessionCreateParams, requestOptions: RequestOptions): AgentSession =
         // post /agents/sessions
@@ -188,6 +196,10 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
             TurnServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val outcomeEvaluations: OutcomeEvaluationService.WithRawResponse by lazy {
+            OutcomeEvaluationServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): SessionService.WithRawResponse =
@@ -207,8 +219,11 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
 
         override fun turns(): TurnService.WithRawResponse = turns
 
+        override fun outcomeEvaluations(): OutcomeEvaluationService.WithRawResponse =
+            outcomeEvaluations
+
         private val createHandler: Handler<AgentSession> =
-            jsonHandler<AgentSession>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AgentSession::class.javaObjectType)
 
         override fun create(
             params: SessionCreateParams,
@@ -310,7 +325,7 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val retrieveHandler: Handler<AgentSession> =
-            jsonHandler<AgentSession>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AgentSession::class.javaObjectType)
 
         override fun retrieve(
             params: SessionRetrieveParams,
@@ -351,7 +366,7 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val updateHandler: Handler<AgentSession> =
-            jsonHandler<AgentSession>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AgentSession::class.javaObjectType)
 
         override fun update(
             params: SessionUpdateParams,
@@ -393,7 +408,7 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val listHandler: Handler<SessionListPageResponse> =
-            jsonHandler<SessionListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SessionListPageResponse::class.javaObjectType)
 
         override fun list(
             params: SessionListParams,
@@ -438,7 +453,7 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val deleteHandler: Handler<AgentSessionDeleted> =
-            jsonHandler<AgentSessionDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AgentSessionDeleted::class.javaObjectType)
 
         override fun delete(
             params: SessionDeleteParams,

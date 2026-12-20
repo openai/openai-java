@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -140,27 +139,14 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitTextInput(textInput: String) {}
-
-                override fun visitResponseInputText(responseInputText: ResponseInputText) {
-                    responseInputText.validate()
-                }
-
-                override fun visitOutputText(outputText: OutputText) {
-                    outputText.validate()
-                }
-
-                override fun visitInputImage(inputImage: InputImage) {
-                    inputImage.validate()
-                }
-
-                override fun visitResponseInputAudio(responseInputAudio: ResponseInputAudio) {
-                    responseInputAudio.validate()
-                }
-            }
-        )
+        when {
+            textInput != null -> {}
+            responseInputText != null -> responseInputText.validate()
+            outputText != null -> outputText.validate()
+            inputImage != null -> inputImage.validate()
+            responseInputAudio != null -> responseInputAudio.validate()
+            else -> throw OpenAIInvalidDataException("Unknown EvalContentItem")
+        }
         validated = true
     }
 
@@ -179,23 +165,14 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitTextInput(textInput: String) = 1
-
-                override fun visitResponseInputText(responseInputText: ResponseInputText) =
-                    responseInputText.validity()
-
-                override fun visitOutputText(outputText: OutputText) = outputText.validity()
-
-                override fun visitInputImage(inputImage: InputImage) = inputImage.validity()
-
-                override fun visitResponseInputAudio(responseInputAudio: ResponseInputAudio) =
-                    responseInputAudio.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            textInput != null -> 1
+            responseInputText != null -> responseInputText.validity()
+            outputText != null -> outputText.validity()
+            inputImage != null -> inputImage.validity()
+            responseInputAudio != null -> responseInputAudio.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -309,19 +286,19 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<ResponseInputText>())?.let {
+                        tryDeserialize(node, ResponseInputText::class.javaObjectType)?.let {
                             EvalContentItem(responseInputText = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<OutputText>())?.let {
+                        tryDeserialize(node, OutputText::class.javaObjectType)?.let {
                             EvalContentItem(outputText = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<InputImage>())?.let {
+                        tryDeserialize(node, InputImage::class.javaObjectType)?.let {
                             EvalContentItem(inputImage = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<ResponseInputAudio>())?.let {
+                        tryDeserialize(node, ResponseInputAudio::class.javaObjectType)?.let {
                             EvalContentItem(responseInputAudio = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                        tryDeserialize(node, String::class.javaObjectType)?.let {
                             EvalContentItem(textInput = it, _json = json)
                         },
                     )

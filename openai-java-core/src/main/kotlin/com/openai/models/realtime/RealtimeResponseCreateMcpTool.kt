@@ -1144,7 +1144,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<McpToolFilter>())?.let {
+                            tryDeserialize(node, McpToolFilter::class.javaObjectType)?.let {
                                 AllowedTools(mcpToolFilter = it, _json = json)
                             },
                             tryDeserialize(node, jacksonTypeRef<List<String>>())?.let {
@@ -1861,21 +1861,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitMcpToolApprovalFilter(
-                        mcpToolApprovalFilter: McpToolApprovalFilter
-                    ) {
-                        mcpToolApprovalFilter.validate()
-                    }
-
-                    override fun visitMcpToolApprovalSetting(
-                        mcpToolApprovalSetting: McpToolApprovalSetting
-                    ) {
-                        mcpToolApprovalSetting.validate()
-                    }
-                }
-            )
+            when {
+                mcpToolApprovalFilter != null -> mcpToolApprovalFilter.validate()
+                mcpToolApprovalSetting != null -> mcpToolApprovalSetting.validate()
+                else -> throw OpenAIInvalidDataException("Unknown RequireApproval")
+            }
             validated = true
         }
 
@@ -1895,19 +1885,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitMcpToolApprovalFilter(
-                        mcpToolApprovalFilter: McpToolApprovalFilter
-                    ) = mcpToolApprovalFilter.validity()
-
-                    override fun visitMcpToolApprovalSetting(
-                        mcpToolApprovalSetting: McpToolApprovalSetting
-                    ) = mcpToolApprovalSetting.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                mcpToolApprovalFilter != null -> mcpToolApprovalFilter.validity()
+                mcpToolApprovalSetting != null -> mcpToolApprovalSetting.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -2001,12 +1983,11 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<McpToolApprovalFilter>())?.let {
+                            tryDeserialize(node, McpToolApprovalFilter::class.javaObjectType)?.let {
                                 RequireApproval(mcpToolApprovalFilter = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<McpToolApprovalSetting>())?.let {
-                                RequireApproval(mcpToolApprovalSetting = it, _json = json)
-                            },
+                            tryDeserialize(node, McpToolApprovalSetting::class.javaObjectType)
+                                ?.let { RequireApproval(mcpToolApprovalSetting = it, _json = json) },
                         )
                         .filterNotNull()
                         .allMaxBy { it.validity() }

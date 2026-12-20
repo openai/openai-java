@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -263,18 +262,18 @@ private constructor(
 
             when (type) {
                 "none" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                    return tryDeserialize(node, JsonValue::class.javaObjectType)
                         ?.let { McpOAuthTokenEndpointAuthCreateParam(none = it, _json = json) }
                         ?.takeIf { it.isValid() }
                         ?: McpOAuthTokenEndpointAuthCreateParam(_json = json)
                 }
                 "client_secret_basic" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ClientSecretBasic>())?.let {
+                    return tryDeserialize(node, ClientSecretBasic::class.javaObjectType)?.let {
                         McpOAuthTokenEndpointAuthCreateParam(clientSecretBasic = it, _json = json)
                     } ?: McpOAuthTokenEndpointAuthCreateParam(_json = json)
                 }
                 "client_secret_post" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ClientSecretPost>())?.let {
+                    return tryDeserialize(node, ClientSecretPost::class.javaObjectType)?.let {
                         McpOAuthTokenEndpointAuthCreateParam(clientSecretPost = it, _json = json)
                     } ?: McpOAuthTokenEndpointAuthCreateParam(_json = json)
                 }

@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -19,9 +18,9 @@ import java.util.Objects
 import java.util.Optional
 
 /**
- * An audio input in a user message, supplied as a base64 data URL. The complete clip must be at
- * most 20 minutes and its data URL at most 50 MiB, including the prefix and base64 payload. Remote
- * URLs are not supported. Container formats may omit `format`; raw PCM requires it.
+ * Audio in a user message or tool result, supplied as a base64 data URL. The complete clip must be
+ * at most 20 minutes and its data URL at most 50 MiB, including the prefix and base64 payload.
+ * Remote URLs are not supported. Container formats may omit `format`; raw PCM requires it.
  */
 @JsonDeserialize(using = ResponseInputAudioContent.Deserializer::class)
 @JsonSerialize(using = ResponseInputAudioContent.Serializer::class)
@@ -33,17 +32,19 @@ private constructor(
 ) {
 
     /**
-     * An audio input in a user message, supplied as a base64 data URL. The complete clip must be at
-     * most 20 minutes and its data URL at most 50 MiB, including the prefix and base64 payload.
-     * Remote URLs are not supported. Container formats may omit `format`; raw PCM requires it.
+     * Audio in a user message or tool result, supplied as a base64 data URL. The complete clip must
+     * be at most 20 minutes and its data URL at most 50 MiB, including the prefix and base64
+     * payload. Remote URLs are not supported. Container formats may omit `format`; raw PCM requires
+     * it.
      */
     fun responseInputAudioUrl(): Optional<ResponseInputAudioUrl> =
         Optional.ofNullable(responseInputAudioUrl)
 
     /**
-     * An audio input in a user message, supplied through the Files API. The uploaded file must be
-     * at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3, .m4a, .webm,
-     * .ogg, or .pcm filename extension. Container formats may omit `format`; raw PCM requires it.
+     * Audio in a user message or tool result, supplied through the Files API. The uploaded file
+     * must be at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3, .m4a,
+     * .webm, .ogg, or .pcm filename extension. Container formats may omit `format`; raw PCM
+     * requires it.
      */
     fun responseInputAudioFile(): Optional<ResponseInputAudioFile> =
         Optional.ofNullable(responseInputAudioFile)
@@ -53,17 +54,19 @@ private constructor(
     fun isResponseInputAudioFile(): Boolean = responseInputAudioFile != null
 
     /**
-     * An audio input in a user message, supplied as a base64 data URL. The complete clip must be at
-     * most 20 minutes and its data URL at most 50 MiB, including the prefix and base64 payload.
-     * Remote URLs are not supported. Container formats may omit `format`; raw PCM requires it.
+     * Audio in a user message or tool result, supplied as a base64 data URL. The complete clip must
+     * be at most 20 minutes and its data URL at most 50 MiB, including the prefix and base64
+     * payload. Remote URLs are not supported. Container formats may omit `format`; raw PCM requires
+     * it.
      */
     fun asResponseInputAudioUrl(): ResponseInputAudioUrl =
         responseInputAudioUrl.getOrThrow("responseInputAudioUrl")
 
     /**
-     * An audio input in a user message, supplied through the Files API. The uploaded file must be
-     * at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3, .m4a, .webm,
-     * .ogg, or .pcm filename extension. Container formats may omit `format`; raw PCM requires it.
+     * Audio in a user message or tool result, supplied through the Files API. The uploaded file
+     * must be at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3, .m4a,
+     * .webm, .ogg, or .pcm filename extension. Container formats may omit `format`; raw PCM
+     * requires it.
      */
     fun asResponseInputAudioFile(): ResponseInputAudioFile =
         responseInputAudioFile.getOrThrow("responseInputAudioFile")
@@ -123,21 +126,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitResponseInputAudioUrl(
-                    responseInputAudioUrl: ResponseInputAudioUrl
-                ) {
-                    responseInputAudioUrl.validate()
-                }
-
-                override fun visitResponseInputAudioFile(
-                    responseInputAudioFile: ResponseInputAudioFile
-                ) {
-                    responseInputAudioFile.validate()
-                }
-            }
-        )
+        when {
+            responseInputAudioUrl != null -> responseInputAudioUrl.validate()
+            responseInputAudioFile != null -> responseInputAudioFile.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ResponseInputAudioContent")
+        }
         validated = true
     }
 
@@ -156,19 +149,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitResponseInputAudioUrl(
-                    responseInputAudioUrl: ResponseInputAudioUrl
-                ) = responseInputAudioUrl.validity()
-
-                override fun visitResponseInputAudioFile(
-                    responseInputAudioFile: ResponseInputAudioFile
-                ) = responseInputAudioFile.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            responseInputAudioUrl != null -> responseInputAudioUrl.validity()
+            responseInputAudioFile != null -> responseInputAudioFile.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -200,18 +185,18 @@ private constructor(
     companion object {
 
         /**
-         * An audio input in a user message, supplied as a base64 data URL. The complete clip must
-         * be at most 20 minutes and its data URL at most 50 MiB, including the prefix and base64
-         * payload. Remote URLs are not supported. Container formats may omit `format`; raw PCM
-         * requires it.
+         * Audio in a user message or tool result, supplied as a base64 data URL. The complete clip
+         * must be at most 20 minutes and its data URL at most 50 MiB, including the prefix and
+         * base64 payload. Remote URLs are not supported. Container formats may omit `format`; raw
+         * PCM requires it.
          */
         @JvmStatic
         fun ofResponseInputAudioUrl(responseInputAudioUrl: ResponseInputAudioUrl) =
             ResponseInputAudioContent(responseInputAudioUrl = responseInputAudioUrl)
 
         /**
-         * An audio input in a user message, supplied through the Files API. The uploaded file must
-         * be at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3, .m4a,
+         * Audio in a user message or tool result, supplied through the Files API. The uploaded file
+         * must be at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3, .m4a,
          * .webm, .ogg, or .pcm filename extension. Container formats may omit `format`; raw PCM
          * requires it.
          */
@@ -227,17 +212,17 @@ private constructor(
     interface Visitor<out T> {
 
         /**
-         * An audio input in a user message, supplied as a base64 data URL. The complete clip must
-         * be at most 20 minutes and its data URL at most 50 MiB, including the prefix and base64
-         * payload. Remote URLs are not supported. Container formats may omit `format`; raw PCM
-         * requires it.
+         * Audio in a user message or tool result, supplied as a base64 data URL. The complete clip
+         * must be at most 20 minutes and its data URL at most 50 MiB, including the prefix and
+         * base64 payload. Remote URLs are not supported. Container formats may omit `format`; raw
+         * PCM requires it.
          */
         fun visitResponseInputAudioUrl(responseInputAudioUrl: ResponseInputAudioUrl): T =
             unknown(JsonValue.from(responseInputAudioUrl))
 
         /**
-         * An audio input in a user message, supplied through the Files API. The uploaded file must
-         * be at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3, .m4a,
+         * Audio in a user message or tool result, supplied through the Files API. The uploaded file
+         * must be at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3, .m4a,
          * .webm, .ogg, or .pcm filename extension. Container formats may omit `format`; raw PCM
          * requires it.
          */
@@ -269,10 +254,10 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<ResponseInputAudioUrl>())?.let {
+                        tryDeserialize(node, ResponseInputAudioUrl::class.javaObjectType)?.let {
                             ResponseInputAudioContent(responseInputAudioUrl = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<ResponseInputAudioFile>())?.let {
+                        tryDeserialize(node, ResponseInputAudioFile::class.javaObjectType)?.let {
                             ResponseInputAudioContent(responseInputAudioFile = it, _json = json)
                         },
                     )

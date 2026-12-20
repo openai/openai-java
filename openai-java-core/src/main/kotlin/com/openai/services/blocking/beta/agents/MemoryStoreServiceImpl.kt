@@ -107,7 +107,7 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
         override fun notes(): NoteService.WithRawResponse = notes
 
         private val createHandler: Handler<MemoryStore> =
-            jsonHandler<MemoryStore>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, MemoryStore::class.javaObjectType)
 
         override fun create(
             params: MemoryStoreCreateParams,
@@ -146,7 +146,7 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
         }
 
         private val retrieveHandler: Handler<MemoryStore> =
-            jsonHandler<MemoryStore>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, MemoryStore::class.javaObjectType)
 
         override fun retrieve(
             params: MemoryStoreRetrieveParams,
@@ -187,7 +187,7 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
         }
 
         private val updateHandler: Handler<MemoryStore> =
-            jsonHandler<MemoryStore>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, MemoryStore::class.javaObjectType)
 
         override fun update(
             params: MemoryStoreUpdateParams,
@@ -229,7 +229,7 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
         }
 
         private val listHandler: Handler<MemoryStoreListPageResponse> =
-            jsonHandler<MemoryStoreListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, MemoryStoreListPageResponse::class.javaObjectType)
 
         override fun list(
             params: MemoryStoreListParams,

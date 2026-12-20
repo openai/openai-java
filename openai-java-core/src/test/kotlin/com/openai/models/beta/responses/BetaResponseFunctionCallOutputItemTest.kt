@@ -33,6 +33,7 @@ internal class BetaResponseFunctionCallOutputItemTest {
         assertThat(betaResponseFunctionCallOutputItem.inputText()).contains(inputText)
         assertThat(betaResponseFunctionCallOutputItem.inputImage()).isEmpty
         assertThat(betaResponseFunctionCallOutputItem.inputFile()).isEmpty
+        assertThat(betaResponseFunctionCallOutputItem.inputAudio()).isEmpty
     }
 
     @Test
@@ -80,6 +81,7 @@ internal class BetaResponseFunctionCallOutputItemTest {
         assertThat(betaResponseFunctionCallOutputItem.inputText()).isEmpty
         assertThat(betaResponseFunctionCallOutputItem.inputImage()).contains(inputImage)
         assertThat(betaResponseFunctionCallOutputItem.inputFile()).isEmpty
+        assertThat(betaResponseFunctionCallOutputItem.inputAudio()).isEmpty
     }
 
     @Test
@@ -131,6 +133,7 @@ internal class BetaResponseFunctionCallOutputItemTest {
         assertThat(betaResponseFunctionCallOutputItem.inputText()).isEmpty
         assertThat(betaResponseFunctionCallOutputItem.inputImage()).isEmpty
         assertThat(betaResponseFunctionCallOutputItem.inputFile()).contains(inputFile)
+        assertThat(betaResponseFunctionCallOutputItem.inputAudio()).isEmpty
     }
 
     @Test
@@ -146,6 +149,58 @@ internal class BetaResponseFunctionCallOutputItemTest {
                     .filename("filename")
                     .promptCacheBreakpoint(
                         BetaResponseInputFileContent.PromptCacheBreakpoint.builder()
+                            .ttl(PromptCacheBreakpointTtl._30M)
+                            .build()
+                    )
+                    .build()
+            )
+
+        val roundtrippedBetaResponseFunctionCallOutputItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaResponseFunctionCallOutputItem),
+                jacksonTypeRef<BetaResponseFunctionCallOutputItem>(),
+            )
+
+        assertThat(roundtrippedBetaResponseFunctionCallOutputItem)
+            .isEqualTo(betaResponseFunctionCallOutputItem)
+    }
+
+    @Test
+    fun ofInputAudio() {
+        val inputAudio =
+            BetaResponseToolAudio.builder()
+                .audioUrl("https://example.com")
+                .fileId("file_id")
+                .format(BetaResponseToolAudio.Format.builder().type("type").sampleRate(0L).build())
+                .promptCacheBreakpoint(
+                    BetaResponseToolAudio.PromptCacheBreakpoint.builder()
+                        .ttl(PromptCacheBreakpointTtl._30M)
+                        .build()
+                )
+                .build()
+
+        val betaResponseFunctionCallOutputItem =
+            BetaResponseFunctionCallOutputItem.ofInputAudio(inputAudio)
+
+        assertThat(betaResponseFunctionCallOutputItem.inputText()).isEmpty
+        assertThat(betaResponseFunctionCallOutputItem.inputImage()).isEmpty
+        assertThat(betaResponseFunctionCallOutputItem.inputFile()).isEmpty
+        assertThat(betaResponseFunctionCallOutputItem.inputAudio()).contains(inputAudio)
+    }
+
+    @Test
+    fun ofInputAudioRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaResponseFunctionCallOutputItem =
+            BetaResponseFunctionCallOutputItem.ofInputAudio(
+                BetaResponseToolAudio.builder()
+                    .audioUrl("https://example.com")
+                    .fileId("file_id")
+                    .format(
+                        BetaResponseToolAudio.Format.builder().type("type").sampleRate(0L).build()
+                    )
+                    .promptCacheBreakpoint(
+                        BetaResponseToolAudio.PromptCacheBreakpoint.builder()
                             .ttl(PromptCacheBreakpointTtl._30M)
                             .build()
                     )

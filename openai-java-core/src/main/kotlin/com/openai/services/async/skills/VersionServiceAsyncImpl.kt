@@ -105,7 +105,7 @@ class VersionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun content(): ContentServiceAsync.WithRawResponse = content
 
         private val createHandler: Handler<SkillVersion> =
-            jsonHandler<SkillVersion>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SkillVersion::class.javaObjectType)
 
         override fun create(
             params: VersionCreateParams,
@@ -149,7 +149,7 @@ class VersionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         }
 
         private val retrieveHandler: Handler<SkillVersion> =
-            jsonHandler<SkillVersion>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SkillVersion::class.javaObjectType)
 
         override fun retrieve(
             params: VersionRetrieveParams,
@@ -197,7 +197,7 @@ class VersionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         }
 
         private val listHandler: Handler<SkillVersionList> =
-            jsonHandler<SkillVersionList>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SkillVersionList::class.javaObjectType)
 
         override fun list(
             params: VersionListParams,
@@ -248,7 +248,7 @@ class VersionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         }
 
         private val deleteHandler: Handler<DeletedSkillVersion> =
-            jsonHandler<DeletedSkillVersion>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, DeletedSkillVersion::class.javaObjectType)
 
         override fun delete(
             params: VersionDeleteParams,

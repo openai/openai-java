@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -306,25 +305,13 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitAws(aws: Aws) {
-                        aws.validate()
-                    }
-
-                    override fun visitGcp(gcp: Gcp) {
-                        gcp.validate()
-                    }
-
-                    override fun visitAzure(azure: Azure) {
-                        azure.validate()
-                    }
-
-                    override fun visitOci(oci: Oci) {
-                        oci.validate()
-                    }
-                }
-            )
+            when {
+                aws != null -> aws.validate()
+                gcp != null -> gcp.validate()
+                azure != null -> azure.validate()
+                oci != null -> oci.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Body")
+            }
             validated = true
         }
 
@@ -344,19 +331,13 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitAws(aws: Aws) = aws.validity()
-
-                    override fun visitGcp(gcp: Gcp) = gcp.validity()
-
-                    override fun visitAzure(azure: Azure) = azure.validity()
-
-                    override fun visitOci(oci: Oci) = oci.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                aws != null -> aws.validity()
+                gcp != null -> gcp.validity()
+                azure != null -> azure.validity()
+                oci != null -> oci.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -431,22 +412,22 @@ private constructor(
 
                 when (type) {
                     "aws" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Aws>())?.let {
+                        return tryDeserialize(node, Aws::class.javaObjectType)?.let {
                             Body(aws = it, _json = json)
                         } ?: Body(_json = json)
                     }
                     "gcp" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Gcp>())?.let {
+                        return tryDeserialize(node, Gcp::class.javaObjectType)?.let {
                             Body(gcp = it, _json = json)
                         } ?: Body(_json = json)
                     }
                     "azure" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Azure>())?.let {
+                        return tryDeserialize(node, Azure::class.javaObjectType)?.let {
                             Body(azure = it, _json = json)
                         } ?: Body(_json = json)
                     }
                     "oci" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Oci>())?.let {
+                        return tryDeserialize(node, Oci::class.javaObjectType)?.let {
                             Body(oci = it, _json = json)
                         } ?: Body(_json = json)
                     }

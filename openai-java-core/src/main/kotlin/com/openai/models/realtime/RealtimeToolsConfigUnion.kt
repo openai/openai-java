@@ -118,17 +118,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitFunction(function: RealtimeFunctionTool) {
-                    function.validate()
-                }
-
-                override fun visitMcp(mcp: Mcp) {
-                    mcp.validate()
-                }
-            }
-        )
+        when {
+            function != null -> function.validate()
+            mcp != null -> mcp.validate()
+            else -> throw OpenAIInvalidDataException("Unknown RealtimeToolsConfigUnion")
+        }
         validated = true
     }
 
@@ -147,15 +141,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitFunction(function: RealtimeFunctionTool) = function.validity()
-
-                override fun visitMcp(mcp: Mcp) = mcp.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            function != null -> function.validity()
+            mcp != null -> mcp.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -234,12 +224,12 @@ private constructor(
 
             when (type) {
                 "function" -> {
-                    return tryDeserialize(node, jacksonTypeRef<RealtimeFunctionTool>())?.let {
+                    return tryDeserialize(node, RealtimeFunctionTool::class.javaObjectType)?.let {
                         RealtimeToolsConfigUnion(function = it, _json = json)
                     } ?: RealtimeToolsConfigUnion(_json = json)
                 }
                 "mcp" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Mcp>())?.let {
+                    return tryDeserialize(node, Mcp::class.javaObjectType)?.let {
                         RealtimeToolsConfigUnion(mcp = it, _json = json)
                     } ?: RealtimeToolsConfigUnion(_json = json)
                 }
@@ -1418,7 +1408,7 @@ private constructor(
 
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<McpToolFilter>())?.let {
+                                tryDeserialize(node, McpToolFilter::class.javaObjectType)?.let {
                                     AllowedTools(mcpToolFilter = it, _json = json)
                                 },
                                 tryDeserialize(node, jacksonTypeRef<List<String>>())?.let {
@@ -2153,21 +2143,11 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitMcpToolApprovalFilter(
-                            mcpToolApprovalFilter: McpToolApprovalFilter
-                        ) {
-                            mcpToolApprovalFilter.validate()
-                        }
-
-                        override fun visitMcpToolApprovalSetting(
-                            mcpToolApprovalSetting: McpToolApprovalSetting
-                        ) {
-                            mcpToolApprovalSetting.validate()
-                        }
-                    }
-                )
+                when {
+                    mcpToolApprovalFilter != null -> mcpToolApprovalFilter.validate()
+                    mcpToolApprovalSetting != null -> mcpToolApprovalSetting.validate()
+                    else -> throw OpenAIInvalidDataException("Unknown RequireApproval")
+                }
                 validated = true
             }
 
@@ -2187,19 +2167,11 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitMcpToolApprovalFilter(
-                            mcpToolApprovalFilter: McpToolApprovalFilter
-                        ) = mcpToolApprovalFilter.validity()
-
-                        override fun visitMcpToolApprovalSetting(
-                            mcpToolApprovalSetting: McpToolApprovalSetting
-                        ) = mcpToolApprovalSetting.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    mcpToolApprovalFilter != null -> mcpToolApprovalFilter.validity()
+                    mcpToolApprovalSetting != null -> mcpToolApprovalSetting.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -2295,10 +2267,11 @@ private constructor(
 
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<McpToolApprovalFilter>())?.let {
-                                    RequireApproval(mcpToolApprovalFilter = it, _json = json)
-                                },
-                                tryDeserialize(node, jacksonTypeRef<McpToolApprovalSetting>())
+                                tryDeserialize(node, McpToolApprovalFilter::class.javaObjectType)
+                                    ?.let {
+                                        RequireApproval(mcpToolApprovalFilter = it, _json = json)
+                                    },
+                                tryDeserialize(node, McpToolApprovalSetting::class.javaObjectType)
                                     ?.let {
                                         RequireApproval(mcpToolApprovalSetting = it, _json = json)
                                     },

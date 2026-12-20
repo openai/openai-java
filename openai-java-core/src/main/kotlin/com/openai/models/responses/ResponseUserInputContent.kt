@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -46,16 +45,18 @@ private constructor(
     fun inputFile(): Optional<ResponseInputFileContent> = Optional.ofNullable(inputFile)
 
     /**
-     * An audio input in a user message, supplied as a base64 data URL. The complete clip must be at
-     * most 20 minutes and its data URL at most 50 MiB, including the prefix and base64 payload.
-     * Remote URLs are not supported. Container formats may omit `format`; raw PCM requires it.
+     * Audio in a user message or tool result, supplied as a base64 data URL. The complete clip must
+     * be at most 20 minutes and its data URL at most 50 MiB, including the prefix and base64
+     * payload. Remote URLs are not supported. Container formats may omit `format`; raw PCM requires
+     * it.
      */
     fun inputAudioUrl(): Optional<ResponseInputAudioUrl> = Optional.ofNullable(inputAudioUrl)
 
     /**
-     * An audio input in a user message, supplied through the Files API. The uploaded file must be
-     * at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3, .m4a, .webm,
-     * .ogg, or .pcm filename extension. Container formats may omit `format`; raw PCM requires it.
+     * Audio in a user message or tool result, supplied through the Files API. The uploaded file
+     * must be at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3, .m4a,
+     * .webm, .ogg, or .pcm filename extension. Container formats may omit `format`; raw PCM
+     * requires it.
      */
     fun inputAudioFile(): Optional<ResponseInputAudioFile> = Optional.ofNullable(inputAudioFile)
 
@@ -94,16 +95,18 @@ private constructor(
     fun asInputFile(): ResponseInputFileContent = inputFile.getOrThrow("inputFile")
 
     /**
-     * An audio input in a user message, supplied as a base64 data URL. The complete clip must be at
-     * most 20 minutes and its data URL at most 50 MiB, including the prefix and base64 payload.
-     * Remote URLs are not supported. Container formats may omit `format`; raw PCM requires it.
+     * Audio in a user message or tool result, supplied as a base64 data URL. The complete clip must
+     * be at most 20 minutes and its data URL at most 50 MiB, including the prefix and base64
+     * payload. Remote URLs are not supported. Container formats may omit `format`; raw PCM requires
+     * it.
      */
     fun asInputAudioUrl(): ResponseInputAudioUrl = inputAudioUrl.getOrThrow("inputAudioUrl")
 
     /**
-     * An audio input in a user message, supplied through the Files API. The uploaded file must be
-     * at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3, .m4a, .webm,
-     * .ogg, or .pcm filename extension. Container formats may omit `format`; raw PCM requires it.
+     * Audio in a user message or tool result, supplied through the Files API. The uploaded file
+     * must be at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3, .m4a,
+     * .webm, .ogg, or .pcm filename extension. Container formats may omit `format`; raw PCM
+     * requires it.
      */
     fun asInputAudioFile(): ResponseInputAudioFile = inputAudioFile.getOrThrow("inputAudioFile")
 
@@ -173,41 +176,16 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitInputText(inputText: ResponseInputTextContent) {
-                    inputText.validate()
-                }
-
-                override fun visitInputImage(inputImage: ResponseInputImageContent) {
-                    inputImage.validate()
-                }
-
-                override fun visitInputFile(inputFile: ResponseInputFileContent) {
-                    inputFile.validate()
-                }
-
-                override fun visitInputAudioUrl(inputAudioUrl: ResponseInputAudioUrl) {
-                    inputAudioUrl.validate()
-                }
-
-                override fun visitInputAudioFile(inputAudioFile: ResponseInputAudioFile) {
-                    inputAudioFile.validate()
-                }
-
-                override fun visitClientVideoReference(
-                    clientVideoReference: ResponseClientVideoReference
-                ) {
-                    clientVideoReference.validate()
-                }
-
-                override fun visitHostedVideoReference(
-                    hostedVideoReference: ResponseHostedVideoReference
-                ) {
-                    hostedVideoReference.validate()
-                }
-            }
-        )
+        when {
+            inputText != null -> inputText.validate()
+            inputImage != null -> inputImage.validate()
+            inputFile != null -> inputFile.validate()
+            inputAudioUrl != null -> inputAudioUrl.validate()
+            inputAudioFile != null -> inputAudioFile.validate()
+            clientVideoReference != null -> clientVideoReference.validate()
+            hostedVideoReference != null -> hostedVideoReference.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ResponseUserInputContent")
+        }
         validated = true
     }
 
@@ -226,34 +204,16 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitInputText(inputText: ResponseInputTextContent) =
-                    inputText.validity()
-
-                override fun visitInputImage(inputImage: ResponseInputImageContent) =
-                    inputImage.validity()
-
-                override fun visitInputFile(inputFile: ResponseInputFileContent) =
-                    inputFile.validity()
-
-                override fun visitInputAudioUrl(inputAudioUrl: ResponseInputAudioUrl) =
-                    inputAudioUrl.validity()
-
-                override fun visitInputAudioFile(inputAudioFile: ResponseInputAudioFile) =
-                    inputAudioFile.validity()
-
-                override fun visitClientVideoReference(
-                    clientVideoReference: ResponseClientVideoReference
-                ) = clientVideoReference.validity()
-
-                override fun visitHostedVideoReference(
-                    hostedVideoReference: ResponseHostedVideoReference
-                ) = hostedVideoReference.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            inputText != null -> inputText.validity()
+            inputImage != null -> inputImage.validity()
+            inputFile != null -> inputFile.validity()
+            inputAudioUrl != null -> inputAudioUrl.validity()
+            inputAudioFile != null -> inputAudioFile.validity()
+            clientVideoReference != null -> clientVideoReference.validity()
+            hostedVideoReference != null -> hostedVideoReference.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -336,18 +296,18 @@ private constructor(
             ResponseUserInputContent(inputFile = inputFile)
 
         /**
-         * An audio input in a user message, supplied as a base64 data URL. The complete clip must
-         * be at most 20 minutes and its data URL at most 50 MiB, including the prefix and base64
-         * payload. Remote URLs are not supported. Container formats may omit `format`; raw PCM
-         * requires it.
+         * Audio in a user message or tool result, supplied as a base64 data URL. The complete clip
+         * must be at most 20 minutes and its data URL at most 50 MiB, including the prefix and
+         * base64 payload. Remote URLs are not supported. Container formats may omit `format`; raw
+         * PCM requires it.
          */
         @JvmStatic
         fun ofInputAudioUrl(inputAudioUrl: ResponseInputAudioUrl) =
             ResponseUserInputContent(inputAudioUrl = inputAudioUrl)
 
         /**
-         * An audio input in a user message, supplied through the Files API. The uploaded file must
-         * be at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3, .m4a,
+         * Audio in a user message or tool result, supplied through the Files API. The uploaded file
+         * must be at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3, .m4a,
          * .webm, .ogg, or .pcm filename extension. Container formats may omit `format`; raw PCM
          * requires it.
          */
@@ -388,17 +348,17 @@ private constructor(
             unknown(JsonValue.from(inputFile))
 
         /**
-         * An audio input in a user message, supplied as a base64 data URL. The complete clip must
-         * be at most 20 minutes and its data URL at most 50 MiB, including the prefix and base64
-         * payload. Remote URLs are not supported. Container formats may omit `format`; raw PCM
-         * requires it.
+         * Audio in a user message or tool result, supplied as a base64 data URL. The complete clip
+         * must be at most 20 minutes and its data URL at most 50 MiB, including the prefix and
+         * base64 payload. Remote URLs are not supported. Container formats may omit `format`; raw
+         * PCM requires it.
          */
         fun visitInputAudioUrl(inputAudioUrl: ResponseInputAudioUrl): T =
             unknown(JsonValue.from(inputAudioUrl))
 
         /**
-         * An audio input in a user message, supplied through the Files API. The uploaded file must
-         * be at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3, .m4a,
+         * Audio in a user message or tool result, supplied through the Files API. The uploaded file
+         * must be at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3, .m4a,
          * .webm, .ogg, or .pcm filename extension. Container formats may omit `format`; raw PCM
          * requires it.
          */
@@ -438,27 +398,29 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<ResponseInputTextContent>())?.let {
+                        tryDeserialize(node, ResponseInputTextContent::class.javaObjectType)?.let {
                             ResponseUserInputContent(inputText = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<ResponseInputImageContent>())?.let {
+                        tryDeserialize(node, ResponseInputImageContent::class.javaObjectType)?.let {
                             ResponseUserInputContent(inputImage = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<ResponseInputFileContent>())?.let {
+                        tryDeserialize(node, ResponseInputFileContent::class.javaObjectType)?.let {
                             ResponseUserInputContent(inputFile = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<ResponseInputAudioUrl>())?.let {
+                        tryDeserialize(node, ResponseInputAudioUrl::class.javaObjectType)?.let {
                             ResponseUserInputContent(inputAudioUrl = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<ResponseInputAudioFile>())?.let {
+                        tryDeserialize(node, ResponseInputAudioFile::class.javaObjectType)?.let {
                             ResponseUserInputContent(inputAudioFile = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<ResponseClientVideoReference>())?.let {
-                            ResponseUserInputContent(clientVideoReference = it, _json = json)
-                        },
-                        tryDeserialize(node, jacksonTypeRef<ResponseHostedVideoReference>())?.let {
-                            ResponseUserInputContent(hostedVideoReference = it, _json = json)
-                        },
+                        tryDeserialize(node, ResponseClientVideoReference::class.javaObjectType)
+                            ?.let {
+                                ResponseUserInputContent(clientVideoReference = it, _json = json)
+                            },
+                        tryDeserialize(node, ResponseHostedVideoReference::class.javaObjectType)
+                            ?.let {
+                                ResponseUserInputContent(hostedVideoReference = it, _json = json)
+                            },
                     )
                     .filterNotNull()
                     .allMaxBy { it.validity() }

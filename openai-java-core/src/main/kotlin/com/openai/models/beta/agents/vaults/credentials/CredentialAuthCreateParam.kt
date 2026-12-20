@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -131,21 +130,12 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitMcpOAuth(mcpOauth: McpOAuth) {
-                    mcpOauth.validate()
-                }
-
-                override fun visitStaticBearer(staticBearer: StaticBearer) {
-                    staticBearer.validate()
-                }
-
-                override fun visitEnvironmentVariable(environmentVariable: EnvironmentVariable) {
-                    environmentVariable.validate()
-                }
-            }
-        )
+        when {
+            mcpOauth != null -> mcpOauth.validate()
+            staticBearer != null -> staticBearer.validate()
+            environmentVariable != null -> environmentVariable.validate()
+            else -> throw OpenAIInvalidDataException("Unknown CredentialAuthCreateParam")
+        }
         validated = true
     }
 
@@ -164,18 +154,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitMcpOAuth(mcpOauth: McpOAuth) = mcpOauth.validity()
-
-                override fun visitStaticBearer(staticBearer: StaticBearer) = staticBearer.validity()
-
-                override fun visitEnvironmentVariable(environmentVariable: EnvironmentVariable) =
-                    environmentVariable.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            mcpOauth != null -> mcpOauth.validity()
+            staticBearer != null -> staticBearer.validity()
+            environmentVariable != null -> environmentVariable.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -292,17 +276,17 @@ private constructor(
 
             when (type) {
                 "mcp_oauth" -> {
-                    return tryDeserialize(node, jacksonTypeRef<McpOAuth>())?.let {
+                    return tryDeserialize(node, McpOAuth::class.javaObjectType)?.let {
                         CredentialAuthCreateParam(mcpOauth = it, _json = json)
                     } ?: CredentialAuthCreateParam(_json = json)
                 }
                 "static_bearer" -> {
-                    return tryDeserialize(node, jacksonTypeRef<StaticBearer>())?.let {
+                    return tryDeserialize(node, StaticBearer::class.javaObjectType)?.let {
                         CredentialAuthCreateParam(staticBearer = it, _json = json)
                     } ?: CredentialAuthCreateParam(_json = json)
                 }
                 "environment_variable" -> {
-                    return tryDeserialize(node, jacksonTypeRef<EnvironmentVariable>())?.let {
+                    return tryDeserialize(node, EnvironmentVariable::class.javaObjectType)?.let {
                         CredentialAuthCreateParam(environmentVariable = it, _json = json)
                     } ?: CredentialAuthCreateParam(_json = json)
                 }

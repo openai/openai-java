@@ -103,7 +103,7 @@ class UserServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun roles(): RoleServiceAsync.WithRawResponse = roles
 
         private val retrieveHandler: Handler<OrganizationUser> =
-            jsonHandler<OrganizationUser>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, OrganizationUser::class.javaObjectType)
 
         override fun retrieve(
             params: UserRetrieveParams,
@@ -146,7 +146,7 @@ class UserServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val updateHandler: Handler<OrganizationUser> =
-            jsonHandler<OrganizationUser>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, OrganizationUser::class.javaObjectType)
 
         override fun update(
             params: UserUpdateParams,
@@ -190,7 +190,7 @@ class UserServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val listHandler: Handler<UserListPageResponse> =
-            jsonHandler<UserListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UserListPageResponse::class.javaObjectType)
 
         override fun list(
             params: UserListParams,
@@ -238,7 +238,7 @@ class UserServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val deleteHandler: Handler<UserDeleteResponse> =
-            jsonHandler<UserDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UserDeleteResponse::class.javaObjectType)
 
         override fun delete(
             params: UserDeleteParams,

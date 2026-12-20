@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -107,17 +106,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitOutputText(outputText: OutputText) {
-                    outputText.validate()
-                }
-
-                override fun visitEncrypted(encrypted: EncryptedContent) {
-                    encrypted.validate()
-                }
-            }
-        )
+        when {
+            outputText != null -> outputText.validate()
+            encrypted != null -> encrypted.validate()
+            else -> throw OpenAIInvalidDataException("Unknown AgentContent")
+        }
         validated = true
     }
 
@@ -136,15 +129,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitOutputText(outputText: OutputText) = outputText.validity()
-
-                override fun visitEncrypted(encrypted: EncryptedContent) = encrypted.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            outputText != null -> outputText.validity()
+            encrypted != null -> encrypted.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -214,12 +203,12 @@ private constructor(
 
             when (type) {
                 "output_text" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OutputText>())?.let {
+                    return tryDeserialize(node, OutputText::class.javaObjectType)?.let {
                         AgentContent(outputText = it, _json = json)
                     } ?: AgentContent(_json = json)
                 }
                 "encrypted_content" -> {
-                    return tryDeserialize(node, jacksonTypeRef<EncryptedContent>())?.let {
+                    return tryDeserialize(node, EncryptedContent::class.javaObjectType)?.let {
                         AgentContent(encrypted = it, _json = json)
                     } ?: AgentContent(_json = json)
                 }

@@ -9,7 +9,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -134,17 +133,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitStrategy(strategy: RealtimeTruncationStrategy) {
-                    strategy.validate()
-                }
-
-                override fun visitRetentionRatio(retentionRatio: RealtimeTruncationRetentionRatio) {
-                    retentionRatio.validate()
-                }
-            }
-        )
+        when {
+            strategy != null -> strategy.validate()
+            retentionRatio != null -> retentionRatio.validate()
+            else -> throw OpenAIInvalidDataException("Unknown RealtimeTruncation")
+        }
         validated = true
     }
 
@@ -163,17 +156,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitStrategy(strategy: RealtimeTruncationStrategy) =
-                    strategy.validity()
-
-                override fun visitRetentionRatio(retentionRatio: RealtimeTruncationRetentionRatio) =
-                    retentionRatio.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            strategy != null -> strategy.validity()
+            retentionRatio != null -> retentionRatio.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -265,10 +252,9 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<RealtimeTruncationStrategy>())?.let {
-                            RealtimeTruncation(strategy = it, _json = json)
-                        },
-                        tryDeserialize(node, jacksonTypeRef<RealtimeTruncationRetentionRatio>())
+                        tryDeserialize(node, RealtimeTruncationStrategy::class.javaObjectType)
+                            ?.let { RealtimeTruncation(strategy = it, _json = json) },
+                        tryDeserialize(node, RealtimeTruncationRetentionRatio::class.javaObjectType)
                             ?.let { RealtimeTruncation(retentionRatio = it, _json = json) },
                     )
                     .filterNotNull()

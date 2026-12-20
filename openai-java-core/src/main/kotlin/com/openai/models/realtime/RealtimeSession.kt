@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -1940,10 +1939,10 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { MaxResponseOutputTokens(inf = it, _json = json) }
                                 ?.takeIf { it.isValid() },
-                            tryDeserialize(node, jacksonTypeRef<Long>())?.let {
+                            tryDeserialize(node, Long::class.javaObjectType)?.let {
                                 MaxResponseOutputTokens(integer = it, _json = json)
                             },
                         )
@@ -2956,10 +2955,10 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { Tracing(auto = it, _json = json) }
                                 ?.takeIf { it.isValid() },
-                            tryDeserialize(node, jacksonTypeRef<TracingConfiguration>())?.let {
+                            tryDeserialize(node, TracingConfiguration::class.javaObjectType)?.let {
                                 Tracing(configuration = it, _json = json)
                             },
                         )
@@ -3387,17 +3386,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitServerVad(serverVad: ServerVad) {
-                        serverVad.validate()
-                    }
-
-                    override fun visitSemanticVad(semanticVad: SemanticVad) {
-                        semanticVad.validate()
-                    }
-                }
-            )
+            when {
+                serverVad != null -> serverVad.validate()
+                semanticVad != null -> semanticVad.validate()
+                else -> throw OpenAIInvalidDataException("Unknown TurnDetection")
+            }
             validated = true
         }
 
@@ -3417,15 +3410,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitServerVad(serverVad: ServerVad) = serverVad.validity()
-
-                    override fun visitSemanticVad(semanticVad: SemanticVad) = semanticVad.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                serverVad != null -> serverVad.validity()
+                semanticVad != null -> semanticVad.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -3509,12 +3498,12 @@ private constructor(
 
                 when (type) {
                     "server_vad" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ServerVad>())?.let {
+                        return tryDeserialize(node, ServerVad::class.javaObjectType)?.let {
                             TurnDetection(serverVad = it, _json = json)
                         } ?: TurnDetection(_json = json)
                     }
                     "semantic_vad" -> {
-                        return tryDeserialize(node, jacksonTypeRef<SemanticVad>())?.let {
+                        return tryDeserialize(node, SemanticVad::class.javaObjectType)?.let {
                             TurnDetection(semanticVad = it, _json = json)
                         } ?: TurnDetection(_json = json)
                     }

@@ -189,6 +189,11 @@ private constructor(
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "ContainerNetworkPolicyDisabled{type=$type, additionalProperties=$additionalProperties}"
+    override fun toString(): String {
+        val diagnosticProperties =
+            additionalProperties.mapValues { (key, value) ->
+                if (key == "domain_secrets") JsonValue.from("[REDACTED]") else value
+            }
+        return "ContainerNetworkPolicyDisabled{type=$type, additionalProperties=$diagnosticProperties}"
+    }
 }

@@ -186,7 +186,8 @@ class AgentServiceAsyncImpl internal constructor(private val clientOptions: Clie
 
         override fun memoryStores(): MemoryStoreServiceAsync.WithRawResponse = memoryStores
 
-        private val createHandler: Handler<Agent> = jsonHandler<Agent>(clientOptions.jsonMapper)
+        private val createHandler: Handler<Agent> =
+            jsonHandler(clientOptions.jsonMapper, Agent::class.javaObjectType)
 
         override fun create(
             params: AgentCreateParams,
@@ -227,7 +228,8 @@ class AgentServiceAsyncImpl internal constructor(private val clientOptions: Clie
                 }
         }
 
-        private val retrieveHandler: Handler<Agent> = jsonHandler<Agent>(clientOptions.jsonMapper)
+        private val retrieveHandler: Handler<Agent> =
+            jsonHandler(clientOptions.jsonMapper, Agent::class.javaObjectType)
 
         override fun retrieve(
             params: AgentRetrieveParams,
@@ -270,7 +272,8 @@ class AgentServiceAsyncImpl internal constructor(private val clientOptions: Clie
                 }
         }
 
-        private val updateHandler: Handler<Agent> = jsonHandler<Agent>(clientOptions.jsonMapper)
+        private val updateHandler: Handler<Agent> =
+            jsonHandler(clientOptions.jsonMapper, Agent::class.javaObjectType)
 
         override fun update(
             params: AgentUpdateParams,
@@ -315,7 +318,7 @@ class AgentServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val listHandler: Handler<AgentListPageResponse> =
-            jsonHandler<AgentListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AgentListPageResponse::class.javaObjectType)
 
         override fun list(
             params: AgentListParams,
@@ -364,7 +367,7 @@ class AgentServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val deleteHandler: Handler<AgentDeleted> =
-            jsonHandler<AgentDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AgentDeleted::class.javaObjectType)
 
         override fun delete(
             params: AgentDeleteParams,

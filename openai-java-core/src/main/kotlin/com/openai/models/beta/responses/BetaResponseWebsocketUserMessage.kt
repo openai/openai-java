@@ -557,7 +557,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                            tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Content(string = it, _json = json)
                             },
                             tryDeserialize(
@@ -632,19 +632,19 @@ private constructor(
                 Optional.ofNullable(inputFileContent)
 
             /**
-             * An audio input in a user message, supplied as a base64 data URL. The complete clip
-             * must be at most 20 minutes and its data URL at most 50 MiB, including the prefix and
-             * base64 payload. Remote URLs are not supported. Container formats may omit `format`;
-             * raw PCM requires it.
+             * Audio in a user message or tool result, supplied as a base64 data URL. The complete
+             * clip must be at most 20 minutes and its data URL at most 50 MiB, including the prefix
+             * and base64 payload. Remote URLs are not supported. Container formats may omit
+             * `format`; raw PCM requires it.
              */
             fun inputAudioUrl(): Optional<BetaResponseInputAudioUrl> =
                 Optional.ofNullable(inputAudioUrl)
 
             /**
-             * An audio input in a user message, supplied through the Files API. The uploaded file
-             * must be at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3,
-             * .m4a, .webm, .ogg, or .pcm filename extension. Container formats may omit `format`;
-             * raw PCM requires it.
+             * Audio in a user message or tool result, supplied through the Files API. The uploaded
+             * file must be at most 100 MiB and the complete clip at most 20 minutes. Use a .wav,
+             * .mp3, .m4a, .webm, .ogg, or .pcm filename extension. Container formats may omit
+             * `format`; raw PCM requires it.
              */
             fun inputAudioFile(): Optional<BetaResponseInputAudioFile> =
                 Optional.ofNullable(inputAudioFile)
@@ -699,19 +699,19 @@ private constructor(
                 inputFileContent.getOrThrow("inputFileContent")
 
             /**
-             * An audio input in a user message, supplied as a base64 data URL. The complete clip
-             * must be at most 20 minutes and its data URL at most 50 MiB, including the prefix and
-             * base64 payload. Remote URLs are not supported. Container formats may omit `format`;
-             * raw PCM requires it.
+             * Audio in a user message or tool result, supplied as a base64 data URL. The complete
+             * clip must be at most 20 minutes and its data URL at most 50 MiB, including the prefix
+             * and base64 payload. Remote URLs are not supported. Container formats may omit
+             * `format`; raw PCM requires it.
              */
             fun asInputAudioUrl(): BetaResponseInputAudioUrl =
                 inputAudioUrl.getOrThrow("inputAudioUrl")
 
             /**
-             * An audio input in a user message, supplied through the Files API. The uploaded file
-             * must be at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3,
-             * .m4a, .webm, .ogg, or .pcm filename extension. Container formats may omit `format`;
-             * raw PCM requires it.
+             * Audio in a user message or tool result, supplied through the Files API. The uploaded
+             * file must be at most 100 MiB and the complete clip at most 20 minutes. Use a .wav,
+             * .mp3, .m4a, .webm, .ogg, or .pcm filename extension. Container formats may omit
+             * `format`; raw PCM requires it.
              */
             fun asInputAudioFile(): BetaResponseInputAudioFile =
                 inputAudioFile.getOrThrow("inputAudioFile")
@@ -799,55 +799,20 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitInputTextContent(
-                            inputTextContent: BetaResponseInputTextContent
-                        ) {
-                            inputTextContent.validate()
-                        }
-
-                        override fun visitInputImageContent(
-                            inputImageContent: BetaResponseInputImageContent
-                        ) {
-                            inputImageContent.validate()
-                        }
-
-                        override fun visitInputFileContent(
-                            inputFileContent: BetaResponseInputFileContent
-                        ) {
-                            inputFileContent.validate()
-                        }
-
-                        override fun visitInputAudioUrl(inputAudioUrl: BetaResponseInputAudioUrl) {
-                            inputAudioUrl.validate()
-                        }
-
-                        override fun visitInputAudioFile(
-                            inputAudioFile: BetaResponseInputAudioFile
-                        ) {
-                            inputAudioFile.validate()
-                        }
-
-                        override fun visitClientVideoReference(
-                            clientVideoReference: BetaResponseClientVideoReference
-                        ) {
-                            clientVideoReference.validate()
-                        }
-
-                        override fun visitHostedVideoReference(
-                            hostedVideoReference: BetaResponseHostedVideoReference
-                        ) {
-                            hostedVideoReference.validate()
-                        }
-
-                        override fun visitContentPartBufferReference(
-                            contentPartBufferReference: BetaResponseContentPartBufferReference
-                        ) {
-                            contentPartBufferReference.validate()
-                        }
-                    }
-                )
+                when {
+                    inputTextContent != null -> inputTextContent.validate()
+                    inputImageContent != null -> inputImageContent.validate()
+                    inputFileContent != null -> inputFileContent.validate()
+                    inputAudioUrl != null -> inputAudioUrl.validate()
+                    inputAudioFile != null -> inputAudioFile.validate()
+                    clientVideoReference != null -> clientVideoReference.validate()
+                    hostedVideoReference != null -> hostedVideoReference.validate()
+                    contentPartBufferReference != null -> contentPartBufferReference.validate()
+                    else ->
+                        throw OpenAIInvalidDataException(
+                            "Unknown BetaResponseWebsocketUserMessageContentItem"
+                        )
+                }
                 validated = true
             }
 
@@ -867,42 +832,17 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitInputTextContent(
-                            inputTextContent: BetaResponseInputTextContent
-                        ) = inputTextContent.validity()
-
-                        override fun visitInputImageContent(
-                            inputImageContent: BetaResponseInputImageContent
-                        ) = inputImageContent.validity()
-
-                        override fun visitInputFileContent(
-                            inputFileContent: BetaResponseInputFileContent
-                        ) = inputFileContent.validity()
-
-                        override fun visitInputAudioUrl(inputAudioUrl: BetaResponseInputAudioUrl) =
-                            inputAudioUrl.validity()
-
-                        override fun visitInputAudioFile(
-                            inputAudioFile: BetaResponseInputAudioFile
-                        ) = inputAudioFile.validity()
-
-                        override fun visitClientVideoReference(
-                            clientVideoReference: BetaResponseClientVideoReference
-                        ) = clientVideoReference.validity()
-
-                        override fun visitHostedVideoReference(
-                            hostedVideoReference: BetaResponseHostedVideoReference
-                        ) = hostedVideoReference.validity()
-
-                        override fun visitContentPartBufferReference(
-                            contentPartBufferReference: BetaResponseContentPartBufferReference
-                        ) = contentPartBufferReference.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    inputTextContent != null -> inputTextContent.validity()
+                    inputImageContent != null -> inputImageContent.validity()
+                    inputFileContent != null -> inputFileContent.validity()
+                    inputAudioUrl != null -> inputAudioUrl.validity()
+                    inputAudioFile != null -> inputAudioFile.validity()
+                    clientVideoReference != null -> clientVideoReference.validity()
+                    hostedVideoReference != null -> hostedVideoReference.validity()
+                    contentPartBufferReference != null -> contentPartBufferReference.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -1001,20 +941,20 @@ private constructor(
                     BetaResponseWebsocketUserMessageContentItem(inputFileContent = inputFileContent)
 
                 /**
-                 * An audio input in a user message, supplied as a base64 data URL. The complete
-                 * clip must be at most 20 minutes and its data URL at most 50 MiB, including the
-                 * prefix and base64 payload. Remote URLs are not supported. Container formats may
-                 * omit `format`; raw PCM requires it.
+                 * Audio in a user message or tool result, supplied as a base64 data URL. The
+                 * complete clip must be at most 20 minutes and its data URL at most 50 MiB,
+                 * including the prefix and base64 payload. Remote URLs are not supported. Container
+                 * formats may omit `format`; raw PCM requires it.
                  */
                 @JvmStatic
                 fun ofInputAudioUrl(inputAudioUrl: BetaResponseInputAudioUrl) =
                     BetaResponseWebsocketUserMessageContentItem(inputAudioUrl = inputAudioUrl)
 
                 /**
-                 * An audio input in a user message, supplied through the Files API. The uploaded
-                 * file must be at most 100 MiB and the complete clip at most 20 minutes. Use a
-                 * .wav, .mp3, .m4a, .webm, .ogg, or .pcm filename extension. Container formats may
-                 * omit `format`; raw PCM requires it.
+                 * Audio in a user message or tool result, supplied through the Files API. The
+                 * uploaded file must be at most 100 MiB and the complete clip at most 20 minutes.
+                 * Use a .wav, .mp3, .m4a, .webm, .ogg, or .pcm filename extension. Container
+                 * formats may omit `format`; raw PCM requires it.
                  */
                 @JvmStatic
                 fun ofInputAudioFile(inputAudioFile: BetaResponseInputAudioFile) =
@@ -1072,19 +1012,19 @@ private constructor(
                     unknown(JsonValue.from(inputFileContent))
 
                 /**
-                 * An audio input in a user message, supplied as a base64 data URL. The complete
-                 * clip must be at most 20 minutes and its data URL at most 50 MiB, including the
-                 * prefix and base64 payload. Remote URLs are not supported. Container formats may
-                 * omit `format`; raw PCM requires it.
+                 * Audio in a user message or tool result, supplied as a base64 data URL. The
+                 * complete clip must be at most 20 minutes and its data URL at most 50 MiB,
+                 * including the prefix and base64 payload. Remote URLs are not supported. Container
+                 * formats may omit `format`; raw PCM requires it.
                  */
                 fun visitInputAudioUrl(inputAudioUrl: BetaResponseInputAudioUrl): T =
                     unknown(JsonValue.from(inputAudioUrl))
 
                 /**
-                 * An audio input in a user message, supplied through the Files API. The uploaded
-                 * file must be at most 100 MiB and the complete clip at most 20 minutes. Use a
-                 * .wav, .mp3, .m4a, .webm, .ogg, or .pcm filename extension. Container formats may
-                 * omit `format`; raw PCM requires it.
+                 * Audio in a user message or tool result, supplied through the Files API. The
+                 * uploaded file must be at most 100 MiB and the complete clip at most 20 minutes.
+                 * Use a .wav, .mp3, .m4a, .webm, .ogg, or .pcm filename extension. Container
+                 * formats may omit `format`; raw PCM requires it.
                  */
                 fun visitInputAudioFile(inputAudioFile: BetaResponseInputAudioFile): T =
                     unknown(JsonValue.from(inputAudioFile))
@@ -1145,7 +1085,7 @@ private constructor(
                         "input_text" -> {
                             return tryDeserialize(
                                     node,
-                                    jacksonTypeRef<BetaResponseInputTextContent>(),
+                                    BetaResponseInputTextContent::class.javaObjectType,
                                 )
                                 ?.let {
                                     BetaResponseWebsocketUserMessageContentItem(
@@ -1157,7 +1097,7 @@ private constructor(
                         "input_image" -> {
                             return tryDeserialize(
                                     node,
-                                    jacksonTypeRef<BetaResponseInputImageContent>(),
+                                    BetaResponseInputImageContent::class.javaObjectType,
                                 )
                                 ?.let {
                                     BetaResponseWebsocketUserMessageContentItem(
@@ -1169,7 +1109,7 @@ private constructor(
                         "input_file" -> {
                             return tryDeserialize(
                                     node,
-                                    jacksonTypeRef<BetaResponseInputFileContent>(),
+                                    BetaResponseInputFileContent::class.javaObjectType,
                                 )
                                 ?.let {
                                     BetaResponseWebsocketUserMessageContentItem(
@@ -1183,7 +1123,7 @@ private constructor(
                                 sequenceOf(
                                         tryDeserialize(
                                                 node,
-                                                jacksonTypeRef<BetaResponseInputAudioUrl>(),
+                                                BetaResponseInputAudioUrl::class.javaObjectType,
                                             )
                                             ?.let {
                                                 BetaResponseWebsocketUserMessageContentItem(
@@ -1193,7 +1133,7 @@ private constructor(
                                             },
                                         tryDeserialize(
                                                 node,
-                                                jacksonTypeRef<BetaResponseInputAudioFile>(),
+                                                BetaResponseInputAudioFile::class.javaObjectType,
                                             )
                                             ?.let {
                                                 BetaResponseWebsocketUserMessageContentItem(
@@ -1223,7 +1163,8 @@ private constructor(
                                 sequenceOf(
                                         tryDeserialize(
                                                 node,
-                                                jacksonTypeRef<BetaResponseClientVideoReference>(),
+                                                BetaResponseClientVideoReference::class
+                                                    .javaObjectType,
                                             )
                                             ?.let {
                                                 BetaResponseWebsocketUserMessageContentItem(
@@ -1233,7 +1174,8 @@ private constructor(
                                             },
                                         tryDeserialize(
                                                 node,
-                                                jacksonTypeRef<BetaResponseHostedVideoReference>(),
+                                                BetaResponseHostedVideoReference::class
+                                                    .javaObjectType,
                                             )
                                             ?.let {
                                                 BetaResponseWebsocketUserMessageContentItem(
@@ -1261,7 +1203,7 @@ private constructor(
                         "content_part_buffer_reference" -> {
                             return tryDeserialize(
                                     node,
-                                    jacksonTypeRef<BetaResponseContentPartBufferReference>(),
+                                    BetaResponseContentPartBufferReference::class.javaObjectType,
                                 )
                                 ?.let {
                                     BetaResponseWebsocketUserMessageContentItem(

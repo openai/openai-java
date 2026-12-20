@@ -92,7 +92,7 @@ class ItemServiceAsyncImpl internal constructor(private val clientOptions: Clien
             )
 
         private val createHandler: Handler<ConversationItemList> =
-            jsonHandler<ConversationItemList>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ConversationItemList::class.javaObjectType)
 
         override fun create(
             params: ItemCreateParams,
@@ -136,7 +136,7 @@ class ItemServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val retrieveHandler: Handler<ConversationItem> =
-            jsonHandler<ConversationItem>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ConversationItem::class.javaObjectType)
 
         override fun retrieve(
             params: ItemRetrieveParams,
@@ -184,7 +184,7 @@ class ItemServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val listHandler: Handler<ConversationItemList> =
-            jsonHandler<ConversationItemList>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ConversationItemList::class.javaObjectType)
 
         override fun list(
             params: ItemListParams,
@@ -235,7 +235,7 @@ class ItemServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val deleteHandler: Handler<Conversation> =
-            jsonHandler<Conversation>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Conversation::class.javaObjectType)
 
         override fun delete(
             params: ItemDeleteParams,

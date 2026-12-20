@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -102,17 +101,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitOutputText(outputText: OutputText) {
-                    outputText.validate()
-                }
-
-                override fun visitRefusal(refusal: Refusal) {
-                    refusal.validate()
-                }
-            }
-        )
+        when {
+            outputText != null -> outputText.validate()
+            refusal != null -> refusal.validate()
+            else -> throw OpenAIInvalidDataException("Unknown DecisionAssistantMessageContentPart")
+        }
         validated = true
     }
 
@@ -131,15 +124,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitOutputText(outputText: OutputText) = outputText.validity()
-
-                override fun visitRefusal(refusal: Refusal) = refusal.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            outputText != null -> outputText.validity()
+            refusal != null -> refusal.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -212,12 +201,12 @@ private constructor(
 
             when (type) {
                 "output_text" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OutputText>())?.let {
+                    return tryDeserialize(node, OutputText::class.javaObjectType)?.let {
                         DecisionAssistantMessageContentPart(outputText = it, _json = json)
                     } ?: DecisionAssistantMessageContentPart(_json = json)
                 }
                 "refusal" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Refusal>())?.let {
+                    return tryDeserialize(node, Refusal::class.javaObjectType)?.let {
                         DecisionAssistantMessageContentPart(refusal = it, _json = json)
                     } ?: DecisionAssistantMessageContentPart(_json = json)
                 }

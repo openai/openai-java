@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -544,21 +543,12 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitOutputText(outputText: ResponseOutputText) {
-                        outputText.validate()
-                    }
-
-                    override fun visitRefusal(refusal: ResponseOutputRefusal) {
-                        refusal.validate()
-                    }
-
-                    override fun visitReasoningText(reasoningText: ReasoningText) {
-                        reasoningText.validate()
-                    }
-                }
-            )
+            when {
+                outputText != null -> outputText.validate()
+                refusal != null -> refusal.validate()
+                reasoningText != null -> reasoningText.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Part")
+            }
             validated = true
         }
 
@@ -578,19 +568,12 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitOutputText(outputText: ResponseOutputText) =
-                        outputText.validity()
-
-                    override fun visitRefusal(refusal: ResponseOutputRefusal) = refusal.validity()
-
-                    override fun visitReasoningText(reasoningText: ReasoningText) =
-                        reasoningText.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                outputText != null -> outputText.validity()
+                refusal != null -> refusal.validity()
+                reasoningText != null -> reasoningText.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -672,17 +655,16 @@ private constructor(
 
                 when (type) {
                     "output_text" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ResponseOutputText>())?.let {
+                        return tryDeserialize(node, ResponseOutputText::class.javaObjectType)?.let {
                             Part(outputText = it, _json = json)
                         } ?: Part(_json = json)
                     }
                     "refusal" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ResponseOutputRefusal>())?.let {
-                            Part(refusal = it, _json = json)
-                        } ?: Part(_json = json)
+                        return tryDeserialize(node, ResponseOutputRefusal::class.javaObjectType)
+                            ?.let { Part(refusal = it, _json = json) } ?: Part(_json = json)
                     }
                     "reasoning_text" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ReasoningText>())?.let {
+                        return tryDeserialize(node, ReasoningText::class.javaObjectType)?.let {
                             Part(reasoningText = it, _json = json)
                         } ?: Part(_json = json)
                     }

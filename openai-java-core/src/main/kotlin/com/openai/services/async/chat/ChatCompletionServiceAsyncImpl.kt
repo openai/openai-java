@@ -141,7 +141,7 @@ internal constructor(private val clientOptions: ClientOptions) : ChatCompletionS
         override fun messages(): MessageServiceAsync.WithRawResponse = messages
 
         private val createHandler: Handler<ChatCompletion> =
-            jsonHandler<ChatCompletion>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ChatCompletion::class.javaObjectType)
 
         override fun create(
             params: ChatCompletionCreateParams,
@@ -242,7 +242,7 @@ internal constructor(private val clientOptions: ClientOptions) : ChatCompletionS
         }
 
         private val retrieveHandler: Handler<ChatCompletion> =
-            jsonHandler<ChatCompletion>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ChatCompletion::class.javaObjectType)
 
         override fun retrieve(
             params: ChatCompletionRetrieveParams,
@@ -285,7 +285,7 @@ internal constructor(private val clientOptions: ClientOptions) : ChatCompletionS
         }
 
         private val updateHandler: Handler<ChatCompletion> =
-            jsonHandler<ChatCompletion>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ChatCompletion::class.javaObjectType)
 
         override fun update(
             params: ChatCompletionUpdateParams,
@@ -329,7 +329,10 @@ internal constructor(private val clientOptions: ClientOptions) : ChatCompletionS
         }
 
         private val listHandler: Handler<ChatCompletionListPageResponse> =
-            jsonHandler<ChatCompletionListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                ChatCompletionListPageResponse::class.javaObjectType,
+            )
 
         override fun list(
             params: ChatCompletionListParams,
@@ -377,7 +380,7 @@ internal constructor(private val clientOptions: ClientOptions) : ChatCompletionS
         }
 
         private val deleteHandler: Handler<ChatCompletionDeleted> =
-            jsonHandler<ChatCompletionDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ChatCompletionDeleted::class.javaObjectType)
 
         override fun delete(
             params: ChatCompletionDeleteParams,

@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -116,17 +115,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitNewSession(newSession: NewSession) {
-                    newSession.validate()
-                }
-
-                override fun visitExistingSession(existingSession: ExistingSession) {
-                    existingSession.validate()
-                }
-            }
-        )
+        when {
+            newSession != null -> newSession.validate()
+            existingSession != null -> existingSession.validate()
+            else -> throw OpenAIInvalidDataException("Unknown AutomationTargetParam")
+        }
         validated = true
     }
 
@@ -145,16 +138,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitNewSession(newSession: NewSession) = newSession.validity()
-
-                override fun visitExistingSession(existingSession: ExistingSession) =
-                    existingSession.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            newSession != null -> newSession.validity()
+            existingSession != null -> existingSession.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -230,12 +218,12 @@ private constructor(
 
             when (type) {
                 "new_session" -> {
-                    return tryDeserialize(node, jacksonTypeRef<NewSession>())?.let {
+                    return tryDeserialize(node, NewSession::class.javaObjectType)?.let {
                         AutomationTargetParam(newSession = it, _json = json)
                     } ?: AutomationTargetParam(_json = json)
                 }
                 "existing_session" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ExistingSession>())?.let {
+                    return tryDeserialize(node, ExistingSession::class.javaObjectType)?.let {
                         AutomationTargetParam(existingSession = it, _json = json)
                     } ?: AutomationTargetParam(_json = json)
                 }

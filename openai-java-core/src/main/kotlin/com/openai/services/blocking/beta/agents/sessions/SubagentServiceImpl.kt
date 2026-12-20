@@ -98,7 +98,7 @@ class SubagentServiceImpl internal constructor(private val clientOptions: Client
         override fun turns(): TurnService.WithRawResponse = turns
 
         private val retrieveHandler: Handler<Subagent> =
-            jsonHandler<Subagent>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Subagent::class.javaObjectType)
 
         override fun retrieve(
             params: SubagentRetrieveParams,
@@ -145,7 +145,7 @@ class SubagentServiceImpl internal constructor(private val clientOptions: Client
         }
 
         private val listHandler: Handler<SubagentListPageResponse> =
-            jsonHandler<SubagentListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SubagentListPageResponse::class.javaObjectType)
 
         override fun list(
             params: SubagentListParams,

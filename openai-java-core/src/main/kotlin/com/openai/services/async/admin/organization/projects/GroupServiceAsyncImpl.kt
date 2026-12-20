@@ -103,7 +103,7 @@ class GroupServiceAsyncImpl internal constructor(private val clientOptions: Clie
         override fun roles(): RoleServiceAsync.WithRawResponse = roles
 
         private val createHandler: Handler<ProjectGroup> =
-            jsonHandler<ProjectGroup>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectGroup::class.javaObjectType)
 
         override fun create(
             params: GroupCreateParams,
@@ -147,7 +147,7 @@ class GroupServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val retrieveHandler: Handler<ProjectGroup> =
-            jsonHandler<ProjectGroup>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectGroup::class.javaObjectType)
 
         override fun retrieve(
             params: GroupRetrieveParams,
@@ -196,7 +196,7 @@ class GroupServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val listHandler: Handler<GroupListPageResponse> =
-            jsonHandler<GroupListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, GroupListPageResponse::class.javaObjectType)
 
         override fun list(
             params: GroupListParams,
@@ -247,7 +247,7 @@ class GroupServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val deleteHandler: Handler<GroupDeleteResponse> =
-            jsonHandler<GroupDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, GroupDeleteResponse::class.javaObjectType)
 
         override fun delete(
             params: GroupDeleteParams,

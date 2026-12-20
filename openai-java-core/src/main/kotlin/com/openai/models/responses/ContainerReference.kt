@@ -252,6 +252,12 @@ private constructor(
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "ContainerReference{containerId=$containerId, type=$type, additionalProperties=$additionalProperties}"
+    override fun toString(): String {
+        val diagnosticProperties =
+            additionalProperties.mapValues { (key, value) ->
+                if (key == "network_policy" || key == "skills") JsonValue.from("[REDACTED]")
+                else value
+            }
+        return "ContainerReference{containerId=$containerId, type=$type, additionalProperties=$diagnosticProperties}"
+    }
 }

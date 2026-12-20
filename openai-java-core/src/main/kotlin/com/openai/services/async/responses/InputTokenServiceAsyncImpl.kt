@@ -57,7 +57,7 @@ class InputTokenServiceAsyncImpl internal constructor(private val clientOptions:
             )
 
         private val countHandler: Handler<InputTokenCountResponse> =
-            jsonHandler<InputTokenCountResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, InputTokenCountResponse::class.javaObjectType)
 
         override fun count(
             params: InputTokenCountParams,

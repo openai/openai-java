@@ -95,7 +95,7 @@ class FileBatchServiceImpl internal constructor(private val clientOptions: Clien
             )
 
         private val createHandler: Handler<VectorStoreFileBatch> =
-            jsonHandler<VectorStoreFileBatch>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VectorStoreFileBatch::class.javaObjectType)
 
         override fun create(
             params: FileBatchCreateParams,
@@ -137,7 +137,7 @@ class FileBatchServiceImpl internal constructor(private val clientOptions: Clien
         }
 
         private val retrieveHandler: Handler<VectorStoreFileBatch> =
-            jsonHandler<VectorStoreFileBatch>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VectorStoreFileBatch::class.javaObjectType)
 
         override fun retrieve(
             params: FileBatchRetrieveParams,
@@ -183,7 +183,7 @@ class FileBatchServiceImpl internal constructor(private val clientOptions: Clien
         }
 
         private val cancelHandler: Handler<VectorStoreFileBatch> =
-            jsonHandler<VectorStoreFileBatch>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VectorStoreFileBatch::class.javaObjectType)
 
         override fun cancel(
             params: FileBatchCancelParams,
@@ -231,7 +231,10 @@ class FileBatchServiceImpl internal constructor(private val clientOptions: Clien
         }
 
         private val listFilesHandler: Handler<FileBatchListFilesPageResponse> =
-            jsonHandler<FileBatchListFilesPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                FileBatchListFilesPageResponse::class.javaObjectType,
+            )
 
         override fun listFiles(
             params: FileBatchListFilesParams,

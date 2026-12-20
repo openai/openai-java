@@ -1,5 +1,47 @@
 # Changelog
 
+## [5.10.0](https://github.com/openai/openai-java/compare/v5.9.0...v5.10.0) (2026-12-18)
+
+
+### Features
+
+* **api:** support tool changes in Responses configuration updates ([#1558](https://github.com/openai/openai-java/issues/1558)) ([5c406f2](https://github.com/openai/openai-java/commit/5c406f29aef1530e09d1d2a46ffa2226695b4ea5))
+
+## [5.9.0](https://github.com/openai/openai-java/compare/v5.8.0...v5.9.0) (2026-12-18)
+
+
+### Features
+
+* **api:** add Live speech eagerness, audio delegation and WebRTC video ([#1556](https://github.com/openai/openai-java/issues/1556)) ([4abb36c](https://github.com/openai/openai-java/commit/4abb36c7dd18782a97ff5dda8f54d618ee153458))
+
+## [5.8.0](https://github.com/openai/openai-java/compare/v5.7.0...v5.8.0) (2026-12-18)
+
+
+### Features
+
+* **api:** support audio in Responses tool results ([#1554](https://github.com/openai/openai-java/issues/1554)) ([202ed32](https://github.com/openai/openai-java/commit/202ed32834413725f99205f80b92532d8539bdcd))
+* **api:** support saved agent environments in sessions ([#1555](https://github.com/openai/openai-java/issues/1555)) ([58b4abf](https://github.com/openai/openai-java/commit/58b4abfdf9db4b27a329c435dc6bbca725ba6dc7))
+
+
+### Documentation
+
+* demonstrate sync and async pagination with the Files API ([#1552](https://github.com/openai/openai-java/issues/1552)) ([19646b7](https://github.com/openai/openai-java/commit/19646b7dc1751fb7d6150ab297344abee3b5fe83))
+
+## [5.7.0](https://github.com/openai/openai-java/compare/v5.6.0...v5.7.0) (2026-12-16)
+
+
+### Features
+
+* **api:** support agent session outcome commands and events ([#1547](https://github.com/openai/openai-java/issues/1547)) ([ea28675](https://github.com/openai/openai-java/commit/ea28675f8f9241a733f8afc647ae011b5416c8cc))
+* **api:** support prompt cache breakpoints for video inputs ([#1538](https://github.com/openai/openai-java/issues/1538)) ([60929f0](https://github.com/openai/openai-java/commit/60929f0344ccc775ce18594045cd76bf074ea32a))
+
+
+### Bug Fixes
+
+* **api:** reduce Java SDK binary size ([#1546](https://github.com/openai/openai-java/issues/1546)) ([6824c05](https://github.com/openai/openai-java/commit/6824c05ee0e69fc49d24e477ce6be2ebf982ed0c))
+* honor Retry-After when Retry-After-Ms is negative or NaN ([#1548](https://github.com/openai/openai-java/issues/1548)) ([fee06da](https://github.com/openai/openai-java/commit/fee06da75e5ad26590f87c15281e63efa2d94108))
+* **okhttp:** let the SDK decide whether to retry a 503 ([#1549](https://github.com/openai/openai-java/issues/1549)) ([38eaa13](https://github.com/openai/openai-java/commit/38eaa13bda991e15d300c2191a90dd6fbc7b1b95))
+
 ## [5.6.0](https://github.com/openai/openai-java/compare/v5.5.0...v5.6.0) (2026-12-16)
 
 

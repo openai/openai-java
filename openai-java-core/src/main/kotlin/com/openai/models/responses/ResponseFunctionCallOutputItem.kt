@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -18,7 +17,12 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** A piece of message content, such as text, an image, or a file. */
+/**
+ * Tool output can mix text, images, files, and audio. Each audio part requires either an uploaded
+ * file ID in `file_id` or a base64 data URL in `audio_url`, never both. Submit tool audio when
+ * creating a response over HTTP or WebSocket (`response.create`), counting input tokens, or
+ * compacting. `response.steer` and direct Conversations writes do not support tool audio.
+ */
 @JsonDeserialize(using = ResponseFunctionCallOutputItem.Deserializer::class)
 @JsonSerialize(using = ResponseFunctionCallOutputItem.Serializer::class)
 class ResponseFunctionCallOutputItem
@@ -26,6 +30,7 @@ private constructor(
     private val inputText: ResponseInputTextContent? = null,
     private val inputImage: ResponseInputImageContent? = null,
     private val inputFile: ResponseInputFileContent? = null,
+    private val inputAudio: ResponseToolAudio? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -41,11 +46,20 @@ private constructor(
     /** A file input to the model. */
     fun inputFile(): Optional<ResponseInputFileContent> = Optional.ofNullable(inputFile)
 
+    /**
+     * Each recording has exactly one uploaded file ID or base64 data URL. Submit tool audio when
+     * creating a response over HTTP or WebSocket (`response.create`), counting input tokens, or
+     * compacting. `response.steer` and direct Conversations writes do not support tool audio.
+     */
+    fun inputAudio(): Optional<ResponseToolAudio> = Optional.ofNullable(inputAudio)
+
     fun isInputText(): Boolean = inputText != null
 
     fun isInputImage(): Boolean = inputImage != null
 
     fun isInputFile(): Boolean = inputFile != null
+
+    fun isInputAudio(): Boolean = inputAudio != null
 
     /** A text input to the model. */
     fun asInputText(): ResponseInputTextContent = inputText.getOrThrow("inputText")
@@ -58,6 +72,13 @@ private constructor(
 
     /** A file input to the model. */
     fun asInputFile(): ResponseInputFileContent = inputFile.getOrThrow("inputFile")
+
+    /**
+     * Each recording has exactly one uploaded file ID or base64 data URL. Submit tool audio when
+     * creating a response over HTTP or WebSocket (`response.create`), counting input tokens, or
+     * compacting. `response.steer` and direct Conversations writes do not support tool audio.
+     */
+    fun asInputAudio(): ResponseToolAudio = inputAudio.getOrThrow("inputAudio")
 
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -95,6 +116,7 @@ private constructor(
             inputText != null -> visitor.visitInputText(inputText)
             inputImage != null -> visitor.visitInputImage(inputImage)
             inputFile != null -> visitor.visitInputFile(inputFile)
+            inputAudio != null -> visitor.visitInputAudio(inputAudio)
             else -> visitor.unknown(_json)
         }
 
@@ -113,21 +135,13 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitInputText(inputText: ResponseInputTextContent) {
-                    inputText.validate()
-                }
-
-                override fun visitInputImage(inputImage: ResponseInputImageContent) {
-                    inputImage.validate()
-                }
-
-                override fun visitInputFile(inputFile: ResponseInputFileContent) {
-                    inputFile.validate()
-                }
-            }
-        )
+        when {
+            inputText != null -> inputText.validate()
+            inputImage != null -> inputImage.validate()
+            inputFile != null -> inputFile.validate()
+            inputAudio != null -> inputAudio.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ResponseFunctionCallOutputItem")
+        }
         validated = true
     }
 
@@ -146,20 +160,13 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitInputText(inputText: ResponseInputTextContent) =
-                    inputText.validity()
-
-                override fun visitInputImage(inputImage: ResponseInputImageContent) =
-                    inputImage.validity()
-
-                override fun visitInputFile(inputFile: ResponseInputFileContent) =
-                    inputFile.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            inputText != null -> inputText.validity()
+            inputImage != null -> inputImage.validity()
+            inputFile != null -> inputFile.validity()
+            inputAudio != null -> inputAudio.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -170,18 +177,25 @@ private constructor(
             inputText == other.inputText &&
             inputImage == other.inputImage &&
             inputFile == other.inputFile &&
-            (inputText != null || inputImage != null || inputFile != null || _json == other._json)
+            inputAudio == other.inputAudio &&
+            (inputText != null ||
+                inputImage != null ||
+                inputFile != null ||
+                inputAudio != null ||
+                _json == other._json)
     }
 
     override fun hashCode(): Int =
-        if (inputText == null && inputImage == null && inputFile == null) Objects.hash(_json)
-        else Objects.hash(inputText, inputImage, inputFile)
+        if (inputText == null && inputImage == null && inputFile == null && inputAudio == null)
+            Objects.hash(_json)
+        else Objects.hash(inputText, inputImage, inputFile, inputAudio)
 
     override fun toString(): String =
         when {
             inputText != null -> "ResponseFunctionCallOutputItem{inputText=$inputText}"
             inputImage != null -> "ResponseFunctionCallOutputItem{inputImage=$inputImage}"
             inputFile != null -> "ResponseFunctionCallOutputItem{inputFile=$inputFile}"
+            inputAudio != null -> "ResponseFunctionCallOutputItem{inputAudio=$inputAudio}"
             _json != null -> "ResponseFunctionCallOutputItem{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid ResponseFunctionCallOutputItem")
         }
@@ -205,6 +219,16 @@ private constructor(
         @JvmStatic
         fun ofInputFile(inputFile: ResponseInputFileContent) =
             ResponseFunctionCallOutputItem(inputFile = inputFile)
+
+        /**
+         * Each recording has exactly one uploaded file ID or base64 data URL. Submit tool audio
+         * when creating a response over HTTP or WebSocket (`response.create`), counting input
+         * tokens, or compacting. `response.steer` and direct Conversations writes do not support
+         * tool audio.
+         */
+        @JvmStatic
+        fun ofInputAudio(inputAudio: ResponseToolAudio) =
+            ResponseFunctionCallOutputItem(inputAudio = inputAudio)
     }
 
     /**
@@ -227,6 +251,14 @@ private constructor(
         /** A file input to the model. */
         fun visitInputFile(inputFile: ResponseInputFileContent): T =
             unknown(JsonValue.from(inputFile))
+
+        /**
+         * Each recording has exactly one uploaded file ID or base64 data URL. Submit tool audio
+         * when creating a response over HTTP or WebSocket (`response.create`), counting input
+         * tokens, or compacting. `response.steer` and direct Conversations writes do not support
+         * tool audio.
+         */
+        fun visitInputAudio(inputAudio: ResponseToolAudio): T = unknown(JsonValue.from(inputAudio))
 
         /**
          * Maps an unknown variant of [ResponseFunctionCallOutputItem] to a value of type [T].
@@ -254,18 +286,23 @@ private constructor(
 
             when (type) {
                 "input_text" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseInputTextContent>())?.let {
-                        ResponseFunctionCallOutputItem(inputText = it, _json = json)
-                    } ?: ResponseFunctionCallOutputItem(_json = json)
+                    return tryDeserialize(node, ResponseInputTextContent::class.javaObjectType)
+                        ?.let { ResponseFunctionCallOutputItem(inputText = it, _json = json) }
+                        ?: ResponseFunctionCallOutputItem(_json = json)
                 }
                 "input_image" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseInputImageContent>())?.let {
-                        ResponseFunctionCallOutputItem(inputImage = it, _json = json)
-                    } ?: ResponseFunctionCallOutputItem(_json = json)
+                    return tryDeserialize(node, ResponseInputImageContent::class.javaObjectType)
+                        ?.let { ResponseFunctionCallOutputItem(inputImage = it, _json = json) }
+                        ?: ResponseFunctionCallOutputItem(_json = json)
                 }
                 "input_file" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseInputFileContent>())?.let {
-                        ResponseFunctionCallOutputItem(inputFile = it, _json = json)
+                    return tryDeserialize(node, ResponseInputFileContent::class.javaObjectType)
+                        ?.let { ResponseFunctionCallOutputItem(inputFile = it, _json = json) }
+                        ?: ResponseFunctionCallOutputItem(_json = json)
+                }
+                "input_audio" -> {
+                    return tryDeserialize(node, ResponseToolAudio::class.javaObjectType)?.let {
+                        ResponseFunctionCallOutputItem(inputAudio = it, _json = json)
                     } ?: ResponseFunctionCallOutputItem(_json = json)
                 }
             }
@@ -286,6 +323,7 @@ private constructor(
                 value.inputText != null -> generator.writeObject(value.inputText)
                 value.inputImage != null -> generator.writeObject(value.inputImage)
                 value.inputFile != null -> generator.writeObject(value.inputFile)
+                value.inputAudio != null -> generator.writeObject(value.inputAudio)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid ResponseFunctionCallOutputItem")
             }

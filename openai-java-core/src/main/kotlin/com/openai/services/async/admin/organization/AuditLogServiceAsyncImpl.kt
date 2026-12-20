@@ -57,7 +57,7 @@ class AuditLogServiceAsyncImpl internal constructor(private val clientOptions: C
             )
 
         private val listHandler: Handler<AuditLogListPageResponse> =
-            jsonHandler<AuditLogListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AuditLogListPageResponse::class.javaObjectType)
 
         override fun list(
             params: AuditLogListParams,

@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -92,12 +91,16 @@ private constructor(
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun environment(): java.util.Optional<Environment> = environment.getOptional("environment")
+    fun environment(): java.util.Optional<Environment> =
+        if (environment.asUnknown().isPresent && !environment.isMissing() && !environment.isNull())
+            throw OpenAIInvalidDataException("`environment` is invalid, received [REDACTED]")
+        else environment.getOptional("environment")
 
     /**
      * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun environmentOrThrow(): Environment = environment.getRequired("environment")
+    fun environmentOrThrow(): Environment =
+        environment().orElseGet { environment.getRequired("environment") }
 
     /**
      * Returns the raw JSON value of [allowedCallers].
@@ -551,23 +554,12 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitContainerAuto(containerAuto: BetaContainerAuto) {
-                        containerAuto.validate()
-                    }
-
-                    override fun visitLocal(local: BetaLocalEnvironment) {
-                        local.validate()
-                    }
-
-                    override fun visitContainerReference(
-                        containerReference: BetaContainerReference
-                    ) {
-                        containerReference.validate()
-                    }
-                }
-            )
+            when {
+                containerAuto != null -> containerAuto.validate()
+                local != null -> local.validate()
+                containerReference != null -> containerReference.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Environment")
+            }
             validated = true
         }
 
@@ -587,20 +579,12 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitContainerAuto(containerAuto: BetaContainerAuto) =
-                        containerAuto.validity()
-
-                    override fun visitLocal(local: BetaLocalEnvironment) = local.validity()
-
-                    override fun visitContainerReference(
-                        containerReference: BetaContainerReference
-                    ) = containerReference.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                containerAuto != null -> containerAuto.validity()
+                local != null -> local.validity()
+                containerReference != null -> containerReference.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -627,7 +611,7 @@ private constructor(
                 containerAuto != null -> "Environment{containerAuto=$containerAuto}"
                 local != null -> "Environment{local=$local}"
                 containerReference != null -> "Environment{containerReference=$containerReference}"
-                _json != null -> "Environment{_unknown=$_json}"
+                _json != null -> "Environment{_unknown=<redacted>}"
                 else -> throw IllegalStateException("Invalid Environment")
             }
 
@@ -683,19 +667,19 @@ private constructor(
 
                 when (type) {
                     "container_auto" -> {
-                        return tryDeserialize(node, jacksonTypeRef<BetaContainerAuto>())?.let {
+                        return tryDeserialize(node, BetaContainerAuto::class.javaObjectType)?.let {
                             Environment(containerAuto = it, _json = json)
                         } ?: Environment(_json = json)
                     }
                     "local" -> {
-                        return tryDeserialize(node, jacksonTypeRef<BetaLocalEnvironment>())?.let {
-                            Environment(local = it, _json = json)
-                        } ?: Environment(_json = json)
+                        return tryDeserialize(node, BetaLocalEnvironment::class.javaObjectType)
+                            ?.let { Environment(local = it, _json = json) }
+                            ?: Environment(_json = json)
                     }
                     "container_reference" -> {
-                        return tryDeserialize(node, jacksonTypeRef<BetaContainerReference>())?.let {
-                            Environment(containerReference = it, _json = json)
-                        } ?: Environment(_json = json)
+                        return tryDeserialize(node, BetaContainerReference::class.javaObjectType)
+                            ?.let { Environment(containerReference = it, _json = json) }
+                            ?: Environment(_json = json)
                     }
                 }
 
@@ -740,6 +724,14 @@ private constructor(
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "BetaFunctionShellTool{type=$type, allowedCallers=$allowedCallers, environment=$environment, additionalProperties=$additionalProperties}"
+    override fun toString(): String {
+
+        val environmentDiagnostic =
+            if (environment is JsonValue) "[REDACTED]" else environment.toString()
+        val diagnosticProperties =
+            additionalProperties.mapValues { (key, value) ->
+                if (key == "environment") JsonValue.from("[REDACTED]") else value
+            }
+        return "BetaFunctionShellTool{type=$type, allowedCallers=$allowedCallers, environment=$environmentDiagnostic, additionalProperties=$diagnosticProperties}"
+    }
 }

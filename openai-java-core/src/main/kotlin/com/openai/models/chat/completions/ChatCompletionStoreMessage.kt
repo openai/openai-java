@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -775,21 +774,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitChatCompletionContentPartText(
-                        chatCompletionContentPartText: ChatCompletionContentPartText
-                    ) {
-                        chatCompletionContentPartText.validate()
-                    }
-
-                    override fun visitChatCompletionContentPartImage(
-                        chatCompletionContentPartImage: ChatCompletionContentPartImage
-                    ) {
-                        chatCompletionContentPartImage.validate()
-                    }
-                }
-            )
+            when {
+                chatCompletionContentPartText != null -> chatCompletionContentPartText.validate()
+                chatCompletionContentPartImage != null -> chatCompletionContentPartImage.validate()
+                else -> throw OpenAIInvalidDataException("Unknown ContentPart")
+            }
             validated = true
         }
 
@@ -809,19 +798,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitChatCompletionContentPartText(
-                        chatCompletionContentPartText: ChatCompletionContentPartText
-                    ) = chatCompletionContentPartText.validity()
-
-                    override fun visitChatCompletionContentPartImage(
-                        chatCompletionContentPartImage: ChatCompletionContentPartImage
-                    ) = chatCompletionContentPartImage.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                chatCompletionContentPartText != null -> chatCompletionContentPartText.validity()
+                chatCompletionContentPartImage != null -> chatCompletionContentPartImage.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -912,11 +893,17 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<ChatCompletionContentPartText>())
+                            tryDeserialize(
+                                    node,
+                                    ChatCompletionContentPartText::class.javaObjectType,
+                                )
                                 ?.let {
                                     ContentPart(chatCompletionContentPartText = it, _json = json)
                                 },
-                            tryDeserialize(node, jacksonTypeRef<ChatCompletionContentPartImage>())
+                            tryDeserialize(
+                                    node,
+                                    ChatCompletionContentPartImage::class.javaObjectType,
+                                )
                                 ?.let {
                                     ContentPart(chatCompletionContentPartImage = it, _json = json)
                                 },

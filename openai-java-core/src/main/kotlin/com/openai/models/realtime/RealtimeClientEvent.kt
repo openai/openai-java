@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -457,69 +456,20 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitConversationItemCreate(
-                    conversationItemCreate: ConversationItemCreateEvent
-                ) {
-                    conversationItemCreate.validate()
-                }
-
-                override fun visitConversationItemDelete(
-                    conversationItemDelete: ConversationItemDeleteEvent
-                ) {
-                    conversationItemDelete.validate()
-                }
-
-                override fun visitConversationItemRetrieve(
-                    conversationItemRetrieve: ConversationItemRetrieveEvent
-                ) {
-                    conversationItemRetrieve.validate()
-                }
-
-                override fun visitConversationItemTruncate(
-                    conversationItemTruncate: ConversationItemTruncateEvent
-                ) {
-                    conversationItemTruncate.validate()
-                }
-
-                override fun visitInputAudioBufferAppend(
-                    inputAudioBufferAppend: InputAudioBufferAppendEvent
-                ) {
-                    inputAudioBufferAppend.validate()
-                }
-
-                override fun visitInputAudioBufferClear(
-                    inputAudioBufferClear: InputAudioBufferClearEvent
-                ) {
-                    inputAudioBufferClear.validate()
-                }
-
-                override fun visitOutputAudioBufferClear(
-                    outputAudioBufferClear: OutputAudioBufferClearEvent
-                ) {
-                    outputAudioBufferClear.validate()
-                }
-
-                override fun visitInputAudioBufferCommit(
-                    inputAudioBufferCommit: InputAudioBufferCommitEvent
-                ) {
-                    inputAudioBufferCommit.validate()
-                }
-
-                override fun visitResponseCancel(responseCancel: ResponseCancelEvent) {
-                    responseCancel.validate()
-                }
-
-                override fun visitResponseCreate(responseCreate: ResponseCreateEvent) {
-                    responseCreate.validate()
-                }
-
-                override fun visitSessionUpdate(sessionUpdate: SessionUpdateEvent) {
-                    sessionUpdate.validate()
-                }
-            }
-        )
+        when {
+            conversationItemCreate != null -> conversationItemCreate.validate()
+            conversationItemDelete != null -> conversationItemDelete.validate()
+            conversationItemRetrieve != null -> conversationItemRetrieve.validate()
+            conversationItemTruncate != null -> conversationItemTruncate.validate()
+            inputAudioBufferAppend != null -> inputAudioBufferAppend.validate()
+            inputAudioBufferClear != null -> inputAudioBufferClear.validate()
+            outputAudioBufferClear != null -> outputAudioBufferClear.validate()
+            inputAudioBufferCommit != null -> inputAudioBufferCommit.validate()
+            responseCancel != null -> responseCancel.validate()
+            responseCreate != null -> responseCreate.validate()
+            sessionUpdate != null -> sessionUpdate.validate()
+            else -> throw OpenAIInvalidDataException("Unknown RealtimeClientEvent")
+        }
         validated = true
     }
 
@@ -538,52 +488,20 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitConversationItemCreate(
-                    conversationItemCreate: ConversationItemCreateEvent
-                ) = conversationItemCreate.validity()
-
-                override fun visitConversationItemDelete(
-                    conversationItemDelete: ConversationItemDeleteEvent
-                ) = conversationItemDelete.validity()
-
-                override fun visitConversationItemRetrieve(
-                    conversationItemRetrieve: ConversationItemRetrieveEvent
-                ) = conversationItemRetrieve.validity()
-
-                override fun visitConversationItemTruncate(
-                    conversationItemTruncate: ConversationItemTruncateEvent
-                ) = conversationItemTruncate.validity()
-
-                override fun visitInputAudioBufferAppend(
-                    inputAudioBufferAppend: InputAudioBufferAppendEvent
-                ) = inputAudioBufferAppend.validity()
-
-                override fun visitInputAudioBufferClear(
-                    inputAudioBufferClear: InputAudioBufferClearEvent
-                ) = inputAudioBufferClear.validity()
-
-                override fun visitOutputAudioBufferClear(
-                    outputAudioBufferClear: OutputAudioBufferClearEvent
-                ) = outputAudioBufferClear.validity()
-
-                override fun visitInputAudioBufferCommit(
-                    inputAudioBufferCommit: InputAudioBufferCommitEvent
-                ) = inputAudioBufferCommit.validity()
-
-                override fun visitResponseCancel(responseCancel: ResponseCancelEvent) =
-                    responseCancel.validity()
-
-                override fun visitResponseCreate(responseCreate: ResponseCreateEvent) =
-                    responseCreate.validity()
-
-                override fun visitSessionUpdate(sessionUpdate: SessionUpdateEvent) =
-                    sessionUpdate.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            conversationItemCreate != null -> conversationItemCreate.validity()
+            conversationItemDelete != null -> conversationItemDelete.validity()
+            conversationItemRetrieve != null -> conversationItemRetrieve.validity()
+            conversationItemTruncate != null -> conversationItemTruncate.validity()
+            inputAudioBufferAppend != null -> inputAudioBufferAppend.validity()
+            inputAudioBufferClear != null -> inputAudioBufferClear.validity()
+            outputAudioBufferClear != null -> outputAudioBufferClear.validity()
+            inputAudioBufferCommit != null -> inputAudioBufferCommit.validity()
+            responseCancel != null -> responseCancel.validity()
+            responseCreate != null -> responseCreate.validity()
+            sessionUpdate != null -> sessionUpdate.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -1061,57 +979,57 @@ private constructor(
 
             when (type) {
                 "conversation.item.create" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ConversationItemCreateEvent>())
+                    return tryDeserialize(node, ConversationItemCreateEvent::class.javaObjectType)
                         ?.let { RealtimeClientEvent(conversationItemCreate = it, _json = json) }
                         ?: RealtimeClientEvent(_json = json)
                 }
                 "conversation.item.delete" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ConversationItemDeleteEvent>())
+                    return tryDeserialize(node, ConversationItemDeleteEvent::class.javaObjectType)
                         ?.let { RealtimeClientEvent(conversationItemDelete = it, _json = json) }
                         ?: RealtimeClientEvent(_json = json)
                 }
                 "conversation.item.retrieve" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ConversationItemRetrieveEvent>())
+                    return tryDeserialize(node, ConversationItemRetrieveEvent::class.javaObjectType)
                         ?.let { RealtimeClientEvent(conversationItemRetrieve = it, _json = json) }
                         ?: RealtimeClientEvent(_json = json)
                 }
                 "conversation.item.truncate" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ConversationItemTruncateEvent>())
+                    return tryDeserialize(node, ConversationItemTruncateEvent::class.javaObjectType)
                         ?.let { RealtimeClientEvent(conversationItemTruncate = it, _json = json) }
                         ?: RealtimeClientEvent(_json = json)
                 }
                 "input_audio_buffer.append" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InputAudioBufferAppendEvent>())
+                    return tryDeserialize(node, InputAudioBufferAppendEvent::class.javaObjectType)
                         ?.let { RealtimeClientEvent(inputAudioBufferAppend = it, _json = json) }
                         ?: RealtimeClientEvent(_json = json)
                 }
                 "input_audio_buffer.clear" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InputAudioBufferClearEvent>())?.let {
-                        RealtimeClientEvent(inputAudioBufferClear = it, _json = json)
-                    } ?: RealtimeClientEvent(_json = json)
+                    return tryDeserialize(node, InputAudioBufferClearEvent::class.javaObjectType)
+                        ?.let { RealtimeClientEvent(inputAudioBufferClear = it, _json = json) }
+                        ?: RealtimeClientEvent(_json = json)
                 }
                 "output_audio_buffer.clear" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OutputAudioBufferClearEvent>())
+                    return tryDeserialize(node, OutputAudioBufferClearEvent::class.javaObjectType)
                         ?.let { RealtimeClientEvent(outputAudioBufferClear = it, _json = json) }
                         ?: RealtimeClientEvent(_json = json)
                 }
                 "input_audio_buffer.commit" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InputAudioBufferCommitEvent>())
+                    return tryDeserialize(node, InputAudioBufferCommitEvent::class.javaObjectType)
                         ?.let { RealtimeClientEvent(inputAudioBufferCommit = it, _json = json) }
                         ?: RealtimeClientEvent(_json = json)
                 }
                 "response.cancel" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseCancelEvent>())?.let {
+                    return tryDeserialize(node, ResponseCancelEvent::class.javaObjectType)?.let {
                         RealtimeClientEvent(responseCancel = it, _json = json)
                     } ?: RealtimeClientEvent(_json = json)
                 }
                 "response.create" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseCreateEvent>())?.let {
+                    return tryDeserialize(node, ResponseCreateEvent::class.javaObjectType)?.let {
                         RealtimeClientEvent(responseCreate = it, _json = json)
                     } ?: RealtimeClientEvent(_json = json)
                 }
                 "session.update" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SessionUpdateEvent>())?.let {
+                    return tryDeserialize(node, SessionUpdateEvent::class.javaObjectType)?.let {
                         RealtimeClientEvent(sessionUpdate = it, _json = json)
                     } ?: RealtimeClientEvent(_json = json)
                 }

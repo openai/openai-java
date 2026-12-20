@@ -115,7 +115,8 @@ class GroupServiceImpl internal constructor(private val clientOptions: ClientOpt
 
         override fun roles(): RoleService.WithRawResponse = roles
 
-        private val createHandler: Handler<Group> = jsonHandler<Group>(clientOptions.jsonMapper)
+        private val createHandler: Handler<Group> =
+            jsonHandler(clientOptions.jsonMapper, Group::class.javaObjectType)
 
         override fun create(
             params: GroupCreateParams,
@@ -152,7 +153,8 @@ class GroupServiceImpl internal constructor(private val clientOptions: ClientOpt
             }
         }
 
-        private val retrieveHandler: Handler<Group> = jsonHandler<Group>(clientOptions.jsonMapper)
+        private val retrieveHandler: Handler<Group> =
+            jsonHandler(clientOptions.jsonMapper, Group::class.javaObjectType)
 
         override fun retrieve(
             params: GroupRetrieveParams,
@@ -192,7 +194,7 @@ class GroupServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val updateHandler: Handler<GroupUpdateResponse> =
-            jsonHandler<GroupUpdateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, GroupUpdateResponse::class.javaObjectType)
 
         override fun update(
             params: GroupUpdateParams,
@@ -233,7 +235,7 @@ class GroupServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val listHandler: Handler<GroupListPageResponse> =
-            jsonHandler<GroupListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, GroupListPageResponse::class.javaObjectType)
 
         override fun list(
             params: GroupListParams,
@@ -277,7 +279,7 @@ class GroupServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val deleteHandler: Handler<GroupDeleteResponse> =
-            jsonHandler<GroupDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, GroupDeleteResponse::class.javaObjectType)
 
         override fun delete(
             params: GroupDeleteParams,

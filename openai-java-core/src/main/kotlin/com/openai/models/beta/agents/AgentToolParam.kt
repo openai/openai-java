@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -450,47 +449,47 @@ private constructor(
 
             when (type) {
                 "function" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Function>())?.let {
+                    return tryDeserialize(node, Function::class.javaObjectType)?.let {
                         AgentToolParam(function = it, _json = json)
                     } ?: AgentToolParam(_json = json)
                 }
                 "tool_search" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                    return tryDeserialize(node, JsonValue::class.javaObjectType)
                         ?.let { AgentToolParam(toolSearch = it, _json = json) }
                         ?.takeIf { it.isValid() } ?: AgentToolParam(_json = json)
                 }
                 "programmatic_tool_calling" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ProgrammaticToolCalling>())?.let {
-                        AgentToolParam(programmaticToolCalling = it, _json = json)
-                    } ?: AgentToolParam(_json = json)
+                    return tryDeserialize(node, ProgrammaticToolCalling::class.javaObjectType)
+                        ?.let { AgentToolParam(programmaticToolCalling = it, _json = json) }
+                        ?: AgentToolParam(_json = json)
                 }
                 "mcp" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Mcp>())?.let {
+                    return tryDeserialize(node, Mcp::class.javaObjectType)?.let {
                         AgentToolParam(mcp = it, _json = json)
                     } ?: AgentToolParam(_json = json)
                 }
                 "web_search" -> {
-                    return tryDeserialize(node, jacksonTypeRef<WebSearch>())?.let {
+                    return tryDeserialize(node, WebSearch::class.javaObjectType)?.let {
                         AgentToolParam(webSearch = it, _json = json)
                     } ?: AgentToolParam(_json = json)
                 }
                 "computer_use" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ComputerUse>())?.let {
+                    return tryDeserialize(node, ComputerUse::class.javaObjectType)?.let {
                         AgentToolParam(computerUse = it, _json = json)
                     } ?: AgentToolParam(_json = json)
                 }
                 "automations" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                    return tryDeserialize(node, JsonValue::class.javaObjectType)
                         ?.let { AgentToolParam(automations = it, _json = json) }
                         ?.takeIf { it.isValid() } ?: AgentToolParam(_json = json)
                 }
                 "memory" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Memory>())?.let {
+                    return tryDeserialize(node, Memory::class.javaObjectType)?.let {
                         AgentToolParam(memory = it, _json = json)
                     } ?: AgentToolParam(_json = json)
                 }
                 "history" -> {
-                    return tryDeserialize(node, jacksonTypeRef<History>())?.let {
+                    return tryDeserialize(node, History::class.javaObjectType)?.let {
                         AgentToolParam(history = it, _json = json)
                     } ?: AgentToolParam(_json = json)
                 }

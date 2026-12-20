@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -33,7 +32,7 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * A configuration update for subsequent responses. Each setting stays in effect until a later
- * update replaces that setting.
+ * update changes it.
  */
 class ResponseConfigurationUpdateItem
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -42,6 +41,7 @@ private constructor(
     private val type: JsonValue,
     private val reasoning: JsonField<Reasoning>,
     private val text: JsonField<Text>,
+    private val tools: JsonField<ToolUpdate>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -53,7 +53,8 @@ private constructor(
         @ExcludeMissing
         reasoning: JsonField<Reasoning> = JsonMissing.of(),
         @JsonProperty("text") @ExcludeMissing text: JsonField<Text> = JsonMissing.of(),
-    ) : this(id, type, reasoning, text, mutableMapOf())
+        @JsonProperty("tools") @ExcludeMissing tools: JsonField<ToolUpdate> = JsonMissing.of(),
+    ) : this(id, type, reasoning, text, tools, mutableMapOf())
 
     /**
      * The unique ID of the configuration update item. The schema requires this property. Returns
@@ -118,6 +119,21 @@ private constructor(
     fun textOrThrow(): Text = text.getRequired("text")
 
     /**
+     * The tool changes made by this update. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun tools(): java.util.Optional<ToolUpdate> =
+        if (tools.asUnknown().isPresent && !tools.isMissing() && !tools.isNull())
+            throw OpenAIInvalidDataException("`tools` is invalid, received [REDACTED]")
+        else tools.getOptional("tools")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun toolsOrThrow(): ToolUpdate = tools().orElseGet { tools.getRequired("tools") }
+
+    /**
      * Returns the raw JSON value of [id].
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
@@ -137,6 +153,13 @@ private constructor(
      * Unlike [text], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("text") @ExcludeMissing fun _text(): JsonField<Text> = text
+
+    /**
+     * Returns the raw JSON value of [tools].
+     *
+     * Unlike [tools], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("tools") @ExcludeMissing fun _tools(): JsonField<ToolUpdate> = tools
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -158,6 +181,7 @@ private constructor(
             "type" to this.type,
             "reasoning" to this.reasoning,
             "text" to this.text,
+            "tools" to this.tools,
         )
 
     @JvmSynthetic
@@ -191,6 +215,7 @@ private constructor(
         private var type: JsonValue = JsonValue.from("configuration_update")
         private var reasoning: JsonField<Reasoning> = JsonMissing.of()
         private var text: JsonField<Text> = JsonMissing.of()
+        private var tools: JsonField<ToolUpdate> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -200,6 +225,7 @@ private constructor(
                 type = responseConfigurationUpdateItem.type
                 reasoning = responseConfigurationUpdateItem.reasoning
                 text = responseConfigurationUpdateItem.text
+                tools = responseConfigurationUpdateItem.tools
                 additionalProperties =
                     responseConfigurationUpdateItem.additionalProperties.toMutableMap()
             }
@@ -269,6 +295,24 @@ private constructor(
         fun formatText(jsonSchema: ResponseFormatTextJsonSchemaConfig) =
             formatText(Text.Format.ofJsonSchema(jsonSchema))
 
+        /** The tool changes made by this update. */
+        fun tools(tools: ToolUpdate) = tools(JsonField.of(tools))
+
+        /**
+         * Sets [Builder.tools] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.tools] with a well-typed [ToolUpdate] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun tools(tools: JsonField<ToolUpdate>) = apply { this.tools = tools }
+
+        /** Alias for calling [tools] with `ToolUpdate.ofReplace(replace)`. */
+        fun tools(replace: ReplaceToolUpdate) = tools(ToolUpdate.ofReplace(replace))
+
+        /** Alias for calling [tools] with `ToolUpdate.ofIncremental(incremental)`. */
+        fun tools(incremental: IncrementalToolUpdate) = tools(ToolUpdate.ofIncremental(incremental))
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -306,6 +350,7 @@ private constructor(
                 type,
                 reasoning,
                 text,
+                tools,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -329,6 +374,7 @@ private constructor(
         typeOrThrow()
         reasoning().ifPresent { it.validate() }
         text().ifPresent { it.validate() }
+        tools().ifPresent { it.validate() }
         validated = true
     }
 
@@ -350,7 +396,8 @@ private constructor(
         (if (id.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("configuration_update")) 1 else 0 } +
             (reasoning.asKnown().getOrNull()?.validity() ?: 0) +
-            (text.asKnown().getOrNull()?.validity() ?: 0)
+            (text.asKnown().getOrNull()?.validity() ?: 0) +
+            (tools.asKnown().getOrNull()?.validity() ?: 0)
 
     /** The reasoning configuration applied by this update. */
     class Reasoning
@@ -1397,19 +1444,11 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitText(text: ResponseFormatText) {
-                            text.validate()
-                        }
-
-                        override fun visitJsonSchema(
-                            jsonSchema: ResponseFormatTextJsonSchemaConfig
-                        ) {
-                            jsonSchema.validate()
-                        }
-                    }
-                )
+                when {
+                    text != null -> text.validate()
+                    jsonSchema != null -> jsonSchema.validate()
+                    else -> throw OpenAIInvalidDataException("Unknown Format")
+                }
                 validated = true
             }
 
@@ -1429,17 +1468,11 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitText(text: ResponseFormatText) = text.validity()
-
-                        override fun visitJsonSchema(
-                            jsonSchema: ResponseFormatTextJsonSchemaConfig
-                        ) = jsonSchema.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    text != null -> text.validity()
+                    jsonSchema != null -> jsonSchema.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -1520,14 +1553,13 @@ private constructor(
 
                     when (type) {
                         "text" -> {
-                            return tryDeserialize(node, jacksonTypeRef<ResponseFormatText>())?.let {
-                                Format(text = it, _json = json)
-                            } ?: Format(_json = json)
+                            return tryDeserialize(node, ResponseFormatText::class.javaObjectType)
+                                ?.let { Format(text = it, _json = json) } ?: Format(_json = json)
                         }
                         "json_schema" -> {
                             return tryDeserialize(
                                     node,
-                                    jacksonTypeRef<ResponseFormatTextJsonSchemaConfig>(),
+                                    ResponseFormatTextJsonSchemaConfig::class.javaObjectType,
                                 )
                                 ?.let { Format(jsonSchema = it, _json = json) }
                                 ?: Format(_json = json)
@@ -1582,15 +1614,23 @@ private constructor(
             type == other.type &&
             reasoning == other.reasoning &&
             text == other.text &&
+            tools == other.tools &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(id, type, reasoning, text, additionalProperties)
+        Objects.hash(id, type, reasoning, text, tools, additionalProperties)
     }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "ResponseConfigurationUpdateItem{id=$id, type=$type, reasoning=$reasoning, text=$text, additionalProperties=$additionalProperties}"
+    override fun toString(): String {
+
+        val toolsDiagnostic = if (tools is JsonValue) "[REDACTED]" else tools.toString()
+        val diagnosticProperties =
+            additionalProperties.mapValues { (key, value) ->
+                if (key == "tools") JsonValue.from("[REDACTED]") else value
+            }
+        return "ResponseConfigurationUpdateItem{id=$id, type=$type, reasoning=$reasoning, text=$text, tools=$toolsDiagnostic, additionalProperties=$diagnosticProperties}"
+    }
 }

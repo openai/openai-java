@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -204,37 +203,16 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitFunctionCallOutput(functionCallOutput: FunctionCallOutput) {
-                    functionCallOutput.validate()
-                }
-
-                override fun visitCustomToolCallOutput(customToolCallOutput: CustomToolCallOutput) {
-                    customToolCallOutput.validate()
-                }
-
-                override fun visitComputerCallOutput(computerCallOutput: ComputerCallOutput) {
-                    computerCallOutput.validate()
-                }
-
-                override fun visitShellCallOutput(shellCallOutput: ShellCallOutput) {
-                    shellCallOutput.validate()
-                }
-
-                override fun visitApplyPatchCallOutput(applyPatchCallOutput: ApplyPatchCallOutput) {
-                    applyPatchCallOutput.validate()
-                }
-
-                override fun visitToolSearchOutput(toolSearchOutput: ToolSearchOutput) {
-                    toolSearchOutput.validate()
-                }
-
-                override fun visitMcpApprovalResponse(mcpApprovalResponse: McpApprovalResponse) {
-                    mcpApprovalResponse.validate()
-                }
-            }
-        )
+        when {
+            functionCallOutput != null -> functionCallOutput.validate()
+            customToolCallOutput != null -> customToolCallOutput.validate()
+            computerCallOutput != null -> computerCallOutput.validate()
+            shellCallOutput != null -> shellCallOutput.validate()
+            applyPatchCallOutput != null -> applyPatchCallOutput.validate()
+            toolSearchOutput != null -> toolSearchOutput.validate()
+            mcpApprovalResponse != null -> mcpApprovalResponse.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ResponseSteerRequiredInput")
+        }
         validated = true
     }
 
@@ -253,32 +231,16 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitFunctionCallOutput(functionCallOutput: FunctionCallOutput) =
-                    functionCallOutput.validity()
-
-                override fun visitCustomToolCallOutput(customToolCallOutput: CustomToolCallOutput) =
-                    customToolCallOutput.validity()
-
-                override fun visitComputerCallOutput(computerCallOutput: ComputerCallOutput) =
-                    computerCallOutput.validity()
-
-                override fun visitShellCallOutput(shellCallOutput: ShellCallOutput) =
-                    shellCallOutput.validity()
-
-                override fun visitApplyPatchCallOutput(applyPatchCallOutput: ApplyPatchCallOutput) =
-                    applyPatchCallOutput.validity()
-
-                override fun visitToolSearchOutput(toolSearchOutput: ToolSearchOutput) =
-                    toolSearchOutput.validity()
-
-                override fun visitMcpApprovalResponse(mcpApprovalResponse: McpApprovalResponse) =
-                    mcpApprovalResponse.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            functionCallOutput != null -> functionCallOutput.validity()
+            customToolCallOutput != null -> customToolCallOutput.validity()
+            computerCallOutput != null -> computerCallOutput.validity()
+            shellCallOutput != null -> shellCallOutput.validity()
+            applyPatchCallOutput != null -> applyPatchCallOutput.validity()
+            toolSearchOutput != null -> toolSearchOutput.validity()
+            mcpApprovalResponse != null -> mcpApprovalResponse.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -481,37 +443,37 @@ private constructor(
 
             when (type) {
                 "function_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<FunctionCallOutput>())?.let {
+                    return tryDeserialize(node, FunctionCallOutput::class.javaObjectType)?.let {
                         ResponseSteerRequiredInput(functionCallOutput = it, _json = json)
                     } ?: ResponseSteerRequiredInput(_json = json)
                 }
                 "custom_tool_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<CustomToolCallOutput>())?.let {
+                    return tryDeserialize(node, CustomToolCallOutput::class.javaObjectType)?.let {
                         ResponseSteerRequiredInput(customToolCallOutput = it, _json = json)
                     } ?: ResponseSteerRequiredInput(_json = json)
                 }
                 "computer_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ComputerCallOutput>())?.let {
+                    return tryDeserialize(node, ComputerCallOutput::class.javaObjectType)?.let {
                         ResponseSteerRequiredInput(computerCallOutput = it, _json = json)
                     } ?: ResponseSteerRequiredInput(_json = json)
                 }
                 "shell_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ShellCallOutput>())?.let {
+                    return tryDeserialize(node, ShellCallOutput::class.javaObjectType)?.let {
                         ResponseSteerRequiredInput(shellCallOutput = it, _json = json)
                     } ?: ResponseSteerRequiredInput(_json = json)
                 }
                 "apply_patch_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ApplyPatchCallOutput>())?.let {
+                    return tryDeserialize(node, ApplyPatchCallOutput::class.javaObjectType)?.let {
                         ResponseSteerRequiredInput(applyPatchCallOutput = it, _json = json)
                     } ?: ResponseSteerRequiredInput(_json = json)
                 }
                 "tool_search_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ToolSearchOutput>())?.let {
+                    return tryDeserialize(node, ToolSearchOutput::class.javaObjectType)?.let {
                         ResponseSteerRequiredInput(toolSearchOutput = it, _json = json)
                     } ?: ResponseSteerRequiredInput(_json = json)
                 }
                 "mcp_approval_response" -> {
-                    return tryDeserialize(node, jacksonTypeRef<McpApprovalResponse>())?.let {
+                    return tryDeserialize(node, McpApprovalResponse::class.javaObjectType)?.let {
                         ResponseSteerRequiredInput(mcpApprovalResponse = it, _json = json)
                     } ?: ResponseSteerRequiredInput(_json = json)
                 }

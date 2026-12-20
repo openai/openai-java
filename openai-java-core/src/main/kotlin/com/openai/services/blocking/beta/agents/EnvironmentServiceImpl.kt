@@ -110,7 +110,7 @@ class EnvironmentServiceImpl internal constructor(private val clientOptions: Cli
         override fun templates(): TemplateService.WithRawResponse = templates
 
         private val createHandler: Handler<EnvironmentInfo> =
-            jsonHandler<EnvironmentInfo>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, EnvironmentInfo::class.javaObjectType)
 
         override fun create(
             params: EnvironmentCreateParams,
@@ -158,7 +158,7 @@ class EnvironmentServiceImpl internal constructor(private val clientOptions: Cli
         }
 
         private val retrieveHandler: Handler<EnvironmentInfo> =
-            jsonHandler<EnvironmentInfo>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, EnvironmentInfo::class.javaObjectType)
 
         override fun retrieve(
             params: EnvironmentRetrieveParams,
@@ -199,7 +199,7 @@ class EnvironmentServiceImpl internal constructor(private val clientOptions: Cli
         }
 
         private val listHandler: Handler<EnvironmentListPageResponse> =
-            jsonHandler<EnvironmentListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, EnvironmentListPageResponse::class.javaObjectType)
 
         override fun list(
             params: EnvironmentListParams,

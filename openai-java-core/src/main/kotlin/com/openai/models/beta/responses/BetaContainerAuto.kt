@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -118,12 +117,19 @@ private constructor(
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
     fun networkPolicy(): java.util.Optional<NetworkPolicy> =
-        networkPolicy.getOptional("network_policy")
+        if (
+            networkPolicy.asUnknown().isPresent &&
+                !networkPolicy.isMissing() &&
+                !networkPolicy.isNull()
+        )
+            throw OpenAIInvalidDataException("`network_policy` is invalid, received [REDACTED]")
+        else networkPolicy.getOptional("network_policy")
 
     /**
      * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun networkPolicyOrThrow(): NetworkPolicy = networkPolicy.getRequired("network_policy")
+    fun networkPolicyOrThrow(): NetworkPolicy =
+        networkPolicy().orElseGet { networkPolicy.getRequired("network_policy") }
 
     /**
      * An optional list of skills referenced by id or inline data. Across all inline skills in this
@@ -133,12 +139,15 @@ private constructor(
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun skills(): java.util.Optional<List<Skill>> = skills.getOptional("skills")
+    fun skills(): java.util.Optional<List<Skill>> =
+        if (skills.asUnknown().isPresent && !skills.isMissing() && !skills.isNull())
+            throw OpenAIInvalidDataException("`skills` is invalid, received [REDACTED]")
+        else skills.getOptional("skills")
 
     /**
      * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun skillsOrThrow(): List<Skill> = skills.getRequired("skills")
+    fun skillsOrThrow(): List<Skill> = skills().orElseGet { skills.getRequired("skills") }
 
     /**
      * Returns the raw JSON value of [fileIds].
@@ -422,10 +431,24 @@ private constructor(
         }
 
         typeOrThrow()
-        fileIds()
+        fileIds().ifPresent {
+            it.forEach { item: String? ->
+                if (item == null)
+                    throw OpenAIInvalidDataException("'fileIds' contains a null element")
+            }
+        }
         memoryLimit().ifPresent { it.validate() }
         networkPolicy().ifPresent { it.validate() }
-        skills().ifPresent { it.forEach { it.validate() } }
+        skills().ifPresent {
+            it.forEachIndexed { index, item: Skill? ->
+                if (item == null)
+                    throw OpenAIInvalidDataException("'skills' contains a null element")
+                if (!item.isValid())
+                    throw OpenAIInvalidDataException(
+                        "'skills' contains an invalid element at index $index"
+                    )
+            }
+        }
         validated = true
     }
 
@@ -445,10 +468,11 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         type.let { if (it == JsonValue.from("container_auto")) 1 else 0 } +
-            (fileIds.asKnown().getOrNull()?.size ?: 0) +
+            (fileIds.asKnown().getOrNull()?.count { item: String? -> item != null } ?: 0) +
             (memoryLimit.asKnown().getOrNull()?.validity() ?: 0) +
             (networkPolicy.asKnown().getOrNull()?.validity() ?: 0) +
-            (skills.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
+            (skills.asKnown().getOrNull()?.sumOf { item: Skill? -> (item?.validity() ?: 0).toInt() }
+                ?: 0)
 
     /** The memory limit for the container. */
     class MemoryLimit @JsonCreator private constructor(private val value: JsonField<String>) :
@@ -677,17 +701,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitDisabled(disabled: BetaContainerNetworkPolicyDisabled) {
-                        disabled.validate()
-                    }
-
-                    override fun visitAllowlist(allowlist: BetaContainerNetworkPolicyAllowlist) {
-                        allowlist.validate()
-                    }
-                }
-            )
+            when {
+                disabled != null -> disabled.validate()
+                allowlist != null -> allowlist.validate()
+                else -> throw OpenAIInvalidDataException("Unknown NetworkPolicy")
+            }
             validated = true
         }
 
@@ -707,17 +725,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitDisabled(disabled: BetaContainerNetworkPolicyDisabled) =
-                        disabled.validity()
-
-                    override fun visitAllowlist(allowlist: BetaContainerNetworkPolicyAllowlist) =
-                        allowlist.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                disabled != null -> disabled.validity()
+                allowlist != null -> allowlist.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -738,7 +750,7 @@ private constructor(
             when {
                 disabled != null -> "NetworkPolicy{disabled=$disabled}"
                 allowlist != null -> "NetworkPolicy{allowlist=$allowlist}"
-                _json != null -> "NetworkPolicy{_unknown=$_json}"
+                _json != null -> "NetworkPolicy{_unknown=<redacted>}"
                 else -> throw IllegalStateException("Invalid NetworkPolicy")
             }
 
@@ -792,7 +804,7 @@ private constructor(
                     "disabled" -> {
                         return tryDeserialize(
                                 node,
-                                jacksonTypeRef<BetaContainerNetworkPolicyDisabled>(),
+                                BetaContainerNetworkPolicyDisabled::class.javaObjectType,
                             )
                             ?.let { NetworkPolicy(disabled = it, _json = json) }
                             ?: NetworkPolicy(_json = json)
@@ -800,7 +812,7 @@ private constructor(
                     "allowlist" -> {
                         return tryDeserialize(
                                 node,
-                                jacksonTypeRef<BetaContainerNetworkPolicyAllowlist>(),
+                                BetaContainerNetworkPolicyAllowlist::class.javaObjectType,
                             )
                             ?.let { NetworkPolicy(allowlist = it, _json = json) }
                             ?: NetworkPolicy(_json = json)
@@ -903,17 +915,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitReference(reference: BetaSkillReference) {
-                        reference.validate()
-                    }
-
-                    override fun visitInline(inline: BetaInlineSkill) {
-                        inline.validate()
-                    }
-                }
-            )
+            when {
+                reference != null -> reference.validate()
+                inline != null -> inline.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Skill")
+            }
             validated = true
         }
 
@@ -933,16 +939,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitReference(reference: BetaSkillReference) =
-                        reference.validity()
-
-                    override fun visitInline(inline: BetaInlineSkill) = inline.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                reference != null -> reference.validity()
+                inline != null -> inline.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -963,7 +964,7 @@ private constructor(
             when {
                 reference != null -> "Skill{reference=$reference}"
                 inline != null -> "Skill{inline=$inline}"
-                _json != null -> "Skill{_unknown=$_json}"
+                _json != null -> "Skill{_unknown=<redacted>}"
                 else -> throw IllegalStateException("Invalid Skill")
             }
 
@@ -1007,12 +1008,12 @@ private constructor(
 
                 when (type) {
                     "skill_reference" -> {
-                        return tryDeserialize(node, jacksonTypeRef<BetaSkillReference>())?.let {
+                        return tryDeserialize(node, BetaSkillReference::class.javaObjectType)?.let {
                             Skill(reference = it, _json = json)
                         } ?: Skill(_json = json)
                     }
                     "inline" -> {
-                        return tryDeserialize(node, jacksonTypeRef<BetaInlineSkill>())?.let {
+                        return tryDeserialize(node, BetaInlineSkill::class.javaObjectType)?.let {
                             Skill(inline = it, _json = json)
                         } ?: Skill(_json = json)
                     }
@@ -1059,6 +1060,15 @@ private constructor(
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "BetaContainerAuto{type=$type, fileIds=$fileIds, memoryLimit=$memoryLimit, networkPolicy=$networkPolicy, skills=$skills, additionalProperties=$additionalProperties}"
+    override fun toString(): String {
+
+        val networkPolicyDiagnostic =
+            if (networkPolicy is JsonValue) "[REDACTED]" else networkPolicy.toString()
+        val diagnosticProperties =
+            additionalProperties.mapValues { (key, value) ->
+                if (key == "network_policy" || key == "skills") JsonValue.from("[REDACTED]")
+                else value
+            }
+        return "BetaContainerAuto{type=$type, fileIds=$fileIds, memoryLimit=$memoryLimit, networkPolicy=$networkPolicyDiagnostic, skills=[REDACTED], additionalProperties=$diagnosticProperties}"
+    }
 }

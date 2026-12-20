@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -399,7 +398,10 @@ private constructor(
         }
 
         typeOrThrow()
-        vectorStoreIdsOrThrow()
+        vectorStoreIdsOrThrow().forEach { item: String? ->
+            if (item == null)
+                throw OpenAIInvalidDataException("'vectorStoreIds' contains a null element")
+        }
         filters().ifPresent { it.validate() }
         maxNumResults()
         rankingOptions().ifPresent { it.validate() }
@@ -422,7 +424,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         type.let { if (it == JsonValue.from("file_search")) 1 else 0 } +
-            (vectorStoreIds.asKnown().getOrNull()?.size ?: 0) +
+            (vectorStoreIds.asKnown().getOrNull()?.count { item: String? -> item != null } ?: 0) +
             (filters.asKnown().getOrNull()?.validity() ?: 0) +
             (if (maxNumResults.asKnown().isPresent) 1 else 0) +
             (rankingOptions.asKnown().getOrNull()?.validity() ?: 0)
@@ -513,17 +515,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitComparisonFilter(comparisonFilter: ComparisonFilter) {
-                        comparisonFilter.validate()
-                    }
-
-                    override fun visitCompoundFilter(compoundFilter: CompoundFilter) {
-                        compoundFilter.validate()
-                    }
-                }
-            )
+            when {
+                comparisonFilter != null -> comparisonFilter.validate()
+                compoundFilter != null -> compoundFilter.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Filters")
+            }
             validated = true
         }
 
@@ -543,17 +539,19 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitComparisonFilter(comparisonFilter: ComparisonFilter) =
-                        comparisonFilter.validity()
+            when {
+                comparisonFilter != null -> comparisonFilter.validity()
+                compoundFilter != null -> compoundFilter.validity()
+                else -> 0
+            }
 
-                    override fun visitCompoundFilter(compoundFilter: CompoundFilter) =
-                        compoundFilter.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+        // A Double-backed getter may round a stored integer ID. Compare the filter
+        // sent on replay, keeping equivalent numbers such as 1 and 1.0 equal.
+        private fun comparisonValue(json: JsonValue = _json ?: JsonValue.from(this)): Any =
+            json.asNumber().orElse(null)?.toString()?.toBigDecimalOrNull()?.stripTrailingZeros()
+                ?: json.asArray().orElse(null)?.map { comparisonValue(it) }
+                ?: json.asObject().orElse(null)?.mapValues { comparisonValue(it.value) }
+                ?: json
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -563,12 +561,13 @@ private constructor(
             return other is Filters &&
                 comparisonFilter == other.comparisonFilter &&
                 compoundFilter == other.compoundFilter &&
+                comparisonValue() == other.comparisonValue() &&
                 (comparisonFilter != null || compoundFilter != null || _json == other._json)
         }
 
         override fun hashCode(): Int =
             if (comparisonFilter == null && compoundFilter == null) Objects.hash(_json)
-            else Objects.hash(comparisonFilter, compoundFilter)
+            else Objects.hash(comparisonValue(), comparisonFilter, compoundFilter)
 
         override fun toString(): String =
             when {
@@ -634,10 +633,10 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<ComparisonFilter>())?.let {
+                            tryDeserialize(node, ComparisonFilter::class.javaObjectType)?.let {
                                 Filters(comparisonFilter = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<CompoundFilter>())?.let {
+                            tryDeserialize(node, CompoundFilter::class.javaObjectType)?.let {
                                 Filters(compoundFilter = it, _json = json)
                             },
                         )
@@ -665,9 +664,9 @@ private constructor(
                 provider: SerializerProvider,
             ) {
                 when {
+                    value._json != null -> generator.writeObject(value._json)
                     value.comparisonFilter != null -> generator.writeObject(value.comparisonFilter)
                     value.compoundFilter != null -> generator.writeObject(value.compoundFilter)
-                    value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid Filters")
                 }
             }

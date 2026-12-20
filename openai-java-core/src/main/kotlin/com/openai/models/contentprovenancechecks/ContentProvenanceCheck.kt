@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -514,17 +513,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitC2pa(c2pa: C2pa) {
-                        c2pa.validate()
-                    }
-
-                    override fun visitSynthID(synthID: SynthID) {
-                        synthID.validate()
-                    }
-                }
-            )
+            when {
+                c2pa != null -> c2pa.validate()
+                synthID != null -> synthID.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Result")
+            }
             validated = true
         }
 
@@ -544,15 +537,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitC2pa(c2pa: C2pa) = c2pa.validity()
-
-                    override fun visitSynthID(synthID: SynthID) = synthID.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                c2pa != null -> c2pa.validity()
+                synthID != null -> synthID.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -616,12 +605,12 @@ private constructor(
 
                 when (type) {
                     "c2pa" -> {
-                        return tryDeserialize(node, jacksonTypeRef<C2pa>())?.let {
+                        return tryDeserialize(node, C2pa::class.javaObjectType)?.let {
                             Result(c2pa = it, _json = json)
                         } ?: Result(_json = json)
                     }
                     "synthid" -> {
-                        return tryDeserialize(node, jacksonTypeRef<SynthID>())?.let {
+                        return tryDeserialize(node, SynthID::class.javaObjectType)?.let {
                             Result(synthID = it, _json = json)
                         } ?: Result(_json = json)
                     }

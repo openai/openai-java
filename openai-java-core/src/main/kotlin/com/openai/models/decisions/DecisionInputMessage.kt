@@ -130,25 +130,13 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitUser(user: User) {
-                    user.validate()
-                }
-
-                override fun visitDeveloper(developer: Developer) {
-                    developer.validate()
-                }
-
-                override fun visitSystem(system: System) {
-                    system.validate()
-                }
-
-                override fun visitAssistant(assistant: Assistant) {
-                    assistant.validate()
-                }
-            }
-        )
+        when {
+            user != null -> user.validate()
+            developer != null -> developer.validate()
+            system != null -> system.validate()
+            assistant != null -> assistant.validate()
+            else -> throw OpenAIInvalidDataException("Unknown DecisionInputMessage")
+        }
         validated = true
     }
 
@@ -167,19 +155,13 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitUser(user: User) = user.validity()
-
-                override fun visitDeveloper(developer: Developer) = developer.validity()
-
-                override fun visitSystem(system: System) = system.validity()
-
-                override fun visitAssistant(assistant: Assistant) = assistant.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            user != null -> user.validity()
+            developer != null -> developer.validity()
+            system != null -> system.validity()
+            assistant != null -> assistant.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -274,22 +256,22 @@ private constructor(
 
             when (role) {
                 "user" -> {
-                    return tryDeserialize(node, jacksonTypeRef<User>())?.let {
+                    return tryDeserialize(node, User::class.javaObjectType)?.let {
                         DecisionInputMessage(user = it, _json = json)
                     } ?: DecisionInputMessage(_json = json)
                 }
                 "developer" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Developer>())?.let {
+                    return tryDeserialize(node, Developer::class.javaObjectType)?.let {
                         DecisionInputMessage(developer = it, _json = json)
                     } ?: DecisionInputMessage(_json = json)
                 }
                 "system" -> {
-                    return tryDeserialize(node, jacksonTypeRef<System>())?.let {
+                    return tryDeserialize(node, System::class.javaObjectType)?.let {
                         DecisionInputMessage(system = it, _json = json)
                     } ?: DecisionInputMessage(_json = json)
                 }
                 "assistant" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Assistant>())?.let {
+                    return tryDeserialize(node, Assistant::class.javaObjectType)?.let {
                         DecisionInputMessage(assistant = it, _json = json)
                     } ?: DecisionInputMessage(_json = json)
                 }
@@ -770,7 +752,7 @@ private constructor(
 
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                tryDeserialize(node, String::class.javaObjectType)?.let {
                                     Content(string = it, _json = json)
                                 },
                                 tryDeserialize(node, jacksonTypeRef<List<DecisionInputPart>>())
@@ -1415,7 +1397,7 @@ private constructor(
 
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                tryDeserialize(node, String::class.javaObjectType)?.let {
                                     Content(string = it, _json = json)
                                 },
                                 tryDeserialize(node, jacksonTypeRef<List<DecisionInputText>>())
@@ -2060,7 +2042,7 @@ private constructor(
 
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                tryDeserialize(node, String::class.javaObjectType)?.let {
                                     Content(string = it, _json = json)
                                 },
                                 tryDeserialize(node, jacksonTypeRef<List<DecisionInputText>>())
@@ -2751,7 +2733,7 @@ private constructor(
 
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                tryDeserialize(node, String::class.javaObjectType)?.let {
                                     Content(string = it, _json = json)
                                 },
                                 tryDeserialize(
@@ -2869,17 +2851,14 @@ private constructor(
                         return@apply
                     }
 
-                    accept(
-                        object : Visitor<Unit> {
-                            override fun visitOutputText(outputText: OutputText) {
-                                outputText.validate()
-                            }
-
-                            override fun visitRefusal(refusal: Refusal) {
-                                refusal.validate()
-                            }
-                        }
-                    )
+                    when {
+                        outputText != null -> outputText.validate()
+                        refusal != null -> refusal.validate()
+                        else ->
+                            throw OpenAIInvalidDataException(
+                                "Unknown UnnamedSchemaWithArrayParent0"
+                            )
+                    }
                     validated = true
                 }
 
@@ -2899,16 +2878,11 @@ private constructor(
                  */
                 @JvmSynthetic
                 internal fun validity(): Int =
-                    accept(
-                        object : Visitor<Int> {
-                            override fun visitOutputText(outputText: OutputText) =
-                                outputText.validity()
-
-                            override fun visitRefusal(refusal: Refusal) = refusal.validity()
-
-                            override fun unknown(json: JsonValue?) = 0
-                        }
-                    )
+                    when {
+                        outputText != null -> outputText.validity()
+                        refusal != null -> refusal.validity()
+                        else -> 0
+                    }
 
                 override fun equals(other: Any?): Boolean {
                     if (this === other) {
@@ -2987,12 +2961,12 @@ private constructor(
 
                         when (type) {
                             "output_text" -> {
-                                return tryDeserialize(node, jacksonTypeRef<OutputText>())?.let {
+                                return tryDeserialize(node, OutputText::class.javaObjectType)?.let {
                                     UnnamedSchemaWithArrayParent0(outputText = it, _json = json)
                                 } ?: UnnamedSchemaWithArrayParent0(_json = json)
                             }
                             "refusal" -> {
-                                return tryDeserialize(node, jacksonTypeRef<Refusal>())?.let {
+                                return tryDeserialize(node, Refusal::class.javaObjectType)?.let {
                                     UnnamedSchemaWithArrayParent0(refusal = it, _json = json)
                                 } ?: UnnamedSchemaWithArrayParent0(_json = json)
                             }

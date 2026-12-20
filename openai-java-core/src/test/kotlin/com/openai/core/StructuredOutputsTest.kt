@@ -938,367 +938,104 @@ internal class StructuredOutputsTest {
             .contains("Current nesting depth is 11, but maximum is 10.")
     }
 
-    @Test
-    fun schemaTest_stringEnum250ValueOverSizeLimit() {
-        // OpenAI specification: "For a single enum property with string values, the total string
-        // length of all enum values cannot exceed 7,500 characters when there are more than 250
-        // enum values."
+    private fun closedObject(properties: Map<String, Any>): Map<String, Any> =
+        mapOf(
+            "type" to "object",
+            "properties" to properties,
+            "required" to properties.keys.toList(),
+            "additionalProperties" to false,
+        )
 
-        // This test creates an enum with exactly 250 string values with more than 7,500 characters
-        // in total (31 characters per value for a total of 7,750 characters). No error is expected.
-        val values = (1..250).joinToString(", ") { "\"%s%03d\"".format("x".repeat(28), it) }
-
-        schema =
-            parseJson(
-                """
-                {
-                    "$SCHEMA" : "$SCHEMA_VER",
-                    "type" : "string",
-                    "enum" : [ $values ]
-                }
-                """
-            )
-        validator.validate(schema)
-
-        assertThat(validator.isValid()).isTrue
+    private fun limitErrors(root: Map<String, Any>): List<String> {
+        val node: JsonNode = ObjectMapper().valueToTree(root + (SCHEMA to SCHEMA_VER))
+        return JsonSchemaValidator.create().validate(node).errors()
     }
 
     @Test
-    fun schemaTest_stringEnum251ValueUnderSizeLimit() {
-        // This test creates an enum with exactly 251 string values with fewer than 7,500 characters
-        // in total (29 characters per value for a total of 7,279 characters). No error is expected.
-        val values = (1..251).joinToString(", ") { "\"%s%03d\"".format("x".repeat(26), it) }
+    fun largeStringEnumLimit() {
+        // 250 unique strings of 60 Unicode code points each.
+        val values = (100..349).map { "🌱".repeat(57) + it }
+        val longer = values.dropLast(1) + (values.last() + "x")
 
-        schema =
-            parseJson(
-                """
-                {
-                    "$SCHEMA" : "$SCHEMA_VER",
-                    "type" : "string",
-                    "enum" : [ $values ]
-                }
-                """
-            )
-        validator.validate(schema)
+        fun errors(entries: List<String?>): List<String> {
+            val code = mapOf("type" to listOf("string", "null"), "enum" to entries)
+            val root = closedObject(mapOf("code" to mapOf(REF to "#/$DEFS/Code")))
+            return limitErrors(root + (DEFS to mapOf("Code" to code)))
+        }
 
-        assertThat(validator.isValid()).isTrue
-    }
-
-    @Test
-    fun schemaTest_stringEnum251ValueOverSizeLimit() {
-        // This test creates an enum with exactly 251 string values with fewer than 7,500 characters
-        // in total (30 characters per value for a total of 7,530 characters). An error is expected.
-        val values = (1..251).joinToString(", ") { "\"%s%03d\"".format("x".repeat(27), it) }
-
-        schema =
-            parseJson(
-                """
-                {
-                    "$SCHEMA" : "$SCHEMA_VER",
-                    "type" : "string",
-                    "enum" : [ $values ]
-                }
-                """
-            )
-        validator.validate(schema)
-
-        assertThat(validator.errors()).hasSize(1)
-        assertThat(validator.errors()[0])
-            .isEqualTo(
-                "#/enum: Total string length (7530) of values of an enum " +
-                    "with 251 values exceeds limit of 7500."
+        // The separate limit only applies above 250 entries. Null adds an entry but no characters.
+        assertThat(errors(longer)).isEmpty()
+        assertThat(errors(values + listOf(null))).isEmpty()
+        assertThat(errors(longer + listOf(null)))
+            .containsExactly(
+                "#/$DEFS/Code/enum: Total string length (15001) of values of an enum " +
+                    "with 251 values exceeds limit of 15000."
             )
     }
 
     @Test
-    fun schemaTest_totalEnumValuesAtLimit() {
-        // OpenAI specification: "A schema may have up to 500 enum values across all enum
-        // properties."
-
-        // This test creates two enums with a total of 500 values. The total string length of the
-        // values is well within the limits (2,000 characters).
-        val valuesA = (1..250).joinToString(", ") { "\"a%03d\"".format(it) }
-        val valuesB = (1..250).joinToString(", ") { "\"b%03d\"".format(it) }
-
-        schema =
-            parseJson(
-                """
-                {
-                    "$SCHEMA" : "$SCHEMA_VER",
-                    "type" : "object",
-                    "properties" : {
-                        "a" : {
-                            "type" : "string",
-                            "enum" : [ $valuesA ]
-                        },
-                        "b" : {
-                            "type" : "string",
-                            "enum" : [ $valuesB ]
-                        }
-                    },
-                    "required" : [ "a", "b" ],
-                    "additionalProperties" : false
-                }
-                """
+    fun totalEnumValueLimit() {
+        fun errors(count: Int) =
+            limitErrors(
+                closedObject(
+                    mapOf(
+                        "label" to mapOf("type" to "string", "enum" to (1..500).map { "v$it" }),
+                        "code" to mapOf("type" to "integer", "enum" to (1..count).toList()),
+                    )
+                )
             )
-        validator.validate(schema)
 
-        assertThat(validator.isValid()).isTrue
+        assertThat(errors(500)).isEmpty()
+        assertThat(errors(501))
+            .containsExactly("#: Total number of enum values (1001) exceeds limit of 1000.")
     }
 
     @Test
-    fun schemaTest_totalEnumValuesOverLimit() {
-        // This test creates two enums with a total of 501 values. The total string length of the
-        // values is well within the limits (2,004 characters).
-        val valuesA = (1..250).joinToString(", ") { "\"a%03d\"".format(it) }
-        val valuesB = (1..251).joinToString(", ") { "\"b%03d\"".format(it) }
+    fun objectPropertyLimit() {
+        fun fields(count: Int) =
+            closedObject((1..count).associate { "p$it" to mapOf("type" to "string") })
 
-        schema =
-            parseJson(
-                """
-                {
-                    "$SCHEMA" : "$SCHEMA_VER",
-                    "type" : "object",
-                    "properties" : {
-                        "a" : {
-                            "type" : "string",
-                            "enum" : [ $valuesA ]
-                        },
-                        "b" : {
-                            "type" : "string",
-                            "enum" : [ $valuesB ]
-                        }
-                    },
-                    "required" : [ "a", "b" ],
-                    "additionalProperties" : false
-                }
-                """
+        // Inline objects share the root budget, including their two parent properties.
+        fun inline(count: Int) = closedObject(mapOf("a" to fields(2499), "b" to fields(count)))
+
+        assertThat(limitErrors(inline(2499))).isEmpty()
+        assertThat(limitErrors(inline(2500)))
+            .containsExactly("#: Total number of object properties (5001) exceeds limit of 5000.")
+
+        // Each definition has its own budget. Reusing a definition doesn't charge it again.
+        val ref = mapOf(REF to "#/$DEFS/Item")
+        fun referenced(count: Int) =
+            closedObject(mapOf("a" to ref, "b" to ref)) + (DEFS to mapOf("Item" to inline(count)))
+
+        assertThat(limitErrors(referenced(2499))).isEmpty()
+        assertThat(limitErrors(referenced(2500)))
+            .containsExactly(
+                "#/$DEFS/Item: Total number of object properties (5001) exceeds limit of 5000."
             )
-        validator.validate(schema)
-
-        assertThat(validator.errors()).hasSize(1)
-        assertThat(validator.errors()[0])
-            .isEqualTo("#: Total number of enum values (501) exceeds limit of 500.")
     }
 
     @Test
-    fun schemaTest_maxObjectPropertiesAtLimit() {
-        // This test creates two object schemas with a total of 100 object properties. OpenAI does
-        // not support more than 100 properties total in the whole schema. Two objects are used to
-        // ensure that counting is not done per object, but across all objects. Note that each
-        // object schema is itself a property, so there are two properties at the top level and 49
-        // properties each at the next level. No error is expected, as the limit is not exceeded.
-        val propUses =
-            (1..49).joinToString(", ") { "\"x%02d\" : { \"type\" : \"string\" }".format(it) }
-        val propNames = (1..49).joinToString(", ") { "\"x%02d\"".format(it) }
+    fun totalStringLengthLimit() {
+        // Four property names, a definition name and a string constant take six code points.
+        fun errors(length: Int): List<String> {
+            val root =
+                closedObject(
+                    mapOf(
+                        "🌱" to mapOf("type" to "string"),
+                        "n" to mapOf("type" to "integer", "enum" to listOf(12, 345)),
+                        "b" to mapOf("type" to "boolean", "const" to true),
+                        "s" to mapOf("type" to "string", "enum" to listOf("x".repeat(length))),
+                    )
+                )
+            val definitions = mapOf("🌻" to mapOf("type" to "string", "const" to "🌼"))
+            return limitErrors(root + (DEFS to definitions))
+        }
 
-        schema =
-            parseJson(
-                """
-                {
-                    "$SCHEMA" : "$SCHEMA_VER",
-                    "type" : "object",
-                    "properties" : {
-                        "a" : {
-                            "type" : "object",
-                            "properties" : {
-                                $propUses
-                            },
-                            "required" : [ $propNames ],
-                            "additionalProperties" : false
-                        },
-                        "b" : {
-                            "type" : "object",
-                            "properties" : {
-                                $propUses
-                            },
-                            "required" : [ $propNames ],
-                            "additionalProperties" : false
-                        }
-                    },
-                    "required" : [ "a", "b" ],
-                    "additionalProperties" : false
-                }
-                """
+        assertThat(errors(119_994)).isEmpty()
+        assertThat(errors(119_995))
+            .containsExactly(
+                "#: Total string length of all values (120001) exceeds limit of 120000."
             )
-        validator.validate(schema)
-
-        assertThat(validator.isValid()).isTrue
-    }
-
-    @Test
-    fun schemaTest_maxObjectPropertiesOverLimit() {
-        // This test creates two object schemas with a total of 101 object properties. OpenAI does
-        // not support more than 100 properties total in the whole schema. Expect an error.
-        val propUses =
-            (1..49).joinToString(", ") { "\"x_%02d\" : { \"type\" : \"string\" }".format(it) }
-        val propNames = (1..49).joinToString(", ") { "\"x_%02d\"".format(it) }
-
-        schema =
-            parseJson(
-                """
-                {
-                    "$SCHEMA" : "$SCHEMA_VER",
-                    "type" : "object",
-                    "properties" : {
-                        "a" : {
-                            "type" : "object",
-                            "properties" : {
-                                $propUses
-                            },
-                            "required" : [ $propNames ],
-                            "additionalProperties" : false
-                        },
-                        "b" : {
-                            "type" : "object",
-                            "properties" : {
-                                $propUses,
-                                "property_101" : { "type" : "string" }
-                            },
-                            "required" : [ $propNames, "property_101" ],
-                            "additionalProperties" : false
-                        }
-                    },
-                    "required" : [ "a", "b" ],
-                    "additionalProperties" : false
-                }
-                """
-            )
-        validator.validate(schema)
-
-        assertThat(validator.errors()).hasSize(1)
-        assertThat(validator.errors()[0])
-            .isEqualTo("#: Total number of object properties (101) exceeds limit of 100.")
-    }
-
-    @Test
-    fun schemaTest_maxStringLengthAtLimit() {
-        // OpenAI specification: "In a schema, total string length of all property names, definition
-        // names, enum values, and const values cannot exceed 15,000 characters."
-        //
-        // This test creates a schema with many property names, definition names, enum values, and
-        // const values calculated to have a total string length of 15,000 characters. No error is
-        // expected.
-        //
-        // The test creates a schema that looks like the following, with the numbers adjusted to
-        // achieve a total of 15,000 characters for the relevant elements.
-        //
-        //    {
-        //        "$schema" : "...",
-        //        "$defs" : {
-        //            "d_001" : {
-        //                "type" : "string",
-        //                "const" : "c_001"
-        //            },
-        //            ...,
-        //            "d_nnn" : {
-        //                "type" : "string",
-        //                "const" : "c_nnn"
-        //            }
-        //        },
-        //        "type" : "object",
-        //        "properties" : {
-        //            "p_001" : {
-        //                "type" : "string",
-        //                "enum" : [ "eeeee..._001", ..., "eeeee..._nnn" ]
-        //            },
-        //            ...,
-        //            "p_nnn" : {
-        //                "type" : "string",
-        //                "enum" : [ "eeeee..._001", ..., "eeeee..._nnn" ]
-        //            }
-        //        },
-        //        "required" : [ "p_001", ..., "p_nnn" ],
-        //        "additionalProperties" : false
-        //    }
-
-        val numDefs = 65 // Each also has one "const" value.
-        val numProps = 70 // Each also has "numEnumValues" enum values.
-        val nameLen = 5 // Length of names of definitions, properties and const values.
-        val numEnumValues = 5 // numProps * numEnumValues <= 500 limit (OpenAI)
-        val enumValueLen = 40 // Length of enum values.
-        val expectedTotalStringLength =
-            nameLen * (numProps + numDefs * 2) + numProps * enumValueLen * numEnumValues
-
-        val enumValues =
-            (1..numEnumValues).joinToString(", ") { "\"%s_%03d\"".format("e".repeat(36), it) }
-        val defs =
-            (1..numDefs).joinToString(", ") {
-                "\"d_%03d\" : { \"type\" : \"string\", \"const\" : \"c_%03d\" }".format(it, it)
-            }
-        val props =
-            (1..numProps).joinToString(", ") {
-                "\"p_%03d\" : { \"type\" : \"string\", \"enum\" : [ $enumValues ] }".format(it)
-            }
-        val propNames = (1..numProps).joinToString(", ") { "\"p_%03d\"".format(it) }
-
-        schema =
-            parseJson(
-                """
-                {
-                    "$SCHEMA" : "$SCHEMA_VER",
-                    "$DEFS" : { $defs },
-                    "type" : "object",
-                    "properties" : { $props },
-                    "required" : [ $propNames ],
-                    "additionalProperties" : false
-                }
-                """
-            )
-        validator.validate(schema)
-
-        assertThat(expectedTotalStringLength).isEqualTo(15_000) // Exactly on the limit.
-        assertThat(validator.isValid()).isTrue
-    }
-
-    @Test
-    fun schemaTest_maxStringLengthOverLimit() {
-        // OpenAI specification: "In a schema, total string length of all property names, definition
-        // names, enum values, and const values cannot exceed 15,000 characters."
-        //
-        // This test creates a schema with many property names, definition names, enum values, and
-        // const values calculated to have a total string length of just over 15,000 characters. An
-        // error is expected.
-
-        val numDefs = 66 // Each also has one "const" value.
-        val numProps = 70 // Each also has "numEnumValues" enum values.
-        val numEnumValues = 5 // numProps * numEnumValues <= 500 limit (OpenAI)
-        val nameLen = 5 // Length of names of definitions, properties and const values.
-        val enumValueLen = 40 // Length of enum values.
-        val expectedTotalStringLength =
-            nameLen * (numProps + numDefs * 2) + numProps * enumValueLen * numEnumValues
-
-        val enumValues =
-            (1..numEnumValues).joinToString(", ") { "\"%s_%03d\"".format("e".repeat(36), it) }
-        val defs =
-            (1..numDefs).joinToString(", ") {
-                "\"d_%03d\" : { \"type\" : \"string\", \"const\" : \"c_%03d\" }".format(it, it)
-            }
-        val props =
-            (1..numProps).joinToString(", ") {
-                "\"p_%03d\" : { \"type\" : \"string\", \"enum\" : [ $enumValues ] }".format(it)
-            }
-        val propNames = (1..numProps).joinToString(", ") { "\"p_%03d\"".format(it) }
-
-        schema =
-            parseJson(
-                """
-                {
-                    "$SCHEMA" : "$SCHEMA_VER",
-                    "$DEFS" : { $defs },
-                    "type" : "object",
-                    "properties" : { $props },
-                    "required" : [ $propNames ],
-                    "additionalProperties" : false
-                }
-                """
-            )
-        validator.validate(schema)
-
-        assertThat(expectedTotalStringLength).isGreaterThan(15_000)
-        assertThat(validator.errors()).hasSize(1)
-        assertThat(validator.errors()[0])
-            .isEqualTo("#: Total string length of all values (15010) exceeds limit of 15000.")
     }
 
     @Test

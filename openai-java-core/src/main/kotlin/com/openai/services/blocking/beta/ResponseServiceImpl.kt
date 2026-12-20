@@ -166,7 +166,7 @@ class ResponseServiceImpl internal constructor(private val clientOptions: Client
         override fun inputTokens(): InputTokenService.WithRawResponse = inputTokens
 
         private val createHandler: Handler<BetaResponse> =
-            jsonHandler<BetaResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, BetaResponse::class.javaObjectType)
 
         override fun create(
             params: ResponseCreateParams,
@@ -263,7 +263,7 @@ class ResponseServiceImpl internal constructor(private val clientOptions: Client
         }
 
         private val retrieveHandler: Handler<BetaResponse> =
-            jsonHandler<BetaResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, BetaResponse::class.javaObjectType)
 
         override fun retrieve(
             params: ResponseRetrieveParams,
@@ -356,7 +356,7 @@ class ResponseServiceImpl internal constructor(private val clientOptions: Client
         }
 
         private val deleteHandler: Handler<BetaResponseDeleteResponse> =
-            jsonHandler<BetaResponseDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, BetaResponseDeleteResponse::class.javaObjectType)
 
         override fun delete(
             params: ResponseDeleteParams,
@@ -398,7 +398,7 @@ class ResponseServiceImpl internal constructor(private val clientOptions: Client
         }
 
         private val cancelHandler: Handler<BetaResponse> =
-            jsonHandler<BetaResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, BetaResponse::class.javaObjectType)
 
         override fun cancel(
             params: ResponseCancelParams,
@@ -440,7 +440,7 @@ class ResponseServiceImpl internal constructor(private val clientOptions: Client
         }
 
         private val compactHandler: Handler<BetaCompactedResponse> =
-            jsonHandler<BetaCompactedResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, BetaCompactedResponse::class.javaObjectType)
 
         override fun compact(
             params: ResponseCompactParams,

@@ -427,7 +427,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<UnionMember0>())?.let {
+                            tryDeserialize(node, UnionMember0::class.javaObjectType)?.let {
                                 Data(unionMember0 = it, _json = json)
                             },
                             tryDeserialize(node, jacksonTypeRef<List<Map<String, JsonValue>>>())

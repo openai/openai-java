@@ -85,7 +85,7 @@ class InvocationServiceImpl internal constructor(private val clientOptions: Clie
             )
 
         private val createHandler: Handler<AutomationInvocation> =
-            jsonHandler<AutomationInvocation>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AutomationInvocation::class.javaObjectType)
 
         override fun create(
             params: InvocationCreateParams,
@@ -127,7 +127,7 @@ class InvocationServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val retrieveHandler: Handler<AutomationInvocation> =
-            jsonHandler<AutomationInvocation>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AutomationInvocation::class.javaObjectType)
 
         override fun retrieve(
             params: InvocationRetrieveParams,
@@ -174,7 +174,7 @@ class InvocationServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val listHandler: Handler<InvocationListPageResponse> =
-            jsonHandler<InvocationListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, InvocationListPageResponse::class.javaObjectType)
 
         override fun list(
             params: InvocationListParams,

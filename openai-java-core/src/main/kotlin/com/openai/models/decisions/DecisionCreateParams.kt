@@ -1245,7 +1245,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                            tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Input(string = it, _json = json)
                             },
                             tryDeserialize(node, jacksonTypeRef<List<DecisionInputItem>>())?.let {
@@ -1376,21 +1376,12 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitPredicate(predicate: Predicate) {
-                        predicate.validate()
-                    }
-
-                    override fun visitChoice(choice: Choice) {
-                        choice.validate()
-                    }
-
-                    override fun visitScore(score: Score) {
-                        score.validate()
-                    }
-                }
-            )
+            when {
+                predicate != null -> predicate.validate()
+                choice != null -> choice.validate()
+                score != null -> score.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Question")
+            }
             validated = true
         }
 
@@ -1410,17 +1401,12 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitPredicate(predicate: Predicate) = predicate.validity()
-
-                    override fun visitChoice(choice: Choice) = choice.validity()
-
-                    override fun visitScore(score: Score) = score.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                predicate != null -> predicate.validity()
+                choice != null -> choice.validity()
+                score != null -> score.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -1498,17 +1484,17 @@ private constructor(
 
                 when (type) {
                     "predicate" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Predicate>())?.let {
+                        return tryDeserialize(node, Predicate::class.javaObjectType)?.let {
                             Question(predicate = it, _json = json)
                         } ?: Question(_json = json)
                     }
                     "choice" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Choice>())?.let {
+                        return tryDeserialize(node, Choice::class.javaObjectType)?.let {
                             Question(choice = it, _json = json)
                         } ?: Question(_json = json)
                     }
                     "score" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Score>())?.let {
+                        return tryDeserialize(node, Score::class.javaObjectType)?.let {
                             Question(score = it, _json = json)
                         } ?: Question(_json = json)
                     }
@@ -2019,7 +2005,7 @@ private constructor(
 
                         val bestMatches =
                             sequenceOf(
-                                    tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                    tryDeserialize(node, String::class.javaObjectType)?.let {
                                         Instructions(string = it, _json = json)
                                     },
                                     tryDeserialize(
@@ -2636,7 +2622,7 @@ private constructor(
 
                         val bestMatches =
                             sequenceOf(
-                                    tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                    tryDeserialize(node, String::class.javaObjectType)?.let {
                                         Instructions(string = it, _json = json)
                                     },
                                     tryDeserialize(
@@ -3250,7 +3236,7 @@ private constructor(
 
                         val bestMatches =
                             sequenceOf(
-                                    tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                    tryDeserialize(node, String::class.javaObjectType)?.let {
                                         Instructions(string = it, _json = json)
                                     },
                                     tryDeserialize(

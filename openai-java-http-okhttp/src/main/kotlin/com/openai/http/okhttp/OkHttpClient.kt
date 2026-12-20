@@ -44,7 +44,14 @@ import okio.BufferedSink
 import okio.buffer
 import okio.sink
 
-// A pinned 5.0.0 runtime has no registrar. Guard only the lookup, never the handler itself.
+// Older runtimes lack these registrars. Guard only the lookups, never the handlers themselves.
+private val trackAttempt: RequestOptions.(CompletableFuture<*>) -> Unit =
+    try {
+        RequestOptions.attemptCancellationRegistrar
+    } catch (_: NoSuchMethodError) {
+        { _ -> }
+    }
+
 private val onUploadCancellation: HttpRequestBody?.((Throwable) -> Unit) -> AutoCloseable? =
     try {
         uploadCancellationRegistrar
@@ -168,6 +175,8 @@ private constructor(
                 if (failure != null) cancellationRegistration?.close()
                 if (failure is CancellationException) call.cancel()
             }
+            // Uploads use the caller's cancellation exception to report cleanup failures.
+            if (cancellationRegistration == null) requestOptions.trackAttempt(future)
             call.enqueue(
                 object : Callback {
                     override fun onResponse(call: Call, response: Response) {
@@ -206,17 +215,36 @@ private constructor(
         check(!closed.get()) { "Client is closed" }
         val clientBuilder = okHttpClient.newBuilder()
         val proxyCredentials = ProxyCredentials()
+
+        // OkHttp can replay a 503 with Retry-After: 0 even with connection retries disabled.
+        // Only the SDK knows the retry budget and x-should-retry. Hide the delay from OkHttp's
+        // follow-up logic, not from caller network or application interceptors.
+        clientBuilder.networkInterceptors().add(0) { chain ->
+            val response = chain.proceed(chain.request())
+            if (response.code != 503 || response.header("Retry-After") == null) {
+                response
+            } else {
+                val original = RetryAfterResponse(response.request, response.headers)
+                val tagged =
+                    response.request
+                        .newBuilder()
+                        .tag(RetryAfterResponse::class.java, original)
+                        .build()
+                response.newBuilder().request(tagged).removeHeader("Retry-After").build()
+            }
+        }
+
         // Caller application interceptors may rebuild requests without preserving private tags.
         // Install the binding after them, before OkHttp handles cached responses and follow-ups.
         clientBuilder.addInterceptor { chain ->
             proxyCredentials.proxy = null
-            chain.proceed(
+            val tagged =
                 chain
                     .request()
                     .newBuilder()
                     .tag(ProxyCredentials::class.java, proxyCredentials)
                     .build()
-            )
+            chain.proceed(tagged).restoreRetryAfter()
         }
 
         requestOptions.timeout?.let {
@@ -448,6 +476,29 @@ private constructor(
 // binding.
 // BridgeInterceptor restores the request it received, so a tag added by a network hook is too late.
 private class ProxyCredentials(var proxy: Proxy? = null)
+
+// BridgeInterceptor replaces the outer request. The network response retains the tagged one,
+// even when an application interceptor calls proceed again or a caller clones the call.
+private class RetryAfterResponse(val request: Request, val headers: okhttp3.Headers)
+
+private fun Response.restoreRetryAfter(): Response {
+    if (code != 503) return this
+    val network = networkResponse ?: return this
+    val original = network.request.tag(RetryAfterResponse::class.java) ?: return this
+    val restored = network.newBuilder().request(original.request).headers(original.headers).build()
+    // Keep the wire order and duplicate fields, but don't undo transparent gzip decoding.
+    val visible =
+        if (network.header("Content-Encoding") != null && header("Content-Encoding") == null) {
+            original.headers
+                .newBuilder()
+                .removeAll("Content-Encoding")
+                .removeAll("Content-Length")
+                .build()
+        } else {
+            original.headers
+        }
+    return newBuilder().networkResponse(restored).headers(visible).build()
+}
 
 private fun preservingProxyCredentials(
     authenticator: okhttp3.Authenticator

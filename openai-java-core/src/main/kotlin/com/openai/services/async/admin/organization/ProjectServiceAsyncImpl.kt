@@ -304,7 +304,8 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun textWatermarking(): TextWatermarkingServiceAsync.WithRawResponse =
             textWatermarking
 
-        private val createHandler: Handler<Project> = jsonHandler<Project>(clientOptions.jsonMapper)
+        private val createHandler: Handler<Project> =
+            jsonHandler(clientOptions.jsonMapper, Project::class.javaObjectType)
 
         override fun create(
             params: ProjectCreateParams,
@@ -345,7 +346,7 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
         }
 
         private val retrieveHandler: Handler<Project> =
-            jsonHandler<Project>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Project::class.javaObjectType)
 
         override fun retrieve(
             params: ProjectRetrieveParams,
@@ -387,7 +388,8 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
                 }
         }
 
-        private val updateHandler: Handler<Project> = jsonHandler<Project>(clientOptions.jsonMapper)
+        private val updateHandler: Handler<Project> =
+            jsonHandler(clientOptions.jsonMapper, Project::class.javaObjectType)
 
         override fun update(
             params: ProjectUpdateParams,
@@ -431,7 +433,7 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
         }
 
         private val listHandler: Handler<ProjectListPageResponse> =
-            jsonHandler<ProjectListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectListPageResponse::class.javaObjectType)
 
         override fun list(
             params: ProjectListParams,
@@ -479,7 +481,7 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
         }
 
         private val archiveHandler: Handler<Project> =
-            jsonHandler<Project>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Project::class.javaObjectType)
 
         override fun archive(
             params: ProjectArchiveParams,

@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -368,83 +367,24 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitSessionStart(sessionStart: SessionStartEvent) {
-                    sessionStart.validate()
-                }
-
-                override fun visitSessionUpdate(sessionUpdate: SessionUpdateEvent) {
-                    sessionUpdate.validate()
-                }
-
-                override fun visitSessionInputAudioAppend(
-                    sessionInputAudioAppend: InputAudioAppendEvent
-                ) {
-                    sessionInputAudioAppend.validate()
-                }
-
-                override fun visitSessionInputAudioMute(
-                    sessionInputAudioMute: InputAudioMuteEvent
-                ) {
-                    sessionInputAudioMute.validate()
-                }
-
-                override fun visitSessionInputAudioUnmute(
-                    sessionInputAudioUnmute: InputAudioUnmuteEvent
-                ) {
-                    sessionInputAudioUnmute.validate()
-                }
-
-                override fun visitSessionOutputAudioFixturePlay(
-                    sessionOutputAudioFixturePlay: OutputAudioFixturePlayEvent
-                ) {
-                    sessionOutputAudioFixturePlay.validate()
-                }
-
-                override fun visitSessionInstructionsAppend(
-                    sessionInstructionsAppend: InstructionsAppendEvent
-                ) {
-                    sessionInstructionsAppend.validate()
-                }
-
-                override fun visitSessionThinkingAppend(
-                    sessionThinkingAppend: ThinkingAppendEvent
-                ) {
-                    sessionThinkingAppend.validate()
-                }
-
-                override fun visitSessionCommentaryAppend(
-                    sessionCommentaryAppend: CommentaryAppendEvent
-                ) {
-                    sessionCommentaryAppend.validate()
-                }
-
-                override fun visitDecisionCreate(decisionCreate: DecisionCreateEvent) {
-                    decisionCreate.validate()
-                }
-
-                override fun visitDecisionItemCreate(decisionItemCreate: DecisionItemCreateEvent) {
-                    decisionItemCreate.validate()
-                }
-
-                override fun visitDecisionItemDelete(decisionItemDelete: DecisionItemDeleteEvent) {
-                    decisionItemDelete.validate()
-                }
-
-                override fun visitResponseItemCreate(responseItemCreate: ResponseItemCreateEvent) {
-                    responseItemCreate.validate()
-                }
-
-                override fun visitResponseCreate(responseCreate: ResponseCreateEvent) {
-                    responseCreate.validate()
-                }
-
-                override fun visitSessionClose(sessionClose: SessionCloseEvent) {
-                    sessionClose.validate()
-                }
-            }
-        )
+        when {
+            sessionStart != null -> sessionStart.validate()
+            sessionUpdate != null -> sessionUpdate.validate()
+            sessionInputAudioAppend != null -> sessionInputAudioAppend.validate()
+            sessionInputAudioMute != null -> sessionInputAudioMute.validate()
+            sessionInputAudioUnmute != null -> sessionInputAudioUnmute.validate()
+            sessionOutputAudioFixturePlay != null -> sessionOutputAudioFixturePlay.validate()
+            sessionInstructionsAppend != null -> sessionInstructionsAppend.validate()
+            sessionThinkingAppend != null -> sessionThinkingAppend.validate()
+            sessionCommentaryAppend != null -> sessionCommentaryAppend.validate()
+            decisionCreate != null -> decisionCreate.validate()
+            decisionItemCreate != null -> decisionItemCreate.validate()
+            decisionItemDelete != null -> decisionItemDelete.validate()
+            responseItemCreate != null -> responseItemCreate.validate()
+            responseCreate != null -> responseCreate.validate()
+            sessionClose != null -> sessionClose.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ClientEvent")
+        }
         validated = true
     }
 
@@ -463,63 +403,24 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitSessionStart(sessionStart: SessionStartEvent) =
-                    sessionStart.validity()
-
-                override fun visitSessionUpdate(sessionUpdate: SessionUpdateEvent) =
-                    sessionUpdate.validity()
-
-                override fun visitSessionInputAudioAppend(
-                    sessionInputAudioAppend: InputAudioAppendEvent
-                ) = sessionInputAudioAppend.validity()
-
-                override fun visitSessionInputAudioMute(
-                    sessionInputAudioMute: InputAudioMuteEvent
-                ) = sessionInputAudioMute.validity()
-
-                override fun visitSessionInputAudioUnmute(
-                    sessionInputAudioUnmute: InputAudioUnmuteEvent
-                ) = sessionInputAudioUnmute.validity()
-
-                override fun visitSessionOutputAudioFixturePlay(
-                    sessionOutputAudioFixturePlay: OutputAudioFixturePlayEvent
-                ) = sessionOutputAudioFixturePlay.validity()
-
-                override fun visitSessionInstructionsAppend(
-                    sessionInstructionsAppend: InstructionsAppendEvent
-                ) = sessionInstructionsAppend.validity()
-
-                override fun visitSessionThinkingAppend(
-                    sessionThinkingAppend: ThinkingAppendEvent
-                ) = sessionThinkingAppend.validity()
-
-                override fun visitSessionCommentaryAppend(
-                    sessionCommentaryAppend: CommentaryAppendEvent
-                ) = sessionCommentaryAppend.validity()
-
-                override fun visitDecisionCreate(decisionCreate: DecisionCreateEvent) =
-                    decisionCreate.validity()
-
-                override fun visitDecisionItemCreate(decisionItemCreate: DecisionItemCreateEvent) =
-                    decisionItemCreate.validity()
-
-                override fun visitDecisionItemDelete(decisionItemDelete: DecisionItemDeleteEvent) =
-                    decisionItemDelete.validity()
-
-                override fun visitResponseItemCreate(responseItemCreate: ResponseItemCreateEvent) =
-                    responseItemCreate.validity()
-
-                override fun visitResponseCreate(responseCreate: ResponseCreateEvent) =
-                    responseCreate.validity()
-
-                override fun visitSessionClose(sessionClose: SessionCloseEvent) =
-                    sessionClose.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            sessionStart != null -> sessionStart.validity()
+            sessionUpdate != null -> sessionUpdate.validity()
+            sessionInputAudioAppend != null -> sessionInputAudioAppend.validity()
+            sessionInputAudioMute != null -> sessionInputAudioMute.validity()
+            sessionInputAudioUnmute != null -> sessionInputAudioUnmute.validity()
+            sessionOutputAudioFixturePlay != null -> sessionOutputAudioFixturePlay.validity()
+            sessionInstructionsAppend != null -> sessionInstructionsAppend.validity()
+            sessionThinkingAppend != null -> sessionThinkingAppend.validity()
+            sessionCommentaryAppend != null -> sessionCommentaryAppend.validity()
+            decisionCreate != null -> decisionCreate.validity()
+            decisionItemCreate != null -> decisionItemCreate.validity()
+            decisionItemDelete != null -> decisionItemDelete.validity()
+            responseItemCreate != null -> responseItemCreate.validity()
+            responseCreate != null -> responseCreate.validity()
+            sessionClose != null -> sessionClose.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -903,77 +804,77 @@ private constructor(
 
             when (type) {
                 "session.start" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SessionStartEvent>())?.let {
+                    return tryDeserialize(node, SessionStartEvent::class.javaObjectType)?.let {
                         ClientEvent(sessionStart = it, _json = json)
                     } ?: ClientEvent(_json = json)
                 }
                 "session.update" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SessionUpdateEvent>())?.let {
+                    return tryDeserialize(node, SessionUpdateEvent::class.javaObjectType)?.let {
                         ClientEvent(sessionUpdate = it, _json = json)
                     } ?: ClientEvent(_json = json)
                 }
                 "session.input_audio.append" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InputAudioAppendEvent>())?.let {
+                    return tryDeserialize(node, InputAudioAppendEvent::class.javaObjectType)?.let {
                         ClientEvent(sessionInputAudioAppend = it, _json = json)
                     } ?: ClientEvent(_json = json)
                 }
                 "session.input_audio.mute" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InputAudioMuteEvent>())?.let {
+                    return tryDeserialize(node, InputAudioMuteEvent::class.javaObjectType)?.let {
                         ClientEvent(sessionInputAudioMute = it, _json = json)
                     } ?: ClientEvent(_json = json)
                 }
                 "session.input_audio.unmute" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InputAudioUnmuteEvent>())?.let {
+                    return tryDeserialize(node, InputAudioUnmuteEvent::class.javaObjectType)?.let {
                         ClientEvent(sessionInputAudioUnmute = it, _json = json)
                     } ?: ClientEvent(_json = json)
                 }
                 "session.output_audio.fixture.play" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OutputAudioFixturePlayEvent>())
+                    return tryDeserialize(node, OutputAudioFixturePlayEvent::class.javaObjectType)
                         ?.let { ClientEvent(sessionOutputAudioFixturePlay = it, _json = json) }
                         ?: ClientEvent(_json = json)
                 }
                 "session.instructions.append" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InstructionsAppendEvent>())?.let {
-                        ClientEvent(sessionInstructionsAppend = it, _json = json)
-                    } ?: ClientEvent(_json = json)
+                    return tryDeserialize(node, InstructionsAppendEvent::class.javaObjectType)
+                        ?.let { ClientEvent(sessionInstructionsAppend = it, _json = json) }
+                        ?: ClientEvent(_json = json)
                 }
                 "session.thinking.append" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ThinkingAppendEvent>())?.let {
+                    return tryDeserialize(node, ThinkingAppendEvent::class.javaObjectType)?.let {
                         ClientEvent(sessionThinkingAppend = it, _json = json)
                     } ?: ClientEvent(_json = json)
                 }
                 "session.commentary.append" -> {
-                    return tryDeserialize(node, jacksonTypeRef<CommentaryAppendEvent>())?.let {
+                    return tryDeserialize(node, CommentaryAppendEvent::class.javaObjectType)?.let {
                         ClientEvent(sessionCommentaryAppend = it, _json = json)
                     } ?: ClientEvent(_json = json)
                 }
                 "decision.create" -> {
-                    return tryDeserialize(node, jacksonTypeRef<DecisionCreateEvent>())?.let {
+                    return tryDeserialize(node, DecisionCreateEvent::class.javaObjectType)?.let {
                         ClientEvent(decisionCreate = it, _json = json)
                     } ?: ClientEvent(_json = json)
                 }
                 "decision.item.create" -> {
-                    return tryDeserialize(node, jacksonTypeRef<DecisionItemCreateEvent>())?.let {
-                        ClientEvent(decisionItemCreate = it, _json = json)
-                    } ?: ClientEvent(_json = json)
+                    return tryDeserialize(node, DecisionItemCreateEvent::class.javaObjectType)
+                        ?.let { ClientEvent(decisionItemCreate = it, _json = json) }
+                        ?: ClientEvent(_json = json)
                 }
                 "decision.item.delete" -> {
-                    return tryDeserialize(node, jacksonTypeRef<DecisionItemDeleteEvent>())?.let {
-                        ClientEvent(decisionItemDelete = it, _json = json)
-                    } ?: ClientEvent(_json = json)
+                    return tryDeserialize(node, DecisionItemDeleteEvent::class.javaObjectType)
+                        ?.let { ClientEvent(decisionItemDelete = it, _json = json) }
+                        ?: ClientEvent(_json = json)
                 }
                 "response.item.create" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseItemCreateEvent>())?.let {
-                        ClientEvent(responseItemCreate = it, _json = json)
-                    } ?: ClientEvent(_json = json)
+                    return tryDeserialize(node, ResponseItemCreateEvent::class.javaObjectType)
+                        ?.let { ClientEvent(responseItemCreate = it, _json = json) }
+                        ?: ClientEvent(_json = json)
                 }
                 "response.create" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseCreateEvent>())?.let {
+                    return tryDeserialize(node, ResponseCreateEvent::class.javaObjectType)?.let {
                         ClientEvent(responseCreate = it, _json = json)
                     } ?: ClientEvent(_json = json)
                 }
                 "session.close" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SessionCloseEvent>())?.let {
+                    return tryDeserialize(node, SessionCloseEvent::class.javaObjectType)?.let {
                         ClientEvent(sessionClose = it, _json = json)
                     } ?: ClientEvent(_json = json)
                 }

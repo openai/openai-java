@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -122,19 +121,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitEncodedAudioFormatParam(
-                    encodedAudioFormatParam: BetaEncodedAudioFormatParam
-                ) {
-                    encodedAudioFormatParam.validate()
-                }
-
-                override fun visitAudioPcm(audioPcm: BetaRawAudioFormatParam) {
-                    audioPcm.validate()
-                }
-            }
-        )
+        when {
+            encodedAudioFormatParam != null -> encodedAudioFormatParam.validate()
+            audioPcm != null -> audioPcm.validate()
+            else -> throw OpenAIInvalidDataException("Unknown BetaResponseInputAudioFormat")
+        }
         validated = true
     }
 
@@ -153,17 +144,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitEncodedAudioFormatParam(
-                    encodedAudioFormatParam: BetaEncodedAudioFormatParam
-                ) = encodedAudioFormatParam.validity()
-
-                override fun visitAudioPcm(audioPcm: BetaRawAudioFormatParam) = audioPcm.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            encodedAudioFormatParam != null -> encodedAudioFormatParam.validity()
+            audioPcm != null -> audioPcm.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -250,10 +235,14 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<BetaEncodedAudioFormatParam>())?.let {
-                            BetaResponseInputAudioFormat(encodedAudioFormatParam = it, _json = json)
-                        },
-                        tryDeserialize(node, jacksonTypeRef<BetaRawAudioFormatParam>())?.let {
+                        tryDeserialize(node, BetaEncodedAudioFormatParam::class.javaObjectType)
+                            ?.let {
+                                BetaResponseInputAudioFormat(
+                                    encodedAudioFormatParam = it,
+                                    _json = json,
+                                )
+                            },
+                        tryDeserialize(node, BetaRawAudioFormatParam::class.javaObjectType)?.let {
                             BetaResponseInputAudioFormat(audioPcm = it, _json = json)
                         },
                     )

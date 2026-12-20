@@ -1,6 +1,8 @@
 package com.openai.core.handlers
 
 import com.fasterxml.jackson.core.JsonProcessingException
+import com.fasterxml.jackson.core.type.TypeReference
+import com.fasterxml.jackson.databind.json.JsonMapper
 import com.openai.core.http.Headers
 import com.openai.core.http.HttpResponse
 import com.openai.core.jsonMapper
@@ -35,11 +37,37 @@ internal class ResponseHeadersTest {
     }
 
     @Test
+    fun jsonHandlersDecodeConcreteAndParameterizedValues() {
+        val mapper = jsonMapper()
+        val number = jsonHandler(mapper, Long::class.javaObjectType)
+        val numbers = jsonHandler<List<Long>>(mapper)
+
+        assertThat(number.handle(response("42".byteInputStream()))).isEqualTo(42L)
+        assertThat(numbers.handle(response("[42]".byteInputStream()))).containsExactly(42L)
+    }
+
+    @Test
+    fun concreteResponsesUseCustomTypeReferenceReaders() {
+        val mapper =
+            object : JsonMapper(jsonMapper()) {
+                override fun <T> readValue(src: InputStream, valueTypeRef: TypeReference<T>): T =
+                    if (valueTypeRef.type == Long::class.javaObjectType) {
+                        super.readValue("42", valueTypeRef)
+                    } else {
+                        super.readValue(src, valueTypeRef)
+                    }
+            }
+
+        val number = jsonHandler(mapper, Long::class.javaObjectType)
+        assertThat(number.handle(response("0".byteInputStream()))).isEqualTo(42L)
+    }
+
+    @Test
     fun malformedJsonRetainsHeaders() {
         val response = response("{".byteInputStream())
         val error =
             assertThrows<OpenAIInvalidDataException> {
-                jsonHandler<Map<String, String>>(jsonMapper()).handle(response)
+                jsonHandler(jsonMapper(), String::class.java).handle(response)
             }
         assertResponseHeaders(error)
         assertThat(error)

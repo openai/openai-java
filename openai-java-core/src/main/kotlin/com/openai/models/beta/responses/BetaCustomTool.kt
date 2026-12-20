@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -466,7 +465,13 @@ private constructor(
 
         nameOrThrow()
         typeOrThrow()
-        allowedCallers().ifPresent { it.forEach { it.validate() } }
+        allowedCallers().ifPresent {
+            it.forEach { item: AllowedCaller? ->
+                if (item == null)
+                    throw OpenAIInvalidDataException("'allowedCallers' contains a null element")
+                item.validate()
+            }
+        }
         async()
         deferLoading()
         description()
@@ -491,7 +496,9 @@ private constructor(
     internal fun validity(): Int =
         (if (name.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("custom")) 1 else 0 } +
-            (allowedCallers.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+            (allowedCallers.asKnown().getOrNull()?.sumOf { item: AllowedCaller? ->
+                (item?.validity() ?: 0).toInt()
+            } ?: 0) +
             (if (async.asKnown().isPresent) 1 else 0) +
             (if (deferLoading.asKnown().isPresent) 1 else 0) +
             (if (description.asKnown().isPresent) 1 else 0) +
@@ -826,12 +833,12 @@ private constructor(
 
                 when (type) {
                     "text" -> {
-                        return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                        return tryDeserialize(node, JsonValue::class.javaObjectType)
                             ?.let { Format(text = it, _json = json) }
                             ?.takeIf { it.isValid() } ?: Format(_json = json)
                     }
                     "grammar" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Grammar>())?.let {
+                        return tryDeserialize(node, Grammar::class.javaObjectType)?.let {
                             Format(grammar = it, _json = json)
                         } ?: Format(_json = json)
                     }

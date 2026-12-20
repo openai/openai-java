@@ -57,7 +57,7 @@ class AlertServiceAsyncImpl internal constructor(private val clientOptions: Clie
             )
 
         private val retrieveHandler: Handler<HealthAlert> =
-            jsonHandler<HealthAlert>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, HealthAlert::class.javaObjectType)
 
         override fun retrieve(
             params: AlertRetrieveParams,

@@ -68,7 +68,7 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
             )
 
         private val createHandler: Handler<ChatSession> =
-            jsonHandler<ChatSession>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ChatSession::class.javaObjectType)
 
         override fun create(
             params: SessionCreateParams,
@@ -107,7 +107,7 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val cancelHandler: Handler<ChatSession> =
-            jsonHandler<ChatSession>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ChatSession::class.javaObjectType)
 
         override fun cancel(
             params: SessionCancelParams,

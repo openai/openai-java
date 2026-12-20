@@ -1107,7 +1107,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<McpToolFilter>())?.let {
+                            tryDeserialize(node, McpToolFilter::class.javaObjectType)?.let {
                                 AllowedTools(mcpToolFilter = it, _json = json)
                             },
                             tryDeserialize(node, jacksonTypeRef<List<String>>())?.let {
@@ -1358,21 +1358,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitMcpRequireApprovalFilter(
-                        mcpRequireApprovalFilter: McpRequireApprovalFilter
-                    ) {
-                        mcpRequireApprovalFilter.validate()
-                    }
-
-                    override fun visitLiveMcpRequireApprovalApiEnum(
-                        liveMcpRequireApprovalApiEnum: LiveMcpRequireApprovalApiEnum
-                    ) {
-                        liveMcpRequireApprovalApiEnum.validate()
-                    }
-                }
-            )
+            when {
+                mcpRequireApprovalFilter != null -> mcpRequireApprovalFilter.validate()
+                liveMcpRequireApprovalApiEnum != null -> liveMcpRequireApprovalApiEnum.validate()
+                else -> throw OpenAIInvalidDataException("Unknown RequireApproval")
+            }
             validated = true
         }
 
@@ -1392,19 +1382,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitMcpRequireApprovalFilter(
-                        mcpRequireApprovalFilter: McpRequireApprovalFilter
-                    ) = mcpRequireApprovalFilter.validity()
-
-                    override fun visitLiveMcpRequireApprovalApiEnum(
-                        liveMcpRequireApprovalApiEnum: LiveMcpRequireApprovalApiEnum
-                    ) = liveMcpRequireApprovalApiEnum.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                mcpRequireApprovalFilter != null -> mcpRequireApprovalFilter.validity()
+                liveMcpRequireApprovalApiEnum != null -> liveMcpRequireApprovalApiEnum.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -1486,10 +1468,14 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<McpRequireApprovalFilter>())?.let {
-                                RequireApproval(mcpRequireApprovalFilter = it, _json = json)
-                            },
-                            tryDeserialize(node, jacksonTypeRef<LiveMcpRequireApprovalApiEnum>())
+                            tryDeserialize(node, McpRequireApprovalFilter::class.javaObjectType)
+                                ?.let {
+                                    RequireApproval(mcpRequireApprovalFilter = it, _json = json)
+                                },
+                            tryDeserialize(
+                                    node,
+                                    LiveMcpRequireApprovalApiEnum::class.javaObjectType,
+                                )
                                 ?.let {
                                     RequireApproval(
                                         liveMcpRequireApprovalApiEnum = it,

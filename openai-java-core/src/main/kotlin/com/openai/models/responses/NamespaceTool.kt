@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -347,7 +346,10 @@ private constructor(
 
         descriptionOrThrow()
         nameOrThrow()
-        toolsOrThrow().forEach { it.validate() }
+        toolsOrThrow().forEach { item: Tool? ->
+            if (item == null) throw OpenAIInvalidDataException("'tools' contains a null element")
+            item.validate()
+        }
         typeOrThrow()
         validated = true
     }
@@ -369,7 +371,8 @@ private constructor(
     internal fun validity(): Int =
         (if (description.asKnown().isPresent) 1 else 0) +
             (if (name.asKnown().isPresent) 1 else 0) +
-            (tools.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+            (tools.asKnown().getOrNull()?.sumOf { item: Tool? -> (item?.validity() ?: 0).toInt() }
+                ?: 0) +
             type.let { if (it == JsonValue.from("namespace")) 1 else 0 }
 
     /** A function or custom tool that belongs to a namespace. */
@@ -456,17 +459,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitFunction(function: Function) {
-                        function.validate()
-                    }
-
-                    override fun visitCustom(custom: CustomTool) {
-                        custom.validate()
-                    }
-                }
-            )
+            when {
+                function != null -> function.validate()
+                custom != null -> custom.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Tool")
+            }
             validated = true
         }
 
@@ -486,15 +483,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitFunction(function: Function) = function.validity()
-
-                    override fun visitCustom(custom: CustomTool) = custom.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                function != null -> function.validity()
+                custom != null -> custom.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -565,12 +558,12 @@ private constructor(
 
                 when (type) {
                     "function" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Function>())?.let {
+                        return tryDeserialize(node, Function::class.javaObjectType)?.let {
                             Tool(function = it, _json = json)
                         } ?: Tool(_json = json)
                     }
                     "custom" -> {
-                        return tryDeserialize(node, jacksonTypeRef<CustomTool>())?.let {
+                        return tryDeserialize(node, CustomTool::class.javaObjectType)?.let {
                             Tool(custom = it, _json = json)
                         } ?: Tool(_json = json)
                     }
@@ -1160,7 +1153,15 @@ private constructor(
 
                 nameOrThrow()
                 typeOrThrow()
-                allowedCallers().ifPresent { it.forEach { it.validate() } }
+                allowedCallers().ifPresent {
+                    it.forEach { item: AllowedCaller? ->
+                        if (item == null)
+                            throw OpenAIInvalidDataException(
+                                "'allowedCallers' contains a null element"
+                            )
+                        item.validate()
+                    }
+                }
                 async()
                 deferLoading()
                 description()
@@ -1187,7 +1188,9 @@ private constructor(
             internal fun validity(): Int =
                 (if (name.asKnown().isPresent) 1 else 0) +
                     type.let { if (it == JsonValue.from("function")) 1 else 0 } +
-                    (allowedCallers.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+                    (allowedCallers.asKnown().getOrNull()?.sumOf { item: AllowedCaller? ->
+                        (item?.validity() ?: 0).toInt()
+                    } ?: 0) +
                     (if (async.asKnown().isPresent) 1 else 0) +
                     (if (deferLoading.asKnown().isPresent) 1 else 0) +
                     (if (description.asKnown().isPresent) 1 else 0) +

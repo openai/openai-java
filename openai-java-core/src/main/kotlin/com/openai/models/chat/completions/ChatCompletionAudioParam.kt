@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -517,19 +516,12 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitString(string: String) {}
-
-                    override fun visitUnionMember1(unionMember1: UnionMember1) {
-                        unionMember1.validate()
-                    }
-
-                    override fun visitId(id: Id) {
-                        id.validate()
-                    }
-                }
-            )
+            when {
+                string != null -> {}
+                unionMember1 != null -> unionMember1.validate()
+                id != null -> id.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Voice")
+            }
             validated = true
         }
 
@@ -549,18 +541,12 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitString(string: String) = 1
-
-                    override fun visitUnionMember1(unionMember1: UnionMember1) =
-                        unionMember1.validity()
-
-                    override fun visitId(id: Id) = id.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                string != null -> 1
+                unionMember1 != null -> unionMember1.validity()
+                id != null -> id.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -633,13 +619,13 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<UnionMember1>())?.let {
+                            tryDeserialize(node, UnionMember1::class.javaObjectType)?.let {
                                 Voice(unionMember1 = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<Id>())?.let {
+                            tryDeserialize(node, Id::class.javaObjectType)?.let {
                                 Voice(id = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                            tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Voice(string = it, _json = json)
                             },
                         )

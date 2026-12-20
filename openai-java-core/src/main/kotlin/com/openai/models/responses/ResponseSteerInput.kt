@@ -226,7 +226,7 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                        tryDeserialize(node, String::class.javaObjectType)?.let {
                             ResponseSteerInput(text = it, _json = json)
                         },
                         tryDeserialize(node, jacksonTypeRef<List<ResponseSteerInputItem>>())?.let {
@@ -264,7 +264,10 @@ private constructor(
         }
     }
 
-    /** The output of a function tool call. */
+    /**
+     * `response.steer` currently accepts only user messages. The function output variant is
+     * reserved for future use. Send tool results, including audio, with `response.create`.
+     */
     @JsonDeserialize(using = ResponseSteerInputItem.Deserializer::class)
     @JsonSerialize(using = ResponseSteerInputItem.Serializer::class)
     class ResponseSteerInputItem
@@ -344,17 +347,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitMessage(message: Message) {
-                        message.validate()
-                    }
-
-                    override fun visitFunctionCallOutput(functionCallOutput: FunctionCallOutput) {
-                        functionCallOutput.validate()
-                    }
-                }
-            )
+            when {
+                message != null -> message.validate()
+                functionCallOutput != null -> functionCallOutput.validate()
+                else -> throw OpenAIInvalidDataException("Unknown ResponseSteerInputItem")
+            }
             validated = true
         }
 
@@ -374,16 +371,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitMessage(message: Message) = message.validity()
-
-                    override fun visitFunctionCallOutput(functionCallOutput: FunctionCallOutput) =
-                        functionCallOutput.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                message != null -> message.validity()
+                functionCallOutput != null -> functionCallOutput.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -457,12 +449,12 @@ private constructor(
 
                 when (type) {
                     "message" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Message>())?.let {
+                        return tryDeserialize(node, Message::class.javaObjectType)?.let {
                             ResponseSteerInputItem(message = it, _json = json)
                         } ?: ResponseSteerInputItem(_json = json)
                     }
                     "function_call_output" -> {
-                        return tryDeserialize(node, jacksonTypeRef<FunctionCallOutput>())?.let {
+                        return tryDeserialize(node, FunctionCallOutput::class.javaObjectType)?.let {
                             ResponseSteerInputItem(functionCallOutput = it, _json = json)
                         } ?: ResponseSteerInputItem(_json = json)
                     }
@@ -1064,7 +1056,7 @@ private constructor(
 
                         val bestMatches =
                             sequenceOf(
-                                    tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                    tryDeserialize(node, String::class.javaObjectType)?.let {
                                         Content(string = it, _json = json)
                                     },
                                     tryDeserialize(
@@ -1170,7 +1162,11 @@ private constructor(
             ) : this(output, type, id, callId, caller, name, namespace, status, mutableMapOf())
 
             /**
-             * Text, image, or file output of the function tool call. The schema requires this
+             * Tool output can mix text, images, files, and audio. Each audio part requires either
+             * an uploaded file ID in `file_id` or a base64 data URL in `audio_url`, never both.
+             * Submit tool audio when creating a response over HTTP or WebSocket
+             * (`response.create`), counting input tokens, or compacting. `response.steer` and
+             * direct Conversations writes do not support tool audio. The schema requires this
              * property. Returns empty if the JSON property is missing or null.
              *
              * @throws OpenAIInvalidDataException if the value has an unexpected type.
@@ -1419,7 +1415,13 @@ private constructor(
                     additionalProperties = functionCallOutput.additionalProperties.toMutableMap()
                 }
 
-                /** Text, image, or file output of the function tool call. */
+                /**
+                 * Tool output can mix text, images, files, and audio. Each audio part requires
+                 * either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+                 * never both. Submit tool audio when creating a response over HTTP or WebSocket
+                 * (`response.create`), counting input tokens, or compacting. `response.steer` and
+                 * direct Conversations writes do not support tool audio.
+                 */
                 fun output(output: Output) = output(JsonField.of(output))
 
                 /**
@@ -1675,7 +1677,13 @@ private constructor(
                     (if (namespace.asKnown().isPresent) 1 else 0) +
                     (status.asKnown().getOrNull()?.validity() ?: 0)
 
-            /** Text, image, or file output of the function tool call. */
+            /**
+             * Tool output can mix text, images, files, and audio. Each audio part requires either
+             * an uploaded file ID in `file_id` or a base64 data URL in `audio_url`, never both.
+             * Submit tool audio when creating a response over HTTP or WebSocket
+             * (`response.create`), counting input tokens, or compacting. `response.steer` and
+             * direct Conversations writes do not support tool audio.
+             */
             @JsonDeserialize(using = Output.Deserializer::class)
             @JsonSerialize(using = Output.Serializer::class)
             class Output
@@ -1690,7 +1698,13 @@ private constructor(
                 /** A JSON string of the output of the function tool call. */
                 fun string(): Optional<String> = Optional.ofNullable(string)
 
-                /** An array of content outputs (text, image, file) for the function tool call. */
+                /**
+                 * Tool output can mix text, images, files, and audio. Each audio part requires
+                 * either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+                 * never both. Submit tool audio when creating a response over HTTP or WebSocket
+                 * (`response.create`), counting input tokens, or compacting. `response.steer` and
+                 * direct Conversations writes do not support tool audio.
+                 */
                 fun responseFunctionCallOutputItemList():
                     Optional<List<ResponseFunctionCallOutputItem>> =
                     Optional.ofNullable(responseFunctionCallOutputItemList)
@@ -1703,7 +1717,13 @@ private constructor(
                 /** A JSON string of the output of the function tool call. */
                 fun asString(): String = string.getOrThrow("string")
 
-                /** An array of content outputs (text, image, file) for the function tool call. */
+                /**
+                 * Tool output can mix text, images, files, and audio. Each audio part requires
+                 * either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+                 * never both. Submit tool audio when creating a response over HTTP or WebSocket
+                 * (`response.create`), counting input tokens, or compacting. `response.steer` and
+                 * direct Conversations writes do not support tool audio.
+                 */
                 fun asResponseFunctionCallOutputItemList(): List<ResponseFunctionCallOutputItem> =
                     responseFunctionCallOutputItemList.getOrThrow(
                         "responseFunctionCallOutputItemList"
@@ -1846,7 +1866,11 @@ private constructor(
                     @JvmStatic fun ofString(string: String) = Output(string = string)
 
                     /**
-                     * An array of content outputs (text, image, file) for the function tool call.
+                     * Tool output can mix text, images, files, and audio. Each audio part requires
+                     * either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+                     * never both. Submit tool audio when creating a response over HTTP or WebSocket
+                     * (`response.create`), counting input tokens, or compacting. `response.steer`
+                     * and direct Conversations writes do not support tool audio.
                      */
                     @JvmStatic
                     fun ofResponseFunctionCallOutputItemList(
@@ -1868,7 +1892,11 @@ private constructor(
                     fun visitString(string: String): T = unknown(JsonValue.from(string))
 
                     /**
-                     * An array of content outputs (text, image, file) for the function tool call.
+                     * Tool output can mix text, images, files, and audio. Each audio part requires
+                     * either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+                     * never both. Submit tool audio when creating a response over HTTP or WebSocket
+                     * (`response.create`), counting input tokens, or compacting. `response.steer`
+                     * and direct Conversations writes do not support tool audio.
                      */
                     fun visitResponseFunctionCallOutputItemList(
                         responseFunctionCallOutputItemList: List<ResponseFunctionCallOutputItem>
@@ -1898,7 +1926,7 @@ private constructor(
 
                         val bestMatches =
                             sequenceOf(
-                                    tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                    tryDeserialize(node, String::class.javaObjectType)?.let {
                                         Output(string = it, _json = json)
                                     },
                                     tryDeserialize(
@@ -2140,12 +2168,12 @@ private constructor(
 
                         when (type) {
                             "direct" -> {
-                                return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                                return tryDeserialize(node, JsonValue::class.javaObjectType)
                                     ?.let { Caller(direct = it, _json = json) }
                                     ?.takeIf { it.isValid() } ?: Caller(_json = json)
                             }
                             "program" -> {
-                                return tryDeserialize(node, jacksonTypeRef<Program>())?.let {
+                                return tryDeserialize(node, Program::class.javaObjectType)?.let {
                                     Caller(program = it, _json = json)
                                 } ?: Caller(_json = json)
                             }

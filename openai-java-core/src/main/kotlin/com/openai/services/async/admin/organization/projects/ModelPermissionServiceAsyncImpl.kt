@@ -81,7 +81,7 @@ internal constructor(private val clientOptions: ClientOptions) : ModelPermission
             )
 
         private val retrieveHandler: Handler<ProjectModelPermissions> =
-            jsonHandler<ProjectModelPermissions>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectModelPermissions::class.javaObjectType)
 
         override fun retrieve(
             params: ModelPermissionRetrieveParams,
@@ -129,7 +129,7 @@ internal constructor(private val clientOptions: ClientOptions) : ModelPermission
         }
 
         private val updateHandler: Handler<ProjectModelPermissions> =
-            jsonHandler<ProjectModelPermissions>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectModelPermissions::class.javaObjectType)
 
         override fun update(
             params: ModelPermissionUpdateParams,
@@ -178,7 +178,10 @@ internal constructor(private val clientOptions: ClientOptions) : ModelPermission
         }
 
         private val deleteHandler: Handler<ProjectModelPermissionsDeleted> =
-            jsonHandler<ProjectModelPermissionsDeleted>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                ProjectModelPermissionsDeleted::class.javaObjectType,
+            )
 
         override fun delete(
             params: ModelPermissionDeleteParams,

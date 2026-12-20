@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -687,21 +686,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitTranscriptTextUsageTokens(
-                        transcriptTextUsageTokens: TranscriptTextUsageTokens
-                    ) {
-                        transcriptTextUsageTokens.validate()
-                    }
-
-                    override fun visitTranscriptTextUsageDuration(
-                        transcriptTextUsageDuration: TranscriptTextUsageDuration
-                    ) {
-                        transcriptTextUsageDuration.validate()
-                    }
-                }
-            )
+            when {
+                transcriptTextUsageTokens != null -> transcriptTextUsageTokens.validate()
+                transcriptTextUsageDuration != null -> transcriptTextUsageDuration.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Usage")
+            }
             validated = true
         }
 
@@ -721,19 +710,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitTranscriptTextUsageTokens(
-                        transcriptTextUsageTokens: TranscriptTextUsageTokens
-                    ) = transcriptTextUsageTokens.validity()
-
-                    override fun visitTranscriptTextUsageDuration(
-                        transcriptTextUsageDuration: TranscriptTextUsageDuration
-                    ) = transcriptTextUsageDuration.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                transcriptTextUsageTokens != null -> transcriptTextUsageTokens.validity()
+                transcriptTextUsageDuration != null -> transcriptTextUsageDuration.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -814,10 +795,9 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<TranscriptTextUsageTokens>())?.let {
-                                Usage(transcriptTextUsageTokens = it, _json = json)
-                            },
-                            tryDeserialize(node, jacksonTypeRef<TranscriptTextUsageDuration>())
+                            tryDeserialize(node, TranscriptTextUsageTokens::class.javaObjectType)
+                                ?.let { Usage(transcriptTextUsageTokens = it, _json = json) },
+                            tryDeserialize(node, TranscriptTextUsageDuration::class.javaObjectType)
                                 ?.let { Usage(transcriptTextUsageDuration = it, _json = json) },
                         )
                         .filterNotNull()

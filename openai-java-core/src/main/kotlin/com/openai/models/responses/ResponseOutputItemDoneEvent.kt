@@ -393,6 +393,24 @@ private constructor(
         fun item(videoReadCallOutput: ResponseVideoReadCallOutput) =
             item(ResponseOutputItem.ofVideoReadCallOutput(videoReadCallOutput))
 
+        /**
+         * Alias for calling [item] with
+         * `ResponseOutputItem.ofConfigurationUpdate(configurationUpdate)`.
+         */
+        fun item(configurationUpdate: ResponseConfigurationUpdateItem) =
+            item(ResponseOutputItem.ofConfigurationUpdate(configurationUpdate))
+
+        /**
+         * Alias for calling [item] with the following:
+         * ```java
+         * ResponseConfigurationUpdateItem.builder()
+         *     .id(id)
+         *     .build()
+         * ```
+         */
+        fun configurationUpdateItem(id: String) =
+            item(ResponseConfigurationUpdateItem.builder().id(id).build())
+
         /** The index of the output item that was marked done. */
         fun outputIndex(outputIndex: Long) = outputIndex(JsonField.of(outputIndex))
 

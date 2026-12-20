@@ -64,7 +64,7 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
             )
 
         private val listHandler: Handler<SessionListPageResponse> =
-            jsonHandler<SessionListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SessionListPageResponse::class.javaObjectType)
 
         override fun list(
             params: SessionListParams,

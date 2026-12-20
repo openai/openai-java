@@ -344,17 +344,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitAudioSample(audioSample: AudioSample) {
-                        audioSample.validate()
-                    }
-
-                    override fun visitPrompt(prompt: Prompt) {
-                        prompt.validate()
-                    }
-                }
-            )
+            when {
+                audioSample != null -> audioSample.validate()
+                prompt != null -> prompt.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Body")
+            }
             validated = true
         }
 

@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -130,21 +129,12 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitToolChoiceOptions(toolChoiceOptions: ToolChoiceOptions) {
-                    toolChoiceOptions.validate()
-                }
-
-                override fun visitToolChoiceFunction(toolChoiceFunction: ToolChoiceFunction) {
-                    toolChoiceFunction.validate()
-                }
-
-                override fun visitToolChoiceMcp(toolChoiceMcp: ToolChoiceMcp) {
-                    toolChoiceMcp.validate()
-                }
-            }
-        )
+        when {
+            toolChoiceOptions != null -> toolChoiceOptions.validate()
+            toolChoiceFunction != null -> toolChoiceFunction.validate()
+            toolChoiceMcp != null -> toolChoiceMcp.validate()
+            else -> throw OpenAIInvalidDataException("Unknown RealtimeToolChoiceConfig")
+        }
         validated = true
     }
 
@@ -163,20 +153,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitToolChoiceOptions(toolChoiceOptions: ToolChoiceOptions) =
-                    toolChoiceOptions.validity()
-
-                override fun visitToolChoiceFunction(toolChoiceFunction: ToolChoiceFunction) =
-                    toolChoiceFunction.validity()
-
-                override fun visitToolChoiceMcp(toolChoiceMcp: ToolChoiceMcp) =
-                    toolChoiceMcp.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            toolChoiceOptions != null -> toolChoiceOptions.validity()
+            toolChoiceFunction != null -> toolChoiceFunction.validity()
+            toolChoiceMcp != null -> toolChoiceMcp.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -288,13 +270,13 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<ToolChoiceOptions>())?.let {
+                        tryDeserialize(node, ToolChoiceOptions::class.javaObjectType)?.let {
                             RealtimeToolChoiceConfig(toolChoiceOptions = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<ToolChoiceFunction>())?.let {
+                        tryDeserialize(node, ToolChoiceFunction::class.javaObjectType)?.let {
                             RealtimeToolChoiceConfig(toolChoiceFunction = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<ToolChoiceMcp>())?.let {
+                        tryDeserialize(node, ToolChoiceMcp::class.javaObjectType)?.let {
                             RealtimeToolChoiceConfig(toolChoiceMcp = it, _json = json)
                         },
                     )

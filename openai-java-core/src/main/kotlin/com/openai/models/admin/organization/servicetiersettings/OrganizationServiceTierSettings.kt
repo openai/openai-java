@@ -474,7 +474,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { EnabledTiers(all = it, _json = json) }
                                 ?.takeIf { it.isValid() },
                             tryDeserialize(node, jacksonTypeRef<List<ProjectOptionalServiceTier>>())

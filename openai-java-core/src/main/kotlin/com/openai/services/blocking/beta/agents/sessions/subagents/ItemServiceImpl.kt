@@ -59,7 +59,7 @@ class ItemServiceImpl internal constructor(private val clientOptions: ClientOpti
             )
 
         private val listHandler: Handler<ItemListPageResponse> =
-            jsonHandler<ItemListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ItemListPageResponse::class.javaObjectType)
 
         override fun list(
             params: ItemListParams,

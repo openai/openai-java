@@ -756,12 +756,12 @@ private constructor(
         fun addInclude(include: BetaResponseIncludable) = apply { body.addInclude(include) }
 
         /**
-         * Text, image, file, audio, or video inputs used to generate a response. Audio parts are
-         * accepted only in a user message's content array. For each `input_audio` part, supply
-         * exactly one of `audio_url` (a base64 data URL) or `file_id` (an uploaded audio file).
-         * Remote audio URLs are not supported. For video, set the same `execution` on `video_read`
-         * and each new `input_video_reference`. Use `file_id` for server execution or `video_id`
-         * for client execution.
+         * Text, image, file, audio, or video inputs used to generate a response. You can include
+         * audio in user messages and in function and custom tool outputs. For each `input_audio`
+         * part, supply exactly one of `audio_url` (a base64 data URL) or `file_id` (an uploaded
+         * audio file). Remote audio URLs are not supported. For video, set the same `execution` on
+         * `video_read` and each new `input_video_reference`. Use `file_id` for server execution or
+         * `video_id` for client execution.
          */
         fun input(input: Input) = apply { body.input(input) }
 
@@ -2097,12 +2097,12 @@ private constructor(
         fun includeOrThrow(): List<BetaResponseIncludable> = include.getRequired("include")
 
         /**
-         * Text, image, file, audio, or video inputs used to generate a response. Audio parts are
-         * accepted only in a user message's content array. For each `input_audio` part, supply
-         * exactly one of `audio_url` (a base64 data URL) or `file_id` (an uploaded audio file).
-         * Remote audio URLs are not supported. For video, set the same `execution` on `video_read`
-         * and each new `input_video_reference`. Use `file_id` for server execution or `video_id`
-         * for client execution. Returns empty if the JSON property is missing or null.
+         * Text, image, file, audio, or video inputs used to generate a response. You can include
+         * audio in user messages and in function and custom tool outputs. For each `input_audio`
+         * part, supply exactly one of `audio_url` (a base64 data URL) or `file_id` (an uploaded
+         * audio file). Remote audio URLs are not supported. For video, set the same `execution` on
+         * `video_read` and each new `input_video_reference`. Use `file_id` for server execution or
+         * `video_id` for client execution. Returns empty if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -3277,12 +3277,12 @@ private constructor(
             }
 
             /**
-             * Text, image, file, audio, or video inputs used to generate a response. Audio parts
-             * are accepted only in a user message's content array. For each `input_audio` part,
-             * supply exactly one of `audio_url` (a base64 data URL) or `file_id` (an uploaded audio
-             * file). Remote audio URLs are not supported. For video, set the same `execution` on
-             * `video_read` and each new `input_video_reference`. Use `file_id` for server execution
-             * or `video_id` for client execution.
+             * Text, image, file, audio, or video inputs used to generate a response. You can
+             * include audio in user messages and in function and custom tool outputs. For each
+             * `input_audio` part, supply exactly one of `audio_url` (a base64 data URL) or
+             * `file_id` (an uploaded audio file). Remote audio URLs are not supported. For video,
+             * set the same `execution` on `video_read` and each new `input_video_reference`. Use
+             * `file_id` for server execution or `video_id` for client execution.
              */
             fun input(input: Input) = input(JsonField.of(input))
 
@@ -5565,17 +5565,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitId(id: String) {}
-
-                    override fun visitBetaResponseConversationParam(
-                        betaResponseConversationParam: BetaResponseConversationParam
-                    ) {
-                        betaResponseConversationParam.validate()
-                    }
-                }
-            )
+            when {
+                id != null -> {}
+                betaResponseConversationParam != null -> betaResponseConversationParam.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Conversation")
+            }
             validated = true
         }
 
@@ -5595,17 +5589,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitId(id: String) = 1
-
-                    override fun visitBetaResponseConversationParam(
-                        betaResponseConversationParam: BetaResponseConversationParam
-                    ) = betaResponseConversationParam.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                id != null -> 1
+                betaResponseConversationParam != null -> betaResponseConversationParam.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -5681,11 +5669,14 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<BetaResponseConversationParam>())
+                            tryDeserialize(
+                                    node,
+                                    BetaResponseConversationParam::class.javaObjectType,
+                                )
                                 ?.let {
                                     Conversation(betaResponseConversationParam = it, _json = json)
                                 },
-                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                            tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Conversation(id = it, _json = json)
                             },
                         )
@@ -6077,11 +6068,11 @@ private constructor(
     }
 
     /**
-     * Text, image, file, audio, or video inputs used to generate a response. Audio parts are
-     * accepted only in a user message's content array. For each `input_audio` part, supply exactly
-     * one of `audio_url` (a base64 data URL) or `file_id` (an uploaded audio file). Remote audio
-     * URLs are not supported. For video, set the same `execution` on `video_read` and each new
-     * `input_video_reference`. Use `file_id` for server execution or `video_id` for client
+     * Text, image, file, audio, or video inputs used to generate a response. You can include audio
+     * in user messages and in function and custom tool outputs. For each `input_audio` part, supply
+     * exactly one of `audio_url` (a base64 data URL) or `file_id` (an uploaded audio file). Remote
+     * audio URLs are not supported. For video, set the same `execution` on `video_read` and each
+     * new `input_video_reference`. Use `file_id` for server execution or `video_id` for client
      * execution.
      */
     @JsonDeserialize(using = Input.Deserializer::class)
@@ -6106,8 +6097,8 @@ private constructor(
             Optional.ofNullable(betaResponse)
 
         /**
-         * An input item for response creation or compaction, including user media and replay of
-         * client or hosted video reads.
+         * An input item for response creation or compaction, including user media, tool audio, and
+         * replay of client or hosted video reads.
          */
         fun mediaInputItemList(): Optional<List<BetaResponseMediaInputItem>> =
             Optional.ofNullable(mediaInputItemList)
@@ -6129,8 +6120,8 @@ private constructor(
         fun asBetaResponse(): List<BetaResponseInputItem> = betaResponse.getOrThrow("betaResponse")
 
         /**
-         * An input item for response creation or compaction, including user media and replay of
-         * client or hosted video reads.
+         * An input item for response creation or compaction, including user media, tool audio, and
+         * replay of client or hosted video reads.
          */
         fun asMediaInputItemList(): List<BetaResponseMediaInputItem> =
             mediaInputItemList.getOrThrow("mediaInputItemList")
@@ -6283,8 +6274,8 @@ private constructor(
                 Input(betaResponse = betaResponse.toImmutable())
 
             /**
-             * An input item for response creation or compaction, including user media and replay of
-             * client or hosted video reads.
+             * An input item for response creation or compaction, including user media, tool audio,
+             * and replay of client or hosted video reads.
              */
             @JvmStatic
             fun ofMediaInputItemList(mediaInputItemList: List<BetaResponseMediaInputItem>) =
@@ -6306,8 +6297,8 @@ private constructor(
                 unknown(JsonValue.from(betaResponse))
 
             /**
-             * An input item for response creation or compaction, including user media and replay of
-             * client or hosted video reads.
+             * An input item for response creation or compaction, including user media, tool audio,
+             * and replay of client or hosted video reads.
              */
             fun visitMediaInputItemList(mediaInputItemList: List<BetaResponseMediaInputItem>): T =
                 unknown(JsonValue.from(mediaInputItemList))
@@ -6350,7 +6341,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                            tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Input(text = it, _json = json)
                             },
                             tryDeserialize(node, jacksonTypeRef<List<BetaResponseInputItem>>())
@@ -13368,7 +13359,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let {
                                     ToolChoice(
                                         betaSpecificProgrammaticToolCallingParam = it,
@@ -13376,28 +13367,26 @@ private constructor(
                                     )
                                 }
                                 ?.takeIf { it.isValid() },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceOptions>())?.let {
+                            tryDeserialize(node, BetaToolChoiceOptions::class.javaObjectType)?.let {
                                 ToolChoice(betaToolChoiceOptions = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceAllowed>())?.let {
+                            tryDeserialize(node, BetaToolChoiceAllowed::class.javaObjectType)?.let {
                                 ToolChoice(betaToolChoiceAllowed = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceTypes>())?.let {
+                            tryDeserialize(node, BetaToolChoiceTypes::class.javaObjectType)?.let {
                                 ToolChoice(betaToolChoiceTypes = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceFunction>())?.let {
-                                ToolChoice(betaToolChoiceFunction = it, _json = json)
-                            },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceMcp>())?.let {
+                            tryDeserialize(node, BetaToolChoiceFunction::class.javaObjectType)
+                                ?.let { ToolChoice(betaToolChoiceFunction = it, _json = json) },
+                            tryDeserialize(node, BetaToolChoiceMcp::class.javaObjectType)?.let {
                                 ToolChoice(betaToolChoiceMcp = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceCustom>())?.let {
+                            tryDeserialize(node, BetaToolChoiceCustom::class.javaObjectType)?.let {
                                 ToolChoice(betaToolChoiceCustom = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceApplyPatch>())?.let {
-                                ToolChoice(betaToolChoiceApplyPatch = it, _json = json)
-                            },
-                            tryDeserialize(node, jacksonTypeRef<BetaToolChoiceShell>())?.let {
+                            tryDeserialize(node, BetaToolChoiceApplyPatch::class.javaObjectType)
+                                ?.let { ToolChoice(betaToolChoiceApplyPatch = it, _json = json) },
+                            tryDeserialize(node, BetaToolChoiceShell::class.javaObjectType)?.let {
                                 ToolChoice(betaToolChoiceShell = it, _json = json)
                             },
                         )

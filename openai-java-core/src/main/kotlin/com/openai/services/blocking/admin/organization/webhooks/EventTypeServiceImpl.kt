@@ -54,7 +54,10 @@ class EventTypeServiceImpl internal constructor(private val clientOptions: Clien
             )
 
         private val listHandler: Handler<OrganizationWebhookEventTypeList> =
-            jsonHandler<OrganizationWebhookEventTypeList>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                OrganizationWebhookEventTypeList::class.javaObjectType,
+            )
 
         override fun list(
             params: EventTypeListParams,

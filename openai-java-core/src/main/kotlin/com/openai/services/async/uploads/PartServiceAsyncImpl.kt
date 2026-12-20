@@ -60,7 +60,7 @@ class PartServiceAsyncImpl internal constructor(private val clientOptions: Clien
             )
 
         private val createHandler: Handler<UploadPart> =
-            jsonHandler<UploadPart>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UploadPart::class.javaObjectType)
 
         override fun create(
             params: PartCreateParams,

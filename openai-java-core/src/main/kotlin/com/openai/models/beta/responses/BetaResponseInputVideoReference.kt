@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -97,17 +96,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitClient(client: BetaResponseClientVideoReference) {
-                    client.validate()
-                }
-
-                override fun visitServer(server: BetaResponseHostedVideoReference) {
-                    server.validate()
-                }
-            }
-        )
+        when {
+            client != null -> client.validate()
+            server != null -> server.validate()
+            else -> throw OpenAIInvalidDataException("Unknown BetaResponseInputVideoReference")
+        }
         validated = true
     }
 
@@ -126,17 +119,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitClient(client: BetaResponseClientVideoReference) =
-                    client.validity()
-
-                override fun visitServer(server: BetaResponseHostedVideoReference) =
-                    server.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            client != null -> client.validity()
+            server != null -> server.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -213,12 +200,18 @@ private constructor(
 
             when (execution) {
                 "client" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseClientVideoReference>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseClientVideoReference::class.javaObjectType,
+                        )
                         ?.let { BetaResponseInputVideoReference(client = it, _json = json) }
                         ?: BetaResponseInputVideoReference(_json = json)
                 }
                 "server" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseHostedVideoReference>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseHostedVideoReference::class.javaObjectType,
+                        )
                         ?.let { BetaResponseInputVideoReference(server = it, _json = json) }
                         ?: BetaResponseInputVideoReference(_json = json)
                 }
