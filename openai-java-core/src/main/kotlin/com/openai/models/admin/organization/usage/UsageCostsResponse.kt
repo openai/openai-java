@@ -8281,6 +8281,7 @@ private constructor(
                 private val completionWindow: JsonField<CompletionWindow>,
                 private val lineItem: JsonField<String>,
                 private val model: JsonField<String>,
+                private val modelFamily: JsonField<String>,
                 private val projectId: JsonField<String>,
                 private val quantity: JsonField<Double>,
                 private val quantityUnit: JsonField<CostQuantityUnit>,
@@ -8310,6 +8311,9 @@ private constructor(
                     @JsonProperty("model")
                     @ExcludeMissing
                     model: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("model_family")
+                    @ExcludeMissing
+                    modelFamily: JsonField<String> = JsonMissing.of(),
                     @JsonProperty("project_id")
                     @ExcludeMissing
                     projectId: JsonField<String> = JsonMissing.of(),
@@ -8333,6 +8337,7 @@ private constructor(
                     completionWindow,
                     lineItem,
                     model,
+                    modelFamily,
                     projectId,
                     quantity,
                     quantityUnit,
@@ -8460,6 +8465,23 @@ private constructor(
                  * or invalid.
                  */
                 fun modelOrThrow(): String = model.getRequired("model")
+
+                /**
+                 * Billing reporting-family label when grouped by model_family. Null for charges
+                 * without a mapping, or when not grouped by family, even if filtered. New labels
+                 * may be added, and some labels describe non-model charges. Returns empty if the
+                 * JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun modelFamily(): java.util.Optional<String> =
+                    modelFamily.getOptional("model_family")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun modelFamilyOrThrow(): String = modelFamily.getRequired("model_family")
 
                 /**
                  * When `group_by=project_id`, this field provides the project ID of the grouped
@@ -8595,6 +8617,16 @@ private constructor(
                 @JsonProperty("model") @ExcludeMissing fun _model(): JsonField<String> = model
 
                 /**
+                 * Returns the raw JSON value of [modelFamily].
+                 *
+                 * Unlike [modelFamily], this method doesn't throw if the JSON field has an
+                 * unexpected type.
+                 */
+                @JsonProperty("model_family")
+                @ExcludeMissing
+                fun _modelFamily(): JsonField<String> = modelFamily
+
+                /**
                  * Returns the raw JSON value of [projectId].
                  *
                  * Unlike [projectId], this method doesn't throw if the JSON field has an unexpected
@@ -8665,6 +8697,7 @@ private constructor(
                         "completion_window" to this.completionWindow,
                         "line_item" to this.lineItem,
                         "model" to this.model,
+                        "model_family" to this.modelFamily,
                         "project_id" to this.projectId,
                         "quantity" to this.quantity,
                         "quantity_unit" to this.quantityUnit,
@@ -8701,6 +8734,7 @@ private constructor(
                     private var completionWindow: JsonField<CompletionWindow> = JsonMissing.of()
                     private var lineItem: JsonField<String> = JsonMissing.of()
                     private var model: JsonField<String> = JsonMissing.of()
+                    private var modelFamily: JsonField<String> = JsonMissing.of()
                     private var projectId: JsonField<String> = JsonMissing.of()
                     private var quantity: JsonField<Double> = JsonMissing.of()
                     private var quantityUnit: JsonField<CostQuantityUnit> = JsonMissing.of()
@@ -8717,6 +8751,7 @@ private constructor(
                         completionWindow = organizationCostsResult.completionWindow
                         lineItem = organizationCostsResult.lineItem
                         model = organizationCostsResult.model
+                        modelFamily = organizationCostsResult.modelFamily
                         projectId = organizationCostsResult.projectId
                         quantity = organizationCostsResult.quantity
                         quantityUnit = organizationCostsResult.quantityUnit
@@ -8856,6 +8891,29 @@ private constructor(
                      * not yet supported value.
                      */
                     fun model(model: JsonField<String>) = apply { this.model = model }
+
+                    /**
+                     * Billing reporting-family label when grouped by model_family. Null for charges
+                     * without a mapping, or when not grouped by family, even if filtered. New
+                     * labels may be added, and some labels describe non-model charges.
+                     */
+                    fun modelFamily(modelFamily: String?) =
+                        modelFamily(JsonField.ofNullable(modelFamily))
+
+                    /** Alias for calling [Builder.modelFamily] with `modelFamily.orElse(null)`. */
+                    fun modelFamily(modelFamily: Optional<String>) =
+                        modelFamily(modelFamily.getOrNull())
+
+                    /**
+                     * Sets [Builder.modelFamily] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.modelFamily] with a well-typed [String]
+                     * value instead. This method is primarily for setting the field to an
+                     * undocumented or not yet supported value.
+                     */
+                    fun modelFamily(modelFamily: JsonField<String>) = apply {
+                        this.modelFamily = modelFamily
+                    }
 
                     /**
                      * When `group_by=project_id`, this field provides the project ID of the grouped
@@ -9013,6 +9071,7 @@ private constructor(
                             completionWindow,
                             lineItem,
                             model,
+                            modelFamily,
                             projectId,
                             quantity,
                             quantityUnit,
@@ -9046,6 +9105,7 @@ private constructor(
                     completionWindow().ifPresent { it.validate() }
                     lineItem()
                     model()
+                    modelFamily()
                     projectId()
                     quantity()
                     quantityUnit()
@@ -9079,6 +9139,7 @@ private constructor(
                         (completionWindow.asKnown().getOrNull()?.validity() ?: 0) +
                         (if (lineItem.asKnown().isPresent) 1 else 0) +
                         (if (model.asKnown().isPresent) 1 else 0) +
+                        (if (modelFamily.asKnown().isPresent) 1 else 0) +
                         (if (projectId.asKnown().isPresent) 1 else 0) +
                         (if (quantity.asKnown().isPresent) 1 else 0) +
                         (if (quantityUnit.asKnown().isPresent) 1 else 0) +
@@ -9643,6 +9704,7 @@ private constructor(
                         completionWindow == other.completionWindow &&
                         lineItem == other.lineItem &&
                         model == other.model &&
+                        modelFamily == other.modelFamily &&
                         projectId == other.projectId &&
                         quantity == other.quantity &&
                         quantityUnit == other.quantityUnit &&
@@ -9660,6 +9722,7 @@ private constructor(
                         completionWindow,
                         lineItem,
                         model,
+                        modelFamily,
                         projectId,
                         quantity,
                         quantityUnit,
@@ -9672,7 +9735,7 @@ private constructor(
                 override fun hashCode(): Int = hashCode
 
                 override fun toString() =
-                    "OrganizationCostsResult{object_=$object_, amount=$amount, apiKeyId=$apiKeyId, apiSource=$apiSource, completionWindow=$completionWindow, lineItem=$lineItem, model=$model, projectId=$projectId, quantity=$quantity, quantityUnit=$quantityUnit, tokenType=$tokenType, userId=$userId, additionalProperties=$additionalProperties}"
+                    "OrganizationCostsResult{object_=$object_, amount=$amount, apiKeyId=$apiKeyId, apiSource=$apiSource, completionWindow=$completionWindow, lineItem=$lineItem, model=$model, modelFamily=$modelFamily, projectId=$projectId, quantity=$quantity, quantityUnit=$quantityUnit, tokenType=$tokenType, userId=$userId, additionalProperties=$additionalProperties}"
             }
         }
 
