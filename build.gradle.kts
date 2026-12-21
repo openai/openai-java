@@ -30,7 +30,7 @@ buildscript {
 }
 
 plugins {
-    id("org.jetbrains.dokka") version "2.3.0"
+    id("org.jetbrains.dokka") version "2.3.1"
 }
 
 val dokkaJacksonVersion =
