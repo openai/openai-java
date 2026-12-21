@@ -528,6 +528,7 @@ gradle.afterProject { project, state ->
         def core = project.project(':openai-java-core')
         def java = project.extensions.getByName('java')
         def coreJava = core.extensions.getByName('java')
+        project.extensions.getByName('kotlin').compilerVersion.set(core.extensions.getByName('kotlin').compilerVersion)
         java.toolchain.languageVersion.set(coreJava.toolchain.languageVersion)
         java.sourceCompatibility = coreJava.sourceCompatibility
         java.targetCompatibility = coreJava.targetCompatibility
