@@ -12,7 +12,7 @@ buildscript {
     dependencies {
         constraints {
             val dokkaJacksonVersion =
-                requireNotNull(classpath("com.fasterxml.jackson.core:jackson-databind:2.23.0"))
+                requireNotNull(classpath("com.fasterxml.jackson.core:jackson-databind:2.23.1"))
                     .versionConstraint
                     .requiredVersion
 
@@ -30,7 +30,7 @@ buildscript {
 }
 
 plugins {
-    id("org.jetbrains.dokka") version "2.3.0"
+    id("org.jetbrains.dokka") version "2.3.1"
 }
 
 val dokkaJacksonVersion =
