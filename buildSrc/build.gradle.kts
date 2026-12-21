@@ -25,6 +25,7 @@ dependencies {
 
     // Resolve the compiler fixture's standard library before its offline TestKit invocation.
     compatibilityTestDependencies("org.jetbrains.kotlin:kotlin-stdlib:$sdkKotlinPluginVersion")
+    compatibilityTestDependencies("org.jetbrains.kotlin:kotlin-build-tools-compat:$sdkKotlinPluginVersion")
     compatibilityTestDependencies("org.jetbrains.kotlin:kotlin-build-tools-impl:$sdkKotlinPluginVersion")
     compatibilityTestDependencies("org.jetbrains.kotlin:kotlin-scripting-compiler-embeddable:$sdkKotlinPluginVersion")
     testImplementation(gradleTestKit())
