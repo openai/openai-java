@@ -3,6 +3,7 @@
 package com.openai.models.webhooks
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -10,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class FineTuningJobCancelledWebhookEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val fineTuningJobCancelledWebhookEvent =
             FineTuningJobCancelledWebhookEvent.builder()
                 .id("id")
@@ -19,24 +20,13 @@ internal class FineTuningJobCancelledWebhookEventTest {
                 .object_(FineTuningJobCancelledWebhookEvent.Object.EVENT)
                 .build()
 
-        assertThat(fineTuningJobCancelledWebhookEvent.id()).isEqualTo("id")
-        assertThat(fineTuningJobCancelledWebhookEvent.createdAt()).isEqualTo(0L)
+        assertThat(fineTuningJobCancelledWebhookEvent.id()).contains("id")
+        assertThat(fineTuningJobCancelledWebhookEvent.createdAt()).contains(0L)
         assertThat(fineTuningJobCancelledWebhookEvent.data())
-            .isEqualTo(FineTuningJobCancelledWebhookEvent.Data.builder().id("id").build())
-        assertThat(fineTuningJobCancelledWebhookEvent.object_())
-            .contains(FineTuningJobCancelledWebhookEvent.Object.EVENT)
-    }
+            .contains(FineTuningJobCancelledWebhookEvent.Data.builder().id("id").build())
+        assertThat(fineTuningJobCancelledWebhookEvent.object_()).contains(JsonValue.from("event"))
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val fineTuningJobCancelledWebhookEvent =
-            FineTuningJobCancelledWebhookEvent.builder()
-                .id("id")
-                .createdAt(0L)
-                .data(FineTuningJobCancelledWebhookEvent.Data.builder().id("id").build())
-                .object_(FineTuningJobCancelledWebhookEvent.Object.EVENT)
-                .build()
 
         val roundtrippedFineTuningJobCancelledWebhookEvent =
             jsonMapper.readValue(

@@ -3,6 +3,7 @@
 package com.openai.models.realtime
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
@@ -11,7 +12,7 @@ import org.junit.jupiter.api.Test
 internal class ConversationItemWithReferenceTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val conversationItemWithReference =
             ConversationItemWithReference.builder()
                 .id("id")
@@ -49,7 +50,7 @@ internal class ConversationItemWithReferenceTest {
             )
         assertThat(conversationItemWithReference.name()).contains("name")
         assertThat(conversationItemWithReference.object_())
-            .contains(ConversationItemWithReference.Object.REALTIME_ITEM)
+            .contains(JsonValue.from("realtime.item"))
         assertThat(conversationItemWithReference.output()).contains("output")
         assertThat(conversationItemWithReference.role())
             .contains(ConversationItemWithReference.Role.USER)
@@ -57,32 +58,8 @@ internal class ConversationItemWithReferenceTest {
             .contains(ConversationItemWithReference.Status.COMPLETED)
         assertThat(conversationItemWithReference.type())
             .contains(ConversationItemWithReference.Type.MESSAGE)
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val conversationItemWithReference =
-            ConversationItemWithReference.builder()
-                .id("id")
-                .arguments("arguments")
-                .callId("call_id")
-                .addContent(
-                    ConversationItemWithReference.Content.builder()
-                        .id("id")
-                        .audio("audio")
-                        .text("text")
-                        .transcript("transcript")
-                        .type(ConversationItemWithReference.Content.Type.INPUT_TEXT)
-                        .build()
-                )
-                .name("name")
-                .object_(ConversationItemWithReference.Object.REALTIME_ITEM)
-                .output("output")
-                .role(ConversationItemWithReference.Role.USER)
-                .status(ConversationItemWithReference.Status.COMPLETED)
-                .type(ConversationItemWithReference.Type.MESSAGE)
-                .build()
 
         val roundtrippedConversationItemWithReference =
             jsonMapper.readValue(

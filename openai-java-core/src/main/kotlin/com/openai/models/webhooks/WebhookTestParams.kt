@@ -13,6 +13,7 @@ import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.Params
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.http.Headers
 import com.openai.core.http.QueryParams
 import com.openai.errors.OpenAIInvalidDataException
@@ -32,13 +33,11 @@ private constructor(
 
     fun webhookEndpointId(): Optional<String> = Optional.ofNullable(webhookEndpointId)
 
-    /**
-     * The event type to send as a sample delivery.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun eventType(): EventType = body.eventType()
+    /** @see Body.eventType */
+    fun eventType(): java.util.Optional<EventType> = body.eventType()
+
+    /** @see Body.eventTypeOrThrow */
+    fun eventTypeOrThrow(): EventType = body.eventTypeOrThrow()
 
     /**
      * Returns the raw JSON value of [eventType].
@@ -280,12 +279,18 @@ private constructor(
         ) : this(eventType, mutableMapOf())
 
         /**
-         * The event type to send as a sample delivery.
+         * The event type to send as a sample delivery. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun eventType(): EventType = eventType.getRequired("event_type")
+        fun eventType(): java.util.Optional<EventType> = eventType.getOptional("event_type")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun eventTypeOrThrow(): EventType = eventType.getRequired("event_type")
 
         /**
          * Returns the raw JSON value of [eventType].
@@ -301,10 +306,24 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "event_type" to this.eventType)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -396,7 +415,7 @@ private constructor(
                 return@apply
             }
 
-            eventType().validate()
+            eventTypeOrThrow().validate()
             validated = true
         }
 
@@ -449,6 +468,10 @@ private constructor(
         @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
 
         companion object {
+
+            @JvmField val HEALTH_ALERT_TRIGGERED = of("health.alert.triggered")
+
+            @JvmField val HEALTH_ALERT_RESOLVED = of("health.alert.resolved")
 
             @JvmField val BATCH_COMPLETED = of("batch.completed")
 
@@ -509,6 +532,8 @@ private constructor(
 
         /** An enum containing [EventType]'s known values. */
         enum class Known {
+            HEALTH_ALERT_TRIGGERED,
+            HEALTH_ALERT_RESOLVED,
             BATCH_COMPLETED,
             BATCH_FAILED,
             BATCH_EXPIRED,
@@ -548,6 +573,8 @@ private constructor(
          * - It was constructed with an arbitrary value using the [of] method.
          */
         enum class Value {
+            HEALTH_ALERT_TRIGGERED,
+            HEALTH_ALERT_RESOLVED,
             BATCH_COMPLETED,
             BATCH_FAILED,
             BATCH_EXPIRED,
@@ -590,6 +617,8 @@ private constructor(
          */
         fun value(): Value =
             when (this) {
+                HEALTH_ALERT_TRIGGERED -> Value.HEALTH_ALERT_TRIGGERED
+                HEALTH_ALERT_RESOLVED -> Value.HEALTH_ALERT_RESOLVED
                 BATCH_COMPLETED -> Value.BATCH_COMPLETED
                 BATCH_FAILED -> Value.BATCH_FAILED
                 BATCH_EXPIRED -> Value.BATCH_EXPIRED
@@ -631,6 +660,8 @@ private constructor(
          */
         fun known(): Known =
             when (this) {
+                HEALTH_ALERT_TRIGGERED -> Known.HEALTH_ALERT_TRIGGERED
+                HEALTH_ALERT_RESOLVED -> Known.HEALTH_ALERT_RESOLVED
                 BATCH_COMPLETED -> Known.BATCH_COMPLETED
                 BATCH_FAILED -> Known.BATCH_FAILED
                 BATCH_EXPIRED -> Known.BATCH_EXPIRED

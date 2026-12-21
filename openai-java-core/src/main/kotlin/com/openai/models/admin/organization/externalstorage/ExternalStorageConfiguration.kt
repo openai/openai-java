@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -21,6 +20,7 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -53,51 +53,98 @@ private constructor(
     ) : this(id, createdAt, geography, object_, projectId, provider, status, mutableMapOf())
 
     /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun id(): String = id.getRequired("id")
-
-    /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun createdAt(): Long = createdAt.getRequired("created_at")
-
-    /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun geography(): String = geography.getRequired("geography")
-
-    /**
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("organization.external_storage")
-     * ```
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
      *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    @JsonProperty("object") @ExcludeMissing fun _object_(): JsonValue = object_
+    fun id(): java.util.Optional<String> = id.getOptional("id")
 
     /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun projectId(): String = projectId.getRequired("project_id")
+    fun idOrThrow(): String = id.getRequired("id")
 
     /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun provider(): Provider = provider.getRequired("provider")
+    fun createdAt(): java.util.Optional<Long> = createdAt.getOptional("created_at")
 
     /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun status(): Status = status.getRequired("status")
+    fun createdAtOrThrow(): Long = createdAt.getRequired("created_at")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun geography(): java.util.Optional<String> = geography.getOptional("geography")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun geographyOrThrow(): String = geography.getRequired("geography")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun object_(): java.util.Optional<JsonValue> {
+        val raw = object_
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("organization.external_storage")) ->
+                throw OpenAIInvalidDataException("`object` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun object_OrThrow(): JsonValue = object_().orElseGet { object_.getRequired("object") }
+
+    @JsonProperty("object") @ExcludeMissing fun _object_(): JsonField<JsonValue> = object_
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun projectId(): java.util.Optional<String> = projectId.getOptional("project_id")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun projectIdOrThrow(): String = projectId.getRequired("project_id")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun provider(): java.util.Optional<Provider> = provider.getOptional("provider")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun providerOrThrow(): Provider = provider.getRequired("provider")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun status(): java.util.Optional<Status> = status.getOptional("status")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun statusOrThrow(): Status = status.getRequired("status")
 
     /**
      * Returns the raw JSON value of [id].
@@ -146,10 +193,33 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "id" to this.id,
+            "created_at" to this.createdAt,
+            "geography" to this.geography,
+            "object" to this.object_,
+            "project_id" to this.projectId,
+            "provider" to this.provider,
+            "status" to this.status,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -274,6 +344,10 @@ private constructor(
         /** Alias for calling [provider] with `Provider.ofOci(oci)`. */
         fun provider(oci: OciExternalStorageProvider) = provider(Provider.ofOci(oci))
 
+        /** Alias for calling [provider] with `Provider.ofCustomEndpoint(customEndpoint)`. */
+        fun provider(customEndpoint: CustomEndpointProvider) =
+            provider(Provider.ofCustomEndpoint(customEndpoint))
+
         fun status(status: Status) = status(JsonField.of(status))
 
         /**
@@ -348,17 +422,13 @@ private constructor(
             return@apply
         }
 
-        id()
-        createdAt()
-        geography()
-        _object_().let {
-            if (it != JsonValue.from("organization.external_storage")) {
-                throw OpenAIInvalidDataException("'object_' is invalid, received $it")
-            }
-        }
-        projectId()
-        provider().validate()
-        status().validate()
+        idOrThrow()
+        createdAtOrThrow()
+        geographyOrThrow()
+        object_OrThrow()
+        projectIdOrThrow()
+        providerOrThrow().validate()
+        statusOrThrow().validate()
         validated = true
     }
 
@@ -393,6 +463,7 @@ private constructor(
         private val azure: AzureExternalStorageProvider? = null,
         private val gcp: GcpExternalStorageProvider? = null,
         private val oci: OciExternalStorageProvider? = null,
+        private val customEndpoint: CustomEndpointProvider? = null,
         private val _json: JsonValue? = null,
     ) {
 
@@ -404,6 +475,8 @@ private constructor(
 
         fun oci(): Optional<OciExternalStorageProvider> = Optional.ofNullable(oci)
 
+        fun customEndpoint(): Optional<CustomEndpointProvider> = Optional.ofNullable(customEndpoint)
+
         fun isAws(): Boolean = aws != null
 
         fun isAzure(): Boolean = azure != null
@@ -412,6 +485,8 @@ private constructor(
 
         fun isOci(): Boolean = oci != null
 
+        fun isCustomEndpoint(): Boolean = customEndpoint != null
+
         fun asAws(): AwsExternalStorageProvider = aws.getOrThrow("aws")
 
         fun asAzure(): AzureExternalStorageProvider = azure.getOrThrow("azure")
@@ -419,6 +494,8 @@ private constructor(
         fun asGcp(): GcpExternalStorageProvider = gcp.getOrThrow("gcp")
 
         fun asOci(): OciExternalStorageProvider = oci.getOrThrow("oci")
+
+        fun asCustomEndpoint(): CustomEndpointProvider = customEndpoint.getOrThrow("customEndpoint")
 
         fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -442,6 +519,7 @@ private constructor(
                         value.azure != null -> callbacks["azure"]
                         value.gcp != null -> callbacks["gcp"]
                         value.oci != null -> callbacks["oci"]
+                        value.customEndpoint != null -> callbacks["customEndpoint"]
                         else -> null
                     }
                 if (callback != null) return callback(value)
@@ -474,6 +552,14 @@ private constructor(
                     callback: java.util.function.Function<in OciExternalStorageProvider, out T>
                 ) = apply { callbacks["oci"] = { value -> callback.apply(value.oci!!) } }
 
+                fun onCustomEndpoint(
+                    callback: java.util.function.Function<in CustomEndpointProvider, out T>
+                ) = apply {
+                    callbacks["customEndpoint"] = { value ->
+                        callback.apply(value.customEndpoint!!)
+                    }
+                }
+
                 /**
                  * Receives this union for both unknown and recognized-but-unregistered variants.
                  */
@@ -492,6 +578,7 @@ private constructor(
                 azure != null -> visitor.visitAzure(azure)
                 gcp != null -> visitor.visitGcp(gcp)
                 oci != null -> visitor.visitOci(oci)
+                customEndpoint != null -> visitor.visitCustomEndpoint(customEndpoint)
                 else -> visitor.unknown(_json)
             }
 
@@ -565,6 +652,10 @@ private constructor(
                     override fun visitOci(oci: OciExternalStorageProvider) {
                         oci.validate()
                     }
+
+                    override fun visitCustomEndpoint(customEndpoint: CustomEndpointProvider) {
+                        customEndpoint.validate()
+                    }
                 }
             )
             validated = true
@@ -596,6 +687,9 @@ private constructor(
 
                     override fun visitOci(oci: OciExternalStorageProvider) = oci.validity()
 
+                    override fun visitCustomEndpoint(customEndpoint: CustomEndpointProvider) =
+                        customEndpoint.validity()
+
                     override fun unknown(json: JsonValue?) = 0
                 }
             )
@@ -609,10 +703,22 @@ private constructor(
                 aws == other.aws &&
                 azure == other.azure &&
                 gcp == other.gcp &&
-                oci == other.oci
+                oci == other.oci &&
+                customEndpoint == other.customEndpoint &&
+                (aws != null ||
+                    azure != null ||
+                    gcp != null ||
+                    oci != null ||
+                    customEndpoint != null ||
+                    _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(aws, azure, gcp, oci)
+        override fun hashCode(): Int =
+            if (
+                aws == null && azure == null && gcp == null && oci == null && customEndpoint == null
+            )
+                Objects.hash(_json)
+            else Objects.hash(aws, azure, gcp, oci, customEndpoint)
 
         override fun toString(): String =
             when {
@@ -620,6 +726,7 @@ private constructor(
                 azure != null -> "Provider{azure=$azure}"
                 gcp != null -> "Provider{gcp=$gcp}"
                 oci != null -> "Provider{oci=$oci}"
+                customEndpoint != null -> "Provider{customEndpoint=$customEndpoint}"
                 _json != null -> "Provider{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid Provider")
             }
@@ -633,6 +740,10 @@ private constructor(
             @JvmStatic fun ofGcp(gcp: GcpExternalStorageProvider) = Provider(gcp = gcp)
 
             @JvmStatic fun ofOci(oci: OciExternalStorageProvider) = Provider(oci = oci)
+
+            @JvmStatic
+            fun ofCustomEndpoint(customEndpoint: CustomEndpointProvider) =
+                Provider(customEndpoint = customEndpoint)
         }
 
         /**
@@ -673,6 +784,8 @@ private constructor(
 
             fun visitOci(oci: OciExternalStorageProvider): T
 
+            fun visitCustomEndpoint(customEndpoint: CustomEndpointProvider): T
+
             /**
              * Maps an unknown variant of [Provider] to a value of type [T].
              *
@@ -696,20 +809,37 @@ private constructor(
 
                 when (type) {
                     "aws" -> {
-                        return tryDeserialize(node, jacksonTypeRef<AwsExternalStorageProvider>())
+                        return tryDeserialize(
+                                node,
+                                AwsExternalStorageProvider::class.javaObjectType,
+                            )
                             ?.let { Provider(aws = it, _json = json) } ?: Provider(_json = json)
                     }
                     "azure" -> {
-                        return tryDeserialize(node, jacksonTypeRef<AzureExternalStorageProvider>())
+                        return tryDeserialize(
+                                node,
+                                AzureExternalStorageProvider::class.javaObjectType,
+                            )
                             ?.let { Provider(azure = it, _json = json) } ?: Provider(_json = json)
                     }
                     "gcp" -> {
-                        return tryDeserialize(node, jacksonTypeRef<GcpExternalStorageProvider>())
+                        return tryDeserialize(
+                                node,
+                                GcpExternalStorageProvider::class.javaObjectType,
+                            )
                             ?.let { Provider(gcp = it, _json = json) } ?: Provider(_json = json)
                     }
                     "oci" -> {
-                        return tryDeserialize(node, jacksonTypeRef<OciExternalStorageProvider>())
+                        return tryDeserialize(
+                                node,
+                                OciExternalStorageProvider::class.javaObjectType,
+                            )
                             ?.let { Provider(oci = it, _json = json) } ?: Provider(_json = json)
+                    }
+                    "custom_endpoint" -> {
+                        return tryDeserialize(node, CustomEndpointProvider::class.javaObjectType)
+                            ?.let { Provider(customEndpoint = it, _json = json) }
+                            ?: Provider(_json = json)
                     }
                 }
 
@@ -729,6 +859,7 @@ private constructor(
                     value.azure != null -> generator.writeObject(value.azure)
                     value.gcp != null -> generator.writeObject(value.gcp)
                     value.oci != null -> generator.writeObject(value.oci)
+                    value.customEndpoint != null -> generator.writeObject(value.customEndpoint)
                     value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid Provider")
                 }

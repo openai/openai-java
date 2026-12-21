@@ -60,35 +60,45 @@ class GroupServiceAsyncImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): CompletableFuture<Group> =
         // post /organization/groups
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: GroupRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Group> =
         // get /organization/groups/{group_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: GroupUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<GroupUpdateResponse> =
         // post /organization/groups/{group_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: GroupListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<GroupListPageAsync> =
         // get /organization/groups
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: GroupDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<GroupDeleteResponse> =
         // delete /organization/groups/{group_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         GroupServiceAsync.WithRawResponse {
@@ -115,9 +125,16 @@ class GroupServiceAsyncImpl internal constructor(private val clientOptions: Clie
 
         override fun roles(): RoleServiceAsync.WithRawResponse = roles
 
-        private val createHandler: Handler<Group> = jsonHandler<Group>(clientOptions.jsonMapper)
+        private val createHandler: Handler<Group> =
+            jsonHandler(clientOptions.jsonMapper, Group::class.javaObjectType)
 
         override fun create(
+            params: GroupCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Group>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: GroupCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Group>> {
@@ -149,9 +166,16 @@ class GroupServiceAsyncImpl internal constructor(private val clientOptions: Clie
                 }
         }
 
-        private val retrieveHandler: Handler<Group> = jsonHandler<Group>(clientOptions.jsonMapper)
+        private val retrieveHandler: Handler<Group> =
+            jsonHandler(clientOptions.jsonMapper, Group::class.javaObjectType)
 
         override fun retrieve(
+            params: GroupRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Group>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: GroupRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Group>> {
@@ -186,9 +210,15 @@ class GroupServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val updateHandler: Handler<GroupUpdateResponse> =
-            jsonHandler<GroupUpdateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, GroupUpdateResponse::class.javaObjectType)
 
         override fun update(
+            params: GroupUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<GroupUpdateResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: GroupUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<GroupUpdateResponse>> {
@@ -224,9 +254,15 @@ class GroupServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val listHandler: Handler<GroupListPageResponse> =
-            jsonHandler<GroupListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, GroupListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: GroupListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<GroupListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: GroupListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<GroupListPageAsync>> {
@@ -266,9 +302,15 @@ class GroupServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val deleteHandler: Handler<GroupDeleteResponse> =
-            jsonHandler<GroupDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, GroupDeleteResponse::class.javaObjectType)
 
         override fun delete(
+            params: GroupDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<GroupDeleteResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: GroupDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<GroupDeleteResponse>> {

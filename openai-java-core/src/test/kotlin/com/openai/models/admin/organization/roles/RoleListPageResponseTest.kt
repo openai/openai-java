@@ -4,13 +4,14 @@ package com.openai.models.admin.organization.roles
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class RoleListPageResponseTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val roleListPageResponse =
             RoleListPageResponse.builder()
                 .addData(
@@ -27,7 +28,7 @@ internal class RoleListPageResponseTest {
                 .next("next")
                 .build()
 
-        assertThat(roleListPageResponse.data())
+        assertThat(roleListPageResponse.data().getOrNull())
             .containsExactly(
                 Role.builder()
                     .id("id")
@@ -38,28 +39,10 @@ internal class RoleListPageResponseTest {
                     .resourceType("resource_type")
                     .build()
             )
-        assertThat(roleListPageResponse.hasMore()).isEqualTo(true)
+        assertThat(roleListPageResponse.hasMore()).contains(true)
         assertThat(roleListPageResponse.next()).contains("next")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val roleListPageResponse =
-            RoleListPageResponse.builder()
-                .addData(
-                    Role.builder()
-                        .id("id")
-                        .description("description")
-                        .name("name")
-                        .addPermission("string")
-                        .predefinedRole(true)
-                        .resourceType("resource_type")
-                        .build()
-                )
-                .hasMore(true)
-                .next("next")
-                .build()
 
         val roundtrippedRoleListPageResponse =
             jsonMapper.readValue(

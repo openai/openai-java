@@ -61,7 +61,7 @@ public final class ResponsesStructuredOutputsStreamingAsyncExample {
         StructuredResponseCreateParams<BookList> createParams = ResponseCreateParams.builder()
                 .input("List some famous late twentieth century novels.")
                 .text(BookList.class)
-                .model(ChatModel.GPT_4O)
+                .model(ChatModel.GPT_6_2_SOL)
                 .build();
 
         ResponseAccumulator accumulator = ResponseAccumulator.create();
@@ -71,14 +71,14 @@ public final class ResponsesStructuredOutputsStreamingAsyncExample {
                 .subscribe(event -> accumulator
                         .accumulate(event)
                         .outputTextDelta()
-                        .ifPresent(textEvent -> System.out.print(textEvent.delta())))
+                        .ifPresent(textEvent -> System.out.print(textEvent.deltaOrThrow())))
                 .onCompleteFuture()
                 .join();
         System.out.println();
 
-        accumulator.response(BookList.class).output().stream()
+        accumulator.response(BookList.class).outputOrThrow().stream()
                 .flatMap(item -> item.message().stream())
-                .flatMap(message -> message.content().stream())
+                .flatMap(message -> message.contentOrThrow().stream())
                 .flatMap(content -> content.outputText().stream())
                 .flatMap(bookList -> bookList.books.stream())
                 .forEach(book -> System.out.println(" - " + book));

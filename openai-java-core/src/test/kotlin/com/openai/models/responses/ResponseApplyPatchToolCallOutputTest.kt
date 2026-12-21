@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseApplyPatchToolCallOutputTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseApplyPatchToolCallOutput =
             ResponseApplyPatchToolCallOutput.builder()
                 .id("id")
@@ -21,28 +21,16 @@ internal class ResponseApplyPatchToolCallOutputTest {
                 .output("output")
                 .build()
 
-        assertThat(responseApplyPatchToolCallOutput.id()).isEqualTo("id")
-        assertThat(responseApplyPatchToolCallOutput.callId()).isEqualTo("call_id")
+        assertThat(responseApplyPatchToolCallOutput.id()).contains("id")
+        assertThat(responseApplyPatchToolCallOutput.callId()).contains("call_id")
         assertThat(responseApplyPatchToolCallOutput.status())
-            .isEqualTo(ResponseApplyPatchToolCallOutput.Status.COMPLETED)
+            .contains(ResponseApplyPatchToolCallOutput.Status.COMPLETED)
         assertThat(responseApplyPatchToolCallOutput.caller())
             .contains(ResponseApplyPatchToolCallOutput.Caller.ofDirect())
         assertThat(responseApplyPatchToolCallOutput.createdBy()).contains("created_by")
         assertThat(responseApplyPatchToolCallOutput.output()).contains("output")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseApplyPatchToolCallOutput =
-            ResponseApplyPatchToolCallOutput.builder()
-                .id("id")
-                .callId("call_id")
-                .status(ResponseApplyPatchToolCallOutput.Status.COMPLETED)
-                .callerDirect()
-                .createdBy("created_by")
-                .output("output")
-                .build()
 
         val roundtrippedResponseApplyPatchToolCallOutput =
             jsonMapper.readValue(

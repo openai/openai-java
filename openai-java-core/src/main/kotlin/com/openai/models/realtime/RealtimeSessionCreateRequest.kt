@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -22,6 +21,7 @@ import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.allMaxBy
 import com.openai.core.checkKnown
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
@@ -98,51 +98,72 @@ private constructor(
     ) : this(
         type,
         audio,
-        include,
+        include.map { it.toImmutable() },
         instructions,
         maxOutputTokens,
         model,
-        outputModalities,
+        outputModalities.map { it.toImmutable() },
         parallelToolCalls,
         prompt,
         reasoning,
         toolChoice,
-        tools,
+        tools.map { it.toImmutable() },
         tracing,
         truncation,
         mutableMapOf(),
     )
 
     /**
-     * The type of session to create. Always `realtime` for the Realtime API.
+     * The type of session to create. Always `realtime` for the Realtime API. The schema requires
+     * this property. Returns empty if the JSON property is missing or null.
      *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("realtime")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("realtime")) ->
+                throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
 
     /**
-     * Configuration for input and output audio.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun audio(): Optional<RealtimeAudioConfig> = audio.getOptional("audio")
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+    /**
+     * Configuration for input and output audio. Returns empty if the JSON property is missing or
+     * null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun audio(): java.util.Optional<RealtimeAudioConfig> = audio.getOptional("audio")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun audioOrThrow(): RealtimeAudioConfig = audio.getRequired("audio")
 
     /**
      * Additional fields to include in server outputs.
      *
-     * `item.input_audio_transcription.logprobs`: Include logprobs for input audio transcription.
+     * `item.input_audio_transcription.logprobs`: Include logprobs for input audio transcription on
+     * supported models. Omit this option with `gpt-live-transcribe`. Returns empty if the JSON
+     * property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun include(): Optional<List<Include>> = include.getOptional("include")
+    fun include(): java.util.Optional<List<Include>> = include.getOptional("include")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun includeOrThrow(): List<Include> = include.getRequired("include")
 
     /**
      * The default system instructions (i.e. system message) prepended to model calls. This field
@@ -153,87 +174,134 @@ private constructor(
      * model, but they provide guidance to the model on the desired behavior.
      *
      * Note that the server sets default instructions which will be used if this field is not set
-     * and are visible in the `session.created` event at the start of the session.
+     * and are visible in the `session.created` event at the start of the session. Returns empty if
+     * the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun instructions(): Optional<String> = instructions.getOptional("instructions")
+    fun instructions(): java.util.Optional<String> = instructions.getOptional("instructions")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun instructionsOrThrow(): String = instructions.getRequired("instructions")
 
     /**
      * Maximum number of output tokens for a single assistant response, inclusive of tool calls.
      * Provide an integer between 1 and 4096 to limit output tokens, or `inf` for the maximum
-     * available tokens for a given model. Defaults to `inf`.
+     * available tokens for a given model. Defaults to `inf`. Returns empty if the JSON property is
+     * missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun maxOutputTokens(): Optional<MaxOutputTokens> =
+    fun maxOutputTokens(): java.util.Optional<MaxOutputTokens> =
         maxOutputTokens.getOptional("max_output_tokens")
 
     /**
-     * The Realtime model used for this session.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun model(): Optional<Model> = model.getOptional("model")
+    fun maxOutputTokensOrThrow(): MaxOutputTokens = maxOutputTokens.getRequired("max_output_tokens")
+
+    /**
+     * The Realtime model used for this session. Returns empty if the JSON property is missing or
+     * null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun model(): java.util.Optional<Model> = model.getOptional("model")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun modelOrThrow(): Model = model.getRequired("model")
 
     /**
      * The set of modalities the model can respond with. It defaults to `["audio"]`, indicating that
      * the model will respond with audio plus a transcript. `["text"]` can be used to make the model
      * respond with text only. It is not possible to request both `text` and `audio` at the same
-     * time.
+     * time. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun outputModalities(): Optional<List<OutputModality>> =
+    fun outputModalities(): java.util.Optional<List<OutputModality>> =
         outputModalities.getOptional("output_modalities")
 
     /**
-     * Whether the model may call multiple tools in parallel. Only supported by reasoning Realtime
-     * models such as `gpt-realtime-2`.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun parallelToolCalls(): Optional<Boolean> =
+    fun outputModalitiesOrThrow(): List<OutputModality> =
+        outputModalities.getRequired("output_modalities")
+
+    /**
+     * Whether the model may call multiple tools in parallel. Only supported by reasoning Realtime
+     * models such as `gpt-realtime-2.1`. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun parallelToolCalls(): java.util.Optional<Boolean> =
         parallelToolCalls.getOptional("parallel_tool_calls")
 
     /**
-     * Reference to a prompt template and its variables.
-     * [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun prompt(): Optional<ResponsePrompt> = prompt.getOptional("prompt")
+    fun parallelToolCallsOrThrow(): Boolean = parallelToolCalls.getRequired("parallel_tool_calls")
 
     /**
-     * Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
+     * Reference to a prompt template and its variables.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * This field is deprecated in favor of
+     * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+     * OpenAI scheduled the shutdown of saved prompts for November 30, 2026. Returns empty if the
+     * JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun reasoning(): Optional<RealtimeReasoning> = reasoning.getOptional("reasoning")
+    @Deprecated("deprecated")
+    fun prompt(): java.util.Optional<ResponsePrompt> = prompt.getOptional("prompt")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    @Deprecated("deprecated") fun promptOrThrow(): ResponsePrompt = prompt.getRequired("prompt")
+
+    /**
+     * Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`. Returns empty
+     * if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun reasoning(): java.util.Optional<RealtimeReasoning> = reasoning.getOptional("reasoning")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun reasoningOrThrow(): RealtimeReasoning = reasoning.getRequired("reasoning")
 
     /**
      * How the model chooses tools. Provide one of the string modes or force a specific function/MCP
-     * tool.
+     * tool. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun toolChoice(): Optional<RealtimeToolChoiceConfig> = toolChoice.getOptional("tool_choice")
+    fun toolChoice(): java.util.Optional<RealtimeToolChoiceConfig> =
+        toolChoice.getOptional("tool_choice")
 
     /**
-     * Tools available to the model.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun tools(): Optional<List<RealtimeToolsConfigUnion>> = tools.getOptional("tools")
+    fun toolChoiceOrThrow(): RealtimeToolChoiceConfig = toolChoice.getRequired("tool_choice")
+
+    /**
+     * Tools available to the model. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun tools(): java.util.Optional<List<RealtimeToolsConfigUnion>> = tools.getOptional("tools")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun toolsOrThrow(): List<RealtimeToolsConfigUnion> = tools.getRequired("tools")
 
     /**
      * Realtime API can write session traces to the
@@ -241,12 +309,16 @@ private constructor(
      * tracing. Once tracing is enabled for a session, the configuration cannot be modified.
      *
      * `auto` will create a trace for the session with default values for the workflow name, group
-     * id, and metadata.
+     * id, and metadata. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun tracing(): Optional<RealtimeTracingConfig> = tracing.getOptional("tracing")
+    fun tracing(): java.util.Optional<RealtimeTracingConfig> = tracing.getOptional("tracing")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun tracingOrThrow(): RealtimeTracingConfig = tracing.getRequired("tracing")
 
     /**
      * When the number of tokens in a conversation exceeds the model's input token limit, the
@@ -263,12 +335,17 @@ private constructor(
      * will reduce the need for future truncations and thus improve the cache rate.
      *
      * Truncation can be disabled entirely, which means the server will never truncate but would
-     * instead return an error if the conversation exceeds the model's input token limit.
+     * instead return an error if the conversation exceeds the model's input token limit. Returns
+     * empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun truncation(): Optional<RealtimeTruncation> = truncation.getOptional("truncation")
+    fun truncation(): java.util.Optional<RealtimeTruncation> = truncation.getOptional("truncation")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun truncationOrThrow(): RealtimeTruncation = truncation.getRequired("truncation")
 
     /**
      * Returns the raw JSON value of [audio].
@@ -334,7 +411,10 @@ private constructor(
      *
      * Unlike [prompt], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("prompt") @ExcludeMissing fun _prompt(): JsonField<ResponsePrompt> = prompt
+    @Deprecated("deprecated")
+    @JsonProperty("prompt")
+    @ExcludeMissing
+    fun _prompt(): JsonField<ResponsePrompt> = prompt
 
     /**
      * Returns the raw JSON value of [reasoning].
@@ -386,10 +466,40 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "type" to this.type,
+            "audio" to this.audio,
+            "include" to this.include,
+            "instructions" to this.instructions,
+            "max_output_tokens" to this.maxOutputTokens,
+            "model" to this.model,
+            "output_modalities" to this.outputModalities,
+            "parallel_tool_calls" to this.parallelToolCalls,
+            "prompt" to this.prompt,
+            "reasoning" to this.reasoning,
+            "tool_choice" to this.toolChoice,
+            "tools" to this.tools,
+            "tracing" to this.tracing,
+            "truncation" to this.truncation,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -469,8 +579,8 @@ private constructor(
         /**
          * Additional fields to include in server outputs.
          *
-         * `item.input_audio_transcription.logprobs`: Include logprobs for input audio
-         * transcription.
+         * `item.input_audio_transcription.logprobs`: Include logprobs for input audio transcription
+         * on supported models. Omit this option with `gpt-live-transcribe`.
          */
         fun include(include: List<Include>) = include(JsonField.of(include))
 
@@ -598,7 +708,7 @@ private constructor(
 
         /**
          * Whether the model may call multiple tools in parallel. Only supported by reasoning
-         * Realtime models such as `gpt-realtime-2`.
+         * Realtime models such as `gpt-realtime-2.1`.
          */
         fun parallelToolCalls(parallelToolCalls: Boolean) =
             parallelToolCalls(JsonField.of(parallelToolCalls))
@@ -616,11 +726,16 @@ private constructor(
 
         /**
          * Reference to a prompt template and its variables.
-         * [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+         *
+         * This field is deprecated in favor of
+         * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+         * OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
          */
+        @Deprecated("deprecated")
         fun prompt(prompt: ResponsePrompt?) = prompt(JsonField.ofNullable(prompt))
 
         /** Alias for calling [Builder.prompt] with `prompt.orElse(null)`. */
+        @Deprecated("deprecated")
         fun prompt(prompt: Optional<ResponsePrompt>) = prompt(prompt.getOrNull())
 
         /**
@@ -630,9 +745,10 @@ private constructor(
          * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
+        @Deprecated("deprecated")
         fun prompt(prompt: JsonField<ResponsePrompt>) = apply { this.prompt = prompt }
 
-        /** Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`. */
+        /** Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`. */
         fun reasoning(reasoning: RealtimeReasoning) = reasoning(JsonField.of(reasoning))
 
         /**
@@ -861,11 +977,7 @@ private constructor(
             return@apply
         }
 
-        _type().let {
-            if (it != JsonValue.from("realtime")) {
-                throw OpenAIInvalidDataException("'type' is invalid, received $it")
-            }
-        }
+        typeOrThrow()
         audio().ifPresent { it.validate() }
         include().ifPresent { it.forEach { it.validate() } }
         instructions()
@@ -1172,10 +1284,14 @@ private constructor(
                 return true
             }
 
-            return other is MaxOutputTokens && integer == other.integer && inf == other.inf
+            return other is MaxOutputTokens &&
+                integer == other.integer &&
+                inf == other.inf &&
+                (integer != null || inf != null || _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(integer, inf)
+        override fun hashCode(): Int =
+            if (integer == null && inf == null) Objects.hash(_json) else Objects.hash(integer, inf)
 
         override fun toString(): String =
             when {
@@ -1198,9 +1314,9 @@ private constructor(
          */
         interface Visitor<out T> {
 
-            fun visitInteger(integer: Long): T
+            fun visitInteger(integer: Long): T = unknown(JsonValue.from(integer))
 
-            fun visitInf(inf: JsonValue): T
+            fun visitInf(inf: JsonValue): T = unknown(JsonValue.from(inf))
 
             /**
              * Maps an unknown variant of [MaxOutputTokens] to a value of type [T].
@@ -1209,6 +1325,8 @@ private constructor(
              * deserialized from data that doesn't match any known variant. For example, if the SDK
              * is on an older version than the API, then the API may respond with new variants that
              * the SDK is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -1224,10 +1342,10 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { MaxOutputTokens(inf = it, _json = json) }
                                 ?.takeIf { it.isValid() },
-                            tryDeserialize(node, jacksonTypeRef<Long>())?.let {
+                            tryDeserialize(node, Long::class.javaObjectType)?.let {
                                 MaxOutputTokens(integer = it, _json = json)
                             },
                         )
@@ -1279,72 +1397,173 @@ private constructor(
 
         companion object {
 
-            @JvmField val GPT_REALTIME = of("gpt-realtime")
+            @Deprecated(
+                "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_REALTIME = of("gpt-realtime")
 
             @JvmField val GPT_REALTIME_1_5 = of("gpt-realtime-1.5")
 
-            @JvmField val GPT_REALTIME_2 = of("gpt-realtime-2")
+            @Deprecated(
+                "Announced shutdown date: 2027-06-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_REALTIME_2 = of("gpt-realtime-2")
 
             @JvmField val GPT_REALTIME_2_1 = of("gpt-realtime-2.1")
 
             @JvmField val GPT_REALTIME_2_1_MINI = of("gpt-realtime-2.1-mini")
 
-            @JvmField val GPT_REALTIME_2025_08_28 = of("gpt-realtime-2025-08-28")
+            @Deprecated(
+                "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_REALTIME_2025_08_28 = of("gpt-realtime-2025-08-28")
 
-            @JvmField val GPT_4O_REALTIME_PREVIEW = of("gpt-4o-realtime-preview")
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_4O_REALTIME_PREVIEW = of("gpt-4o-realtime-preview")
 
+            @Deprecated(
+                "Announced shutdown date: 2025-10-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             @JvmField
             val GPT_4O_REALTIME_PREVIEW_2024_10_01 = of("gpt-4o-realtime-preview-2024-10-01")
 
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             @JvmField
             val GPT_4O_REALTIME_PREVIEW_2024_12_17 = of("gpt-4o-realtime-preview-2024-12-17")
 
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             @JvmField
             val GPT_4O_REALTIME_PREVIEW_2025_06_03 = of("gpt-4o-realtime-preview-2025-06-03")
 
-            @JvmField val GPT_4O_MINI_REALTIME_PREVIEW = of("gpt-4o-mini-realtime-preview")
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_4O_MINI_REALTIME_PREVIEW = of("gpt-4o-mini-realtime-preview")
 
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             @JvmField
             val GPT_4O_MINI_REALTIME_PREVIEW_2024_12_17 =
                 of("gpt-4o-mini-realtime-preview-2024-12-17")
 
-            @JvmField val GPT_REALTIME_MINI = of("gpt-realtime-mini")
+            @Deprecated(
+                "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_REALTIME_MINI = of("gpt-realtime-mini")
 
-            @JvmField val GPT_REALTIME_MINI_2025_10_06 = of("gpt-realtime-mini-2025-10-06")
+            @Deprecated(
+                "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_REALTIME_MINI_2025_10_06 = of("gpt-realtime-mini-2025-10-06")
 
-            @JvmField val GPT_REALTIME_MINI_2025_12_15 = of("gpt-realtime-mini-2025-12-15")
+            @Deprecated(
+                "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_REALTIME_MINI_2025_12_15 = of("gpt-realtime-mini-2025-12-15")
 
             @JvmField val GPT_AUDIO_1_5 = of("gpt-audio-1.5")
 
-            @JvmField val GPT_AUDIO_MINI = of("gpt-audio-mini")
+            @Deprecated(
+                "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_AUDIO_MINI = of("gpt-audio-mini")
 
-            @JvmField val GPT_AUDIO_MINI_2025_10_06 = of("gpt-audio-mini-2025-10-06")
+            @Deprecated(
+                "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_AUDIO_MINI_2025_10_06 = of("gpt-audio-mini-2025-10-06")
 
-            @JvmField val GPT_AUDIO_MINI_2025_12_15 = of("gpt-audio-mini-2025-12-15")
+            @Deprecated(
+                "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_AUDIO_MINI_2025_12_15 = of("gpt-audio-mini-2025-12-15")
 
             @JvmStatic fun of(value: String) = Model(JsonField.of(value))
         }
 
         /** An enum containing [Model]'s known values. */
         enum class Known {
+            @Deprecated(
+                "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_REALTIME,
             GPT_REALTIME_1_5,
+            @Deprecated(
+                "Announced shutdown date: 2027-06-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_REALTIME_2,
             GPT_REALTIME_2_1,
             GPT_REALTIME_2_1_MINI,
+            @Deprecated(
+                "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_REALTIME_2025_08_28,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW,
+            @Deprecated(
+                "Announced shutdown date: 2025-10-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW_2024_10_01,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW_2024_12_17,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW_2025_06_03,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_MINI_REALTIME_PREVIEW,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_MINI_REALTIME_PREVIEW_2024_12_17,
+            @Deprecated(
+                "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_REALTIME_MINI,
+            @Deprecated(
+                "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_REALTIME_MINI_2025_10_06,
+            @Deprecated(
+                "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_REALTIME_MINI_2025_12_15,
             GPT_AUDIO_1_5,
+            @Deprecated(
+                "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_AUDIO_MINI,
+            @Deprecated(
+                "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_AUDIO_MINI_2025_10_06,
+            @Deprecated(
+                "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_AUDIO_MINI_2025_12_15,
         }
 
@@ -1358,24 +1577,69 @@ private constructor(
          * - It was constructed with an arbitrary value using the [of] method.
          */
         enum class Value {
+            @Deprecated(
+                "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_REALTIME,
             GPT_REALTIME_1_5,
+            @Deprecated(
+                "Announced shutdown date: 2027-06-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_REALTIME_2,
             GPT_REALTIME_2_1,
             GPT_REALTIME_2_1_MINI,
+            @Deprecated(
+                "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_REALTIME_2025_08_28,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW,
+            @Deprecated(
+                "Announced shutdown date: 2025-10-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW_2024_10_01,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW_2024_12_17,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_REALTIME_PREVIEW_2025_06_03,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_MINI_REALTIME_PREVIEW,
+            @Deprecated(
+                "Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_MINI_REALTIME_PREVIEW_2024_12_17,
+            @Deprecated(
+                "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_REALTIME_MINI,
+            @Deprecated(
+                "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_REALTIME_MINI_2025_10_06,
+            @Deprecated(
+                "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_REALTIME_MINI_2025_12_15,
             GPT_AUDIO_1_5,
+            @Deprecated(
+                "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_AUDIO_MINI,
+            @Deprecated(
+                "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_AUDIO_MINI_2025_10_06,
+            @Deprecated(
+                "Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_AUDIO_MINI_2025_12_15,
             /** An enum member indicating that [Model] was instantiated with an unknown value. */
             _UNKNOWN,

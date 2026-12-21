@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseImageGenCallCompletedEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseImageGenCallCompletedEvent =
             BetaResponseImageGenCallCompletedEvent.builder()
                 .itemId("item_id")
@@ -23,31 +23,17 @@ internal class BetaResponseImageGenCallCompletedEventTest {
                 )
                 .build()
 
-        assertThat(betaResponseImageGenCallCompletedEvent.itemId()).isEqualTo("item_id")
-        assertThat(betaResponseImageGenCallCompletedEvent.outputIndex()).isEqualTo(0L)
-        assertThat(betaResponseImageGenCallCompletedEvent.sequenceNumber()).isEqualTo(0L)
+        assertThat(betaResponseImageGenCallCompletedEvent.itemId()).contains("item_id")
+        assertThat(betaResponseImageGenCallCompletedEvent.outputIndex()).contains(0L)
+        assertThat(betaResponseImageGenCallCompletedEvent.sequenceNumber()).contains(0L)
         assertThat(betaResponseImageGenCallCompletedEvent.agent())
             .contains(
                 BetaResponseImageGenCallCompletedEvent.Agent.builder()
                     .agentName("agent_name")
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseImageGenCallCompletedEvent =
-            BetaResponseImageGenCallCompletedEvent.builder()
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .agent(
-                    BetaResponseImageGenCallCompletedEvent.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .build()
 
         val roundtrippedBetaResponseImageGenCallCompletedEvent =
             jsonMapper.readValue(

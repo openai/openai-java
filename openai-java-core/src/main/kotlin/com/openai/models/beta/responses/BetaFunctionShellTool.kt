@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -21,6 +20,7 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkKnown
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
@@ -48,35 +48,59 @@ private constructor(
         @JsonProperty("environment")
         @ExcludeMissing
         environment: JsonField<Environment> = JsonMissing.of(),
-    ) : this(type, allowedCallers, environment, mutableMapOf())
+    ) : this(type, allowedCallers.map { it.toImmutable() }, environment, mutableMapOf())
 
     /**
-     * The type of the shell tool. Always `shell`.
+     * The type of the shell tool. Always `shell`. The schema requires this property. Returns empty
+     * if the JSON property is missing or null.
      *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("shell")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("shell")) ->
+                throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
 
     /**
-     * The tool invocation context(s).
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun allowedCallers(): Optional<List<AllowedCaller>> =
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+    /**
+     * The tool invocation context(s). Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun allowedCallers(): java.util.Optional<List<AllowedCaller>> =
         allowedCallers.getOptional("allowed_callers")
 
     /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun environment(): Optional<Environment> = environment.getOptional("environment")
+    fun allowedCallersOrThrow(): List<AllowedCaller> = allowedCallers.getRequired("allowed_callers")
+
+    /**
+     * Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun environment(): java.util.Optional<Environment> =
+        if (environment.asUnknown().isPresent && !environment.isMissing() && !environment.isNull())
+            throw OpenAIInvalidDataException("`environment` is invalid, received [REDACTED]")
+        else environment.getOptional("environment")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun environmentOrThrow(): Environment =
+        environment().orElseGet { environment.getRequired("environment") }
 
     /**
      * Returns the raw JSON value of [allowedCallers].
@@ -101,10 +125,29 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "type" to this.type,
+            "allowed_callers" to this.allowedCallers,
+            "environment" to this.environment,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -263,11 +306,7 @@ private constructor(
             return@apply
         }
 
-        _type().let {
-            if (it != JsonValue.from("shell")) {
-                throw OpenAIInvalidDataException("'type' is invalid, received $it")
-            }
-        }
+        typeOrThrow()
         allowedCallers().ifPresent { it.forEach { it.validate() } }
         environment().ifPresent { it.validate() }
         validated = true
@@ -515,23 +554,12 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitContainerAuto(containerAuto: BetaContainerAuto) {
-                        containerAuto.validate()
-                    }
-
-                    override fun visitLocal(local: BetaLocalEnvironment) {
-                        local.validate()
-                    }
-
-                    override fun visitContainerReference(
-                        containerReference: BetaContainerReference
-                    ) {
-                        containerReference.validate()
-                    }
-                }
-            )
+            when {
+                containerAuto != null -> containerAuto.validate()
+                local != null -> local.validate()
+                containerReference != null -> containerReference.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Environment")
+            }
             validated = true
         }
 
@@ -551,20 +579,12 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitContainerAuto(containerAuto: BetaContainerAuto) =
-                        containerAuto.validity()
-
-                    override fun visitLocal(local: BetaLocalEnvironment) = local.validity()
-
-                    override fun visitContainerReference(
-                        containerReference: BetaContainerReference
-                    ) = containerReference.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                containerAuto != null -> containerAuto.validity()
+                local != null -> local.validity()
+                containerReference != null -> containerReference.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -574,17 +594,24 @@ private constructor(
             return other is Environment &&
                 containerAuto == other.containerAuto &&
                 local == other.local &&
-                containerReference == other.containerReference
+                containerReference == other.containerReference &&
+                (containerAuto != null ||
+                    local != null ||
+                    containerReference != null ||
+                    _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(containerAuto, local, containerReference)
+        override fun hashCode(): Int =
+            if (containerAuto == null && local == null && containerReference == null)
+                Objects.hash(_json)
+            else Objects.hash(containerAuto, local, containerReference)
 
         override fun toString(): String =
             when {
                 containerAuto != null -> "Environment{containerAuto=$containerAuto}"
                 local != null -> "Environment{local=$local}"
                 containerReference != null -> "Environment{containerReference=$containerReference}"
-                _json != null -> "Environment{_unknown=$_json}"
+                _json != null -> "Environment{_unknown=<redacted>}"
                 else -> throw IllegalStateException("Invalid Environment")
             }
 
@@ -607,11 +634,13 @@ private constructor(
          */
         interface Visitor<out T> {
 
-            fun visitContainerAuto(containerAuto: BetaContainerAuto): T
+            fun visitContainerAuto(containerAuto: BetaContainerAuto): T =
+                unknown(JsonValue.from(containerAuto))
 
-            fun visitLocal(local: BetaLocalEnvironment): T
+            fun visitLocal(local: BetaLocalEnvironment): T = unknown(JsonValue.from(local))
 
-            fun visitContainerReference(containerReference: BetaContainerReference): T
+            fun visitContainerReference(containerReference: BetaContainerReference): T =
+                unknown(JsonValue.from(containerReference))
 
             /**
              * Maps an unknown variant of [Environment] to a value of type [T].
@@ -620,6 +649,8 @@ private constructor(
              * from data that doesn't match any known variant. For example, if the SDK is on an
              * older version than the API, then the API may respond with new variants that the SDK
              * is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -636,19 +667,19 @@ private constructor(
 
                 when (type) {
                     "container_auto" -> {
-                        return tryDeserialize(node, jacksonTypeRef<BetaContainerAuto>())?.let {
+                        return tryDeserialize(node, BetaContainerAuto::class.javaObjectType)?.let {
                             Environment(containerAuto = it, _json = json)
                         } ?: Environment(_json = json)
                     }
                     "local" -> {
-                        return tryDeserialize(node, jacksonTypeRef<BetaLocalEnvironment>())?.let {
-                            Environment(local = it, _json = json)
-                        } ?: Environment(_json = json)
+                        return tryDeserialize(node, BetaLocalEnvironment::class.javaObjectType)
+                            ?.let { Environment(local = it, _json = json) }
+                            ?: Environment(_json = json)
                     }
                     "container_reference" -> {
-                        return tryDeserialize(node, jacksonTypeRef<BetaContainerReference>())?.let {
-                            Environment(containerReference = it, _json = json)
-                        } ?: Environment(_json = json)
+                        return tryDeserialize(node, BetaContainerReference::class.javaObjectType)
+                            ?.let { Environment(containerReference = it, _json = json) }
+                            ?: Environment(_json = json)
                     }
                 }
 
@@ -693,6 +724,14 @@ private constructor(
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "BetaFunctionShellTool{type=$type, allowedCallers=$allowedCallers, environment=$environment, additionalProperties=$additionalProperties}"
+    override fun toString(): String {
+
+        val environmentDiagnostic =
+            if (environment is JsonValue) "[REDACTED]" else environment.toString()
+        val diagnosticProperties =
+            additionalProperties.mapValues { (key, value) ->
+                if (key == "environment") JsonValue.from("[REDACTED]") else value
+            }
+        return "BetaFunctionShellTool{type=$type, allowedCallers=$allowedCallers, environment=$environmentDiagnostic, additionalProperties=$diagnosticProperties}"
+    }
 }

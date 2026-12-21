@@ -10,8 +10,10 @@ import com.openai.core.Enum
 import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
+import com.openai.core.JsonNull
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
 import java.util.Objects
@@ -34,20 +36,30 @@ private constructor(
     ) : this(effort, summary, mutableMapOf())
 
     /**
-     * The requested reasoning effort, or `null` when the model selects its own default.
+     * The requested reasoning effort, or `null` when the model selects its own default. The schema
+     * requires this property. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun effort(): Optional<Effort> = effort.getOptional("effort")
+    fun effort(): java.util.Optional<Effort> = effort.getOptional("effort")
 
     /**
-     * The requested reasoning summary format, or `null` when summaries are disabled.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun summary(): Optional<Summary> = summary.getOptional("summary")
+    fun effortOrThrow(): Effort = effort.getRequired("effort")
+
+    /**
+     * The requested reasoning summary format, or `null` when summaries are disabled. The schema
+     * requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun summary(): java.util.Optional<Summary> = summary.getOptional("summary")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun summaryOrThrow(): Summary = summary.getRequired("summary")
 
     /**
      * Returns the raw JSON value of [effort].
@@ -68,32 +80,42 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "effort" to this.effort,
+            "summary" to this.summary,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
-        /**
-         * Returns a mutable builder for constructing an instance of [AgentReasoning].
-         *
-         * The following fields are required:
-         * ```java
-         * .effort()
-         * .summary()
-         * ```
-         */
+        /** Returns a mutable builder for constructing an instance of [AgentReasoning]. */
         @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [AgentReasoning]. */
     class Builder internal constructor() {
 
-        private var effort: JsonField<Effort>? = null
-        private var summary: JsonField<Summary>? = null
+        private var effort: JsonField<Effort>? = JsonNull.of()
+        private var summary: JsonField<Summary>? = JsonNull.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -154,14 +176,6 @@ private constructor(
          * Returns an immutable instance of [AgentReasoning].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
-         *
-         * The following fields are required:
-         * ```java
-         * .effort()
-         * .summary()
-         * ```
-         *
-         * @throws IllegalStateException if any required field is unset.
          */
         fun build(): AgentReasoning =
             AgentReasoning(

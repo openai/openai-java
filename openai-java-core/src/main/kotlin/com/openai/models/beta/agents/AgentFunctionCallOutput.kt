@@ -139,10 +139,13 @@ private constructor(
 
         return other is AgentFunctionCallOutput &&
             string == other.string &&
-            inputContents == other.inputContents
+            inputContents == other.inputContents &&
+            (string != null || inputContents != null || _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(string, inputContents)
+    override fun hashCode(): Int =
+        if (string == null && inputContents == null) Objects.hash(_json)
+        else Objects.hash(string, inputContents)
 
     override fun toString(): String =
         when {
@@ -167,9 +170,10 @@ private constructor(
      */
     interface Visitor<out T> {
 
-        fun visitString(string: String): T
+        fun visitString(string: String): T = unknown(JsonValue.from(string))
 
-        fun visitInputContents(inputContents: List<InputContent>): T
+        fun visitInputContents(inputContents: List<InputContent>): T =
+            unknown(JsonValue.from(inputContents))
 
         /**
          * Maps an unknown variant of [AgentFunctionCallOutput] to a value of type [T].
@@ -178,6 +182,8 @@ private constructor(
          * deserialized from data that doesn't match any known variant. For example, if the SDK is
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -194,7 +200,7 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                        tryDeserialize(node, String::class.javaObjectType)?.let {
                             AgentFunctionCallOutput(string = it, _json = json)
                         },
                         tryDeserialize(node, jacksonTypeRef<List<InputContent>>())?.let {

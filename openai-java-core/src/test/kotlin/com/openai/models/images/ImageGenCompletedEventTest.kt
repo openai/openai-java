@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ImageGenCompletedEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val imageGenCompletedEvent =
             ImageGenCompletedEvent.builder()
                 .b64Json("b64_json")
@@ -32,19 +32,20 @@ internal class ImageGenCompletedEventTest {
                         .totalTokens(0L)
                         .build()
                 )
+                .model("model")
                 .safetyIdentifier("safety_identifier")
                 .build()
 
-        assertThat(imageGenCompletedEvent.b64Json()).isEqualTo("b64_json")
+        assertThat(imageGenCompletedEvent.b64Json()).contains("b64_json")
         assertThat(imageGenCompletedEvent.background())
-            .isEqualTo(ImageGenCompletedEvent.Background.TRANSPARENT)
-        assertThat(imageGenCompletedEvent.createdAt()).isEqualTo(0L)
+            .contains(ImageGenCompletedEvent.Background.TRANSPARENT)
+        assertThat(imageGenCompletedEvent.createdAt()).contains(0L)
         assertThat(imageGenCompletedEvent.outputFormat())
-            .isEqualTo(ImageGenCompletedEvent.OutputFormat.PNG)
-        assertThat(imageGenCompletedEvent.quality()).isEqualTo(ImageGenCompletedEvent.Quality.LOW)
-        assertThat(imageGenCompletedEvent.size()).isEqualTo(ImageGenCompletedEvent.Size._1024X1024)
+            .contains(ImageGenCompletedEvent.OutputFormat.PNG)
+        assertThat(imageGenCompletedEvent.quality()).contains(ImageGenCompletedEvent.Quality.LOW)
+        assertThat(imageGenCompletedEvent.size()).contains(ImageGenCompletedEvent.Size._1024X1024)
         assertThat(imageGenCompletedEvent.usage())
-            .isEqualTo(
+            .contains(
                 ImageGenCompletedEvent.Usage.builder()
                     .inputTokens(0L)
                     .inputTokensDetails(
@@ -57,35 +58,10 @@ internal class ImageGenCompletedEventTest {
                     .totalTokens(0L)
                     .build()
             )
+        assertThat(imageGenCompletedEvent.model()).contains("model")
         assertThat(imageGenCompletedEvent.safetyIdentifier()).contains("safety_identifier")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val imageGenCompletedEvent =
-            ImageGenCompletedEvent.builder()
-                .b64Json("b64_json")
-                .background(ImageGenCompletedEvent.Background.TRANSPARENT)
-                .createdAt(0L)
-                .outputFormat(ImageGenCompletedEvent.OutputFormat.PNG)
-                .quality(ImageGenCompletedEvent.Quality.LOW)
-                .size(ImageGenCompletedEvent.Size._1024X1024)
-                .usage(
-                    ImageGenCompletedEvent.Usage.builder()
-                        .inputTokens(0L)
-                        .inputTokensDetails(
-                            ImageGenCompletedEvent.Usage.InputTokensDetails.builder()
-                                .imageTokens(0L)
-                                .textTokens(0L)
-                                .build()
-                        )
-                        .outputTokens(0L)
-                        .totalTokens(0L)
-                        .build()
-                )
-                .safetyIdentifier("safety_identifier")
-                .build()
 
         val roundtrippedImageGenCompletedEvent =
             jsonMapper.readValue(

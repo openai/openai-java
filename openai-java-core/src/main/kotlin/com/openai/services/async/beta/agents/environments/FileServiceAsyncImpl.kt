@@ -49,14 +49,18 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): CompletableFuture<EnvironmentFile> =
         // post /agents/environments/{environment_id}/files
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: FileListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<FileListPageAsync> =
         // get /agents/environments/{environment_id}/files
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         FileServiceAsync.WithRawResponse {
@@ -72,9 +76,15 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
             )
 
         private val createHandler: Handler<EnvironmentFile> =
-            jsonHandler<EnvironmentFile>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, EnvironmentFile::class.javaObjectType)
 
         override fun create(
+            params: FileCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<EnvironmentFile>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: FileCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<EnvironmentFile>> {
@@ -111,9 +121,15 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val listHandler: Handler<FileListPageResponse> =
-            jsonHandler<FileListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FileListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: FileListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<FileListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: FileListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<FileListPageAsync>> {

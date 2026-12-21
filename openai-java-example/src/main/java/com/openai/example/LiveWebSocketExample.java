@@ -26,13 +26,14 @@ public final class LiveWebSocketExample {
             // Opening the transport does not start a Live session. Send the configuration explicitly.
             connection.send(ClientEvent.ofSessionStart(SessionStartEvent.builder()
                     .session(SessionConfig.builder()
-                            .model("gpt-live-1")
+                            .model("gpt-live-1.1")
                             .store(false)
                             .audio(SessionConfig.Audio.builder()
                                     .audioPcmFormat(AudioFormat.AudioPcm.Rate.of(24000L))
                                     .build())
                             .build())
                     .build()));
+            boolean closeSent = false;
             while (true) {
                 ServerEvent event = connection.receiveAsync().get(20, TimeUnit.SECONDS);
                 if (event.isErrorEvent()) {
@@ -49,7 +50,12 @@ public final class LiveWebSocketExample {
                     }
                     connection.send(ClientEvent.ofSessionClose(
                             SessionCloseEvent.builder().build()));
+                    closeSent = true;
                 } else if (event.isSessionClosed()) {
+                    if (!closeSent) {
+                        throw new IllegalStateException(
+                                "Live closed before the example sent its audio and close request.");
+                    }
                     System.out.println("Live session closed.");
                     break;
                 }

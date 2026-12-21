@@ -17,6 +17,7 @@ import com.openai.core.http.PhantomReachableClosingHttpClient
 import com.openai.core.http.PhantomReachableClosingHttpRequestAuthenticator
 import com.openai.core.http.QueryParams
 import com.openai.core.http.RetryingHttpClient
+import com.openai.core.http.TimedAuthentication
 import com.openai.core.http.WorkloadIdentityHttpClient
 import com.openai.credential.BearerTokenCredential
 import com.openai.credential.Credential
@@ -30,6 +31,7 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.ThreadFactory
 import java.util.concurrent.atomic.AtomicLong
+import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
 
 /** A class representing the SDK client configuration. */
@@ -130,6 +132,8 @@ private constructor(
      * Defaults to 2.
      */
     @get:JvmName("maxRetries") val maxRetries: Int,
+    @get:JvmSynthetic internal val onRetry: Consumer<in RetryEvent>?,
+    @get:JvmSynthetic internal val onCallFinished: Consumer<in CallFinishedEvent>?,
     /**
      * The level at which to log request and response information.
      *
@@ -212,14 +216,25 @@ private constructor(
             >()
         trackWebSocketLifetime(result)
         if (result.isCancelled) return result
+        val effectiveOptions = options.applyDefaults(RequestOptions.from(this))
+        val timed = TimedAuthentication.start(httpRequestAuthenticator, effectiveOptions)
+        val workloadAuth =
+            if (
+                httpRequestAuthenticator == null &&
+                    credential is WorkloadIdentityCredential &&
+                    !isSecurityHeaderRemoved("Authorization") &&
+                    request.headers.values("Authorization").isEmpty()
+            ) {
+                credential.getAuth()
+            } else null
         val authenticated =
             try {
                 when {
+                    timed != null -> timed.authenticateAsync(request)
                     httpRequestAuthenticator != null ->
                         httpRequestAuthenticator.authenticateAsync(request)
-                    credential is WorkloadIdentityCredential &&
-                        !isSecurityHeaderRemoved("Authorization") ->
-                        credential.getAuth().getTokenAsync().thenApply {
+                    workloadAuth != null ->
+                        workloadAuth.getTokenAsync().thenApply {
                             request
                                 .toBuilder()
                                 .replaceHeaders("Authorization", "Bearer $it")
@@ -250,7 +265,7 @@ private constructor(
                     val pending =
                         transport.connectWebSocket(
                             prepared,
-                            options.applyDefaults(RequestOptions.from(this)),
+                            timed?.remainingOptions() ?: effectiveOptions,
                             maxMessageBytes,
                             listener,
                         )
@@ -259,17 +274,13 @@ private constructor(
                     pending.whenComplete { connection, error ->
                         if (error != null) {
                             if (
-                                httpRequestAuthenticator == null &&
-                                    credential is WorkloadIdentityCredential &&
-                                    !isSecurityHeaderRemoved("Authorization") &&
+                                workloadAuth != null &&
                                     error is com.openai.core.http.WebSocketHandshakeException &&
                                     error.statusCode == 401
                             ) {
-                                credential
-                                    .getAuth()
-                                    .invalidateToken(
-                                        prepared.headers.values("Authorization").singleOrNull()
-                                    )
+                                workloadAuth.invalidateToken(
+                                    prepared.headers.values("Authorization").singleOrNull()
+                                )
                             }
                             result.completeExceptionally(error)
                         } else if (!result.complete(connection)) connection.close()
@@ -332,6 +343,8 @@ private constructor(
         private var responseValidation: Boolean = false
         private var timeout: Timeout = Timeout.default()
         private var maxRetries: Int = 2
+        private var onRetry: Consumer<in RetryEvent>? = null
+        private var onCallFinished: Consumer<in CallFinishedEvent>? = null
         private var logLevel: LogLevel = LogLevel.fromEnv()
         private var apiKey: String? = null
         private var credential: Credential? = null
@@ -367,6 +380,8 @@ private constructor(
             responseValidation = clientOptions.responseValidation
             timeout = clientOptions.timeout
             maxRetries = clientOptions.maxRetries
+            onRetry = clientOptions.onRetry
+            onCallFinished = clientOptions.onCallFinished
             logLevel = clientOptions.logLevel
             apiKey = clientOptions.apiKey
             adminApiKey = clientOptions.adminApiKey
@@ -403,7 +418,7 @@ private constructor(
         fun httpRequestAuthenticator(httpRequestAuthenticator: HttpRequestAuthenticator?) = apply {
             this.httpRequestAuthenticator =
                 if (httpRequestAuthenticator == null) null
-                else PhantomReachableClosingHttpRequestAuthenticator(httpRequestAuthenticator)
+                else PhantomReachableClosingHttpRequestAuthenticator.wrap(httpRequestAuthenticator)
         }
 
         /**
@@ -475,11 +490,15 @@ private constructor(
         fun baseUrl(baseUrl: Optional<String>) = baseUrl(baseUrl.getOrNull())
 
         /**
-         * Selects an OpenAI endpoint for request-scoped data and compute residency.
+         * Selects an OpenAI API endpoint by region.
          *
          * Cannot be combined with [baseUrl] on the same builder or with third-party provider
          * configuration. An inherited or environment-derived URL may be replaced. A null value
-         * leaves the endpoint unchanged. Availability is determined by the API.
+         * leaves the endpoint unchanged.
+         *
+         * Regional storage and processing depend on project configuration and support for the
+         * selected region, model, and API feature. See the
+         * [data residency guide](https://developers.openai.com/api/docs/guides/your-data#data-residency).
          */
         fun dataResidency(dataResidency: DataResidency?) = apply {
             if (dataResidency != null) {
@@ -553,6 +572,17 @@ private constructor(
          * Defaults to 2.
          */
         fun maxRetries(maxRetries: Int) = apply { this.maxRetries = maxRetries }
+
+        /** Called before each SDK retry wait. Pass null to disable. */
+        fun onRetry(callback: Consumer<in RetryEvent>?) = apply { this.onRetry = callback }
+
+        /**
+         * Called once after parsing, failure, cancellation or response handoff. Pass null to
+         * disable.
+         */
+        fun onCallFinished(callback: Consumer<in CallFinishedEvent>?) = apply {
+            this.onCallFinished = callback
+        }
 
         /**
          * The level at which to log request and response information.
@@ -962,6 +992,8 @@ private constructor(
                 responseValidation,
                 timeout,
                 maxRetries,
+                onRetry,
+                onCallFinished,
                 logLevel,
                 apiKey,
                 adminApiKey,

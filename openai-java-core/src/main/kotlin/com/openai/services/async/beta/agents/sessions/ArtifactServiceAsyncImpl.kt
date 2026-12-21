@@ -52,28 +52,36 @@ class ArtifactServiceAsyncImpl internal constructor(private val clientOptions: C
         requestOptions: RequestOptions,
     ): CompletableFuture<SessionArtifact> =
         // get /agents/sessions/{session_id}/artifacts/{artifact_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: ArtifactListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ArtifactListPageAsync> =
         // get /agents/sessions/{session_id}/artifacts
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: ArtifactDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<SessionArtifactDeleted> =
         // delete /agents/sessions/{session_id}/artifacts/{artifact_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun content(
         params: ArtifactContentParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<HttpResponse> =
         // get /agents/sessions/{session_id}/artifacts/{artifact_id}/content
-        withRawResponse().content(params, requestOptions)
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().content(params, requestOptions)
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ArtifactServiceAsync.WithRawResponse {
@@ -89,9 +97,15 @@ class ArtifactServiceAsyncImpl internal constructor(private val clientOptions: C
             )
 
         private val retrieveHandler: Handler<SessionArtifact> =
-            jsonHandler<SessionArtifact>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SessionArtifact::class.javaObjectType)
 
         override fun retrieve(
+            params: ArtifactRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<SessionArtifact>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ArtifactRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<SessionArtifact>> {
@@ -133,9 +147,15 @@ class ArtifactServiceAsyncImpl internal constructor(private val clientOptions: C
         }
 
         private val listHandler: Handler<ArtifactListPageResponse> =
-            jsonHandler<ArtifactListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ArtifactListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: ArtifactListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ArtifactListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ArtifactListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ArtifactListPageAsync>> {
@@ -179,9 +199,15 @@ class ArtifactServiceAsyncImpl internal constructor(private val clientOptions: C
         }
 
         private val deleteHandler: Handler<SessionArtifactDeleted> =
-            jsonHandler<SessionArtifactDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SessionArtifactDeleted::class.javaObjectType)
 
         override fun delete(
+            params: ArtifactDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<SessionArtifactDeleted>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: ArtifactDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<SessionArtifactDeleted>> {
@@ -224,6 +250,12 @@ class ArtifactServiceAsyncImpl internal constructor(private val clientOptions: C
         }
 
         override fun content(
+            params: ArtifactContentParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponse> =
+            requestOptions.observeCallAsync(clientOptions) { contentRaw(params, it) }
+
+        private fun contentRaw(
             params: ArtifactContentParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponse> {

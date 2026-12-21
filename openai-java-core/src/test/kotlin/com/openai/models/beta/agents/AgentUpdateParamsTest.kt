@@ -13,6 +13,9 @@ internal class AgentUpdateParamsTest {
     fun create() {
         AgentUpdateParams.builder()
             .agentId("agent_id")
+            .compaction(AgentUpdateParams.Compaction.builder().async(true).build())
+            .defaultEnvironmentNone()
+            .experimental(AgentUpdateParams.Experimental.builder().timeAwareness(true).build())
             .instructions("instructions")
             .metadata(
                 AgentUpdateParams.Metadata.builder()
@@ -46,6 +49,7 @@ internal class AgentUpdateParamsTest {
                             .putAdditionalProperty("foo", JsonValue.from("bar"))
                             .build()
                     )
+                    .async(true)
                     .deferLoading(true)
                     .build()
             )
@@ -66,6 +70,9 @@ internal class AgentUpdateParamsTest {
         val params =
             AgentUpdateParams.builder()
                 .agentId("agent_id")
+                .compaction(AgentUpdateParams.Compaction.builder().async(true).build())
+                .defaultEnvironmentNone()
+                .experimental(AgentUpdateParams.Experimental.builder().timeAwareness(true).build())
                 .instructions("instructions")
                 .metadata(
                     AgentUpdateParams.Metadata.builder()
@@ -99,6 +106,7 @@ internal class AgentUpdateParamsTest {
                                 .putAdditionalProperty("foo", JsonValue.from("bar"))
                                 .build()
                         )
+                        .async(true)
                         .deferLoading(true)
                         .build()
                 )
@@ -106,6 +114,12 @@ internal class AgentUpdateParamsTest {
 
         val body = params._body()
 
+        assertThat(body.compaction())
+            .contains(AgentUpdateParams.Compaction.builder().async(true).build())
+        assertThat(body.defaultEnvironment())
+            .contains(AgentUpdateParams.DefaultEnvironment.ofNone())
+        assertThat(body.experimental())
+            .contains(AgentUpdateParams.Experimental.builder().timeAwareness(true).build())
         assertThat(body.instructions()).contains("instructions")
         assertThat(body.metadata())
             .contains(
@@ -145,6 +159,7 @@ internal class AgentUpdateParamsTest {
                                 .putAdditionalProperty("foo", JsonValue.from("bar"))
                                 .build()
                         )
+                        .async(true)
                         .deferLoading(true)
                         .build()
                 )

@@ -47,28 +47,36 @@ class UserServiceAsyncImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): CompletableFuture<UserCreateResponse> =
         // post /organization/groups/{group_id}/users
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: UserRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<UserRetrieveResponse> =
         // get /organization/groups/{group_id}/users/{user_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: UserListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<UserListPageAsync> =
         // get /organization/groups/{group_id}/users
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: UserDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<UserDeleteResponse> =
         // delete /organization/groups/{group_id}/users/{user_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         UserServiceAsync.WithRawResponse {
@@ -84,9 +92,15 @@ class UserServiceAsyncImpl internal constructor(private val clientOptions: Clien
             )
 
         private val createHandler: Handler<UserCreateResponse> =
-            jsonHandler<UserCreateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UserCreateResponse::class.javaObjectType)
 
         override fun create(
+            params: UserCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<UserCreateResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: UserCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<UserCreateResponse>> {
@@ -122,9 +136,15 @@ class UserServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val retrieveHandler: Handler<UserRetrieveResponse> =
-            jsonHandler<UserRetrieveResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UserRetrieveResponse::class.javaObjectType)
 
         override fun retrieve(
+            params: UserRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<UserRetrieveResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: UserRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<UserRetrieveResponse>> {
@@ -165,9 +185,15 @@ class UserServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val listHandler: Handler<UserListPageResponse> =
-            jsonHandler<UserListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UserListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: UserListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<UserListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: UserListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<UserListPageAsync>> {
@@ -210,9 +236,15 @@ class UserServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val deleteHandler: Handler<UserDeleteResponse> =
-            jsonHandler<UserDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UserDeleteResponse::class.javaObjectType)
 
         override fun delete(
+            params: UserDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<UserDeleteResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: UserDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<UserDeleteResponse>> {

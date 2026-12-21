@@ -45,22 +45,30 @@ class ItemServiceImpl internal constructor(private val clientOptions: ClientOpti
         requestOptions: RequestOptions,
     ): ConversationItemList =
         // post /conversations/{conversation_id}/items
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: ItemRetrieveParams,
         requestOptions: RequestOptions,
     ): ConversationItem =
         // get /conversations/{conversation_id}/items/{item_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun list(params: ItemListParams, requestOptions: RequestOptions): ItemListPage =
         // get /conversations/{conversation_id}/items
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(params: ItemDeleteParams, requestOptions: RequestOptions): Conversation =
         // delete /conversations/{conversation_id}/items/{item_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ItemService.WithRawResponse {
@@ -76,9 +84,15 @@ class ItemServiceImpl internal constructor(private val clientOptions: ClientOpti
             )
 
         private val createHandler: Handler<ConversationItemList> =
-            jsonHandler<ConversationItemList>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ConversationItemList::class.javaObjectType)
 
         override fun create(
+            params: ItemCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ConversationItemList> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ItemCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ConversationItemList> {
@@ -111,9 +125,15 @@ class ItemServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val retrieveHandler: Handler<ConversationItem> =
-            jsonHandler<ConversationItem>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ConversationItem::class.javaObjectType)
 
         override fun retrieve(
+            params: ItemRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ConversationItem> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ItemRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ConversationItem> {
@@ -150,9 +170,15 @@ class ItemServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val listHandler: Handler<ConversationItemList> =
-            jsonHandler<ConversationItemList>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ConversationItemList::class.javaObjectType)
 
         override fun list(
+            params: ItemListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ItemListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ItemListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ItemListPage> {
@@ -191,9 +217,15 @@ class ItemServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val deleteHandler: Handler<Conversation> =
-            jsonHandler<Conversation>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Conversation::class.javaObjectType)
 
         override fun delete(
+            params: ItemDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Conversation> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: ItemDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Conversation> {

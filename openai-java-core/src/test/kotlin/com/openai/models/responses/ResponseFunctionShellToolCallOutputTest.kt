@@ -4,13 +4,14 @@ package com.openai.models.responses
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class ResponseFunctionShellToolCallOutputTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseFunctionShellToolCallOutput =
             ResponseFunctionShellToolCallOutput.builder()
                 .id("id")
@@ -29,10 +30,10 @@ internal class ResponseFunctionShellToolCallOutputTest {
                 .createdBy("created_by")
                 .build()
 
-        assertThat(responseFunctionShellToolCallOutput.id()).isEqualTo("id")
-        assertThat(responseFunctionShellToolCallOutput.callId()).isEqualTo("call_id")
+        assertThat(responseFunctionShellToolCallOutput.id()).contains("id")
+        assertThat(responseFunctionShellToolCallOutput.callId()).contains("call_id")
         assertThat(responseFunctionShellToolCallOutput.maxOutputLength()).contains(0L)
-        assertThat(responseFunctionShellToolCallOutput.output())
+        assertThat(responseFunctionShellToolCallOutput.output().getOrNull())
             .containsExactly(
                 ResponseFunctionShellToolCallOutput.Output.builder()
                     .outcomeTimeout()
@@ -42,32 +43,12 @@ internal class ResponseFunctionShellToolCallOutputTest {
                     .build()
             )
         assertThat(responseFunctionShellToolCallOutput.status())
-            .isEqualTo(ResponseFunctionShellToolCallOutput.Status.IN_PROGRESS)
+            .contains(ResponseFunctionShellToolCallOutput.Status.IN_PROGRESS)
         assertThat(responseFunctionShellToolCallOutput.caller())
             .contains(ResponseFunctionShellToolCallOutput.Caller.ofDirect())
         assertThat(responseFunctionShellToolCallOutput.createdBy()).contains("created_by")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseFunctionShellToolCallOutput =
-            ResponseFunctionShellToolCallOutput.builder()
-                .id("id")
-                .callId("call_id")
-                .maxOutputLength(0L)
-                .addOutput(
-                    ResponseFunctionShellToolCallOutput.Output.builder()
-                        .outcomeTimeout()
-                        .stderr("stderr")
-                        .stdout("stdout")
-                        .createdBy("created_by")
-                        .build()
-                )
-                .status(ResponseFunctionShellToolCallOutput.Status.IN_PROGRESS)
-                .callerDirect()
-                .createdBy("created_by")
-                .build()
 
         val roundtrippedResponseFunctionShellToolCallOutput =
             jsonMapper.readValue(

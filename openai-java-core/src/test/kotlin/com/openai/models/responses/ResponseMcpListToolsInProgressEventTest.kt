@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseMcpListToolsInProgressEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseMcpListToolsInProgressEvent =
             ResponseMcpListToolsInProgressEvent.builder()
                 .itemId("item_id")
@@ -18,20 +18,11 @@ internal class ResponseMcpListToolsInProgressEventTest {
                 .sequenceNumber(0L)
                 .build()
 
-        assertThat(responseMcpListToolsInProgressEvent.itemId()).isEqualTo("item_id")
-        assertThat(responseMcpListToolsInProgressEvent.outputIndex()).isEqualTo(0L)
-        assertThat(responseMcpListToolsInProgressEvent.sequenceNumber()).isEqualTo(0L)
-    }
+        assertThat(responseMcpListToolsInProgressEvent.itemId()).contains("item_id")
+        assertThat(responseMcpListToolsInProgressEvent.outputIndex()).contains(0L)
+        assertThat(responseMcpListToolsInProgressEvent.sequenceNumber()).contains(0L)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseMcpListToolsInProgressEvent =
-            ResponseMcpListToolsInProgressEvent.builder()
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .build()
 
         val roundtrippedResponseMcpListToolsInProgressEvent =
             jsonMapper.readValue(

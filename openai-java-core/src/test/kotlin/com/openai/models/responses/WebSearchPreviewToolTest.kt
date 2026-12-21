@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class WebSearchPreviewToolTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val webSearchPreviewTool =
             WebSearchPreviewTool.builder()
                 .type(WebSearchPreviewTool.Type.WEB_SEARCH_PREVIEW)
@@ -28,7 +28,7 @@ internal class WebSearchPreviewToolTest {
                 .build()
 
         assertThat(webSearchPreviewTool.type())
-            .isEqualTo(WebSearchPreviewTool.Type.WEB_SEARCH_PREVIEW)
+            .contains(WebSearchPreviewTool.Type.WEB_SEARCH_PREVIEW)
         assertThat(webSearchPreviewTool.searchContentTypes().getOrNull())
             .containsExactly(WebSearchPreviewTool.SearchContentType.TEXT)
         assertThat(webSearchPreviewTool.searchContextSize())
@@ -42,25 +42,8 @@ internal class WebSearchPreviewToolTest {
                     .timezone("timezone")
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val webSearchPreviewTool =
-            WebSearchPreviewTool.builder()
-                .type(WebSearchPreviewTool.Type.WEB_SEARCH_PREVIEW)
-                .addSearchContentType(WebSearchPreviewTool.SearchContentType.TEXT)
-                .searchContextSize(WebSearchPreviewTool.SearchContextSize.LOW)
-                .userLocation(
-                    WebSearchPreviewTool.UserLocation.builder()
-                        .city("city")
-                        .country("country")
-                        .region("region")
-                        .timezone("timezone")
-                        .build()
-                )
-                .build()
 
         val roundtrippedWebSearchPreviewTool =
             jsonMapper.readValue(

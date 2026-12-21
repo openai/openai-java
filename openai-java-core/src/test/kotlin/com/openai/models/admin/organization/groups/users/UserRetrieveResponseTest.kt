@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class UserRetrieveResponseTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val userRetrieveResponse =
             UserRetrieveResponse.builder()
                 .id("id")
@@ -21,26 +21,14 @@ internal class UserRetrieveResponseTest {
                 .userType(UserRetrieveResponse.UserType.USER)
                 .build()
 
-        assertThat(userRetrieveResponse.id()).isEqualTo("id")
+        assertThat(userRetrieveResponse.id()).contains("id")
         assertThat(userRetrieveResponse.email()).contains("email")
         assertThat(userRetrieveResponse.isServiceAccount()).contains(true)
-        assertThat(userRetrieveResponse.name()).isEqualTo("name")
+        assertThat(userRetrieveResponse.name()).contains("name")
         assertThat(userRetrieveResponse.picture()).contains("picture")
-        assertThat(userRetrieveResponse.userType()).isEqualTo(UserRetrieveResponse.UserType.USER)
-    }
+        assertThat(userRetrieveResponse.userType()).contains(UserRetrieveResponse.UserType.USER)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val userRetrieveResponse =
-            UserRetrieveResponse.builder()
-                .id("id")
-                .email("email")
-                .isServiceAccount(true)
-                .name("name")
-                .picture("picture")
-                .userType(UserRetrieveResponse.UserType.USER)
-                .build()
 
         val roundtrippedUserRetrieveResponse =
             jsonMapper.readValue(

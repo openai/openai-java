@@ -4,13 +4,14 @@ package com.openai.models.containers.files
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class FileListPageResponseTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val fileListPageResponse =
             FileListPageResponse.builder()
                 .addData(
@@ -28,7 +29,7 @@ internal class FileListPageResponseTest {
                 .lastId("last_id")
                 .build()
 
-        assertThat(fileListPageResponse.data())
+        assertThat(fileListPageResponse.data().getOrNull())
             .containsExactly(
                 FileListResponse.builder()
                     .id("id")
@@ -39,30 +40,11 @@ internal class FileListPageResponseTest {
                     .source("source")
                     .build()
             )
-        assertThat(fileListPageResponse.firstId()).isEqualTo("first_id")
-        assertThat(fileListPageResponse.hasMore()).isEqualTo(true)
-        assertThat(fileListPageResponse.lastId()).isEqualTo("last_id")
-    }
+        assertThat(fileListPageResponse.firstId()).contains("first_id")
+        assertThat(fileListPageResponse.hasMore()).contains(true)
+        assertThat(fileListPageResponse.lastId()).contains("last_id")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val fileListPageResponse =
-            FileListPageResponse.builder()
-                .addData(
-                    FileListResponse.builder()
-                        .id("id")
-                        .bytes(0L)
-                        .containerId("container_id")
-                        .createdAt(0L)
-                        .path("path")
-                        .source("source")
-                        .build()
-                )
-                .firstId("first_id")
-                .hasMore(true)
-                .lastId("last_id")
-                .build()
 
         val roundtrippedFileListPageResponse =
             jsonMapper.readValue(

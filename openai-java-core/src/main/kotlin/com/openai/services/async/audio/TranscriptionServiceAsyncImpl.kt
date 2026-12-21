@@ -19,6 +19,7 @@ import com.openai.core.http.HttpResponse.Handler
 import com.openai.core.http.HttpResponseFor
 import com.openai.core.http.StreamResponse
 import com.openai.core.http.map
+import com.openai.core.http.mapMultipartResponse
 import com.openai.core.http.multipartFormData
 import com.openai.core.http.parseable
 import com.openai.core.http.toAsync
@@ -48,16 +49,21 @@ class TranscriptionServiceAsyncImpl internal constructor(private val clientOptio
         requestOptions: RequestOptions,
     ): CompletableFuture<TranscriptionCreateResponse> =
         // post /audio/transcriptions
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).mapMultipartResponse { it.parse() }
+        }
 
     override fun createStreaming(
         params: TranscriptionCreateParams,
         requestOptions: RequestOptions,
     ): AsyncStreamResponse<TranscriptionStreamEvent> =
         // post /audio/transcriptions
-        withRawResponse()
-            .createStreaming(params, requestOptions)
-            .thenApply { it.parse() }
+        requestOptions
+            .observeCallAsync(clientOptions) { requestOptions ->
+                withRawResponse().createStreaming(params, requestOptions).mapMultipartResponse {
+                    it.parse()
+                }
+            }
             .toAsync(clientOptions.streamHandlerExecutor)
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -76,6 +82,12 @@ class TranscriptionServiceAsyncImpl internal constructor(private val clientOptio
         private val createHandler = TranscriptionResponseHandler(clientOptions.jsonMapper)
 
         override fun create(
+            params: TranscriptionCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<TranscriptionCreateResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: TranscriptionCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<TranscriptionCreateResponse>> {
@@ -99,7 +111,7 @@ class TranscriptionServiceAsyncImpl internal constructor(private val clientOptio
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             return request
                 .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
-                .thenApply { response ->
+                .mapMultipartResponse(request) { response ->
                     errorHandler.handle(response).parseable {
                         response
                             .use { createHandler.handle(it, responseFormat) }
@@ -116,6 +128,12 @@ class TranscriptionServiceAsyncImpl internal constructor(private val clientOptio
             sseHandler(clientOptions.jsonMapper).mapJson<TranscriptionStreamEvent>()
 
         override fun createStreaming(
+            params: TranscriptionCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<StreamResponse<TranscriptionStreamEvent>>> =
+            requestOptions.observeCallAsync(clientOptions) { createStreamingRaw(params, it) }
+
+        private fun createStreamingRaw(
             params: TranscriptionCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<StreamResponse<TranscriptionStreamEvent>>> {
@@ -140,13 +158,20 @@ class TranscriptionServiceAsyncImpl internal constructor(private val clientOptio
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             return request
                 .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
-                .thenApply { response ->
+                .mapMultipartResponse(request) { response ->
                     errorHandler.handle(response).parseable {
                         response
                             .let { createStreamingHandler.handle(it) }
                             .let { streamResponse ->
                                 if (requestOptions.responseValidation!!) {
-                                    streamResponse.map { it.validate() }
+                                    val headers = response.headers()
+                                    streamResponse.map {
+                                        try {
+                                            it.validate()
+                                        } catch (e: com.openai.errors.OpenAIInvalidDataException) {
+                                            throw e.withHeaders(headers)
+                                        }
+                                    }
                                 } else {
                                     streamResponse
                                 }

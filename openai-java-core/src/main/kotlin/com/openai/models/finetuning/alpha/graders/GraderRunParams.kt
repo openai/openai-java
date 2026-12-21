@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -21,6 +20,7 @@ import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.Params
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.core.http.Headers
 import com.openai.core.http.QueryParams
@@ -35,7 +35,14 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Run a grader. */
+/**
+ * This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned
+ * models can serve requests until their base model shuts down. See the
+ * [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+ *
+ * Run a grader.
+ */
+@Deprecated("deprecated")
 class GraderRunParams
 private constructor(
     private val body: Body,
@@ -43,34 +50,23 @@ private constructor(
     private val additionalQueryParams: QueryParams,
 ) : Params {
 
-    /**
-     * The grader used for the fine-tuning job.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun grader(): Grader = body.grader()
+    /** @see Body.grader */
+    fun grader(): java.util.Optional<Grader> = body.grader()
 
-    /**
-     * The model sample to be evaluated. This value will be used to populate the `sample` namespace.
-     * See [the guide](https://developers.openai.com/api/docs/guides/graders) for more details. The
-     * `output_json` variable will be populated if the model sample is a valid JSON string.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun modelSample(): String = body.modelSample()
+    /** @see Body.graderOrThrow */
+    fun graderOrThrow(): Grader = body.graderOrThrow()
 
-    /**
-     * The dataset item provided to the grader. This will be used to populate the `item` namespace.
-     * See [the guide](https://developers.openai.com/api/docs/guides/graders) for more details.
-     *
-     * This arbitrary value can be deserialized into a custom type using the `convert` method:
-     * ```java
-     * MyClass myObject = graderRunParams.item().convert(MyClass.class);
-     * ```
-     */
-    fun _item(): JsonValue = body._item()
+    /** @see Body.modelSample */
+    fun modelSample(): java.util.Optional<String> = body.modelSample()
+
+    /** @see Body.modelSampleOrThrow */
+    fun modelSampleOrThrow(): String = body.modelSampleOrThrow()
+
+    /** @see Body.item */
+    fun item(): java.util.Optional<JsonValue> = body.item()
+
+    /** @see Body.itemOrThrow */
+    fun itemOrThrow(): JsonValue = body.itemOrThrow()
 
     /**
      * Returns the raw JSON value of [grader].
@@ -85,6 +81,13 @@ private constructor(
      * Unlike [modelSample], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _modelSample(): JsonField<String> = body._modelSample()
+
+    /**
+     * Returns the raw JSON value of [item].
+     *
+     * Unlike [item], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _item(): JsonField<JsonValue> = body._item()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
@@ -344,35 +347,56 @@ private constructor(
         ) : this(grader, modelSample, item, mutableMapOf())
 
         /**
-         * The grader used for the fine-tuning job.
+         * The grader used for the fine-tuning job. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun grader(): Grader = grader.getRequired("grader")
+        fun grader(): java.util.Optional<Grader> = grader.getOptional("grader")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun graderOrThrow(): Grader = grader.getRequired("grader")
 
         /**
          * The model sample to be evaluated. This value will be used to populate the `sample`
          * namespace. See [the guide](https://developers.openai.com/api/docs/guides/graders) for
          * more details. The `output_json` variable will be populated if the model sample is a valid
-         * JSON string.
+         * JSON string. The schema requires this property. Returns empty if the JSON property is
+         * missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun modelSample(): String = modelSample.getRequired("model_sample")
+        fun modelSample(): java.util.Optional<String> = modelSample.getOptional("model_sample")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun modelSampleOrThrow(): String = modelSample.getRequired("model_sample")
 
         /**
          * The dataset item provided to the grader. This will be used to populate the `item`
          * namespace. See [the guide](https://developers.openai.com/api/docs/guides/graders) for
-         * more details.
+         * more details. Returns empty if the JSON property is missing or null.
          *
-         * This arbitrary value can be deserialized into a custom type using the `convert` method:
-         * ```java
-         * MyClass myObject = body.item().convert(MyClass.class);
-         * ```
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("item") @ExcludeMissing fun _item(): JsonValue = item
+        fun item(): java.util.Optional<JsonValue> {
+            val raw = item
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun itemOrThrow(): JsonValue = item().orElseGet { item.getRequired("item") }
 
         /**
          * Returns the raw JSON value of [grader].
@@ -390,15 +414,41 @@ private constructor(
         @ExcludeMissing
         fun _modelSample(): JsonField<String> = modelSample
 
+        /**
+         * Returns the raw JSON value of [item].
+         *
+         * Unlike [item], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("item") @ExcludeMissing fun _item(): JsonField<JsonValue> = item
+
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "grader" to this.grader,
+                "model_sample" to this.modelSample,
+                "item" to this.item,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -543,8 +593,8 @@ private constructor(
                 return@apply
             }
 
-            grader().validate()
-            modelSample()
+            graderOrThrow().validate()
+            modelSampleOrThrow()
             validated = true
         }
 
@@ -709,29 +759,14 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitStringCheck(stringCheck: StringCheckGrader) {
-                        stringCheck.validate()
-                    }
-
-                    override fun visitTextSimilarity(textSimilarity: TextSimilarityGrader) {
-                        textSimilarity.validate()
-                    }
-
-                    override fun visitPython(python: PythonGrader) {
-                        python.validate()
-                    }
-
-                    override fun visitScoreModel(scoreModel: ScoreModelGrader) {
-                        scoreModel.validate()
-                    }
-
-                    override fun visitMulti(multi: MultiGrader) {
-                        multi.validate()
-                    }
-                }
-            )
+            when {
+                stringCheck != null -> stringCheck.validate()
+                textSimilarity != null -> textSimilarity.validate()
+                python != null -> python.validate()
+                scoreModel != null -> scoreModel.validate()
+                multi != null -> multi.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Grader")
+            }
             validated = true
         }
 
@@ -751,24 +786,14 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitStringCheck(stringCheck: StringCheckGrader) =
-                        stringCheck.validity()
-
-                    override fun visitTextSimilarity(textSimilarity: TextSimilarityGrader) =
-                        textSimilarity.validity()
-
-                    override fun visitPython(python: PythonGrader) = python.validity()
-
-                    override fun visitScoreModel(scoreModel: ScoreModelGrader) =
-                        scoreModel.validity()
-
-                    override fun visitMulti(multi: MultiGrader) = multi.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                stringCheck != null -> stringCheck.validity()
+                textSimilarity != null -> textSimilarity.validity()
+                python != null -> python.validity()
+                scoreModel != null -> scoreModel.validity()
+                multi != null -> multi.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -780,11 +805,25 @@ private constructor(
                 textSimilarity == other.textSimilarity &&
                 python == other.python &&
                 scoreModel == other.scoreModel &&
-                multi == other.multi
+                multi == other.multi &&
+                (stringCheck != null ||
+                    textSimilarity != null ||
+                    python != null ||
+                    scoreModel != null ||
+                    multi != null ||
+                    _json == other._json)
         }
 
         override fun hashCode(): Int =
-            Objects.hash(stringCheck, textSimilarity, python, scoreModel, multi)
+            if (
+                stringCheck == null &&
+                    textSimilarity == null &&
+                    python == null &&
+                    scoreModel == null &&
+                    multi == null
+            )
+                Objects.hash(_json)
+            else Objects.hash(stringCheck, textSimilarity, python, scoreModel, multi)
 
         override fun toString(): String =
             when {
@@ -832,22 +871,25 @@ private constructor(
              * A StringCheckGrader object that performs a string comparison between input and
              * reference using a specified operation.
              */
-            fun visitStringCheck(stringCheck: StringCheckGrader): T
+            fun visitStringCheck(stringCheck: StringCheckGrader): T =
+                unknown(JsonValue.from(stringCheck))
 
             /** A TextSimilarityGrader object which grades text based on similarity metrics. */
-            fun visitTextSimilarity(textSimilarity: TextSimilarityGrader): T
+            fun visitTextSimilarity(textSimilarity: TextSimilarityGrader): T =
+                unknown(JsonValue.from(textSimilarity))
 
             /** A PythonGrader object that runs a python script on the input. */
-            fun visitPython(python: PythonGrader): T
+            fun visitPython(python: PythonGrader): T = unknown(JsonValue.from(python))
 
             /** A ScoreModelGrader object that uses a model to assign a score to the input. */
-            fun visitScoreModel(scoreModel: ScoreModelGrader): T
+            fun visitScoreModel(scoreModel: ScoreModelGrader): T =
+                unknown(JsonValue.from(scoreModel))
 
             /**
              * A MultiGrader object combines the output of multiple graders to produce a single
              * score.
              */
-            fun visitMulti(multi: MultiGrader): T
+            fun visitMulti(multi: MultiGrader): T = unknown(JsonValue.from(multi))
 
             /**
              * Maps an unknown variant of [Grader] to a value of type [T].
@@ -856,6 +898,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -872,27 +916,27 @@ private constructor(
 
                 when (type) {
                     "string_check" -> {
-                        return tryDeserialize(node, jacksonTypeRef<StringCheckGrader>())?.let {
+                        return tryDeserialize(node, StringCheckGrader::class.javaObjectType)?.let {
                             Grader(stringCheck = it, _json = json)
                         } ?: Grader(_json = json)
                     }
                     "text_similarity" -> {
-                        return tryDeserialize(node, jacksonTypeRef<TextSimilarityGrader>())?.let {
-                            Grader(textSimilarity = it, _json = json)
-                        } ?: Grader(_json = json)
+                        return tryDeserialize(node, TextSimilarityGrader::class.javaObjectType)
+                            ?.let { Grader(textSimilarity = it, _json = json) }
+                            ?: Grader(_json = json)
                     }
                     "python" -> {
-                        return tryDeserialize(node, jacksonTypeRef<PythonGrader>())?.let {
+                        return tryDeserialize(node, PythonGrader::class.javaObjectType)?.let {
                             Grader(python = it, _json = json)
                         } ?: Grader(_json = json)
                     }
                     "score_model" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ScoreModelGrader>())?.let {
+                        return tryDeserialize(node, ScoreModelGrader::class.javaObjectType)?.let {
                             Grader(scoreModel = it, _json = json)
                         } ?: Grader(_json = json)
                     }
                     "multi" -> {
-                        return tryDeserialize(node, jacksonTypeRef<MultiGrader>())?.let {
+                        return tryDeserialize(node, MultiGrader::class.javaObjectType)?.let {
                             Grader(multi = it, _json = json)
                         } ?: Grader(_json = json)
                     }

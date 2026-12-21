@@ -93,10 +93,31 @@ interface ChatCompletionServiceAsync {
     fun <T : Any> create(
         params: StructuredChatCompletionCreateParams<T>,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<StructuredChatCompletion<T>> =
-        create(params.rawParams, requestOptions).thenApply {
-            StructuredChatCompletion<T>(params.responseType, it)
+    ): CompletableFuture<StructuredChatCompletion<T>> {
+        val request = create(params.rawParams, requestOptions)
+        // Cancel the request before caller continuations can run on the structured result.
+        val result =
+            object : CompletableFuture<StructuredChatCompletion<T>>() {
+                override fun cancel(mayInterruptIfRunning: Boolean): Boolean {
+                    if (isDone) return isCancelled
+                    request.cancel(mayInterruptIfRunning)
+                    // The request may already be done while its result is still being mapped.
+                    return super.cancel(mayInterruptIfRunning)
+                }
+            }
+        request.whenComplete { value, failure ->
+            if (failure != null) {
+                result.completeExceptionally(failure)
+            } else {
+                try {
+                    result.complete(StructuredChatCompletion<T>(params.responseType, value))
+                } catch (error: Throwable) {
+                    result.completeExceptionally(error)
+                }
+            }
         }
+        return result
+    }
 
     /**
      * **Starting a new project?** We recommend trying
@@ -150,8 +171,8 @@ interface ChatCompletionServiceAsync {
     ): AsyncStreamResponse<ChatCompletionChunk> = createStreaming(params.rawParams, requestOptions)
 
     /**
-     * Get a stored chat completion. Only Chat Completions that have been created with the `store`
-     * parameter set to `true` will be returned.
+     * Get a chat completion stored with `store: true` or by default through your project's
+     * [API call logging setting](https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions).
      */
     fun retrieve(completionId: String): CompletableFuture<ChatCompletion> =
         retrieve(completionId, ChatCompletionRetrieveParams.none())
@@ -188,9 +209,8 @@ interface ChatCompletionServiceAsync {
         retrieve(completionId, ChatCompletionRetrieveParams.none(), requestOptions)
 
     /**
-     * Modify a stored chat completion. Only Chat Completions that have been created with the
-     * `store` parameter set to `true` can be modified. Currently, the only supported modification
-     * is to update the `metadata` field.
+     * Update the `metadata` field of a stored chat completion. This is the only field you can
+     * modify.
      */
     fun update(
         completionId: String,
@@ -216,8 +236,8 @@ interface ChatCompletionServiceAsync {
     ): CompletableFuture<ChatCompletion>
 
     /**
-     * List stored Chat Completions. Only Chat Completions that have been stored with the `store`
-     * parameter set to `true` will be returned.
+     * List chat completions stored with `store: true` or by default through your project's
+     * [API call logging setting](https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions).
      */
     fun list(): CompletableFuture<ChatCompletionListPageAsync> =
         list(ChatCompletionListParams.none())
@@ -237,10 +257,7 @@ interface ChatCompletionServiceAsync {
     fun list(requestOptions: RequestOptions): CompletableFuture<ChatCompletionListPageAsync> =
         list(ChatCompletionListParams.none(), requestOptions)
 
-    /**
-     * Delete a stored chat completion. Only Chat Completions that have been created with the
-     * `store` parameter set to `true` can be deleted.
-     */
+    /** Delete a stored chat completion. */
     fun delete(completionId: String): CompletableFuture<ChatCompletionDeleted> =
         delete(completionId, ChatCompletionDeleteParams.none())
 

@@ -36,13 +36,13 @@ public final class CompletionsImageUrlExample {
                         .text("Describe this image.")
                         .build());
         ChatCompletionCreateParams createParams = ChatCompletionCreateParams.builder()
-                .model(ChatModel.GPT_4O_MINI)
+                .model(ChatModel.GPT_6_2_SOL)
                 .maxCompletionTokens(2048)
                 .addUserMessageOfArrayOfContentParts(List.of(questionContentPart, logoContentPart))
                 .build();
 
-        client.chat().completions().create(createParams).choices().stream()
-                .flatMap(choice -> choice.message().content().stream())
+        client.chat().completions().create(createParams).choicesOrThrow().stream()
+                .flatMap(choice -> choice.messageOrThrow().content().stream())
                 .forEach(System.out::println);
     }
 }

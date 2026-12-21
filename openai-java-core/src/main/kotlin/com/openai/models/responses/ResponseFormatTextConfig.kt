@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -28,8 +27,6 @@ import kotlin.jvm.optionals.getOrNull
  * [Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs).
  *
  * The default format is `{ "type": "text" }` with no additional options.
- *
- * **Not recommended for gpt-4o and newer models:**
  *
  * Setting to `{ "type": "json_object" }` enables the older JSON mode, which ensures the message the
  * model generates is valid JSON. Using `json_schema` is preferred for models that support it.
@@ -136,21 +133,12 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitText(text: ResponseFormatText) {
-                    text.validate()
-                }
-
-                override fun visitJsonSchema(jsonSchema: ResponseFormatTextJsonSchemaConfig) {
-                    jsonSchema.validate()
-                }
-
-                override fun visitJsonObject(jsonObject: ResponseFormatJsonObject) {
-                    jsonObject.validate()
-                }
-            }
-        )
+        when {
+            text != null -> text.validate()
+            jsonSchema != null -> jsonSchema.validate()
+            jsonObject != null -> jsonObject.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ResponseFormatTextConfig")
+        }
         validated = true
     }
 
@@ -169,19 +157,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitText(text: ResponseFormatText) = text.validity()
-
-                override fun visitJsonSchema(jsonSchema: ResponseFormatTextJsonSchemaConfig) =
-                    jsonSchema.validity()
-
-                override fun visitJsonObject(jsonObject: ResponseFormatJsonObject) =
-                    jsonObject.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            text != null -> text.validity()
+            jsonSchema != null -> jsonSchema.validity()
+            jsonObject != null -> jsonObject.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -191,10 +172,13 @@ private constructor(
         return other is ResponseFormatTextConfig &&
             text == other.text &&
             jsonSchema == other.jsonSchema &&
-            jsonObject == other.jsonObject
+            jsonObject == other.jsonObject &&
+            (text != null || jsonSchema != null || jsonObject != null || _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(text, jsonSchema, jsonObject)
+    override fun hashCode(): Int =
+        if (text == null && jsonSchema == null && jsonObject == null) Objects.hash(_json)
+        else Objects.hash(text, jsonSchema, jsonObject)
 
     override fun toString(): String =
         when {
@@ -235,20 +219,22 @@ private constructor(
     interface Visitor<out T> {
 
         /** Default response format. Used to generate text responses. */
-        fun visitText(text: ResponseFormatText): T
+        fun visitText(text: ResponseFormatText): T = unknown(JsonValue.from(text))
 
         /**
          * JSON Schema response format. Used to generate structured JSON responses. Learn more about
          * [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs).
          */
-        fun visitJsonSchema(jsonSchema: ResponseFormatTextJsonSchemaConfig): T
+        fun visitJsonSchema(jsonSchema: ResponseFormatTextJsonSchemaConfig): T =
+            unknown(JsonValue.from(jsonSchema))
 
         /**
          * JSON object response format. An older method of generating JSON responses. Using
          * `json_schema` is recommended for models that support it. Note that the model will not
          * generate JSON without a system or user message instructing it to do so.
          */
-        fun visitJsonObject(jsonObject: ResponseFormatJsonObject): T
+        fun visitJsonObject(jsonObject: ResponseFormatJsonObject): T =
+            unknown(JsonValue.from(jsonObject))
 
         /**
          * Maps an unknown variant of [ResponseFormatTextConfig] to a value of type [T].
@@ -257,6 +243,8 @@ private constructor(
          * deserialized from data that doesn't match any known variant. For example, if the SDK is
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -274,22 +262,22 @@ private constructor(
 
             when (type) {
                 "text" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseFormatText>())?.let {
+                    return tryDeserialize(node, ResponseFormatText::class.javaObjectType)?.let {
                         ResponseFormatTextConfig(text = it, _json = json)
                     } ?: ResponseFormatTextConfig(_json = json)
                 }
                 "json_schema" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ResponseFormatTextJsonSchemaConfig>(),
+                            ResponseFormatTextJsonSchemaConfig::class.javaObjectType,
                         )
                         ?.let { ResponseFormatTextConfig(jsonSchema = it, _json = json) }
                         ?: ResponseFormatTextConfig(_json = json)
                 }
                 "json_object" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseFormatJsonObject>())?.let {
-                        ResponseFormatTextConfig(jsonObject = it, _json = json)
-                    } ?: ResponseFormatTextConfig(_json = json)
+                    return tryDeserialize(node, ResponseFormatJsonObject::class.javaObjectType)
+                        ?.let { ResponseFormatTextConfig(jsonObject = it, _json = json) }
+                        ?: ResponseFormatTextConfig(_json = json)
                 }
             }
 

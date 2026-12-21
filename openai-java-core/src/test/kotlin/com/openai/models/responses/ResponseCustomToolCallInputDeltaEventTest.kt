@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseCustomToolCallInputDeltaEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseCustomToolCallInputDeltaEvent =
             ResponseCustomToolCallInputDeltaEvent.builder()
                 .delta("delta")
@@ -19,22 +19,12 @@ internal class ResponseCustomToolCallInputDeltaEventTest {
                 .sequenceNumber(0L)
                 .build()
 
-        assertThat(responseCustomToolCallInputDeltaEvent.delta()).isEqualTo("delta")
-        assertThat(responseCustomToolCallInputDeltaEvent.itemId()).isEqualTo("item_id")
-        assertThat(responseCustomToolCallInputDeltaEvent.outputIndex()).isEqualTo(0L)
-        assertThat(responseCustomToolCallInputDeltaEvent.sequenceNumber()).isEqualTo(0L)
-    }
+        assertThat(responseCustomToolCallInputDeltaEvent.delta()).contains("delta")
+        assertThat(responseCustomToolCallInputDeltaEvent.itemId()).contains("item_id")
+        assertThat(responseCustomToolCallInputDeltaEvent.outputIndex()).contains(0L)
+        assertThat(responseCustomToolCallInputDeltaEvent.sequenceNumber()).contains(0L)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseCustomToolCallInputDeltaEvent =
-            ResponseCustomToolCallInputDeltaEvent.builder()
-                .delta("delta")
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .build()
 
         val roundtrippedResponseCustomToolCallInputDeltaEvent =
             jsonMapper.readValue(

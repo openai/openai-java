@@ -10,9 +10,11 @@ import com.openai.core.Enum
 import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
+import com.openai.core.JsonNull
 import com.openai.core.JsonValue
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -33,6 +35,7 @@ private constructor(
     private val parentAgentId: JsonField<String>,
     private val sessionId: JsonField<String>,
     private val status: JsonField<Status>,
+    private val usage: JsonField<TokenUsage>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -51,93 +54,168 @@ private constructor(
         parentAgentId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("session_id") @ExcludeMissing sessionId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
+        @JsonProperty("usage") @ExcludeMissing usage: JsonField<TokenUsage> = JsonMissing.of(),
     ) : this(
         id,
         closedAt,
-        instructions,
+        instructions.map { it.toImmutable() },
         name,
         object_,
         openedAt,
         parentAgentId,
         sessionId,
         status,
+        usage,
         mutableMapOf(),
     )
 
     /**
-     * The ID of the subagent.
+     * The ID of the subagent. The schema requires this property. Returns empty if the JSON property
+     * is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun id(): String = id.getRequired("id")
+    fun id(): java.util.Optional<String> = id.getOptional("id")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun idOrThrow(): String = id.getRequired("id")
 
     /**
      * The Unix timestamp, in seconds, when the subagent was closed. Null while active, including
-     * after resume.
+     * after resume. The schema requires this property. Returns empty if the JSON property is
+     * missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun closedAt(): Optional<Long> = closedAt.getOptional("closed_at")
+    fun closedAt(): java.util.Optional<Long> = closedAt.getOptional("closed_at")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun closedAtOrThrow(): Long = closedAt.getRequired("closed_at")
 
     /**
      * Initial task content, or null when unavailable. Text may contain placeholders for images or
-     * audio when only a preview is available.
+     * audio when only a preview is available. The schema requires this property. Returns empty if
+     * the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun instructions(): Optional<List<AgentContent>> = instructions.getOptional("instructions")
+    fun instructions(): java.util.Optional<List<AgentContent>> =
+        instructions.getOptional("instructions")
 
     /**
-     * The runner-assigned nickname, or null when unavailable.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun name(): Optional<String> = name.getOptional("name")
+    fun instructionsOrThrow(): List<AgentContent> = instructions.getRequired("instructions")
 
     /**
-     * The object type. Always `agent.session.subagent`.
+     * The runner-assigned nickname, or null when unavailable. The schema requires this property.
+     * Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun object_(): Object = object_.getRequired("object")
+    fun name(): java.util.Optional<String> = name.getOptional("name")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun nameOrThrow(): String = name.getRequired("name")
+
+    /**
+     * The object type. Always `agent.session.subagent`. The schema requires this property. Returns
+     * empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun object_(): java.util.Optional<JsonValue> {
+        val raw = JsonValue.from(object_)
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("agent.session.subagent")) ->
+                throw OpenAIInvalidDataException("`object` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun object_OrThrow(): JsonValue =
+        object_().orElseGet { JsonValue.from(object_).getRequired("object") }
+
+    @JsonProperty("object")
+    @ExcludeMissing
+    fun _object_(): JsonField<JsonValue> = JsonValue.from(object_)
 
     /**
      * The Unix timestamp, in seconds, when the subagent was first opened. Resuming does not change
-     * it.
+     * it. The schema requires this property. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun openedAt(): Long = openedAt.getRequired("opened_at")
+    fun openedAt(): java.util.Optional<Long> = openedAt.getOptional("opened_at")
 
     /**
-     * The ID of the agent that created this subagent.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun parentAgentId(): String = parentAgentId.getRequired("parent_agent_id")
+    fun openedAtOrThrow(): Long = openedAt.getRequired("opened_at")
 
     /**
-     * The ID of the session that owns the subagent.
+     * The ID of the agent that created this subagent. The schema requires this property. Returns
+     * empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun sessionId(): String = sessionId.getRequired("session_id")
+    fun parentAgentId(): java.util.Optional<String> = parentAgentId.getOptional("parent_agent_id")
 
     /**
-     * The current status of the subagent.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun status(): Status = status.getRequired("status")
+    fun parentAgentIdOrThrow(): String = parentAgentId.getRequired("parent_agent_id")
+
+    /**
+     * The ID of the session that owns the subagent. The schema requires this property. Returns
+     * empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun sessionId(): java.util.Optional<String> = sessionId.getOptional("session_id")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun sessionIdOrThrow(): String = sessionId.getRequired("session_id")
+
+    /**
+     * The current status of the subagent. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun status(): java.util.Optional<Status> = status.getOptional("status")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun statusOrThrow(): Status = status.getRequired("status")
+
+    /**
+     * Best-effort token usage across this subagent's own turns, including turns after a resume. On
+     * list and retrieve, null means a subtotal is unavailable. Nested subagents have their own
+     * subtotals. Session usage already includes these tokens. Returns empty if the JSON property is
+     * missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun usage(): java.util.Optional<TokenUsage> = usage.getOptional("usage")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun usageOrThrow(): TokenUsage = usage.getRequired("usage")
 
     /**
      * Returns the raw JSON value of [id].
@@ -170,13 +248,6 @@ private constructor(
     @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
 
     /**
-     * Returns the raw JSON value of [object_].
-     *
-     * Unlike [object_], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    @JsonProperty("object") @ExcludeMissing fun _object_(): JsonField<Object> = object_
-
-    /**
      * Returns the raw JSON value of [openedAt].
      *
      * Unlike [openedAt], this method doesn't throw if the JSON field has an unexpected type.
@@ -206,15 +277,48 @@ private constructor(
      */
     @JsonProperty("status") @ExcludeMissing fun _status(): JsonField<Status> = status
 
+    /**
+     * Returns the raw JSON value of [usage].
+     *
+     * Unlike [usage], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("usage") @ExcludeMissing fun _usage(): JsonField<TokenUsage> = usage
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "id" to this.id,
+            "closed_at" to this.closedAt,
+            "instructions" to this.instructions,
+            "name" to this.name,
+            "object" to this.object_,
+            "opened_at" to this.openedAt,
+            "parent_agent_id" to this.parentAgentId,
+            "session_id" to this.sessionId,
+            "status" to this.status,
+            "usage" to this.usage,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -226,9 +330,6 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
-         * .closedAt()
-         * .instructions()
-         * .name()
          * .openedAt()
          * .parentAgentId()
          * .sessionId()
@@ -242,14 +343,15 @@ private constructor(
     class Builder internal constructor() {
 
         private var id: JsonField<String>? = null
-        private var closedAt: JsonField<Long>? = null
+        private var closedAt: JsonField<Long>? = JsonNull.of()
         private var instructions: JsonField<MutableList<AgentContent>>? = null
-        private var name: JsonField<String>? = null
+        private var name: JsonField<String>? = JsonNull.of()
         private var object_: JsonField<Object>? = JsonField.of(Object.AGENT_SESSION_SUBAGENT)
         private var openedAt: JsonField<Long>? = null
         private var parentAgentId: JsonField<String>? = null
         private var sessionId: JsonField<String>? = null
         private var status: JsonField<Status>? = null
+        private var usage: JsonField<TokenUsage> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -263,6 +365,7 @@ private constructor(
             parentAgentId = subagent.parentAgentId
             sessionId = subagent.sessionId
             status = subagent.status
+            usage = subagent.usage
             additionalProperties = subagent.additionalProperties.toMutableMap()
         }
 
@@ -443,6 +546,25 @@ private constructor(
          */
         fun status(status: JsonField<Status>) = apply { this.status = status }
 
+        /**
+         * Best-effort token usage across this subagent's own turns, including turns after a resume.
+         * On list and retrieve, null means a subtotal is unavailable. Nested subagents have their
+         * own subtotals. Session usage already includes these tokens.
+         */
+        fun usage(usage: TokenUsage?) = usage(JsonField.ofNullable(usage))
+
+        /** Alias for calling [Builder.usage] with `usage.orElse(null)`. */
+        fun usage(usage: Optional<TokenUsage>) = usage(usage.getOrNull())
+
+        /**
+         * Sets [Builder.usage] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.usage] with a well-typed [TokenUsage] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun usage(usage: JsonField<TokenUsage>) = apply { this.usage = usage }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -470,9 +592,6 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
-         * .closedAt()
-         * .instructions()
-         * .name()
          * .openedAt()
          * .parentAgentId()
          * .sessionId()
@@ -485,13 +604,16 @@ private constructor(
             Subagent(
                 checkRequired("id", id),
                 checkRequired("closedAt", closedAt),
-                checkRequired("instructions", instructions).map { it.toImmutable() },
+                checkRequired("instructions", instructions ?: JsonNull.of()).map {
+                    it.toImmutable()
+                },
                 checkRequired("name", name),
                 checkRequired("object_", object_),
                 checkRequired("openedAt", openedAt),
                 checkRequired("parentAgentId", parentAgentId),
                 checkRequired("sessionId", sessionId),
                 checkRequired("status", status),
+                usage,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -511,15 +633,16 @@ private constructor(
             return@apply
         }
 
-        id()
+        idOrThrow()
         closedAt()
         instructions().ifPresent { it.forEach { it.validate() } }
         name()
-        object_().validate()
-        openedAt()
-        parentAgentId()
-        sessionId()
-        status().validate()
+        object_OrThrow()
+        openedAtOrThrow()
+        parentAgentIdOrThrow()
+        sessionIdOrThrow()
+        statusOrThrow().validate()
+        usage().ifPresent { it.validate() }
         validated = true
     }
 
@@ -546,7 +669,8 @@ private constructor(
             (if (openedAt.asKnown().isPresent) 1 else 0) +
             (if (parentAgentId.asKnown().isPresent) 1 else 0) +
             (if (sessionId.asKnown().isPresent) 1 else 0) +
-            (status.asKnown().getOrNull()?.validity() ?: 0)
+            (status.asKnown().getOrNull()?.validity() ?: 0) +
+            (usage.asKnown().getOrNull()?.validity() ?: 0)
 
     /** The object type. Always `agent.session.subagent`. */
     class Object @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
@@ -833,6 +957,7 @@ private constructor(
             parentAgentId == other.parentAgentId &&
             sessionId == other.sessionId &&
             status == other.status &&
+            usage == other.usage &&
             additionalProperties == other.additionalProperties
     }
 
@@ -847,6 +972,7 @@ private constructor(
             parentAgentId,
             sessionId,
             status,
+            usage,
             additionalProperties,
         )
     }
@@ -854,5 +980,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "Subagent{id=$id, closedAt=$closedAt, instructions=$instructions, name=$name, object_=$object_, openedAt=$openedAt, parentAgentId=$parentAgentId, sessionId=$sessionId, status=$status, additionalProperties=$additionalProperties}"
+        "Subagent{id=$id, closedAt=$closedAt, instructions=$instructions, name=$name, object_=$object_, openedAt=$openedAt, parentAgentId=$parentAgentId, sessionId=$sessionId, status=$status, usage=$usage, additionalProperties=$additionalProperties}"
 }

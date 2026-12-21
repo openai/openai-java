@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -21,6 +20,7 @@ import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.allMaxBy
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -35,6 +35,8 @@ private constructor(
     private val inputText: ResponseInputText? = null,
     private val inputImage: ResponseInputImage? = null,
     private val inputFile: ResponseInputFile? = null,
+    private val returnedInputAudio: ResponseReturnedInputAudio? = null,
+    private val returnedVideoReference: ResponseReturnedVideoReference? = null,
     private val outputText: ResponseOutputText? = null,
     private val outputRefusal: ResponseOutputRefusal? = null,
     private val reasoningText: ReasoningTextContent? = null,
@@ -53,6 +55,14 @@ private constructor(
     /** A file input to the model. */
     fun inputFile(): Optional<ResponseInputFile> = Optional.ofNullable(inputFile)
 
+    /** An audio input to the model. */
+    fun returnedInputAudio(): Optional<ResponseReturnedInputAudio> =
+        Optional.ofNullable(returnedInputAudio)
+
+    /** A stored video reference with its resolved execution mode and source ID. */
+    fun returnedVideoReference(): Optional<ResponseReturnedVideoReference> =
+        Optional.ofNullable(returnedVideoReference)
+
     /** A text output from the model. */
     fun outputText(): Optional<ResponseOutputText> = Optional.ofNullable(outputText)
 
@@ -67,6 +77,10 @@ private constructor(
     fun isInputImage(): Boolean = inputImage != null
 
     fun isInputFile(): Boolean = inputFile != null
+
+    fun isReturnedInputAudio(): Boolean = returnedInputAudio != null
+
+    fun isReturnedVideoReference(): Boolean = returnedVideoReference != null
 
     fun isOutputText(): Boolean = outputText != null
 
@@ -85,6 +99,14 @@ private constructor(
 
     /** A file input to the model. */
     fun asInputFile(): ResponseInputFile = inputFile.getOrThrow("inputFile")
+
+    /** An audio input to the model. */
+    fun asReturnedInputAudio(): ResponseReturnedInputAudio =
+        returnedInputAudio.getOrThrow("returnedInputAudio")
+
+    /** A stored video reference with its resolved execution mode and source ID. */
+    fun asReturnedVideoReference(): ResponseReturnedVideoReference =
+        returnedVideoReference.getOrThrow("returnedVideoReference")
 
     /** A text output from the model. */
     fun asOutputText(): ResponseOutputText = outputText.getOrThrow("outputText")
@@ -131,6 +153,9 @@ private constructor(
             inputText != null -> visitor.visitInputText(inputText)
             inputImage != null -> visitor.visitInputImage(inputImage)
             inputFile != null -> visitor.visitInputFile(inputFile)
+            returnedInputAudio != null -> visitor.visitReturnedInputAudio(returnedInputAudio)
+            returnedVideoReference != null ->
+                visitor.visitReturnedVideoReference(returnedVideoReference)
             outputText != null -> visitor.visitOutputText(outputText)
             outputRefusal != null -> visitor.visitOutputRefusal(outputRefusal)
             reasoningText != null -> visitor.visitReasoningText(reasoningText)
@@ -152,33 +177,17 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitInputText(inputText: ResponseInputText) {
-                    inputText.validate()
-                }
-
-                override fun visitInputImage(inputImage: ResponseInputImage) {
-                    inputImage.validate()
-                }
-
-                override fun visitInputFile(inputFile: ResponseInputFile) {
-                    inputFile.validate()
-                }
-
-                override fun visitOutputText(outputText: ResponseOutputText) {
-                    outputText.validate()
-                }
-
-                override fun visitOutputRefusal(outputRefusal: ResponseOutputRefusal) {
-                    outputRefusal.validate()
-                }
-
-                override fun visitReasoningText(reasoningText: ReasoningTextContent) {
-                    reasoningText.validate()
-                }
-            }
-        )
+        when {
+            inputText != null -> inputText.validate()
+            inputImage != null -> inputImage.validate()
+            inputFile != null -> inputFile.validate()
+            returnedInputAudio != null -> returnedInputAudio.validate()
+            returnedVideoReference != null -> returnedVideoReference.validate()
+            outputText != null -> outputText.validate()
+            outputRefusal != null -> outputRefusal.validate()
+            reasoningText != null -> reasoningText.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ResponseContent")
+        }
         validated = true
     }
 
@@ -197,25 +206,17 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitInputText(inputText: ResponseInputText) = inputText.validity()
-
-                override fun visitInputImage(inputImage: ResponseInputImage) = inputImage.validity()
-
-                override fun visitInputFile(inputFile: ResponseInputFile) = inputFile.validity()
-
-                override fun visitOutputText(outputText: ResponseOutputText) = outputText.validity()
-
-                override fun visitOutputRefusal(outputRefusal: ResponseOutputRefusal) =
-                    outputRefusal.validity()
-
-                override fun visitReasoningText(reasoningText: ReasoningTextContent) =
-                    reasoningText.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            inputText != null -> inputText.validity()
+            inputImage != null -> inputImage.validity()
+            inputFile != null -> inputFile.validity()
+            returnedInputAudio != null -> returnedInputAudio.validity()
+            returnedVideoReference != null -> returnedVideoReference.validity()
+            outputText != null -> outputText.validity()
+            outputRefusal != null -> outputRefusal.validity()
+            reasoningText != null -> reasoningText.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -226,19 +227,54 @@ private constructor(
             inputText == other.inputText &&
             inputImage == other.inputImage &&
             inputFile == other.inputFile &&
+            returnedInputAudio == other.returnedInputAudio &&
+            returnedVideoReference == other.returnedVideoReference &&
             outputText == other.outputText &&
             outputRefusal == other.outputRefusal &&
-            reasoningText == other.reasoningText
+            reasoningText == other.reasoningText &&
+            (inputText != null ||
+                inputImage != null ||
+                inputFile != null ||
+                returnedInputAudio != null ||
+                returnedVideoReference != null ||
+                outputText != null ||
+                outputRefusal != null ||
+                reasoningText != null ||
+                _json == other._json)
     }
 
     override fun hashCode(): Int =
-        Objects.hash(inputText, inputImage, inputFile, outputText, outputRefusal, reasoningText)
+        if (
+            inputText == null &&
+                inputImage == null &&
+                inputFile == null &&
+                returnedInputAudio == null &&
+                returnedVideoReference == null &&
+                outputText == null &&
+                outputRefusal == null &&
+                reasoningText == null
+        )
+            Objects.hash(_json)
+        else
+            Objects.hash(
+                inputText,
+                inputImage,
+                inputFile,
+                returnedInputAudio,
+                returnedVideoReference,
+                outputText,
+                outputRefusal,
+                reasoningText,
+            )
 
     override fun toString(): String =
         when {
             inputText != null -> "ResponseContent{inputText=$inputText}"
             inputImage != null -> "ResponseContent{inputImage=$inputImage}"
             inputFile != null -> "ResponseContent{inputFile=$inputFile}"
+            returnedInputAudio != null -> "ResponseContent{returnedInputAudio=$returnedInputAudio}"
+            returnedVideoReference != null ->
+                "ResponseContent{returnedVideoReference=$returnedVideoReference}"
             outputText != null -> "ResponseContent{outputText=$outputText}"
             outputRefusal != null -> "ResponseContent{outputRefusal=$outputRefusal}"
             reasoningText != null -> "ResponseContent{reasoningText=$reasoningText}"
@@ -263,6 +299,16 @@ private constructor(
         @JvmStatic
         fun ofInputFile(inputFile: ResponseInputFile) = ResponseContent(inputFile = inputFile)
 
+        /** An audio input to the model. */
+        @JvmStatic
+        fun ofReturnedInputAudio(returnedInputAudio: ResponseReturnedInputAudio) =
+            ResponseContent(returnedInputAudio = returnedInputAudio)
+
+        /** A stored video reference with its resolved execution mode and source ID. */
+        @JvmStatic
+        fun ofReturnedVideoReference(returnedVideoReference: ResponseReturnedVideoReference) =
+            ResponseContent(returnedVideoReference = returnedVideoReference)
+
         /** A text output from the model. */
         @JvmStatic
         fun ofOutputText(outputText: ResponseOutputText) = ResponseContent(outputText = outputText)
@@ -285,25 +331,35 @@ private constructor(
     interface Visitor<out T> {
 
         /** A text input to the model. */
-        fun visitInputText(inputText: ResponseInputText): T
+        fun visitInputText(inputText: ResponseInputText): T = unknown(JsonValue.from(inputText))
 
         /**
          * An image input to the model. Learn about
          * [image inputs](https://developers.openai.com/api/docs/guides/images-vision).
          */
-        fun visitInputImage(inputImage: ResponseInputImage): T
+        fun visitInputImage(inputImage: ResponseInputImage): T = unknown(JsonValue.from(inputImage))
 
         /** A file input to the model. */
-        fun visitInputFile(inputFile: ResponseInputFile): T
+        fun visitInputFile(inputFile: ResponseInputFile): T = unknown(JsonValue.from(inputFile))
+
+        /** An audio input to the model. */
+        fun visitReturnedInputAudio(returnedInputAudio: ResponseReturnedInputAudio): T =
+            unknown(JsonValue.from(returnedInputAudio))
+
+        /** A stored video reference with its resolved execution mode and source ID. */
+        fun visitReturnedVideoReference(returnedVideoReference: ResponseReturnedVideoReference): T =
+            unknown(JsonValue.from(returnedVideoReference))
 
         /** A text output from the model. */
-        fun visitOutputText(outputText: ResponseOutputText): T
+        fun visitOutputText(outputText: ResponseOutputText): T = unknown(JsonValue.from(outputText))
 
         /** A refusal from the model. */
-        fun visitOutputRefusal(outputRefusal: ResponseOutputRefusal): T
+        fun visitOutputRefusal(outputRefusal: ResponseOutputRefusal): T =
+            unknown(JsonValue.from(outputRefusal))
 
         /** Reasoning text from the model. */
-        fun visitReasoningText(reasoningText: ReasoningTextContent): T
+        fun visitReasoningText(reasoningText: ReasoningTextContent): T =
+            unknown(JsonValue.from(reasoningText))
 
         /**
          * Maps an unknown variant of [ResponseContent] to a value of type [T].
@@ -312,6 +368,8 @@ private constructor(
          * from data that doesn't match any known variant. For example, if the SDK is on an older
          * version than the API, then the API may respond with new variants that the SDK is unaware
          * of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -327,22 +385,26 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<ResponseInputText>())?.let {
+                        tryDeserialize(node, ResponseInputText::class.javaObjectType)?.let {
                             ResponseContent(inputText = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<ResponseInputImage>())?.let {
+                        tryDeserialize(node, ResponseInputImage::class.javaObjectType)?.let {
                             ResponseContent(inputImage = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<ResponseInputFile>())?.let {
+                        tryDeserialize(node, ResponseInputFile::class.javaObjectType)?.let {
                             ResponseContent(inputFile = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<ResponseOutputText>())?.let {
+                        tryDeserialize(node, ResponseReturnedInputAudio::class.javaObjectType)
+                            ?.let { ResponseContent(returnedInputAudio = it, _json = json) },
+                        tryDeserialize(node, ResponseReturnedVideoReference::class.javaObjectType)
+                            ?.let { ResponseContent(returnedVideoReference = it, _json = json) },
+                        tryDeserialize(node, ResponseOutputText::class.javaObjectType)?.let {
                             ResponseContent(outputText = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<ResponseOutputRefusal>())?.let {
+                        tryDeserialize(node, ResponseOutputRefusal::class.javaObjectType)?.let {
                             ResponseContent(outputRefusal = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<ReasoningTextContent>())?.let {
+                        tryDeserialize(node, ReasoningTextContent::class.javaObjectType)?.let {
                             ResponseContent(reasoningText = it, _json = json)
                         },
                     )
@@ -372,6 +434,9 @@ private constructor(
                 value.inputText != null -> generator.writeObject(value.inputText)
                 value.inputImage != null -> generator.writeObject(value.inputImage)
                 value.inputFile != null -> generator.writeObject(value.inputFile)
+                value.returnedInputAudio != null -> generator.writeObject(value.returnedInputAudio)
+                value.returnedVideoReference != null ->
+                    generator.writeObject(value.returnedVideoReference)
                 value.outputText != null -> generator.writeObject(value.outputText)
                 value.outputRefusal != null -> generator.writeObject(value.outputRefusal)
                 value.reasoningText != null -> generator.writeObject(value.reasoningText)
@@ -397,25 +462,42 @@ private constructor(
         ) : this(text, type, mutableMapOf())
 
         /**
-         * The reasoning text from the model.
+         * The reasoning text from the model. The schema requires this property. Returns empty if
+         * the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun text(): String = text.getRequired("text")
+        fun text(): java.util.Optional<String> = text.getOptional("text")
 
         /**
-         * The type of the reasoning text. Always `reasoning_text`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("reasoning_text")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun textOrThrow(): String = text.getRequired("text")
+
+        /**
+         * The type of the reasoning text. Always `reasoning_text`. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("reasoning_text")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [text].
@@ -429,10 +511,24 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "text" to this.text, "type" to this.type)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -544,12 +640,8 @@ private constructor(
                 return@apply
             }
 
-            text()
-            _type().let {
-                if (it != JsonValue.from("reasoning_text")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            textOrThrow()
+            typeOrThrow()
             validated = true
         }
 

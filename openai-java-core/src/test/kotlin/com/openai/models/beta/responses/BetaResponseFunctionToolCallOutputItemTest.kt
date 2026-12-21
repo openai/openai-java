@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseFunctionToolCallOutputItemTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseFunctionToolCallOutputItem =
             BetaResponseFunctionToolCallOutputItem.builder()
                 .id("id")
@@ -28,11 +28,11 @@ internal class BetaResponseFunctionToolCallOutputItemTest {
                 .namespace("namespace")
                 .build()
 
-        assertThat(betaResponseFunctionToolCallOutputItem.id()).isEqualTo("id")
+        assertThat(betaResponseFunctionToolCallOutputItem.id()).contains("id")
         assertThat(betaResponseFunctionToolCallOutputItem.output())
-            .isEqualTo(BetaResponseFunctionToolCallOutputItem.Output.ofString("string"))
+            .contains(BetaResponseFunctionToolCallOutputItem.Output.ofString("string"))
         assertThat(betaResponseFunctionToolCallOutputItem.status())
-            .isEqualTo(BetaResponseFunctionToolCallOutputItem.Status.IN_PROGRESS)
+            .contains(BetaResponseFunctionToolCallOutputItem.Status.IN_PROGRESS)
         assertThat(betaResponseFunctionToolCallOutputItem.agent())
             .contains(
                 BetaResponseFunctionToolCallOutputItem.Agent.builder()
@@ -45,27 +45,8 @@ internal class BetaResponseFunctionToolCallOutputItemTest {
         assertThat(betaResponseFunctionToolCallOutputItem.createdBy()).contains("created_by")
         assertThat(betaResponseFunctionToolCallOutputItem.name()).contains("name")
         assertThat(betaResponseFunctionToolCallOutputItem.namespace()).contains("namespace")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseFunctionToolCallOutputItem =
-            BetaResponseFunctionToolCallOutputItem.builder()
-                .id("id")
-                .output("string")
-                .status(BetaResponseFunctionToolCallOutputItem.Status.IN_PROGRESS)
-                .agent(
-                    BetaResponseFunctionToolCallOutputItem.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .callId("call_id")
-                .callerDirect()
-                .createdBy("created_by")
-                .name("name")
-                .namespace("namespace")
-                .build()
 
         val roundtrippedBetaResponseFunctionToolCallOutputItem =
             jsonMapper.readValue(

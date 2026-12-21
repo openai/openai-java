@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseIncompleteEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseIncompleteEvent =
             BetaResponseIncompleteEvent.builder()
                 .response(
@@ -57,7 +57,7 @@ internal class BetaResponseIncompleteEventTest {
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
                                 .build()
                         )
-                        .model(BetaResponse.Model.GPT_6_ASTRA)
+                        .model(BetaResponse.Model.GPT_6_3_ASTRA)
                         .addOutput(
                             BetaResponseOutputMessage.builder()
                                 .id("id")
@@ -124,6 +124,19 @@ internal class BetaResponseIncompleteEventTest {
                         .background(true)
                         .completedAt(0.0)
                         .conversation(BetaResponse.Conversation.builder().id("id").build())
+                        .image(
+                            BetaResponse.Image.builder()
+                                .contextCompression(BetaResponse.Image.ContextCompression.ENABLED)
+                                .build()
+                        )
+                        .addInputTransformation(
+                            BetaResponse.InputTransformation.builder()
+                                .id("id")
+                                .reason(
+                                    BetaResponse.InputTransformation.Reason.ORGANIZATION_MISMATCH
+                                )
+                                .build()
+                        )
                         .maxOutputTokens(0L)
                         .maxToolCalls(0L)
                         .moderation(
@@ -225,6 +238,19 @@ internal class BetaResponseIncompleteEventTest {
                             BetaResponse.Reasoning.builder()
                                 .context(BetaResponse.Reasoning.Context.AUTO)
                                 .effort(BetaResponse.Reasoning.Effort.NONE)
+                                .experimental(
+                                    BetaResponse.Reasoning.Experimental.builder()
+                                        .persistent(
+                                            BetaResponse.Reasoning.Experimental.Persistent.builder()
+                                                .deadline(
+                                                    BetaResponse.Reasoning.Experimental.Persistent
+                                                        .Deadline
+                                                        ._24H
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+                                )
                                 .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                 .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                 .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -239,6 +265,44 @@ internal class BetaResponseIncompleteEventTest {
                                 .verbosity(BetaResponseTextConfig.Verbosity.LOW)
                                 .build()
                         )
+                        .toolUsage(
+                            BetaResponse.ToolUsage.builder()
+                                .imageGen(
+                                    BetaResponse.ToolUsage.ImageGen.builder()
+                                        .inputTokens(0L)
+                                        .inputTokensDetails(
+                                            BetaResponse.ToolUsage.ImageGen.InputTokensDetails
+                                                .builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokens(0L)
+                                        .totalTokens(0L)
+                                        .cachedTokens(0L)
+                                        .cachedTokensDetails(
+                                            BetaResponse.ToolUsage.ImageGen.CachedTokensDetails
+                                                .builder()
+                                                .cachedImageTokens(0L)
+                                                .cachedTextTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokensDetails(
+                                            BetaResponse.ToolUsage.ImageGen.OutputTokensDetails
+                                                .builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .build()
+                                )
+                                .webSearch(
+                                    BetaResponse.ToolUsage.WebSearch.builder()
+                                        .numRequests(0L)
+                                        .build()
+                                )
+                                .build()
+                        )
                         .topLogprobs(0L)
                         .truncation(BetaResponse.Truncation.AUTO)
                         .usage(
@@ -248,6 +312,14 @@ internal class BetaResponseIncompleteEventTest {
                                     BetaResponseUsage.InputTokensDetails.builder()
                                         .cacheWriteTokens(0L)
                                         .cachedTokens(0L)
+                                        .cacheWriteTokensDetails(
+                                            BetaResponseUsage.InputTokensDetails
+                                                .CacheWriteTokensDetails
+                                                .builder()
+                                                .ttl12hTokens(0L)
+                                                .ttl30mTokens(0L)
+                                                .build()
+                                        )
                                         .build()
                                 )
                                 .outputTokens(0L)
@@ -267,7 +339,7 @@ internal class BetaResponseIncompleteEventTest {
                 .build()
 
         assertThat(betaResponseIncompleteEvent.response())
-            .isEqualTo(
+            .contains(
                 BetaResponse.builder()
                     .id("id")
                     .accessPrograms(
@@ -310,7 +382,7 @@ internal class BetaResponseIncompleteEventTest {
                             .putAdditionalProperty("foo", JsonValue.from("string"))
                             .build()
                     )
-                    .model(BetaResponse.Model.GPT_6_ASTRA)
+                    .model(BetaResponse.Model.GPT_6_3_ASTRA)
                     .addOutput(
                         BetaResponseOutputMessage.builder()
                             .id("id")
@@ -376,6 +448,17 @@ internal class BetaResponseIncompleteEventTest {
                     .background(true)
                     .completedAt(0.0)
                     .conversation(BetaResponse.Conversation.builder().id("id").build())
+                    .image(
+                        BetaResponse.Image.builder()
+                            .contextCompression(BetaResponse.Image.ContextCompression.ENABLED)
+                            .build()
+                    )
+                    .addInputTransformation(
+                        BetaResponse.InputTransformation.builder()
+                            .id("id")
+                            .reason(BetaResponse.InputTransformation.Reason.ORGANIZATION_MISMATCH)
+                            .build()
+                    )
                     .maxOutputTokens(0L)
                     .maxToolCalls(0L)
                     .moderation(
@@ -474,6 +557,19 @@ internal class BetaResponseIncompleteEventTest {
                         BetaResponse.Reasoning.builder()
                             .context(BetaResponse.Reasoning.Context.AUTO)
                             .effort(BetaResponse.Reasoning.Effort.NONE)
+                            .experimental(
+                                BetaResponse.Reasoning.Experimental.builder()
+                                    .persistent(
+                                        BetaResponse.Reasoning.Experimental.Persistent.builder()
+                                            .deadline(
+                                                BetaResponse.Reasoning.Experimental.Persistent
+                                                    .Deadline
+                                                    ._24H
+                                            )
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                             .mode(BetaResponse.Reasoning.Mode.STANDARD)
                             .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -488,6 +584,41 @@ internal class BetaResponseIncompleteEventTest {
                             .verbosity(BetaResponseTextConfig.Verbosity.LOW)
                             .build()
                     )
+                    .toolUsage(
+                        BetaResponse.ToolUsage.builder()
+                            .imageGen(
+                                BetaResponse.ToolUsage.ImageGen.builder()
+                                    .inputTokens(0L)
+                                    .inputTokensDetails(
+                                        BetaResponse.ToolUsage.ImageGen.InputTokensDetails.builder()
+                                            .imageTokens(0L)
+                                            .textTokens(0L)
+                                            .build()
+                                    )
+                                    .outputTokens(0L)
+                                    .totalTokens(0L)
+                                    .cachedTokens(0L)
+                                    .cachedTokensDetails(
+                                        BetaResponse.ToolUsage.ImageGen.CachedTokensDetails
+                                            .builder()
+                                            .cachedImageTokens(0L)
+                                            .cachedTextTokens(0L)
+                                            .build()
+                                    )
+                                    .outputTokensDetails(
+                                        BetaResponse.ToolUsage.ImageGen.OutputTokensDetails
+                                            .builder()
+                                            .imageTokens(0L)
+                                            .textTokens(0L)
+                                            .build()
+                                    )
+                                    .build()
+                            )
+                            .webSearch(
+                                BetaResponse.ToolUsage.WebSearch.builder().numRequests(0L).build()
+                            )
+                            .build()
+                    )
                     .topLogprobs(0L)
                     .truncation(BetaResponse.Truncation.AUTO)
                     .usage(
@@ -497,6 +628,13 @@ internal class BetaResponseIncompleteEventTest {
                                 BetaResponseUsage.InputTokensDetails.builder()
                                     .cacheWriteTokens(0L)
                                     .cachedTokens(0L)
+                                    .cacheWriteTokensDetails(
+                                        BetaResponseUsage.InputTokensDetails.CacheWriteTokensDetails
+                                            .builder()
+                                            .ttl12hTokens(0L)
+                                            .ttl30mTokens(0L)
+                                            .build()
+                                    )
                                     .build()
                             )
                             .outputTokens(0L)
@@ -511,267 +649,11 @@ internal class BetaResponseIncompleteEventTest {
                     .user("user-1234")
                     .build()
             )
-        assertThat(betaResponseIncompleteEvent.sequenceNumber()).isEqualTo(0L)
+        assertThat(betaResponseIncompleteEvent.sequenceNumber()).contains(0L)
         assertThat(betaResponseIncompleteEvent.agent())
             .contains(BetaResponseIncompleteEvent.Agent.builder().agentName("agent_name").build())
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseIncompleteEvent =
-            BetaResponseIncompleteEvent.builder()
-                .response(
-                    BetaResponse.builder()
-                        .id("id")
-                        .accessPrograms(
-                            BetaResponse.AccessPrograms.builder()
-                                .cyber(BetaResponse.AccessPrograms.Cyber.STANDARD)
-                                .build()
-                        )
-                        .createdAt(0.0)
-                        .error(
-                            BetaResponseError.builder()
-                                .code(BetaResponseError.Code.SERVER_ERROR)
-                                .message("message")
-                                .misalignment(
-                                    BetaResponseError.Misalignment.builder()
-                                        .detailedExplanation("detailed_explanation")
-                                        .errorType(
-                                            BetaResponseError.Misalignment.ErrorType
-                                                .POTENTIALLY_UNINTENDED_DATA_TRANSFER
-                                        )
-                                        .reviewTarget("review_target")
-                                        .steer(
-                                            BetaResponseError.Misalignment.Steer.builder()
-                                                .message("message")
-                                                .build()
-                                        )
-                                        .build()
-                                )
-                                .param("param")
-                                .type("type")
-                                .build()
-                        )
-                        .incompleteDetails(
-                            BetaResponse.IncompleteDetails.builder()
-                                .reason(BetaResponse.IncompleteDetails.Reason.MAX_OUTPUT_TOKENS)
-                                .build()
-                        )
-                        .instructions("string")
-                        .metadata(
-                            BetaResponse.Metadata.builder()
-                                .putAdditionalProperty("foo", JsonValue.from("string"))
-                                .build()
-                        )
-                        .model(BetaResponse.Model.GPT_6_ASTRA)
-                        .addOutput(
-                            BetaResponseOutputMessage.builder()
-                                .id("id")
-                                .addContent(
-                                    BetaResponseOutputText.builder()
-                                        .addAnnotation(
-                                            BetaResponseOutputText.Annotation.FileCitation.builder()
-                                                .fileId("file_id")
-                                                .filename("filename")
-                                                .index(0L)
-                                                .build()
-                                        )
-                                        .text("text")
-                                        .addLogprob(
-                                            BetaResponseOutputText.Logprob.builder()
-                                                .token("token")
-                                                .addByte(0L)
-                                                .logprob(0.0)
-                                                .addTopLogprob(
-                                                    BetaResponseOutputText.Logprob.TopLogprob
-                                                        .builder()
-                                                        .token("token")
-                                                        .addByte(0L)
-                                                        .logprob(0.0)
-                                                        .build()
-                                                )
-                                                .build()
-                                        )
-                                        .build()
-                                )
-                                .status(BetaResponseOutputMessage.Status.IN_PROGRESS)
-                                .agent(
-                                    BetaResponseOutputMessage.Agent.builder()
-                                        .agentName("agent_name")
-                                        .build()
-                                )
-                                .phase(BetaResponseOutputMessage.Phase.COMMENTARY)
-                                .build()
-                        )
-                        .parallelToolCalls(true)
-                        .temperature(1.0)
-                        .toolChoice(BetaToolChoiceOptions.NONE)
-                        .addTool(
-                            BetaFunctionTool.builder()
-                                .name("name")
-                                .parameters(
-                                    BetaFunctionTool.Parameters.builder()
-                                        .putAdditionalProperty("foo", JsonValue.from("bar"))
-                                        .build()
-                                )
-                                .strict(true)
-                                .addAllowedCaller(BetaFunctionTool.AllowedCaller.DIRECT)
-                                .async(true)
-                                .deferLoading(true)
-                                .description("description")
-                                .outputSchema(
-                                    BetaFunctionTool.OutputSchema.builder()
-                                        .putAdditionalProperty("foo", JsonValue.from("bar"))
-                                        .build()
-                                )
-                                .build()
-                        )
-                        .topP(1.0)
-                        .background(true)
-                        .completedAt(0.0)
-                        .conversation(BetaResponse.Conversation.builder().id("id").build())
-                        .maxOutputTokens(0L)
-                        .maxToolCalls(0L)
-                        .moderation(
-                            BetaResponse.Moderation.builder()
-                                .input(
-                                    BetaResponse.Moderation.Input.ModerationResult.builder()
-                                        .categories(
-                                            BetaResponse.Moderation.Input.ModerationResult
-                                                .Categories
-                                                .builder()
-                                                .putAdditionalProperty("foo", JsonValue.from(true))
-                                                .build()
-                                        )
-                                        .categoryAppliedInputTypes(
-                                            BetaResponse.Moderation.Input.ModerationResult
-                                                .CategoryAppliedInputTypes
-                                                .builder()
-                                                .putAdditionalProperty(
-                                                    "foo",
-                                                    JsonValue.from(listOf("text")),
-                                                )
-                                                .build()
-                                        )
-                                        .categoryScores(
-                                            BetaResponse.Moderation.Input.ModerationResult
-                                                .CategoryScores
-                                                .builder()
-                                                .putAdditionalProperty("foo", JsonValue.from(0))
-                                                .build()
-                                        )
-                                        .flagged(true)
-                                        .model("model")
-                                        .build()
-                                )
-                                .output(
-                                    BetaResponse.Moderation.Output.ModerationResult.builder()
-                                        .categories(
-                                            BetaResponse.Moderation.Output.ModerationResult
-                                                .Categories
-                                                .builder()
-                                                .putAdditionalProperty("foo", JsonValue.from(true))
-                                                .build()
-                                        )
-                                        .categoryAppliedInputTypes(
-                                            BetaResponse.Moderation.Output.ModerationResult
-                                                .CategoryAppliedInputTypes
-                                                .builder()
-                                                .putAdditionalProperty(
-                                                    "foo",
-                                                    JsonValue.from(listOf("text")),
-                                                )
-                                                .build()
-                                        )
-                                        .categoryScores(
-                                            BetaResponse.Moderation.Output.ModerationResult
-                                                .CategoryScores
-                                                .builder()
-                                                .putAdditionalProperty("foo", JsonValue.from(0))
-                                                .build()
-                                        )
-                                        .flagged(true)
-                                        .model("model")
-                                        .build()
-                                )
-                                .build()
-                        )
-                        .previousResponseId("previous_response_id")
-                        .prompt(
-                            BetaResponsePrompt.builder()
-                                .id("id")
-                                .variables(
-                                    BetaResponsePrompt.Variables.builder()
-                                        .putAdditionalProperty("foo", JsonValue.from("string"))
-                                        .build()
-                                )
-                                .version("version")
-                                .build()
-                        )
-                        .promptCacheDiagnostics(
-                            BetaResponse.PromptCacheDiagnostics.CacheMiss.builder()
-                                .cacheMissedTokens(0L)
-                                .reason(
-                                    BetaResponse.PromptCacheDiagnostics.CacheMiss.Reason
-                                        .MODEL_CHANGED
-                                )
-                                .comparisonReusableTokens(0L)
-                                .build()
-                        )
-                        .promptCacheKey("prompt-cache-key-1234")
-                        .promptCacheOptions(
-                            BetaResponse.PromptCacheOptions.builder()
-                                .mode(BetaResponse.PromptCacheOptions.Mode.IMPLICIT)
-                                .ttl(BetaResponse.PromptCacheOptions.Ttl._30M)
-                                .comparisonResponseId("comparison_response_id")
-                                .build()
-                        )
-                        .promptCacheRetention(BetaResponse.PromptCacheRetention.IN_MEMORY)
-                        .reasoning(
-                            BetaResponse.Reasoning.builder()
-                                .context(BetaResponse.Reasoning.Context.AUTO)
-                                .effort(BetaResponse.Reasoning.Effort.NONE)
-                                .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
-                                .mode(BetaResponse.Reasoning.Mode.STANDARD)
-                                .summary(BetaResponse.Reasoning.Summary.AUTO)
-                                .build()
-                        )
-                        .safetyIdentifier("safety-identifier-1234")
-                        .serviceTier(BetaResponse.ServiceTier.AUTO)
-                        .status(BetaResponseStatus.COMPLETED)
-                        .text(
-                            BetaResponseTextConfig.builder()
-                                .formatText()
-                                .verbosity(BetaResponseTextConfig.Verbosity.LOW)
-                                .build()
-                        )
-                        .topLogprobs(0L)
-                        .truncation(BetaResponse.Truncation.AUTO)
-                        .usage(
-                            BetaResponseUsage.builder()
-                                .inputTokens(0L)
-                                .inputTokensDetails(
-                                    BetaResponseUsage.InputTokensDetails.builder()
-                                        .cacheWriteTokens(0L)
-                                        .cachedTokens(0L)
-                                        .build()
-                                )
-                                .outputTokens(0L)
-                                .outputTokensDetails(
-                                    BetaResponseUsage.OutputTokensDetails.builder()
-                                        .reasoningTokens(0L)
-                                        .build()
-                                )
-                                .totalTokens(0L)
-                                .build()
-                        )
-                        .user("user-1234")
-                        .build()
-                )
-                .sequenceNumber(0L)
-                .agent(BetaResponseIncompleteEvent.Agent.builder().agentName("agent_name").build())
-                .build()
 
         val roundtrippedBetaResponseIncompleteEvent =
             jsonMapper.readValue(

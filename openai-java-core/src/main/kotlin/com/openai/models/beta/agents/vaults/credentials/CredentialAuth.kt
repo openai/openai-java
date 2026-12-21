@@ -12,14 +12,15 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
+import com.openai.core.JsonNull
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -128,21 +129,12 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitMcpO(mcpO: McpOAuth) {
-                    mcpO.validate()
-                }
-
-                override fun visitStaticBearer(staticBearer: StaticBearer) {
-                    staticBearer.validate()
-                }
-
-                override fun visitEnvironmentVariable(environmentVariable: EnvironmentVariable) {
-                    environmentVariable.validate()
-                }
-            }
-        )
+        when {
+            mcpO != null -> mcpO.validate()
+            staticBearer != null -> staticBearer.validate()
+            environmentVariable != null -> environmentVariable.validate()
+            else -> throw OpenAIInvalidDataException("Unknown CredentialAuth")
+        }
         validated = true
     }
 
@@ -161,18 +153,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitMcpO(mcpO: McpOAuth) = mcpO.validity()
-
-                override fun visitStaticBearer(staticBearer: StaticBearer) = staticBearer.validity()
-
-                override fun visitEnvironmentVariable(environmentVariable: EnvironmentVariable) =
-                    environmentVariable.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            mcpO != null -> mcpO.validity()
+            staticBearer != null -> staticBearer.validity()
+            environmentVariable != null -> environmentVariable.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -182,10 +168,16 @@ private constructor(
         return other is CredentialAuth &&
             mcpO == other.mcpO &&
             staticBearer == other.staticBearer &&
-            environmentVariable == other.environmentVariable
+            environmentVariable == other.environmentVariable &&
+            (mcpO != null ||
+                staticBearer != null ||
+                environmentVariable != null ||
+                _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(mcpO, staticBearer, environmentVariable)
+    override fun hashCode(): Int =
+        if (mcpO == null && staticBearer == null && environmentVariable == null) Objects.hash(_json)
+        else Objects.hash(mcpO, staticBearer, environmentVariable)
 
     override fun toString(): String =
         when {
@@ -218,14 +210,19 @@ private constructor(
         fun ofEnvironmentVariable(environmentVariable: EnvironmentVariable) =
             CredentialAuth(environmentVariable = environmentVariable)
 
-        // Only diagnostic rendering uses this copy; raw JSON and custom visitors stay unchanged.
+        // Only diagnostics use this copy; raw JSON and custom visitors stay unchanged.
         private fun redactSecretValue(json: JsonValue?): JsonValue? =
             json
                 ?.asObject()
                 ?.getOrNull()
                 ?.takeIf { "secret_value" in it }
-                ?.let { JsonValue.from(it + ("secret_value" to JsonValue.from("[REDACTED]"))) }
-                ?: json
+                ?.let { source ->
+                    JsonValue.from(
+                        source.mapValues { (key, value) ->
+                            if (key == "secret_value") JsonValue.from("[REDACTED]") else value
+                        }
+                    )
+                } ?: json
     }
 
     /**
@@ -236,10 +233,10 @@ private constructor(
         /**
          * Public metadata for an OAuth credential; tokens and client secrets are never returned.
          */
-        fun visitMcpO(mcpO: McpOAuth): T
+        fun visitMcpO(mcpO: McpOAuth): T = unknown(JsonValue.from(mcpO))
 
         /** Metadata for a bearer-token credential, without automatic OAuth refresh. */
-        fun visitStaticBearer(staticBearer: StaticBearer): T
+        fun visitStaticBearer(staticBearer: StaticBearer): T = unknown(JsonValue.from(staticBearer))
 
         /**
          * Metadata for an HTTP credential used only in OpenAI-hosted environments. Sandbox code
@@ -258,6 +255,8 @@ private constructor(
          * version than the API, then the API may respond with new variants that the SDK is unaware
          * of.
          *
+         * Unhandled known JSON variants reach this method as JSON values.
+         *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
         fun unknown(json: JsonValue?): T {
@@ -273,17 +272,17 @@ private constructor(
 
             when (type) {
                 "mcp_oauth" -> {
-                    return tryDeserialize(node, jacksonTypeRef<McpOAuth>())?.let {
+                    return tryDeserialize(node, McpOAuth::class.javaObjectType)?.let {
                         CredentialAuth(mcpO = it, _json = json)
                     } ?: CredentialAuth(_json = json)
                 }
                 "static_bearer" -> {
-                    return tryDeserialize(node, jacksonTypeRef<StaticBearer>())?.let {
+                    return tryDeserialize(node, StaticBearer::class.javaObjectType)?.let {
                         CredentialAuth(staticBearer = it, _json = json)
                     } ?: CredentialAuth(_json = json)
                 }
                 "environment_variable" -> {
-                    return tryDeserialize(node, jacksonTypeRef<EnvironmentVariable>())?.let {
+                    return tryDeserialize(node, EnvironmentVariable::class.javaObjectType)?.let {
                         CredentialAuth(environmentVariable = it, _json = json)
                     } ?: CredentialAuth(_json = json)
                 }
@@ -335,41 +334,70 @@ private constructor(
         ) : this(expiresAt, mcpServerUrl, refresh, type, mutableMapOf())
 
         /**
-         * When the OAuth access token expires, as an RFC 3339 timestamp, if known.
+         * When the OAuth access token expires, as an RFC 3339 timestamp, if known. The schema
+         * requires this property. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun expiresAt(): Optional<String> = expiresAt.getOptional("expires_at")
+        fun expiresAt(): java.util.Optional<String> = expiresAt.getOptional("expires_at")
 
         /**
-         * The HTTPS MCP server URL authorized by this credential.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun mcpServerUrl(): String = mcpServerUrl.getRequired("mcp_server_url")
+        fun expiresAtOrThrow(): String = expiresAt.getRequired("expires_at")
 
         /**
-         * Public refresh metadata without refresh tokens or OAuth client secrets.
+         * The HTTPS MCP server URL authorized by this credential. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun refresh(): Optional<Refresh> = refresh.getOptional("refresh")
+        fun mcpServerUrl(): java.util.Optional<String> = mcpServerUrl.getOptional("mcp_server_url")
 
         /**
-         * The type of the object. Always `mcp_oauth`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("mcp_oauth")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun mcpServerUrlOrThrow(): String = mcpServerUrl.getRequired("mcp_server_url")
+
+        /**
+         * Public refresh metadata without refresh tokens or OAuth client secrets. The schema
+         * requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun refresh(): java.util.Optional<Refresh> = refresh.getOptional("refresh")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun refreshOrThrow(): Refresh = refresh.getRequired("refresh")
+
+        /**
+         * The type of the object. Always `mcp_oauth`. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("mcp_oauth")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [expiresAt].
@@ -400,10 +428,30 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "expires_at" to this.expiresAt,
+                "mcp_server_url" to this.mcpServerUrl,
+                "refresh" to this.refresh,
+                "type" to this.type,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -414,9 +462,7 @@ private constructor(
              *
              * The following fields are required:
              * ```java
-             * .expiresAt()
              * .mcpServerUrl()
-             * .refresh()
              * ```
              */
             @JvmStatic fun builder() = Builder()
@@ -425,9 +471,9 @@ private constructor(
         /** A builder for [McpOAuth]. */
         class Builder internal constructor() {
 
-            private var expiresAt: JsonField<String>? = null
+            private var expiresAt: JsonField<String>? = JsonNull.of()
             private var mcpServerUrl: JsonField<String>? = null
-            private var refresh: JsonField<Refresh>? = null
+            private var refresh: JsonField<Refresh>? = JsonNull.of()
             private var type: JsonValue = JsonValue.from("mcp_oauth")
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -524,9 +570,7 @@ private constructor(
              *
              * The following fields are required:
              * ```java
-             * .expiresAt()
              * .mcpServerUrl()
-             * .refresh()
              * ```
              *
              * @throws IllegalStateException if any required field is unset.
@@ -558,13 +602,9 @@ private constructor(
             }
 
             expiresAt()
-            mcpServerUrl()
+            mcpServerUrlOrThrow()
             refresh().ifPresent { it.validate() }
-            _type().let {
-                if (it != JsonValue.from("mcp_oauth")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            typeOrThrow()
             validated = true
         }
 
@@ -619,48 +659,77 @@ private constructor(
             ) : this(clientId, resource, scope, tokenEndpoint, tokenEndpointAuth, mutableMapOf())
 
             /**
-             * The OAuth client ID used when requesting a new access token.
+             * The OAuth client ID used when requesting a new access token. The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun clientId(): String = clientId.getRequired("client_id")
+            fun clientId(): java.util.Optional<String> = clientId.getOptional("client_id")
 
             /**
-             * The resource URI sent to the OAuth token endpoint during refresh, if configured.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun resource(): Optional<String> = resource.getOptional("resource")
+            fun clientIdOrThrow(): String = clientId.getRequired("client_id")
 
             /**
-             * Space-separated OAuth scopes requested during refresh, if configured.
+             * The resource URI sent to the OAuth token endpoint during refresh, if configured. The
+             * schema requires this property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun scope(): Optional<String> = scope.getOptional("scope")
+            fun resource(): java.util.Optional<String> = resource.getOptional("resource")
 
             /**
-             * The HTTPS OAuth token endpoint used for refresh.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun tokenEndpoint(): String = tokenEndpoint.getRequired("token_endpoint")
+            fun resourceOrThrow(): String = resource.getRequired("resource")
+
+            /**
+             * Space-separated OAuth scopes requested during refresh, if configured. The schema
+             * requires this property. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun scope(): java.util.Optional<String> = scope.getOptional("scope")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun scopeOrThrow(): String = scope.getRequired("scope")
+
+            /**
+             * The HTTPS OAuth token endpoint used for refresh. The schema requires this property.
+             * Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun tokenEndpoint(): java.util.Optional<String> =
+                tokenEndpoint.getOptional("token_endpoint")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun tokenEndpointOrThrow(): String = tokenEndpoint.getRequired("token_endpoint")
 
             /**
              * How the OAuth client authenticates to the token endpoint, excluding its client
-             * secret.
+             * secret. The schema requires this property. Returns empty if the JSON property is
+             * missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun tokenEndpointAuth(): McpOAuthTokenEndpointAuth =
+            fun tokenEndpointAuth(): java.util.Optional<McpOAuthTokenEndpointAuth> =
+                tokenEndpointAuth.getOptional("token_endpoint_auth")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun tokenEndpointAuthOrThrow(): McpOAuthTokenEndpointAuth =
                 tokenEndpointAuth.getRequired("token_endpoint_auth")
 
             /**
@@ -711,10 +780,31 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "client_id" to this.clientId,
+                    "resource" to this.resource,
+                    "scope" to this.scope,
+                    "token_endpoint" to this.tokenEndpoint,
+                    "token_endpoint_auth" to this.tokenEndpointAuth,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -726,8 +816,6 @@ private constructor(
                  * The following fields are required:
                  * ```java
                  * .clientId()
-                 * .resource()
-                 * .scope()
                  * .tokenEndpoint()
                  * .tokenEndpointAuth()
                  * ```
@@ -739,8 +827,8 @@ private constructor(
             class Builder internal constructor() {
 
                 private var clientId: JsonField<String>? = null
-                private var resource: JsonField<String>? = null
-                private var scope: JsonField<String>? = null
+                private var resource: JsonField<String>? = JsonNull.of()
+                private var scope: JsonField<String>? = JsonNull.of()
                 private var tokenEndpoint: JsonField<String>? = null
                 private var tokenEndpointAuth: JsonField<McpOAuthTokenEndpointAuth>? = null
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -882,8 +970,6 @@ private constructor(
                  * The following fields are required:
                  * ```java
                  * .clientId()
-                 * .resource()
-                 * .scope()
                  * .tokenEndpoint()
                  * .tokenEndpointAuth()
                  * ```
@@ -918,11 +1004,11 @@ private constructor(
                     return@apply
                 }
 
-                clientId()
+                clientIdOrThrow()
                 resource()
                 scope()
-                tokenEndpoint()
-                tokenEndpointAuth().validate()
+                tokenEndpointOrThrow()
+                tokenEndpointAuthOrThrow().validate()
                 validated = true
             }
 
@@ -1020,25 +1106,42 @@ private constructor(
         ) : this(mcpServerUrl, type, mutableMapOf())
 
         /**
-         * The HTTPS MCP server URL authorized by this credential.
+         * The HTTPS MCP server URL authorized by this credential. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun mcpServerUrl(): String = mcpServerUrl.getRequired("mcp_server_url")
+        fun mcpServerUrl(): java.util.Optional<String> = mcpServerUrl.getOptional("mcp_server_url")
 
         /**
-         * The type of the object. Always `static_bearer`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("static_bearer")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun mcpServerUrlOrThrow(): String = mcpServerUrl.getRequired("mcp_server_url")
+
+        /**
+         * The type of the object. Always `static_bearer`. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("static_bearer")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [mcpServerUrl].
@@ -1055,10 +1158,28 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "mcp_server_url" to this.mcpServerUrl,
+                "type" to this.type,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -1172,12 +1293,8 @@ private constructor(
                 return@apply
             }
 
-            mcpServerUrl()
-            _type().let {
-                if (it != JsonValue.from("static_bearer")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            mcpServerUrlOrThrow()
+            typeOrThrow()
             validated = true
         }
 
@@ -1247,33 +1364,57 @@ private constructor(
 
         /**
          * The destinations where the proxy can substitute the secret, subject to the environment
-         * network policy.
+         * network policy. The schema requires this property. Returns empty if the JSON property is
+         * missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun networking(): CredentialNetworking = networking.getRequired("networking")
+        fun networking(): java.util.Optional<CredentialNetworking> =
+            networking.getOptional("networking")
 
         /**
-         * The environment variable name that receives the placeholder in the sandbox.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun secretName(): String = secretName.getRequired("secret_name")
+        fun networkingOrThrow(): CredentialNetworking = networking.getRequired("networking")
 
         /**
-         * The type of the object. Always `environment_variable`.
+         * The environment variable name that receives the placeholder in the sandbox. The schema
+         * requires this property. Returns empty if the JSON property is missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("environment_variable")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun secretName(): java.util.Optional<String> = secretName.getOptional("secret_name")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun secretNameOrThrow(): String = secretName.getRequired("secret_name")
+
+        /**
+         * The type of the object. Always `environment_variable`. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("environment_variable")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [networking].
@@ -1298,10 +1439,29 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "networking" to this.networking,
+                "secret_name" to this.secretName,
+                "type" to this.type,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -1455,13 +1615,9 @@ private constructor(
                 return@apply
             }
 
-            networking().validate()
-            secretName()
-            _type().let {
-                if (it != JsonValue.from("environment_variable")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            networkingOrThrow().validate()
+            secretNameOrThrow()
+            typeOrThrow()
             validated = true
         }
 

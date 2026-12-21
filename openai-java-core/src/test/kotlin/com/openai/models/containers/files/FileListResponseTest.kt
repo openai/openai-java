@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class FileListResponseTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val fileListResponse =
             FileListResponse.builder()
                 .id("id")
@@ -21,26 +21,14 @@ internal class FileListResponseTest {
                 .source("source")
                 .build()
 
-        assertThat(fileListResponse.id()).isEqualTo("id")
-        assertThat(fileListResponse.bytes()).isEqualTo(0L)
-        assertThat(fileListResponse.containerId()).isEqualTo("container_id")
-        assertThat(fileListResponse.createdAt()).isEqualTo(0L)
-        assertThat(fileListResponse.path()).isEqualTo("path")
-        assertThat(fileListResponse.source()).isEqualTo("source")
-    }
+        assertThat(fileListResponse.id()).contains("id")
+        assertThat(fileListResponse.bytes()).contains(0L)
+        assertThat(fileListResponse.containerId()).contains("container_id")
+        assertThat(fileListResponse.createdAt()).contains(0L)
+        assertThat(fileListResponse.path()).contains("path")
+        assertThat(fileListResponse.source()).contains("source")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val fileListResponse =
-            FileListResponse.builder()
-                .id("id")
-                .bytes(0L)
-                .containerId("container_id")
-                .createdAt(0L)
-                .path("path")
-                .source("source")
-                .build()
 
         val roundtrippedFileListResponse =
             jsonMapper.readValue(

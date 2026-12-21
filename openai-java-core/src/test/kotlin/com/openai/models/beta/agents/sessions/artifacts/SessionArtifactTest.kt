@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class SessionArtifactTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val sessionArtifact =
             SessionArtifact.builder()
                 .id("id")
@@ -22,28 +22,15 @@ internal class SessionArtifactTest {
                 .turnId("turn_id")
                 .build()
 
-        assertThat(sessionArtifact.id()).isEqualTo("id")
-        assertThat(sessionArtifact.createdAt()).isEqualTo(0L)
-        assertThat(sessionArtifact.environmentId()).isEqualTo("environment_id")
-        assertThat(sessionArtifact.path()).isEqualTo("path")
-        assertThat(sessionArtifact.sessionId()).isEqualTo("session_id")
-        assertThat(sessionArtifact.sizeBytes()).isEqualTo(0L)
-        assertThat(sessionArtifact.turnId()).isEqualTo("turn_id")
-    }
+        assertThat(sessionArtifact.id()).contains("id")
+        assertThat(sessionArtifact.createdAt()).contains(0L)
+        assertThat(sessionArtifact.environmentId()).contains("environment_id")
+        assertThat(sessionArtifact.path()).contains("path")
+        assertThat(sessionArtifact.sessionId()).contains("session_id")
+        assertThat(sessionArtifact.sizeBytes()).contains(0L)
+        assertThat(sessionArtifact.turnId()).contains("turn_id")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val sessionArtifact =
-            SessionArtifact.builder()
-                .id("id")
-                .createdAt(0L)
-                .environmentId("environment_id")
-                .path("path")
-                .sessionId("session_id")
-                .sizeBytes(0L)
-                .turnId("turn_id")
-                .build()
 
         val roundtrippedSessionArtifact =
             jsonMapper.readValue(

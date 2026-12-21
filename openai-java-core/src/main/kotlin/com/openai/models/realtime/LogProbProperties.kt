@@ -12,6 +12,7 @@ import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -33,31 +34,46 @@ private constructor(
         @JsonProperty("token") @ExcludeMissing token: JsonField<String> = JsonMissing.of(),
         @JsonProperty("bytes") @ExcludeMissing bytes: JsonField<List<Long>> = JsonMissing.of(),
         @JsonProperty("logprob") @ExcludeMissing logprob: JsonField<Double> = JsonMissing.of(),
-    ) : this(token, bytes, logprob, mutableMapOf())
+    ) : this(token, bytes.map { it.toImmutable() }, logprob, mutableMapOf())
 
     /**
-     * The token that was used to generate the log probability.
+     * The token that was used to generate the log probability. The schema requires this property.
+     * Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun token(): String = token.getRequired("token")
+    fun token(): java.util.Optional<String> = token.getOptional("token")
 
     /**
-     * The bytes that were used to generate the log probability.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun bytes(): List<Long> = bytes.getRequired("bytes")
+    fun tokenOrThrow(): String = token.getRequired("token")
 
     /**
-     * The log probability of the token.
+     * The bytes that were used to generate the log probability. The schema requires this property.
+     * Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun logprob(): Double = logprob.getRequired("logprob")
+    fun bytes(): java.util.Optional<List<Long>> = bytes.getOptional("bytes")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun bytesOrThrow(): List<Long> = bytes.getRequired("bytes")
+
+    /**
+     * The log probability of the token. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun logprob(): java.util.Optional<Double> = logprob.getOptional("logprob")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun logprobOrThrow(): Double = logprob.getRequired("logprob")
 
     /**
      * Returns the raw JSON value of [token].
@@ -85,10 +101,29 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "token" to this.token,
+            "bytes" to this.bytes,
+            "logprob" to this.logprob,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -226,9 +261,9 @@ private constructor(
             return@apply
         }
 
-        token()
-        bytes()
-        logprob()
+        tokenOrThrow()
+        bytesOrThrow()
+        logprobOrThrow()
         validated = true
     }
 

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class AgentResumeSubagentCallItemTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val agentResumeSubagentCallItem =
             AgentResumeSubagentCallItem.builder()
                 .id("id")
@@ -20,25 +20,14 @@ internal class AgentResumeSubagentCallItemTest {
                 .turnId("turn_id")
                 .build()
 
-        assertThat(agentResumeSubagentCallItem.id()).isEqualTo("id")
-        assertThat(agentResumeSubagentCallItem.recipientAgentId()).isEqualTo("recipient_agent_id")
-        assertThat(agentResumeSubagentCallItem.senderAgentId()).isEqualTo("sender_agent_id")
+        assertThat(agentResumeSubagentCallItem.id()).contains("id")
+        assertThat(agentResumeSubagentCallItem.recipientAgentId()).contains("recipient_agent_id")
+        assertThat(agentResumeSubagentCallItem.senderAgentId()).contains("sender_agent_id")
         assertThat(agentResumeSubagentCallItem.status())
-            .isEqualTo(AgentFunctionCallStatus.IN_PROGRESS)
-        assertThat(agentResumeSubagentCallItem.turnId()).isEqualTo("turn_id")
-    }
+            .contains(AgentFunctionCallStatus.IN_PROGRESS)
+        assertThat(agentResumeSubagentCallItem.turnId()).contains("turn_id")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val agentResumeSubagentCallItem =
-            AgentResumeSubagentCallItem.builder()
-                .id("id")
-                .recipientAgentId("recipient_agent_id")
-                .senderAgentId("sender_agent_id")
-                .status(AgentFunctionCallStatus.IN_PROGRESS)
-                .turnId("turn_id")
-                .build()
 
         val roundtrippedAgentResumeSubagentCallItem =
             jsonMapper.readValue(

@@ -12,6 +12,7 @@ import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -37,37 +38,70 @@ private constructor(
         @JsonProperty("domain_secrets")
         @ExcludeMissing
         domainSecrets: JsonField<List<BetaContainerNetworkPolicyDomainSecret>> = JsonMissing.of(),
-    ) : this(allowedDomains, type, domainSecrets, mutableMapOf())
+    ) : this(
+        allowedDomains.map { it.toImmutable() },
+        type,
+        domainSecrets.map { it.toImmutable() },
+        mutableMapOf(),
+    )
 
     /**
-     * A list of allowed domains when type is `allowlist`.
+     * A list of allowed domains when type is `allowlist`. The schema requires this property.
+     * Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun allowedDomains(): List<String> = allowedDomains.getRequired("allowed_domains")
+    fun allowedDomains(): java.util.Optional<List<String>> =
+        allowedDomains.getOptional("allowed_domains")
 
     /**
-     * Allow outbound network access only to specified domains. Always `allowlist`.
-     *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("allowlist")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+    fun allowedDomainsOrThrow(): List<String> = allowedDomains.getRequired("allowed_domains")
 
     /**
-     * Optional domain-scoped secrets for allowlisted domains.
+     * Allow outbound network access only to specified domains. Always `allowlist`. The schema
+     * requires this property. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun domainSecrets(): Optional<List<BetaContainerNetworkPolicyDomainSecret>> =
-        domainSecrets.getOptional("domain_secrets")
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("allowlist")) ->
+                throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+    /**
+     * Optional domain-scoped secrets for allowlisted domains. Returns empty if the JSON property is
+     * missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun domainSecrets(): java.util.Optional<List<BetaContainerNetworkPolicyDomainSecret>> =
+        if (
+            domainSecrets.asUnknown().isPresent &&
+                !domainSecrets.isMissing() &&
+                !domainSecrets.isNull()
+        )
+            throw OpenAIInvalidDataException("`domain_secrets` is invalid, received [REDACTED]")
+        else domainSecrets.getOptional("domain_secrets")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun domainSecretsOrThrow(): List<BetaContainerNetworkPolicyDomainSecret> =
+        domainSecrets().orElseGet { domainSecrets.getRequired("domain_secrets") }
 
     /**
      * Returns the raw JSON value of [allowedDomains].
@@ -92,10 +126,29 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "allowed_domains" to this.allowedDomains,
+            "type" to this.type,
+            "domain_secrets" to this.domainSecrets,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -258,13 +311,18 @@ private constructor(
             return@apply
         }
 
-        allowedDomains()
-        _type().let {
-            if (it != JsonValue.from("allowlist")) {
-                throw OpenAIInvalidDataException("'type' is invalid, received $it")
+        allowedDomainsOrThrow().forEach { item: String? ->
+            if (item == null)
+                throw OpenAIInvalidDataException("'allowedDomains' contains a null element")
+        }
+        typeOrThrow()
+        domainSecrets().ifPresent {
+            it.forEach { item: BetaContainerNetworkPolicyDomainSecret? ->
+                if (item == null)
+                    throw OpenAIInvalidDataException("'domainSecrets' contains a null element")
+                item.validate()
             }
         }
-        domainSecrets().ifPresent { it.forEach { it.validate() } }
         validated = true
     }
 
@@ -283,9 +341,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        (allowedDomains.asKnown().getOrNull()?.size ?: 0) +
+        (allowedDomains.asKnown().getOrNull()?.count { item: String? -> item != null } ?: 0) +
             type.let { if (it == JsonValue.from("allowlist")) 1 else 0 } +
-            (domainSecrets.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
+            (domainSecrets.asKnown().getOrNull()?.sumOf {
+                item: BetaContainerNetworkPolicyDomainSecret? ->
+                (item?.validity() ?: 0).toInt()
+            } ?: 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -305,6 +366,14 @@ private constructor(
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "BetaContainerNetworkPolicyAllowlist{allowedDomains=$allowedDomains, type=$type, domainSecrets=$domainSecrets, additionalProperties=$additionalProperties}"
+    override fun toString(): String {
+
+        val domainSecretsDiagnostic =
+            if (domainSecrets is JsonValue) "[REDACTED]" else domainSecrets.toString()
+        val diagnosticProperties =
+            additionalProperties.mapValues { (key, value) ->
+                if (key == "domain_secrets") JsonValue.from("[REDACTED]") else value
+            }
+        return "BetaContainerNetworkPolicyAllowlist{allowedDomains=$allowedDomains, type=$type, domainSecrets=$domainSecretsDiagnostic, additionalProperties=$diagnosticProperties}"
+    }
 }

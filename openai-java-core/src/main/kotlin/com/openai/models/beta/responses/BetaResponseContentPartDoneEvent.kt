@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -20,6 +19,7 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -59,65 +59,105 @@ private constructor(
     ) : this(contentIndex, itemId, outputIndex, part, sequenceNumber, type, agent, mutableMapOf())
 
     /**
-     * The index of the content part that is done.
+     * The index of the content part that is done. The schema requires this property. Returns empty
+     * if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun contentIndex(): Long = contentIndex.getRequired("content_index")
+    fun contentIndex(): java.util.Optional<Long> = contentIndex.getOptional("content_index")
 
     /**
-     * The ID of the output item that the content part was added to.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun itemId(): String = itemId.getRequired("item_id")
+    fun contentIndexOrThrow(): Long = contentIndex.getRequired("content_index")
 
     /**
-     * The index of the output item that the content part was added to.
+     * The ID of the output item that the content part was added to. The schema requires this
+     * property. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun outputIndex(): Long = outputIndex.getRequired("output_index")
+    fun itemId(): java.util.Optional<String> = itemId.getOptional("item_id")
 
     /**
-     * The content part that is done.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun part(): Part = part.getRequired("part")
+    fun itemIdOrThrow(): String = itemId.getRequired("item_id")
 
     /**
-     * The sequence number of this event.
+     * The index of the output item that the content part was added to. The schema requires this
+     * property. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun sequenceNumber(): Long = sequenceNumber.getRequired("sequence_number")
+    fun outputIndex(): java.util.Optional<Long> = outputIndex.getOptional("output_index")
 
     /**
-     * The type of the event. Always `response.content_part.done`.
-     *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("response.content_part.done")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+    fun outputIndexOrThrow(): Long = outputIndex.getRequired("output_index")
 
     /**
-     * The agent that owns this multi-agent streaming event.
+     * The content part that is done. The schema requires this property. Returns empty if the JSON
+     * property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun agent(): Optional<Agent> = agent.getOptional("agent")
+    fun part(): java.util.Optional<Part> = part.getOptional("part")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun partOrThrow(): Part = part.getRequired("part")
+
+    /**
+     * The sequence number of this event. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun sequenceNumber(): java.util.Optional<Long> = sequenceNumber.getOptional("sequence_number")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun sequenceNumberOrThrow(): Long = sequenceNumber.getRequired("sequence_number")
+
+    /**
+     * The type of the event. Always `response.content_part.done`. The schema requires this
+     * property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("response.content_part.done")) ->
+                throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+    /**
+     * The agent that owns this multi-agent streaming event. Returns empty if the JSON property is
+     * missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun agent(): java.util.Optional<Agent> = agent.getOptional("agent")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun agentOrThrow(): Agent = agent.getRequired("agent")
 
     /**
      * Returns the raw JSON value of [contentIndex].
@@ -170,10 +210,33 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "content_index" to this.contentIndex,
+            "item_id" to this.itemId,
+            "output_index" to this.outputIndex,
+            "part" to this.part,
+            "sequence_number" to this.sequenceNumber,
+            "type" to this.type,
+            "agent" to this.agent,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -402,16 +465,12 @@ private constructor(
             return@apply
         }
 
-        contentIndex()
-        itemId()
-        outputIndex()
-        part().validate()
-        sequenceNumber()
-        _type().let {
-            if (it != JsonValue.from("response.content_part.done")) {
-                throw OpenAIInvalidDataException("'type' is invalid, received $it")
-            }
-        }
+        contentIndexOrThrow()
+        itemIdOrThrow()
+        outputIndexOrThrow()
+        partOrThrow().validate()
+        sequenceNumberOrThrow()
+        typeOrThrow()
         agent().ifPresent { it.validate() }
         validated = true
     }
@@ -529,21 +588,12 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitOutputText(outputText: BetaResponseOutputText) {
-                        outputText.validate()
-                    }
-
-                    override fun visitRefusal(refusal: BetaResponseOutputRefusal) {
-                        refusal.validate()
-                    }
-
-                    override fun visitReasoningText(reasoningText: ReasoningText) {
-                        reasoningText.validate()
-                    }
-                }
-            )
+            when {
+                outputText != null -> outputText.validate()
+                refusal != null -> refusal.validate()
+                reasoningText != null -> reasoningText.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Part")
+            }
             validated = true
         }
 
@@ -563,20 +613,12 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitOutputText(outputText: BetaResponseOutputText) =
-                        outputText.validity()
-
-                    override fun visitRefusal(refusal: BetaResponseOutputRefusal) =
-                        refusal.validity()
-
-                    override fun visitReasoningText(reasoningText: ReasoningText) =
-                        reasoningText.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                outputText != null -> outputText.validity()
+                refusal != null -> refusal.validity()
+                reasoningText != null -> reasoningText.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -586,10 +628,16 @@ private constructor(
             return other is Part &&
                 outputText == other.outputText &&
                 refusal == other.refusal &&
-                reasoningText == other.reasoningText
+                reasoningText == other.reasoningText &&
+                (outputText != null ||
+                    refusal != null ||
+                    reasoningText != null ||
+                    _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(outputText, refusal, reasoningText)
+        override fun hashCode(): Int =
+            if (outputText == null && refusal == null && reasoningText == null) Objects.hash(_json)
+            else Objects.hash(outputText, refusal, reasoningText)
 
         override fun toString(): String =
             when {
@@ -618,13 +666,16 @@ private constructor(
         interface Visitor<out T> {
 
             /** A text output from the model. */
-            fun visitOutputText(outputText: BetaResponseOutputText): T
+            fun visitOutputText(outputText: BetaResponseOutputText): T =
+                unknown(JsonValue.from(outputText))
 
             /** A refusal from the model. */
-            fun visitRefusal(refusal: BetaResponseOutputRefusal): T
+            fun visitRefusal(refusal: BetaResponseOutputRefusal): T =
+                unknown(JsonValue.from(refusal))
 
             /** Reasoning text from the model. */
-            fun visitReasoningText(reasoningText: ReasoningText): T
+            fun visitReasoningText(reasoningText: ReasoningText): T =
+                unknown(JsonValue.from(reasoningText))
 
             /**
              * Maps an unknown variant of [Part] to a value of type [T].
@@ -632,6 +683,8 @@ private constructor(
              * An instance of [Part] can contain an unknown variant if it was deserialized from data
              * that doesn't match any known variant. For example, if the SDK is on an older version
              * than the API, then the API may respond with new variants that the SDK is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -648,16 +701,15 @@ private constructor(
 
                 when (type) {
                     "output_text" -> {
-                        return tryDeserialize(node, jacksonTypeRef<BetaResponseOutputText>())?.let {
-                            Part(outputText = it, _json = json)
-                        } ?: Part(_json = json)
+                        return tryDeserialize(node, BetaResponseOutputText::class.javaObjectType)
+                            ?.let { Part(outputText = it, _json = json) } ?: Part(_json = json)
                     }
                     "refusal" -> {
-                        return tryDeserialize(node, jacksonTypeRef<BetaResponseOutputRefusal>())
+                        return tryDeserialize(node, BetaResponseOutputRefusal::class.javaObjectType)
                             ?.let { Part(refusal = it, _json = json) } ?: Part(_json = json)
                     }
                     "reasoning_text" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ReasoningText>())?.let {
+                        return tryDeserialize(node, ReasoningText::class.javaObjectType)?.let {
                             Part(reasoningText = it, _json = json)
                         } ?: Part(_json = json)
                     }
@@ -700,26 +752,42 @@ private constructor(
             ) : this(text, type, mutableMapOf())
 
             /**
-             * The reasoning text from the model.
+             * The reasoning text from the model. The schema requires this property. Returns empty
+             * if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun text(): String = text.getRequired("text")
+            fun text(): java.util.Optional<String> = text.getOptional("text")
 
             /**
-             * The type of the reasoning text. Always `reasoning_text`.
-             *
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("reasoning_text")
-             * ```
-             *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun textOrThrow(): String = text.getRequired("text")
+
+            /**
+             * The type of the reasoning text. Always `reasoning_text`. The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("reasoning_text")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
             /**
              * Returns the raw JSON value of [text].
@@ -733,10 +801,24 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(additionalProperties, "text" to this.text, "type" to this.type)
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -852,12 +934,8 @@ private constructor(
                     return@apply
                 }
 
-                text()
-                _type().let {
-                    if (it != JsonValue.from("reasoning_text")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
+                textOrThrow()
+                typeOrThrow()
                 validated = true
             }
 
@@ -916,12 +994,18 @@ private constructor(
         ) : this(agentName, mutableMapOf())
 
         /**
-         * The canonical name of the agent that produced this item.
+         * The canonical name of the agent that produced this item. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun agentName(): String = agentName.getRequired("agent_name")
+        fun agentName(): java.util.Optional<String> = agentName.getOptional("agent_name")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun agentNameOrThrow(): String = agentName.getRequired("agent_name")
 
         /**
          * Returns the raw JSON value of [agentName].
@@ -935,10 +1019,24 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "agent_name" to this.agentName)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -1030,7 +1128,7 @@ private constructor(
                 return@apply
             }
 
-            agentName()
+            agentNameOrThrow()
             validated = true
         }
 

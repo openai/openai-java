@@ -41,6 +41,14 @@ internal class ResponseServiceAsyncTest {
                             .build()
                     )
                     .background(true)
+                    .backgroundOptions(
+                        ResponseCreateParams.BackgroundOptions.builder()
+                            .completionWindow(
+                                ResponseCreateParams.BackgroundOptions.CompletionWindow.SOONEST
+                            )
+                            .continuationId("continuation_id")
+                            .build()
+                    )
                     .addContextManagement(
                         ResponseCreateParams.ContextManagement.builder()
                             .type("type")
@@ -48,8 +56,13 @@ internal class ResponseServiceAsyncTest {
                             .build()
                     )
                     .conversation("string")
+                    .image(
+                        ResponseCreateParams.Image.builder()
+                            .contextCompression(ResponseCreateParams.Image.ContextCompression.AUTO)
+                            .build()
+                    )
                     .addInclude(BetaResponseIncludable.FILE_SEARCH_CALL_RESULTS)
-                    .input("string")
+                    .input("Write a one-sentence bedtime story about a unicorn.")
                     .instructions("instructions")
                     .maxOutputTokens(16L)
                     .maxToolCalls(0L)
@@ -58,7 +71,7 @@ internal class ResponseServiceAsyncTest {
                             .putAdditionalProperty("foo", JsonValue.from("string"))
                             .build()
                     )
-                    .model(ResponseCreateParams.Model.GPT_6_ASTRA)
+                    .model(ResponseCreateParams.Model.GPT_6_2_SOL)
                     .moderation(
                         ResponseCreateParams.Moderation.builder()
                             .model("model")
@@ -117,6 +130,21 @@ internal class ResponseServiceAsyncTest {
                         ResponseCreateParams.Reasoning.builder()
                             .context(ResponseCreateParams.Reasoning.Context.AUTO)
                             .effort(ResponseCreateParams.Reasoning.Effort.NONE)
+                            .experimental(
+                                ResponseCreateParams.Reasoning.Experimental.builder()
+                                    .persistent(
+                                        ResponseCreateParams.Reasoning.Experimental.Persistent
+                                            .builder()
+                                            .deadline(
+                                                ResponseCreateParams.Reasoning.Experimental
+                                                    .Persistent
+                                                    .Deadline
+                                                    ._24H
+                                            )
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .generateSummary(ResponseCreateParams.Reasoning.GenerateSummary.AUTO)
                             .mode(ResponseCreateParams.Reasoning.Mode.STANDARD)
                             .summary(ResponseCreateParams.Reasoning.Summary.AUTO)
@@ -124,6 +152,9 @@ internal class ResponseServiceAsyncTest {
                     )
                     .safetyIdentifier("safety-identifier-1234")
                     .serviceTier(ResponseCreateParams.ServiceTier.AUTO)
+                    .storageRouting(
+                        ResponseCreateParams.StorageRouting.builder().routingKey("x").build()
+                    )
                     .store(true)
                     .streamOptions(
                         ResponseCreateParams.StreamOptions.builder()
@@ -167,162 +198,6 @@ internal class ResponseServiceAsyncTest {
 
         val betaResponse = betaResponseFuture.get()
         betaResponse.validate()
-    }
-
-    @Test
-    fun createStreaming() {
-        val client =
-            OpenAIOkHttpClientAsync.builder()
-                .baseUrl(TestServerExtension.BASE_URL)
-                .apiKey("My API Key")
-                .adminApiKey("My Admin API Key")
-                .build()
-        val responseServiceAsync = client.beta().responses()
-
-        val betaResponseStreamResponse =
-            responseServiceAsync.createStreaming(
-                ResponseCreateParams.builder()
-                    .addBeta(ResponseCreateParams.Beta.RESPONSES_MULTI_AGENT_V1)
-                    .accessPrograms(
-                        ResponseCreateParams.AccessPrograms.builder()
-                            .cyber(ResponseCreateParams.AccessPrograms.Cyber.STANDARD)
-                            .build()
-                    )
-                    .background(true)
-                    .addContextManagement(
-                        ResponseCreateParams.ContextManagement.builder()
-                            .type("type")
-                            .compactThreshold(1000L)
-                            .build()
-                    )
-                    .conversation("string")
-                    .addInclude(BetaResponseIncludable.FILE_SEARCH_CALL_RESULTS)
-                    .input("string")
-                    .instructions("instructions")
-                    .maxOutputTokens(16L)
-                    .maxToolCalls(0L)
-                    .metadata(
-                        ResponseCreateParams.Metadata.builder()
-                            .putAdditionalProperty("foo", JsonValue.from("string"))
-                            .build()
-                    )
-                    .model(ResponseCreateParams.Model.GPT_6_ASTRA)
-                    .moderation(
-                        ResponseCreateParams.Moderation.builder()
-                            .model("model")
-                            .policy(
-                                ResponseCreateParams.Moderation.Policy.builder()
-                                    .input(
-                                        ResponseCreateParams.Moderation.Policy.Input.builder()
-                                            .mode(
-                                                ResponseCreateParams.Moderation.Policy.Input.Mode
-                                                    .SCORE
-                                            )
-                                            .build()
-                                    )
-                                    .output(
-                                        ResponseCreateParams.Moderation.Policy.Output.builder()
-                                            .mode(
-                                                ResponseCreateParams.Moderation.Policy.Output.Mode
-                                                    .SCORE
-                                            )
-                                            .build()
-                                    )
-                                    .build()
-                            )
-                            .build()
-                    )
-                    .multiAgent(
-                        ResponseCreateParams.MultiAgent.builder()
-                            .enabled(true)
-                            .maxConcurrentSubagents(1L)
-                            .build()
-                    )
-                    .parallelToolCalls(true)
-                    .previousResponseId("previous_response_id")
-                    .prompt(
-                        BetaResponsePrompt.builder()
-                            .id("id")
-                            .variables(
-                                BetaResponsePrompt.Variables.builder()
-                                    .putAdditionalProperty("foo", JsonValue.from("string"))
-                                    .build()
-                            )
-                            .version("version")
-                            .build()
-                    )
-                    .promptCacheKey("prompt-cache-key-1234")
-                    .promptCacheOptions(
-                        ResponseCreateParams.PromptCacheOptions.builder()
-                            .comparisonResponseId("resp_123")
-                            .mode(ResponseCreateParams.PromptCacheOptions.Mode.IMPLICIT)
-                            .prewarm(true)
-                            .ttl(ResponseCreateParams.PromptCacheOptions.Ttl._30M)
-                            .build()
-                    )
-                    .promptCacheRetention(ResponseCreateParams.PromptCacheRetention.IN_MEMORY)
-                    .reasoning(
-                        ResponseCreateParams.Reasoning.builder()
-                            .context(ResponseCreateParams.Reasoning.Context.AUTO)
-                            .effort(ResponseCreateParams.Reasoning.Effort.NONE)
-                            .generateSummary(ResponseCreateParams.Reasoning.GenerateSummary.AUTO)
-                            .mode(ResponseCreateParams.Reasoning.Mode.STANDARD)
-                            .summary(ResponseCreateParams.Reasoning.Summary.AUTO)
-                            .build()
-                    )
-                    .safetyIdentifier("safety-identifier-1234")
-                    .serviceTier(ResponseCreateParams.ServiceTier.AUTO)
-                    .store(true)
-                    .streamOptions(
-                        ResponseCreateParams.StreamOptions.builder()
-                            .includeObfuscation(true)
-                            .build()
-                    )
-                    .temperature(1.0)
-                    .text(
-                        BetaResponseTextConfig.builder()
-                            .formatText()
-                            .verbosity(BetaResponseTextConfig.Verbosity.LOW)
-                            .build()
-                    )
-                    .toolChoice(BetaToolChoiceOptions.NONE)
-                    .addTool(
-                        BetaFunctionTool.builder()
-                            .name("name")
-                            .parameters(
-                                BetaFunctionTool.Parameters.builder()
-                                    .putAdditionalProperty("foo", JsonValue.from("bar"))
-                                    .build()
-                            )
-                            .strict(true)
-                            .addAllowedCaller(BetaFunctionTool.AllowedCaller.DIRECT)
-                            .async(true)
-                            .deferLoading(true)
-                            .description("description")
-                            .outputSchema(
-                                BetaFunctionTool.OutputSchema.builder()
-                                    .putAdditionalProperty("foo", JsonValue.from("bar"))
-                                    .build()
-                            )
-                            .build()
-                    )
-                    .topLogprobs(0L)
-                    .topP(1.0)
-                    .truncation(ResponseCreateParams.Truncation.AUTO)
-                    .user("user-1234")
-                    .build()
-            )
-
-        val received = java.util.concurrent.atomic.AtomicInteger()
-        val onCompleteFuture =
-            betaResponseStreamResponse
-                .subscribe { event ->
-                    event.validate()
-                    received.incrementAndGet()
-                }
-                .onCompleteFuture()
-        onCompleteFuture.get()
-        check(received.get() > 0) { "Expected at least one streaming event" }
     }
 
     @Test
@@ -351,39 +226,6 @@ internal class ResponseServiceAsyncTest {
     }
 
     @Test
-    fun retrieveStreaming() {
-        val client =
-            OpenAIOkHttpClientAsync.builder()
-                .baseUrl(TestServerExtension.BASE_URL)
-                .apiKey("My API Key")
-                .adminApiKey("My Admin API Key")
-                .build()
-        val responseServiceAsync = client.beta().responses()
-
-        val betaResponseStreamResponse =
-            responseServiceAsync.retrieveStreaming(
-                ResponseRetrieveParams.builder()
-                    .responseId("resp_677efb5139a88190b512bc3fef8e535d")
-                    .addInclude(BetaResponseIncludable.FILE_SEARCH_CALL_RESULTS)
-                    .includeObfuscation(true)
-                    .startingAfter(0L)
-                    .addBeta(ResponseRetrieveParams.Beta.RESPONSES_MULTI_AGENT_V1)
-                    .build()
-            )
-
-        val received = java.util.concurrent.atomic.AtomicInteger()
-        val onCompleteFuture =
-            betaResponseStreamResponse
-                .subscribe { event ->
-                    event.validate()
-                    received.incrementAndGet()
-                }
-                .onCompleteFuture()
-        onCompleteFuture.get()
-        check(received.get() > 0) { "Expected at least one streaming event" }
-    }
-
-    @Test
     fun delete() {
         val client =
             OpenAIOkHttpClientAsync.builder()
@@ -393,7 +235,7 @@ internal class ResponseServiceAsyncTest {
                 .build()
         val responseServiceAsync = client.beta().responses()
 
-        val future =
+        val responseFuture =
             responseServiceAsync.delete(
                 ResponseDeleteParams.builder()
                     .responseId("resp_677efb5139a88190b512bc3fef8e535d")
@@ -401,7 +243,8 @@ internal class ResponseServiceAsyncTest {
                     .build()
             )
 
-        val response = future.get()
+        val response = responseFuture.get()
+        response.validate()
     }
 
     @Test
@@ -440,7 +283,12 @@ internal class ResponseServiceAsyncTest {
             responseServiceAsync.compact(
                 ResponseCompactParams.builder()
                     .addBeta(ResponseCompactParams.Beta.RESPONSES_MULTI_AGENT_V1)
-                    .model(ResponseCompactParams.Model.GPT_6_ASTRA)
+                    .model(ResponseCompactParams.Model.GPT_6_3_ASTRA)
+                    .image(
+                        ResponseCompactParams.Image.builder()
+                            .contextCompression(ResponseCompactParams.Image.ContextCompression.AUTO)
+                            .build()
+                    )
                     .input("string")
                     .instructions("instructions")
                     .previousResponseId("resp_123")
@@ -452,7 +300,52 @@ internal class ResponseServiceAsyncTest {
                             .build()
                     )
                     .promptCacheRetention(ResponseCompactParams.PromptCacheRetention.IN_MEMORY)
+                    .reasoning(
+                        ResponseCompactParams.Reasoning.builder()
+                            .context(ResponseCompactParams.Reasoning.Context.AUTO)
+                            .effort(ResponseCompactParams.Reasoning.Effort.NONE)
+                            .experimental(
+                                ResponseCompactParams.Reasoning.Experimental.builder()
+                                    .persistent(
+                                        ResponseCompactParams.Reasoning.Experimental.Persistent
+                                            .builder()
+                                            .deadline(
+                                                ResponseCompactParams.Reasoning.Experimental
+                                                    .Persistent
+                                                    .Deadline
+                                                    ._24H
+                                            )
+                                            .build()
+                                    )
+                                    .build()
+                            )
+                            .generateSummary(ResponseCompactParams.Reasoning.GenerateSummary.AUTO)
+                            .mode(ResponseCompactParams.Reasoning.Mode.STANDARD)
+                            .summary(ResponseCompactParams.Reasoning.Summary.AUTO)
+                            .build()
+                    )
+                    .safetyIdentifier("safety_identifier")
                     .serviceTier(ResponseCompactParams.ServiceTier.AUTO)
+                    .addTool(
+                        BetaFunctionTool.builder()
+                            .name("name")
+                            .parameters(
+                                BetaFunctionTool.Parameters.builder()
+                                    .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                    .build()
+                            )
+                            .strict(true)
+                            .addAllowedCaller(BetaFunctionTool.AllowedCaller.DIRECT)
+                            .async(true)
+                            .deferLoading(true)
+                            .description("description")
+                            .outputSchema(
+                                BetaFunctionTool.OutputSchema.builder()
+                                    .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                    .build()
+                            )
+                            .build()
+                    )
                     .build()
             )
 

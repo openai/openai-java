@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ImageEditPartialImageEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val imageEditPartialImageEvent =
             ImageEditPartialImageEvent.builder()
                 .b64Json("b64_json")
@@ -22,32 +22,19 @@ internal class ImageEditPartialImageEventTest {
                 .size(ImageEditPartialImageEvent.Size._1024X1024)
                 .build()
 
-        assertThat(imageEditPartialImageEvent.b64Json()).isEqualTo("b64_json")
+        assertThat(imageEditPartialImageEvent.b64Json()).contains("b64_json")
         assertThat(imageEditPartialImageEvent.background())
-            .isEqualTo(ImageEditPartialImageEvent.Background.TRANSPARENT)
-        assertThat(imageEditPartialImageEvent.createdAt()).isEqualTo(0L)
+            .contains(ImageEditPartialImageEvent.Background.TRANSPARENT)
+        assertThat(imageEditPartialImageEvent.createdAt()).contains(0L)
         assertThat(imageEditPartialImageEvent.outputFormat())
-            .isEqualTo(ImageEditPartialImageEvent.OutputFormat.PNG)
-        assertThat(imageEditPartialImageEvent.partialImageIndex()).isEqualTo(0L)
+            .contains(ImageEditPartialImageEvent.OutputFormat.PNG)
+        assertThat(imageEditPartialImageEvent.partialImageIndex()).contains(0L)
         assertThat(imageEditPartialImageEvent.quality())
-            .isEqualTo(ImageEditPartialImageEvent.Quality.LOW)
+            .contains(ImageEditPartialImageEvent.Quality.LOW)
         assertThat(imageEditPartialImageEvent.size())
-            .isEqualTo(ImageEditPartialImageEvent.Size._1024X1024)
-    }
+            .contains(ImageEditPartialImageEvent.Size._1024X1024)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val imageEditPartialImageEvent =
-            ImageEditPartialImageEvent.builder()
-                .b64Json("b64_json")
-                .background(ImageEditPartialImageEvent.Background.TRANSPARENT)
-                .createdAt(0L)
-                .outputFormat(ImageEditPartialImageEvent.OutputFormat.PNG)
-                .partialImageIndex(0L)
-                .quality(ImageEditPartialImageEvent.Quality.LOW)
-                .size(ImageEditPartialImageEvent.Size._1024X1024)
-                .build()
 
         val roundtrippedImageEditPartialImageEvent =
             jsonMapper.readValue(

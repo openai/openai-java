@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class AgentSessionTurnInProgressEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val agentSessionTurnInProgressEvent =
             AgentSessionTurnInProgressEvent.builder()
                 .eventId("event_id")
@@ -48,15 +48,21 @@ internal class AgentSessionTurnInProgressEventTest {
                                 .totalTokens(0L)
                                 .build()
                         )
+                        .promptCacheOptions(
+                            Turn.PromptCacheOptions.builder()
+                                .ttl(Turn.PromptCacheOptions.Ttl._30M)
+                                .build()
+                        )
                         .build()
                 )
                 .turnId("turn_id")
+                .obfuscation("obfuscation")
                 .build()
 
-        assertThat(agentSessionTurnInProgressEvent.eventId()).isEqualTo("event_id")
-        assertThat(agentSessionTurnInProgressEvent.sessionId()).isEqualTo("session_id")
+        assertThat(agentSessionTurnInProgressEvent.eventId()).contains("event_id")
+        assertThat(agentSessionTurnInProgressEvent.sessionId()).contains("session_id")
         assertThat(agentSessionTurnInProgressEvent.turn())
-            .isEqualTo(
+            .contains(
                 Turn.builder()
                     .id("id")
                     .agentId("agent_id")
@@ -86,54 +92,17 @@ internal class AgentSessionTurnInProgressEventTest {
                             .totalTokens(0L)
                             .build()
                     )
+                    .promptCacheOptions(
+                        Turn.PromptCacheOptions.builder()
+                            .ttl(Turn.PromptCacheOptions.Ttl._30M)
+                            .build()
+                    )
                     .build()
             )
-        assertThat(agentSessionTurnInProgressEvent.turnId()).isEqualTo("turn_id")
-    }
+        assertThat(agentSessionTurnInProgressEvent.turnId()).contains("turn_id")
+        assertThat(agentSessionTurnInProgressEvent.obfuscation()).contains("obfuscation")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val agentSessionTurnInProgressEvent =
-            AgentSessionTurnInProgressEvent.builder()
-                .eventId("event_id")
-                .sessionId("session_id")
-                .turn(
-                    Turn.builder()
-                        .id("id")
-                        .agentId("agent_id")
-                        .completedAt(0L)
-                        .createdAt(0L)
-                        .error(
-                            SessionTurnError.builder()
-                                .code(SessionTurnError.Code.CONTEXT_LENGTH_EXCEEDED)
-                                .message("message")
-                                .build()
-                        )
-                        .object_(Turn.Object.AGENT_SESSION_TURN)
-                        .sessionId("session_id")
-                        .startedAt(0L)
-                        .status(Turn.Status.QUEUED)
-                        .subagentId("subagent_id")
-                        .usage(
-                            TokenUsage.builder()
-                                .inputTokens(0L)
-                                .inputTokensDetails(
-                                    TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
-                                )
-                                .outputTokens(0L)
-                                .outputTokensDetails(
-                                    TokenUsage.OutputTokensDetails.builder()
-                                        .reasoningTokens(0L)
-                                        .build()
-                                )
-                                .totalTokens(0L)
-                                .build()
-                        )
-                        .build()
-                )
-                .turnId("turn_id")
-                .build()
 
         val roundtrippedAgentSessionTurnInProgressEvent =
             jsonMapper.readValue(

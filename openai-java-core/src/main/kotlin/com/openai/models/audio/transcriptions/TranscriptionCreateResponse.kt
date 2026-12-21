@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -119,21 +118,12 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitTranscription(transcription: Transcription) {
-                    transcription.validate()
-                }
-
-                override fun visitDiarized(diarized: TranscriptionDiarized) {
-                    diarized.validate()
-                }
-
-                override fun visitVerbose(verbose: TranscriptionVerbose) {
-                    verbose.validate()
-                }
-            }
-        )
+        when {
+            transcription != null -> transcription.validate()
+            diarized != null -> diarized.validate()
+            verbose != null -> verbose.validate()
+            else -> throw OpenAIInvalidDataException("Unknown TranscriptionCreateResponse")
+        }
         validated = true
     }
 
@@ -152,18 +142,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitTranscription(transcription: Transcription) =
-                    transcription.validity()
-
-                override fun visitDiarized(diarized: TranscriptionDiarized) = diarized.validity()
-
-                override fun visitVerbose(verbose: TranscriptionVerbose) = verbose.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            transcription != null -> transcription.validity()
+            diarized != null -> diarized.validity()
+            verbose != null -> verbose.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -173,10 +157,13 @@ private constructor(
         return other is TranscriptionCreateResponse &&
             transcription == other.transcription &&
             diarized == other.diarized &&
-            verbose == other.verbose
+            verbose == other.verbose &&
+            (transcription != null || diarized != null || verbose != null || _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(transcription, diarized, verbose)
+    override fun hashCode(): Int =
+        if (transcription == null && diarized == null && verbose == null) Objects.hash(_json)
+        else Objects.hash(transcription, diarized, verbose)
 
     override fun toString(): String =
         when {
@@ -218,19 +205,20 @@ private constructor(
     interface Visitor<out T> {
 
         /** Represents a transcription response returned by model, based on the provided input. */
-        fun visitTranscription(transcription: Transcription): T
+        fun visitTranscription(transcription: Transcription): T =
+            unknown(JsonValue.from(transcription))
 
         /**
          * Represents a diarized transcription response returned by the model, including the
          * combined transcript and speaker-segment annotations.
          */
-        fun visitDiarized(diarized: TranscriptionDiarized): T
+        fun visitDiarized(diarized: TranscriptionDiarized): T = unknown(JsonValue.from(diarized))
 
         /**
          * Represents a verbose json transcription response returned by model, based on the provided
          * input.
          */
-        fun visitVerbose(verbose: TranscriptionVerbose): T
+        fun visitVerbose(verbose: TranscriptionVerbose): T = unknown(JsonValue.from(verbose))
 
         /**
          * Maps an unknown variant of [TranscriptionCreateResponse] to a value of type [T].
@@ -239,6 +227,8 @@ private constructor(
          * deserialized from data that doesn't match any known variant. For example, if the SDK is
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -255,13 +245,13 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<Transcription>())?.let {
+                        tryDeserialize(node, Transcription::class.javaObjectType)?.let {
                             TranscriptionCreateResponse(transcription = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<TranscriptionDiarized>())?.let {
+                        tryDeserialize(node, TranscriptionDiarized::class.javaObjectType)?.let {
                             TranscriptionCreateResponse(diarized = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<TranscriptionVerbose>())?.let {
+                        tryDeserialize(node, TranscriptionVerbose::class.javaObjectType)?.let {
                             TranscriptionCreateResponse(verbose = it, _json = json)
                         },
                     )

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ChatCompletionMessageCustomToolCallTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val chatCompletionMessageCustomToolCall =
             ChatCompletionMessageCustomToolCall.builder()
                 .id("id")
@@ -22,29 +22,16 @@ internal class ChatCompletionMessageCustomToolCallTest {
                 )
                 .build()
 
-        assertThat(chatCompletionMessageCustomToolCall.id()).isEqualTo("id")
+        assertThat(chatCompletionMessageCustomToolCall.id()).contains("id")
         assertThat(chatCompletionMessageCustomToolCall.custom())
-            .isEqualTo(
+            .contains(
                 ChatCompletionMessageCustomToolCall.Custom.builder()
                     .input("input")
                     .name("name")
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val chatCompletionMessageCustomToolCall =
-            ChatCompletionMessageCustomToolCall.builder()
-                .id("id")
-                .custom(
-                    ChatCompletionMessageCustomToolCall.Custom.builder()
-                        .input("input")
-                        .name("name")
-                        .build()
-                )
-                .build()
 
         val roundtrippedChatCompletionMessageCustomToolCall =
             jsonMapper.readValue(

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class TokenUsageTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val tokenUsage =
             TokenUsage.builder()
                 .inputTokens(0L)
@@ -24,30 +24,15 @@ internal class TokenUsageTest {
                 .totalTokens(0L)
                 .build()
 
-        assertThat(tokenUsage.inputTokens()).isEqualTo(0L)
+        assertThat(tokenUsage.inputTokens()).contains(0L)
         assertThat(tokenUsage.inputTokensDetails())
-            .isEqualTo(TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build())
-        assertThat(tokenUsage.outputTokens()).isEqualTo(0L)
+            .contains(TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build())
+        assertThat(tokenUsage.outputTokens()).contains(0L)
         assertThat(tokenUsage.outputTokensDetails())
-            .isEqualTo(TokenUsage.OutputTokensDetails.builder().reasoningTokens(0L).build())
-        assertThat(tokenUsage.totalTokens()).isEqualTo(0L)
-    }
+            .contains(TokenUsage.OutputTokensDetails.builder().reasoningTokens(0L).build())
+        assertThat(tokenUsage.totalTokens()).contains(0L)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val tokenUsage =
-            TokenUsage.builder()
-                .inputTokens(0L)
-                .inputTokensDetails(
-                    TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
-                )
-                .outputTokens(0L)
-                .outputTokensDetails(
-                    TokenUsage.OutputTokensDetails.builder().reasoningTokens(0L).build()
-                )
-                .totalTokens(0L)
-                .build()
 
         val roundtrippedTokenUsage =
             jsonMapper.readValue(

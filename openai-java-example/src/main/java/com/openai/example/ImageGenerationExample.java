@@ -5,6 +5,10 @@ import com.openai.client.okhttp.OpenAIOkHttpClient;
 import com.openai.models.images.ImageGenerateParams;
 import com.openai.models.images.ImageModel;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Base64;
 
 public final class ImageGenerationExample {
     private ImageGenerationExample() {}
@@ -16,15 +20,21 @@ public final class ImageGenerationExample {
         OpenAIClient client = OpenAIOkHttpClient.fromEnv();
 
         ImageGenerateParams imageGenerateParams = ImageGenerateParams.builder()
-                .responseFormat(ImageGenerateParams.ResponseFormat.URL)
                 .prompt("Two cats playing ping-pong")
-                .model(ImageModel.DALL_E_2)
-                .size(ImageGenerateParams.Size._512X512)
+                .model(ImageModel.GPT_IMAGE_2_6_SUNBURST)
+                .size(ImageGenerateParams.Size._1024X1024)
                 .n(1)
                 .build();
 
-        client.images().generate(imageGenerateParams).data().orElseThrow().stream()
-                .flatMap(image -> image.url().stream())
-                .forEach(System.out::println);
+        String encodedImage = client.images()
+                .generate(imageGenerateParams)
+                .data()
+                .orElseThrow()
+                .get(0)
+                .b64Json()
+                .orElseThrow();
+        Path output = Paths.get("generated_image.png");
+        Files.write(output, Base64.getDecoder().decode(encodedImage));
+        System.out.println(output.toAbsolutePath());
     }
 }

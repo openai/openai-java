@@ -11,6 +11,7 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
 import java.util.Objects
@@ -47,49 +48,79 @@ private constructor(
     /**
      * The output item that was added. For reasoning items, `encrypted_content` may be incomplete
      * while the item is in progress. Use the reasoning item from the corresponding
-     * `response.output_item.done` event when passing it as input to a subsequent request.
+     * `response.output_item.done` event when passing it as input to a subsequent request. The
+     * schema requires this property. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun item(): BetaResponseOutputItem = item.getRequired("item")
+    fun item(): java.util.Optional<BetaResponseOutputItem> = item.getOptional("item")
 
     /**
-     * The index of the output item that was added.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun outputIndex(): Long = outputIndex.getRequired("output_index")
+    fun itemOrThrow(): BetaResponseOutputItem = item.getRequired("item")
 
     /**
-     * The sequence number of this event.
+     * The index of the output item that was added. The schema requires this property. Returns empty
+     * if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun sequenceNumber(): Long = sequenceNumber.getRequired("sequence_number")
+    fun outputIndex(): java.util.Optional<Long> = outputIndex.getOptional("output_index")
 
     /**
-     * The type of the event. Always `response.output_item.added`.
-     *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("response.output_item.added")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+    fun outputIndexOrThrow(): Long = outputIndex.getRequired("output_index")
 
     /**
-     * The agent that owns this multi-agent streaming event.
+     * The sequence number of this event. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun agent(): Optional<Agent> = agent.getOptional("agent")
+    fun sequenceNumber(): java.util.Optional<Long> = sequenceNumber.getOptional("sequence_number")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun sequenceNumberOrThrow(): Long = sequenceNumber.getRequired("sequence_number")
+
+    /**
+     * The type of the event. Always `response.output_item.added`. The schema requires this
+     * property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("response.output_item.added")) ->
+                throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+    /**
+     * The agent that owns this multi-agent streaming event. Returns empty if the JSON property is
+     * missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun agent(): java.util.Optional<Agent> = agent.getOptional("agent")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun agentOrThrow(): Agent = agent.getRequired("agent")
 
     /**
      * Returns the raw JSON value of [item].
@@ -126,10 +157,31 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "item" to this.item,
+            "output_index" to this.outputIndex,
+            "sequence_number" to this.sequenceNumber,
+            "type" to this.type,
+            "agent" to this.agent,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -245,6 +297,31 @@ private constructor(
         /** Alias for calling [item] with `BetaResponseOutputItem.ofReasoning(reasoning)`. */
         fun item(reasoning: BetaResponseReasoningItem) =
             item(BetaResponseOutputItem.ofReasoning(reasoning))
+
+        /**
+         * Alias for calling [item] with
+         * `BetaResponseOutputItem.ofReasoningDeadline(reasoningDeadline)`.
+         */
+        fun item(reasoningDeadline: BetaResponseReasoningDeadline) =
+            item(BetaResponseOutputItem.ofReasoningDeadline(reasoningDeadline))
+
+        /**
+         * Alias for calling [item] with
+         * `BetaResponseOutputItem.ofCurrentTimeReminder(currentTimeReminder)`.
+         */
+        fun item(currentTimeReminder: BetaResponseCurrentTimeReminder) =
+            item(BetaResponseOutputItem.ofCurrentTimeReminder(currentTimeReminder))
+
+        /** Alias for calling [item] with `BetaResponseOutputItem.ofClockCall(clockCall)`. */
+        fun item(clockCall: BetaResponseClockCall) =
+            item(BetaResponseOutputItem.ofClockCall(clockCall))
+
+        /**
+         * Alias for calling [item] with
+         * `BetaResponseOutputItem.ofClockCallOutput(clockCallOutput)`.
+         */
+        fun item(clockCallOutput: BetaResponseClockCallOutput) =
+            item(BetaResponseOutputItem.ofClockCallOutput(clockCallOutput))
 
         /** Alias for calling [item] with `BetaResponseOutputItem.ofProgram(program)`. */
         fun item(program: BetaResponseOutputItem.Program) =
@@ -366,6 +443,51 @@ private constructor(
         fun item(customToolCallOutput: BetaResponseCustomToolCallOutputItem) =
             item(BetaResponseOutputItem.ofCustomToolCallOutput(customToolCallOutput))
 
+        /**
+         * Alias for calling [item] with
+         * `BetaResponseOutputItem.ofVideoMetadataCall(videoMetadataCall)`.
+         */
+        fun item(videoMetadataCall: BetaResponseVideoMetadataCall) =
+            item(BetaResponseOutputItem.ofVideoMetadataCall(videoMetadataCall))
+
+        /**
+         * Alias for calling [item] with
+         * `BetaResponseOutputItem.ofVideoMetadataCallOutput(videoMetadataCallOutput)`.
+         */
+        fun item(videoMetadataCallOutput: BetaResponseVideoMetadataCallOutput) =
+            item(BetaResponseOutputItem.ofVideoMetadataCallOutput(videoMetadataCallOutput))
+
+        /**
+         * Alias for calling [item] with `BetaResponseOutputItem.ofVideoReadCall(videoReadCall)`.
+         */
+        fun item(videoReadCall: BetaResponseVideoReadCall) =
+            item(BetaResponseOutputItem.ofVideoReadCall(videoReadCall))
+
+        /**
+         * Alias for calling [item] with
+         * `BetaResponseOutputItem.ofVideoReadCallOutput(videoReadCallOutput)`.
+         */
+        fun item(videoReadCallOutput: BetaResponseVideoReadCallOutput) =
+            item(BetaResponseOutputItem.ofVideoReadCallOutput(videoReadCallOutput))
+
+        /**
+         * Alias for calling [item] with
+         * `BetaResponseOutputItem.ofConfigurationUpdate(configurationUpdate)`.
+         */
+        fun item(configurationUpdate: BetaResponseConfigurationUpdateItem) =
+            item(BetaResponseOutputItem.ofConfigurationUpdate(configurationUpdate))
+
+        /**
+         * Alias for calling [item] with the following:
+         * ```java
+         * BetaResponseConfigurationUpdateItem.builder()
+         *     .id(id)
+         *     .build()
+         * ```
+         */
+        fun configurationUpdateItem(id: String) =
+            item(BetaResponseConfigurationUpdateItem.builder().id(id).build())
+
         /** The index of the output item that was added. */
         fun outputIndex(outputIndex: Long) = outputIndex(JsonField.of(outputIndex))
 
@@ -479,14 +601,10 @@ private constructor(
             return@apply
         }
 
-        item().validate()
-        outputIndex()
-        sequenceNumber()
-        _type().let {
-            if (it != JsonValue.from("response.output_item.added")) {
-                throw OpenAIInvalidDataException("'type' is invalid, received $it")
-            }
-        }
+        itemOrThrow().validate()
+        outputIndexOrThrow()
+        sequenceNumberOrThrow()
+        typeOrThrow()
         agent().ifPresent { it.validate() }
         validated = true
     }
@@ -528,12 +646,18 @@ private constructor(
         ) : this(agentName, mutableMapOf())
 
         /**
-         * The canonical name of the agent that produced this item.
+         * The canonical name of the agent that produced this item. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun agentName(): String = agentName.getRequired("agent_name")
+        fun agentName(): java.util.Optional<String> = agentName.getOptional("agent_name")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun agentNameOrThrow(): String = agentName.getRequired("agent_name")
 
         /**
          * Returns the raw JSON value of [agentName].
@@ -547,10 +671,24 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "agent_name" to this.agentName)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -642,7 +780,7 @@ private constructor(
                 return@apply
             }
 
-            agentName()
+            agentNameOrThrow()
             validated = true
         }
 

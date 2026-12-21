@@ -9,9 +9,11 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
+import com.openai.core.JsonNull
 import com.openai.core.JsonValue
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -42,52 +44,82 @@ private constructor(
         summary: JsonField<List<SummaryText>> = JsonMissing.of(),
         @JsonProperty("turn_id") @ExcludeMissing turnId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, status, summary, turnId, type, mutableMapOf())
+    ) : this(id, status, summary.map { it.toImmutable() }, turnId, type, mutableMapOf())
 
     /**
-     * The ID of the reasoning item.
+     * The ID of the reasoning item. The schema requires this property. Returns empty if the JSON
+     * property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun id(): String = id.getRequired("id")
+    fun id(): java.util.Optional<String> = id.getOptional("id")
 
     /**
-     * The status of the reasoning item.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun status(): Optional<AgentOutputItemStatus> = status.getOptional("status")
+    fun idOrThrow(): String = id.getRequired("id")
 
     /**
-     * The reasoning summaries produced by the agent.
+     * The status of the reasoning item. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun summary(): List<SummaryText> = summary.getRequired("summary")
+    fun status(): java.util.Optional<AgentOutputItemStatus> = status.getOptional("status")
 
     /**
-     * The ID of the turn that contains this item.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun turnId(): String = turnId.getRequired("turn_id")
+    fun statusOrThrow(): AgentOutputItemStatus = status.getRequired("status")
 
     /**
-     * The item type. Always `reasoning`.
+     * The reasoning summaries produced by the agent. The schema requires this property. Returns
+     * empty if the JSON property is missing or null.
      *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("reasoning")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+    fun summary(): java.util.Optional<List<SummaryText>> = summary.getOptional("summary")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun summaryOrThrow(): List<SummaryText> = summary.getRequired("summary")
+
+    /**
+     * The ID of the turn that contains this item. The schema requires this property. Returns empty
+     * if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun turnId(): java.util.Optional<String> = turnId.getOptional("turn_id")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun turnIdOrThrow(): String = turnId.getRequired("turn_id")
+
+    /**
+     * The item type. Always `reasoning`. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("reasoning")) ->
+                throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
     /**
      * Returns the raw JSON value of [id].
@@ -122,10 +154,31 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "id" to this.id,
+            "status" to this.status,
+            "summary" to this.summary,
+            "turn_id" to this.turnId,
+            "type" to this.type,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -137,7 +190,6 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
-         * .status()
          * .summary()
          * .turnId()
          * ```
@@ -149,7 +201,7 @@ private constructor(
     class Builder internal constructor() {
 
         private var id: JsonField<String>? = null
-        private var status: JsonField<AgentOutputItemStatus>? = null
+        private var status: JsonField<AgentOutputItemStatus>? = JsonNull.of()
         private var summary: JsonField<MutableList<SummaryText>>? = null
         private var turnId: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("reasoning")
@@ -269,7 +321,6 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
-         * .status()
          * .summary()
          * .turnId()
          * ```
@@ -302,15 +353,11 @@ private constructor(
             return@apply
         }
 
-        id()
+        idOrThrow()
         status().ifPresent { it.validate() }
-        summary().forEach { it.validate() }
-        turnId()
-        _type().let {
-            if (it != JsonValue.from("reasoning")) {
-                throw OpenAIInvalidDataException("'type' is invalid, received $it")
-            }
-        }
+        summaryOrThrow().forEach { it.validate() }
+        turnIdOrThrow()
+        typeOrThrow()
         validated = true
     }
 

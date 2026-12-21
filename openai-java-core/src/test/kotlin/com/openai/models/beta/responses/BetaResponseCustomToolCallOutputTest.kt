@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseCustomToolCallOutputTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseCustomToolCallOutput =
             BetaResponseCustomToolCallOutput.builder()
                 .callId("call_id")
@@ -22,9 +22,9 @@ internal class BetaResponseCustomToolCallOutputTest {
                 .callerDirect()
                 .build()
 
-        assertThat(betaResponseCustomToolCallOutput.callId()).isEqualTo("call_id")
+        assertThat(betaResponseCustomToolCallOutput.callId()).contains("call_id")
         assertThat(betaResponseCustomToolCallOutput.output())
-            .isEqualTo(BetaResponseCustomToolCallOutput.Output.ofString("string"))
+            .contains(BetaResponseCustomToolCallOutput.Output.ofString("string"))
         assertThat(betaResponseCustomToolCallOutput.id()).contains("id")
         assertThat(betaResponseCustomToolCallOutput.agent())
             .contains(
@@ -32,21 +32,8 @@ internal class BetaResponseCustomToolCallOutputTest {
             )
         assertThat(betaResponseCustomToolCallOutput.caller())
             .contains(BetaResponseCustomToolCallOutput.Caller.ofDirect())
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseCustomToolCallOutput =
-            BetaResponseCustomToolCallOutput.builder()
-                .callId("call_id")
-                .output("string")
-                .id("id")
-                .agent(
-                    BetaResponseCustomToolCallOutput.Agent.builder().agentName("agent_name").build()
-                )
-                .callerDirect()
-                .build()
 
         val roundtrippedBetaResponseCustomToolCallOutput =
             jsonMapper.readValue(

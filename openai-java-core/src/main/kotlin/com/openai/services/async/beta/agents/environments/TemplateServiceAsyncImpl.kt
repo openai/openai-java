@@ -53,35 +53,45 @@ class TemplateServiceAsyncImpl internal constructor(private val clientOptions: C
         requestOptions: RequestOptions,
     ): CompletableFuture<EnvironmentTemplate> =
         // post /agents/environments/templates
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: TemplateRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<EnvironmentTemplate> =
         // get /agents/environments/templates/{environment_template_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: TemplateUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<EnvironmentTemplate> =
         // post /agents/environments/templates/{environment_template_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: TemplateListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<TemplateListPageAsync> =
         // get /agents/environments/templates
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: TemplateDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<EnvironmentTemplateDeleted> =
         // delete /agents/environments/templates/{environment_template_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         TemplateServiceAsync.WithRawResponse {
@@ -97,9 +107,15 @@ class TemplateServiceAsyncImpl internal constructor(private val clientOptions: C
             )
 
         private val createHandler: Handler<EnvironmentTemplate> =
-            jsonHandler<EnvironmentTemplate>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, EnvironmentTemplate::class.javaObjectType)
 
         override fun create(
+            params: TemplateCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<EnvironmentTemplate>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: TemplateCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<EnvironmentTemplate>> {
@@ -133,9 +149,15 @@ class TemplateServiceAsyncImpl internal constructor(private val clientOptions: C
         }
 
         private val retrieveHandler: Handler<EnvironmentTemplate> =
-            jsonHandler<EnvironmentTemplate>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, EnvironmentTemplate::class.javaObjectType)
 
         override fun retrieve(
+            params: TemplateRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<EnvironmentTemplate>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: TemplateRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<EnvironmentTemplate>> {
@@ -171,9 +193,15 @@ class TemplateServiceAsyncImpl internal constructor(private val clientOptions: C
         }
 
         private val updateHandler: Handler<EnvironmentTemplate> =
-            jsonHandler<EnvironmentTemplate>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, EnvironmentTemplate::class.javaObjectType)
 
         override fun update(
+            params: TemplateUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<EnvironmentTemplate>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: TemplateUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<EnvironmentTemplate>> {
@@ -210,9 +238,15 @@ class TemplateServiceAsyncImpl internal constructor(private val clientOptions: C
         }
 
         private val listHandler: Handler<TemplateListPageResponse> =
-            jsonHandler<TemplateListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, TemplateListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: TemplateListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<TemplateListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: TemplateListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<TemplateListPageAsync>> {
@@ -253,9 +287,15 @@ class TemplateServiceAsyncImpl internal constructor(private val clientOptions: C
         }
 
         private val deleteHandler: Handler<EnvironmentTemplateDeleted> =
-            jsonHandler<EnvironmentTemplateDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, EnvironmentTemplateDeleted::class.javaObjectType)
 
         override fun delete(
+            params: TemplateDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<EnvironmentTemplateDeleted>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: TemplateDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<EnvironmentTemplateDeleted>> {

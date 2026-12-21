@@ -4,13 +4,14 @@ package com.openai.models.skills.versions
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class SkillVersionListTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val skillVersionList =
             SkillVersionList.builder()
                 .addData(
@@ -28,7 +29,7 @@ internal class SkillVersionListTest {
                 .lastId("last_id")
                 .build()
 
-        assertThat(skillVersionList.data())
+        assertThat(skillVersionList.data().getOrNull())
             .containsExactly(
                 SkillVersion.builder()
                     .id("id")
@@ -40,29 +41,10 @@ internal class SkillVersionListTest {
                     .build()
             )
         assertThat(skillVersionList.firstId()).contains("first_id")
-        assertThat(skillVersionList.hasMore()).isEqualTo(true)
+        assertThat(skillVersionList.hasMore()).contains(true)
         assertThat(skillVersionList.lastId()).contains("last_id")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val skillVersionList =
-            SkillVersionList.builder()
-                .addData(
-                    SkillVersion.builder()
-                        .id("id")
-                        .createdAt(0L)
-                        .description("description")
-                        .name("name")
-                        .skillId("skill_id")
-                        .version("version")
-                        .build()
-                )
-                .firstId("first_id")
-                .hasMore(true)
-                .lastId("last_id")
-                .build()
 
         val roundtrippedSkillVersionList =
             jsonMapper.readValue(

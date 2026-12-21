@@ -16,13 +16,13 @@ public final class ResponsesExample {
 
         ResponseCreateParams createParams = ResponseCreateParams.builder()
                 .input("Tell me a story about building the best SDK!")
-                .model(ChatModel.GPT_4O)
+                .model(ChatModel.GPT_6_2_SOL)
                 .build();
 
-        client.responses().create(createParams).output().stream()
+        client.responses().create(createParams).outputOrThrow().stream()
                 .flatMap(item -> item.message().stream())
-                .flatMap(message -> message.content().stream())
+                .flatMap(message -> message.contentOrThrow().stream())
                 .flatMap(content -> content.outputText().stream())
-                .forEach(outputText -> System.out.println(outputText.text()));
+                .forEach(outputText -> System.out.println(outputText.textOrThrow()));
     }
 }

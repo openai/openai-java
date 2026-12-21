@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseContentPartDoneEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseContentPartDoneEvent =
             ResponseContentPartDoneEvent.builder()
                 .contentIndex(0L)
@@ -28,12 +28,12 @@ internal class ResponseContentPartDoneEventTest {
                 .responseId("response_id")
                 .build()
 
-        assertThat(responseContentPartDoneEvent.contentIndex()).isEqualTo(0L)
-        assertThat(responseContentPartDoneEvent.eventId()).isEqualTo("event_id")
-        assertThat(responseContentPartDoneEvent.itemId()).isEqualTo("item_id")
-        assertThat(responseContentPartDoneEvent.outputIndex()).isEqualTo(0L)
+        assertThat(responseContentPartDoneEvent.contentIndex()).contains(0L)
+        assertThat(responseContentPartDoneEvent.eventId()).contains("event_id")
+        assertThat(responseContentPartDoneEvent.itemId()).contains("item_id")
+        assertThat(responseContentPartDoneEvent.outputIndex()).contains(0L)
         assertThat(responseContentPartDoneEvent.part())
-            .isEqualTo(
+            .contains(
                 ResponseContentPartDoneEvent.Part.builder()
                     .audio("audio")
                     .text("text")
@@ -41,28 +41,9 @@ internal class ResponseContentPartDoneEventTest {
                     .type(ResponseContentPartDoneEvent.Part.Type.TEXT)
                     .build()
             )
-        assertThat(responseContentPartDoneEvent.responseId()).isEqualTo("response_id")
-    }
+        assertThat(responseContentPartDoneEvent.responseId()).contains("response_id")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseContentPartDoneEvent =
-            ResponseContentPartDoneEvent.builder()
-                .contentIndex(0L)
-                .eventId("event_id")
-                .itemId("item_id")
-                .outputIndex(0L)
-                .part(
-                    ResponseContentPartDoneEvent.Part.builder()
-                        .audio("audio")
-                        .text("text")
-                        .transcript("transcript")
-                        .type(ResponseContentPartDoneEvent.Part.Type.TEXT)
-                        .build()
-                )
-                .responseId("response_id")
-                .build()
 
         val roundtrippedResponseContentPartDoneEvent =
             jsonMapper.readValue(

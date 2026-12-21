@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseReasoningTextDoneEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseReasoningTextDoneEvent =
             BetaResponseReasoningTextDoneEvent.builder()
                 .contentIndex(0L)
@@ -25,33 +25,17 @@ internal class BetaResponseReasoningTextDoneEventTest {
                 )
                 .build()
 
-        assertThat(betaResponseReasoningTextDoneEvent.contentIndex()).isEqualTo(0L)
-        assertThat(betaResponseReasoningTextDoneEvent.itemId()).isEqualTo("item_id")
-        assertThat(betaResponseReasoningTextDoneEvent.outputIndex()).isEqualTo(0L)
-        assertThat(betaResponseReasoningTextDoneEvent.sequenceNumber()).isEqualTo(0L)
-        assertThat(betaResponseReasoningTextDoneEvent.text()).isEqualTo("text")
+        assertThat(betaResponseReasoningTextDoneEvent.contentIndex()).contains(0L)
+        assertThat(betaResponseReasoningTextDoneEvent.itemId()).contains("item_id")
+        assertThat(betaResponseReasoningTextDoneEvent.outputIndex()).contains(0L)
+        assertThat(betaResponseReasoningTextDoneEvent.sequenceNumber()).contains(0L)
+        assertThat(betaResponseReasoningTextDoneEvent.text()).contains("text")
         assertThat(betaResponseReasoningTextDoneEvent.agent())
             .contains(
                 BetaResponseReasoningTextDoneEvent.Agent.builder().agentName("agent_name").build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseReasoningTextDoneEvent =
-            BetaResponseReasoningTextDoneEvent.builder()
-                .contentIndex(0L)
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .text("text")
-                .agent(
-                    BetaResponseReasoningTextDoneEvent.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .build()
 
         val roundtrippedBetaResponseReasoningTextDoneEvent =
             jsonMapper.readValue(

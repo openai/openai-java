@@ -40,7 +40,9 @@ class ApiKeyServiceAsyncImpl internal constructor(private val clientOptions: Cli
         requestOptions: RequestOptions,
     ): CompletableFuture<ApiKeyCreateResponse> =
         // post /organization/projects/{project_id}/service_accounts/{service_account_id}/api_keys
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ApiKeyServiceAsync.WithRawResponse {
@@ -56,9 +58,15 @@ class ApiKeyServiceAsyncImpl internal constructor(private val clientOptions: Cli
             )
 
         private val createHandler: Handler<ApiKeyCreateResponse> =
-            jsonHandler<ApiKeyCreateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ApiKeyCreateResponse::class.javaObjectType)
 
         override fun create(
+            params: ApiKeyCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ApiKeyCreateResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ApiKeyCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ApiKeyCreateResponse>> {

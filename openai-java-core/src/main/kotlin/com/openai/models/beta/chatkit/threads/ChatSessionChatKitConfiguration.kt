@@ -11,6 +11,7 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
 import java.util.Objects
@@ -40,29 +41,46 @@ private constructor(
     ) : this(automaticThreadTitling, fileUpload, history, mutableMapOf())
 
     /**
-     * Automatic thread titling preferences.
+     * Automatic thread titling preferences. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun automaticThreadTitling(): ChatSessionAutomaticThreadTitling =
+    fun automaticThreadTitling(): java.util.Optional<ChatSessionAutomaticThreadTitling> =
+        automaticThreadTitling.getOptional("automatic_thread_titling")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun automaticThreadTitlingOrThrow(): ChatSessionAutomaticThreadTitling =
         automaticThreadTitling.getRequired("automatic_thread_titling")
 
     /**
-     * Upload settings for the session.
+     * Upload settings for the session. The schema requires this property. Returns empty if the JSON
+     * property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun fileUpload(): ChatSessionFileUpload = fileUpload.getRequired("file_upload")
+    fun fileUpload(): java.util.Optional<ChatSessionFileUpload> =
+        fileUpload.getOptional("file_upload")
 
     /**
-     * History retention configuration.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun history(): ChatSessionHistory = history.getRequired("history")
+    fun fileUploadOrThrow(): ChatSessionFileUpload = fileUpload.getRequired("file_upload")
+
+    /**
+     * History retention configuration. The schema requires this property. Returns empty if the JSON
+     * property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun history(): java.util.Optional<ChatSessionHistory> = history.getOptional("history")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun historyOrThrow(): ChatSessionHistory = history.getRequired("history")
 
     /**
      * Returns the raw JSON value of [automaticThreadTitling].
@@ -96,10 +114,29 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "automatic_thread_titling" to this.automaticThreadTitling,
+            "file_upload" to this.fileUpload,
+            "history" to this.history,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -235,9 +272,9 @@ private constructor(
             return@apply
         }
 
-        automaticThreadTitling().validate()
-        fileUpload().validate()
-        history().validate()
+        automaticThreadTitlingOrThrow().validate()
+        fileUploadOrThrow().validate()
+        historyOrThrow().validate()
         validated = true
     }
 

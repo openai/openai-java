@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -130,21 +129,12 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitToolChoiceOptions(toolChoiceOptions: ToolChoiceOptions) {
-                    toolChoiceOptions.validate()
-                }
-
-                override fun visitToolChoiceFunction(toolChoiceFunction: ToolChoiceFunction) {
-                    toolChoiceFunction.validate()
-                }
-
-                override fun visitToolChoiceMcp(toolChoiceMcp: ToolChoiceMcp) {
-                    toolChoiceMcp.validate()
-                }
-            }
-        )
+        when {
+            toolChoiceOptions != null -> toolChoiceOptions.validate()
+            toolChoiceFunction != null -> toolChoiceFunction.validate()
+            toolChoiceMcp != null -> toolChoiceMcp.validate()
+            else -> throw OpenAIInvalidDataException("Unknown RealtimeToolChoiceConfig")
+        }
         validated = true
     }
 
@@ -163,20 +153,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitToolChoiceOptions(toolChoiceOptions: ToolChoiceOptions) =
-                    toolChoiceOptions.validity()
-
-                override fun visitToolChoiceFunction(toolChoiceFunction: ToolChoiceFunction) =
-                    toolChoiceFunction.validity()
-
-                override fun visitToolChoiceMcp(toolChoiceMcp: ToolChoiceMcp) =
-                    toolChoiceMcp.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            toolChoiceOptions != null -> toolChoiceOptions.validity()
+            toolChoiceFunction != null -> toolChoiceFunction.validity()
+            toolChoiceMcp != null -> toolChoiceMcp.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -186,11 +168,17 @@ private constructor(
         return other is RealtimeToolChoiceConfig &&
             toolChoiceOptions == other.toolChoiceOptions &&
             toolChoiceFunction == other.toolChoiceFunction &&
-            toolChoiceMcp == other.toolChoiceMcp
+            toolChoiceMcp == other.toolChoiceMcp &&
+            (toolChoiceOptions != null ||
+                toolChoiceFunction != null ||
+                toolChoiceMcp != null ||
+                _json == other._json)
     }
 
     override fun hashCode(): Int =
-        Objects.hash(toolChoiceOptions, toolChoiceFunction, toolChoiceMcp)
+        if (toolChoiceOptions == null && toolChoiceFunction == null && toolChoiceMcp == null)
+            Objects.hash(_json)
+        else Objects.hash(toolChoiceOptions, toolChoiceFunction, toolChoiceMcp)
 
     override fun toString(): String =
         when {
@@ -246,13 +234,16 @@ private constructor(
          *
          * `required` means the model must call one or more tools.
          */
-        fun visitToolChoiceOptions(toolChoiceOptions: ToolChoiceOptions): T
+        fun visitToolChoiceOptions(toolChoiceOptions: ToolChoiceOptions): T =
+            unknown(JsonValue.from(toolChoiceOptions))
 
         /** Use this option to force the model to call a specific function. */
-        fun visitToolChoiceFunction(toolChoiceFunction: ToolChoiceFunction): T
+        fun visitToolChoiceFunction(toolChoiceFunction: ToolChoiceFunction): T =
+            unknown(JsonValue.from(toolChoiceFunction))
 
         /** Use this option to force the model to call a specific tool on a remote MCP server. */
-        fun visitToolChoiceMcp(toolChoiceMcp: ToolChoiceMcp): T
+        fun visitToolChoiceMcp(toolChoiceMcp: ToolChoiceMcp): T =
+            unknown(JsonValue.from(toolChoiceMcp))
 
         /**
          * Maps an unknown variant of [RealtimeToolChoiceConfig] to a value of type [T].
@@ -261,6 +252,8 @@ private constructor(
          * deserialized from data that doesn't match any known variant. For example, if the SDK is
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -277,13 +270,13 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<ToolChoiceOptions>())?.let {
+                        tryDeserialize(node, ToolChoiceOptions::class.javaObjectType)?.let {
                             RealtimeToolChoiceConfig(toolChoiceOptions = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<ToolChoiceFunction>())?.let {
+                        tryDeserialize(node, ToolChoiceFunction::class.javaObjectType)?.let {
                             RealtimeToolChoiceConfig(toolChoiceFunction = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<ToolChoiceMcp>())?.let {
+                        tryDeserialize(node, ToolChoiceMcp::class.javaObjectType)?.let {
                             RealtimeToolChoiceConfig(toolChoiceMcp = it, _json = json)
                         },
                     )

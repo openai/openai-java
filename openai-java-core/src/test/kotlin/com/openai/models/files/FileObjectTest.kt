@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class FileObjectTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val fileObject =
             FileObject.builder()
                 .id("id")
@@ -23,30 +23,16 @@ internal class FileObjectTest {
                 .statusDetails("status_details")
                 .build()
 
-        assertThat(fileObject.id()).isEqualTo("id")
-        assertThat(fileObject.bytes()).isEqualTo(0L)
-        assertThat(fileObject.createdAt()).isEqualTo(0L)
-        assertThat(fileObject.filename()).isEqualTo("filename")
-        assertThat(fileObject.purpose()).isEqualTo(FileObject.Purpose.ASSISTANTS)
-        assertThat(fileObject.status()).isEqualTo(FileObject.Status.UPLOADED)
+        assertThat(fileObject.id()).contains("id")
+        assertThat(fileObject.bytes()).contains(0L)
+        assertThat(fileObject.createdAt()).contains(0L)
+        assertThat(fileObject.filename()).contains("filename")
+        assertThat(fileObject.purpose()).contains(FileObject.Purpose.ASSISTANTS)
+        assertThat(fileObject.status()).contains(FileObject.Status.UPLOADED)
         assertThat(fileObject.expiresAt()).contains(0L)
         assertThat(fileObject.statusDetails()).contains("status_details")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val fileObject =
-            FileObject.builder()
-                .id("id")
-                .bytes(0L)
-                .createdAt(0L)
-                .filename("filename")
-                .purpose(FileObject.Purpose.ASSISTANTS)
-                .status(FileObject.Status.UPLOADED)
-                .expiresAt(0L)
-                .statusDetails("status_details")
-                .build()
 
         val roundtrippedFileObject =
             jsonMapper.readValue(

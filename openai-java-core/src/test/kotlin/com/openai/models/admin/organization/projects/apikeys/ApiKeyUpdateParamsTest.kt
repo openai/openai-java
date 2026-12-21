@@ -15,6 +15,7 @@ internal class ApiKeyUpdateParamsTest {
             .apiKeyId("api_key_id")
             .expiresInSeconds(1L)
             .addScope("api.all.read")
+            .spendLimit(ApiKeyUpdateParams.SpendLimit.builder().thresholdAmount(1L).build())
             .build()
     }
 
@@ -37,12 +38,15 @@ internal class ApiKeyUpdateParamsTest {
                 .apiKeyId("api_key_id")
                 .expiresInSeconds(1L)
                 .addScope("api.all.read")
+                .spendLimit(ApiKeyUpdateParams.SpendLimit.builder().thresholdAmount(1L).build())
                 .build()
 
         val body = params._body()
 
         assertThat(body.expiresInSecondsOptional()).contains(1L)
         assertThat(body.scopes().getOrNull()).containsExactly("api.all.read")
+        assertThat(body.spendLimit())
+            .contains(ApiKeyUpdateParams.SpendLimit.builder().thresholdAmount(1L).build())
     }
 
     @Test

@@ -9,9 +9,11 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
+import com.openai.core.JsonNull
 import com.openai.core.JsonValue
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -37,44 +39,71 @@ private constructor(
         @JsonProperty("top_logprobs")
         @ExcludeMissing
         topLogprobs: JsonField<List<TopLogprob>> = JsonMissing.of(),
-    ) : this(token, bytes, logprob, topLogprobs, mutableMapOf())
+    ) : this(
+        token,
+        bytes.map { it.toImmutable() },
+        logprob,
+        topLogprobs.map { it.toImmutable() },
+        mutableMapOf(),
+    )
 
     /**
-     * The token.
+     * The token. The schema requires this property. Returns empty if the JSON property is missing
+     * or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun token(): String = token.getRequired("token")
+    fun token(): java.util.Optional<String> = token.getOptional("token")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun tokenOrThrow(): String = token.getRequired("token")
 
     /**
      * A list of integers representing the UTF-8 bytes representation of the token. Useful in
      * instances where characters are represented by multiple tokens and their byte representations
      * must be combined to generate the correct text representation. Can be `null` if there is no
-     * bytes representation for the token.
+     * bytes representation for the token. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun bytes(): Optional<List<Long>> = bytes.getOptional("bytes")
+    fun bytes(): java.util.Optional<List<Long>> = bytes.getOptional("bytes")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun bytesOrThrow(): List<Long> = bytes.getRequired("bytes")
 
     /**
      * The log probability of this token, if it is within the top 20 most likely tokens. Otherwise,
-     * the value `-9999.0` is used to signify that the token is very unlikely.
+     * the value `-9999.0` is used to signify that the token is very unlikely. The schema requires
+     * this property. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun logprob(): Double = logprob.getRequired("logprob")
+    fun logprob(): java.util.Optional<Double> = logprob.getOptional("logprob")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun logprobOrThrow(): Double = logprob.getRequired("logprob")
 
     /**
      * List of the most likely tokens and their log probability, at this token position. The number
-     * of entries may be fewer than the requested `top_logprobs`.
+     * of entries may be fewer than the requested `top_logprobs`. The schema requires this property.
+     * Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun topLogprobs(): List<TopLogprob> = topLogprobs.getRequired("top_logprobs")
+    fun topLogprobs(): java.util.Optional<List<TopLogprob>> =
+        topLogprobs.getOptional("top_logprobs")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun topLogprobsOrThrow(): List<TopLogprob> = topLogprobs.getRequired("top_logprobs")
 
     /**
      * Returns the raw JSON value of [token].
@@ -111,10 +140,30 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "token" to this.token,
+            "bytes" to this.bytes,
+            "logprob" to this.logprob,
+            "top_logprobs" to this.topLogprobs,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -126,7 +175,6 @@ private constructor(
          * The following fields are required:
          * ```java
          * .token()
-         * .bytes()
          * .logprob()
          * .topLogprobs()
          * ```
@@ -265,7 +313,6 @@ private constructor(
          * The following fields are required:
          * ```java
          * .token()
-         * .bytes()
          * .logprob()
          * .topLogprobs()
          * ```
@@ -275,7 +322,7 @@ private constructor(
         fun build(): ChatCompletionTokenLogprob =
             ChatCompletionTokenLogprob(
                 checkRequired("token", token),
-                checkRequired("bytes", bytes).map { it.toImmutable() },
+                checkRequired("bytes", bytes ?: JsonNull.of()).map { it.toImmutable() },
                 checkRequired("logprob", logprob),
                 checkRequired("topLogprobs", topLogprobs).map { it.toImmutable() },
                 additionalProperties.toMutableMap(),
@@ -297,10 +344,10 @@ private constructor(
             return@apply
         }
 
-        token()
+        tokenOrThrow()
         bytes()
-        logprob()
-        topLogprobs().forEach { it.validate() }
+        logprobOrThrow()
+        topLogprobsOrThrow().forEach { it.validate() }
         validated = true
     }
 
@@ -338,35 +385,53 @@ private constructor(
             @JsonProperty("token") @ExcludeMissing token: JsonField<String> = JsonMissing.of(),
             @JsonProperty("bytes") @ExcludeMissing bytes: JsonField<List<Long>> = JsonMissing.of(),
             @JsonProperty("logprob") @ExcludeMissing logprob: JsonField<Double> = JsonMissing.of(),
-        ) : this(token, bytes, logprob, mutableMapOf())
+        ) : this(token, bytes.map { it.toImmutable() }, logprob, mutableMapOf())
 
         /**
-         * The token.
+         * The token. The schema requires this property. Returns empty if the JSON property is
+         * missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun token(): String = token.getRequired("token")
+        fun token(): java.util.Optional<String> = token.getOptional("token")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun tokenOrThrow(): String = token.getRequired("token")
 
         /**
          * A list of integers representing the UTF-8 bytes representation of the token. Useful in
          * instances where characters are represented by multiple tokens and their byte
          * representations must be combined to generate the correct text representation. Can be
-         * `null` if there is no bytes representation for the token.
+         * `null` if there is no bytes representation for the token. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun bytes(): Optional<List<Long>> = bytes.getOptional("bytes")
+        fun bytes(): java.util.Optional<List<Long>> = bytes.getOptional("bytes")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun bytesOrThrow(): List<Long> = bytes.getRequired("bytes")
 
         /**
          * The log probability of this token, if it is within the top 20 most likely tokens.
-         * Otherwise, the value `-9999.0` is used to signify that the token is very unlikely.
+         * Otherwise, the value `-9999.0` is used to signify that the token is very unlikely. The
+         * schema requires this property. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun logprob(): Double = logprob.getRequired("logprob")
+        fun logprob(): java.util.Optional<Double> = logprob.getOptional("logprob")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun logprobOrThrow(): Double = logprob.getRequired("logprob")
 
         /**
          * Returns the raw JSON value of [token].
@@ -394,10 +459,29 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "token" to this.token,
+                "bytes" to this.bytes,
+                "logprob" to this.logprob,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -409,7 +493,6 @@ private constructor(
              * The following fields are required:
              * ```java
              * .token()
-             * .bytes()
              * .logprob()
              * ```
              */
@@ -520,7 +603,6 @@ private constructor(
              * The following fields are required:
              * ```java
              * .token()
-             * .bytes()
              * .logprob()
              * ```
              *
@@ -529,7 +611,7 @@ private constructor(
             fun build(): TopLogprob =
                 TopLogprob(
                     checkRequired("token", token),
-                    checkRequired("bytes", bytes).map { it.toImmutable() },
+                    checkRequired("bytes", bytes ?: JsonNull.of()).map { it.toImmutable() },
                     checkRequired("logprob", logprob),
                     additionalProperties.toMutableMap(),
                 )
@@ -551,9 +633,9 @@ private constructor(
                 return@apply
             }
 
-            token()
+            tokenOrThrow()
             bytes()
-            logprob()
+            logprobOrThrow()
             validated = true
         }
 

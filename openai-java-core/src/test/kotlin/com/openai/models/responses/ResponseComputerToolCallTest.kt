@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseComputerToolCallTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseComputerToolCall =
             ResponseComputerToolCall.builder()
                 .id("id")
@@ -43,9 +43,9 @@ internal class ResponseComputerToolCallTest {
                 )
                 .build()
 
-        assertThat(responseComputerToolCall.id()).isEqualTo("id")
-        assertThat(responseComputerToolCall.callId()).isEqualTo("call_id")
-        assertThat(responseComputerToolCall.pendingSafetyChecks())
+        assertThat(responseComputerToolCall.id()).contains("id")
+        assertThat(responseComputerToolCall.callId()).contains("call_id")
+        assertThat(responseComputerToolCall.pendingSafetyChecks().getOrNull())
             .containsExactly(
                 ResponseComputerToolCall.PendingSafetyCheck.builder()
                     .id("id")
@@ -54,9 +54,9 @@ internal class ResponseComputerToolCallTest {
                     .build()
             )
         assertThat(responseComputerToolCall.status())
-            .isEqualTo(ResponseComputerToolCall.Status.IN_PROGRESS)
+            .contains(ResponseComputerToolCall.Status.IN_PROGRESS)
         assertThat(responseComputerToolCall.type())
-            .isEqualTo(ResponseComputerToolCall.Type.COMPUTER_CALL)
+            .contains(ResponseComputerToolCall.Type.COMPUTER_CALL)
         assertThat(responseComputerToolCall.action())
             .contains(
                 ResponseComputerToolCall.Action.ofClick(
@@ -79,41 +79,8 @@ internal class ResponseComputerToolCallTest {
                         .build()
                 )
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseComputerToolCall =
-            ResponseComputerToolCall.builder()
-                .id("id")
-                .callId("call_id")
-                .addPendingSafetyCheck(
-                    ResponseComputerToolCall.PendingSafetyCheck.builder()
-                        .id("id")
-                        .code("code")
-                        .message("message")
-                        .build()
-                )
-                .status(ResponseComputerToolCall.Status.IN_PROGRESS)
-                .type(ResponseComputerToolCall.Type.COMPUTER_CALL)
-                .action(
-                    ResponseComputerToolCall.Action.Click.builder()
-                        .button(ResponseComputerToolCall.Action.Click.Button.LEFT)
-                        .x(0L)
-                        .y(0L)
-                        .addKey("string")
-                        .build()
-                )
-                .addAction(
-                    ComputerAction.Click.builder()
-                        .button(ComputerAction.Click.Button.LEFT)
-                        .x(0L)
-                        .y(0L)
-                        .addKey("string")
-                        .build()
-                )
-                .build()
 
         val roundtrippedResponseComputerToolCall =
             jsonMapper.readValue(

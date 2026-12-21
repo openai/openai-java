@@ -9,7 +9,7 @@ ResponseWebSocketOptions options = ResponseWebSocketOptions.builder()
 try (ResponseConnection connection = client.responses().connect(options)) {
     connection.send(ResponsesClientEvent.ofResponseCreate(
         ResponsesClientEvent.ResponseCreate.builder()
-            .model("gpt-4o-mini")
+            .model(ChatModel.GPT_6_2_SOL)
             .input("Hello")
             .build()));
     Response response = connection.finalResponse();
@@ -20,13 +20,13 @@ Custom handshake headers inherit the client's defaults. `Sec-WebSocket-Extension
 
 Set `.putAdditionalProperty("generate", JsonValue.from(false))` on `ResponsesClientEvent.ResponseCreate.builder()` to warm up request state without model output (`JsonValue` is in `com.openai.core`). After receiving its terminal response, pass its ID to `previousResponseId(...)` on the next request over the same connection.
 
-Import the connection and its options from `com.openai.core.http`, and protocol types from `com.openai.models.responses`. `receive()` returns the next typed `ResponsesServerEvent`, including protocol errors. Unknown event fields and event types retain their JSON representation. `finalResponse()` consumes events until a terminal response snapshot; failed and incomplete responses retain their status and details. A protocol error fails that helper without closing the connection.
+Import the connection, its options, and `ResponseWebSocketException` from `com.openai.core.http`, `ChatModel` from `com.openai.models`, and protocol types from `com.openai.models.responses`. `receive()` returns the next typed `ResponsesServerEvent`, including protocol errors. Unknown event fields and event types retain their JSON representation. `finalResponse()` consumes events until a terminal response snapshot; failed and incomplete responses retain their status and details. A protocol error fails that helper without closing the connection.
 
 Blocking `connect()`, `receive()`, `finalResponse()`, and `reconnect()` report checked failures through the SDK's unchecked `OpenAIException` hierarchy. `WebSocketHandshakeException` retains the HTTP status, and `ResponseWebSocketException` retains the protocol event. Other checked transport failures and interrupted waits become `OpenAIIoException` with the original cause; interruption preserves the thread's interrupt flag.
 
-For raw event processing plus accumulation, pass each received event to `ResponseAccumulator.accumulate(event)`. The overload returns the same typed event, so callers can inspect unknown fields and protocol errors while accumulating the terminal response. Use a separate accumulator for each response or lane.
+For raw event processing plus accumulation, pass each received event to `ResponseAccumulator.accumulate(event)`. The overload returns the same typed event, so callers can inspect unknown fields and protocol errors while accumulating the terminal response. Create a new accumulator for every response, including each later turn on the same lane.
 
-The asynchronous service returns `CompletableFuture<AsyncResponseConnection>`. Its `receive()` and `finalResponse()` return futures. Canceling an unassigned receive or a response helper stops only that waiter. Once an event is assigned, cancellation returns false and that event remains available on the future. If a blocking reader is interrupted after assignment, it returns the assigned event and preserves the thread interrupt flag. There can be only one pending receive per lane. Callbacks run using the client's stream-handler executor, including for blocking connections; closing a connection does not shut down that shared executor. The default executor uses non-daemon workers. Close the owning client when it is no longer needed to release its resources promptly; closing only a connection can leave those workers alive until their idle timeout. Each socket uses a separate adapter-owned daemon reader dispatcher so an open WebSocket does not occupy the HTTP dispatcher or its executor. Closing the socket, canceling its opening, or a failed opening shuts down that reader dispatcher. A peer-initiated close allows up to one second to send its close reply; if an outstanding write prevents completion, the socket is aborted and pending readers are notified. Explicit local close aborts immediately without waiting for a running listener; terminal notification remains serialized after that listener returns.
+The asynchronous service returns `CompletableFuture<AsyncResponseConnection>`. Its `receive()` and `finalResponse()` return futures. Canceling an unassigned receive or a response helper stops only that waiter. Once an event is assigned, cancellation returns false and that event remains available on the future. If a blocking reader is interrupted after assignment, it returns the assigned event and preserves the thread interrupt flag. There can be only one pending receive per lane. Asynchronous connections complete futures through the client's stream-handler executor. Blocking connections dispatch completion asynchronously and use a direct executor for their private futures, so they do not depend on the client's executor. Closing a connection does not shut down the client's shared executor. The default executor uses non-daemon workers. Close the owning client when it is no longer needed to release its resources promptly. If you construct `ClientOptions` directly, close those options after all connections finish. Closing only a connection leaves the shared client resources open. Each socket uses a separate adapter-owned daemon reader dispatcher so an open WebSocket does not occupy the HTTP dispatcher or its executor. Closing the socket, canceling its opening, or a failed opening shuts down that reader dispatcher. A peer-initiated close allows up to one second to send its close reply; if an outstanding write prevents completion, the socket is aborted and pending readers are notified. Explicit local close aborts immediately without waiting for a running listener; terminal notification remains serialized after that listener returns.
 
 Register a lane with `connection.lane("my-stream")` before sending its commands. IDs must match ASCII `[A-Za-z0-9_.-]{1,256}`. For `response.create`, the lane's `send()` attaches its `stream_id`; steering commands keep their original fields and route through `previous_response_id`. The lane's `receive()` and `finalResponse()` see only matching events. Unregistered streams and events without a stream ID remain on the parent connection. Closing a lane releases its queued events and fails its waiter without closing other lanes. Its ID stays reserved for the current socket's lifetime, including after a terminal event, so it cannot be registered to a replacement consumer. Later events for a closed lane reach the parent connection, including delayed events and automatic steering successors. Keep the lane open to reuse that stream for subsequent responses.
 
@@ -34,7 +34,7 @@ Register a lane with `connection.lane("my-stream")` before sending its commands.
 
 ## Transport and limits
 
-The standard client uses the existing Java 8 compatible OkHttp transport for HTTP and WebSocket connections. All connections disable extension negotiation and reject upgrade responses containing extensions before the native reader starts. This prevents compressed-message amplification, including with the default receive limit. OkHttp still assembles each complete message before the SDK checks its size and delivers it, so `maxMessageBytes` is not a memory-allocation bound: a single oversized uncompressed message can allocate memory before rejection. The default (`Integer.MAX_VALUE`) continues to accept large uncompressed messages. Queued-event, queued-byte and cumulative response limits remain enforced.
+The standard client uses the existing Java 8 compatible OkHttp transport for HTTP and WebSocket connections. All connections disable extension negotiation and reject upgrade responses containing extensions before the native reader starts. This prevents compressed-message amplification, including with the default receive limit. OkHttp still assembles each complete message before the SDK checks its size and delivers it, so `maxMessageBytes` is not a memory-allocation bound: a single oversized uncompressed message can allocate memory before rejection. The default (`Integer.MAX_VALUE`) continues to accept large uncompressed messages. Queued-event and queued-byte limits remain enforced. These queue limits do not bound response data retained by a caller-owned accumulator after events have been read.
 
 WebSocket liveness probes follow the configured OkHttp `pingInterval`. The standard client uses zero and sends no periodic pings by default. A silent peer can leave a receive pending; cancel or close the connection to enforce an application deadline, or configure the native ping interval when active liveness detection is required.
 
@@ -49,7 +49,7 @@ For Azure, Responses WebSocket connections require unified routing; `LEGACY` and
 
 This is the Responses protocol, separate from Realtime sessions. Each turn uses
 `response.create`; leave the HTTP-only `stream` and `background` fields unset.
-Continue with `previousResponseId(previous.id())` and only new input items. For
+Continue with `previousResponseId(previous.idOrThrow())` and only new input items. For
 example, return a tool result with its original call ID, optionally followed by a
 new message. The application executes tools and retains their results:
 
@@ -59,7 +59,7 @@ List<ResponseInputItem> input = Arrays.asList(
         .callId(callId).output("tool result").build()));
 connection.send(ResponsesClientEvent.ofResponseCreate(
     ResponsesClientEvent.ResponseCreate.builder()
-        .model("gpt-4o-mini").previousResponseId(previous.id())
+        .model(ChatModel.GPT_6_2_SOL).previousResponseId(previous.idOrThrow())
         .inputOfResponse(input).build()));
 ```
 
@@ -76,7 +76,7 @@ and wait for the fork's `response.in_progress` before advancing the source lane:
 try (ResponseConnection.Lane fork = connection.lane("fork")) {
     fork.send(ResponsesClientEvent.ofResponseCreate(
         ResponsesClientEvent.ResponseCreate.builder()
-            .model("gpt-4o-mini").store(false).previousResponseId(previous.id())
+            .model(ChatModel.GPT_6_2_SOL).store(false).previousResponseId(previous.idOrThrow())
             .input("Explore another approach.").build()));
     while (true) {
         ResponsesServerEvent event = fork.receive();
@@ -110,8 +110,8 @@ ID or prune its output. `JsonValue` preserves the complete output representation
 ```java
 connection.send(ResponsesClientEvent.ofResponseCreate(
     ResponsesClientEvent.ResponseCreate.builder()
-        .model("gpt-4o-mini")
-        .input(JsonValue.from(compacted.output()))
+        .model(ChatModel.GPT_6_2_SOL)
+        .input(JsonValue.from(compacted.outputOrThrow()))
         .build()));
 ```
 
@@ -138,3 +138,20 @@ otherwise send saved full context on a fresh chain without a parent ID. Retain
 tool results to avoid executing tools twice. Recovery and 60-minute rollover are
 application-owned: the SDK never automatically replays an interrupted command,
 whose delivery may be uncertain.
+
+### Finalized-item reconstruction
+
+For explicit compatibility with WebSocket sessions whose terminal response omits `output` or sends
+it as `null`, use `ResponseAccumulator.createWithSnapshots()` and call `reconstructedResponse()`
+after feeding it an actual terminal event. This accessor uses only `response.output_item.done`
+records, sorted by output index. It accepts sparse indices and returns an empty output list if no
+items were finalized. It never promotes partial deltas or EOF into a completed response.
+
+The existing `response()` and `snapshot()` methods retain the server's terminal response exactly.
+Any non-null terminal output, including `[]`, also wins in `reconstructedResponse()`. Failed and
+incomplete terminal status, errors, usage and other metadata remain authoritative. A preceding
+WebSocket protocol error prevents reconstruction. Before any terminal response arrives, a new
+`response.created` event clears that error and resets the finalized-item collection. After a
+terminal response, later events cannot reset the accumulator. Create a new accumulator for every
+response, including each later turn on the same lane. This accessor reads no events from the socket
+and never executes tool calls.

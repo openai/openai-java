@@ -26,8 +26,6 @@ import com.openai.services.blocking.DecisionService
 import com.openai.services.blocking.DecisionServiceImpl
 import com.openai.services.blocking.EmbeddingService
 import com.openai.services.blocking.EmbeddingServiceImpl
-import com.openai.services.blocking.EvalService
-import com.openai.services.blocking.EvalServiceImpl
 import com.openai.services.blocking.FileService
 import com.openai.services.blocking.FileServiceImpl
 import com.openai.services.blocking.FineTuningService
@@ -54,8 +52,6 @@ import com.openai.services.blocking.UploadService
 import com.openai.services.blocking.UploadServiceImpl
 import com.openai.services.blocking.VectorStoreService
 import com.openai.services.blocking.VectorStoreServiceImpl
-import com.openai.services.blocking.VideoService
-import com.openai.services.blocking.VideoServiceImpl
 import com.openai.services.blocking.WebhookService
 import com.openai.services.blocking.WebhookServiceImpl
 import java.util.function.Consumer
@@ -143,15 +139,11 @@ class OpenAIClientImpl(private val clientOptions: ClientOptions) : OpenAIClient 
         ConversationServiceImpl(clientOptionsWithUserAgent)
     }
 
-    private val evals: EvalService by lazy { EvalServiceImpl(clientOptionsWithUserAgent) }
-
     private val containers: ContainerService by lazy {
         ContainerServiceImpl(clientOptionsWithUserAgent)
     }
 
     private val skills: SkillService by lazy { SkillServiceImpl(clientOptionsWithUserAgent) }
-
-    private val videos: VideoService by lazy { VideoServiceImpl(clientOptionsWithUserAgent) }
 
     override fun async(): OpenAIClientAsync = async
 
@@ -225,14 +217,9 @@ class OpenAIClientImpl(private val clientOptions: ClientOptions) : OpenAIClient 
     /** Manage conversations and conversation items. */
     override fun conversations(): ConversationService = conversations
 
-    /** Manage and run evals in the OpenAI platform. */
-    override fun evals(): EvalService = evals
-
     override fun containers(): ContainerService = containers
 
     override fun skills(): SkillService = skills
-
-    override fun videos(): VideoService = videos
 
     override fun close() = clientOptions.close()
 
@@ -331,20 +318,12 @@ class OpenAIClientImpl(private val clientOptions: ClientOptions) : OpenAIClient 
             ConversationServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
-        private val evals: EvalService.WithRawResponse by lazy {
-            EvalServiceImpl.WithRawResponseImpl(clientOptions)
-        }
-
         private val containers: ContainerService.WithRawResponse by lazy {
             ContainerServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
         private val skills: SkillService.WithRawResponse by lazy {
             SkillServiceImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val videos: VideoService.WithRawResponse by lazy {
-            VideoServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
         override fun withOptions(
@@ -420,13 +399,8 @@ class OpenAIClientImpl(private val clientOptions: ClientOptions) : OpenAIClient 
         /** Manage conversations and conversation items. */
         override fun conversations(): ConversationService.WithRawResponse = conversations
 
-        /** Manage and run evals in the OpenAI platform. */
-        override fun evals(): EvalService.WithRawResponse = evals
-
         override fun containers(): ContainerService.WithRawResponse = containers
 
         override fun skills(): SkillService.WithRawResponse = skills
-
-        override fun videos(): VideoService.WithRawResponse = videos
     }
 }

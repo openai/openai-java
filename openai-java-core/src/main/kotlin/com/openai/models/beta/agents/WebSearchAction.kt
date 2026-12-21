@@ -12,15 +12,16 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
+import com.openai.core.JsonNull
 import com.openai.core.JsonValue
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
@@ -193,10 +194,18 @@ private constructor(
             search == other.search &&
             openPage == other.openPage &&
             findInPage == other.findInPage &&
-            this.other == other.other
+            this.other == other.other &&
+            (search != null ||
+                openPage != null ||
+                findInPage != null ||
+                this.other != null ||
+                _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(search, openPage, findInPage, other)
+    override fun hashCode(): Int =
+        if (search == null && openPage == null && findInPage == null && other == null)
+            Objects.hash(_json)
+        else Objects.hash(search, openPage, findInPage, other)
 
     override fun toString(): String =
         when {
@@ -231,16 +240,16 @@ private constructor(
     interface Visitor<out T> {
 
         /** A search query or group of search queries. */
-        fun visitSearch(search: Search): T
+        fun visitSearch(search: Search): T = unknown(JsonValue.from(search))
 
         /** Opens a web page. */
-        fun visitOpenPage(openPage: OpenPage): T
+        fun visitOpenPage(openPage: OpenPage): T = unknown(JsonValue.from(openPage))
 
         /** Finds text within a web page. */
-        fun visitFindInPage(findInPage: FindInPage): T
+        fun visitFindInPage(findInPage: FindInPage): T = unknown(JsonValue.from(findInPage))
 
         /** Another web search action. */
-        fun visitOther(other: JsonValue): T
+        fun visitOther(other: JsonValue): T = unknown(JsonValue.from(other))
 
         /**
          * Maps an unknown variant of [WebSearchAction] to a value of type [T].
@@ -249,6 +258,8 @@ private constructor(
          * from data that doesn't match any known variant. For example, if the SDK is on an older
          * version than the API, then the API may respond with new variants that the SDK is unaware
          * of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -265,22 +276,22 @@ private constructor(
 
             when (type) {
                 "search" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Search>())?.let {
+                    return tryDeserialize(node, Search::class.javaObjectType)?.let {
                         WebSearchAction(search = it, _json = json)
                     } ?: WebSearchAction(_json = json)
                 }
                 "open_page" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OpenPage>())?.let {
+                    return tryDeserialize(node, OpenPage::class.javaObjectType)?.let {
                         WebSearchAction(openPage = it, _json = json)
                     } ?: WebSearchAction(_json = json)
                 }
                 "find_in_page" -> {
-                    return tryDeserialize(node, jacksonTypeRef<FindInPage>())?.let {
+                    return tryDeserialize(node, FindInPage::class.javaObjectType)?.let {
                         WebSearchAction(findInPage = it, _json = json)
                     } ?: WebSearchAction(_json = json)
                 }
                 "other" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                    return tryDeserialize(node, JsonValue::class.javaObjectType)
                         ?.let { WebSearchAction(other = it, _json = json) }
                         ?.takeIf { it.isValid() } ?: WebSearchAction(_json = json)
                 }
@@ -325,36 +336,59 @@ private constructor(
             queries: JsonField<List<String>> = JsonMissing.of(),
             @JsonProperty("query") @ExcludeMissing query: JsonField<String> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-        ) : this(queries, query, type, mutableMapOf())
+        ) : this(queries.map { it.toImmutable() }, query, type, mutableMapOf())
 
         /**
-         * The search queries, when multiple queries were used.
+         * The search queries, when multiple queries were used. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun queries(): Optional<List<String>> = queries.getOptional("queries")
+        fun queries(): java.util.Optional<List<String>> = queries.getOptional("queries")
 
         /**
-         * The search query, when a single query was used.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun query(): Optional<String> = query.getOptional("query")
+        fun queriesOrThrow(): List<String> = queries.getRequired("queries")
 
         /**
-         * The type of the object. Always `search`.
+         * The search query, when a single query was used. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("search")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun query(): java.util.Optional<String> = query.getOptional("query")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun queryOrThrow(): String = query.getRequired("query")
+
+        /**
+         * The type of the object. Always `search`. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("search")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [queries].
@@ -375,24 +409,35 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "queries" to this.queries,
+                "query" to this.query,
+                "type" to this.type,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
         companion object {
 
-            /**
-             * Returns a mutable builder for constructing an instance of [Search].
-             *
-             * The following fields are required:
-             * ```java
-             * .queries()
-             * .query()
-             * ```
-             */
+            /** Returns a mutable builder for constructing an instance of [Search]. */
             @JvmStatic fun builder() = Builder()
         }
 
@@ -400,7 +445,7 @@ private constructor(
         class Builder internal constructor() {
 
             private var queries: JsonField<MutableList<String>>? = null
-            private var query: JsonField<String>? = null
+            private var query: JsonField<String>? = JsonNull.of()
             private var type: JsonValue = JsonValue.from("search")
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -493,18 +538,10 @@ private constructor(
              * Returns an immutable instance of [Search].
              *
              * Further updates to this [Builder] will not mutate the returned instance.
-             *
-             * The following fields are required:
-             * ```java
-             * .queries()
-             * .query()
-             * ```
-             *
-             * @throws IllegalStateException if any required field is unset.
              */
             fun build(): Search =
                 Search(
-                    checkRequired("queries", queries).map { it.toImmutable() },
+                    checkRequired("queries", queries ?: JsonNull.of()).map { it.toImmutable() },
                     checkRequired("query", query),
                     type,
                     additionalProperties.toMutableMap(),
@@ -529,11 +566,7 @@ private constructor(
 
             queries()
             query()
-            _type().let {
-                if (it != JsonValue.from("search")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            typeOrThrow()
             validated = true
         }
 
@@ -595,25 +628,42 @@ private constructor(
         ) : this(type, url, mutableMapOf())
 
         /**
-         * The type of the object. Always `open_page`.
+         * The type of the object. Always `open_page`. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("open_page")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("open_page")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
 
         /**
-         * The URL of the page that was opened.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun url(): Optional<String> = url.getOptional("url")
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * The URL of the page that was opened. The schema requires this property. Returns empty if
+         * the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun url(): java.util.Optional<String> = url.getOptional("url")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun urlOrThrow(): String = url.getRequired("url")
 
         /**
          * Returns the raw JSON value of [url].
@@ -627,23 +677,30 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "type" to this.type, "url" to this.url)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
         companion object {
 
-            /**
-             * Returns a mutable builder for constructing an instance of [OpenPage].
-             *
-             * The following fields are required:
-             * ```java
-             * .url()
-             * ```
-             */
+            /** Returns a mutable builder for constructing an instance of [OpenPage]. */
             @JvmStatic fun builder() = Builder()
         }
 
@@ -651,7 +708,7 @@ private constructor(
         class Builder internal constructor() {
 
             private var type: JsonValue = JsonValue.from("open_page")
-            private var url: JsonField<String>? = null
+            private var url: JsonField<String>? = JsonNull.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
@@ -713,13 +770,6 @@ private constructor(
              * Returns an immutable instance of [OpenPage].
              *
              * Further updates to this [Builder] will not mutate the returned instance.
-             *
-             * The following fields are required:
-             * ```java
-             * .url()
-             * ```
-             *
-             * @throws IllegalStateException if any required field is unset.
              */
             fun build(): OpenPage =
                 OpenPage(type, checkRequired("url", url), additionalProperties.toMutableMap())
@@ -741,11 +791,7 @@ private constructor(
                 return@apply
             }
 
-            _type().let {
-                if (it != JsonValue.from("open_page")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            typeOrThrow()
             url()
             validated = true
         }
@@ -806,33 +852,56 @@ private constructor(
         ) : this(pattern, type, url, mutableMapOf())
 
         /**
-         * The text pattern that was searched for.
+         * The text pattern that was searched for. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun pattern(): Optional<String> = pattern.getOptional("pattern")
+        fun pattern(): java.util.Optional<String> = pattern.getOptional("pattern")
 
         /**
-         * The type of the object. Always `find_in_page`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("find_in_page")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun patternOrThrow(): String = pattern.getRequired("pattern")
 
         /**
-         * The URL of the page that was searched.
+         * The type of the object. Always `find_in_page`. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun url(): Optional<String> = url.getOptional("url")
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("find_in_page")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * The URL of the page that was searched. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun url(): java.util.Optional<String> = url.getOptional("url")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun urlOrThrow(): String = url.getRequired("url")
 
         /**
          * Returns the raw JSON value of [pattern].
@@ -853,33 +922,44 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "pattern" to this.pattern,
+                "type" to this.type,
+                "url" to this.url,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
         companion object {
 
-            /**
-             * Returns a mutable builder for constructing an instance of [FindInPage].
-             *
-             * The following fields are required:
-             * ```java
-             * .pattern()
-             * .url()
-             * ```
-             */
+            /** Returns a mutable builder for constructing an instance of [FindInPage]. */
             @JvmStatic fun builder() = Builder()
         }
 
         /** A builder for [FindInPage]. */
         class Builder internal constructor() {
 
-            private var pattern: JsonField<String>? = null
+            private var pattern: JsonField<String>? = JsonNull.of()
             private var type: JsonValue = JsonValue.from("find_in_page")
-            private var url: JsonField<String>? = null
+            private var url: JsonField<String>? = JsonNull.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
@@ -957,14 +1037,6 @@ private constructor(
              * Returns an immutable instance of [FindInPage].
              *
              * Further updates to this [Builder] will not mutate the returned instance.
-             *
-             * The following fields are required:
-             * ```java
-             * .pattern()
-             * .url()
-             * ```
-             *
-             * @throws IllegalStateException if any required field is unset.
              */
             fun build(): FindInPage =
                 FindInPage(
@@ -992,11 +1064,7 @@ private constructor(
             }
 
             pattern()
-            _type().let {
-                if (it != JsonValue.from("find_in_page")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            typeOrThrow()
             url()
             validated = true
         }

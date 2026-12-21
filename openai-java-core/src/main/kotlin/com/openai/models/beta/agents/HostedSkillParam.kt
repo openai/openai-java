@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -20,6 +19,7 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -37,7 +37,7 @@ private constructor(
     private val _json: JsonValue? = null,
 ) {
 
-    /** References a skill uploaded through the Skills API. */
+    /** References a skill by ID. */
     fun skillReference(): Optional<SkillReference> = Optional.ofNullable(skillReference)
 
     /** Supplies a skill ZIP directly in the session request. */
@@ -47,7 +47,7 @@ private constructor(
 
     fun isInline(): Boolean = inline != null
 
-    /** References a skill uploaded through the Skills API. */
+    /** References a skill by ID. */
     fun asSkillReference(): SkillReference = skillReference.getOrThrow("skillReference")
 
     /** Supplies a skill ZIP directly in the session request. */
@@ -106,17 +106,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitSkillReference(skillReference: SkillReference) {
-                    skillReference.validate()
-                }
-
-                override fun visitInline(inline: Inline) {
-                    inline.validate()
-                }
-            }
-        )
+        when {
+            skillReference != null -> skillReference.validate()
+            inline != null -> inline.validate()
+            else -> throw OpenAIInvalidDataException("Unknown HostedSkillParam")
+        }
         validated = true
     }
 
@@ -135,16 +129,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitSkillReference(skillReference: SkillReference) =
-                    skillReference.validity()
-
-                override fun visitInline(inline: Inline) = inline.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            skillReference != null -> skillReference.validity()
+            inline != null -> inline.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -153,10 +142,13 @@ private constructor(
 
         return other is HostedSkillParam &&
             skillReference == other.skillReference &&
-            inline == other.inline
+            inline == other.inline &&
+            (skillReference != null || inline != null || _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(skillReference, inline)
+    override fun hashCode(): Int =
+        if (skillReference == null && inline == null) Objects.hash(_json)
+        else Objects.hash(skillReference, inline)
 
     override fun toString(): String =
         when {
@@ -168,7 +160,7 @@ private constructor(
 
     companion object {
 
-        /** References a skill uploaded through the Skills API. */
+        /** References a skill by ID. */
         @JvmStatic
         fun ofSkillReference(skillReference: SkillReference) =
             HostedSkillParam(skillReference = skillReference)
@@ -183,11 +175,12 @@ private constructor(
      */
     interface Visitor<out T> {
 
-        /** References a skill uploaded through the Skills API. */
-        fun visitSkillReference(skillReference: SkillReference): T
+        /** References a skill by ID. */
+        fun visitSkillReference(skillReference: SkillReference): T =
+            unknown(JsonValue.from(skillReference))
 
         /** Supplies a skill ZIP directly in the session request. */
-        fun visitInline(inline: Inline): T
+        fun visitInline(inline: Inline): T = unknown(JsonValue.from(inline))
 
         /**
          * Maps an unknown variant of [HostedSkillParam] to a value of type [T].
@@ -196,6 +189,8 @@ private constructor(
          * from data that doesn't match any known variant. For example, if the SDK is on an older
          * version than the API, then the API may respond with new variants that the SDK is unaware
          * of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -212,12 +207,12 @@ private constructor(
 
             when (type) {
                 "skill_reference" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SkillReference>())?.let {
+                    return tryDeserialize(node, SkillReference::class.javaObjectType)?.let {
                         HostedSkillParam(skillReference = it, _json = json)
                     } ?: HostedSkillParam(_json = json)
                 }
                 "inline" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Inline>())?.let {
+                    return tryDeserialize(node, Inline::class.javaObjectType)?.let {
                         HostedSkillParam(inline = it, _json = json)
                     } ?: HostedSkillParam(_json = json)
                 }
@@ -243,7 +238,7 @@ private constructor(
         }
     }
 
-    /** References a skill uploaded through the Skills API. */
+    /** References a skill by ID. */
     class SkillReference
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -261,33 +256,57 @@ private constructor(
         ) : this(skillId, type, version, mutableMapOf())
 
         /**
-         * The ID of the skill created through `/v1/skills`.
+         * A project skill ID from `/v1/skills`. Beta agent environments also accept OpenAI skills
+         * by ID, such as `openai/diagnose-ci-jobs`. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun skillId(): String = skillId.getRequired("skill_id")
+        fun skillId(): java.util.Optional<String> = skillId.getOptional("skill_id")
 
         /**
-         * The type of the object. Always `skill_reference`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("skill_reference")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun skillIdOrThrow(): String = skillId.getRequired("skill_id")
 
         /**
-         * The skill version, a positive integer or `latest`; omission selects the default.
+         * The type of the object. Always `skill_reference`. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun version(): Optional<String> = version.getOptional("version")
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("skill_reference")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * The skill version, a positive integer or `latest`; omission selects the default. Returns
+         * empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun version(): java.util.Optional<String> = version.getOptional("version")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun versionOrThrow(): String = version.getRequired("version")
 
         /**
          * Returns the raw JSON value of [skillId].
@@ -308,10 +327,29 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "skill_id" to this.skillId,
+                "type" to this.type,
+                "version" to this.version,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -344,7 +382,10 @@ private constructor(
                 additionalProperties = skillReference.additionalProperties.toMutableMap()
             }
 
-            /** The ID of the skill created through `/v1/skills`. */
+            /**
+             * A project skill ID from `/v1/skills`. Beta agent environments also accept OpenAI
+             * skills by ID, such as `openai/diagnose-ci-jobs`.
+             */
             fun skillId(skillId: String) = skillId(JsonField.of(skillId))
 
             /**
@@ -441,12 +482,8 @@ private constructor(
                 return@apply
             }
 
-            skillId()
-            _type().let {
-                if (it != JsonValue.from("skill_reference")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            skillIdOrThrow()
+            typeOrThrow()
             version()
             validated = true
         }
@@ -517,41 +554,70 @@ private constructor(
         ) : this(description, name, source, type, mutableMapOf())
 
         /**
-         * The skill description declared in `SKILL.md`.
+         * The skill description declared in `SKILL.md`. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun description(): String = description.getRequired("description")
+        fun description(): java.util.Optional<String> = description.getOptional("description")
 
         /**
-         * The skill name declared in `SKILL.md`.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun name(): String = name.getRequired("name")
+        fun descriptionOrThrow(): String = description.getRequired("description")
 
         /**
-         * Provides ZIP bytes encoded with standard base64.
+         * The skill name declared in `SKILL.md`. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun source(): InlineCapabilitySourceParam = source.getRequired("source")
+        fun name(): java.util.Optional<String> = name.getOptional("name")
 
         /**
-         * The type of the object. Always `inline`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("inline")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun nameOrThrow(): String = name.getRequired("name")
+
+        /**
+         * Provides ZIP bytes encoded with standard base64. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun source(): java.util.Optional<InlineCapabilitySourceParam> = source.getOptional("source")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun sourceOrThrow(): InlineCapabilitySourceParam = source.getRequired("source")
+
+        /**
+         * The type of the object. Always `inline`. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("inline")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [description].
@@ -583,10 +649,30 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "description" to this.description,
+                "name" to this.name,
+                "source" to this.source,
+                "type" to this.type,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -747,14 +833,10 @@ private constructor(
                 return@apply
             }
 
-            description()
-            name()
-            source().validate()
-            _type().let {
-                if (it != JsonValue.from("inline")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            descriptionOrThrow()
+            nameOrThrow()
+            sourceOrThrow().validate()
+            typeOrThrow()
             validated = true
         }
 

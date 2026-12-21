@@ -22,7 +22,7 @@ AgentSessionStreamParams params = AgentSessionStreamParams.builder()
 
 try (StreamResponse<AgentSessionEvent> stream = client.beta().agents().sessions().stream(params)) {
     stream.stream().forEach(event -> event.turnOutputTextDelta()
-        .ifPresent(delta -> System.out.print(delta.delta())));
+        .ifPresent(delta -> System.out.print(delta.deltaOrThrow())));
 }
 ```
 
@@ -76,7 +76,7 @@ AgentSessionStreamParams params = AgentSessionStreamParams.builder()
 
 AsyncStreamResponse<AgentSessionEvent> stream = client.async().beta().agents().sessions().stream(params);
 stream.subscribe(event -> event.turnOutputTextDelta()
-    .ifPresent(delta -> System.out.print(delta.delta())));
+    .ifPresent(delta -> System.out.print(delta.deltaOrThrow())));
 stream.onCompleteFuture().join();
 ```
 
@@ -100,6 +100,11 @@ String text = AgentSessionMessages.outputText(message);
 
 The raw `sessions().events().streamStreaming(...)` API remains available for
 following active sessions and advanced orchestration.
+
+Raw session creation and event subscriptions deliver domain `error` events as
+values. Handle these events in your loop to receive later lifecycle events. HTTP
+failures, connection failures, and malformed JSON still fail the stream.
+`AgentTurnResults.getFinalResult` still fails if it cannot collect a completed turn.
 
 ## Typed application tools (beta)
 

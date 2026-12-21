@@ -4,13 +4,14 @@ package com.openai.models.beta.responses
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class BetaResponseInjectEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseInjectEvent =
             BetaResponseInjectEvent.builder()
                 .addInput(
@@ -24,7 +25,7 @@ internal class BetaResponseInjectEventTest {
                 .responseId("response_id")
                 .build()
 
-        assertThat(betaResponseInjectEvent.input())
+        assertThat(betaResponseInjectEvent.input().getOrNull())
             .containsExactly(
                 BetaResponseInputItem.ofBetaEasyInputMessage(
                     BetaEasyInputMessage.builder()
@@ -35,24 +36,9 @@ internal class BetaResponseInjectEventTest {
                         .build()
                 )
             )
-        assertThat(betaResponseInjectEvent.responseId()).isEqualTo("response_id")
-    }
+        assertThat(betaResponseInjectEvent.responseId()).contains("response_id")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseInjectEvent =
-            BetaResponseInjectEvent.builder()
-                .addInput(
-                    BetaEasyInputMessage.builder()
-                        .content("string")
-                        .role(BetaEasyInputMessage.Role.USER)
-                        .phase(BetaEasyInputMessage.Phase.COMMENTARY)
-                        .type(BetaEasyInputMessage.Type.MESSAGE)
-                        .build()
-                )
-                .responseId("response_id")
-                .build()
 
         val roundtrippedBetaResponseInjectEvent =
             jsonMapper.readValue(

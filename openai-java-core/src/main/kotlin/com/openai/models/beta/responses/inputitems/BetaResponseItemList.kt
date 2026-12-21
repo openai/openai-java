@@ -12,15 +12,19 @@ import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
 import com.openai.models.beta.responses.BetaResponseApplyPatchToolCall
 import com.openai.models.beta.responses.BetaResponseApplyPatchToolCallOutput
+import com.openai.models.beta.responses.BetaResponseClockCall
+import com.openai.models.beta.responses.BetaResponseClockCallOutput
 import com.openai.models.beta.responses.BetaResponseCodeInterpreterToolCall
 import com.openai.models.beta.responses.BetaResponseCompactionItem
 import com.openai.models.beta.responses.BetaResponseComputerToolCall
 import com.openai.models.beta.responses.BetaResponseComputerToolCallOutputItem
 import com.openai.models.beta.responses.BetaResponseConfigurationUpdateItem
+import com.openai.models.beta.responses.BetaResponseCurrentTimeReminder
 import com.openai.models.beta.responses.BetaResponseCustomToolCallItem
 import com.openai.models.beta.responses.BetaResponseCustomToolCallOutputItem
 import com.openai.models.beta.responses.BetaResponseFileSearchToolCall
@@ -32,9 +36,14 @@ import com.openai.models.beta.responses.BetaResponseFunctionWebSearch
 import com.openai.models.beta.responses.BetaResponseInputMessageItem
 import com.openai.models.beta.responses.BetaResponseItem
 import com.openai.models.beta.responses.BetaResponseOutputMessage
+import com.openai.models.beta.responses.BetaResponseReasoningDeadline
 import com.openai.models.beta.responses.BetaResponseReasoningItem
 import com.openai.models.beta.responses.BetaResponseToolSearchCall
 import com.openai.models.beta.responses.BetaResponseToolSearchOutputItem
+import com.openai.models.beta.responses.BetaResponseVideoMetadataCall
+import com.openai.models.beta.responses.BetaResponseVideoMetadataCallOutput
+import com.openai.models.beta.responses.BetaResponseVideoReadCall
+import com.openai.models.beta.responses.BetaResponseVideoReadCallOutput
 import java.util.Collections
 import java.util.Objects
 import kotlin.jvm.optionals.getOrNull
@@ -60,52 +69,82 @@ private constructor(
         @JsonProperty("has_more") @ExcludeMissing hasMore: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("last_id") @ExcludeMissing lastId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("object") @ExcludeMissing object_: JsonValue = JsonMissing.of(),
-    ) : this(data, firstId, hasMore, lastId, object_, mutableMapOf())
+    ) : this(data.map { it.toImmutable() }, firstId, hasMore, lastId, object_, mutableMapOf())
 
     /**
-     * A list of items used to generate this response.
+     * A list of items used to generate this response. The schema requires this property. Returns
+     * empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun data(): List<BetaResponseItem> = data.getRequired("data")
+    fun data(): java.util.Optional<List<BetaResponseItem>> = data.getOptional("data")
 
     /**
-     * The ID of the first item in the list.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun firstId(): String = firstId.getRequired("first_id")
+    fun dataOrThrow(): List<BetaResponseItem> = data.getRequired("data")
 
     /**
-     * Whether there are more items available.
+     * The ID of the first item in the list. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun hasMore(): Boolean = hasMore.getRequired("has_more")
+    fun firstId(): java.util.Optional<String> = firstId.getOptional("first_id")
 
     /**
-     * The ID of the last item in the list.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun lastId(): String = lastId.getRequired("last_id")
+    fun firstIdOrThrow(): String = firstId.getRequired("first_id")
 
     /**
-     * The type of object returned, must be `list`.
+     * Whether there are more items available. The schema requires this property. Returns empty if
+     * the JSON property is missing or null.
      *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("list")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    @JsonProperty("object") @ExcludeMissing fun _object_(): JsonValue = object_
+    fun hasMore(): java.util.Optional<Boolean> = hasMore.getOptional("has_more")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun hasMoreOrThrow(): Boolean = hasMore.getRequired("has_more")
+
+    /**
+     * The ID of the last item in the list. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun lastId(): java.util.Optional<String> = lastId.getOptional("last_id")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun lastIdOrThrow(): String = lastId.getRequired("last_id")
+
+    /**
+     * The type of object returned, must be `list`. The schema requires this property. Returns empty
+     * if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun object_(): java.util.Optional<JsonValue> {
+        val raw = object_
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("list")) ->
+                throw OpenAIInvalidDataException("`object` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun object_OrThrow(): JsonValue = object_().orElseGet { object_.getRequired("object") }
+
+    @JsonProperty("object") @ExcludeMissing fun _object_(): JsonField<JsonValue> = object_
 
     /**
      * Returns the raw JSON value of [data].
@@ -140,10 +179,31 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "data" to this.data,
+            "first_id" to this.firstId,
+            "has_more" to this.hasMore,
+            "last_id" to this.lastId,
+            "object" to this.object_,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -306,6 +366,30 @@ private constructor(
         fun addData(reasoning: BetaResponseReasoningItem) =
             addData(BetaResponseItem.ofReasoning(reasoning))
 
+        /**
+         * Alias for calling [addData] with
+         * `BetaResponseItem.ofReasoningDeadline(reasoningDeadline)`.
+         */
+        fun addData(reasoningDeadline: BetaResponseReasoningDeadline) =
+            addData(BetaResponseItem.ofReasoningDeadline(reasoningDeadline))
+
+        /**
+         * Alias for calling [addData] with
+         * `BetaResponseItem.ofCurrentTimeReminder(currentTimeReminder)`.
+         */
+        fun addData(currentTimeReminder: BetaResponseCurrentTimeReminder) =
+            addData(BetaResponseItem.ofCurrentTimeReminder(currentTimeReminder))
+
+        /** Alias for calling [addData] with `BetaResponseItem.ofClockCall(clockCall)`. */
+        fun addData(clockCall: BetaResponseClockCall) =
+            addData(BetaResponseItem.ofClockCall(clockCall))
+
+        /**
+         * Alias for calling [addData] with `BetaResponseItem.ofClockCallOutput(clockCallOutput)`.
+         */
+        fun addData(clockCallOutput: BetaResponseClockCallOutput) =
+            addData(BetaResponseItem.ofClockCallOutput(clockCallOutput))
+
         /** Alias for calling [addData] with `BetaResponseItem.ofProgram(program)`. */
         fun addData(program: BetaResponseItem.Program) =
             addData(BetaResponseItem.ofProgram(program))
@@ -396,6 +480,31 @@ private constructor(
          */
         fun addData(customToolCallOutput: BetaResponseCustomToolCallOutputItem) =
             addData(BetaResponseItem.ofCustomToolCallOutput(customToolCallOutput))
+
+        /**
+         * Alias for calling [addData] with
+         * `BetaResponseItem.ofVideoMetadataCall(videoMetadataCall)`.
+         */
+        fun addData(videoMetadataCall: BetaResponseVideoMetadataCall) =
+            addData(BetaResponseItem.ofVideoMetadataCall(videoMetadataCall))
+
+        /** Alias for calling [addData] with `BetaResponseItem.ofVideoReadCall(videoReadCall)`. */
+        fun addData(videoReadCall: BetaResponseVideoReadCall) =
+            addData(BetaResponseItem.ofVideoReadCall(videoReadCall))
+
+        /**
+         * Alias for calling [addData] with
+         * `BetaResponseItem.ofVideoMetadataCallOutput(videoMetadataCallOutput)`.
+         */
+        fun addData(videoMetadataCallOutput: BetaResponseVideoMetadataCallOutput) =
+            addData(BetaResponseItem.ofVideoMetadataCallOutput(videoMetadataCallOutput))
+
+        /**
+         * Alias for calling [addData] with
+         * `BetaResponseItem.ofVideoReadCallOutput(videoReadCallOutput)`.
+         */
+        fun addData(videoReadCallOutput: BetaResponseVideoReadCallOutput) =
+            addData(BetaResponseItem.ofVideoReadCallOutput(videoReadCallOutput))
 
         /** The ID of the first item in the list. */
         fun firstId(firstId: String) = firstId(JsonField.of(firstId))
@@ -504,15 +613,11 @@ private constructor(
             return@apply
         }
 
-        data().forEach { it.validate() }
-        firstId()
-        hasMore()
-        lastId()
-        _object_().let {
-            if (it != JsonValue.from("list")) {
-                throw OpenAIInvalidDataException("'object_' is invalid, received $it")
-            }
-        }
+        dataOrThrow().forEach { it.validate() }
+        firstIdOrThrow()
+        hasMoreOrThrow()
+        lastIdOrThrow()
+        object_OrThrow()
         validated = true
     }
 

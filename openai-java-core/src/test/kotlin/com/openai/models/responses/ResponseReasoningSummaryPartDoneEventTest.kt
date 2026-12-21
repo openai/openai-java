@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseReasoningSummaryPartDoneEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseReasoningSummaryPartDoneEvent =
             ResponseReasoningSummaryPartDoneEvent.builder()
                 .itemId("item_id")
@@ -21,28 +21,16 @@ internal class ResponseReasoningSummaryPartDoneEventTest {
                 .status(ResponseReasoningSummaryPartDoneEvent.Status.INCOMPLETE)
                 .build()
 
-        assertThat(responseReasoningSummaryPartDoneEvent.itemId()).isEqualTo("item_id")
-        assertThat(responseReasoningSummaryPartDoneEvent.outputIndex()).isEqualTo(0L)
+        assertThat(responseReasoningSummaryPartDoneEvent.itemId()).contains("item_id")
+        assertThat(responseReasoningSummaryPartDoneEvent.outputIndex()).contains(0L)
         assertThat(responseReasoningSummaryPartDoneEvent.part())
-            .isEqualTo(ResponseReasoningSummaryPartDoneEvent.Part.builder().text("text").build())
-        assertThat(responseReasoningSummaryPartDoneEvent.sequenceNumber()).isEqualTo(0L)
-        assertThat(responseReasoningSummaryPartDoneEvent.summaryIndex()).isEqualTo(0L)
+            .contains(ResponseReasoningSummaryPartDoneEvent.Part.builder().text("text").build())
+        assertThat(responseReasoningSummaryPartDoneEvent.sequenceNumber()).contains(0L)
+        assertThat(responseReasoningSummaryPartDoneEvent.summaryIndex()).contains(0L)
         assertThat(responseReasoningSummaryPartDoneEvent.status())
             .contains(ResponseReasoningSummaryPartDoneEvent.Status.INCOMPLETE)
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseReasoningSummaryPartDoneEvent =
-            ResponseReasoningSummaryPartDoneEvent.builder()
-                .itemId("item_id")
-                .outputIndex(0L)
-                .part(ResponseReasoningSummaryPartDoneEvent.Part.builder().text("text").build())
-                .sequenceNumber(0L)
-                .summaryIndex(0L)
-                .status(ResponseReasoningSummaryPartDoneEvent.Status.INCOMPLETE)
-                .build()
 
         val roundtrippedResponseReasoningSummaryPartDoneEvent =
             jsonMapper.readValue(

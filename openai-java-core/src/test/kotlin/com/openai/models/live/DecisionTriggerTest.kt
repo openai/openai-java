@@ -4,20 +4,27 @@ package com.openai.models.live
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import com.openai.models.decisions.DecisionChoiceOption
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class DecisionTriggerTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val decisionTrigger =
             DecisionTrigger.builder()
                 .decisions(
                     DecisionTrigger.Decisions.builder()
                         .addQuestion(
-                            DecisionTrigger.Decisions.Question.Predicate.builder()
-                                .instructions("instructions")
+                            DecisionQuestion.Choice.builder()
+                                .addChoice(
+                                    DecisionChoiceOption.builder()
+                                        .value("string")
+                                        .description("description")
+                                        .build()
+                                )
+                                .instructions("string")
                                 .name("name")
                                 .build()
                         )
@@ -27,37 +34,26 @@ internal class DecisionTriggerTest {
                 .build()
 
         assertThat(decisionTrigger.decisions())
-            .isEqualTo(
+            .contains(
                 DecisionTrigger.Decisions.builder()
                     .addQuestion(
-                        DecisionTrigger.Decisions.Question.Predicate.builder()
-                            .instructions("instructions")
+                        DecisionQuestion.Choice.builder()
+                            .addChoice(
+                                DecisionChoiceOption.builder()
+                                    .value("string")
+                                    .description("description")
+                                    .build()
+                            )
+                            .instructions("string")
                             .name("name")
                             .build()
                     )
                     .build()
             )
         assertThat(decisionTrigger.eventType())
-            .isEqualTo(DecisionTrigger.EventType.SESSION_INPUT_TRANSCRIPT_DELTA)
-    }
+            .contains(DecisionTrigger.EventType.SESSION_INPUT_TRANSCRIPT_DELTA)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val decisionTrigger =
-            DecisionTrigger.builder()
-                .decisions(
-                    DecisionTrigger.Decisions.builder()
-                        .addQuestion(
-                            DecisionTrigger.Decisions.Question.Predicate.builder()
-                                .instructions("instructions")
-                                .name("name")
-                                .build()
-                        )
-                        .build()
-                )
-                .eventType(DecisionTrigger.EventType.SESSION_INPUT_TRANSCRIPT_DELTA)
-                .build()
 
         val roundtrippedDecisionTrigger =
             jsonMapper.readValue(

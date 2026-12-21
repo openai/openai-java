@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseFunctionToolCallOutputItemTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseFunctionToolCallOutputItem =
             ResponseFunctionToolCallOutputItem.builder()
                 .id("id")
@@ -23,33 +23,19 @@ internal class ResponseFunctionToolCallOutputItemTest {
                 .namespace("namespace")
                 .build()
 
-        assertThat(responseFunctionToolCallOutputItem.id()).isEqualTo("id")
+        assertThat(responseFunctionToolCallOutputItem.id()).contains("id")
         assertThat(responseFunctionToolCallOutputItem.output())
-            .isEqualTo(ResponseFunctionToolCallOutputItem.Output.ofString("string"))
+            .contains(ResponseFunctionToolCallOutputItem.Output.ofString("string"))
         assertThat(responseFunctionToolCallOutputItem.status())
-            .isEqualTo(ResponseFunctionToolCallOutputItem.Status.IN_PROGRESS)
+            .contains(ResponseFunctionToolCallOutputItem.Status.IN_PROGRESS)
         assertThat(responseFunctionToolCallOutputItem.callId()).contains("call_id")
         assertThat(responseFunctionToolCallOutputItem.caller())
             .contains(ResponseFunctionToolCallOutputItem.Caller.ofDirect())
         assertThat(responseFunctionToolCallOutputItem.createdBy()).contains("created_by")
         assertThat(responseFunctionToolCallOutputItem.name()).contains("name")
         assertThat(responseFunctionToolCallOutputItem.namespace()).contains("namespace")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseFunctionToolCallOutputItem =
-            ResponseFunctionToolCallOutputItem.builder()
-                .id("id")
-                .output("string")
-                .status(ResponseFunctionToolCallOutputItem.Status.IN_PROGRESS)
-                .callId("call_id")
-                .callerDirect()
-                .createdBy("created_by")
-                .name("name")
-                .namespace("namespace")
-                .build()
 
         val roundtrippedResponseFunctionToolCallOutputItem =
             jsonMapper.readValue(

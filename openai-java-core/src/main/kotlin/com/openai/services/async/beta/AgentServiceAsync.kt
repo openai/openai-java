@@ -13,7 +13,10 @@ import com.openai.models.beta.agents.AgentListPageAsync
 import com.openai.models.beta.agents.AgentListParams
 import com.openai.models.beta.agents.AgentRetrieveParams
 import com.openai.models.beta.agents.AgentUpdateParams
+import com.openai.services.async.beta.agents.AutomationServiceAsync
 import com.openai.services.async.beta.agents.EnvironmentServiceAsync
+import com.openai.services.async.beta.agents.HistoryStoreServiceAsync
+import com.openai.services.async.beta.agents.MemoryStoreServiceAsync
 import com.openai.services.async.beta.agents.SessionServiceAsync
 import com.openai.services.async.beta.agents.VaultServiceAsync
 import java.util.concurrent.CompletableFuture
@@ -33,6 +36,9 @@ interface AgentServiceAsync {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): AgentServiceAsync
 
+    fun automations(): AutomationServiceAsync =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
     fun environments(): EnvironmentServiceAsync =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
@@ -40,6 +46,12 @@ interface AgentServiceAsync {
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     fun sessions(): SessionServiceAsync =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
+    fun historyStores(): HistoryStoreServiceAsync =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
+    fun memoryStores(): MemoryStoreServiceAsync =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     /**
@@ -193,6 +205,11 @@ interface AgentServiceAsync {
             modifier: Consumer<ClientOptions.Builder>
         ): AgentServiceAsync.WithRawResponse
 
+        fun automations(): AutomationServiceAsync.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
         fun environments(): EnvironmentServiceAsync.WithRawResponse =
             throw UnsupportedOperationException(
                 "Subservice is not supported by this implementation"
@@ -204,6 +221,16 @@ interface AgentServiceAsync {
             )
 
         fun sessions(): SessionServiceAsync.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
+        fun historyStores(): HistoryStoreServiceAsync.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
+        fun memoryStores(): MemoryStoreServiceAsync.WithRawResponse =
             throw UnsupportedOperationException(
                 "Subservice is not supported by this implementation"
             )

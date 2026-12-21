@@ -41,7 +41,9 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         requestOptions: RequestOptions,
     ): SessionCreateResponse =
         // post /realtime/sessions
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SessionService.WithRawResponse {
@@ -60,6 +62,12 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
             jsonHandler<SessionCreateResponse>(clientOptions.jsonMapper)
 
         override fun create(
+            params: SessionCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<SessionCreateResponse> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: SessionCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<SessionCreateResponse> {

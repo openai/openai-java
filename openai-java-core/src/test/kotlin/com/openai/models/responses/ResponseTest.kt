@@ -10,6 +10,7 @@ import com.openai.models.Reasoning
 import com.openai.models.ReasoningEffort
 import com.openai.models.ResponseFormatText
 import com.openai.models.ResponsesModel
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -60,7 +61,7 @@ internal class ResponseTest {
                         .putAdditionalProperty("foo", JsonValue.from("string"))
                         .build()
                 )
-                .model(ChatModel.GPT_6_ASTRA)
+                .model(ChatModel.GPT_6_3_ASTRA)
                 .addOutput(
                     ResponseOutputMessage.builder()
                         .id("id")
@@ -121,6 +122,17 @@ internal class ResponseTest {
                 .background(true)
                 .completedAt(0.0)
                 .conversation(Response.Conversation.builder().id("id").build())
+                .image(
+                    Response.Image.builder()
+                        .contextCompression(Response.Image.ContextCompression.ENABLED)
+                        .build()
+                )
+                .addInputTransformation(
+                    Response.InputTransformation.builder()
+                        .id("id")
+                        .reason(Response.InputTransformation.Reason.ORGANIZATION_MISMATCH)
+                        .build()
+                )
                 .maxOutputTokens(0L)
                 .maxToolCalls(0L)
                 .moderation(
@@ -213,6 +225,15 @@ internal class ResponseTest {
                     Reasoning.builder()
                         .context(Reasoning.Context.AUTO)
                         .effort(ReasoningEffort.NONE)
+                        .experimental(
+                            Reasoning.Experimental.builder()
+                                .persistent(
+                                    Reasoning.Experimental.Persistent.builder()
+                                        .deadline(Reasoning.Experimental.Persistent.Deadline._24H)
+                                        .build()
+                                )
+                                .build()
+                        )
                         .generateSummary(Reasoning.GenerateSummary.AUTO)
                         .mode(Reasoning.Mode.STANDARD)
                         .summary(Reasoning.Summary.AUTO)
@@ -227,6 +248,37 @@ internal class ResponseTest {
                         .verbosity(ResponseTextConfig.Verbosity.LOW)
                         .build()
                 )
+                .toolUsage(
+                    Response.ToolUsage.builder()
+                        .imageGen(
+                            Response.ToolUsage.ImageGen.builder()
+                                .inputTokens(0L)
+                                .inputTokensDetails(
+                                    Response.ToolUsage.ImageGen.InputTokensDetails.builder()
+                                        .imageTokens(0L)
+                                        .textTokens(0L)
+                                        .build()
+                                )
+                                .outputTokens(0L)
+                                .totalTokens(0L)
+                                .cachedTokens(0L)
+                                .cachedTokensDetails(
+                                    Response.ToolUsage.ImageGen.CachedTokensDetails.builder()
+                                        .cachedImageTokens(0L)
+                                        .cachedTextTokens(0L)
+                                        .build()
+                                )
+                                .outputTokensDetails(
+                                    Response.ToolUsage.ImageGen.OutputTokensDetails.builder()
+                                        .imageTokens(0L)
+                                        .textTokens(0L)
+                                        .build()
+                                )
+                                .build()
+                        )
+                        .webSearch(Response.ToolUsage.WebSearch.builder().numRequests(0L).build())
+                        .build()
+                )
                 .topLogprobs(0L)
                 .truncation(Response.Truncation.AUTO)
                 .usage(
@@ -236,6 +288,13 @@ internal class ResponseTest {
                             ResponseUsage.InputTokensDetails.builder()
                                 .cacheWriteTokens(0L)
                                 .cachedTokens(0L)
+                                .cacheWriteTokensDetails(
+                                    ResponseUsage.InputTokensDetails.CacheWriteTokensDetails
+                                        .builder()
+                                        .ttl12hTokens(0L)
+                                        .ttl30mTokens(0L)
+                                        .build()
+                                )
                                 .build()
                         )
                         .outputTokens(0L)
@@ -248,14 +307,14 @@ internal class ResponseTest {
                 .user("user-1234")
                 .build()
 
-        assertThat(response.id()).isEqualTo("id")
+        assertThat(response.id()).contains("id")
         assertThat(response.accessPrograms())
             .contains(
                 Response.AccessPrograms.builder()
                     .cyber(Response.AccessPrograms.Cyber.STANDARD)
                     .build()
             )
-        assertThat(response.createdAt()).isEqualTo(0.0)
+        assertThat(response.createdAt()).contains(0.0)
         assertThat(response.error())
             .contains(
                 ResponseError.builder()
@@ -293,8 +352,8 @@ internal class ResponseTest {
                     .putAdditionalProperty("foo", JsonValue.from("string"))
                     .build()
             )
-        assertThat(response.model()).isEqualTo(ResponsesModel.ofChat(ChatModel.GPT_6_ASTRA))
-        assertThat(response.output())
+        assertThat(response.model()).contains(ResponsesModel.ofChat(ChatModel.GPT_6_3_ASTRA))
+        assertThat(response.output().getOrNull())
             .containsExactly(
                 ResponseOutputItem.ofMessage(
                     ResponseOutputMessage.builder()
@@ -330,11 +389,11 @@ internal class ResponseTest {
                         .build()
                 )
             )
-        assertThat(response.parallelToolCalls()).isEqualTo(true)
+        assertThat(response.parallelToolCalls()).contains(true)
         assertThat(response.temperature()).contains(1.0)
         assertThat(response.toolChoice())
-            .isEqualTo(Response.ToolChoice.ofOptions(ToolChoiceOptions.NONE))
-        assertThat(response.tools())
+            .contains(Response.ToolChoice.ofOptions(ToolChoiceOptions.NONE))
+        assertThat(response.tools().getOrNull())
             .containsExactly(
                 Tool.ofFunction(
                     FunctionTool.builder()
@@ -362,6 +421,19 @@ internal class ResponseTest {
         assertThat(response.completedAt()).contains(0.0)
         assertThat(response.conversation())
             .contains(Response.Conversation.builder().id("id").build())
+        assertThat(response.image())
+            .contains(
+                Response.Image.builder()
+                    .contextCompression(Response.Image.ContextCompression.ENABLED)
+                    .build()
+            )
+        assertThat(response.inputTransformations().getOrNull())
+            .containsExactly(
+                Response.InputTransformation.builder()
+                    .id("id")
+                    .reason(Response.InputTransformation.Reason.ORGANIZATION_MISMATCH)
+                    .build()
+            )
         assertThat(response.maxOutputTokens()).contains(0L)
         assertThat(response.maxToolCalls()).contains(0L)
         assertThat(response.moderation())
@@ -453,6 +525,15 @@ internal class ResponseTest {
                 Reasoning.builder()
                     .context(Reasoning.Context.AUTO)
                     .effort(ReasoningEffort.NONE)
+                    .experimental(
+                        Reasoning.Experimental.builder()
+                            .persistent(
+                                Reasoning.Experimental.Persistent.builder()
+                                    .deadline(Reasoning.Experimental.Persistent.Deadline._24H)
+                                    .build()
+                            )
+                            .build()
+                    )
                     .generateSummary(Reasoning.GenerateSummary.AUTO)
                     .mode(Reasoning.Mode.STANDARD)
                     .summary(Reasoning.Summary.AUTO)
@@ -468,6 +549,38 @@ internal class ResponseTest {
                     .verbosity(ResponseTextConfig.Verbosity.LOW)
                     .build()
             )
+        assertThat(response.toolUsage())
+            .contains(
+                Response.ToolUsage.builder()
+                    .imageGen(
+                        Response.ToolUsage.ImageGen.builder()
+                            .inputTokens(0L)
+                            .inputTokensDetails(
+                                Response.ToolUsage.ImageGen.InputTokensDetails.builder()
+                                    .imageTokens(0L)
+                                    .textTokens(0L)
+                                    .build()
+                            )
+                            .outputTokens(0L)
+                            .totalTokens(0L)
+                            .cachedTokens(0L)
+                            .cachedTokensDetails(
+                                Response.ToolUsage.ImageGen.CachedTokensDetails.builder()
+                                    .cachedImageTokens(0L)
+                                    .cachedTextTokens(0L)
+                                    .build()
+                            )
+                            .outputTokensDetails(
+                                Response.ToolUsage.ImageGen.OutputTokensDetails.builder()
+                                    .imageTokens(0L)
+                                    .textTokens(0L)
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .webSearch(Response.ToolUsage.WebSearch.builder().numRequests(0L).build())
+                    .build()
+            )
         assertThat(response.topLogprobs()).contains(0L)
         assertThat(response.truncation()).contains(Response.Truncation.AUTO)
         assertThat(response.usage())
@@ -478,6 +591,12 @@ internal class ResponseTest {
                         ResponseUsage.InputTokensDetails.builder()
                             .cacheWriteTokens(0L)
                             .cachedTokens(0L)
+                            .cacheWriteTokensDetails(
+                                ResponseUsage.InputTokensDetails.CacheWriteTokensDetails.builder()
+                                    .ttl12hTokens(0L)
+                                    .ttl30mTokens(0L)
+                                    .build()
+                            )
                             .build()
                     )
                     .outputTokens(0L)
@@ -490,6 +609,7 @@ internal class ResponseTest {
         assertThat(response.user()).contains("user-1234")
 
         val jsonMapper = jsonMapper()
+
         val roundtrippedResponse =
             jsonMapper.readValue(
                 jsonMapper.writeValueAsString(response),

@@ -3,7 +3,6 @@
 package com.openai.models.beta.agents.sessions.events
 
 import com.openai.core.http.Headers
-import com.openai.models.beta.agents.AgentBrowserAuthenticationSubmitParam
 import com.openai.models.beta.agents.AgentSessionInputParam
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -15,20 +14,11 @@ internal class EventCreateParamsTest {
         EventCreateParams.builder()
             .sessionId("session_id")
             .idempotencyKey("x")
-            .addEvent(
-                AgentSessionInputParam.AgentSessionInputComputerUseApprovalRequestResult.builder()
-                    .requestId("request_id")
-                    .response(
-                        AgentBrowserAuthenticationSubmitParam.builder()
-                            .addField(
-                                AgentBrowserAuthenticationSubmitParam.Field.builder()
-                                    .fieldId("field_id")
-                                    .value("value")
-                                    .build()
-                            )
-                            .selectedOption("selected_option")
-                            .build()
-                    )
+            .addAgentSessionInputSetOutcomeEvent(
+                AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                    .input("string")
+                    .maxIterations(0L)
+                    .model("model")
                     .build()
             )
             .build()
@@ -39,18 +29,11 @@ internal class EventCreateParamsTest {
         val params =
             EventCreateParams.builder()
                 .sessionId("session_id")
-                .addEvent(
-                    AgentSessionInputParam.AgentSessionInputComputerUseApprovalRequestResult
-                        .builder()
-                        .requestId("request_id")
-                        .agentBrowserAuthenticationSubmitParamResponse(
-                            listOf(
-                                AgentBrowserAuthenticationSubmitParam.Field.builder()
-                                    .fieldId("field_id")
-                                    .value("value")
-                                    .build()
-                            )
-                        )
+                .addAgentSessionInputSetOutcomeEvent(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                        .input("string")
+                        .maxIterations(0L)
+                        .model("model")
                         .build()
                 )
                 .build()
@@ -66,21 +49,11 @@ internal class EventCreateParamsTest {
             EventCreateParams.builder()
                 .sessionId("session_id")
                 .idempotencyKey("x")
-                .addEvent(
-                    AgentSessionInputParam.AgentSessionInputComputerUseApprovalRequestResult
-                        .builder()
-                        .requestId("request_id")
-                        .response(
-                            AgentBrowserAuthenticationSubmitParam.builder()
-                                .addField(
-                                    AgentBrowserAuthenticationSubmitParam.Field.builder()
-                                        .fieldId("field_id")
-                                        .value("value")
-                                        .build()
-                                )
-                                .selectedOption("selected_option")
-                                .build()
-                        )
+                .addAgentSessionInputSetOutcomeEvent(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                        .input("string")
+                        .maxIterations(0L)
+                        .model("model")
                         .build()
                 )
                 .build()
@@ -95,18 +68,11 @@ internal class EventCreateParamsTest {
         val params =
             EventCreateParams.builder()
                 .sessionId("session_id")
-                .addEvent(
-                    AgentSessionInputParam.AgentSessionInputComputerUseApprovalRequestResult
-                        .builder()
-                        .requestId("request_id")
-                        .agentBrowserAuthenticationSubmitParamResponse(
-                            listOf(
-                                AgentBrowserAuthenticationSubmitParam.Field.builder()
-                                    .fieldId("field_id")
-                                    .value("value")
-                                    .build()
-                            )
-                        )
+                .addAgentSessionInputSetOutcomeEvent(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                        .input("string")
+                        .maxIterations(0L)
+                        .model("model")
                         .build()
                 )
                 .build()
@@ -122,42 +88,26 @@ internal class EventCreateParamsTest {
             EventCreateParams.builder()
                 .sessionId("session_id")
                 .idempotencyKey("x")
-                .addEvent(
-                    AgentSessionInputParam.AgentSessionInputComputerUseApprovalRequestResult
-                        .builder()
-                        .requestId("request_id")
-                        .response(
-                            AgentBrowserAuthenticationSubmitParam.builder()
-                                .addField(
-                                    AgentBrowserAuthenticationSubmitParam.Field.builder()
-                                        .fieldId("field_id")
-                                        .value("value")
-                                        .build()
-                                )
-                                .selectedOption("selected_option")
-                                .build()
-                        )
+                .addAgentSessionInputSetOutcomeEvent(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                        .input("string")
+                        .maxIterations(0L)
+                        .model("model")
                         .build()
                 )
                 .build()
 
         val body = params._body()
 
-        assertThat(body.events())
+        assertThat(body.eventsOrThrow())
             .containsExactly(
-                AgentSessionInputParam.ofAgentSessionInputComputerUseApprovalRequestResult(
-                    AgentSessionInputParam.AgentSessionInputComputerUseApprovalRequestResult
-                        .builder()
-                        .requestId("request_id")
-                        .response(
-                            AgentBrowserAuthenticationSubmitParam.builder()
-                                .addField(
-                                    AgentBrowserAuthenticationSubmitParam.Field.builder()
-                                        .fieldId("field_id")
-                                        .value("value")
-                                        .build()
-                                )
-                                .selectedOption("selected_option")
+                AgentSessionInputParam.ofAgentSessionInputSetOutcome(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.builder()
+                        .outcome(
+                            AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                                .input("string")
+                                .maxIterations(0L)
+                                .model("model")
                                 .build()
                         )
                         .build()
@@ -170,37 +120,27 @@ internal class EventCreateParamsTest {
         val params =
             EventCreateParams.builder()
                 .sessionId("session_id")
-                .addEvent(
-                    AgentSessionInputParam.AgentSessionInputComputerUseApprovalRequestResult
-                        .builder()
-                        .requestId("request_id")
-                        .agentBrowserAuthenticationSubmitParamResponse(
-                            listOf(
-                                AgentBrowserAuthenticationSubmitParam.Field.builder()
-                                    .fieldId("field_id")
-                                    .value("value")
-                                    .build()
-                            )
-                        )
+                .addAgentSessionInputSetOutcomeEvent(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                        .input("string")
+                        .maxIterations(0L)
+                        .model("model")
                         .build()
                 )
                 .build()
 
         val body = params._body()
 
-        assertThat(body.events())
+        assertThat(body.eventsOrThrow())
             .containsExactly(
-                AgentSessionInputParam.ofAgentSessionInputComputerUseApprovalRequestResult(
-                    AgentSessionInputParam.AgentSessionInputComputerUseApprovalRequestResult
-                        .builder()
-                        .requestId("request_id")
-                        .agentBrowserAuthenticationSubmitParamResponse(
-                            listOf(
-                                AgentBrowserAuthenticationSubmitParam.Field.builder()
-                                    .fieldId("field_id")
-                                    .value("value")
-                                    .build()
-                            )
+                AgentSessionInputParam.ofAgentSessionInputSetOutcome(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.builder()
+                        .outcome(
+                            AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                                .input("string")
+                                .maxIterations(0L)
+                                .model("model")
+                                .build()
                         )
                         .build()
                 )

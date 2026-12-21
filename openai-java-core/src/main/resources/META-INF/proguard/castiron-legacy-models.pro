@@ -1,0 +1,54 @@
+# File generated from our OpenAPI spec by Castiron. See CONTRIBUTING.md for details.
+# Preserve Kotlin constructor metadata used by Jackson for legacy-property models.
+-keep class com.openai.models.beta.responses.BetaResponseError { *; }
+-keep class com.openai.models.beta.responses.BetaResponseInputFile$PromptCacheBreakpoint { *; }
+-keep class com.openai.models.beta.responses.BetaResponseInputFileContent$PromptCacheBreakpoint { *; }
+-keep class com.openai.models.beta.responses.BetaResponseInputImage$PromptCacheBreakpoint { *; }
+-keep class com.openai.models.beta.responses.BetaResponseInputImageContent$PromptCacheBreakpoint { *; }
+-keep class com.openai.models.beta.responses.BetaResponseInputText$PromptCacheBreakpoint { *; }
+-keep class com.openai.models.beta.responses.BetaResponseInputTextContent$PromptCacheBreakpoint { *; }
+-keep class com.openai.models.beta.responses.BetaResponseItem$AgentMessage$Content$ComputerScreenshot$PromptCacheBreakpoint { *; }
+-keep class com.openai.models.beta.responses.BetaResponseOutputItem$AgentMessage$Content$ComputerScreenshot$PromptCacheBreakpoint { *; }
+-keep class com.openai.models.beta.responses.BetaResponseReturnedInputAudio$PromptCacheBreakpoint { *; }
+-keep class com.openai.models.beta.responses.BetaResponseReturnedVideoReference$PromptCacheBreakpoint { *; }
+-keep class com.openai.models.beta.responses.BetaResponseVideoMedia$PromptCacheBreakpoint { *; }
+-keep class com.openai.models.conversations.ComputerScreenshotContent$PromptCacheBreakpoint { *; }
+-keep class com.openai.models.realtime.RealtimeResponseStatus$Error { *; }
+-keep class com.openai.models.responses.ResponseError { *; }
+-keep class com.openai.models.responses.ResponseInputFile$PromptCacheBreakpoint { *; }
+-keep class com.openai.models.responses.ResponseInputFileContent$PromptCacheBreakpoint { *; }
+-keep class com.openai.models.responses.ResponseInputImage$PromptCacheBreakpoint { *; }
+-keep class com.openai.models.responses.ResponseInputImageContent$PromptCacheBreakpoint { *; }
+-keep class com.openai.models.responses.ResponseInputText$PromptCacheBreakpoint { *; }
+-keep class com.openai.models.responses.ResponseInputTextContent$PromptCacheBreakpoint { *; }
+-keep class com.openai.models.responses.ResponseReturnedInputAudio$PromptCacheBreakpoint { *; }
+-keep class com.openai.models.responses.ResponseReturnedVideoReference$PromptCacheBreakpoint { *; }
+-keep class com.openai.models.responses.ResponseVideoMedia$PromptCacheBreakpoint { *; }
+-keep,allowoptimization class com.openai.models.beta.responses.BetaResponseInputFile
+-keep,allowoptimization class com.openai.models.beta.responses.BetaResponseInputFileContent
+-keep,allowoptimization class com.openai.models.beta.responses.BetaResponseInputImage
+-keep,allowoptimization class com.openai.models.beta.responses.BetaResponseInputImageContent
+-keep,allowoptimization class com.openai.models.beta.responses.BetaResponseInputText
+-keep,allowoptimization class com.openai.models.beta.responses.BetaResponseInputTextContent
+-keep,allowoptimization class com.openai.models.beta.responses.BetaResponseItem
+-keep,allowoptimization class com.openai.models.beta.responses.BetaResponseItem$AgentMessage
+-keep,allowoptimization class com.openai.models.beta.responses.BetaResponseItem$AgentMessage$Content
+-keep,allowoptimization class com.openai.models.beta.responses.BetaResponseItem$AgentMessage$Content$ComputerScreenshot
+-keep,allowoptimization class com.openai.models.beta.responses.BetaResponseOutputItem
+-keep,allowoptimization class com.openai.models.beta.responses.BetaResponseOutputItem$AgentMessage
+-keep,allowoptimization class com.openai.models.beta.responses.BetaResponseOutputItem$AgentMessage$Content
+-keep,allowoptimization class com.openai.models.beta.responses.BetaResponseOutputItem$AgentMessage$Content$ComputerScreenshot
+-keep,allowoptimization class com.openai.models.beta.responses.BetaResponseReturnedInputAudio
+-keep,allowoptimization class com.openai.models.beta.responses.BetaResponseReturnedVideoReference
+-keep,allowoptimization class com.openai.models.beta.responses.BetaResponseVideoMedia
+-keep,allowoptimization class com.openai.models.conversations.ComputerScreenshotContent
+-keep,allowoptimization class com.openai.models.realtime.RealtimeResponseStatus
+-keep,allowoptimization class com.openai.models.responses.ResponseInputFile
+-keep,allowoptimization class com.openai.models.responses.ResponseInputFileContent
+-keep,allowoptimization class com.openai.models.responses.ResponseInputImage
+-keep,allowoptimization class com.openai.models.responses.ResponseInputImageContent
+-keep,allowoptimization class com.openai.models.responses.ResponseInputText
+-keep,allowoptimization class com.openai.models.responses.ResponseInputTextContent
+-keep,allowoptimization class com.openai.models.responses.ResponseReturnedInputAudio
+-keep,allowoptimization class com.openai.models.responses.ResponseReturnedVideoReference
+-keep,allowoptimization class com.openai.models.responses.ResponseVideoMedia

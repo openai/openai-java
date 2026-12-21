@@ -10,6 +10,7 @@ import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
+import com.openai.core.collectAllProperties
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
 import java.util.Objects
@@ -40,13 +41,17 @@ private constructor(
      * to certain side-channel attacks. These obfuscation fields are included by default, but add a
      * small amount of overhead to the data stream. You can set `include_obfuscation` to false to
      * optimize for bandwidth if you trust the network links between your application and the OpenAI
-     * API.
+     * API. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun includeObfuscation(): Optional<Boolean> =
+    fun includeObfuscation(): java.util.Optional<Boolean> =
         includeObfuscation.getOptional("include_obfuscation")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun includeObfuscationOrThrow(): Boolean = includeObfuscation.getRequired("include_obfuscation")
 
     /**
      * If set, an additional chunk will be streamed before the `data: [DONE]` message. The `usage`
@@ -55,12 +60,16 @@ private constructor(
      *
      * All other chunks will also include a `usage` field, but with a null value. **NOTE:** If the
      * stream is interrupted, you may not receive the final usage chunk which contains the total
-     * token usage for the request.
+     * token usage for the request. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun includeUsage(): Optional<Boolean> = includeUsage.getOptional("include_usage")
+    fun includeUsage(): java.util.Optional<Boolean> = includeUsage.getOptional("include_usage")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun includeUsageOrThrow(): Boolean = includeUsage.getRequired("include_usage")
 
     /**
      * Returns the raw JSON value of [includeObfuscation].
@@ -86,10 +95,28 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "include_obfuscation" to this.includeObfuscation,
+            "include_usage" to this.includeUsage,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 

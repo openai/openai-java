@@ -10,16 +10,15 @@ import org.junit.jupiter.api.Test
 internal class SessionUsageTest {
 
     @Test
-    fun create() {
-        val sessionUsage = SessionUsage.builder().seconds(0.0).build()
+    fun createAndRoundtrip() {
+        val sessionUsage =
+            SessionUsage.builder().seconds(0.0).activeSeconds(0L).pausedSeconds(0L).build()
 
-        assertThat(sessionUsage.seconds()).isEqualTo(0.0)
-    }
+        assertThat(sessionUsage.seconds()).contains(0.0)
+        assertThat(sessionUsage.activeSeconds()).contains(0L)
+        assertThat(sessionUsage.pausedSeconds()).contains(0L)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val sessionUsage = SessionUsage.builder().seconds(0.0).build()
 
         val roundtrippedSessionUsage =
             jsonMapper.readValue(

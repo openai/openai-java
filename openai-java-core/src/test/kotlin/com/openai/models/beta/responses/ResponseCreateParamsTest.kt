@@ -20,6 +20,14 @@ internal class ResponseCreateParamsTest {
                     .build()
             )
             .background(true)
+            .backgroundOptions(
+                ResponseCreateParams.BackgroundOptions.builder()
+                    .completionWindow(
+                        ResponseCreateParams.BackgroundOptions.CompletionWindow.SOONEST
+                    )
+                    .continuationId("continuation_id")
+                    .build()
+            )
             .addContextManagement(
                 ResponseCreateParams.ContextManagement.builder()
                     .type("type")
@@ -27,8 +35,13 @@ internal class ResponseCreateParamsTest {
                     .build()
             )
             .conversation("string")
+            .image(
+                ResponseCreateParams.Image.builder()
+                    .contextCompression(ResponseCreateParams.Image.ContextCompression.AUTO)
+                    .build()
+            )
             .addInclude(BetaResponseIncludable.FILE_SEARCH_CALL_RESULTS)
-            .input("string")
+            .input("Write a one-sentence bedtime story about a unicorn.")
             .instructions("instructions")
             .maxOutputTokens(16L)
             .maxToolCalls(0L)
@@ -37,7 +50,7 @@ internal class ResponseCreateParamsTest {
                     .putAdditionalProperty("foo", JsonValue.from("string"))
                     .build()
             )
-            .model(ResponseCreateParams.Model.GPT_6_ASTRA)
+            .model(ResponseCreateParams.Model.GPT_6_2_SOL)
             .moderation(
                 ResponseCreateParams.Moderation.builder()
                     .model("model")
@@ -90,6 +103,19 @@ internal class ResponseCreateParamsTest {
                 ResponseCreateParams.Reasoning.builder()
                     .context(ResponseCreateParams.Reasoning.Context.AUTO)
                     .effort(ResponseCreateParams.Reasoning.Effort.NONE)
+                    .experimental(
+                        ResponseCreateParams.Reasoning.Experimental.builder()
+                            .persistent(
+                                ResponseCreateParams.Reasoning.Experimental.Persistent.builder()
+                                    .deadline(
+                                        ResponseCreateParams.Reasoning.Experimental.Persistent
+                                            .Deadline
+                                            ._24H
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
                     .generateSummary(ResponseCreateParams.Reasoning.GenerateSummary.AUTO)
                     .mode(ResponseCreateParams.Reasoning.Mode.STANDARD)
                     .summary(ResponseCreateParams.Reasoning.Summary.AUTO)
@@ -97,6 +123,7 @@ internal class ResponseCreateParamsTest {
             )
             .safetyIdentifier("safety-identifier-1234")
             .serviceTier(ResponseCreateParams.ServiceTier.AUTO)
+            .storageRouting(ResponseCreateParams.StorageRouting.builder().routingKey("x").build())
             .store(true)
             .streamOptions(
                 ResponseCreateParams.StreamOptions.builder().includeObfuscation(true).build()
@@ -147,6 +174,14 @@ internal class ResponseCreateParamsTest {
                         .build()
                 )
                 .background(true)
+                .backgroundOptions(
+                    ResponseCreateParams.BackgroundOptions.builder()
+                        .completionWindow(
+                            ResponseCreateParams.BackgroundOptions.CompletionWindow.SOONEST
+                        )
+                        .continuationId("continuation_id")
+                        .build()
+                )
                 .addContextManagement(
                     ResponseCreateParams.ContextManagement.builder()
                         .type("type")
@@ -154,8 +189,13 @@ internal class ResponseCreateParamsTest {
                         .build()
                 )
                 .conversation("string")
+                .image(
+                    ResponseCreateParams.Image.builder()
+                        .contextCompression(ResponseCreateParams.Image.ContextCompression.AUTO)
+                        .build()
+                )
                 .addInclude(BetaResponseIncludable.FILE_SEARCH_CALL_RESULTS)
-                .input("string")
+                .input("Write a one-sentence bedtime story about a unicorn.")
                 .instructions("instructions")
                 .maxOutputTokens(16L)
                 .maxToolCalls(0L)
@@ -164,7 +204,7 @@ internal class ResponseCreateParamsTest {
                         .putAdditionalProperty("foo", JsonValue.from("string"))
                         .build()
                 )
-                .model(ResponseCreateParams.Model.GPT_6_ASTRA)
+                .model(ResponseCreateParams.Model.GPT_6_2_SOL)
                 .moderation(
                     ResponseCreateParams.Moderation.builder()
                         .model("model")
@@ -221,6 +261,19 @@ internal class ResponseCreateParamsTest {
                     ResponseCreateParams.Reasoning.builder()
                         .context(ResponseCreateParams.Reasoning.Context.AUTO)
                         .effort(ResponseCreateParams.Reasoning.Effort.NONE)
+                        .experimental(
+                            ResponseCreateParams.Reasoning.Experimental.builder()
+                                .persistent(
+                                    ResponseCreateParams.Reasoning.Experimental.Persistent.builder()
+                                        .deadline(
+                                            ResponseCreateParams.Reasoning.Experimental.Persistent
+                                                .Deadline
+                                                ._24H
+                                        )
+                                        .build()
+                                )
+                                .build()
+                        )
                         .generateSummary(ResponseCreateParams.Reasoning.GenerateSummary.AUTO)
                         .mode(ResponseCreateParams.Reasoning.Mode.STANDARD)
                         .summary(ResponseCreateParams.Reasoning.Summary.AUTO)
@@ -228,6 +281,9 @@ internal class ResponseCreateParamsTest {
                 )
                 .safetyIdentifier("safety-identifier-1234")
                 .serviceTier(ResponseCreateParams.ServiceTier.AUTO)
+                .storageRouting(
+                    ResponseCreateParams.StorageRouting.builder().routingKey("x").build()
+                )
                 .store(true)
                 .streamOptions(
                     ResponseCreateParams.StreamOptions.builder().includeObfuscation(true).build()
@@ -292,6 +348,14 @@ internal class ResponseCreateParamsTest {
                         .build()
                 )
                 .background(true)
+                .backgroundOptions(
+                    ResponseCreateParams.BackgroundOptions.builder()
+                        .completionWindow(
+                            ResponseCreateParams.BackgroundOptions.CompletionWindow.SOONEST
+                        )
+                        .continuationId("continuation_id")
+                        .build()
+                )
                 .addContextManagement(
                     ResponseCreateParams.ContextManagement.builder()
                         .type("type")
@@ -299,8 +363,13 @@ internal class ResponseCreateParamsTest {
                         .build()
                 )
                 .conversation("string")
+                .image(
+                    ResponseCreateParams.Image.builder()
+                        .contextCompression(ResponseCreateParams.Image.ContextCompression.AUTO)
+                        .build()
+                )
                 .addInclude(BetaResponseIncludable.FILE_SEARCH_CALL_RESULTS)
-                .input("string")
+                .input("Write a one-sentence bedtime story about a unicorn.")
                 .instructions("instructions")
                 .maxOutputTokens(16L)
                 .maxToolCalls(0L)
@@ -309,7 +378,7 @@ internal class ResponseCreateParamsTest {
                         .putAdditionalProperty("foo", JsonValue.from("string"))
                         .build()
                 )
-                .model(ResponseCreateParams.Model.GPT_6_ASTRA)
+                .model(ResponseCreateParams.Model.GPT_6_2_SOL)
                 .moderation(
                     ResponseCreateParams.Moderation.builder()
                         .model("model")
@@ -366,6 +435,19 @@ internal class ResponseCreateParamsTest {
                     ResponseCreateParams.Reasoning.builder()
                         .context(ResponseCreateParams.Reasoning.Context.AUTO)
                         .effort(ResponseCreateParams.Reasoning.Effort.NONE)
+                        .experimental(
+                            ResponseCreateParams.Reasoning.Experimental.builder()
+                                .persistent(
+                                    ResponseCreateParams.Reasoning.Experimental.Persistent.builder()
+                                        .deadline(
+                                            ResponseCreateParams.Reasoning.Experimental.Persistent
+                                                .Deadline
+                                                ._24H
+                                        )
+                                        .build()
+                                )
+                                .build()
+                        )
                         .generateSummary(ResponseCreateParams.Reasoning.GenerateSummary.AUTO)
                         .mode(ResponseCreateParams.Reasoning.Mode.STANDARD)
                         .summary(ResponseCreateParams.Reasoning.Summary.AUTO)
@@ -373,6 +455,9 @@ internal class ResponseCreateParamsTest {
                 )
                 .safetyIdentifier("safety-identifier-1234")
                 .serviceTier(ResponseCreateParams.ServiceTier.AUTO)
+                .storageRouting(
+                    ResponseCreateParams.StorageRouting.builder().routingKey("x").build()
+                )
                 .store(true)
                 .streamOptions(
                     ResponseCreateParams.StreamOptions.builder().includeObfuscation(true).build()
@@ -420,6 +505,15 @@ internal class ResponseCreateParamsTest {
                     .build()
             )
         assertThat(body.background()).contains(true)
+        assertThat(body.backgroundOptions())
+            .contains(
+                ResponseCreateParams.BackgroundOptions.builder()
+                    .completionWindow(
+                        ResponseCreateParams.BackgroundOptions.CompletionWindow.SOONEST
+                    )
+                    .continuationId("continuation_id")
+                    .build()
+            )
         assertThat(body.contextManagement().getOrNull())
             .containsExactly(
                 ResponseCreateParams.ContextManagement.builder()
@@ -428,9 +522,20 @@ internal class ResponseCreateParamsTest {
                     .build()
             )
         assertThat(body.conversation()).contains(ResponseCreateParams.Conversation.ofId("string"))
+        assertThat(body.image())
+            .contains(
+                ResponseCreateParams.Image.builder()
+                    .contextCompression(ResponseCreateParams.Image.ContextCompression.AUTO)
+                    .build()
+            )
         assertThat(body.include().getOrNull())
             .containsExactly(BetaResponseIncludable.FILE_SEARCH_CALL_RESULTS)
-        assertThat(body.input()).contains(ResponseCreateParams.Input.ofText("string"))
+        assertThat(body.input())
+            .contains(
+                ResponseCreateParams.Input.ofText(
+                    "Write a one-sentence bedtime story about a unicorn."
+                )
+            )
         assertThat(body.instructions()).contains("instructions")
         assertThat(body.maxOutputTokens()).contains(16L)
         assertThat(body.maxToolCalls()).contains(0L)
@@ -440,7 +545,7 @@ internal class ResponseCreateParamsTest {
                     .putAdditionalProperty("foo", JsonValue.from("string"))
                     .build()
             )
-        assertThat(body.model()).contains(ResponseCreateParams.Model.GPT_6_ASTRA)
+        assertThat(body.model()).contains(ResponseCreateParams.Model.GPT_6_2_SOL)
         assertThat(body.moderation())
             .contains(
                 ResponseCreateParams.Moderation.builder()
@@ -499,6 +604,19 @@ internal class ResponseCreateParamsTest {
                 ResponseCreateParams.Reasoning.builder()
                     .context(ResponseCreateParams.Reasoning.Context.AUTO)
                     .effort(ResponseCreateParams.Reasoning.Effort.NONE)
+                    .experimental(
+                        ResponseCreateParams.Reasoning.Experimental.builder()
+                            .persistent(
+                                ResponseCreateParams.Reasoning.Experimental.Persistent.builder()
+                                    .deadline(
+                                        ResponseCreateParams.Reasoning.Experimental.Persistent
+                                            .Deadline
+                                            ._24H
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
                     .generateSummary(ResponseCreateParams.Reasoning.GenerateSummary.AUTO)
                     .mode(ResponseCreateParams.Reasoning.Mode.STANDARD)
                     .summary(ResponseCreateParams.Reasoning.Summary.AUTO)
@@ -506,6 +624,8 @@ internal class ResponseCreateParamsTest {
             )
         assertThat(body.safetyIdentifier()).contains("safety-identifier-1234")
         assertThat(body.serviceTier()).contains(ResponseCreateParams.ServiceTier.AUTO)
+        assertThat(body.storageRouting())
+            .contains(ResponseCreateParams.StorageRouting.builder().routingKey("x").build())
         assertThat(body.store()).contains(true)
         assertThat(body.streamOptions())
             .contains(ResponseCreateParams.StreamOptions.builder().includeObfuscation(true).build())

@@ -4,13 +4,14 @@ package com.openai.models.beta.agents
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class AgentWaitForSubagentsCallItemTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val agentWaitForSubagentsCallItem =
             AgentWaitForSubagentsCallItem.builder()
                 .id("id")
@@ -20,25 +21,15 @@ internal class AgentWaitForSubagentsCallItemTest {
                 .turnId("turn_id")
                 .build()
 
-        assertThat(agentWaitForSubagentsCallItem.id()).isEqualTo("id")
-        assertThat(agentWaitForSubagentsCallItem.recipientAgentIds()).containsExactly("string")
-        assertThat(agentWaitForSubagentsCallItem.senderAgentId()).isEqualTo("sender_agent_id")
+        assertThat(agentWaitForSubagentsCallItem.id()).contains("id")
+        assertThat(agentWaitForSubagentsCallItem.recipientAgentIds().getOrNull())
+            .containsExactly("string")
+        assertThat(agentWaitForSubagentsCallItem.senderAgentId()).contains("sender_agent_id")
         assertThat(agentWaitForSubagentsCallItem.status())
-            .isEqualTo(AgentFunctionCallStatus.IN_PROGRESS)
-        assertThat(agentWaitForSubagentsCallItem.turnId()).isEqualTo("turn_id")
-    }
+            .contains(AgentFunctionCallStatus.IN_PROGRESS)
+        assertThat(agentWaitForSubagentsCallItem.turnId()).contains("turn_id")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val agentWaitForSubagentsCallItem =
-            AgentWaitForSubagentsCallItem.builder()
-                .id("id")
-                .addRecipientAgentId("string")
-                .senderAgentId("sender_agent_id")
-                .status(AgentFunctionCallStatus.IN_PROGRESS)
-                .turnId("turn_id")
-                .build()
 
         val roundtrippedAgentWaitForSubagentsCallItem =
             jsonMapper.readValue(

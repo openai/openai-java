@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseWebSearchCallInProgressEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseWebSearchCallInProgressEvent =
             BetaResponseWebSearchCallInProgressEvent.builder()
                 .itemId("item_id")
@@ -23,31 +23,17 @@ internal class BetaResponseWebSearchCallInProgressEventTest {
                 )
                 .build()
 
-        assertThat(betaResponseWebSearchCallInProgressEvent.itemId()).isEqualTo("item_id")
-        assertThat(betaResponseWebSearchCallInProgressEvent.outputIndex()).isEqualTo(0L)
-        assertThat(betaResponseWebSearchCallInProgressEvent.sequenceNumber()).isEqualTo(0L)
+        assertThat(betaResponseWebSearchCallInProgressEvent.itemId()).contains("item_id")
+        assertThat(betaResponseWebSearchCallInProgressEvent.outputIndex()).contains(0L)
+        assertThat(betaResponseWebSearchCallInProgressEvent.sequenceNumber()).contains(0L)
         assertThat(betaResponseWebSearchCallInProgressEvent.agent())
             .contains(
                 BetaResponseWebSearchCallInProgressEvent.Agent.builder()
                     .agentName("agent_name")
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseWebSearchCallInProgressEvent =
-            BetaResponseWebSearchCallInProgressEvent.builder()
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .agent(
-                    BetaResponseWebSearchCallInProgressEvent.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .build()
 
         val roundtrippedBetaResponseWebSearchCallInProgressEvent =
             jsonMapper.readValue(

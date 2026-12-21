@@ -5,13 +5,14 @@ package com.openai.models.beta.responses
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class BetaToolSearchOutputNamespaceToolTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaToolSearchOutputNamespaceTool =
             BetaToolSearchOutputNamespaceTool.builder()
                 .description("description")
@@ -36,9 +37,9 @@ internal class BetaToolSearchOutputNamespaceToolTest {
                 )
                 .build()
 
-        assertThat(betaToolSearchOutputNamespaceTool.description()).isEqualTo("description")
-        assertThat(betaToolSearchOutputNamespaceTool.name()).isEqualTo("x")
-        assertThat(betaToolSearchOutputNamespaceTool.tools())
+        assertThat(betaToolSearchOutputNamespaceTool.description()).contains("description")
+        assertThat(betaToolSearchOutputNamespaceTool.name()).contains("x")
+        assertThat(betaToolSearchOutputNamespaceTool.tools().getOrNull())
             .containsExactly(
                 BetaToolSearchOutputNamespaceTool.Tool.ofFunction(
                     BetaToolSearchOutputNamespaceTool.Tool.Function.builder()
@@ -59,34 +60,8 @@ internal class BetaToolSearchOutputNamespaceToolTest {
                         .build()
                 )
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaToolSearchOutputNamespaceTool =
-            BetaToolSearchOutputNamespaceTool.builder()
-                .description("description")
-                .name("x")
-                .addTool(
-                    BetaToolSearchOutputNamespaceTool.Tool.Function.builder()
-                        .name("x")
-                        .addAllowedCaller(
-                            BetaToolSearchOutputNamespaceTool.Tool.Function.AllowedCaller.DIRECT
-                        )
-                        .async(true)
-                        .deferLoading(true)
-                        .description("description")
-                        .outputSchema(
-                            BetaToolSearchOutputNamespaceTool.Tool.Function.OutputSchema.builder()
-                                .putAdditionalProperty("foo", JsonValue.from("bar"))
-                                .build()
-                        )
-                        .parameters(JsonValue.from(mapOf<String, Any>()))
-                        .strict(true)
-                        .build()
-                )
-                .build()
 
         val roundtrippedBetaToolSearchOutputNamespaceTool =
             jsonMapper.readValue(

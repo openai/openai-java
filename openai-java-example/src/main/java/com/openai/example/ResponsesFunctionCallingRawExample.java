@@ -8,6 +8,7 @@ import com.openai.core.JsonObject;
 import com.openai.core.JsonValue;
 import com.openai.models.ChatModel;
 import com.openai.models.responses.FunctionTool;
+import com.openai.models.responses.Response;
 import com.openai.models.responses.ResponseCreateParams;
 import com.openai.models.responses.ResponseFunctionToolCall;
 import com.openai.models.responses.ResponseInputItem;
@@ -42,7 +43,7 @@ public final class ResponsesFunctionCallingRawExample {
         // Use a `Builder` so that more messages can be appended below. When `build()` is called, it
         // creates an immutable object that is unaffected by future mutations of the builder.
         ResponseCreateParams.Builder createParamsBuilder = ResponseCreateParams.builder()
-                .model(ChatModel.GPT_3_5_TURBO)
+                .model(ChatModel.GPT_6_2_SOL)
                 .addTool(FunctionTool.builder()
                         .name("get-sdk-quality")
                         .description("Gets the quality of the given SDK.")
@@ -73,26 +74,27 @@ public final class ResponsesFunctionCallingRawExample {
                 .maxOutputTokens(2048)
                 .input(ResponseCreateParams.Input.ofResponse(inputs));
 
-        client.responses().create(createParamsBuilder.build()).output().forEach(item -> {
+        Response response = client.responses().create(createParamsBuilder.build());
+        List<ResponseInputItem> toolOutputs = new ArrayList<>();
+        response.outputOrThrow().forEach(item -> {
             if (item.isFunctionCall()) {
                 ResponseFunctionToolCall functionCall = item.asFunctionCall();
 
-                inputs.add(ResponseInputItem.ofFunctionCall(functionCall));
-                inputs.add(ResponseInputItem.ofFunctionCallOutput(ResponseInputItem.FunctionCallOutput.builder()
-                        .callId(functionCall.callId())
+                toolOutputs.add(ResponseInputItem.ofFunctionCallOutput(ResponseInputItem.FunctionCallOutput.builder()
+                        .callId(functionCall.callIdOrThrow())
                         .output(callFunction(functionCall))
                         .build()));
             }
         });
 
-        // Pass the function call results back to the model to complete the process.
-        createParamsBuilder.input(ResponseCreateParams.Input.ofResponse(inputs));
+        // Continue from the stored response so tool results retain their reasoning context.
+        createParamsBuilder.previousResponseId(response.idOrThrow()).inputOfResponse(toolOutputs);
 
-        client.responses().create(createParamsBuilder.build()).output().stream()
+        client.responses().create(createParamsBuilder.build()).outputOrThrow().stream()
                 .flatMap(item -> item.message().stream())
-                .flatMap(message -> message.content().stream())
+                .flatMap(message -> message.contentOrThrow().stream())
                 .flatMap(content -> content.outputText().stream())
-                .forEach(outputText -> System.out.println(outputText.text()));
+                .forEach(outputText -> System.out.println(outputText.textOrThrow()));
     }
 
     private static String callFunction(ResponseFunctionToolCall function) {
@@ -100,7 +102,7 @@ public final class ResponsesFunctionCallingRawExample {
         JsonValue arguments;
 
         try {
-            arguments = JsonValue.from(mapper.readTree(function.arguments()));
+            arguments = JsonValue.from(mapper.readTree(function.argumentsOrThrow()));
         } catch (JsonProcessingException e) {
             throw new IllegalArgumentException("Bad function arguments", e);
         }
@@ -108,7 +110,7 @@ public final class ResponsesFunctionCallingRawExample {
         String sdkName = ((JsonObject) arguments).values().get("name").asStringOrThrow();
         Object result;
 
-        switch (function.name()) {
+        switch (function.nameOrThrow()) {
             case "get-sdk-quality":
                 result = new SdkQuality(sdkName, sdkName.contains("OpenAI") ? "It's robust and polished!" : "*shrug*");
                 break;
@@ -118,7 +120,7 @@ public final class ResponsesFunctionCallingRawExample {
                 break;
 
             default:
-                throw new IllegalArgumentException("Unknown function: " + function.name());
+                throw new IllegalArgumentException("Unknown function: " + function.nameOrThrow());
         }
 
         try {

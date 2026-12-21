@@ -46,42 +46,58 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): CompletableFuture<Void?> =
         // post /live/sessions/{session_id}/accept
-        withRawResponse().accept(params, requestOptions).thenAccept {}
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            // Keep cleanup upstream of the returned future so cancellation cannot skip it.
+            withRawResponse().accept(params, requestOptions).thenApply { it.close() }.thenAccept {}
+        }
 
     override fun downloadRecording(
         params: SessionDownloadRecordingParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<HttpResponse> =
         // get /live/sessions/{session_id}/content
-        withRawResponse().downloadRecording(params, requestOptions)
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().downloadRecording(params, requestOptions)
+        }
 
     override fun fork(
         params: SessionForkParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<SessionForkResponse> =
         // post /live/sessions/{session_id}/fork
-        withRawResponse().fork(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().fork(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun hangup(
         params: SessionHangupParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Void?> =
         // post /live/sessions/{session_id}/hangup
-        withRawResponse().hangup(params, requestOptions).thenAccept {}
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            // Keep cleanup upstream of the returned future so cancellation cannot skip it.
+            withRawResponse().hangup(params, requestOptions).thenApply { it.close() }.thenAccept {}
+        }
 
     override fun refer(
         params: SessionReferParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Void?> =
         // post /live/sessions/{session_id}/refer
-        withRawResponse().refer(params, requestOptions).thenAccept {}
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            // Keep cleanup upstream of the returned future so cancellation cannot skip it.
+            withRawResponse().refer(params, requestOptions).thenApply { it.close() }.thenAccept {}
+        }
 
     override fun reject(
         params: SessionRejectParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Void?> =
         // post /live/sessions/{session_id}/reject
-        withRawResponse().reject(params, requestOptions).thenAccept {}
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            // Keep cleanup upstream of the returned future so cancellation cannot skip it.
+            withRawResponse().reject(params, requestOptions).thenApply { it.close() }.thenAccept {}
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SessionServiceAsync.WithRawResponse {
@@ -99,6 +115,12 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         private val acceptHandler: Handler<Void?> = emptyHandler()
 
         override fun accept(
+            params: SessionAcceptParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponse> =
+            requestOptions.observeCallAsync(clientOptions) { acceptRaw(params, it) }
+
+        private fun acceptRaw(
             params: SessionAcceptParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponse> {
@@ -130,6 +152,12 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun downloadRecording(
             params: SessionDownloadRecordingParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponse> =
+            requestOptions.observeCallAsync(clientOptions) { downloadRecordingRaw(params, it) }
+
+        private fun downloadRecordingRaw(
+            params: SessionDownloadRecordingParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -153,9 +181,15 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         }
 
         private val forkHandler: Handler<SessionForkResponse> =
-            jsonHandler<SessionForkResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SessionForkResponse::class.javaObjectType)
 
         override fun fork(
+            params: SessionForkParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<SessionForkResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { forkRaw(params, it) }
+
+        private fun forkRaw(
             params: SessionForkParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<SessionForkResponse>> {
@@ -195,6 +229,12 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun hangup(
             params: SessionHangupParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponse> =
+            requestOptions.observeCallAsync(clientOptions) { hangupRaw(params, it) }
+
+        private fun hangupRaw(
+            params: SessionHangupParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -226,6 +266,12 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun refer(
             params: SessionReferParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponse> =
+            requestOptions.observeCallAsync(clientOptions) { referRaw(params, it) }
+
+        private fun referRaw(
+            params: SessionReferParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -255,6 +301,12 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         private val rejectHandler: Handler<Void?> = emptyHandler()
 
         override fun reject(
+            params: SessionRejectParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponse> =
+            requestOptions.observeCallAsync(clientOptions) { rejectRaw(params, it) }
+
+        private fun rejectRaw(
             params: SessionRejectParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponse> {

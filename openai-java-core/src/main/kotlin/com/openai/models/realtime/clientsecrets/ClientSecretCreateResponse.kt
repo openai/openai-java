@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -20,6 +19,7 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -45,28 +45,43 @@ private constructor(
     ) : this(expiresAt, session, value, mutableMapOf())
 
     /**
-     * Expiration timestamp for the client secret, in seconds since epoch.
+     * Expiration timestamp for the client secret, in seconds since epoch. The schema requires this
+     * property. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun expiresAt(): Long = expiresAt.getRequired("expires_at")
+    fun expiresAt(): java.util.Optional<Long> = expiresAt.getOptional("expires_at")
 
     /**
-     * The session configuration for either a realtime or transcription session.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun session(): Session = session.getRequired("session")
+    fun expiresAtOrThrow(): Long = expiresAt.getRequired("expires_at")
 
     /**
-     * The generated client secret value.
+     * The session configuration for either a realtime or transcription session. The schema requires
+     * this property. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun value(): String = value.getRequired("value")
+    fun session(): java.util.Optional<Session> = session.getOptional("session")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun sessionOrThrow(): Session = session.getRequired("session")
+
+    /**
+     * The generated client secret value. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun value(): java.util.Optional<String> = value.getOptional("value")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun valueOrThrow(): String = value.getRequired("value")
 
     /**
      * Returns the raw JSON value of [expiresAt].
@@ -94,10 +109,29 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "expires_at" to this.expiresAt,
+            "session" to this.session,
+            "value" to this.value,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -240,9 +274,9 @@ private constructor(
             return@apply
         }
 
-        expiresAt()
-        session().validate()
-        value()
+        expiresAtOrThrow()
+        sessionOrThrow().validate()
+        valueOrThrow()
         validated = true
     }
 
@@ -347,19 +381,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitRealtime(realtime: RealtimeSessionCreateResponse) {
-                        realtime.validate()
-                    }
-
-                    override fun visitTranscription(
-                        transcription: RealtimeTranscriptionSessionCreateResponse
-                    ) {
-                        transcription.validate()
-                    }
-                }
-            )
+            when {
+                realtime != null -> realtime.validate()
+                transcription != null -> transcription.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Session")
+            }
             validated = true
         }
 
@@ -379,18 +405,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitRealtime(realtime: RealtimeSessionCreateResponse) =
-                        realtime.validity()
-
-                    override fun visitTranscription(
-                        transcription: RealtimeTranscriptionSessionCreateResponse
-                    ) = transcription.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                realtime != null -> realtime.validity()
+                transcription != null -> transcription.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -399,10 +418,13 @@ private constructor(
 
             return other is Session &&
                 realtime == other.realtime &&
-                transcription == other.transcription
+                transcription == other.transcription &&
+                (realtime != null || transcription != null || _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(realtime, transcription)
+        override fun hashCode(): Int =
+            if (realtime == null && transcription == null) Objects.hash(_json)
+            else Objects.hash(realtime, transcription)
 
         override fun toString(): String =
             when {
@@ -430,10 +452,12 @@ private constructor(
         interface Visitor<out T> {
 
             /** A Realtime session configuration object. */
-            fun visitRealtime(realtime: RealtimeSessionCreateResponse): T
+            fun visitRealtime(realtime: RealtimeSessionCreateResponse): T =
+                unknown(JsonValue.from(realtime))
 
             /** A Realtime transcription session configuration object. */
-            fun visitTranscription(transcription: RealtimeTranscriptionSessionCreateResponse): T
+            fun visitTranscription(transcription: RealtimeTranscriptionSessionCreateResponse): T =
+                unknown(JsonValue.from(transcription))
 
             /**
              * Maps an unknown variant of [Session] to a value of type [T].
@@ -442,6 +466,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -458,13 +484,16 @@ private constructor(
 
                 when (type) {
                     "realtime" -> {
-                        return tryDeserialize(node, jacksonTypeRef<RealtimeSessionCreateResponse>())
+                        return tryDeserialize(
+                                node,
+                                RealtimeSessionCreateResponse::class.javaObjectType,
+                            )
                             ?.let { Session(realtime = it, _json = json) } ?: Session(_json = json)
                     }
                     "transcription" -> {
                         return tryDeserialize(
                                 node,
-                                jacksonTypeRef<RealtimeTranscriptionSessionCreateResponse>(),
+                                RealtimeTranscriptionSessionCreateResponse::class.javaObjectType,
                             )
                             ?.let { Session(transcription = it, _json = json) }
                             ?: Session(_json = json)

@@ -4,13 +4,14 @@ package com.openai.models.beta.chatkit.threads
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class ChatKitResponseOutputTextTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val chatkitResponseOutputText =
             ChatKitResponseOutputText.builder()
                 .addFileAnnotation(
@@ -21,7 +22,7 @@ internal class ChatKitResponseOutputTextTest {
                 .text("text")
                 .build()
 
-        assertThat(chatkitResponseOutputText.annotations())
+        assertThat(chatkitResponseOutputText.annotations().getOrNull())
             .containsExactly(
                 ChatKitResponseOutputText.Annotation.ofFile(
                     ChatKitResponseOutputText.Annotation.File.builder()
@@ -33,21 +34,9 @@ internal class ChatKitResponseOutputTextTest {
                         .build()
                 )
             )
-        assertThat(chatkitResponseOutputText.text()).isEqualTo("text")
-    }
+        assertThat(chatkitResponseOutputText.text()).contains("text")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val chatkitResponseOutputText =
-            ChatKitResponseOutputText.builder()
-                .addFileAnnotation(
-                    ChatKitResponseOutputText.Annotation.File.Source.builder()
-                        .filename("filename")
-                        .build()
-                )
-                .text("text")
-                .build()
 
         val roundtrippedChatKitResponseOutputText =
             jsonMapper.readValue(

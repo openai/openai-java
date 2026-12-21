@@ -44,11 +44,15 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
 
     override fun create(params: SessionCreateParams, requestOptions: RequestOptions): ChatSession =
         // post /chatkit/sessions
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun cancel(params: SessionCancelParams, requestOptions: RequestOptions): ChatSession =
         // post /chatkit/sessions/{session_id}/cancel
-        withRawResponse().cancel(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().cancel(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SessionService.WithRawResponse {
@@ -64,9 +68,15 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
             )
 
         private val createHandler: Handler<ChatSession> =
-            jsonHandler<ChatSession>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ChatSession::class.javaObjectType)
 
         override fun create(
+            params: SessionCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ChatSession> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: SessionCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ChatSession> {
@@ -97,9 +107,15 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val cancelHandler: Handler<ChatSession> =
-            jsonHandler<ChatSession>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ChatSession::class.javaObjectType)
 
         override fun cancel(
+            params: SessionCancelParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ChatSession> =
+            requestOptions.observeCall(clientOptions) { cancelRaw(params, it) }
+
+        private fun cancelRaw(
             params: SessionCancelParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ChatSession> {

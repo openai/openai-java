@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseMcpCallCompletedEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseMcpCallCompletedEvent =
             ResponseMcpCallCompletedEvent.builder()
                 .itemId("item_id")
@@ -18,20 +18,11 @@ internal class ResponseMcpCallCompletedEventTest {
                 .sequenceNumber(0L)
                 .build()
 
-        assertThat(responseMcpCallCompletedEvent.itemId()).isEqualTo("item_id")
-        assertThat(responseMcpCallCompletedEvent.outputIndex()).isEqualTo(0L)
-        assertThat(responseMcpCallCompletedEvent.sequenceNumber()).isEqualTo(0L)
-    }
+        assertThat(responseMcpCallCompletedEvent.itemId()).contains("item_id")
+        assertThat(responseMcpCallCompletedEvent.outputIndex()).contains(0L)
+        assertThat(responseMcpCallCompletedEvent.sequenceNumber()).contains(0L)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseMcpCallCompletedEvent =
-            ResponseMcpCallCompletedEvent.builder()
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .build()
 
         val roundtrippedResponseMcpCallCompletedEvent =
             jsonMapper.readValue(

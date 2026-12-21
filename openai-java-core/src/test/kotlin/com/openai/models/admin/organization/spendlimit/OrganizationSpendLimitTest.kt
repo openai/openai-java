@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class OrganizationSpendLimitTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val organizationSpendLimit =
             OrganizationSpendLimit.builder()
                 .currency(OrganizationSpendLimit.Currency.USD)
@@ -21,34 +21,33 @@ internal class OrganizationSpendLimitTest {
                 )
                 .interval(OrganizationSpendLimit.Interval.MONTH)
                 .thresholdAmount(0L)
+                .notificationChannel(
+                    OrganizationSpendLimit.NotificationChannel.builder()
+                        .addRecipient("string")
+                        .subjectPrefix("subject_prefix")
+                        .build()
+                )
                 .build()
 
-        assertThat(organizationSpendLimit.currency()).isEqualTo(OrganizationSpendLimit.Currency.USD)
+        assertThat(organizationSpendLimit.currency()).contains(OrganizationSpendLimit.Currency.USD)
         assertThat(organizationSpendLimit.enforcement())
-            .isEqualTo(
+            .contains(
                 OrganizationSpendLimit.Enforcement.builder()
                     .status(OrganizationSpendLimit.Enforcement.Status.INACTIVE)
                     .build()
             )
         assertThat(organizationSpendLimit.interval())
-            .isEqualTo(OrganizationSpendLimit.Interval.MONTH)
-        assertThat(organizationSpendLimit.thresholdAmount()).isEqualTo(0L)
-    }
+            .contains(OrganizationSpendLimit.Interval.MONTH)
+        assertThat(organizationSpendLimit.thresholdAmount()).contains(0L)
+        assertThat(organizationSpendLimit.notificationChannel())
+            .contains(
+                OrganizationSpendLimit.NotificationChannel.builder()
+                    .addRecipient("string")
+                    .subjectPrefix("subject_prefix")
+                    .build()
+            )
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val organizationSpendLimit =
-            OrganizationSpendLimit.builder()
-                .currency(OrganizationSpendLimit.Currency.USD)
-                .enforcement(
-                    OrganizationSpendLimit.Enforcement.builder()
-                        .status(OrganizationSpendLimit.Enforcement.Status.INACTIVE)
-                        .build()
-                )
-                .interval(OrganizationSpendLimit.Interval.MONTH)
-                .thresholdAmount(0L)
-                .build()
 
         val roundtrippedOrganizationSpendLimit =
             jsonMapper.readValue(

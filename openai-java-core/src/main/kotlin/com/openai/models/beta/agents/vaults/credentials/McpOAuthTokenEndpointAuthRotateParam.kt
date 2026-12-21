@@ -12,13 +12,13 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -105,17 +105,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitClientSecretBasic(clientSecretBasic: ClientSecretBasic) {
-                    clientSecretBasic.validate()
-                }
-
-                override fun visitClientSecretPost(clientSecretPost: ClientSecretPost) {
-                    clientSecretPost.validate()
-                }
-            }
-        )
+        when {
+            clientSecretBasic != null -> clientSecretBasic.validate()
+            clientSecretPost != null -> clientSecretPost.validate()
+            else -> throw OpenAIInvalidDataException("Unknown McpOAuthTokenEndpointAuthRotateParam")
+        }
         validated = true
     }
 
@@ -134,17 +128,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitClientSecretBasic(clientSecretBasic: ClientSecretBasic) =
-                    clientSecretBasic.validity()
-
-                override fun visitClientSecretPost(clientSecretPost: ClientSecretPost) =
-                    clientSecretPost.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            clientSecretBasic != null -> clientSecretBasic.validity()
+            clientSecretPost != null -> clientSecretPost.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -153,10 +141,13 @@ private constructor(
 
         return other is McpOAuthTokenEndpointAuthRotateParam &&
             clientSecretBasic == other.clientSecretBasic &&
-            clientSecretPost == other.clientSecretPost
+            clientSecretPost == other.clientSecretPost &&
+            (clientSecretBasic != null || clientSecretPost != null || _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(clientSecretBasic, clientSecretPost)
+    override fun hashCode(): Int =
+        if (clientSecretBasic == null && clientSecretPost == null) Objects.hash(_json)
+        else Objects.hash(clientSecretBasic, clientSecretPost)
 
     override fun toString(): String =
         when {
@@ -188,10 +179,12 @@ private constructor(
     interface Visitor<out T> {
 
         /** Updates credentials sent using HTTP Basic authentication. */
-        fun visitClientSecretBasic(clientSecretBasic: ClientSecretBasic): T
+        fun visitClientSecretBasic(clientSecretBasic: ClientSecretBasic): T =
+            unknown(JsonValue.from(clientSecretBasic))
 
         /** Updates credentials sent in the token request body. */
-        fun visitClientSecretPost(clientSecretPost: ClientSecretPost): T
+        fun visitClientSecretPost(clientSecretPost: ClientSecretPost): T =
+            unknown(JsonValue.from(clientSecretPost))
 
         /**
          * Maps an unknown variant of [McpOAuthTokenEndpointAuthRotateParam] to a value of type [T].
@@ -200,6 +193,8 @@ private constructor(
          * it was deserialized from data that doesn't match any known variant. For example, if the
          * SDK is on an older version than the API, then the API may respond with new variants that
          * the SDK is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -219,12 +214,12 @@ private constructor(
 
             when (type) {
                 "client_secret_basic" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ClientSecretBasic>())?.let {
+                    return tryDeserialize(node, ClientSecretBasic::class.javaObjectType)?.let {
                         McpOAuthTokenEndpointAuthRotateParam(clientSecretBasic = it, _json = json)
                     } ?: McpOAuthTokenEndpointAuthRotateParam(_json = json)
                 }
                 "client_secret_post" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ClientSecretPost>())?.let {
+                    return tryDeserialize(node, ClientSecretPost::class.javaObjectType)?.let {
                         McpOAuthTokenEndpointAuthRotateParam(clientSecretPost = it, _json = json)
                     } ?: McpOAuthTokenEndpointAuthRotateParam(_json = json)
                 }
@@ -271,26 +266,43 @@ private constructor(
         ) : this(type, clientSecret, mutableMapOf())
 
         /**
-         * The type of the object. Always `client_secret_basic`.
+         * The type of the object. Always `client_secret_basic`. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("client_secret_basic")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("client_secret_basic")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * The replacement OAuth client secret. Omit or pass `null` to keep the stored secret. This
-         * secret is never returned in resources.
+         * secret is never returned in resources. Returns empty if the JSON property is missing or
+         * null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun clientSecret(): Optional<String> = clientSecret.getOptional("client_secret")
+        fun clientSecret(): java.util.Optional<String> = clientSecret.getOptional("client_secret")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun clientSecretOrThrow(): String = clientSecret.getRequired("client_secret")
 
         /**
          * Returns the raw JSON value of [clientSecret].
@@ -307,10 +319,28 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "type" to this.type,
+                "client_secret" to this.clientSecret,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -414,11 +444,7 @@ private constructor(
                 return@apply
             }
 
-            _type().let {
-                if (it != JsonValue.from("client_secret_basic")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            typeOrThrow()
             clientSecret()
             validated = true
         }
@@ -479,26 +505,43 @@ private constructor(
         ) : this(type, clientSecret, mutableMapOf())
 
         /**
-         * The type of the object. Always `client_secret_post`.
+         * The type of the object. Always `client_secret_post`. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("client_secret_post")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("client_secret_post")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * The replacement OAuth client secret. Omit or pass `null` to keep the stored secret. This
-         * secret is never returned in resources.
+         * secret is never returned in resources. Returns empty if the JSON property is missing or
+         * null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun clientSecret(): Optional<String> = clientSecret.getOptional("client_secret")
+        fun clientSecret(): java.util.Optional<String> = clientSecret.getOptional("client_secret")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun clientSecretOrThrow(): String = clientSecret.getRequired("client_secret")
 
         /**
          * Returns the raw JSON value of [clientSecret].
@@ -515,10 +558,28 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "type" to this.type,
+                "client_secret" to this.clientSecret,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -622,11 +683,7 @@ private constructor(
                 return@apply
             }
 
-            _type().let {
-                if (it != JsonValue.from("client_secret_post")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            typeOrThrow()
             clientSecret()
             validated = true
         }

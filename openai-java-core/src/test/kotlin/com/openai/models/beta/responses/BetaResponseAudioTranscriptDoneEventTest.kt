@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseAudioTranscriptDoneEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseAudioTranscriptDoneEvent =
             BetaResponseAudioTranscriptDoneEvent.builder()
                 .sequenceNumber(0L)
@@ -21,25 +21,13 @@ internal class BetaResponseAudioTranscriptDoneEventTest {
                 )
                 .build()
 
-        assertThat(betaResponseAudioTranscriptDoneEvent.sequenceNumber()).isEqualTo(0L)
+        assertThat(betaResponseAudioTranscriptDoneEvent.sequenceNumber()).contains(0L)
         assertThat(betaResponseAudioTranscriptDoneEvent.agent())
             .contains(
                 BetaResponseAudioTranscriptDoneEvent.Agent.builder().agentName("agent_name").build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseAudioTranscriptDoneEvent =
-            BetaResponseAudioTranscriptDoneEvent.builder()
-                .sequenceNumber(0L)
-                .agent(
-                    BetaResponseAudioTranscriptDoneEvent.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .build()
 
         val roundtrippedBetaResponseAudioTranscriptDoneEvent =
             jsonMapper.readValue(

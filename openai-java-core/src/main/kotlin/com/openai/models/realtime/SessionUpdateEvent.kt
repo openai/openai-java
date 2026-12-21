@@ -12,15 +12,14 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
-import com.openai.core.allMaxBy
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -34,10 +33,11 @@ import kotlin.jvm.optionals.getOrNull
  * been no other audio outputs yet.
  *
  * When the server receives a `session.update`, it will respond with a `session.updated` event
- * showing the full, effective configuration. Only the fields that are present in the
- * `session.update` are updated. To clear a field like `instructions`, pass an empty string. To
- * clear a field like `tools`, pass an empty array. To clear a field like `turn_detection`, pass
- * `null`.
+ * showing the full, effective configuration. Omitted fields generally keep their current values.
+ * Switching a transcription session to `gpt-live-transcribe` disables voice activity detection even
+ * if you omit `audio.input.turn_detection`. To clear a field like `instructions`, pass an empty
+ * string. To clear a field like `tools`, pass an empty array. To clear a field like
+ * `turn_detection`, pass `null`.
  *
  * To turn off input audio noise reduction, send this Realtime event:
  * ```json
@@ -46,6 +46,24 @@ import kotlin.jvm.optionals.getOrNull
  *
  * For a transcription session, use `"type":"transcription"` inside `session`. Omitting
  * `audio.input.noise_reduction` from an update leaves its current setting unchanged.
+ *
+ * This event sets an English language hint for live transcription and disables voice activity
+ * detection.
+ *
+ * ```json
+ * {
+ *   "type": "session.update",
+ *   "session": {
+ *     "type": "transcription",
+ *     "audio": {
+ *       "input": {
+ *         "transcription": {"model": "gpt-live-transcribe", "languages": ["en"]},
+ *         "turn_detection": null
+ *       }
+ *     }
+ *   }
+ * }
+ * ```
  */
 class SessionUpdateEvent
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -64,35 +82,55 @@ private constructor(
     ) : this(session, type, eventId, mutableMapOf())
 
     /**
-     * Update the Realtime session. Choose either a realtime session or a transcription session.
+     * Update the Realtime session. Choose either a realtime session or a transcription session. The
+     * schema requires this property. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun session(): Session = session.getRequired("session")
+    fun session(): java.util.Optional<Session> = session.getOptional("session")
 
     /**
-     * The event type, must be `session.update`.
-     *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("session.update")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+    fun sessionOrThrow(): Session = session.getRequired("session")
+
+    /**
+     * The event type, must be `session.update`. The schema requires this property. Returns empty if
+     * the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("session.update")) ->
+                throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
     /**
      * Optional client-generated ID used to identify this event. This is an arbitrary string that a
      * client may assign. It will be passed back if there is an error with the event, but the
-     * corresponding `session.updated` event will not include it.
+     * corresponding `session.updated` event will not include it. Returns empty if the JSON property
+     * is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun eventId(): Optional<String> = eventId.getOptional("event_id")
+    fun eventId(): java.util.Optional<String> = eventId.getOptional("event_id")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun eventIdOrThrow(): String = eventId.getRequired("event_id")
 
     /**
      * Returns the raw JSON value of [session].
@@ -113,10 +151,29 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "session" to this.session,
+            "type" to this.type,
+            "event_id" to this.eventId,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -162,25 +219,12 @@ private constructor(
          */
         fun session(session: JsonField<Session>) = apply { this.session = session }
 
-        /**
-         * Alias for calling [session] with
-         * `Session.ofRealtimeSessionCreateRequest(realtimeSessionCreateRequest)`.
-         */
-        fun session(realtimeSessionCreateRequest: RealtimeSessionCreateRequest) =
-            session(Session.ofRealtimeSessionCreateRequest(realtimeSessionCreateRequest))
+        /** Alias for calling [session] with `Session.ofRealtime(realtime)`. */
+        fun session(realtime: RealtimeSessionCreateRequest) = session(Session.ofRealtime(realtime))
 
-        /**
-         * Alias for calling [session] with
-         * `Session.ofRealtimeTranscriptionSessionCreateRequest(realtimeTranscriptionSessionCreateRequest)`.
-         */
-        fun session(
-            realtimeTranscriptionSessionCreateRequest: RealtimeTranscriptionSessionCreateRequest
-        ) =
-            session(
-                Session.ofRealtimeTranscriptionSessionCreateRequest(
-                    realtimeTranscriptionSessionCreateRequest
-                )
-            )
+        /** Alias for calling [session] with `Session.ofTranscription(transcription)`. */
+        fun session(transcription: RealtimeTranscriptionSessionCreateRequest) =
+            session(Session.ofTranscription(transcription))
 
         /**
          * Sets the field to an arbitrary JSON value.
@@ -266,12 +310,8 @@ private constructor(
             return@apply
         }
 
-        session().validate()
-        _type().let {
-            if (it != JsonValue.from("session.update")) {
-                throw OpenAIInvalidDataException("'type' is invalid, received $it")
-            }
-        }
+        sessionOrThrow().validate()
+        typeOrThrow()
         eventId()
         validated = true
     }
@@ -300,37 +340,28 @@ private constructor(
     @JsonSerialize(using = Session.Serializer::class)
     class Session
     private constructor(
-        private val realtimeSessionCreateRequest: RealtimeSessionCreateRequest? = null,
-        private val realtimeTranscriptionSessionCreateRequest:
-            RealtimeTranscriptionSessionCreateRequest? =
-            null,
+        private val realtime: RealtimeSessionCreateRequest? = null,
+        private val transcription: RealtimeTranscriptionSessionCreateRequest? = null,
         private val _json: JsonValue? = null,
     ) {
 
         /** Realtime session object configuration. */
-        fun realtimeSessionCreateRequest(): Optional<RealtimeSessionCreateRequest> =
-            Optional.ofNullable(realtimeSessionCreateRequest)
+        fun realtime(): Optional<RealtimeSessionCreateRequest> = Optional.ofNullable(realtime)
 
         /** Realtime transcription session object configuration. */
-        fun realtimeTranscriptionSessionCreateRequest():
-            Optional<RealtimeTranscriptionSessionCreateRequest> =
-            Optional.ofNullable(realtimeTranscriptionSessionCreateRequest)
+        fun transcription(): Optional<RealtimeTranscriptionSessionCreateRequest> =
+            Optional.ofNullable(transcription)
 
-        fun isRealtimeSessionCreateRequest(): Boolean = realtimeSessionCreateRequest != null
+        fun isRealtime(): Boolean = realtime != null
 
-        fun isRealtimeTranscriptionSessionCreateRequest(): Boolean =
-            realtimeTranscriptionSessionCreateRequest != null
+        fun isTranscription(): Boolean = transcription != null
 
         /** Realtime session object configuration. */
-        fun asRealtimeSessionCreateRequest(): RealtimeSessionCreateRequest =
-            realtimeSessionCreateRequest.getOrThrow("realtimeSessionCreateRequest")
+        fun asRealtime(): RealtimeSessionCreateRequest = realtime.getOrThrow("realtime")
 
         /** Realtime transcription session object configuration. */
-        fun asRealtimeTranscriptionSessionCreateRequest():
-            RealtimeTranscriptionSessionCreateRequest =
-            realtimeTranscriptionSessionCreateRequest.getOrThrow(
-                "realtimeTranscriptionSessionCreateRequest"
-            )
+        fun asTranscription(): RealtimeTranscriptionSessionCreateRequest =
+            transcription.getOrThrow("transcription")
 
         fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -346,8 +377,8 @@ private constructor(
          *
          * Optional<String> result = session.accept(new Session.Visitor<Optional<String>>() {
          *     @Override
-         *     public Optional<String> visitRealtimeSessionCreateRequest(RealtimeSessionCreateRequest realtimeSessionCreateRequest) {
-         *         return Optional.of(realtimeSessionCreateRequest.toString());
+         *     public Optional<String> visitRealtime(RealtimeSessionCreateRequest realtime) {
+         *         return Optional.of(realtime.toString());
          *     }
          *
          *     // ...
@@ -365,12 +396,8 @@ private constructor(
          */
         fun <T> accept(visitor: Visitor<T>): T =
             when {
-                realtimeSessionCreateRequest != null ->
-                    visitor.visitRealtimeSessionCreateRequest(realtimeSessionCreateRequest)
-                realtimeTranscriptionSessionCreateRequest != null ->
-                    visitor.visitRealtimeTranscriptionSessionCreateRequest(
-                        realtimeTranscriptionSessionCreateRequest
-                    )
+                realtime != null -> visitor.visitRealtime(realtime)
+                transcription != null -> visitor.visitTranscription(transcription)
                 else -> visitor.unknown(_json)
             }
 
@@ -390,22 +417,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitRealtimeSessionCreateRequest(
-                        realtimeSessionCreateRequest: RealtimeSessionCreateRequest
-                    ) {
-                        realtimeSessionCreateRequest.validate()
-                    }
-
-                    override fun visitRealtimeTranscriptionSessionCreateRequest(
-                        realtimeTranscriptionSessionCreateRequest:
-                            RealtimeTranscriptionSessionCreateRequest
-                    ) {
-                        realtimeTranscriptionSessionCreateRequest.validate()
-                    }
-                }
-            )
+            when {
+                realtime != null -> realtime.validate()
+                transcription != null -> transcription.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Session")
+            }
             validated = true
         }
 
@@ -425,20 +441,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitRealtimeSessionCreateRequest(
-                        realtimeSessionCreateRequest: RealtimeSessionCreateRequest
-                    ) = realtimeSessionCreateRequest.validity()
-
-                    override fun visitRealtimeTranscriptionSessionCreateRequest(
-                        realtimeTranscriptionSessionCreateRequest:
-                            RealtimeTranscriptionSessionCreateRequest
-                    ) = realtimeTranscriptionSessionCreateRequest.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                realtime != null -> realtime.validity()
+                transcription != null -> transcription.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -446,20 +453,19 @@ private constructor(
             }
 
             return other is Session &&
-                realtimeSessionCreateRequest == other.realtimeSessionCreateRequest &&
-                realtimeTranscriptionSessionCreateRequest ==
-                    other.realtimeTranscriptionSessionCreateRequest
+                realtime == other.realtime &&
+                transcription == other.transcription &&
+                (realtime != null || transcription != null || _json == other._json)
         }
 
         override fun hashCode(): Int =
-            Objects.hash(realtimeSessionCreateRequest, realtimeTranscriptionSessionCreateRequest)
+            if (realtime == null && transcription == null) Objects.hash(_json)
+            else Objects.hash(realtime, transcription)
 
         override fun toString(): String =
             when {
-                realtimeSessionCreateRequest != null ->
-                    "Session{realtimeSessionCreateRequest=$realtimeSessionCreateRequest}"
-                realtimeTranscriptionSessionCreateRequest != null ->
-                    "Session{realtimeTranscriptionSessionCreateRequest=$realtimeTranscriptionSessionCreateRequest}"
+                realtime != null -> "Session{realtime=$realtime}"
+                transcription != null -> "Session{transcription=$transcription}"
                 _json != null -> "Session{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid Session")
             }
@@ -468,19 +474,12 @@ private constructor(
 
             /** Realtime session object configuration. */
             @JvmStatic
-            fun ofRealtimeSessionCreateRequest(
-                realtimeSessionCreateRequest: RealtimeSessionCreateRequest
-            ) = Session(realtimeSessionCreateRequest = realtimeSessionCreateRequest)
+            fun ofRealtime(realtime: RealtimeSessionCreateRequest) = Session(realtime = realtime)
 
             /** Realtime transcription session object configuration. */
             @JvmStatic
-            fun ofRealtimeTranscriptionSessionCreateRequest(
-                realtimeTranscriptionSessionCreateRequest: RealtimeTranscriptionSessionCreateRequest
-            ) =
-                Session(
-                    realtimeTranscriptionSessionCreateRequest =
-                        realtimeTranscriptionSessionCreateRequest
-                )
+            fun ofTranscription(transcription: RealtimeTranscriptionSessionCreateRequest) =
+                Session(transcription = transcription)
         }
 
         /**
@@ -489,14 +488,12 @@ private constructor(
         interface Visitor<out T> {
 
             /** Realtime session object configuration. */
-            fun visitRealtimeSessionCreateRequest(
-                realtimeSessionCreateRequest: RealtimeSessionCreateRequest
-            ): T
+            fun visitRealtime(realtime: RealtimeSessionCreateRequest): T =
+                unknown(JsonValue.from(realtime))
 
             /** Realtime transcription session object configuration. */
-            fun visitRealtimeTranscriptionSessionCreateRequest(
-                realtimeTranscriptionSessionCreateRequest: RealtimeTranscriptionSessionCreateRequest
-            ): T
+            fun visitTranscription(transcription: RealtimeTranscriptionSessionCreateRequest): T =
+                unknown(JsonValue.from(transcription))
 
             /**
              * Maps an unknown variant of [Session] to a value of type [T].
@@ -505,6 +502,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -517,35 +516,27 @@ private constructor(
 
             override fun ObjectCodec.deserialize(node: JsonNode): Session {
                 val json = JsonValue.fromJsonNode(node)
+                val type = json.asObject().getOrNull()?.get("type")?.asString()?.getOrNull()
 
-                val bestMatches =
-                    sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<RealtimeSessionCreateRequest>())
-                                ?.let { Session(realtimeSessionCreateRequest = it, _json = json) },
-                            tryDeserialize(
-                                    node,
-                                    jacksonTypeRef<RealtimeTranscriptionSessionCreateRequest>(),
-                                )
-                                ?.let {
-                                    Session(
-                                        realtimeTranscriptionSessionCreateRequest = it,
-                                        _json = json,
-                                    )
-                                },
-                        )
-                        .filterNotNull()
-                        .allMaxBy { it.validity() }
-                        .toList()
-                return when (bestMatches.size) {
-                    // This can happen if what we're deserializing is completely incompatible with
-                    // all the possible variants (e.g. deserializing from boolean).
-                    0 -> Session(_json = json)
-                    1 -> bestMatches.single()
-                    // If there's more than one match with the highest validity, then use the first
-                    // completely valid match, or simply the first match if none are completely
-                    // valid.
-                    else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
+                when (type) {
+                    "realtime" -> {
+                        return tryDeserialize(
+                                node,
+                                RealtimeSessionCreateRequest::class.javaObjectType,
+                            )
+                            ?.let { Session(realtime = it, _json = json) } ?: Session(_json = json)
+                    }
+                    "transcription" -> {
+                        return tryDeserialize(
+                                node,
+                                RealtimeTranscriptionSessionCreateRequest::class.javaObjectType,
+                            )
+                            ?.let { Session(transcription = it, _json = json) }
+                            ?: Session(_json = json)
+                    }
                 }
+
+                return Session(_json = json)
             }
         }
 
@@ -557,10 +548,8 @@ private constructor(
                 provider: SerializerProvider,
             ) {
                 when {
-                    value.realtimeSessionCreateRequest != null ->
-                        generator.writeObject(value.realtimeSessionCreateRequest)
-                    value.realtimeTranscriptionSessionCreateRequest != null ->
-                        generator.writeObject(value.realtimeTranscriptionSessionCreateRequest)
+                    value.realtime != null -> generator.writeObject(value.realtime)
+                    value.transcription != null -> generator.writeObject(value.transcription)
                     value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid Session")
                 }

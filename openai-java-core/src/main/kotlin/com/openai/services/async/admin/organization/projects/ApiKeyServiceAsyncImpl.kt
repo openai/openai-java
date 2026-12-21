@@ -46,28 +46,36 @@ class ApiKeyServiceAsyncImpl internal constructor(private val clientOptions: Cli
         requestOptions: RequestOptions,
     ): CompletableFuture<ProjectApiKey> =
         // get /organization/projects/{project_id}/api_keys/{api_key_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: ApiKeyUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ProjectApiKey> =
         // post /organization/projects/{project_id}/api_keys/{api_key_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: ApiKeyListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ApiKeyListPageAsync> =
         // get /organization/projects/{project_id}/api_keys
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: ApiKeyDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ApiKeyDeleteResponse> =
         // delete /organization/projects/{project_id}/api_keys/{api_key_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ApiKeyServiceAsync.WithRawResponse {
@@ -83,9 +91,15 @@ class ApiKeyServiceAsyncImpl internal constructor(private val clientOptions: Cli
             )
 
         private val retrieveHandler: Handler<ProjectApiKey> =
-            jsonHandler<ProjectApiKey>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectApiKey::class.javaObjectType)
 
         override fun retrieve(
+            params: ApiKeyRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ProjectApiKey>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ApiKeyRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ProjectApiKey>> {
@@ -126,9 +140,15 @@ class ApiKeyServiceAsyncImpl internal constructor(private val clientOptions: Cli
         }
 
         private val updateHandler: Handler<ProjectApiKey> =
-            jsonHandler<ProjectApiKey>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectApiKey::class.javaObjectType)
 
         override fun update(
+            params: ApiKeyUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ProjectApiKey>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: ApiKeyUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ProjectApiKey>> {
@@ -170,9 +190,15 @@ class ApiKeyServiceAsyncImpl internal constructor(private val clientOptions: Cli
         }
 
         private val listHandler: Handler<ApiKeyListPageResponse> =
-            jsonHandler<ApiKeyListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ApiKeyListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: ApiKeyListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ApiKeyListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ApiKeyListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ApiKeyListPageAsync>> {
@@ -215,9 +241,15 @@ class ApiKeyServiceAsyncImpl internal constructor(private val clientOptions: Cli
         }
 
         private val deleteHandler: Handler<ApiKeyDeleteResponse> =
-            jsonHandler<ApiKeyDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ApiKeyDeleteResponse::class.javaObjectType)
 
         override fun delete(
+            params: ApiKeyDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ApiKeyDeleteResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: ApiKeyDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ApiKeyDeleteResponse>> {

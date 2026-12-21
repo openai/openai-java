@@ -11,15 +11,18 @@ import com.github.tomakehurst.wiremock.junit5.WireMockTest
 import com.openai.TestServerExtension
 import com.openai.client.okhttp.OpenAIOkHttpClientAsync
 import com.openai.core.JsonValue
+import com.openai.models.decisions.DecisionChoiceOption
 import com.openai.models.live.BuiltInVoice
 import com.openai.models.live.ClientConfig
 import com.openai.models.live.ClientDelegation
 import com.openai.models.live.DataChannelConfig
+import com.openai.models.live.DecisionQuestion
 import com.openai.models.live.DecisionTrigger
 import com.openai.models.live.FunctionTool
 import com.openai.models.live.InitialItem
 import com.openai.models.live.MediaSessionForkConfig
 import com.openai.models.live.ResponsesDelegationUpdateConfig
+import com.openai.models.live.SpeechEagerness
 import com.openai.models.live.sessions.SessionAcceptParams
 import com.openai.models.live.sessions.SessionForkParams
 import com.openai.models.live.sessions.SessionReferParams
@@ -50,7 +53,7 @@ internal class SessionServiceAsyncTest {
                     .sessionId("session_id")
                     .session(
                         SessionAcceptParams.Session.builder()
-                            .model(SessionAcceptParams.Session.Model.GPT_LIVE_1)
+                            .model(SessionAcceptParams.Session.Model.GPT_LIVE_1_1)
                             .audio(
                                 SessionAcceptParams.Session.Audio.builder()
                                     .output(
@@ -60,7 +63,9 @@ internal class SessionServiceAsyncTest {
                                     )
                                     .build()
                             )
-                            .delegation(ClientDelegation.builder().build())
+                            .delegation(
+                                ClientDelegation.builder().acknowledgementDelayMs(0L).build()
+                            )
                             .addInput(
                                 InitialItem.Developer.builder()
                                     .addContent(
@@ -75,15 +80,22 @@ internal class SessionServiceAsyncTest {
                                     .build()
                             )
                             .instructions("instructions")
+                            .safetyIdentifier("safety_identifier")
+                            .speechEagerness(SpeechEagerness.LOW)
                             .store(true)
                             .addTrigger(
                                 DecisionTrigger.builder()
                                     .decisions(
                                         DecisionTrigger.Decisions.builder()
                                             .addQuestion(
-                                                DecisionTrigger.Decisions.Question.Predicate
-                                                    .builder()
-                                                    .instructions("instructions")
+                                                DecisionQuestion.Choice.builder()
+                                                    .addChoice(
+                                                        DecisionChoiceOption.builder()
+                                                            .value("string")
+                                                            .description("description")
+                                                            .build()
+                                                    )
+                                                    .instructions("string")
                                                     .name("name")
                                                     .build()
                                             )
@@ -148,6 +160,7 @@ internal class SessionServiceAsyncTest {
                             )
                             .delegation(
                                 MediaSessionForkConfig.Delegation.builder()
+                                    .acknowledgementDelayMs(0L)
                                     .responses(
                                         ResponsesDelegationUpdateConfig.builder()
                                             .instructions("instructions")

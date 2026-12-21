@@ -3,6 +3,7 @@
 package com.openai.models.webhooks
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -10,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseCancelledWebhookEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseCancelledWebhookEvent =
             ResponseCancelledWebhookEvent.builder()
                 .id("id")
@@ -19,24 +20,13 @@ internal class ResponseCancelledWebhookEventTest {
                 .object_(ResponseCancelledWebhookEvent.Object.EVENT)
                 .build()
 
-        assertThat(responseCancelledWebhookEvent.id()).isEqualTo("id")
-        assertThat(responseCancelledWebhookEvent.createdAt()).isEqualTo(0L)
+        assertThat(responseCancelledWebhookEvent.id()).contains("id")
+        assertThat(responseCancelledWebhookEvent.createdAt()).contains(0L)
         assertThat(responseCancelledWebhookEvent.data())
-            .isEqualTo(ResponseCancelledWebhookEvent.Data.builder().id("id").build())
-        assertThat(responseCancelledWebhookEvent.object_())
-            .contains(ResponseCancelledWebhookEvent.Object.EVENT)
-    }
+            .contains(ResponseCancelledWebhookEvent.Data.builder().id("id").build())
+        assertThat(responseCancelledWebhookEvent.object_()).contains(JsonValue.from("event"))
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseCancelledWebhookEvent =
-            ResponseCancelledWebhookEvent.builder()
-                .id("id")
-                .createdAt(0L)
-                .data(ResponseCancelledWebhookEvent.Data.builder().id("id").build())
-                .object_(ResponseCancelledWebhookEvent.Object.EVENT)
-                .build()
 
         val roundtrippedResponseCancelledWebhookEvent =
             jsonMapper.readValue(

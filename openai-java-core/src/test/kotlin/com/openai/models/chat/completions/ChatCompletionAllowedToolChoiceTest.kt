@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class ChatCompletionAllowedToolChoiceTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val chatCompletionAllowedToolChoice =
             ChatCompletionAllowedToolChoice.builder()
                 .allowedTools(
@@ -27,7 +27,7 @@ internal class ChatCompletionAllowedToolChoiceTest {
                 .build()
 
         assertThat(chatCompletionAllowedToolChoice.allowedTools())
-            .isEqualTo(
+            .contains(
                 ChatCompletionAllowedTools.builder()
                     .mode(ChatCompletionAllowedTools.Mode.AUTO)
                     .addTool(
@@ -37,24 +37,8 @@ internal class ChatCompletionAllowedToolChoiceTest {
                     )
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val chatCompletionAllowedToolChoice =
-            ChatCompletionAllowedToolChoice.builder()
-                .allowedTools(
-                    ChatCompletionAllowedTools.builder()
-                        .mode(ChatCompletionAllowedTools.Mode.AUTO)
-                        .addTool(
-                            ChatCompletionAllowedTools.Tool.builder()
-                                .putAdditionalProperty("foo", JsonValue.from("bar"))
-                                .build()
-                        )
-                        .build()
-                )
-                .build()
 
         val roundtrippedChatCompletionAllowedToolChoice =
             jsonMapper.readValue(

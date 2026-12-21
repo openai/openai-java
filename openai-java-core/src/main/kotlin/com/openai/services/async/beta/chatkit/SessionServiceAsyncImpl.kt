@@ -48,14 +48,18 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): CompletableFuture<ChatSession> =
         // post /chatkit/sessions
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun cancel(
         params: SessionCancelParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ChatSession> =
         // post /chatkit/sessions/{session_id}/cancel
-        withRawResponse().cancel(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().cancel(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SessionServiceAsync.WithRawResponse {
@@ -71,9 +75,15 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
             )
 
         private val createHandler: Handler<ChatSession> =
-            jsonHandler<ChatSession>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ChatSession::class.javaObjectType)
 
         override fun create(
+            params: SessionCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ChatSession>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: SessionCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ChatSession>> {
@@ -107,9 +117,15 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         }
 
         private val cancelHandler: Handler<ChatSession> =
-            jsonHandler<ChatSession>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ChatSession::class.javaObjectType)
 
         override fun cancel(
+            params: SessionCancelParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ChatSession>> =
+            requestOptions.observeCallAsync(clientOptions) { cancelRaw(params, it) }
+
+        private fun cancelRaw(
             params: SessionCancelParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ChatSession>> {

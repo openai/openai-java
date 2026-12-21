@@ -81,6 +81,7 @@ internal class ImageEditStreamEventTest {
                         .totalTokens(0L)
                         .build()
                 )
+                .model("model")
                 .safetyIdentifier("safety_identifier")
                 .build()
 
@@ -115,6 +116,7 @@ internal class ImageEditStreamEventTest {
                             .totalTokens(0L)
                             .build()
                     )
+                    .model("model")
                     .safetyIdentifier("safety_identifier")
                     .build()
             )

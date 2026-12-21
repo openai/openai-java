@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseOutputItemDoneEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseOutputItemDoneEvent =
             BetaResponseOutputItemDoneEvent.builder()
                 .item(
@@ -59,7 +59,7 @@ internal class BetaResponseOutputItemDoneEventTest {
                 .build()
 
         assertThat(betaResponseOutputItemDoneEvent.item())
-            .isEqualTo(
+            .contains(
                 BetaResponseOutputItem.ofMessage(
                     BetaResponseOutputMessage.builder()
                         .id("id")
@@ -99,63 +99,14 @@ internal class BetaResponseOutputItemDoneEventTest {
                         .build()
                 )
             )
-        assertThat(betaResponseOutputItemDoneEvent.outputIndex()).isEqualTo(0L)
-        assertThat(betaResponseOutputItemDoneEvent.sequenceNumber()).isEqualTo(0L)
+        assertThat(betaResponseOutputItemDoneEvent.outputIndex()).contains(0L)
+        assertThat(betaResponseOutputItemDoneEvent.sequenceNumber()).contains(0L)
         assertThat(betaResponseOutputItemDoneEvent.agent())
             .contains(
                 BetaResponseOutputItemDoneEvent.Agent.builder().agentName("agent_name").build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseOutputItemDoneEvent =
-            BetaResponseOutputItemDoneEvent.builder()
-                .item(
-                    BetaResponseOutputMessage.builder()
-                        .id("id")
-                        .addContent(
-                            BetaResponseOutputText.builder()
-                                .addAnnotation(
-                                    BetaResponseOutputText.Annotation.FileCitation.builder()
-                                        .fileId("file_id")
-                                        .filename("filename")
-                                        .index(0L)
-                                        .build()
-                                )
-                                .text("text")
-                                .addLogprob(
-                                    BetaResponseOutputText.Logprob.builder()
-                                        .token("token")
-                                        .addByte(0L)
-                                        .logprob(0.0)
-                                        .addTopLogprob(
-                                            BetaResponseOutputText.Logprob.TopLogprob.builder()
-                                                .token("token")
-                                                .addByte(0L)
-                                                .logprob(0.0)
-                                                .build()
-                                        )
-                                        .build()
-                                )
-                                .build()
-                        )
-                        .status(BetaResponseOutputMessage.Status.IN_PROGRESS)
-                        .agent(
-                            BetaResponseOutputMessage.Agent.builder()
-                                .agentName("agent_name")
-                                .build()
-                        )
-                        .phase(BetaResponseOutputMessage.Phase.COMMENTARY)
-                        .build()
-                )
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .agent(
-                    BetaResponseOutputItemDoneEvent.Agent.builder().agentName("agent_name").build()
-                )
-                .build()
 
         val roundtrippedBetaResponseOutputItemDoneEvent =
             jsonMapper.readValue(

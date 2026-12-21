@@ -15,7 +15,7 @@ public final class CompletionsAsyncExample {
         OpenAIClientAsync client = OpenAIOkHttpClientAsync.fromEnv();
 
         ChatCompletionCreateParams createParams = ChatCompletionCreateParams.builder()
-                .model(ChatModel.GPT_3_5_TURBO)
+                .model(ChatModel.GPT_6_2_SOL)
                 .maxCompletionTokens(2048)
                 .addDeveloperMessage("You are a helpful assistant.")
                 .addUserMessage("Tell me a story about building the best SDK!")
@@ -24,8 +24,8 @@ public final class CompletionsAsyncExample {
         client.chat()
                 .completions()
                 .create(createParams)
-                .thenAccept(completion -> completion.choices().stream()
-                        .flatMap(choice -> choice.message().content().stream())
+                .thenAccept(completion -> completion.choicesOrThrow().stream()
+                        .flatMap(choice -> choice.messageOrThrow().content().stream())
                         .forEach(System.out::println))
                 .join();
     }

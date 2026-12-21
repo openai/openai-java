@@ -4,13 +4,14 @@ package com.openai.models.beta.agents.environments.files
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class FileListPageResponseTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val fileListPageResponse =
             FileListPageResponse.builder()
                 .addData(
@@ -25,7 +26,7 @@ internal class FileListPageResponseTest {
                 .object_(FileListPageResponse.Object.PAGE)
                 .build()
 
-        assertThat(fileListPageResponse.data())
+        assertThat(fileListPageResponse.data().getOrNull())
             .containsExactly(
                 EnvironmentFile.builder()
                     .environmentId("environment_id")
@@ -33,27 +34,11 @@ internal class FileListPageResponseTest {
                     .sizeBytes(0L)
                     .build()
             )
-        assertThat(fileListPageResponse.hasMore()).isEqualTo(true)
+        assertThat(fileListPageResponse.hasMore()).contains(true)
         assertThat(fileListPageResponse.next()).contains("next")
-        assertThat(fileListPageResponse.object_()).isEqualTo(FileListPageResponse.Object.PAGE)
-    }
+        assertThat(fileListPageResponse.object_()).contains(FileListPageResponse.Object.PAGE)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val fileListPageResponse =
-            FileListPageResponse.builder()
-                .addData(
-                    EnvironmentFile.builder()
-                        .environmentId("environment_id")
-                        .path("path")
-                        .sizeBytes(0L)
-                        .build()
-                )
-                .hasMore(true)
-                .next("next")
-                .object_(FileListPageResponse.Object.PAGE)
-                .build()
 
         val roundtrippedFileListPageResponse =
             jsonMapper.readValue(

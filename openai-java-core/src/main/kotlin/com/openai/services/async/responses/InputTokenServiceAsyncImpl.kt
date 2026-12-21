@@ -39,7 +39,9 @@ class InputTokenServiceAsyncImpl internal constructor(private val clientOptions:
         requestOptions: RequestOptions,
     ): CompletableFuture<InputTokenCountResponse> =
         // post /responses/input_tokens
-        withRawResponse().count(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().count(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         InputTokenServiceAsync.WithRawResponse {
@@ -55,9 +57,15 @@ class InputTokenServiceAsyncImpl internal constructor(private val clientOptions:
             )
 
         private val countHandler: Handler<InputTokenCountResponse> =
-            jsonHandler<InputTokenCountResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, InputTokenCountResponse::class.javaObjectType)
 
         override fun count(
+            params: InputTokenCountParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<InputTokenCountResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { countRaw(params, it) }
+
+        private fun countRaw(
             params: InputTokenCountParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<InputTokenCountResponse>> {

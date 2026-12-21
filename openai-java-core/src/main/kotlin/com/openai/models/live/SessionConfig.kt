@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -23,6 +22,7 @@ import com.openai.core.JsonValue
 import com.openai.core.allMaxBy
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
@@ -44,6 +44,8 @@ private constructor(
     private val delegation: JsonField<Delegation>,
     private val input: JsonField<List<InitialItem>>,
     private val instructions: JsonField<String>,
+    private val safetyIdentifier: JsonField<String>,
+    private val speechEagerness: JsonField<SpeechEagerness>,
     private val store: JsonField<Boolean>,
     private val triggers: JsonField<List<DecisionTrigger>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -63,57 +65,99 @@ private constructor(
         @JsonProperty("instructions")
         @ExcludeMissing
         instructions: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("safety_identifier")
+        @ExcludeMissing
+        safetyIdentifier: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("speech_eagerness")
+        @ExcludeMissing
+        speechEagerness: JsonField<SpeechEagerness> = JsonMissing.of(),
         @JsonProperty("store") @ExcludeMissing store: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("triggers")
         @ExcludeMissing
         triggers: JsonField<List<DecisionTrigger>> = JsonMissing.of(),
-    ) : this(model, audio, client, delegation, input, instructions, store, triggers, mutableMapOf())
+    ) : this(
+        model,
+        audio,
+        client,
+        delegation,
+        input.map { it.toImmutable() },
+        instructions,
+        safetyIdentifier,
+        speechEagerness,
+        store,
+        triggers.map { it.toImmutable() },
+        mutableMapOf(),
+    )
 
     /**
      * The Live model. Required in the session configuration for every transport; do not pass it as
-     * a URL query parameter.
+     * a URL query parameter. The schema requires this property. Returns empty if the JSON property
+     * is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun model(): Model = model.getRequired("model")
+    fun model(): java.util.Optional<Model> = model.getOptional("model")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun modelOrThrow(): Model = model.getRequired("model")
 
     /**
      * Startup audio configuration. Only primary WebSockets accept audio.format; WebRTC and SIP
-     * negotiate their media format. Voice and format are immutable after startup.
+     * negotiate their media format. Voice and format are immutable after startup. Returns empty if
+     * the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun audio(): Optional<Audio> = audio.getOptional("audio")
+    fun audio(): java.util.Optional<Audio> = audio.getOptional("audio")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun audioOrThrow(): Audio = audio.getRequired("audio")
 
     /**
      * Startup-only capabilities for an untrusted frontend attached to a unified WebRTC session.
-     * Trusted sideband connections are unaffected.
+     * Trusted sideband connections are unaffected. Returns empty if the JSON property is missing or
+     * null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun client(): Optional<ClientConfig> = client.getOptional("client")
+    fun client(): java.util.Optional<ClientConfig> = client.getOptional("client")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun clientOrThrow(): ClientConfig = client.getRequired("client")
 
     /**
      * Who handles tasks delegated by the Live model. Omitted or null selects your application; use
-     * `responses` or `decisions` to delegate to the corresponding API.
+     * `responses` or `decisions` to delegate to the corresponding API. Returns empty if the JSON
+     * property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun delegation(): Optional<Delegation> = delegation.getOptional("delegation")
+    fun delegation(): java.util.Optional<Delegation> = delegation.getOptional("delegation")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun delegationOrThrow(): Delegation = delegation.getRequired("delegation")
 
     /**
      * Ordered text-only history supplied before startup. Supports developer, user, and assistant
      * messages with one text part each; at most 128 messages and a configured rendered-token limit
-     * (8,192 by default).
+     * (8,192 by default). Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun input(): Optional<List<InitialItem>> = input.getOptional("input")
+    fun input(): java.util.Optional<List<InitialItem>> = input.getOptional("input")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun inputOrThrow(): List<InitialItem> = input.getRequired("input")
 
     /**
      * Frontend instructions for voice, conversation, interruptions, and when to delegate. Start
@@ -122,31 +166,74 @@ private constructor(
      * business rules and tool workflows in a separate
      * [backend prompt](https://developers.openai.com/api/docs/guides/live-delegation#start-with-your-existing-backend-prompt).
      * Limited to 16,384 client-supplied tokens. Omitted or blank instructions use server defaults.
-     * Immutable after startup.
+     * Immutable after startup. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun instructions(): Optional<String> = instructions.getOptional("instructions")
+    fun instructions(): java.util.Optional<String> = instructions.getOptional("instructions")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun instructionsOrThrow(): String = instructions.getRequired("instructions")
+
+    /**
+     * A stable identifier for your end user, used for safety monitoring and abuse detection.
+     * Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun safetyIdentifier(): java.util.Optional<String> =
+        safetyIdentifier.getOptional("safety_identifier")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun safetyIdentifierOrThrow(): String = safetyIdentifier.getRequired("safety_identifier")
+
+    /**
+     * How readily the model starts speaking during a pause. Defaults to `medium`. With `low`, the
+     * model gives the caller more time to continue speaking. With `high`, the model may reply
+     * sooner or interrupt a caller who pauses to think. Immutable after startup. Returns empty if
+     * the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun speechEagerness(): java.util.Optional<SpeechEagerness> =
+        speechEagerness.getOptional("speech_eagerness")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun speechEagernessOrThrow(): SpeechEagerness = speechEagerness.getRequired("speech_eagerness")
 
     /**
      * Whether to store the session for later forking and recording download. Defaults to false for
-     * new sessions.
+     * new sessions. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun store(): Optional<Boolean> = store.getOptional("store")
+    fun store(): java.util.Optional<Boolean> = store.getOptional("store")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun storeOrThrow(): Boolean = store.getRequired("store")
 
     /**
      * At most one Decisions trigger per transcript event type. Triggers run independently of
      * delegation. On update, omit triggers to keep the current configuration, send a list to
-     * replace it, or send an empty list to disable triggers.
+     * replace it, or send an empty list to disable triggers. Returns empty if the JSON property is
+     * missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun triggers(): Optional<List<DecisionTrigger>> = triggers.getOptional("triggers")
+    fun triggers(): java.util.Optional<List<DecisionTrigger>> = triggers.getOptional("triggers")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun triggersOrThrow(): List<DecisionTrigger> = triggers.getRequired("triggers")
 
     /**
      * Returns the raw JSON value of [model].
@@ -195,6 +282,25 @@ private constructor(
     fun _instructions(): JsonField<String> = instructions
 
     /**
+     * Returns the raw JSON value of [safetyIdentifier].
+     *
+     * Unlike [safetyIdentifier], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("safety_identifier")
+    @ExcludeMissing
+    fun _safetyIdentifier(): JsonField<String> = safetyIdentifier
+
+    /**
+     * Returns the raw JSON value of [speechEagerness].
+     *
+     * Unlike [speechEagerness], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("speech_eagerness")
+    @ExcludeMissing
+    fun _speechEagerness(): JsonField<SpeechEagerness> = speechEagerness
+
+    /**
      * Returns the raw JSON value of [store].
      *
      * Unlike [store], this method doesn't throw if the JSON field has an unexpected type.
@@ -215,10 +321,36 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "model" to this.model,
+            "audio" to this.audio,
+            "client" to this.client,
+            "delegation" to this.delegation,
+            "input" to this.input,
+            "instructions" to this.instructions,
+            "safety_identifier" to this.safetyIdentifier,
+            "speech_eagerness" to this.speechEagerness,
+            "store" to this.store,
+            "triggers" to this.triggers,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -244,6 +376,8 @@ private constructor(
         private var delegation: JsonField<Delegation> = JsonMissing.of()
         private var input: JsonField<MutableList<InitialItem>>? = null
         private var instructions: JsonField<String> = JsonMissing.of()
+        private var safetyIdentifier: JsonField<String> = JsonMissing.of()
+        private var speechEagerness: JsonField<SpeechEagerness> = JsonMissing.of()
         private var store: JsonField<Boolean> = JsonMissing.of()
         private var triggers: JsonField<MutableList<DecisionTrigger>>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -256,6 +390,8 @@ private constructor(
             delegation = sessionConfig.delegation
             input = sessionConfig.input.map { it.toMutableList() }
             instructions = sessionConfig.instructions
+            safetyIdentifier = sessionConfig.safetyIdentifier
+            speechEagerness = sessionConfig.speechEagerness
             store = sessionConfig.store
             triggers = sessionConfig.triggers.map { it.toMutableList() }
             additionalProperties = sessionConfig.additionalProperties.toMutableMap()
@@ -463,6 +599,46 @@ private constructor(
         }
 
         /**
+         * A stable identifier for your end user, used for safety monitoring and abuse detection.
+         */
+        fun safetyIdentifier(safetyIdentifier: String?) =
+            safetyIdentifier(JsonField.ofNullable(safetyIdentifier))
+
+        /** Alias for calling [Builder.safetyIdentifier] with `safetyIdentifier.orElse(null)`. */
+        fun safetyIdentifier(safetyIdentifier: Optional<String>) =
+            safetyIdentifier(safetyIdentifier.getOrNull())
+
+        /**
+         * Sets [Builder.safetyIdentifier] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.safetyIdentifier] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun safetyIdentifier(safetyIdentifier: JsonField<String>) = apply {
+            this.safetyIdentifier = safetyIdentifier
+        }
+
+        /**
+         * How readily the model starts speaking during a pause. Defaults to `medium`. With `low`,
+         * the model gives the caller more time to continue speaking. With `high`, the model may
+         * reply sooner or interrupt a caller who pauses to think. Immutable after startup.
+         */
+        fun speechEagerness(speechEagerness: SpeechEagerness) =
+            speechEagerness(JsonField.of(speechEagerness))
+
+        /**
+         * Sets [Builder.speechEagerness] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.speechEagerness] with a well-typed [SpeechEagerness]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun speechEagerness(speechEagerness: JsonField<SpeechEagerness>) = apply {
+            this.speechEagerness = speechEagerness
+        }
+
+        /**
          * Whether to store the session for later forking and recording download. Defaults to false
          * for new sessions.
          */
@@ -545,6 +721,8 @@ private constructor(
                 delegation,
                 (input ?: JsonMissing.of()).map { it.toImmutable() },
                 instructions,
+                safetyIdentifier,
+                speechEagerness,
                 store,
                 (triggers ?: JsonMissing.of()).map { it.toImmutable() },
                 additionalProperties.toMutableMap(),
@@ -566,12 +744,14 @@ private constructor(
             return@apply
         }
 
-        model()
+        modelOrThrow()
         audio().ifPresent { it.validate() }
         client().ifPresent { it.validate() }
         delegation().ifPresent { it.validate() }
         input().ifPresent { it.forEach { it.validate() } }
         instructions()
+        safetyIdentifier()
+        speechEagerness().ifPresent { it.validate() }
         store()
         triggers().ifPresent { it.forEach { it.validate() } }
         validated = true
@@ -598,6 +778,8 @@ private constructor(
             (delegation.asKnown().getOrNull()?.validity() ?: 0) +
             (input.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
             (if (instructions.asKnown().isPresent) 1 else 0) +
+            (if (safetyIdentifier.asKnown().isPresent) 1 else 0) +
+            (speechEagerness.asKnown().getOrNull()?.validity() ?: 0) +
             (if (store.asKnown().isPresent) 1 else 0) +
             (triggers.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
 
@@ -619,14 +801,24 @@ private constructor(
 
         companion object {
 
-            @JvmField val GPT_LIVE_1 = of("gpt-live-1")
+            @Deprecated(
+                "Announced shutdown date: 2027-06-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_LIVE_1 = of("gpt-live-1")
+
+            @JvmField val GPT_LIVE_1_1 = of("gpt-live-1.1")
 
             @JvmStatic fun of(value: String) = Model(JsonField.of(value))
         }
 
         /** An enum containing [Model]'s known values. */
         enum class Known {
-            GPT_LIVE_1
+            @Deprecated(
+                "Announced shutdown date: 2027-06-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            GPT_LIVE_1,
+            GPT_LIVE_1_1,
         }
 
         /**
@@ -639,7 +831,11 @@ private constructor(
          * - It was constructed with an arbitrary value using the [of] method.
          */
         enum class Value {
+            @Deprecated(
+                "Announced shutdown date: 2027-06-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_LIVE_1,
+            GPT_LIVE_1_1,
             /** An enum member indicating that [Model] was instantiated with an unknown value. */
             _UNKNOWN,
         }
@@ -654,6 +850,7 @@ private constructor(
         fun value(): Value =
             when (this) {
                 GPT_LIVE_1 -> Value.GPT_LIVE_1
+                GPT_LIVE_1_1 -> Value.GPT_LIVE_1_1
                 else -> Value._UNKNOWN
             }
 
@@ -669,6 +866,7 @@ private constructor(
         fun known(): Known =
             when (this) {
                 GPT_LIVE_1 -> Known.GPT_LIVE_1
+                GPT_LIVE_1_1 -> Known.GPT_LIVE_1_1
                 else -> throw OpenAIInvalidDataException("Unknown Model: $value")
             }
 
@@ -755,20 +953,32 @@ private constructor(
 
         /**
          * Audio encoding and sample rate for audio sent and received over a Live WebSocket
-         * connection. WebRTC and SIP negotiate their media format separately.
+         * connection. WebRTC and SIP negotiate their media format separately. Returns empty if the
+         * JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun format(): Optional<AudioFormat> = format.getOptional("format")
+        fun format(): java.util.Optional<AudioFormat> = format.getOptional("format")
 
         /**
-         * The voice used for speech generated by the Live model.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun output(): Optional<Output> = output.getOptional("output")
+        fun formatOrThrow(): AudioFormat = format.getRequired("format")
+
+        /**
+         * The voice used for speech generated by the Live model. Returns empty if the JSON property
+         * is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun output(): java.util.Optional<Output> = output.getOptional("output")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun outputOrThrow(): Output = output.getRequired("output")
 
         /**
          * Returns the raw JSON value of [format].
@@ -789,10 +999,28 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "format" to this.format,
+                "output" to this.output,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -969,12 +1197,18 @@ private constructor(
 
             /**
              * The voice used for Live speech, as a built-in voice name or a custom voice object
-             * containing its ID. Defaults to `marin` and cannot change after startup.
+             * containing its ID. Defaults to `marin` and cannot change after startup. Returns empty
+             * if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun voice(): Optional<Voice> = voice.getOptional("voice")
+            fun voice(): java.util.Optional<Voice> = voice.getOptional("voice")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun voiceOrThrow(): Voice = voice.getRequired("voice")
 
             /**
              * Returns the raw JSON value of [voice].
@@ -988,10 +1222,24 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(additionalProperties, "voice" to this.voice)
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -1196,19 +1444,12 @@ private constructor(
                         return@apply
                     }
 
-                    accept(
-                        object : Visitor<Unit> {
-                            override fun visitString(string: String) {}
-
-                            override fun visitBuiltIn(builtIn: BuiltInVoice) {
-                                builtIn.validate()
-                            }
-
-                            override fun visitCustom(custom: CustomVoice) {
-                                custom.validate()
-                            }
-                        }
-                    )
+                    when {
+                        string != null -> {}
+                        builtIn != null -> builtIn.validate()
+                        custom != null -> custom.validate()
+                        else -> throw OpenAIInvalidDataException("Unknown Voice")
+                    }
                     validated = true
                 }
 
@@ -1228,17 +1469,12 @@ private constructor(
                  */
                 @JvmSynthetic
                 internal fun validity(): Int =
-                    accept(
-                        object : Visitor<Int> {
-                            override fun visitString(string: String) = 1
-
-                            override fun visitBuiltIn(builtIn: BuiltInVoice) = builtIn.validity()
-
-                            override fun visitCustom(custom: CustomVoice) = custom.validity()
-
-                            override fun unknown(json: JsonValue?) = 0
-                        }
-                    )
+                    when {
+                        string != null -> 1
+                        builtIn != null -> builtIn.validity()
+                        custom != null -> custom.validity()
+                        else -> 0
+                    }
 
                 override fun equals(other: Any?): Boolean {
                     if (this === other) {
@@ -1248,10 +1484,16 @@ private constructor(
                     return other is Voice &&
                         string == other.string &&
                         builtIn == other.builtIn &&
-                        custom == other.custom
+                        custom == other.custom &&
+                        (string != null ||
+                            builtIn != null ||
+                            custom != null ||
+                            _json == other._json)
                 }
 
-                override fun hashCode(): Int = Objects.hash(string, builtIn, custom)
+                override fun hashCode(): Int =
+                    if (string == null && builtIn == null && custom == null) Objects.hash(_json)
+                    else Objects.hash(string, builtIn, custom)
 
                 override fun toString(): String =
                     when {
@@ -1278,12 +1520,12 @@ private constructor(
                  */
                 interface Visitor<out T> {
 
-                    fun visitString(string: String): T
+                    fun visitString(string: String): T = unknown(JsonValue.from(string))
 
                     /** A built-in voice available for Live speech. */
-                    fun visitBuiltIn(builtIn: BuiltInVoice): T
+                    fun visitBuiltIn(builtIn: BuiltInVoice): T = unknown(JsonValue.from(builtIn))
 
-                    fun visitCustom(custom: CustomVoice): T
+                    fun visitCustom(custom: CustomVoice): T = unknown(JsonValue.from(custom))
 
                     /**
                      * Maps an unknown variant of [Voice] to a value of type [T].
@@ -1292,6 +1534,8 @@ private constructor(
                      * from data that doesn't match any known variant. For example, if the SDK is on
                      * an older version than the API, then the API may respond with new variants
                      * that the SDK is unaware of.
+                     *
+                     * Unhandled known JSON variants reach this method as JSON values.
                      *
                      * @throws OpenAIInvalidDataException in the default implementation.
                      */
@@ -1307,13 +1551,13 @@ private constructor(
 
                         val bestMatches =
                             sequenceOf(
-                                    tryDeserialize(node, jacksonTypeRef<BuiltInVoice>())?.let {
+                                    tryDeserialize(node, BuiltInVoice::class.javaObjectType)?.let {
                                         Voice(builtIn = it, _json = json)
                                     },
-                                    tryDeserialize(node, jacksonTypeRef<CustomVoice>())?.let {
+                                    tryDeserialize(node, CustomVoice::class.javaObjectType)?.let {
                                         Voice(custom = it, _json = json)
                                     },
-                                    tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                    tryDeserialize(node, String::class.javaObjectType)?.let {
                                         Voice(string = it, _json = json)
                                     },
                                 )
@@ -1486,21 +1730,12 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitClient(client: ClientDelegation) {
-                        client.validate()
-                    }
-
-                    override fun visitResponses(responses: Responses) {
-                        responses.validate()
-                    }
-
-                    override fun visitDecisions(decisions: Decisions) {
-                        decisions.validate()
-                    }
-                }
-            )
+            when {
+                client != null -> client.validate()
+                responses != null -> responses.validate()
+                decisions != null -> decisions.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Delegation")
+            }
             validated = true
         }
 
@@ -1520,17 +1755,12 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitClient(client: ClientDelegation) = client.validity()
-
-                    override fun visitResponses(responses: Responses) = responses.validity()
-
-                    override fun visitDecisions(decisions: Decisions) = decisions.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                client != null -> client.validity()
+                responses != null -> responses.validity()
+                decisions != null -> decisions.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -1540,10 +1770,13 @@ private constructor(
             return other is Delegation &&
                 client == other.client &&
                 responses == other.responses &&
-                decisions == other.decisions
+                decisions == other.decisions &&
+                (client != null || responses != null || decisions != null || _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(client, responses, decisions)
+        override fun hashCode(): Int =
+            if (client == null && responses == null && decisions == null) Objects.hash(_json)
+            else Objects.hash(client, responses, decisions)
 
         override fun toString(): String =
             when {
@@ -1592,6 +1825,8 @@ private constructor(
              * older version than the API, then the API may respond with new variants that the SDK
              * is unaware of.
              *
+             * Unhandled known JSON variants reach this method as JSON values.
+             *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
             fun unknown(json: JsonValue?): T {
@@ -1607,17 +1842,17 @@ private constructor(
 
                 when (type) {
                     "client" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ClientDelegation>())?.let {
+                        return tryDeserialize(node, ClientDelegation::class.javaObjectType)?.let {
                             Delegation(client = it, _json = json)
                         } ?: Delegation(_json = json)
                     }
                     "responses" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Responses>())?.let {
+                        return tryDeserialize(node, Responses::class.javaObjectType)?.let {
                             Delegation(responses = it, _json = json)
                         } ?: Delegation(_json = json)
                     }
                     "decisions" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Decisions>())?.let {
+                        return tryDeserialize(node, Decisions::class.javaObjectType)?.let {
                             Delegation(decisions = it, _json = json)
                         } ?: Delegation(_json = json)
                     }
@@ -1650,6 +1885,7 @@ private constructor(
         private constructor(
             private val responses: JsonField<ResponsesDelegationConfig>,
             private val type: JsonValue,
+            private val acknowledgementDelayMs: JsonField<Long>,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
 
@@ -1659,30 +1895,71 @@ private constructor(
                 @ExcludeMissing
                 responses: JsonField<ResponsesDelegationConfig> = JsonMissing.of(),
                 @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-            ) : this(responses, type, mutableMapOf())
+                @JsonProperty("acknowledgement_delay_ms")
+                @ExcludeMissing
+                acknowledgementDelayMs: JsonField<Long> = JsonMissing.of(),
+            ) : this(responses, type, acknowledgementDelayMs, mutableMapOf())
 
             /**
              * Backend model, prompt, and tools used when the Live session delegates a task to
-             * Responses.
+             * Responses. The schema requires this property. Returns empty if the JSON property is
+             * missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun responses(): ResponsesDelegationConfig = responses.getRequired("responses")
+            fun responses(): java.util.Optional<ResponsesDelegationConfig> =
+                responses.getOptional("responses")
 
             /**
-             * The delegation owner. Always `responses` for tasks handled by the Responses API.
-             *
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("responses")
-             * ```
-             *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun responsesOrThrow(): ResponsesDelegationConfig = responses.getRequired("responses")
+
+            /**
+             * The delegation owner. Always `responses` for tasks handled by the Responses API. The
+             * schema requires this property. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("responses")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+            /**
+             * Milliseconds to wait before requesting an automatic spoken acknowledgement for a
+             * delegation. The model may still speak before this delay. Any commentary or thinking
+             * appended to the session cancels all pending acknowledgements, including those for
+             * other delegations. Defaults to 400 for Decisions sessions and 0 (request immediately)
+             * for other sessions. Omission in a session update preserves the current value. Updates
+             * apply to subsequent delegations. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun acknowledgementDelayMs(): java.util.Optional<Long> =
+                acknowledgementDelayMs.getOptional("acknowledgement_delay_ms")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun acknowledgementDelayMsOrThrow(): Long =
+                acknowledgementDelayMs.getRequired("acknowledgement_delay_ms")
 
             /**
              * Returns the raw JSON value of [responses].
@@ -1694,15 +1971,44 @@ private constructor(
             @ExcludeMissing
             fun _responses(): JsonField<ResponsesDelegationConfig> = responses
 
+            /**
+             * Returns the raw JSON value of [acknowledgementDelayMs].
+             *
+             * Unlike [acknowledgementDelayMs], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("acknowledgement_delay_ms")
+            @ExcludeMissing
+            fun _acknowledgementDelayMs(): JsonField<Long> = acknowledgementDelayMs
+
             @JsonAnySetter
             private fun putAdditionalProperty(key: String, value: JsonValue) {
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "responses" to this.responses,
+                    "type" to this.type,
+                    "acknowledgement_delay_ms" to this.acknowledgementDelayMs,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -1724,12 +2030,14 @@ private constructor(
 
                 private var responses: JsonField<ResponsesDelegationConfig>? = null
                 private var type: JsonValue = JsonValue.from("responses")
+                private var acknowledgementDelayMs: JsonField<Long> = JsonMissing.of()
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
                 internal fun from(responses: Responses) = apply {
                     this.responses = responses.responses
                     type = responses.type
+                    acknowledgementDelayMs = responses.acknowledgementDelayMs
                     additionalProperties = responses.additionalProperties.toMutableMap()
                 }
 
@@ -1764,6 +2072,28 @@ private constructor(
                  * supported value.
                  */
                 fun type(type: JsonValue) = apply { this.type = type }
+
+                /**
+                 * Milliseconds to wait before requesting an automatic spoken acknowledgement for a
+                 * delegation. The model may still speak before this delay. Any commentary or
+                 * thinking appended to the session cancels all pending acknowledgements, including
+                 * those for other delegations. Defaults to 400 for Decisions sessions and 0
+                 * (request immediately) for other sessions. Omission in a session update preserves
+                 * the current value. Updates apply to subsequent delegations.
+                 */
+                fun acknowledgementDelayMs(acknowledgementDelayMs: Long) =
+                    acknowledgementDelayMs(JsonField.of(acknowledgementDelayMs))
+
+                /**
+                 * Sets [Builder.acknowledgementDelayMs] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.acknowledgementDelayMs] with a well-typed [Long]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun acknowledgementDelayMs(acknowledgementDelayMs: JsonField<Long>) = apply {
+                    this.acknowledgementDelayMs = acknowledgementDelayMs
+                }
 
                 fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                     this.additionalProperties.clear()
@@ -1803,6 +2133,7 @@ private constructor(
                     Responses(
                         checkRequired("responses", responses),
                         type,
+                        acknowledgementDelayMs,
                         additionalProperties.toMutableMap(),
                     )
             }
@@ -1824,12 +2155,9 @@ private constructor(
                     return@apply
                 }
 
-                responses().validate()
-                _type().let {
-                    if (it != JsonValue.from("responses")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
+                responsesOrThrow().validate()
+                typeOrThrow()
+                acknowledgementDelayMs()
                 validated = true
             }
 
@@ -1850,7 +2178,8 @@ private constructor(
             @JvmSynthetic
             internal fun validity(): Int =
                 (responses.asKnown().getOrNull()?.validity() ?: 0) +
-                    type.let { if (it == JsonValue.from("responses")) 1 else 0 }
+                    type.let { if (it == JsonValue.from("responses")) 1 else 0 } +
+                    (if (acknowledgementDelayMs.asKnown().isPresent) 1 else 0)
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -1860,17 +2189,18 @@ private constructor(
                 return other is Responses &&
                     responses == other.responses &&
                     type == other.type &&
+                    acknowledgementDelayMs == other.acknowledgementDelayMs &&
                     additionalProperties == other.additionalProperties
             }
 
             private val hashCode: Int by lazy {
-                Objects.hash(responses, type, additionalProperties)
+                Objects.hash(responses, type, acknowledgementDelayMs, additionalProperties)
             }
 
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Responses{responses=$responses, type=$type, additionalProperties=$additionalProperties}"
+                "Responses{responses=$responses, type=$type, acknowledgementDelayMs=$acknowledgementDelayMs, additionalProperties=$additionalProperties}"
         }
 
         class Decisions
@@ -1878,6 +2208,7 @@ private constructor(
         private constructor(
             private val decisions: JsonField<DecisionsDelegationConfig>,
             private val type: JsonValue,
+            private val acknowledgementDelayMs: JsonField<Long>,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
 
@@ -1887,25 +2218,68 @@ private constructor(
                 @ExcludeMissing
                 decisions: JsonField<DecisionsDelegationConfig> = JsonMissing.of(),
                 @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-            ) : this(decisions, type, mutableMapOf())
+                @JsonProperty("acknowledgement_delay_ms")
+                @ExcludeMissing
+                acknowledgementDelayMs: JsonField<Long> = JsonMissing.of(),
+            ) : this(decisions, type, acknowledgementDelayMs, mutableMapOf())
 
             /**
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
-             */
-            fun decisions(): DecisionsDelegationConfig = decisions.getRequired("decisions")
-
-            /**
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("decisions")
-             * ```
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
              *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun decisions(): java.util.Optional<DecisionsDelegationConfig> =
+                decisions.getOptional("decisions")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun decisionsOrThrow(): DecisionsDelegationConfig = decisions.getRequired("decisions")
+
+            /**
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("decisions")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+            /**
+             * Milliseconds to wait before requesting an automatic spoken acknowledgement for a
+             * delegation. The model may still speak before this delay. Any commentary or thinking
+             * appended to the session cancels all pending acknowledgements, including those for
+             * other delegations. Defaults to 400. Updates apply to subsequent delegations. Returns
+             * empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun acknowledgementDelayMs(): java.util.Optional<Long> =
+                acknowledgementDelayMs.getOptional("acknowledgement_delay_ms")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun acknowledgementDelayMsOrThrow(): Long =
+                acknowledgementDelayMs.getRequired("acknowledgement_delay_ms")
 
             /**
              * Returns the raw JSON value of [decisions].
@@ -1917,15 +2291,44 @@ private constructor(
             @ExcludeMissing
             fun _decisions(): JsonField<DecisionsDelegationConfig> = decisions
 
+            /**
+             * Returns the raw JSON value of [acknowledgementDelayMs].
+             *
+             * Unlike [acknowledgementDelayMs], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("acknowledgement_delay_ms")
+            @ExcludeMissing
+            fun _acknowledgementDelayMs(): JsonField<Long> = acknowledgementDelayMs
+
             @JsonAnySetter
             private fun putAdditionalProperty(key: String, value: JsonValue) {
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "decisions" to this.decisions,
+                    "type" to this.type,
+                    "acknowledgement_delay_ms" to this.acknowledgementDelayMs,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -1947,12 +2350,14 @@ private constructor(
 
                 private var decisions: JsonField<DecisionsDelegationConfig>? = null
                 private var type: JsonValue = JsonValue.from("decisions")
+                private var acknowledgementDelayMs: JsonField<Long> = JsonMissing.of()
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
                 internal fun from(decisions: Decisions) = apply {
                     this.decisions = decisions.decisions
                     type = decisions.type
+                    acknowledgementDelayMs = decisions.acknowledgementDelayMs
                     additionalProperties = decisions.additionalProperties.toMutableMap()
                 }
 
@@ -1983,6 +2388,27 @@ private constructor(
                  * supported value.
                  */
                 fun type(type: JsonValue) = apply { this.type = type }
+
+                /**
+                 * Milliseconds to wait before requesting an automatic spoken acknowledgement for a
+                 * delegation. The model may still speak before this delay. Any commentary or
+                 * thinking appended to the session cancels all pending acknowledgements, including
+                 * those for other delegations. Defaults to 400. Updates apply to subsequent
+                 * delegations.
+                 */
+                fun acknowledgementDelayMs(acknowledgementDelayMs: Long) =
+                    acknowledgementDelayMs(JsonField.of(acknowledgementDelayMs))
+
+                /**
+                 * Sets [Builder.acknowledgementDelayMs] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.acknowledgementDelayMs] with a well-typed [Long]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun acknowledgementDelayMs(acknowledgementDelayMs: JsonField<Long>) = apply {
+                    this.acknowledgementDelayMs = acknowledgementDelayMs
+                }
 
                 fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                     this.additionalProperties.clear()
@@ -2022,6 +2448,7 @@ private constructor(
                     Decisions(
                         checkRequired("decisions", decisions),
                         type,
+                        acknowledgementDelayMs,
                         additionalProperties.toMutableMap(),
                     )
             }
@@ -2043,12 +2470,9 @@ private constructor(
                     return@apply
                 }
 
-                decisions().validate()
-                _type().let {
-                    if (it != JsonValue.from("decisions")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
+                decisionsOrThrow().validate()
+                typeOrThrow()
+                acknowledgementDelayMs()
                 validated = true
             }
 
@@ -2069,7 +2493,8 @@ private constructor(
             @JvmSynthetic
             internal fun validity(): Int =
                 (decisions.asKnown().getOrNull()?.validity() ?: 0) +
-                    type.let { if (it == JsonValue.from("decisions")) 1 else 0 }
+                    type.let { if (it == JsonValue.from("decisions")) 1 else 0 } +
+                    (if (acknowledgementDelayMs.asKnown().isPresent) 1 else 0)
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -2079,17 +2504,18 @@ private constructor(
                 return other is Decisions &&
                     decisions == other.decisions &&
                     type == other.type &&
+                    acknowledgementDelayMs == other.acknowledgementDelayMs &&
                     additionalProperties == other.additionalProperties
             }
 
             private val hashCode: Int by lazy {
-                Objects.hash(decisions, type, additionalProperties)
+                Objects.hash(decisions, type, acknowledgementDelayMs, additionalProperties)
             }
 
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Decisions{decisions=$decisions, type=$type, additionalProperties=$additionalProperties}"
+                "Decisions{decisions=$decisions, type=$type, acknowledgementDelayMs=$acknowledgementDelayMs, additionalProperties=$additionalProperties}"
         }
     }
 
@@ -2105,6 +2531,8 @@ private constructor(
             delegation == other.delegation &&
             input == other.input &&
             instructions == other.instructions &&
+            safetyIdentifier == other.safetyIdentifier &&
+            speechEagerness == other.speechEagerness &&
             store == other.store &&
             triggers == other.triggers &&
             additionalProperties == other.additionalProperties
@@ -2118,6 +2546,8 @@ private constructor(
             delegation,
             input,
             instructions,
+            safetyIdentifier,
+            speechEagerness,
             store,
             triggers,
             additionalProperties,
@@ -2127,5 +2557,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "SessionConfig{model=$model, audio=$audio, client=$client, delegation=$delegation, input=$input, instructions=$instructions, store=$store, triggers=$triggers, additionalProperties=$additionalProperties}"
+        "SessionConfig{model=$model, audio=$audio, client=$client, delegation=$delegation, input=$input, instructions=$instructions, safetyIdentifier=$safetyIdentifier, speechEagerness=$speechEagerness, store=$store, triggers=$triggers, additionalProperties=$additionalProperties}"
 }

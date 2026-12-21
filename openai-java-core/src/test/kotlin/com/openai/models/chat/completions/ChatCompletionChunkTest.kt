@@ -6,13 +6,14 @@ import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import com.openai.models.completions.CompletionUsage
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class ChatCompletionChunkTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val chatCompletionChunk =
             ChatCompletionChunk.builder()
                 .id("chatcmpl-123")
@@ -92,7 +93,7 @@ internal class ChatCompletionChunkTest {
                         .build()
                 )
                 .created(1694268190L)
-                .model("gpt-6-astra")
+                .model("gpt-6.3-astra")
                 .moderation(
                     ChatCompletionChunk.Moderation.builder()
                         .input(
@@ -205,8 +206,8 @@ internal class ChatCompletionChunkTest {
                 )
                 .build()
 
-        assertThat(chatCompletionChunk.id()).isEqualTo("chatcmpl-123")
-        assertThat(chatCompletionChunk.choices())
+        assertThat(chatCompletionChunk.id()).contains("chatcmpl-123")
+        assertThat(chatCompletionChunk.choices().getOrNull())
             .containsExactly(
                 ChatCompletionChunk.Choice.builder()
                     .delta(
@@ -279,8 +280,8 @@ internal class ChatCompletionChunkTest {
                     )
                     .build()
             )
-        assertThat(chatCompletionChunk.created()).isEqualTo(1694268190L)
-        assertThat(chatCompletionChunk.model()).isEqualTo("gpt-6-astra")
+        assertThat(chatCompletionChunk.created()).contains(1694268190L)
+        assertThat(chatCompletionChunk.model()).contains("gpt-6.3-astra")
         assertThat(chatCompletionChunk.moderation())
             .contains(
                 ChatCompletionChunk.Moderation.builder()
@@ -393,202 +394,8 @@ internal class ChatCompletionChunkTest {
                     )
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val chatCompletionChunk =
-            ChatCompletionChunk.builder()
-                .id("chatcmpl-123")
-                .addChoice(
-                    ChatCompletionChunk.Choice.builder()
-                        .delta(
-                            ChatCompletionChunk.Choice.Delta.builder()
-                                .audio(
-                                    ChatCompletionChunk.Choice.Delta.Audio.builder()
-                                        .id("id")
-                                        .data("data")
-                                        .expiresAt(0L)
-                                        .transcript("transcript")
-                                        .build()
-                                )
-                                .content("content")
-                                .functionCall(
-                                    ChatCompletionChunk.Choice.Delta.FunctionCall.builder()
-                                        .arguments("arguments")
-                                        .name("name")
-                                        .build()
-                                )
-                                .refusal("refusal")
-                                .role(ChatCompletionChunk.Choice.Delta.Role.DEVELOPER)
-                                .addToolCall(
-                                    ChatCompletionChunk.Choice.Delta.ToolCall.builder()
-                                        .index(0L)
-                                        .id("id")
-                                        .function(
-                                            ChatCompletionChunk.Choice.Delta.ToolCall.Function
-                                                .builder()
-                                                .arguments("arguments")
-                                                .name("name")
-                                                .build()
-                                        )
-                                        .type(
-                                            ChatCompletionChunk.Choice.Delta.ToolCall.Type.FUNCTION
-                                        )
-                                        .build()
-                                )
-                                .build()
-                        )
-                        .index(0L)
-                        .finishReason(ChatCompletionChunk.Choice.FinishReason.STOP)
-                        .logprobs(
-                            ChatCompletionChunk.Choice.Logprobs.builder()
-                                .addContent(
-                                    ChatCompletionTokenLogprob.builder()
-                                        .token("token")
-                                        .addByte(0L)
-                                        .logprob(0.0)
-                                        .addTopLogprob(
-                                            ChatCompletionTokenLogprob.TopLogprob.builder()
-                                                .token("token")
-                                                .addByte(0L)
-                                                .logprob(0.0)
-                                                .build()
-                                        )
-                                        .build()
-                                )
-                                .addRefusal(
-                                    ChatCompletionTokenLogprob.builder()
-                                        .token("token")
-                                        .addByte(0L)
-                                        .logprob(0.0)
-                                        .addTopLogprob(
-                                            ChatCompletionTokenLogprob.TopLogprob.builder()
-                                                .token("token")
-                                                .addByte(0L)
-                                                .logprob(0.0)
-                                                .build()
-                                        )
-                                        .build()
-                                )
-                                .build()
-                        )
-                        .build()
-                )
-                .created(1694268190L)
-                .model("gpt-6-astra")
-                .moderation(
-                    ChatCompletionChunk.Moderation.builder()
-                        .input(
-                            ChatCompletionChunk.Moderation.Input.ModerationResults.builder()
-                                .model("model")
-                                .addResult(
-                                    ChatCompletionChunk.Moderation.Input.ModerationResults.Result
-                                        .builder()
-                                        .categories(
-                                            ChatCompletionChunk.Moderation.Input.ModerationResults
-                                                .Result
-                                                .Categories
-                                                .builder()
-                                                .putAdditionalProperty("foo", JsonValue.from(true))
-                                                .build()
-                                        )
-                                        .categoryAppliedInputTypes(
-                                            ChatCompletionChunk.Moderation.Input.ModerationResults
-                                                .Result
-                                                .CategoryAppliedInputTypes
-                                                .builder()
-                                                .putAdditionalProperty(
-                                                    "foo",
-                                                    JsonValue.from(listOf("text")),
-                                                )
-                                                .build()
-                                        )
-                                        .categoryScores(
-                                            ChatCompletionChunk.Moderation.Input.ModerationResults
-                                                .Result
-                                                .CategoryScores
-                                                .builder()
-                                                .putAdditionalProperty("foo", JsonValue.from(0))
-                                                .build()
-                                        )
-                                        .flagged(true)
-                                        .model("model")
-                                        .build()
-                                )
-                                .build()
-                        )
-                        .output(
-                            ChatCompletionChunk.Moderation.Output.ModerationResults.builder()
-                                .model("model")
-                                .addResult(
-                                    ChatCompletionChunk.Moderation.Output.ModerationResults.Result
-                                        .builder()
-                                        .categories(
-                                            ChatCompletionChunk.Moderation.Output.ModerationResults
-                                                .Result
-                                                .Categories
-                                                .builder()
-                                                .putAdditionalProperty("foo", JsonValue.from(true))
-                                                .build()
-                                        )
-                                        .categoryAppliedInputTypes(
-                                            ChatCompletionChunk.Moderation.Output.ModerationResults
-                                                .Result
-                                                .CategoryAppliedInputTypes
-                                                .builder()
-                                                .putAdditionalProperty(
-                                                    "foo",
-                                                    JsonValue.from(listOf("text")),
-                                                )
-                                                .build()
-                                        )
-                                        .categoryScores(
-                                            ChatCompletionChunk.Moderation.Output.ModerationResults
-                                                .Result
-                                                .CategoryScores
-                                                .builder()
-                                                .putAdditionalProperty("foo", JsonValue.from(0))
-                                                .build()
-                                        )
-                                        .flagged(true)
-                                        .model("model")
-                                        .build()
-                                )
-                                .build()
-                        )
-                        .build()
-                )
-                .obfuscation("")
-                .serviceTier(ChatCompletionChunk.ServiceTier.AUTO)
-                .systemFingerprint("fp_44709d6fcb")
-                .usage(
-                    CompletionUsage.builder()
-                        .completionTokens(0L)
-                        .promptTokens(0L)
-                        .totalTokens(0L)
-                        .completionTokensDetails(
-                            CompletionUsage.CompletionTokensDetails.builder()
-                                .acceptedPredictionTokens(0L)
-                                .audioTokens(0L)
-                                .reasoningTokens(0L)
-                                .rejectedPredictionTokens(0L)
-                                .textTokens(0L)
-                                .build()
-                        )
-                        .promptTokensDetails(
-                            CompletionUsage.PromptTokensDetails.builder()
-                                .audioTokens(0L)
-                                .cacheWriteTokens(0L)
-                                .cachedTokens(0L)
-                                .imageTokens(0L)
-                                .textTokens(0L)
-                                .build()
-                        )
-                        .build()
-                )
-                .build()
 
         val roundtrippedChatCompletionChunk =
             jsonMapper.readValue(

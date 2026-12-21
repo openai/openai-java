@@ -1,5 +1,662 @@
 # Changelog
 
+## [5.10.0](https://github.com/openai/openai-java/compare/v5.9.0...v5.10.0) (2026-12-18)
+
+
+### Features
+
+* **api:** support tool changes in Responses configuration updates ([#1558](https://github.com/openai/openai-java/issues/1558)) ([5c406f2](https://github.com/openai/openai-java/commit/5c406f29aef1530e09d1d2a46ffa2226695b4ea5))
+
+## [5.9.0](https://github.com/openai/openai-java/compare/v5.8.0...v5.9.0) (2026-12-18)
+
+
+### Features
+
+* **api:** add Live speech eagerness, audio delegation and WebRTC video ([#1556](https://github.com/openai/openai-java/issues/1556)) ([4abb36c](https://github.com/openai/openai-java/commit/4abb36c7dd18782a97ff5dda8f54d618ee153458))
+
+## [5.8.0](https://github.com/openai/openai-java/compare/v5.7.0...v5.8.0) (2026-12-18)
+
+
+### Features
+
+* **api:** support audio in Responses tool results ([#1554](https://github.com/openai/openai-java/issues/1554)) ([202ed32](https://github.com/openai/openai-java/commit/202ed32834413725f99205f80b92532d8539bdcd))
+* **api:** support saved agent environments in sessions ([#1555](https://github.com/openai/openai-java/issues/1555)) ([58b4abf](https://github.com/openai/openai-java/commit/58b4abfdf9db4b27a329c435dc6bbca725ba6dc7))
+
+
+### Documentation
+
+* demonstrate sync and async pagination with the Files API ([#1552](https://github.com/openai/openai-java/issues/1552)) ([19646b7](https://github.com/openai/openai-java/commit/19646b7dc1751fb7d6150ab297344abee3b5fe83))
+
+## [5.7.0](https://github.com/openai/openai-java/compare/v5.6.0...v5.7.0) (2026-12-16)
+
+
+### Features
+
+* **api:** support agent session outcome commands and events ([#1547](https://github.com/openai/openai-java/issues/1547)) ([ea28675](https://github.com/openai/openai-java/commit/ea28675f8f9241a733f8afc647ae011b5416c8cc))
+* **api:** support prompt cache breakpoints for video inputs ([#1538](https://github.com/openai/openai-java/issues/1538)) ([60929f0](https://github.com/openai/openai-java/commit/60929f0344ccc775ce18594045cd76bf074ea32a))
+
+
+### Bug Fixes
+
+* **api:** reduce Java SDK binary size ([#1546](https://github.com/openai/openai-java/issues/1546)) ([6824c05](https://github.com/openai/openai-java/commit/6824c05ee0e69fc49d24e477ce6be2ebf982ed0c))
+* honor Retry-After when Retry-After-Ms is negative or NaN ([#1548](https://github.com/openai/openai-java/issues/1548)) ([fee06da](https://github.com/openai/openai-java/commit/fee06da75e5ad26590f87c15281e63efa2d94108))
+* **okhttp:** let the SDK decide whether to retry a 503 ([#1549](https://github.com/openai/openai-java/issues/1549)) ([38eaa13](https://github.com/openai/openai-java/commit/38eaa13bda991e15d300c2191a90dd6fbc7b1b95))
+
+## [5.6.0](https://github.com/openai/openai-java/compare/v5.5.0...v5.6.0) (2026-12-16)
+
+
+### Features
+
+* **api:** manage organization webhook endpoints ([#1543](https://github.com/openai/openai-java/issues/1543)) ([57182cd](https://github.com/openai/openai-java/commit/57182cdba31cd8dff4d6237ac57667b4b98e8708))
+
+
+### Bug Fixes
+
+* **api:** document model retirements and current alternatives ([#1540](https://github.com/openai/openai-java/issues/1540)) ([04ce14b](https://github.com/openai/openai-java/commit/04ce14b87d18401f56a83252c6cb4622c6620edd))
+
+
+### Chores
+
+* **api:** clarify when a transcription update disables turn detection ([#1542](https://github.com/openai/openai-java/issues/1542)) ([3bf29db](https://github.com/openai/openai-java/commit/3bf29db95c320c12b4e0cb95c0c606e33af40755))
+
+## [5.5.0](https://github.com/openai/openai-java/compare/v5.4.0...v5.5.0) (2026-12-16)
+
+
+### Features
+
+* **api:** add gpt-6.3-astra-law to Responses models ([#1532](https://github.com/openai/openai-java/issues/1532)) ([a13af20](https://github.com/openai/openai-java/commit/a13af2036f3ba987d17e46ea18c8aff1a00843d5))
+* **api:** support agent budget percentage events ([#1539](https://github.com/openai/openai-java/issues/1539)) ([dc99e48](https://github.com/openai/openai-java/commit/dc99e48732a3ec08fd9cc1ce48e3f8acb81152b4))
+* **api:** support image results in web search ([#1535](https://github.com/openai/openai-java/issues/1535)) ([06f6f3b](https://github.com/openai/openai-java/commit/06f6f3b45982c1996bc05226ca0a049372551469))
+
+
+### Chores
+
+* **api:** clarify when the API stores chat completions ([#1536](https://github.com/openai/openai-java/issues/1536)) ([edda6d5](https://github.com/openai/openai-java/commit/edda6d52d7e46772ebf1245348434302a4fa6f1f))
+
+
+### Documentation
+
+* refresh deprecated models in Java SDK examples ([#1534](https://github.com/openai/openai-java/issues/1534)) ([8495488](https://github.com/openai/openai-java/commit/8495488d47b247de6f202216aeebbed566a39bac))
+
+
+### Build System
+
+* bump graalvm/setup-graalvm from 1.6.10 to 1.6.11 ([#1527](https://github.com/openai/openai-java/issues/1527)) ([7d4a967](https://github.com/openai/openai-java/commit/7d4a967c94f0ae596b8f42734d72c26490bbca08))
+* bump org.jetbrains.kotlin:kotlin-build-tools-impl in / ([#1525](https://github.com/openai/openai-java/issues/1525)) ([920875b](https://github.com/openai/openai-java/commit/920875b9fb1a47c8c5f50170f706dd096cbc8d69))
+* bump org.jetbrains.kotlin:kotlin-scripting-compiler-embeddable in / ([#1526](https://github.com/openai/openai-java/issues/1526)) ([8f6b798](https://github.com/openai/openai-java/commit/8f6b79822e682e93aef74dacbe26fa3a7ca77c44))
+* bump org.jetbrains.kotlin:kotlin-stdlib in / ([#1524](https://github.com/openai/openai-java/issues/1524)) ([0dea478](https://github.com/openai/openai-java/commit/0dea47832b8760d0879762e86951a50ba19608d6))
+
+## [5.4.0](https://github.com/openai/openai-java/compare/v5.3.0...v5.4.0) (2026-12-14)
+
+
+### Features
+
+* **api:** add organization and project text watermarking settings ([#1515](https://github.com/openai/openai-java/issues/1515)) ([ac542a0](https://github.com/openai/openai-java/commit/ac542a071210504cb5d4e3e198219e44eb935cd6))
+
+
+### Bug Fixes
+
+* **api:** document two deprecated Responses model aliases ([#1530](https://github.com/openai/openai-java/issues/1530)) ([ad340ca](https://github.com/openai/openai-java/commit/ad340ca9f80e9d410ecfbd417866b091c59ff2b0))
+
+
+### Chores
+
+* **api:** use native constants for additional fixed schema values ([#1528](https://github.com/openai/openai-java/issues/1528)) ([c178448](https://github.com/openai/openai-java/commit/c17844891fdc20202b710015f95596b72d9458b5))
+
+## [5.3.0](https://github.com/openai/openai-java/compare/v5.2.0...v5.3.0) (2026-12-14)
+
+
+### Features
+
+* **api:** observe retry waits and final call outcomes in Java ([#1521](https://github.com/openai/openai-java/issues/1521)) ([0aff775](https://github.com/openai/openai-java/commit/0aff7759ce3b7c0fe58fb7c8bef5d27cfda7f317))
+
+## [5.2.0](https://github.com/openai/openai-java/compare/v5.1.0...v5.2.0) (2026-12-12)
+
+
+### Features
+
+* **api:** support agent session expiration ([#1518](https://github.com/openai/openai-java/issues/1518)) ([8d36cf4](https://github.com/openai/openai-java/commit/8d36cf44ccc99b6de10fca6896bddeb5ea075040))
+
+## [5.1.0](https://github.com/openai/openai-java/compare/v5.0.1...v5.1.0) (2026-12-11)
+
+
+### Features
+
+* **api:** add GPT-6.3 Astra to Responses and Chat Completions ([43b99aa](https://github.com/openai/openai-java/commit/43b99aaa8699887d3a94b7abdbba44bf5cfe8dc4))
+* **api:** add hosted and client-side video reads ([43b99aa](https://github.com/openai/openai-java/commit/43b99aaa8699887d3a94b7abdbba44bf5cfe8dc4))
+* **api:** add persistent reasoning and clock tools to Responses ([43b99aa](https://github.com/openai/openai-java/commit/43b99aaa8699887d3a94b7abdbba44bf5cfe8dc4))
+* **api:** add Responses audio inputs and WebSocket audio buffering ([43b99aa](https://github.com/openai/openai-java/commit/43b99aaa8699887d3a94b7abdbba44bf5cfe8dc4))
+* **api:** add three Healthcare models for Responses ([43b99aa](https://github.com/openai/openai-java/commit/43b99aaa8699887d3a94b7abdbba44bf5cfe8dc4))
+* **api:** expose image model IDs in responses ([#1511](https://github.com/openai/openai-java/issues/1511)) ([99020d6](https://github.com/openai/openai-java/commit/99020d6578cf5735c83dbb74a6d74db125037bb8))
+
+
+### Bug Fixes
+
+* cancel active HTTP calls when async uploads are canceled ([#1513](https://github.com/openai/openai-java/issues/1513)) ([7546338](https://github.com/openai/openai-java/commit/754633822e84de9e956c2ba584485dd8eaa1ca55))
+
+
+### Chores
+
+* **api:** use native constants for more fixed schema values ([#1514](https://github.com/openai/openai-java/issues/1514)) ([4d9f17c](https://github.com/openai/openai-java/commit/4d9f17c6594e5528fece22ed4522dc6a1d4df150))
+
+## [5.0.1](https://github.com/openai/openai-java/compare/v5.0.0...v5.0.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **client:** preserve the SDK version in repackaged JARs ([#1505](https://github.com/openai/openai-java/issues/1505)) ([e58ca0a](https://github.com/openai/openai-java/commit/e58ca0a365baf470a33180abe900e7b680025120))
+
+
+### Chores
+
+* **api:** clarify invite roles and image context compression ([#1510](https://github.com/openai/openai-java/issues/1510)) ([86a19f6](https://github.com/openai/openai-java/commit/86a19f668c29e67ea4de71457d0d75674f8ea9fd))
+* **api:** fix the Ruby ChatKit thread deletion example ([#1508](https://github.com/openai/openai-java/issues/1508)) ([e7c8d56](https://github.com/openai/openai-java/commit/e7c8d567e5993592b7f6fce8e7c0181f3a158240))
+* **api:** mask the signing secret in the external storage example ([#1507](https://github.com/openai/openai-java/issues/1507)) ([9909810](https://github.com/openai/openai-java/commit/9909810ad71dfe332c9c502c113ab86510d2bbc5))
+* **api:** use native constants for fixed schema values ([#1509](https://github.com/openai/openai-java/issues/1509)) ([d898ae4](https://github.com/openai/openai-java/commit/d898ae4ee0fd72840eddf9fd2141f2f318b58930))
+
+
+### Documentation
+
+* fix Java SDK v5 examples ([#1506](https://github.com/openai/openai-java/issues/1506)) ([ce9b9d6](https://github.com/openai/openai-java/commit/ce9b9d60f9d3befcabb8ee5c9d60a977eb42a814))
+
+
+### Build System
+
+* bump org.jetbrains.dokka in / ([#1433](https://github.com/openai/openai-java/issues/1433)) ([6f9dad4](https://github.com/openai/openai-java/commit/6f9dad446549c243bb46fbbcf3395bb69075b00b))
+* bump org.jetbrains.kotlin:kotlin-build-tools-impl in / ([#1502](https://github.com/openai/openai-java/issues/1502)) ([d984aee](https://github.com/openai/openai-java/commit/d984aee7780876ef75c8c8e7bbb84446707f60d6))
+
+## [5.0.0](https://github.com/openai/openai-java/compare/v4.119.0...v5.0.0) (2026-12-06)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** Recompile callers against the SDK v5 APIs. Kotlin consumers require Kotlin 2.3 or later. See the [v5 migration guide](https://github.com/openai/openai-java/blob/v5.0.0/docs/v5-migration/README.md) for code and dependency changes.
+    - Generated required getters such as response.id() now return Optional; use idOrThrow() for required reads. Replace the removed _additionalProperties() with _allProperties().
+    - Replace removed Live delegation Tool and ToolChoice visitors with Handler and match().
+    - Remove retired Assistants, Threads, Videos and Evals bindings, /v1/videos Batch inputs, three chat-model constants and six image-model constants. Use Responses and Conversations for Assistants and Threads, and Promptfoo for Evals. Follow the migration guide for Videos.
+    - Declare Swagger annotations in applications that use them. Choose the full SDK or `openai-java-responses` and align versions with the BOM. The Responses package installs OkHttp and accepts a custom transport through `ClientOptions`.
+    - Use ResponseItem for compacted GA history and BetaResponseItem for beta. Update named grader maps, Live and Realtime types, union visitor unknown handling, Optional exception headers, and typed deletion results.
+    - Permit new enum names in minor releases. Keep a default or else branch when switching on value(); known() rejects unfamiliar strings.
+
+### Features
+
+* **api:** add moderation options to image edits ([#1495](https://github.com/openai/openai-java/issues/1495)) ([906dcc9](https://github.com/openai/openai-java/commit/906dcc97a8927cc5afbe12a5a3a4a58df1d66424))
+* **api:** add subagent token usage ([#1487](https://github.com/openai/openai-java/issues/1487)) ([012cdc2](https://github.com/openai/openai-java/commit/012cdc23789ef1ea1ddb6e180e2231b554c42694))
+* **api:** release OpenAI SDK v5 ([#1472](https://github.com/openai/openai-java/issues/1472)) ([7f93303](https://github.com/openai/openai-java/commit/7f9330382f66c9cc420cb5f4b19d3f96ca804a84))
+* **api:** support cyber access programs on agent sessions ([#1492](https://github.com/openai/openai-java/issues/1492)) ([95db934](https://github.com/openai/openai-java/commit/95db934f2d49ffaee62a6042727855222d41d235))
+
+
+### Chores
+
+* activate the v5 generation checkpoint ([#1498](https://github.com/openai/openai-java/issues/1498)) ([a14eac2](https://github.com/openai/openai-java/commit/a14eac231a1dd534a7386f3db0351762addc1314))
+
+## [4.119.0](https://github.com/openai/openai-java/compare/v4.118.0...v4.119.0) (2026-12-05)
+
+
+### Features
+
+* **api:** group Completions usage and costs by completion window ([#1490](https://github.com/openai/openai-java/issues/1490)) ([2b6a3d8](https://github.com/openai/openai-java/commit/2b6a3d8a1ffdef8b00f4a77c6a25d9586f8bd7fb))
+
+## [4.118.0](https://github.com/openai/openai-java/compare/v4.117.0...v4.118.0) (2026-12-05)
+
+
+### Features
+
+* **api:** add memory and history to beta agents ([#1486](https://github.com/openai/openai-java/issues/1486)) ([92d31e2](https://github.com/openai/openai-java/commit/92d31e212251cea1f5770fb11adf87d44cccf208))
+* **api:** add model and token category to organization costs ([#1463](https://github.com/openai/openai-java/issues/1463)) ([3e3bb01](https://github.com/openai/openai-java/commit/3e3bb01684607e0c4bc36102b9b293b787c3decb))
+* **api:** add organization profile and policy management ([#1488](https://github.com/openai/openai-java/issues/1488)) ([f51d344](https://github.com/openai/openai-java/commit/f51d3446af26285076ffc4303b895dce6c844489))
+* **api:** add project API key status filters ([#1482](https://github.com/openai/openai-java/issues/1482)) ([092839f](https://github.com/openai/openai-java/commit/092839f8d8d06eb04f7a893eabe5d46e8227a864))
+* **api:** support custom HTTPS providers for external storage. Existing bucket accessors and visitor implementations remain source-compatible. For a custom endpoint, `provider.aws()` returns an empty `Optional`. Handlers can register `onCustomEndpoint(...)` or `onDefault(...)`. ([#1489](https://github.com/openai/openai-java/issues/1489)) ([06066d5](https://github.com/openai/openai-java/commit/06066d51d1f272ffa009546e568f4e99f935ae9d))
+
+
+### Chores
+
+* **api:** clarify agent session deletion ([#1467](https://github.com/openai/openai-java/issues/1467)) ([d1f7c91](https://github.com/openai/openai-java/commit/d1f7c910022e3e6ea0584539337bbb66356ee0a9))
+* pin the reviewed v5 transition candidate ([#1481](https://github.com/openai/openai-java/issues/1481)) ([6206afb](https://github.com/openai/openai-java/commit/6206afb8d95ec1f52558800e03c04012454b4822))
+* refresh the v5 compatibility transition pin ([#1485](https://github.com/openai/openai-java/issues/1485)) ([1fc311b](https://github.com/openai/openai-java/commit/1fc311bcf283ab30204a3afbcda587f0a0825c5c))
+
+## [4.117.0](https://github.com/openai/openai-java/compare/v4.116.0...v4.117.0) (2026-12-03)
+
+
+### Features
+
+* **api:** allow disabling noise reduction in Realtime sessions ([#1455](https://github.com/openai/openai-java/issues/1455)) ([2610fec](https://github.com/openai/openai-java/commit/2610fec1f486dd993b61de9547f11aa37b8e879f))
+* **api:** support monthly spend limits on project API keys ([#1465](https://github.com/openai/openai-java/issues/1465)) ([66a9b28](https://github.com/openai/openai-java/commit/66a9b280dd272c9addc34d4d5bbc3ab8181aa8ca))
+
+
+### Bug Fixes
+
+* **client:** accept explicit null in nested structured output schemas ([#1441](https://github.com/openai/openai-java/issues/1441)) ([5087a8f](https://github.com/openai/openai-java/commit/5087a8f39d5159cda33c4f0c9271f441f26cb4e1))
+
+
+### Chores
+
+* **api:** clarify blocking agent context compaction ([#1457](https://github.com/openai/openai-java/issues/1457)) ([3a8f1ba](https://github.com/openai/openai-java/commit/3a8f1baf7a39fa6d81d1cebac277f9d154ba54bd))
+* **api:** clarify environment file uploads and model examples ([#1458](https://github.com/openai/openai-java/issues/1458)) ([327b77c](https://github.com/openai/openai-java/commit/327b77c0debb085a1d1c01e0617e03b888ace896))
+
+## [4.116.0](https://github.com/openai/openai-java/compare/v4.115.0...v4.116.0) (2026-12-01)
+
+
+### Features
+
+* **api:** add health alert rules and notification retrieval ([#1453](https://github.com/openai/openai-java/issues/1453)) ([5eba669](https://github.com/openai/openai-java/commit/5eba66909b2c2ff4714c1c597da4d7bf06d8ec30))
+
+
+### Documentation
+
+* use GPT-6.2 Sol in SDK examples ([#1450](https://github.com/openai/openai-java/issues/1450)) ([87a39c1](https://github.com/openai/openai-java/commit/87a39c16d80b69d56df298361e630bd9bcfbffd6))
+
+
+### Build System
+
+* bump jvm in / ([#1140](https://github.com/openai/openai-java/issues/1140)) ([6de0fda](https://github.com/openai/openai-java/commit/6de0fdaf562c2ca6204294aa9b8419bf45669a2d))
+
+## [4.115.0](https://github.com/openai/openai-java/compare/v4.114.0...v4.115.0) (2026-11-30)
+
+
+### Features
+
+* **api:** deprecate Evals and saved prompt references ([#1449](https://github.com/openai/openai-java/issues/1449)) ([530d529](https://github.com/openai/openai-java/commit/530d529e490d1272c8d1bb293da5bee1c5774bea))
+
+
+### Build System
+
+* bump actions/create-github-app-token from 3.3.0 to 3.4.0 ([#1446](https://github.com/openai/openai-java/issues/1446)) ([e9be67b](https://github.com/openai/openai-java/commit/e9be67b6ef5a376561df03a9b3fe0ca77045e37d))
+* bump graalvm/setup-graalvm from 1.6.9 to 1.6.10 ([#1447](https://github.com/openai/openai-java/issues/1447)) ([8aed665](https://github.com/openai/openai-java/commit/8aed66593ee62f69875d62883d9445a384a38e2d))
+
+## [4.114.0](https://github.com/openai/openai-java/compare/v4.113.0...v4.114.0) (2026-11-26)
+
+
+### Features
+
+* **api:** add spend alerts and response compaction fields ([#1445](https://github.com/openai/openai-java/issues/1445)) ([32b4728](https://github.com/openai/openai-java/commit/32b4728a206c13ade8613ffa3c33e5f610404ac9))
+* **api:** support updating session vaults ([#1444](https://github.com/openai/openai-java/issues/1444)) ([5759911](https://github.com/openai/openai-java/commit/57599118f57c6f1308e522e8d4cde619ec5a5fbe))
+
+
+### Chores
+
+* **api:** clarify message retries and Batch endpoints ([#1443](https://github.com/openai/openai-java/issues/1443)) ([f935e9d](https://github.com/openai/openai-java/commit/f935e9d4c8569987f8a0838ba2c4bd6dec452aa9))
+* **api:** clarify Realtime audio noise reduction ([#1442](https://github.com/openai/openai-java/issues/1442)) ([eb808ee](https://github.com/openai/openai-java/commit/eb808ee4c3514cc233503cb8b36616689c3deb7b))
+* **api:** correct metadata documentation ([#1439](https://github.com/openai/openai-java/issues/1439)) ([8bd89da](https://github.com/openai/openai-java/commit/8bd89da17bbf442313b21006a9005cb484b2401d))
+* **api:** document inline skill upload limits ([#1426](https://github.com/openai/openai-java/issues/1426)) ([a2d1384](https://github.com/openai/openai-java/commit/a2d1384de5f5baabe4c257028506ea7364d2cc4e))
+
+## [4.113.0](https://github.com/openai/openai-java/compare/v4.112.0...v4.113.0) (2026-11-24)
+
+
+### Features
+
+* **api:** add healthcare model IDs for Responses ([#1437](https://github.com/openai/openai-java/issues/1437)) ([da73828](https://github.com/openai/openai-java/commit/da73828f8014e7068eac9d5ef796a8cf64c36109))
+
+## [4.112.0](https://github.com/openai/openai-java/compare/v4.111.0...v4.112.0) (2026-11-23)
+
+
+### Features
+
+* add automatic Chat Completions tool runner ([#1430](https://github.com/openai/openai-java/issues/1430)) ([889ce00](https://github.com/openai/openai-java/commit/889ce00e3115a32c18ae96c57fbe4d95280f5ff3))
+* add custom request helper ([#1431](https://github.com/openai/openai-java/issues/1431)) ([4bd4b3c](https://github.com/openai/openai-java/commit/4bd4b3cbdf4b63f413f369c099f493b0a9effc8c))
+* add vector-store polling and bulk upload helpers ([#1427](https://github.com/openai/openai-java/issues/1427)) ([a9c8024](https://github.com/openai/openai-java/commit/a9c8024d104e35b6017f98229252858bdc738637))
+* **api:** add spending limits to agent sessions ([#1436](https://github.com/openai/openai-java/issues/1436)) ([620425d](https://github.com/openai/openai-java/commit/620425d268351a0cf20cbbe790447e00b48848f3))
+* expose request IDs on service errors ([#1429](https://github.com/openai/openai-java/issues/1429)) ([55c164c](https://github.com/openai/openai-java/commit/55c164c878c3375032e137bb0d91035ff9dd1d9a))
+* normalize Responses history for replay ([#1428](https://github.com/openai/openai-java/issues/1428)) ([4f1ad88](https://github.com/openai/openai-java/commit/4f1ad88c841ef10042c6bd5bf4fbec52e03a0057))
+
+
+### Bug Fixes
+
+* **api:** clarify when to omit completion choice count ([#1424](https://github.com/openai/openai-java/issues/1424)) ([2c2e249](https://github.com/openai/openai-java/commit/2c2e249a2a3c18b45ebcbeaee7cf5f8e602220ab))
+* preserve streamed function calls and unblock stream close ([#1432](https://github.com/openai/openai-java/issues/1432)) ([adc9184](https://github.com/openai/openai-java/commit/adc9184ba91b18a08865dcef3abad1bcd0389532))
+
+
+### Build System
+
+* bump actions/setup-java from 6.2.0 to 6.3.0 ([#1434](https://github.com/openai/openai-java/issues/1434)) ([7dc91df](https://github.com/openai/openai-java/commit/7dc91df31cd2db32f2c51e91abbcd4ecbe348639))
+* bump graalvm/setup-graalvm from 1.6.8 to 1.6.9 ([#1435](https://github.com/openai/openai-java/issues/1435)) ([781ad03](https://github.com/openai/openai-java/commit/781ad03792a1b207ca0a43648715df1f5c5ee5f7))
+
+## [4.111.0](https://github.com/openai/openai-java/compare/v4.110.0...v4.111.0) (2026-11-20)
+
+
+### Features
+
+* **api:** support Live WebRTC standby ([#1422](https://github.com/openai/openai-java/issues/1422)) ([616184c](https://github.com/openai/openai-java/commit/616184ce4fb1676ed0020120343201e794d268d4))
+
+## [4.110.0](https://github.com/openai/openai-java/compare/v4.109.0...v4.110.0) (2026-11-19)
+
+
+### Features
+
+* **api:** add gpt-live-1.1 to Live model choices ([#1420](https://github.com/openai/openai-java/issues/1420)) ([a12f786](https://github.com/openai/openai-java/commit/a12f78620a726eca9d07a2752bc1b622278d5b37))
+
+## [4.109.0](https://github.com/openai/openai-java/compare/v4.108.0...v4.109.0) (2026-11-18)
+
+
+### Features
+
+* **api:** add standalone CSAM moderation models ([#1415](https://github.com/openai/openai-java/issues/1415)) ([b12ad22](https://github.com/openai/openai-java/commit/b12ad22a0aafe5ba4c567ec9d0f6a0441dfc856d))
+
+
+### Build System
+
+* bump actions/setup-java from 6.1.0 to 6.2.0 ([#1405](https://github.com/openai/openai-java/issues/1405)) ([e271a7b](https://github.com/openai/openai-java/commit/e271a7bda6b7302c702e6e9347484178afd6f5cf))
+* bump com.fasterxml.jackson.core:jackson-databind in / ([#1404](https://github.com/openai/openai-java/issues/1404)) ([db61b4a](https://github.com/openai/openai-java/commit/db61b4a7ac1e2ca4c7305e15eace2b809895fccf))
+* bump graalvm/setup-graalvm from 1.6.7 to 1.6.8 ([#1349](https://github.com/openai/openai-java/issues/1349)) ([a7b1eb9](https://github.com/openai/openai-java/commit/a7b1eb9707c6a7dd2a7d5823a1c1fe9520c35db2))
+
+## [4.108.0](https://github.com/openai/openai-java/compare/v4.107.0...v4.108.0) (2026-11-18)
+
+
+### Features
+
+* **api:** add Live MCP server configuration ([#1407](https://github.com/openai/openai-java/issues/1407)) ([607fa34](https://github.com/openai/openai-java/commit/607fa340fc8cda2b7ce783419aba8e5263083789))
+* **api:** type Managed Agents budget events ([#1411](https://github.com/openai/openai-java/issues/1411)) ([c1abbf1](https://github.com/openai/openai-java/commit/c1abbf1e93cec04e68ce8d8c3f7bbdeb4dc1febf))
+
+## [4.107.0](https://github.com/openai/openai-java/compare/v4.106.0...v4.107.0) (2026-11-17)
+
+
+### Features
+
+* **api:** add 2-hour and 8-hour Responses background windows ([2602a72](https://github.com/openai/openai-java/commit/2602a72b135c983a25912ee6e167482994973aa2))
+* **api:** add the GPT-6.2 Astra Law Responses model identifier ([2602a72](https://github.com/openai/openai-java/commit/2602a72b135c983a25912ee6e167482994973aa2))
+* **api:** add the GPT-6.2 Astra model identifier ([2602a72](https://github.com/openai/openai-java/commit/2602a72b135c983a25912ee6e167482994973aa2))
+* **api:** add the GPT-6.2 Sol model identifier ([2602a72](https://github.com/openai/openai-java/commit/2602a72b135c983a25912ee6e167482994973aa2))
+
+## [4.106.0](https://github.com/openai/openai-java/compare/v4.105.0...v4.106.0) (2026-11-16)
+
+
+### Features
+
+* **api:** add schedule pause reasons ([#1406](https://github.com/openai/openai-java/issues/1406)) ([60b1855](https://github.com/openai/openai-java/commit/60b1855c3f1de29c500eb30bd247acd0fd119b41))
+* **api:** deliver beta Agents session errors as stream events ([#1408](https://github.com/openai/openai-java/issues/1408)) ([c765e29](https://github.com/openai/openai-java/commit/c765e29b02a085466c0d95106ccdc3ef0f9b97a0))
+
+
+### Bug Fixes
+
+* **ci:** give Maven Javadoc publishing more heap ([#1397](https://github.com/openai/openai-java/issues/1397)) ([6d20a83](https://github.com/openai/openai-java/commit/6d20a833c649cd30901b2720cc322d820cf49c06))
+
+## [4.105.0](https://github.com/openai/openai-java/compare/v4.104.0...v4.105.0) (2026-11-13)
+
+
+### Features
+
+* **api:** update Managed Agents, Live, and image APIs ([#1389](https://github.com/openai/openai-java/issues/1389)) ([b2325af](https://github.com/openai/openai-java/commit/b2325af67836dc2b80bd8f5730b940cd510386e5))
+
+## [4.104.0](https://github.com/openai/openai-java/compare/v4.103.0...v4.104.0) (2026-11-12)
+
+
+### Features
+
+* **api:** expose reasoning input transformations on responses ([#1379](https://github.com/openai/openai-java/issues/1379)) ([dc3692e](https://github.com/openai/openai-java/commit/dc3692e1aff2a81524fb8715031eeaeee8ab4c46))
+
+
+### Documentation
+
+* simplify review handoff instructions ([#1369](https://github.com/openai/openai-java/issues/1369)) ([cc21d46](https://github.com/openai/openai-java/commit/cc21d4645232b5ee7c604c157a9ffd0e03a849be))
+
+
+### Build System
+
+* bump gradle-wrapper in / ([#1347](https://github.com/openai/openai-java/issues/1347)) ([deee9ea](https://github.com/openai/openai-java/commit/deee9ea0d13313cefd773cf0bbfbffb339d9ef49))
+* bump gradle/actions/setup-gradle from 6.4.0 to 6.4.1 ([#1348](https://github.com/openai/openai-java/issues/1348)) ([b0bc6ae](https://github.com/openai/openai-java/commit/b0bc6ae8f160f089226991f9d3f00ea0582664c2))
+
+## [4.103.0](https://github.com/openai/openai-java/compare/v4.102.0...v4.103.0) (2026-11-10)
+
+
+### Features
+
+* **api:** typed async fields for Managed Agents function tools ([#1354](https://github.com/openai/openai-java/issues/1354)) ([142ee3d](https://github.com/openai/openai-java/commit/142ee3da0d63002ebf053aa62b71bc71bf892c58))
+
+## [4.102.0](https://github.com/openai/openai-java/compare/v4.101.0...v4.102.0) (2026-11-09)
+
+
+### Features
+
+* **api:** add agent scheduling APIs ([#1345](https://github.com/openai/openai-java/issues/1345)) ([4a9af28](https://github.com/openai/openai-java/commit/4a9af287c99d541aab453acbbf1347d3e7cb7eda))
+* **api:** recognize gpt-6-rosalind in beta Responses ([#1346](https://github.com/openai/openai-java/issues/1346)) ([6570e26](https://github.com/openai/openai-java/commit/6570e2624359d86a9e82c1d81c8b55f6f7834646))
+
+
+### Documentation
+
+* consolidate AGENTS.md guidance ([#1343](https://github.com/openai/openai-java/issues/1343)) ([0e0697b](https://github.com/openai/openai-java/commit/0e0697bc7eadac50a72c3704235be8a335af29e3))
+
+## [4.101.0](https://github.com/openai/openai-java/compare/v4.100.0...v4.101.0) (2026-11-05)
+
+
+### Features
+
+* **api:** add a model option for Responses ([#1341](https://github.com/openai/openai-java/issues/1341)) ([fc3938e](https://github.com/openai/openai-java/commit/fc3938ea655ef40443dfa233dc5a2c5cc8b7f58a))
+* **api:** add Australia, India, and Japan residency options ([#1338](https://github.com/openai/openai-java/issues/1338)) ([8e6aee0](https://github.com/openai/openai-java/commit/8e6aee00b053e0a6da121029494a73a0b4844e41))
+
+## [4.100.0](https://github.com/openai/openai-java/compare/v4.99.0...v4.100.0) (2026-11-05)
+
+
+### Features
+
+* **api:** add image complexity and GIF and SVG output controls ([#1339](https://github.com/openai/openai-java/issues/1339)) ([45b63e2](https://github.com/openai/openai-java/commit/45b63e2c37791184aa3eb8899743c7673a9dfa1c))
+* **api:** expand agent turn errors and image and audio options ([#1334](https://github.com/openai/openai-java/issues/1334)) ([c50def0](https://github.com/openai/openai-java/commit/c50def059c45f0a6da16f4414ab9a79993049a0e))
+
+## [4.99.0](https://github.com/openai/openai-java/compare/v4.98.0...v4.99.0) (2026-11-04)
+
+
+### Features
+
+* **api:** add 12-hour Responses caching and cache-write usage ([#1330](https://github.com/openai/openai-java/issues/1330)) ([17a1b22](https://github.com/openai/openai-java/commit/17a1b228e306985e10a407240230954c216cde8c))
+* **api:** add GPT-6 Rosalind to the model catalog ([#1333](https://github.com/openai/openai-java/issues/1333)) ([f2bdf1a](https://github.com/openai/openai-java/commit/f2bdf1ad10f43416a25e4413f036e05b8829a11b))
+* **api:** add project service tier settings ([#1329](https://github.com/openai/openai-java/issues/1329)) ([5e3a107](https://github.com/openai/openai-java/commit/5e3a107a6ecd8633c9e508b75fb3d8b0f382c94f))
+
+
+### Documentation
+
+* clarify generated-file ownership ([#1331](https://github.com/openai/openai-java/issues/1331)) ([b5ee774](https://github.com/openai/openai-java/commit/b5ee774f110e4e3fbedeecd2bed356e24eb9b189))
+
+## [4.98.0](https://github.com/openai/openai-java/compare/v4.97.0...v4.98.0) (2026-11-03)
+
+
+### Features
+
+* **api:** add workload identity providers and federation rules ([#1327](https://github.com/openai/openai-java/issues/1327)) ([d4effcc](https://github.com/openai/openai-java/commit/d4effccc1dcbb1c156846e18d95d722dc4100701))
+
+## [4.97.0](https://github.com/openai/openai-java/compare/v4.96.0...v4.97.0) (2026-11-03)
+
+
+### Features
+
+* **api:** expand Live Responses delegation tool options ([#1326](https://github.com/openai/openai-java/issues/1326)) ([e420ce3](https://github.com/openai/openai-java/commit/e420ce3fa507adff3c31bd630755cf5ec5a4d96e))
+* **responses:** add opt-in WebSocket final response reconstruction ([#1317](https://github.com/openai/openai-java/issues/1317)) ([d528e0f](https://github.com/openai/openai-java/commit/d528e0f10e9e52d42245b6c606b11ae483636a3b))
+* **responses:** collect MCP argument progress ([#1318](https://github.com/openai/openai-java/issues/1318)) ([8e39391](https://github.com/openai/openai-java/commit/8e39391bf5075c026ec64772caa6c1a425a80767))
+
+
+### Bug Fixes
+
+* **auth:** honor explicit X.509 aliases despite issuer hints ([#1314](https://github.com/openai/openai-java/issues/1314)) ([e1f6fad](https://github.com/openai/openai-java/commit/e1f6fada09918da4aaff14cea222257e58b09d28))
+* **websocket:** stabilize translation tests and correct docs ([#1320](https://github.com/openai/openai-java/issues/1320)) ([c689bb7](https://github.com/openai/openai-java/commit/c689bb7237d60b5575fa136e311f36213034be9f))
+
+
+### Build System
+
+* bump actions/setup-java from 6.0.1 to 6.1.0 ([#1325](https://github.com/openai/openai-java/issues/1325)) ([1ffd660](https://github.com/openai/openai-java/commit/1ffd6609f61938b0210731857c5cb37e10ff9789))
+* bump com.fasterxml.jackson.core:jackson-databind in / ([#1324](https://github.com/openai/openai-java/issues/1324)) ([92db84f](https://github.com/openai/openai-java/commit/92db84f2337b66b4cbba36b6dcda0df179924e53))
+
+## [4.96.0](https://github.com/openai/openai-java/compare/v4.95.0...v4.96.0) (2026-11-01)
+
+
+### Features
+
+* **api:** support Responses WebSocket warmup ([#1311](https://github.com/openai/openai-java/issues/1311)) ([4fd2777](https://github.com/openai/openai-java/commit/4fd2777f326bf6ad32b70785a244cd0d81004f14))
+
+
+### Documentation
+
+* add a Realtime Translation client-secret example ([#1312](https://github.com/openai/openai-java/issues/1312)) ([1e579dc](https://github.com/openai/openai-java/commit/1e579dc3785d426f75dbf9047cac09e8081d45b4))
+
+## [4.95.0](https://github.com/openai/openai-java/compare/v4.94.0...v4.95.0) (2026-10-31)
+
+
+### Features
+
+* **api:** add agent context compaction settings ([#1304](https://github.com/openai/openai-java/issues/1304)) ([1fc6935](https://github.com/openai/openai-java/commit/1fc6935fc4a5258cb1910151a06a38ff223b4f33))
+* **api:** add agent session review and tool settings ([#1310](https://github.com/openai/openai-java/issues/1310)) ([4f0700c](https://github.com/openai/openai-java/commit/4f0700c332af5e1b83a41ad455851dfbcd31a6a3))
+* **api:** add experimental agent time awareness ([#1306](https://github.com/openai/openai-java/issues/1306)) ([3fc2fe6](https://github.com/openai/openai-java/commit/3fc2fe6f972a0b44858814aa7f0a929d2b67c4ee))
+* **api:** add hosted tool usage accessors to responses ([#1300](https://github.com/openai/openai-java/issues/1300)) ([ccb201d](https://github.com/openai/openai-java/commit/ccb201df9fc98368f4b83123c3704b8c62a2ef3e))
+* **api:** add image edit markup overlays ([#1305](https://github.com/openai/openai-java/issues/1305)) ([aa8cead](https://github.com/openai/openai-java/commit/aa8cead62c662e1fb8762e5b2f3779510c70f885))
+* **api:** add organization external key management ([#1302](https://github.com/openai/openai-java/issues/1302)) ([b0407aa](https://github.com/openai/openai-java/commit/b0407aa27e52e021ff7204d46988e8b9833e42ce))
+* **api:** add SIP DTMF commands and delivery events ([#1303](https://github.com/openai/openai-java/issues/1303)) ([f37ca05](https://github.com/openai/openai-java/commit/f37ca058d187b6e916b0c158eba8e29d66f759f2))
+* **api:** filter agent sessions by metadata ([#1299](https://github.com/openai/openai-java/issues/1299)) ([c6c4d00](https://github.com/openai/openai-java/commit/c6c4d008f1774ff18f5d6041b62a8ad1a2106fb9))
+* **api:** support Live Decision tool items ([#1308](https://github.com/openai/openai-java/issues/1308)) ([946a258](https://github.com/openai/openai-java/commit/946a258995f5f757b0f1299658e6240b647caa92))
+* **api:** support text formats on Responses configuration updates ([#1307](https://github.com/openai/openai-java/issues/1307)) ([d4259c8](https://github.com/openai/openai-java/commit/d4259c8e772b50ed3793702e48d8b87768fb10f9))
+* expose response headers on parsing and stream errors ([#1285](https://github.com/openai/openai-java/issues/1285)) ([ec391b3](https://github.com/openai/openai-java/commit/ec391b3cb0f77d3a7a5271b2a48ab6b5d6244469))
+
+
+### Bug Fixes
+
+* **api:** preserve unknown Java union value identity ([#1301](https://github.com/openai/openai-java/issues/1301)) ([de0e061](https://github.com/openai/openai-java/commit/de0e061f0fd39509a9ba68821415658e15739487))
+* **auth:** accept additional token exchange response fields ([#1289](https://github.com/openai/openai-java/issues/1289)) ([e1bd0d3](https://github.com/openai/openai-java/commit/e1bd0d34d2ffe1e907bf0a5e3b2ee10fa8e8f0cd))
+* **examples:** replace retired model in live smoke tests ([#1292](https://github.com/openai/openai-java/issues/1292)) ([bf65abb](https://github.com/openai/openai-java/commit/bf65abbc03dad7b4126da5476494ee83b1849097))
+* **okhttp:** omit proxy headers on TLS and explicit direct WebSockets ([#1297](https://github.com/openai/openai-java/issues/1297)) ([4ac86f2](https://github.com/openai/openai-java/commit/4ac86f297da1d07e11d61290dcf05ee4a60bfb34))
+* respect explicit WebSocket Authorization with workload identity ([#1309](https://github.com/openai/openai-java/issues/1309)) ([c4ea628](https://github.com/openai/openai-java/commit/c4ea6287b06165fec12c0f0164032ef9c54420a7))
+* **websocket:** apply connection query overrides once ([#1283](https://github.com/openai/openai-java/issues/1283)) ([03f24db](https://github.com/openai/openai-java/commit/03f24db45d69c3495b7259fabe2ff2e7dfcf5f31))
+
+
+### Chores
+
+* **api:** clarify Live Decision image inputs ([#1294](https://github.com/openai/openai-java/issues/1294)) ([4c7eba4](https://github.com/openai/openai-java/commit/4c7eba4493e4dbcd78967cbd57acf98b9c925d99))
+* **api:** document upcoming model shutdowns ([#1296](https://github.com/openai/openai-java/issues/1296)) ([4e642b0](https://github.com/openai/openai-java/commit/4e642b087648b0b0d08201e9cb3d8e216dee9247))
+* **api:** update image-model documentation ([#1290](https://github.com/openai/openai-java/issues/1290)) ([8e5cfd5](https://github.com/openai/openai-java/commit/8e5cfd5020c6fcf263b9dc78ef112883fc5bad9a))
+* enforce generated-file ownership ([#1284](https://github.com/openai/openai-java/issues/1284)) ([28dce99](https://github.com/openai/openai-java/commit/28dce9990cf1d360721bb5b50c5fc98de30111b3))
+
+## [4.94.0](https://github.com/openai/openai-java/compare/v4.93.0...v4.94.0) (2026-10-27)
+
+
+### Features
+
+* **api:** add prompt cache breakpoint TTL options ([#1282](https://github.com/openai/openai-java/issues/1282)) ([a565f6e](https://github.com/openai/openai-java/commit/a565f6e12496d129699f3732d3ead2b9f1d0691e))
+* support native OkHttp clients and interceptors ([#1280](https://github.com/openai/openai-java/issues/1280)) ([014f4a2](https://github.com/openai/openai-java/commit/014f4a2dbb1f2b13655589fe83ba6ef5af4e18b5))
+
+
+### Build System
+
+* bump actions/create-github-app-token from 3.2.0 to 3.3.0 ([#1275](https://github.com/openai/openai-java/issues/1275)) ([fafdc0c](https://github.com/openai/openai-java/commit/fafdc0cc51c7bc0e0a087cbcfdf038040f398708))
+* bump gradle/actions/setup-gradle from 6.3.0 to 6.4.0 ([#1230](https://github.com/openai/openai-java/issues/1230)) ([35de6f5](https://github.com/openai/openai-java/commit/35de6f5fdd56fb3afe0b0765e5e34557237e722b))
+* bump software.amazon.awssdk:bom in /openai-java-bedrock ([#1228](https://github.com/openai/openai-java/issues/1228)) ([e145766](https://github.com/openai/openai-java/commit/e145766b6813754c1b6ba528f93676759212cc9a))
+
+## [4.93.0](https://github.com/openai/openai-java/compare/v4.92.0...v4.93.0) (2026-10-26)
+
+
+### Features
+
+* **api:** add gpt-6.1-terra model identifier ([#1276](https://github.com/openai/openai-java/issues/1276)) ([763fb37](https://github.com/openai/openai-java/commit/763fb37cdd19f6e3a6252a271e41264919fc39cd))
+
+## [4.92.0](https://github.com/openai/openai-java/compare/v4.91.0...v4.92.0) (2026-10-26)
+
+
+### Features
+
+* **api:** add delegation controls and prompt cache lifetimes ([#1272](https://github.com/openai/openai-java/issues/1272)) ([2ddb859](https://github.com/openai/openai-java/commit/2ddb8597164e5e5b672fa79e01400eea92fc16cc))
+
+## [4.91.0](https://github.com/openai/openai-java/compare/v4.90.0...v4.91.0) (2026-10-23)
+
+
+### Features
+
+* **api:** Breaking change in a minor release. Live Decisions question `instructions()` now returns an `Instructions` union containing a string or a list of text, image, or JSON parts. Code such as `question.instructions().trim()` no longer compiles; check `instructions.isString()` and use `instructions.asString()`, or handle `instructions.asDecisionQuestionInputParts()`. String inputs still work with `instructions(String)`. Decisions request inputs also support additional message roles and tool-history items; update code that assumes a fixed set of input types. `DecisionInputMessage.builder()`, `DecisionInputMessage.Type`, and `DecisionInputMessage.Content` were removed. Build a role-specific message, wrap it with `DecisionInputMessage.ofUser(...)` for user messages, and pass it through `DecisionInputItem.ofDecisionInputMessage(...)`. ([f7607c8](https://github.com/openai/openai-java/commit/f7607c84edf39c5f962beb1b988b35207c46e289))
+
+
+### Chores
+
+* **api:** align initial policy-pin review with active main ([#1271](https://github.com/openai/openai-java/issues/1271)) ([1599b41](https://github.com/openai/openai-java/commit/1599b41cab0743a3543809cf3644678f570bd44a))
+* refresh custom-code enforcement tooling ([#1270](https://github.com/openai/openai-java/issues/1270)) ([d865378](https://github.com/openai/openai-java/commit/d8653786396518d29eaeb9ec112d5209ed148489))
+
+
+### Build System
+
+* bump actions/download-artifact from 8.0.1 to 8.0.2 ([#1232](https://github.com/openai/openai-java/issues/1232)) ([65bd9e4](https://github.com/openai/openai-java/commit/65bd9e403f8e7f576bf7de904ba7237b6142368f))
+
+## [4.90.0](https://github.com/openai/openai-java/compare/v4.89.0...v4.90.0) (2026-10-22)
+
+
+### Features
+
+* **api:** add voice deletion ([#1263](https://github.com/openai/openai-java/issues/1263)) ([dcc7b18](https://github.com/openai/openai-java/commit/dcc7b18a3ed1228b9806dbaed9ce0426a4c023c7))
+
+
+### Performance Improvements
+
+* reuse Kotlin compiler classloaders for in-process builds ([#1266](https://github.com/openai/openai-java/issues/1266)) ([8e52b99](https://github.com/openai/openai-java/commit/8e52b99c2a8e2c5c367d317f34b0072e8e858fa2))
+
+
+### Chores
+
+* **api:** clarify service-account API key deletion ([#1265](https://github.com/openai/openai-java/issues/1265)) ([c73a262](https://github.com/openai/openai-java/commit/c73a2625992791f1f2ce41ef25fdea4f5db045a3))
+
+
+### Build System
+
+* isolate authenticator changes from model compilation ([#1264](https://github.com/openai/openai-java/issues/1264)) ([6ab4a33](https://github.com/openai/openai-java/commit/6ab4a33a3afa819aeb05eb215f57c7df1e758e1a))
+
+## [4.89.0](https://github.com/openai/openai-java/compare/v4.88.0...v4.89.0) (2026-10-21)
+
+
+### Features
+
+* add Vertex AI support for the Responses API ([#1256](https://github.com/openai/openai-java/issues/1256)) ([dc3546f](https://github.com/openai/openai-java/commit/dc3546faa12de4aded643c90666f8ca379e75e5b))
+
+
+### Chores
+
+* **api:** preserve environment creation idempotency ([#1260](https://github.com/openai/openai-java/issues/1260)) ([da2a49c](https://github.com/openai/openai-java/commit/da2a49cd4edd9629012581946b9162dc7b2068a6))
+* **api:** preserve Java compatibility helpers ([#1257](https://github.com/openai/openai-java/issues/1257)) ([954cee7](https://github.com/openai/openai-java/commit/954cee79ff30d407ab02430c1a32f4e72a0a2efd))
+* **api:** preserve Java model compatibility ([#1259](https://github.com/openai/openai-java/issues/1259)) ([da98b6b](https://github.com/openai/openai-java/commit/da98b6bc444df53f8d817dbd8c0b007f6e97075f))
+
+## [4.88.0](https://github.com/openai/openai-java/compare/v4.87.1...v4.88.0) (2026-10-21)
+
+
+### Features
+
+* **api:** add custom voice consent management ([#1252](https://github.com/openai/openai-java/issues/1252)) ([bdce13f](https://github.com/openai/openai-java/commit/bdce13f5e0c273758472335592f06ddee9c6807b))
+
+
+### Chores
+
+* **api:** maintain voice consent compatibility ([#1254](https://github.com/openai/openai-java/issues/1254)) ([fc17079](https://github.com/openai/openai-java/commit/fc1707968412255545338722b4862c36d11e2444))
+* **api:** preserve Java runtime and model contracts ([#1255](https://github.com/openai/openai-java/issues/1255)) ([5e993ab](https://github.com/openai/openai-java/commit/5e993ab6dcf913f10a0efdbabd554752a8ea6960))
+
+## [4.87.1](https://github.com/openai/openai-java/compare/v4.87.0...v4.87.1) (2026-10-20)
+
+
+### Bug Fixes
+
+* **auth:** recover after synchronous refresh startup failure ([#1246](https://github.com/openai/openai-java/issues/1246)) ([efe5b95](https://github.com/openai/openai-java/commit/efe5b95b0bece00ef33f17139c0b397bb28946d6))
+
+
+### Chores
+
+* **api:** clarify project API key update requirements ([#1244](https://github.com/openai/openai-java/issues/1244)) ([1e54d93](https://github.com/openai/openai-java/commit/1e54d93d6d1c68bbd8529b0327aa06bdea0abdb9))
+
+## [4.87.0](https://github.com/openai/openai-java/compare/v4.86.0...v4.87.0) (2026-10-20)
+
+
+### Features
+
+* **api:** add 30-minute cache-write usage counts ([#1233](https://github.com/openai/openai-java/issues/1233)) ([2f3608a](https://github.com/openai/openai-java/commit/2f3608a0282fd21e7e17644fdb2a25434c0caf27))
+* **api:** add compaction trigger IDs ([#1243](https://github.com/openai/openai-java/issues/1243)) ([623d448](https://github.com/openai/openai-java/commit/623d44830879212d06e0f93d709dbcef43fec540))
+* **api:** add complete JSON property access ([#1241](https://github.com/openai/openai-java/issues/1241)) ([98eacfb](https://github.com/openai/openai-java/commit/98eacfbff0ea959f36b0fdcdef39879972ed48c0))
+* **core:** add HTTP adapter headers and body accessors ([#1245](https://github.com/openai/openai-java/issues/1245)) ([04f464e](https://github.com/openai/openai-java/commit/04f464e58affd7066af228f72f276b2152c3d982))
+
+
+### Bug Fixes
+
+* **api:** accept canonical file batch discriminator ([#1224](https://github.com/openai/openai-java/issues/1224)) ([f886d7a](https://github.com/openai/openai-java/commit/f886d7a12fee9c3cedce9084dd692b9933a8f7ab))
+* **api:** accept compaction trigger payload fields ([#1226](https://github.com/openai/openai-java/issues/1226)) ([caa95e1](https://github.com/openai/openai-java/commit/caa95e12459e3cca6e85403dd3727f5eacd9a9d5))
+* **api:** close responses from void-returning calls ([#1242](https://github.com/openai/openai-java/issues/1242)) ([fc5b772](https://github.com/openai/openai-java/commit/fc5b772a597b32b4ef563820f72ea813a4a55b71))
+* complete WebSocket receives before closing failed transport ([#1240](https://github.com/openai/openai-java/issues/1240)) ([973fd4e](https://github.com/openai/openai-java/commit/973fd4e176ead42d46254b75213e8157ae496fb7))
+
+
+### Chores
+
+* restore generated budget-checker explanation ([#1235](https://github.com/openai/openai-java/issues/1235)) ([479972a](https://github.com/openai/openai-java/commit/479972a1ee2a7cd181f67f478c95aad9d1d1e261))
+
+
+### Documentation
+
+* checkpoint generated-code transition after initial merges ([#1238](https://github.com/openai/openai-java/issues/1238)) ([b79d85f](https://github.com/openai/openai-java/commit/b79d85f90c13c9cdc6d536b29704dfc50e8f9df8))
+* inventory Java custom patches and plan generated-code transition ([#1234](https://github.com/openai/openai-java/issues/1234)) ([1499ace](https://github.com/openai/openai-java/commit/1499ace53dda09c46af2feb693a876c7b6eed890))
+
 ## [4.86.0](https://github.com/openai/openai-java/compare/v4.85.0...v4.86.0) (2026-10-19)
 
 

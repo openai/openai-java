@@ -10,6 +10,7 @@ import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
+import com.openai.core.collectAllProperties
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
 import java.util.Objects
@@ -33,20 +34,30 @@ private constructor(
     ) : this(audioTokens, textTokens, mutableMapOf())
 
     /**
-     * The number of audio tokens used in the Response.
+     * The number of audio tokens used in the Response. Returns empty if the JSON property is
+     * missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun audioTokens(): Optional<Long> = audioTokens.getOptional("audio_tokens")
+    fun audioTokens(): java.util.Optional<Long> = audioTokens.getOptional("audio_tokens")
 
     /**
-     * The number of text tokens used in the Response.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun textTokens(): Optional<Long> = textTokens.getOptional("text_tokens")
+    fun audioTokensOrThrow(): Long = audioTokens.getRequired("audio_tokens")
+
+    /**
+     * The number of text tokens used in the Response. Returns empty if the JSON property is missing
+     * or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun textTokens(): java.util.Optional<Long> = textTokens.getOptional("text_tokens")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun textTokensOrThrow(): Long = textTokens.getRequired("text_tokens")
 
     /**
      * Returns the raw JSON value of [audioTokens].
@@ -67,10 +78,28 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "audio_tokens" to this.audioTokens,
+            "text_tokens" to this.textTokens,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 

@@ -117,7 +117,9 @@ class LiveForkConnectionTest {
                         socket.send(
                             """{"type":"session.started","event_id":"fork-ready","session":{"id":"new-fork"}}"""
                         )
-                        assertThat(read.get(8, TimeUnit.SECONDS).asSessionStarted().eventId())
+                        assertThat(
+                                read.get(8, TimeUnit.SECONDS).asSessionStarted().eventIdOrThrow()
+                            )
                             .isEqualTo("fork-ready")
                         // This is a fork event type: do not coerce via the primary union.
                         socket.send(
@@ -345,6 +347,9 @@ class LiveForkConnectionTest {
     @Test
     fun asyncForkCallbackCanBlockOnReadAndAnotherForkWithSingleThreadExecutor() {
         val executor = Executors.newSingleThreadExecutor()
+        val releaseCallbacks = CountDownLatch(1)
+        // Register thenApply before completion so the callback runs on the configured executor.
+        executor.submit { releaseCallbacks.await() }
         try {
             MockWebServer().use { server ->
                 val first = Peer()
@@ -366,6 +371,7 @@ class LiveForkConnectionTest {
                                 event
                             }
                         }
+                    releaseCallbacks.countDown()
                     assertThat(
                             mapper
                                 .readTree(first.messages.poll(8, TimeUnit.SECONDS))
@@ -388,11 +394,12 @@ class LiveForkConnectionTest {
                         .send(
                             """{"type":"session.closed","event_id":"closed","session":{},"reason":"client_request"}"""
                         )
-                    assertThat(result.get(8, TimeUnit.SECONDS).asSessionStarted().eventId())
+                    assertThat(result.get(8, TimeUnit.SECONDS).asSessionStarted().eventIdOrThrow())
                         .isEqualTo("ready")
                 }
             }
         } finally {
+            releaseCallbacks.countDown()
             executor.shutdownNow()
         }
     }

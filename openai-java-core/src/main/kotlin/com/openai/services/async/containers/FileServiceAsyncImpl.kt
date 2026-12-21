@@ -6,7 +6,6 @@ import com.openai.core.ClientOptions
 import com.openai.core.RequestOptions
 import com.openai.core.SecurityOptions
 import com.openai.core.checkRequired
-import com.openai.core.handlers.emptyHandler
 import com.openai.core.handlers.errorBodyHandler
 import com.openai.core.handlers.errorHandler
 import com.openai.core.handlers.jsonHandler
@@ -16,12 +15,14 @@ import com.openai.core.http.HttpResponse
 import com.openai.core.http.HttpResponse.Handler
 import com.openai.core.http.HttpResponseFor
 import com.openai.core.http.json
+import com.openai.core.http.mapMultipartResponse
 import com.openai.core.http.multipartFormData
 import com.openai.core.http.parseable
 import com.openai.core.prepareAsync
 import com.openai.models.containers.files.FileCreateParams
 import com.openai.models.containers.files.FileCreateResponse
 import com.openai.models.containers.files.FileDeleteParams
+import com.openai.models.containers.files.FileDeleteResponse
 import com.openai.models.containers.files.FileListPageAsync
 import com.openai.models.containers.files.FileListPageResponse
 import com.openai.models.containers.files.FileListParams
@@ -54,28 +55,40 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): CompletableFuture<FileCreateResponse> =
         // post /containers/{container_id}/files
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).mapMultipartResponse { it.parse() }
+        }
 
     override fun retrieve(
         params: FileRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<FileRetrieveResponse> =
         // get /containers/{container_id}/files/{file_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: FileListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<FileListPageAsync> =
         // get /containers/{container_id}/files
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: FileDeleteParams,
         requestOptions: RequestOptions,
-    ): CompletableFuture<Void?> =
+    ): CompletableFuture<FileDeleteResponse> =
         // delete /containers/{container_id}/files/{file_id}
-        withRawResponse().delete(params, requestOptions).thenAccept {}
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            // Keep parse and close upstream of the caller's cancellable future.
+            withRawResponse()
+                .delete(params, requestOptions)
+                .thenApply { it.parse() }
+                .thenApply { it }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         FileServiceAsync.WithRawResponse {
@@ -97,9 +110,15 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun content(): ContentServiceAsync.WithRawResponse = content
 
         private val createHandler: Handler<FileCreateResponse> =
-            jsonHandler<FileCreateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FileCreateResponse::class.javaObjectType)
 
         override fun create(
+            params: FileCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<FileCreateResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: FileCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<FileCreateResponse>> {
@@ -121,7 +140,7 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             return request
                 .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
-                .thenApply { response ->
+                .mapMultipartResponse(request) { response ->
                     errorHandler.handle(response).parseable {
                         response
                             .use { createHandler.handle(it) }
@@ -135,9 +154,15 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val retrieveHandler: Handler<FileRetrieveResponse> =
-            jsonHandler<FileRetrieveResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FileRetrieveResponse::class.javaObjectType)
 
         override fun retrieve(
+            params: FileRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<FileRetrieveResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: FileRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<FileRetrieveResponse>> {
@@ -177,9 +202,15 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
         }
 
         private val listHandler: Handler<FileListPageResponse> =
-            jsonHandler<FileListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FileListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: FileListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<FileListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: FileListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<FileListPageAsync>> {
@@ -221,12 +252,19 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
                 }
         }
 
-        private val deleteHandler: Handler<Void?> = emptyHandler()
+        private val deleteHandler: Handler<FileDeleteResponse> =
+            jsonHandler(clientOptions.jsonMapper, FileDeleteResponse::class.javaObjectType)
 
         override fun delete(
             params: FileDeleteParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponse> {
+        ): CompletableFuture<HttpResponseFor<FileDeleteResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
+            params: FileDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<FileDeleteResponse>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("fileId", params.fileId().getOrNull())
@@ -252,7 +290,13 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
                 .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
                 .thenApply { response ->
                     errorHandler.handle(response).parseable {
-                        response.use { deleteHandler.handle(it) }
+                        response
+                            .use { deleteHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
                     }
                 }
         }

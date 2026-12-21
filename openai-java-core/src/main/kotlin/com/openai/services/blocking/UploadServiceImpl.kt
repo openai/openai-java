@@ -46,15 +46,21 @@ class UploadServiceImpl internal constructor(private val clientOptions: ClientOp
 
     override fun create(params: UploadCreateParams, requestOptions: RequestOptions): Upload =
         // post /uploads
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun cancel(params: UploadCancelParams, requestOptions: RequestOptions): Upload =
         // post /uploads/{upload_id}/cancel
-        withRawResponse().cancel(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().cancel(params, requestOptions).parse()
+        }
 
     override fun complete(params: UploadCompleteParams, requestOptions: RequestOptions): Upload =
         // post /uploads/{upload_id}/complete
-        withRawResponse().complete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().complete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         UploadService.WithRawResponse {
@@ -76,9 +82,16 @@ class UploadServiceImpl internal constructor(private val clientOptions: ClientOp
         /** Use Uploads to upload large files in multiple parts. */
         override fun parts(): PartService.WithRawResponse = parts
 
-        private val createHandler: Handler<Upload> = jsonHandler<Upload>(clientOptions.jsonMapper)
+        private val createHandler: Handler<Upload> =
+            jsonHandler(clientOptions.jsonMapper, Upload::class.javaObjectType)
 
         override fun create(
+            params: UploadCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Upload> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: UploadCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Upload> {
@@ -107,9 +120,16 @@ class UploadServiceImpl internal constructor(private val clientOptions: ClientOp
             }
         }
 
-        private val cancelHandler: Handler<Upload> = jsonHandler<Upload>(clientOptions.jsonMapper)
+        private val cancelHandler: Handler<Upload> =
+            jsonHandler(clientOptions.jsonMapper, Upload::class.javaObjectType)
 
         override fun cancel(
+            params: UploadCancelParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Upload> =
+            requestOptions.observeCall(clientOptions) { cancelRaw(params, it) }
+
+        private fun cancelRaw(
             params: UploadCancelParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Upload> {
@@ -141,9 +161,16 @@ class UploadServiceImpl internal constructor(private val clientOptions: ClientOp
             }
         }
 
-        private val completeHandler: Handler<Upload> = jsonHandler<Upload>(clientOptions.jsonMapper)
+        private val completeHandler: Handler<Upload> =
+            jsonHandler(clientOptions.jsonMapper, Upload::class.javaObjectType)
 
         override fun complete(
+            params: UploadCompleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Upload> =
+            requestOptions.observeCall(clientOptions) { completeRaw(params, it) }
+
+        private fun completeRaw(
             params: UploadCompleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Upload> {

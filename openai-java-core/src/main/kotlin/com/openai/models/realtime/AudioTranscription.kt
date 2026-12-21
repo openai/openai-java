@@ -12,6 +12,7 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkKnown
+import com.openai.core.collectAllProperties
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -43,70 +44,109 @@ private constructor(
         languages: JsonField<List<String>> = JsonMissing.of(),
         @JsonProperty("model") @ExcludeMissing model: JsonField<Model> = JsonMissing.of(),
         @JsonProperty("prompt") @ExcludeMissing prompt: JsonField<String> = JsonMissing.of(),
-    ) : this(delay, keywords, language, languages, model, prompt, mutableMapOf())
+    ) : this(
+        delay,
+        keywords.map { it.toImmutable() },
+        language,
+        languages.map { it.toImmutable() },
+        model,
+        prompt,
+        mutableMapOf(),
+    )
 
     /**
      * Controls how long the model waits before emitting transcription text. Higher values can
      * improve transcription accuracy at the cost of latency. Only supported with
-     * `gpt-realtime-whisper` in GA Realtime sessions.
+     * `gpt-realtime-whisper` in GA Realtime sessions. Returns empty if the JSON property is missing
+     * or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun delay(): Optional<Delay> = delay.getOptional("delay")
+    fun delay(): java.util.Optional<Delay> = delay.getOptional("delay")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun delayOrThrow(): Delay = delay.getRequired("delay")
 
     /**
      * Words or phrases to guide transcription of the input audio. Supported by `gpt-transcribe` and
-     * `gpt-live-transcribe`.
+     * `gpt-live-transcribe`. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun keywords(): Optional<List<String>> = keywords.getOptional("keywords")
+    fun keywords(): java.util.Optional<List<String>> = keywords.getOptional("keywords")
 
     /**
-     * The language of the input audio. Supplying the input language in
-     * [ISO-639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) (e.g. `en`) format will
-     * improve accuracy and latency.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun language(): Optional<String> = language.getOptional("language")
+    fun keywordsOrThrow(): List<String> = keywords.getRequired("keywords")
+
+    /**
+     * An ISO-639-1 language code for models that accept a single hint. For `gpt-transcribe` and
+     * `gpt-live-transcribe`, use `languages` instead. Do not send both fields. Returns empty if the
+     * JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun language(): java.util.Optional<String> = language.getOptional("language")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun languageOrThrow(): String = language.getRequired("language")
 
     /**
      * Possible languages of the input audio, in
      * [ISO-639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) format. Supported by
-     * `gpt-transcribe` and `gpt-live-transcribe`.
+     * `gpt-transcribe` and `gpt-live-transcribe`. Returns empty if the JSON property is missing or
+     * null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun languages(): Optional<List<String>> = languages.getOptional("languages")
+    fun languages(): java.util.Optional<List<String>> = languages.getOptional("languages")
 
     /**
-     * The model to use for transcription. Current options are `whisper-1`, `gpt-transcribe`,
-     * `gpt-live-transcribe`, `gpt-4o-mini-transcribe`, `gpt-4o-mini-transcribe-2025-12-15`,
-     * `gpt-4o-transcribe`, `gpt-4o-transcribe-diarize`, and `gpt-realtime-whisper`. Use
-     * `gpt-4o-transcribe-diarize` when you need diarization with speaker labels.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun model(): Optional<Model> = model.getOptional("model")
+    fun languagesOrThrow(): List<String> = languages.getRequired("languages")
 
     /**
-     * An optional text to guide the model's style or continue a previous audio segment. For
-     * `whisper-1`, the
-     * [prompt is a list of keywords](https://developers.openai.com/api/docs/guides/speech-to-text#prompting).
-     * For `gpt-4o-transcribe` models (excluding `gpt-4o-transcribe-diarize`), the prompt is a free
-     * text string, for example "expect words related to technology". Prompt is not supported with
-     * `gpt-realtime-whisper` in GA Realtime sessions.
+     * Use `gpt-live-transcribe` for
+     * [live transcription](https://developers.openai.com/api/docs/guides/realtime-transcription).
+     * This model does not support voice activity detection (VAD). To update a transcription session
+     * over WebSocket, send `session.update` with `session.type` set to `transcription`. Set
+     * `session.audio.input.transcription` to the model and language configuration and
+     * `session.audio.input.turn_detection` to `null`. If you omit `turn_detection`, models that
+     * support VAD keep the current setting. Switching to `gpt-live-transcribe` disables VAD even
+     * when you omit the field. Use `gpt-transcribe` for committed audio over WebSocket. The legacy
+     * Whisper 1 and GPT-4o transcription models are scheduled to shut down on February 26, 2027.
+     * Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun prompt(): Optional<String> = prompt.getOptional("prompt")
+    fun model(): java.util.Optional<Model> = model.getOptional("model")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun modelOrThrow(): Model = model.getRequired("model")
+
+    /**
+     * Provide context about the recording, such as its topic or setting, for `gpt-live-transcribe`
+     * or `gpt-transcribe`. Use `keywords` for specific terms. The `gpt-realtime-whisper` model does
+     * not support prompts. For legacy `whisper-1` requests, supply a
+     * [list of keywords](https://developers.openai.com/api/docs/guides/speech-to-text#prompting).
+     * Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun prompt(): java.util.Optional<String> = prompt.getOptional("prompt")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun promptOrThrow(): String = prompt.getRequired("prompt")
 
     /**
      * Returns the raw JSON value of [delay].
@@ -155,10 +195,32 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "delay" to this.delay,
+            "keywords" to this.keywords,
+            "language" to this.language,
+            "languages" to this.languages,
+            "model" to this.model,
+            "prompt" to this.prompt,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -235,9 +297,8 @@ private constructor(
         }
 
         /**
-         * The language of the input audio. Supplying the input language in
-         * [ISO-639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) (e.g. `en`) format
-         * will improve accuracy and latency.
+         * An ISO-639-1 language code for models that accept a single hint. For `gpt-transcribe` and
+         * `gpt-live-transcribe`, use `languages` instead. Do not send both fields.
          */
         fun language(language: String) = language(JsonField.of(language))
 
@@ -280,10 +341,16 @@ private constructor(
         }
 
         /**
-         * The model to use for transcription. Current options are `whisper-1`, `gpt-transcribe`,
-         * `gpt-live-transcribe`, `gpt-4o-mini-transcribe`, `gpt-4o-mini-transcribe-2025-12-15`,
-         * `gpt-4o-transcribe`, `gpt-4o-transcribe-diarize`, and `gpt-realtime-whisper`. Use
-         * `gpt-4o-transcribe-diarize` when you need diarization with speaker labels.
+         * Use `gpt-live-transcribe` for
+         * [live transcription](https://developers.openai.com/api/docs/guides/realtime-transcription).
+         * This model does not support voice activity detection (VAD). To update a transcription
+         * session over WebSocket, send `session.update` with `session.type` set to `transcription`.
+         * Set `session.audio.input.transcription` to the model and language configuration and
+         * `session.audio.input.turn_detection` to `null`. If you omit `turn_detection`, models that
+         * support VAD keep the current setting. Switching to `gpt-live-transcribe` disables VAD
+         * even when you omit the field. Use `gpt-transcribe` for committed audio over WebSocket.
+         * The legacy Whisper 1 and GPT-4o transcription models are scheduled to shut down on
+         * February 26, 2027.
          */
         fun model(model: Model) = model(JsonField.of(model))
 
@@ -304,12 +371,11 @@ private constructor(
         fun model(value: String) = model(Model.of(value))
 
         /**
-         * An optional text to guide the model's style or continue a previous audio segment. For
-         * `whisper-1`, the
-         * [prompt is a list of keywords](https://developers.openai.com/api/docs/guides/speech-to-text#prompting).
-         * For `gpt-4o-transcribe` models (excluding `gpt-4o-transcribe-diarize`), the prompt is a
-         * free text string, for example "expect words related to technology". Prompt is not
-         * supported with `gpt-realtime-whisper` in GA Realtime sessions.
+         * Provide context about the recording, such as its topic or setting, for
+         * `gpt-live-transcribe` or `gpt-transcribe`. Use `keywords` for specific terms. The
+         * `gpt-realtime-whisper` model does not support prompts. For legacy `whisper-1` requests,
+         * supply a
+         * [list of keywords](https://developers.openai.com/api/docs/guides/speech-to-text#prompting).
          */
         fun prompt(prompt: String) = prompt(JsonField.of(prompt))
 
@@ -561,10 +627,15 @@ private constructor(
     }
 
     /**
-     * The model to use for transcription. Current options are `whisper-1`, `gpt-transcribe`,
-     * `gpt-live-transcribe`, `gpt-4o-mini-transcribe`, `gpt-4o-mini-transcribe-2025-12-15`,
-     * `gpt-4o-transcribe`, `gpt-4o-transcribe-diarize`, and `gpt-realtime-whisper`. Use
-     * `gpt-4o-transcribe-diarize` when you need diarization with speaker labels.
+     * Use `gpt-live-transcribe` for
+     * [live transcription](https://developers.openai.com/api/docs/guides/realtime-transcription).
+     * This model does not support voice activity detection (VAD). To update a transcription session
+     * over WebSocket, send `session.update` with `session.type` set to `transcription`. Set
+     * `session.audio.input.transcription` to the model and language configuration and
+     * `session.audio.input.turn_detection` to `null`. If you omit `turn_detection`, models that
+     * support VAD keep the current setting. Switching to `gpt-live-transcribe` disables VAD even
+     * when you omit the field. Use `gpt-transcribe` for committed audio over WebSocket. The legacy
+     * Whisper 1 and GPT-4o transcription models are scheduled to shut down on February 26, 2027.
      */
     class Model @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
@@ -580,20 +651,39 @@ private constructor(
 
         companion object {
 
-            @JvmField val WHISPER_1 = of("whisper-1")
+            @Deprecated(
+                "Announced shutdown date: 2027-02-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val WHISPER_1 = of("whisper-1")
 
             @JvmField val GPT_TRANSCRIBE = of("gpt-transcribe")
 
             @JvmField val GPT_LIVE_TRANSCRIBE = of("gpt-live-transcribe")
 
-            @JvmField val GPT_4O_MINI_TRANSCRIBE = of("gpt-4o-mini-transcribe")
+            @Deprecated(
+                "Announced shutdown date: 2027-02-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_4O_MINI_TRANSCRIBE = of("gpt-4o-mini-transcribe")
 
+            @Deprecated(
+                "Announced shutdown date: 2027-02-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             @JvmField
             val GPT_4O_MINI_TRANSCRIBE_2025_12_15 = of("gpt-4o-mini-transcribe-2025-12-15")
 
-            @JvmField val GPT_4O_TRANSCRIBE = of("gpt-4o-transcribe")
+            @Deprecated(
+                "Announced shutdown date: 2027-02-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_4O_TRANSCRIBE = of("gpt-4o-transcribe")
 
-            @JvmField val GPT_4O_TRANSCRIBE_DIARIZE = of("gpt-4o-transcribe-diarize")
+            @Deprecated(
+                "Announced shutdown date: 2027-02-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_4O_TRANSCRIBE_DIARIZE = of("gpt-4o-transcribe-diarize")
 
             @JvmField val GPT_REALTIME_WHISPER = of("gpt-realtime-whisper")
 
@@ -602,12 +692,27 @@ private constructor(
 
         /** An enum containing [Model]'s known values. */
         enum class Known {
+            @Deprecated(
+                "Announced shutdown date: 2027-02-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             WHISPER_1,
             GPT_TRANSCRIBE,
             GPT_LIVE_TRANSCRIBE,
+            @Deprecated(
+                "Announced shutdown date: 2027-02-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_MINI_TRANSCRIBE,
+            @Deprecated(
+                "Announced shutdown date: 2027-02-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_MINI_TRANSCRIBE_2025_12_15,
+            @Deprecated(
+                "Announced shutdown date: 2027-02-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_TRANSCRIBE,
+            @Deprecated(
+                "Announced shutdown date: 2027-02-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_TRANSCRIBE_DIARIZE,
             GPT_REALTIME_WHISPER,
         }
@@ -622,12 +727,27 @@ private constructor(
          * - It was constructed with an arbitrary value using the [of] method.
          */
         enum class Value {
+            @Deprecated(
+                "Announced shutdown date: 2027-02-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             WHISPER_1,
             GPT_TRANSCRIBE,
             GPT_LIVE_TRANSCRIBE,
+            @Deprecated(
+                "Announced shutdown date: 2027-02-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_MINI_TRANSCRIBE,
+            @Deprecated(
+                "Announced shutdown date: 2027-02-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_MINI_TRANSCRIBE_2025_12_15,
+            @Deprecated(
+                "Announced shutdown date: 2027-02-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_TRANSCRIBE,
+            @Deprecated(
+                "Announced shutdown date: 2027-02-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
             GPT_4O_TRANSCRIBE_DIARIZE,
             GPT_REALTIME_WHISPER,
             /** An enum member indicating that [Model] was instantiated with an unknown value. */

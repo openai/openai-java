@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test
 internal class RoleListResponseTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val roleListResponse =
             RoleListResponse.builder()
                 .id("id")
@@ -42,7 +42,7 @@ internal class RoleListResponseTest {
                 .updatedAt(0L)
                 .build()
 
-        assertThat(roleListResponse.id()).isEqualTo("id")
+        assertThat(roleListResponse.id()).contains("id")
         assertThat(roleListResponse.assignmentSources().getOrNull())
             .containsExactly(
                 RoleListResponse.AssignmentSource.builder()
@@ -65,44 +65,13 @@ internal class RoleListResponseTest {
                     .putAdditionalProperty("foo", JsonValue.from("bar"))
                     .build()
             )
-        assertThat(roleListResponse.name()).isEqualTo("name")
-        assertThat(roleListResponse.permissions()).containsExactly("string")
-        assertThat(roleListResponse.predefinedRole()).isEqualTo(true)
-        assertThat(roleListResponse.resourceType()).isEqualTo("resource_type")
+        assertThat(roleListResponse.name()).contains("name")
+        assertThat(roleListResponse.permissions().getOrNull()).containsExactly("string")
+        assertThat(roleListResponse.predefinedRole()).contains(true)
+        assertThat(roleListResponse.resourceType()).contains("resource_type")
         assertThat(roleListResponse.updatedAt()).contains(0L)
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val roleListResponse =
-            RoleListResponse.builder()
-                .id("id")
-                .addAssignmentSource(
-                    RoleListResponse.AssignmentSource.builder()
-                        .principalId("principal_id")
-                        .principalType("principal_type")
-                        .build()
-                )
-                .createdAt(0L)
-                .createdBy("created_by")
-                .createdByUserObj(
-                    RoleListResponse.CreatedByUserObj.builder()
-                        .putAdditionalProperty("foo", JsonValue.from("bar"))
-                        .build()
-                )
-                .description("description")
-                .metadata(
-                    RoleListResponse.Metadata.builder()
-                        .putAdditionalProperty("foo", JsonValue.from("bar"))
-                        .build()
-                )
-                .name("name")
-                .addPermission("string")
-                .predefinedRole(true)
-                .resourceType("resource_type")
-                .updatedAt(0L)
-                .build()
 
         val roundtrippedRoleListResponse =
             jsonMapper.readValue(

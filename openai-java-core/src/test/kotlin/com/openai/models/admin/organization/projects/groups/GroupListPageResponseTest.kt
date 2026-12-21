@@ -4,13 +4,14 @@ package com.openai.models.admin.organization.projects.groups
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class GroupListPageResponseTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val groupListPageResponse =
             GroupListPageResponse.builder()
                 .addData(
@@ -26,7 +27,7 @@ internal class GroupListPageResponseTest {
                 .next("next")
                 .build()
 
-        assertThat(groupListPageResponse.data())
+        assertThat(groupListPageResponse.data().getOrNull())
             .containsExactly(
                 ProjectGroup.builder()
                     .createdAt(0L)
@@ -36,27 +37,10 @@ internal class GroupListPageResponseTest {
                     .projectId("project_id")
                     .build()
             )
-        assertThat(groupListPageResponse.hasMore()).isEqualTo(true)
+        assertThat(groupListPageResponse.hasMore()).contains(true)
         assertThat(groupListPageResponse.next()).contains("next")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val groupListPageResponse =
-            GroupListPageResponse.builder()
-                .addData(
-                    ProjectGroup.builder()
-                        .createdAt(0L)
-                        .groupId("group_id")
-                        .groupName("group_name")
-                        .groupType(ProjectGroup.GroupType.GROUP)
-                        .projectId("project_id")
-                        .build()
-                )
-                .hasMore(true)
-                .next("next")
-                .build()
 
         val roundtrippedGroupListPageResponse =
             jsonMapper.readValue(

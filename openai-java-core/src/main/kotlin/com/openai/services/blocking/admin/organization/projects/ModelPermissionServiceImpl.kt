@@ -42,21 +42,27 @@ class ModelPermissionServiceImpl internal constructor(private val clientOptions:
         requestOptions: RequestOptions,
     ): ProjectModelPermissions =
         // get /organization/projects/{project_id}/model_permissions
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: ModelPermissionUpdateParams,
         requestOptions: RequestOptions,
     ): ProjectModelPermissions =
         // post /organization/projects/{project_id}/model_permissions
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: ModelPermissionDeleteParams,
         requestOptions: RequestOptions,
     ): ProjectModelPermissionsDeleted =
         // delete /organization/projects/{project_id}/model_permissions
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ModelPermissionService.WithRawResponse {
@@ -72,9 +78,15 @@ class ModelPermissionServiceImpl internal constructor(private val clientOptions:
             )
 
         private val retrieveHandler: Handler<ProjectModelPermissions> =
-            jsonHandler<ProjectModelPermissions>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectModelPermissions::class.javaObjectType)
 
         override fun retrieve(
+            params: ModelPermissionRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ProjectModelPermissions> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ModelPermissionRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ProjectModelPermissions> {
@@ -111,9 +123,15 @@ class ModelPermissionServiceImpl internal constructor(private val clientOptions:
         }
 
         private val updateHandler: Handler<ProjectModelPermissions> =
-            jsonHandler<ProjectModelPermissions>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectModelPermissions::class.javaObjectType)
 
         override fun update(
+            params: ModelPermissionUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ProjectModelPermissions> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: ModelPermissionUpdateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ProjectModelPermissions> {
@@ -151,9 +169,18 @@ class ModelPermissionServiceImpl internal constructor(private val clientOptions:
         }
 
         private val deleteHandler: Handler<ProjectModelPermissionsDeleted> =
-            jsonHandler<ProjectModelPermissionsDeleted>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                ProjectModelPermissionsDeleted::class.javaObjectType,
+            )
 
         override fun delete(
+            params: ModelPermissionDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ProjectModelPermissionsDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: ModelPermissionDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ProjectModelPermissionsDeleted> {

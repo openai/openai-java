@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseCodeInterpreterToolCallTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseCodeInterpreterToolCall =
             BetaResponseCodeInterpreterToolCall.builder()
                 .id("id")
@@ -26,9 +26,9 @@ internal class BetaResponseCodeInterpreterToolCallTest {
                 )
                 .build()
 
-        assertThat(betaResponseCodeInterpreterToolCall.id()).isEqualTo("id")
+        assertThat(betaResponseCodeInterpreterToolCall.id()).contains("id")
         assertThat(betaResponseCodeInterpreterToolCall.code()).contains("code")
-        assertThat(betaResponseCodeInterpreterToolCall.containerId()).isEqualTo("container_id")
+        assertThat(betaResponseCodeInterpreterToolCall.containerId()).contains("container_id")
         assertThat(betaResponseCodeInterpreterToolCall.outputs().getOrNull())
             .containsExactly(
                 BetaResponseCodeInterpreterToolCall.Output.ofLogs(
@@ -36,29 +36,13 @@ internal class BetaResponseCodeInterpreterToolCallTest {
                 )
             )
         assertThat(betaResponseCodeInterpreterToolCall.status())
-            .isEqualTo(BetaResponseCodeInterpreterToolCall.Status.IN_PROGRESS)
+            .contains(BetaResponseCodeInterpreterToolCall.Status.IN_PROGRESS)
         assertThat(betaResponseCodeInterpreterToolCall.agent())
             .contains(
                 BetaResponseCodeInterpreterToolCall.Agent.builder().agentName("agent_name").build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseCodeInterpreterToolCall =
-            BetaResponseCodeInterpreterToolCall.builder()
-                .id("id")
-                .code("code")
-                .containerId("container_id")
-                .addLogsOutput("logs")
-                .status(BetaResponseCodeInterpreterToolCall.Status.IN_PROGRESS)
-                .agent(
-                    BetaResponseCodeInterpreterToolCall.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .build()
 
         val roundtrippedBetaResponseCodeInterpreterToolCall =
             jsonMapper.readValue(

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseUsageTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseUsage =
             ResponseUsage.builder()
                 .inputTokens(0L)
@@ -18,6 +18,12 @@ internal class ResponseUsageTest {
                     ResponseUsage.InputTokensDetails.builder()
                         .cacheWriteTokens(0L)
                         .cachedTokens(0L)
+                        .cacheWriteTokensDetails(
+                            ResponseUsage.InputTokensDetails.CacheWriteTokensDetails.builder()
+                                .ttl12hTokens(0L)
+                                .ttl30mTokens(0L)
+                                .build()
+                        )
                         .build()
                 )
                 .outputTokens(0L)
@@ -27,38 +33,26 @@ internal class ResponseUsageTest {
                 .totalTokens(0L)
                 .build()
 
-        assertThat(responseUsage.inputTokens()).isEqualTo(0L)
+        assertThat(responseUsage.inputTokens()).contains(0L)
         assertThat(responseUsage.inputTokensDetails())
-            .isEqualTo(
+            .contains(
                 ResponseUsage.InputTokensDetails.builder()
                     .cacheWriteTokens(0L)
                     .cachedTokens(0L)
+                    .cacheWriteTokensDetails(
+                        ResponseUsage.InputTokensDetails.CacheWriteTokensDetails.builder()
+                            .ttl12hTokens(0L)
+                            .ttl30mTokens(0L)
+                            .build()
+                    )
                     .build()
             )
-        assertThat(responseUsage.outputTokens()).isEqualTo(0L)
+        assertThat(responseUsage.outputTokens()).contains(0L)
         assertThat(responseUsage.outputTokensDetails())
-            .isEqualTo(ResponseUsage.OutputTokensDetails.builder().reasoningTokens(0L).build())
-        assertThat(responseUsage.totalTokens()).isEqualTo(0L)
-    }
+            .contains(ResponseUsage.OutputTokensDetails.builder().reasoningTokens(0L).build())
+        assertThat(responseUsage.totalTokens()).contains(0L)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseUsage =
-            ResponseUsage.builder()
-                .inputTokens(0L)
-                .inputTokensDetails(
-                    ResponseUsage.InputTokensDetails.builder()
-                        .cacheWriteTokens(0L)
-                        .cachedTokens(0L)
-                        .build()
-                )
-                .outputTokens(0L)
-                .outputTokensDetails(
-                    ResponseUsage.OutputTokensDetails.builder().reasoningTokens(0L).build()
-                )
-                .totalTokens(0L)
-                .build()
 
         val roundtrippedResponseUsage =
             jsonMapper.readValue(

@@ -1098,7 +1098,7 @@ internal class BetaResponseStreamEventTest {
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
                                 .build()
                         )
-                        .model(BetaResponse.Model.GPT_6_ASTRA)
+                        .model(BetaResponse.Model.GPT_6_3_ASTRA)
                         .addOutput(
                             BetaResponseOutputMessage.builder()
                                 .id("id")
@@ -1165,6 +1165,19 @@ internal class BetaResponseStreamEventTest {
                         .background(true)
                         .completedAt(0.0)
                         .conversation(BetaResponse.Conversation.builder().id("id").build())
+                        .image(
+                            BetaResponse.Image.builder()
+                                .contextCompression(BetaResponse.Image.ContextCompression.ENABLED)
+                                .build()
+                        )
+                        .addInputTransformation(
+                            BetaResponse.InputTransformation.builder()
+                                .id("id")
+                                .reason(
+                                    BetaResponse.InputTransformation.Reason.ORGANIZATION_MISMATCH
+                                )
+                                .build()
+                        )
                         .maxOutputTokens(0L)
                         .maxToolCalls(0L)
                         .moderation(
@@ -1266,6 +1279,19 @@ internal class BetaResponseStreamEventTest {
                             BetaResponse.Reasoning.builder()
                                 .context(BetaResponse.Reasoning.Context.AUTO)
                                 .effort(BetaResponse.Reasoning.Effort.NONE)
+                                .experimental(
+                                    BetaResponse.Reasoning.Experimental.builder()
+                                        .persistent(
+                                            BetaResponse.Reasoning.Experimental.Persistent.builder()
+                                                .deadline(
+                                                    BetaResponse.Reasoning.Experimental.Persistent
+                                                        .Deadline
+                                                        ._24H
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+                                )
                                 .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                 .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                 .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -1280,6 +1306,44 @@ internal class BetaResponseStreamEventTest {
                                 .verbosity(BetaResponseTextConfig.Verbosity.LOW)
                                 .build()
                         )
+                        .toolUsage(
+                            BetaResponse.ToolUsage.builder()
+                                .imageGen(
+                                    BetaResponse.ToolUsage.ImageGen.builder()
+                                        .inputTokens(0L)
+                                        .inputTokensDetails(
+                                            BetaResponse.ToolUsage.ImageGen.InputTokensDetails
+                                                .builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokens(0L)
+                                        .totalTokens(0L)
+                                        .cachedTokens(0L)
+                                        .cachedTokensDetails(
+                                            BetaResponse.ToolUsage.ImageGen.CachedTokensDetails
+                                                .builder()
+                                                .cachedImageTokens(0L)
+                                                .cachedTextTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokensDetails(
+                                            BetaResponse.ToolUsage.ImageGen.OutputTokensDetails
+                                                .builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .build()
+                                )
+                                .webSearch(
+                                    BetaResponse.ToolUsage.WebSearch.builder()
+                                        .numRequests(0L)
+                                        .build()
+                                )
+                                .build()
+                        )
                         .topLogprobs(0L)
                         .truncation(BetaResponse.Truncation.AUTO)
                         .usage(
@@ -1289,6 +1353,14 @@ internal class BetaResponseStreamEventTest {
                                     BetaResponseUsage.InputTokensDetails.builder()
                                         .cacheWriteTokens(0L)
                                         .cachedTokens(0L)
+                                        .cacheWriteTokensDetails(
+                                            BetaResponseUsage.InputTokensDetails
+                                                .CacheWriteTokensDetails
+                                                .builder()
+                                                .ttl12hTokens(0L)
+                                                .ttl30mTokens(0L)
+                                                .build()
+                                        )
                                         .build()
                                 )
                                 .outputTokens(0L)
@@ -1419,7 +1491,7 @@ internal class BetaResponseStreamEventTest {
                                     .putAdditionalProperty("foo", JsonValue.from("string"))
                                     .build()
                             )
-                            .model(BetaResponse.Model.GPT_6_ASTRA)
+                            .model(BetaResponse.Model.GPT_6_3_ASTRA)
                             .addOutput(
                                 BetaResponseOutputMessage.builder()
                                     .id("id")
@@ -1487,6 +1559,22 @@ internal class BetaResponseStreamEventTest {
                             .background(true)
                             .completedAt(0.0)
                             .conversation(BetaResponse.Conversation.builder().id("id").build())
+                            .image(
+                                BetaResponse.Image.builder()
+                                    .contextCompression(
+                                        BetaResponse.Image.ContextCompression.ENABLED
+                                    )
+                                    .build()
+                            )
+                            .addInputTransformation(
+                                BetaResponse.InputTransformation.builder()
+                                    .id("id")
+                                    .reason(
+                                        BetaResponse.InputTransformation.Reason
+                                            .ORGANIZATION_MISMATCH
+                                    )
+                                    .build()
+                            )
                             .maxOutputTokens(0L)
                             .maxToolCalls(0L)
                             .moderation(
@@ -1594,6 +1682,21 @@ internal class BetaResponseStreamEventTest {
                                 BetaResponse.Reasoning.builder()
                                     .context(BetaResponse.Reasoning.Context.AUTO)
                                     .effort(BetaResponse.Reasoning.Effort.NONE)
+                                    .experimental(
+                                        BetaResponse.Reasoning.Experimental.builder()
+                                            .persistent(
+                                                BetaResponse.Reasoning.Experimental.Persistent
+                                                    .builder()
+                                                    .deadline(
+                                                        BetaResponse.Reasoning.Experimental
+                                                            .Persistent
+                                                            .Deadline
+                                                            ._24H
+                                                    )
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
                                     .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                     .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                     .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -1608,6 +1711,44 @@ internal class BetaResponseStreamEventTest {
                                     .verbosity(BetaResponseTextConfig.Verbosity.LOW)
                                     .build()
                             )
+                            .toolUsage(
+                                BetaResponse.ToolUsage.builder()
+                                    .imageGen(
+                                        BetaResponse.ToolUsage.ImageGen.builder()
+                                            .inputTokens(0L)
+                                            .inputTokensDetails(
+                                                BetaResponse.ToolUsage.ImageGen.InputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokens(0L)
+                                            .totalTokens(0L)
+                                            .cachedTokens(0L)
+                                            .cachedTokensDetails(
+                                                BetaResponse.ToolUsage.ImageGen.CachedTokensDetails
+                                                    .builder()
+                                                    .cachedImageTokens(0L)
+                                                    .cachedTextTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokensDetails(
+                                                BetaResponse.ToolUsage.ImageGen.OutputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
+                                    .webSearch(
+                                        BetaResponse.ToolUsage.WebSearch.builder()
+                                            .numRequests(0L)
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .topLogprobs(0L)
                             .truncation(BetaResponse.Truncation.AUTO)
                             .usage(
@@ -1617,6 +1758,14 @@ internal class BetaResponseStreamEventTest {
                                         BetaResponseUsage.InputTokensDetails.builder()
                                             .cacheWriteTokens(0L)
                                             .cachedTokens(0L)
+                                            .cacheWriteTokensDetails(
+                                                BetaResponseUsage.InputTokensDetails
+                                                    .CacheWriteTokensDetails
+                                                    .builder()
+                                                    .ttl12hTokens(0L)
+                                                    .ttl30mTokens(0L)
+                                                    .build()
+                                            )
                                             .build()
                                     )
                                     .outputTokens(0L)
@@ -2010,7 +2159,7 @@ internal class BetaResponseStreamEventTest {
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
                                 .build()
                         )
-                        .model(BetaResponse.Model.GPT_6_ASTRA)
+                        .model(BetaResponse.Model.GPT_6_3_ASTRA)
                         .addOutput(
                             BetaResponseOutputMessage.builder()
                                 .id("id")
@@ -2077,6 +2226,19 @@ internal class BetaResponseStreamEventTest {
                         .background(true)
                         .completedAt(0.0)
                         .conversation(BetaResponse.Conversation.builder().id("id").build())
+                        .image(
+                            BetaResponse.Image.builder()
+                                .contextCompression(BetaResponse.Image.ContextCompression.ENABLED)
+                                .build()
+                        )
+                        .addInputTransformation(
+                            BetaResponse.InputTransformation.builder()
+                                .id("id")
+                                .reason(
+                                    BetaResponse.InputTransformation.Reason.ORGANIZATION_MISMATCH
+                                )
+                                .build()
+                        )
                         .maxOutputTokens(0L)
                         .maxToolCalls(0L)
                         .moderation(
@@ -2178,6 +2340,19 @@ internal class BetaResponseStreamEventTest {
                             BetaResponse.Reasoning.builder()
                                 .context(BetaResponse.Reasoning.Context.AUTO)
                                 .effort(BetaResponse.Reasoning.Effort.NONE)
+                                .experimental(
+                                    BetaResponse.Reasoning.Experimental.builder()
+                                        .persistent(
+                                            BetaResponse.Reasoning.Experimental.Persistent.builder()
+                                                .deadline(
+                                                    BetaResponse.Reasoning.Experimental.Persistent
+                                                        .Deadline
+                                                        ._24H
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+                                )
                                 .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                 .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                 .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -2192,6 +2367,44 @@ internal class BetaResponseStreamEventTest {
                                 .verbosity(BetaResponseTextConfig.Verbosity.LOW)
                                 .build()
                         )
+                        .toolUsage(
+                            BetaResponse.ToolUsage.builder()
+                                .imageGen(
+                                    BetaResponse.ToolUsage.ImageGen.builder()
+                                        .inputTokens(0L)
+                                        .inputTokensDetails(
+                                            BetaResponse.ToolUsage.ImageGen.InputTokensDetails
+                                                .builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokens(0L)
+                                        .totalTokens(0L)
+                                        .cachedTokens(0L)
+                                        .cachedTokensDetails(
+                                            BetaResponse.ToolUsage.ImageGen.CachedTokensDetails
+                                                .builder()
+                                                .cachedImageTokens(0L)
+                                                .cachedTextTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokensDetails(
+                                            BetaResponse.ToolUsage.ImageGen.OutputTokensDetails
+                                                .builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .build()
+                                )
+                                .webSearch(
+                                    BetaResponse.ToolUsage.WebSearch.builder()
+                                        .numRequests(0L)
+                                        .build()
+                                )
+                                .build()
+                        )
                         .topLogprobs(0L)
                         .truncation(BetaResponse.Truncation.AUTO)
                         .usage(
@@ -2201,6 +2414,14 @@ internal class BetaResponseStreamEventTest {
                                     BetaResponseUsage.InputTokensDetails.builder()
                                         .cacheWriteTokens(0L)
                                         .cachedTokens(0L)
+                                        .cacheWriteTokensDetails(
+                                            BetaResponseUsage.InputTokensDetails
+                                                .CacheWriteTokensDetails
+                                                .builder()
+                                                .ttl12hTokens(0L)
+                                                .ttl30mTokens(0L)
+                                                .build()
+                                        )
                                         .build()
                                 )
                                 .outputTokens(0L)
@@ -2331,7 +2552,7 @@ internal class BetaResponseStreamEventTest {
                                     .putAdditionalProperty("foo", JsonValue.from("string"))
                                     .build()
                             )
-                            .model(BetaResponse.Model.GPT_6_ASTRA)
+                            .model(BetaResponse.Model.GPT_6_3_ASTRA)
                             .addOutput(
                                 BetaResponseOutputMessage.builder()
                                     .id("id")
@@ -2399,6 +2620,22 @@ internal class BetaResponseStreamEventTest {
                             .background(true)
                             .completedAt(0.0)
                             .conversation(BetaResponse.Conversation.builder().id("id").build())
+                            .image(
+                                BetaResponse.Image.builder()
+                                    .contextCompression(
+                                        BetaResponse.Image.ContextCompression.ENABLED
+                                    )
+                                    .build()
+                            )
+                            .addInputTransformation(
+                                BetaResponse.InputTransformation.builder()
+                                    .id("id")
+                                    .reason(
+                                        BetaResponse.InputTransformation.Reason
+                                            .ORGANIZATION_MISMATCH
+                                    )
+                                    .build()
+                            )
                             .maxOutputTokens(0L)
                             .maxToolCalls(0L)
                             .moderation(
@@ -2506,6 +2743,21 @@ internal class BetaResponseStreamEventTest {
                                 BetaResponse.Reasoning.builder()
                                     .context(BetaResponse.Reasoning.Context.AUTO)
                                     .effort(BetaResponse.Reasoning.Effort.NONE)
+                                    .experimental(
+                                        BetaResponse.Reasoning.Experimental.builder()
+                                            .persistent(
+                                                BetaResponse.Reasoning.Experimental.Persistent
+                                                    .builder()
+                                                    .deadline(
+                                                        BetaResponse.Reasoning.Experimental
+                                                            .Persistent
+                                                            .Deadline
+                                                            ._24H
+                                                    )
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
                                     .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                     .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                     .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -2520,6 +2772,44 @@ internal class BetaResponseStreamEventTest {
                                     .verbosity(BetaResponseTextConfig.Verbosity.LOW)
                                     .build()
                             )
+                            .toolUsage(
+                                BetaResponse.ToolUsage.builder()
+                                    .imageGen(
+                                        BetaResponse.ToolUsage.ImageGen.builder()
+                                            .inputTokens(0L)
+                                            .inputTokensDetails(
+                                                BetaResponse.ToolUsage.ImageGen.InputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokens(0L)
+                                            .totalTokens(0L)
+                                            .cachedTokens(0L)
+                                            .cachedTokensDetails(
+                                                BetaResponse.ToolUsage.ImageGen.CachedTokensDetails
+                                                    .builder()
+                                                    .cachedImageTokens(0L)
+                                                    .cachedTextTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokensDetails(
+                                                BetaResponse.ToolUsage.ImageGen.OutputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
+                                    .webSearch(
+                                        BetaResponse.ToolUsage.WebSearch.builder()
+                                            .numRequests(0L)
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .topLogprobs(0L)
                             .truncation(BetaResponse.Truncation.AUTO)
                             .usage(
@@ -2529,6 +2819,14 @@ internal class BetaResponseStreamEventTest {
                                         BetaResponseUsage.InputTokensDetails.builder()
                                             .cacheWriteTokens(0L)
                                             .cachedTokens(0L)
+                                            .cacheWriteTokensDetails(
+                                                BetaResponseUsage.InputTokensDetails
+                                                    .CacheWriteTokensDetails
+                                                    .builder()
+                                                    .ttl12hTokens(0L)
+                                                    .ttl30mTokens(0L)
+                                                    .build()
+                                            )
                                             .build()
                                     )
                                     .outputTokens(0L)
@@ -3809,7 +4107,7 @@ internal class BetaResponseStreamEventTest {
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
                                 .build()
                         )
-                        .model(BetaResponse.Model.GPT_6_ASTRA)
+                        .model(BetaResponse.Model.GPT_6_3_ASTRA)
                         .addOutput(
                             BetaResponseOutputMessage.builder()
                                 .id("id")
@@ -3876,6 +4174,19 @@ internal class BetaResponseStreamEventTest {
                         .background(true)
                         .completedAt(0.0)
                         .conversation(BetaResponse.Conversation.builder().id("id").build())
+                        .image(
+                            BetaResponse.Image.builder()
+                                .contextCompression(BetaResponse.Image.ContextCompression.ENABLED)
+                                .build()
+                        )
+                        .addInputTransformation(
+                            BetaResponse.InputTransformation.builder()
+                                .id("id")
+                                .reason(
+                                    BetaResponse.InputTransformation.Reason.ORGANIZATION_MISMATCH
+                                )
+                                .build()
+                        )
                         .maxOutputTokens(0L)
                         .maxToolCalls(0L)
                         .moderation(
@@ -3977,6 +4288,19 @@ internal class BetaResponseStreamEventTest {
                             BetaResponse.Reasoning.builder()
                                 .context(BetaResponse.Reasoning.Context.AUTO)
                                 .effort(BetaResponse.Reasoning.Effort.NONE)
+                                .experimental(
+                                    BetaResponse.Reasoning.Experimental.builder()
+                                        .persistent(
+                                            BetaResponse.Reasoning.Experimental.Persistent.builder()
+                                                .deadline(
+                                                    BetaResponse.Reasoning.Experimental.Persistent
+                                                        .Deadline
+                                                        ._24H
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+                                )
                                 .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                 .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                 .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -3991,6 +4315,44 @@ internal class BetaResponseStreamEventTest {
                                 .verbosity(BetaResponseTextConfig.Verbosity.LOW)
                                 .build()
                         )
+                        .toolUsage(
+                            BetaResponse.ToolUsage.builder()
+                                .imageGen(
+                                    BetaResponse.ToolUsage.ImageGen.builder()
+                                        .inputTokens(0L)
+                                        .inputTokensDetails(
+                                            BetaResponse.ToolUsage.ImageGen.InputTokensDetails
+                                                .builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokens(0L)
+                                        .totalTokens(0L)
+                                        .cachedTokens(0L)
+                                        .cachedTokensDetails(
+                                            BetaResponse.ToolUsage.ImageGen.CachedTokensDetails
+                                                .builder()
+                                                .cachedImageTokens(0L)
+                                                .cachedTextTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokensDetails(
+                                            BetaResponse.ToolUsage.ImageGen.OutputTokensDetails
+                                                .builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .build()
+                                )
+                                .webSearch(
+                                    BetaResponse.ToolUsage.WebSearch.builder()
+                                        .numRequests(0L)
+                                        .build()
+                                )
+                                .build()
+                        )
                         .topLogprobs(0L)
                         .truncation(BetaResponse.Truncation.AUTO)
                         .usage(
@@ -4000,6 +4362,14 @@ internal class BetaResponseStreamEventTest {
                                     BetaResponseUsage.InputTokensDetails.builder()
                                         .cacheWriteTokens(0L)
                                         .cachedTokens(0L)
+                                        .cacheWriteTokensDetails(
+                                            BetaResponseUsage.InputTokensDetails
+                                                .CacheWriteTokensDetails
+                                                .builder()
+                                                .ttl12hTokens(0L)
+                                                .ttl30mTokens(0L)
+                                                .build()
+                                        )
                                         .build()
                                 )
                                 .outputTokens(0L)
@@ -4131,7 +4501,7 @@ internal class BetaResponseStreamEventTest {
                                     .putAdditionalProperty("foo", JsonValue.from("string"))
                                     .build()
                             )
-                            .model(BetaResponse.Model.GPT_6_ASTRA)
+                            .model(BetaResponse.Model.GPT_6_3_ASTRA)
                             .addOutput(
                                 BetaResponseOutputMessage.builder()
                                     .id("id")
@@ -4199,6 +4569,22 @@ internal class BetaResponseStreamEventTest {
                             .background(true)
                             .completedAt(0.0)
                             .conversation(BetaResponse.Conversation.builder().id("id").build())
+                            .image(
+                                BetaResponse.Image.builder()
+                                    .contextCompression(
+                                        BetaResponse.Image.ContextCompression.ENABLED
+                                    )
+                                    .build()
+                            )
+                            .addInputTransformation(
+                                BetaResponse.InputTransformation.builder()
+                                    .id("id")
+                                    .reason(
+                                        BetaResponse.InputTransformation.Reason
+                                            .ORGANIZATION_MISMATCH
+                                    )
+                                    .build()
+                            )
                             .maxOutputTokens(0L)
                             .maxToolCalls(0L)
                             .moderation(
@@ -4306,6 +4692,21 @@ internal class BetaResponseStreamEventTest {
                                 BetaResponse.Reasoning.builder()
                                     .context(BetaResponse.Reasoning.Context.AUTO)
                                     .effort(BetaResponse.Reasoning.Effort.NONE)
+                                    .experimental(
+                                        BetaResponse.Reasoning.Experimental.builder()
+                                            .persistent(
+                                                BetaResponse.Reasoning.Experimental.Persistent
+                                                    .builder()
+                                                    .deadline(
+                                                        BetaResponse.Reasoning.Experimental
+                                                            .Persistent
+                                                            .Deadline
+                                                            ._24H
+                                                    )
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
                                     .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                     .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                     .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -4320,6 +4721,44 @@ internal class BetaResponseStreamEventTest {
                                     .verbosity(BetaResponseTextConfig.Verbosity.LOW)
                                     .build()
                             )
+                            .toolUsage(
+                                BetaResponse.ToolUsage.builder()
+                                    .imageGen(
+                                        BetaResponse.ToolUsage.ImageGen.builder()
+                                            .inputTokens(0L)
+                                            .inputTokensDetails(
+                                                BetaResponse.ToolUsage.ImageGen.InputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokens(0L)
+                                            .totalTokens(0L)
+                                            .cachedTokens(0L)
+                                            .cachedTokensDetails(
+                                                BetaResponse.ToolUsage.ImageGen.CachedTokensDetails
+                                                    .builder()
+                                                    .cachedImageTokens(0L)
+                                                    .cachedTextTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokensDetails(
+                                                BetaResponse.ToolUsage.ImageGen.OutputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
+                                    .webSearch(
+                                        BetaResponse.ToolUsage.WebSearch.builder()
+                                            .numRequests(0L)
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .topLogprobs(0L)
                             .truncation(BetaResponse.Truncation.AUTO)
                             .usage(
@@ -4329,6 +4768,14 @@ internal class BetaResponseStreamEventTest {
                                         BetaResponseUsage.InputTokensDetails.builder()
                                             .cacheWriteTokens(0L)
                                             .cachedTokens(0L)
+                                            .cacheWriteTokensDetails(
+                                                BetaResponseUsage.InputTokensDetails
+                                                    .CacheWriteTokensDetails
+                                                    .builder()
+                                                    .ttl12hTokens(0L)
+                                                    .ttl30mTokens(0L)
+                                                    .build()
+                                            )
                                             .build()
                                     )
                                     .outputTokens(0L)
@@ -4406,7 +4853,7 @@ internal class BetaResponseStreamEventTest {
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
                                 .build()
                         )
-                        .model(BetaResponse.Model.GPT_6_ASTRA)
+                        .model(BetaResponse.Model.GPT_6_3_ASTRA)
                         .addOutput(
                             BetaResponseOutputMessage.builder()
                                 .id("id")
@@ -4473,6 +4920,19 @@ internal class BetaResponseStreamEventTest {
                         .background(true)
                         .completedAt(0.0)
                         .conversation(BetaResponse.Conversation.builder().id("id").build())
+                        .image(
+                            BetaResponse.Image.builder()
+                                .contextCompression(BetaResponse.Image.ContextCompression.ENABLED)
+                                .build()
+                        )
+                        .addInputTransformation(
+                            BetaResponse.InputTransformation.builder()
+                                .id("id")
+                                .reason(
+                                    BetaResponse.InputTransformation.Reason.ORGANIZATION_MISMATCH
+                                )
+                                .build()
+                        )
                         .maxOutputTokens(0L)
                         .maxToolCalls(0L)
                         .moderation(
@@ -4574,6 +5034,19 @@ internal class BetaResponseStreamEventTest {
                             BetaResponse.Reasoning.builder()
                                 .context(BetaResponse.Reasoning.Context.AUTO)
                                 .effort(BetaResponse.Reasoning.Effort.NONE)
+                                .experimental(
+                                    BetaResponse.Reasoning.Experimental.builder()
+                                        .persistent(
+                                            BetaResponse.Reasoning.Experimental.Persistent.builder()
+                                                .deadline(
+                                                    BetaResponse.Reasoning.Experimental.Persistent
+                                                        .Deadline
+                                                        ._24H
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+                                )
                                 .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                 .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                 .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -4588,6 +5061,44 @@ internal class BetaResponseStreamEventTest {
                                 .verbosity(BetaResponseTextConfig.Verbosity.LOW)
                                 .build()
                         )
+                        .toolUsage(
+                            BetaResponse.ToolUsage.builder()
+                                .imageGen(
+                                    BetaResponse.ToolUsage.ImageGen.builder()
+                                        .inputTokens(0L)
+                                        .inputTokensDetails(
+                                            BetaResponse.ToolUsage.ImageGen.InputTokensDetails
+                                                .builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokens(0L)
+                                        .totalTokens(0L)
+                                        .cachedTokens(0L)
+                                        .cachedTokensDetails(
+                                            BetaResponse.ToolUsage.ImageGen.CachedTokensDetails
+                                                .builder()
+                                                .cachedImageTokens(0L)
+                                                .cachedTextTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokensDetails(
+                                            BetaResponse.ToolUsage.ImageGen.OutputTokensDetails
+                                                .builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .build()
+                                )
+                                .webSearch(
+                                    BetaResponse.ToolUsage.WebSearch.builder()
+                                        .numRequests(0L)
+                                        .build()
+                                )
+                                .build()
+                        )
                         .topLogprobs(0L)
                         .truncation(BetaResponse.Truncation.AUTO)
                         .usage(
@@ -4597,6 +5108,14 @@ internal class BetaResponseStreamEventTest {
                                     BetaResponseUsage.InputTokensDetails.builder()
                                         .cacheWriteTokens(0L)
                                         .cachedTokens(0L)
+                                        .cacheWriteTokensDetails(
+                                            BetaResponseUsage.InputTokensDetails
+                                                .CacheWriteTokensDetails
+                                                .builder()
+                                                .ttl12hTokens(0L)
+                                                .ttl30mTokens(0L)
+                                                .build()
+                                        )
                                         .build()
                                 )
                                 .outputTokens(0L)
@@ -4727,7 +5246,7 @@ internal class BetaResponseStreamEventTest {
                                     .putAdditionalProperty("foo", JsonValue.from("string"))
                                     .build()
                             )
-                            .model(BetaResponse.Model.GPT_6_ASTRA)
+                            .model(BetaResponse.Model.GPT_6_3_ASTRA)
                             .addOutput(
                                 BetaResponseOutputMessage.builder()
                                     .id("id")
@@ -4795,6 +5314,22 @@ internal class BetaResponseStreamEventTest {
                             .background(true)
                             .completedAt(0.0)
                             .conversation(BetaResponse.Conversation.builder().id("id").build())
+                            .image(
+                                BetaResponse.Image.builder()
+                                    .contextCompression(
+                                        BetaResponse.Image.ContextCompression.ENABLED
+                                    )
+                                    .build()
+                            )
+                            .addInputTransformation(
+                                BetaResponse.InputTransformation.builder()
+                                    .id("id")
+                                    .reason(
+                                        BetaResponse.InputTransformation.Reason
+                                            .ORGANIZATION_MISMATCH
+                                    )
+                                    .build()
+                            )
                             .maxOutputTokens(0L)
                             .maxToolCalls(0L)
                             .moderation(
@@ -4902,6 +5437,21 @@ internal class BetaResponseStreamEventTest {
                                 BetaResponse.Reasoning.builder()
                                     .context(BetaResponse.Reasoning.Context.AUTO)
                                     .effort(BetaResponse.Reasoning.Effort.NONE)
+                                    .experimental(
+                                        BetaResponse.Reasoning.Experimental.builder()
+                                            .persistent(
+                                                BetaResponse.Reasoning.Experimental.Persistent
+                                                    .builder()
+                                                    .deadline(
+                                                        BetaResponse.Reasoning.Experimental
+                                                            .Persistent
+                                                            .Deadline
+                                                            ._24H
+                                                    )
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
                                     .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                     .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                     .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -4916,6 +5466,44 @@ internal class BetaResponseStreamEventTest {
                                     .verbosity(BetaResponseTextConfig.Verbosity.LOW)
                                     .build()
                             )
+                            .toolUsage(
+                                BetaResponse.ToolUsage.builder()
+                                    .imageGen(
+                                        BetaResponse.ToolUsage.ImageGen.builder()
+                                            .inputTokens(0L)
+                                            .inputTokensDetails(
+                                                BetaResponse.ToolUsage.ImageGen.InputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokens(0L)
+                                            .totalTokens(0L)
+                                            .cachedTokens(0L)
+                                            .cachedTokensDetails(
+                                                BetaResponse.ToolUsage.ImageGen.CachedTokensDetails
+                                                    .builder()
+                                                    .cachedImageTokens(0L)
+                                                    .cachedTextTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokensDetails(
+                                                BetaResponse.ToolUsage.ImageGen.OutputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
+                                    .webSearch(
+                                        BetaResponse.ToolUsage.WebSearch.builder()
+                                            .numRequests(0L)
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .topLogprobs(0L)
                             .truncation(BetaResponse.Truncation.AUTO)
                             .usage(
@@ -4925,6 +5513,14 @@ internal class BetaResponseStreamEventTest {
                                         BetaResponseUsage.InputTokensDetails.builder()
                                             .cacheWriteTokens(0L)
                                             .cachedTokens(0L)
+                                            .cacheWriteTokensDetails(
+                                                BetaResponseUsage.InputTokensDetails
+                                                    .CacheWriteTokensDetails
+                                                    .builder()
+                                                    .ttl12hTokens(0L)
+                                                    .ttl30mTokens(0L)
+                                                    .build()
+                                            )
                                             .build()
                                     )
                                     .outputTokens(0L)
@@ -5000,7 +5596,7 @@ internal class BetaResponseStreamEventTest {
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
                                 .build()
                         )
-                        .model(BetaResponse.Model.GPT_6_ASTRA)
+                        .model(BetaResponse.Model.GPT_6_3_ASTRA)
                         .addOutput(
                             BetaResponseOutputMessage.builder()
                                 .id("id")
@@ -5067,6 +5663,19 @@ internal class BetaResponseStreamEventTest {
                         .background(true)
                         .completedAt(0.0)
                         .conversation(BetaResponse.Conversation.builder().id("id").build())
+                        .image(
+                            BetaResponse.Image.builder()
+                                .contextCompression(BetaResponse.Image.ContextCompression.ENABLED)
+                                .build()
+                        )
+                        .addInputTransformation(
+                            BetaResponse.InputTransformation.builder()
+                                .id("id")
+                                .reason(
+                                    BetaResponse.InputTransformation.Reason.ORGANIZATION_MISMATCH
+                                )
+                                .build()
+                        )
                         .maxOutputTokens(0L)
                         .maxToolCalls(0L)
                         .moderation(
@@ -5168,6 +5777,19 @@ internal class BetaResponseStreamEventTest {
                             BetaResponse.Reasoning.builder()
                                 .context(BetaResponse.Reasoning.Context.AUTO)
                                 .effort(BetaResponse.Reasoning.Effort.NONE)
+                                .experimental(
+                                    BetaResponse.Reasoning.Experimental.builder()
+                                        .persistent(
+                                            BetaResponse.Reasoning.Experimental.Persistent.builder()
+                                                .deadline(
+                                                    BetaResponse.Reasoning.Experimental.Persistent
+                                                        .Deadline
+                                                        ._24H
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+                                )
                                 .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                 .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                 .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -5182,6 +5804,44 @@ internal class BetaResponseStreamEventTest {
                                 .verbosity(BetaResponseTextConfig.Verbosity.LOW)
                                 .build()
                         )
+                        .toolUsage(
+                            BetaResponse.ToolUsage.builder()
+                                .imageGen(
+                                    BetaResponse.ToolUsage.ImageGen.builder()
+                                        .inputTokens(0L)
+                                        .inputTokensDetails(
+                                            BetaResponse.ToolUsage.ImageGen.InputTokensDetails
+                                                .builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokens(0L)
+                                        .totalTokens(0L)
+                                        .cachedTokens(0L)
+                                        .cachedTokensDetails(
+                                            BetaResponse.ToolUsage.ImageGen.CachedTokensDetails
+                                                .builder()
+                                                .cachedImageTokens(0L)
+                                                .cachedTextTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokensDetails(
+                                            BetaResponse.ToolUsage.ImageGen.OutputTokensDetails
+                                                .builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .build()
+                                )
+                                .webSearch(
+                                    BetaResponse.ToolUsage.WebSearch.builder()
+                                        .numRequests(0L)
+                                        .build()
+                                )
+                                .build()
+                        )
                         .topLogprobs(0L)
                         .truncation(BetaResponse.Truncation.AUTO)
                         .usage(
@@ -5191,6 +5851,14 @@ internal class BetaResponseStreamEventTest {
                                     BetaResponseUsage.InputTokensDetails.builder()
                                         .cacheWriteTokens(0L)
                                         .cachedTokens(0L)
+                                        .cacheWriteTokensDetails(
+                                            BetaResponseUsage.InputTokensDetails
+                                                .CacheWriteTokensDetails
+                                                .builder()
+                                                .ttl12hTokens(0L)
+                                                .ttl30mTokens(0L)
+                                                .build()
+                                        )
                                         .build()
                                 )
                                 .outputTokens(0L)
@@ -5322,7 +5990,7 @@ internal class BetaResponseStreamEventTest {
                                     .putAdditionalProperty("foo", JsonValue.from("string"))
                                     .build()
                             )
-                            .model(BetaResponse.Model.GPT_6_ASTRA)
+                            .model(BetaResponse.Model.GPT_6_3_ASTRA)
                             .addOutput(
                                 BetaResponseOutputMessage.builder()
                                     .id("id")
@@ -5390,6 +6058,22 @@ internal class BetaResponseStreamEventTest {
                             .background(true)
                             .completedAt(0.0)
                             .conversation(BetaResponse.Conversation.builder().id("id").build())
+                            .image(
+                                BetaResponse.Image.builder()
+                                    .contextCompression(
+                                        BetaResponse.Image.ContextCompression.ENABLED
+                                    )
+                                    .build()
+                            )
+                            .addInputTransformation(
+                                BetaResponse.InputTransformation.builder()
+                                    .id("id")
+                                    .reason(
+                                        BetaResponse.InputTransformation.Reason
+                                            .ORGANIZATION_MISMATCH
+                                    )
+                                    .build()
+                            )
                             .maxOutputTokens(0L)
                             .maxToolCalls(0L)
                             .moderation(
@@ -5497,6 +6181,21 @@ internal class BetaResponseStreamEventTest {
                                 BetaResponse.Reasoning.builder()
                                     .context(BetaResponse.Reasoning.Context.AUTO)
                                     .effort(BetaResponse.Reasoning.Effort.NONE)
+                                    .experimental(
+                                        BetaResponse.Reasoning.Experimental.builder()
+                                            .persistent(
+                                                BetaResponse.Reasoning.Experimental.Persistent
+                                                    .builder()
+                                                    .deadline(
+                                                        BetaResponse.Reasoning.Experimental
+                                                            .Persistent
+                                                            .Deadline
+                                                            ._24H
+                                                    )
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
                                     .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                     .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                     .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -5511,6 +6210,44 @@ internal class BetaResponseStreamEventTest {
                                     .verbosity(BetaResponseTextConfig.Verbosity.LOW)
                                     .build()
                             )
+                            .toolUsage(
+                                BetaResponse.ToolUsage.builder()
+                                    .imageGen(
+                                        BetaResponse.ToolUsage.ImageGen.builder()
+                                            .inputTokens(0L)
+                                            .inputTokensDetails(
+                                                BetaResponse.ToolUsage.ImageGen.InputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokens(0L)
+                                            .totalTokens(0L)
+                                            .cachedTokens(0L)
+                                            .cachedTokensDetails(
+                                                BetaResponse.ToolUsage.ImageGen.CachedTokensDetails
+                                                    .builder()
+                                                    .cachedImageTokens(0L)
+                                                    .cachedTextTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokensDetails(
+                                                BetaResponse.ToolUsage.ImageGen.OutputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
+                                    .webSearch(
+                                        BetaResponse.ToolUsage.WebSearch.builder()
+                                            .numRequests(0L)
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .topLogprobs(0L)
                             .truncation(BetaResponse.Truncation.AUTO)
                             .usage(
@@ -5520,6 +6257,14 @@ internal class BetaResponseStreamEventTest {
                                         BetaResponseUsage.InputTokensDetails.builder()
                                             .cacheWriteTokens(0L)
                                             .cachedTokens(0L)
+                                            .cacheWriteTokensDetails(
+                                                BetaResponseUsage.InputTokensDetails
+                                                    .CacheWriteTokensDetails
+                                                    .builder()
+                                                    .ttl12hTokens(0L)
+                                                    .ttl30mTokens(0L)
+                                                    .build()
+                                            )
                                             .build()
                                     )
                                     .outputTokens(0L)
@@ -8810,7 +9555,7 @@ internal class BetaResponseStreamEventTest {
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
                                 .build()
                         )
-                        .model(BetaResponse.Model.GPT_6_ASTRA)
+                        .model(BetaResponse.Model.GPT_6_3_ASTRA)
                         .addOutput(
                             BetaResponseOutputMessage.builder()
                                 .id("id")
@@ -8877,6 +9622,19 @@ internal class BetaResponseStreamEventTest {
                         .background(true)
                         .completedAt(0.0)
                         .conversation(BetaResponse.Conversation.builder().id("id").build())
+                        .image(
+                            BetaResponse.Image.builder()
+                                .contextCompression(BetaResponse.Image.ContextCompression.ENABLED)
+                                .build()
+                        )
+                        .addInputTransformation(
+                            BetaResponse.InputTransformation.builder()
+                                .id("id")
+                                .reason(
+                                    BetaResponse.InputTransformation.Reason.ORGANIZATION_MISMATCH
+                                )
+                                .build()
+                        )
                         .maxOutputTokens(0L)
                         .maxToolCalls(0L)
                         .moderation(
@@ -8978,6 +9736,19 @@ internal class BetaResponseStreamEventTest {
                             BetaResponse.Reasoning.builder()
                                 .context(BetaResponse.Reasoning.Context.AUTO)
                                 .effort(BetaResponse.Reasoning.Effort.NONE)
+                                .experimental(
+                                    BetaResponse.Reasoning.Experimental.builder()
+                                        .persistent(
+                                            BetaResponse.Reasoning.Experimental.Persistent.builder()
+                                                .deadline(
+                                                    BetaResponse.Reasoning.Experimental.Persistent
+                                                        .Deadline
+                                                        ._24H
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+                                )
                                 .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                 .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                 .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -8992,6 +9763,44 @@ internal class BetaResponseStreamEventTest {
                                 .verbosity(BetaResponseTextConfig.Verbosity.LOW)
                                 .build()
                         )
+                        .toolUsage(
+                            BetaResponse.ToolUsage.builder()
+                                .imageGen(
+                                    BetaResponse.ToolUsage.ImageGen.builder()
+                                        .inputTokens(0L)
+                                        .inputTokensDetails(
+                                            BetaResponse.ToolUsage.ImageGen.InputTokensDetails
+                                                .builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokens(0L)
+                                        .totalTokens(0L)
+                                        .cachedTokens(0L)
+                                        .cachedTokensDetails(
+                                            BetaResponse.ToolUsage.ImageGen.CachedTokensDetails
+                                                .builder()
+                                                .cachedImageTokens(0L)
+                                                .cachedTextTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokensDetails(
+                                            BetaResponse.ToolUsage.ImageGen.OutputTokensDetails
+                                                .builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .build()
+                                )
+                                .webSearch(
+                                    BetaResponse.ToolUsage.WebSearch.builder()
+                                        .numRequests(0L)
+                                        .build()
+                                )
+                                .build()
+                        )
                         .topLogprobs(0L)
                         .truncation(BetaResponse.Truncation.AUTO)
                         .usage(
@@ -9001,6 +9810,14 @@ internal class BetaResponseStreamEventTest {
                                     BetaResponseUsage.InputTokensDetails.builder()
                                         .cacheWriteTokens(0L)
                                         .cachedTokens(0L)
+                                        .cacheWriteTokensDetails(
+                                            BetaResponseUsage.InputTokensDetails
+                                                .CacheWriteTokensDetails
+                                                .builder()
+                                                .ttl12hTokens(0L)
+                                                .ttl30mTokens(0L)
+                                                .build()
+                                        )
                                         .build()
                                 )
                                 .outputTokens(0L)
@@ -9131,7 +9948,7 @@ internal class BetaResponseStreamEventTest {
                                     .putAdditionalProperty("foo", JsonValue.from("string"))
                                     .build()
                             )
-                            .model(BetaResponse.Model.GPT_6_ASTRA)
+                            .model(BetaResponse.Model.GPT_6_3_ASTRA)
                             .addOutput(
                                 BetaResponseOutputMessage.builder()
                                     .id("id")
@@ -9199,6 +10016,22 @@ internal class BetaResponseStreamEventTest {
                             .background(true)
                             .completedAt(0.0)
                             .conversation(BetaResponse.Conversation.builder().id("id").build())
+                            .image(
+                                BetaResponse.Image.builder()
+                                    .contextCompression(
+                                        BetaResponse.Image.ContextCompression.ENABLED
+                                    )
+                                    .build()
+                            )
+                            .addInputTransformation(
+                                BetaResponse.InputTransformation.builder()
+                                    .id("id")
+                                    .reason(
+                                        BetaResponse.InputTransformation.Reason
+                                            .ORGANIZATION_MISMATCH
+                                    )
+                                    .build()
+                            )
                             .maxOutputTokens(0L)
                             .maxToolCalls(0L)
                             .moderation(
@@ -9306,6 +10139,21 @@ internal class BetaResponseStreamEventTest {
                                 BetaResponse.Reasoning.builder()
                                     .context(BetaResponse.Reasoning.Context.AUTO)
                                     .effort(BetaResponse.Reasoning.Effort.NONE)
+                                    .experimental(
+                                        BetaResponse.Reasoning.Experimental.builder()
+                                            .persistent(
+                                                BetaResponse.Reasoning.Experimental.Persistent
+                                                    .builder()
+                                                    .deadline(
+                                                        BetaResponse.Reasoning.Experimental
+                                                            .Persistent
+                                                            .Deadline
+                                                            ._24H
+                                                    )
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
                                     .generateSummary(BetaResponse.Reasoning.GenerateSummary.AUTO)
                                     .mode(BetaResponse.Reasoning.Mode.STANDARD)
                                     .summary(BetaResponse.Reasoning.Summary.AUTO)
@@ -9320,6 +10168,44 @@ internal class BetaResponseStreamEventTest {
                                     .verbosity(BetaResponseTextConfig.Verbosity.LOW)
                                     .build()
                             )
+                            .toolUsage(
+                                BetaResponse.ToolUsage.builder()
+                                    .imageGen(
+                                        BetaResponse.ToolUsage.ImageGen.builder()
+                                            .inputTokens(0L)
+                                            .inputTokensDetails(
+                                                BetaResponse.ToolUsage.ImageGen.InputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokens(0L)
+                                            .totalTokens(0L)
+                                            .cachedTokens(0L)
+                                            .cachedTokensDetails(
+                                                BetaResponse.ToolUsage.ImageGen.CachedTokensDetails
+                                                    .builder()
+                                                    .cachedImageTokens(0L)
+                                                    .cachedTextTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokensDetails(
+                                                BetaResponse.ToolUsage.ImageGen.OutputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
+                                    .webSearch(
+                                        BetaResponse.ToolUsage.WebSearch.builder()
+                                            .numRequests(0L)
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .topLogprobs(0L)
                             .truncation(BetaResponse.Truncation.AUTO)
                             .usage(
@@ -9329,6 +10215,14 @@ internal class BetaResponseStreamEventTest {
                                         BetaResponseUsage.InputTokensDetails.builder()
                                             .cacheWriteTokens(0L)
                                             .cachedTokens(0L)
+                                            .cacheWriteTokensDetails(
+                                                BetaResponseUsage.InputTokensDetails
+                                                    .CacheWriteTokensDetails
+                                                    .builder()
+                                                    .ttl12hTokens(0L)
+                                                    .ttl30mTokens(0L)
+                                                    .build()
+                                            )
                                             .build()
                                     )
                                     .outputTokens(0L)

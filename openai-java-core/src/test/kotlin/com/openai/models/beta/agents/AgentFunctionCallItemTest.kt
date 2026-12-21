@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class AgentFunctionCallItemTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val agentFunctionCallItem =
             AgentFunctionCallItem.builder()
                 .id("id")
@@ -22,27 +22,15 @@ internal class AgentFunctionCallItemTest {
                 .turnId("turn_id")
                 .build()
 
-        assertThat(agentFunctionCallItem.id()).isEqualTo("id")
+        assertThat(agentFunctionCallItem.id()).contains("id")
         assertThat(agentFunctionCallItem._arguments())
             .isEqualTo(JsonValue.from(mapOf<String, Any>()))
-        assertThat(agentFunctionCallItem.callId()).isEqualTo("call_id")
-        assertThat(agentFunctionCallItem.name()).isEqualTo("name")
-        assertThat(agentFunctionCallItem.status()).isEqualTo(AgentFunctionCallStatus.IN_PROGRESS)
-        assertThat(agentFunctionCallItem.turnId()).isEqualTo("turn_id")
-    }
+        assertThat(agentFunctionCallItem.callId()).contains("call_id")
+        assertThat(agentFunctionCallItem.name()).contains("name")
+        assertThat(agentFunctionCallItem.status()).contains(AgentFunctionCallStatus.IN_PROGRESS)
+        assertThat(agentFunctionCallItem.turnId()).contains("turn_id")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val agentFunctionCallItem =
-            AgentFunctionCallItem.builder()
-                .id("id")
-                .arguments(JsonValue.from(mapOf<String, Any>()))
-                .callId("call_id")
-                .name("name")
-                .status(AgentFunctionCallStatus.IN_PROGRESS)
-                .turnId("turn_id")
-                .build()
 
         val roundtrippedAgentFunctionCallItem =
             jsonMapper.readValue(

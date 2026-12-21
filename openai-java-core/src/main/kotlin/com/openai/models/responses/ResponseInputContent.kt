@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -26,6 +25,8 @@ private constructor(
     private val inputText: ResponseInputText? = null,
     private val inputImage: ResponseInputImage? = null,
     private val inputFile: ResponseInputFile? = null,
+    private val returnedInputAudio: ResponseReturnedInputAudio? = null,
+    private val inputVideoReference: ResponseReturnedVideoReference? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -41,11 +42,23 @@ private constructor(
     /** A file input to the model. */
     fun inputFile(): Optional<ResponseInputFile> = Optional.ofNullable(inputFile)
 
+    /** An audio input to the model. */
+    fun returnedInputAudio(): Optional<ResponseReturnedInputAudio> =
+        Optional.ofNullable(returnedInputAudio)
+
+    /** A stored video reference with its resolved execution mode and source ID. */
+    fun inputVideoReference(): Optional<ResponseReturnedVideoReference> =
+        Optional.ofNullable(inputVideoReference)
+
     fun isInputText(): Boolean = inputText != null
 
     fun isInputImage(): Boolean = inputImage != null
 
     fun isInputFile(): Boolean = inputFile != null
+
+    fun isReturnedInputAudio(): Boolean = returnedInputAudio != null
+
+    fun isInputVideoReference(): Boolean = inputVideoReference != null
 
     /** A text input to the model. */
     fun asInputText(): ResponseInputText = inputText.getOrThrow("inputText")
@@ -58,6 +71,14 @@ private constructor(
 
     /** A file input to the model. */
     fun asInputFile(): ResponseInputFile = inputFile.getOrThrow("inputFile")
+
+    /** An audio input to the model. */
+    fun asReturnedInputAudio(): ResponseReturnedInputAudio =
+        returnedInputAudio.getOrThrow("returnedInputAudio")
+
+    /** A stored video reference with its resolved execution mode and source ID. */
+    fun asInputVideoReference(): ResponseReturnedVideoReference =
+        inputVideoReference.getOrThrow("inputVideoReference")
 
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -95,6 +116,8 @@ private constructor(
             inputText != null -> visitor.visitInputText(inputText)
             inputImage != null -> visitor.visitInputImage(inputImage)
             inputFile != null -> visitor.visitInputFile(inputFile)
+            returnedInputAudio != null -> visitor.visitReturnedInputAudio(returnedInputAudio)
+            inputVideoReference != null -> visitor.visitInputVideoReference(inputVideoReference)
             else -> visitor.unknown(_json)
         }
 
@@ -113,21 +136,14 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitInputText(inputText: ResponseInputText) {
-                    inputText.validate()
-                }
-
-                override fun visitInputImage(inputImage: ResponseInputImage) {
-                    inputImage.validate()
-                }
-
-                override fun visitInputFile(inputFile: ResponseInputFile) {
-                    inputFile.validate()
-                }
-            }
-        )
+        when {
+            inputText != null -> inputText.validate()
+            inputImage != null -> inputImage.validate()
+            inputFile != null -> inputFile.validate()
+            returnedInputAudio != null -> returnedInputAudio.validate()
+            inputVideoReference != null -> inputVideoReference.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ResponseInputContent")
+        }
         validated = true
     }
 
@@ -146,17 +162,14 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitInputText(inputText: ResponseInputText) = inputText.validity()
-
-                override fun visitInputImage(inputImage: ResponseInputImage) = inputImage.validity()
-
-                override fun visitInputFile(inputFile: ResponseInputFile) = inputFile.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            inputText != null -> inputText.validity()
+            inputImage != null -> inputImage.validity()
+            inputFile != null -> inputFile.validity()
+            returnedInputAudio != null -> returnedInputAudio.validity()
+            inputVideoReference != null -> inputVideoReference.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -166,16 +179,37 @@ private constructor(
         return other is ResponseInputContent &&
             inputText == other.inputText &&
             inputImage == other.inputImage &&
-            inputFile == other.inputFile
+            inputFile == other.inputFile &&
+            returnedInputAudio == other.returnedInputAudio &&
+            inputVideoReference == other.inputVideoReference &&
+            (inputText != null ||
+                inputImage != null ||
+                inputFile != null ||
+                returnedInputAudio != null ||
+                inputVideoReference != null ||
+                _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(inputText, inputImage, inputFile)
+    override fun hashCode(): Int =
+        if (
+            inputText == null &&
+                inputImage == null &&
+                inputFile == null &&
+                returnedInputAudio == null &&
+                inputVideoReference == null
+        )
+            Objects.hash(_json)
+        else Objects.hash(inputText, inputImage, inputFile, returnedInputAudio, inputVideoReference)
 
     override fun toString(): String =
         when {
             inputText != null -> "ResponseInputContent{inputText=$inputText}"
             inputImage != null -> "ResponseInputContent{inputImage=$inputImage}"
             inputFile != null -> "ResponseInputContent{inputFile=$inputFile}"
+            returnedInputAudio != null ->
+                "ResponseInputContent{returnedInputAudio=$returnedInputAudio}"
+            inputVideoReference != null ->
+                "ResponseInputContent{inputVideoReference=$inputVideoReference}"
             _json != null -> "ResponseInputContent{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid ResponseInputContent")
         }
@@ -197,6 +231,16 @@ private constructor(
         /** A file input to the model. */
         @JvmStatic
         fun ofInputFile(inputFile: ResponseInputFile) = ResponseInputContent(inputFile = inputFile)
+
+        /** An audio input to the model. */
+        @JvmStatic
+        fun ofReturnedInputAudio(returnedInputAudio: ResponseReturnedInputAudio) =
+            ResponseInputContent(returnedInputAudio = returnedInputAudio)
+
+        /** A stored video reference with its resolved execution mode and source ID. */
+        @JvmStatic
+        fun ofInputVideoReference(inputVideoReference: ResponseReturnedVideoReference) =
+            ResponseInputContent(inputVideoReference = inputVideoReference)
     }
 
     /**
@@ -206,16 +250,24 @@ private constructor(
     interface Visitor<out T> {
 
         /** A text input to the model. */
-        fun visitInputText(inputText: ResponseInputText): T
+        fun visitInputText(inputText: ResponseInputText): T = unknown(JsonValue.from(inputText))
 
         /**
          * An image input to the model. Learn about
          * [image inputs](https://developers.openai.com/api/docs/guides/images-vision).
          */
-        fun visitInputImage(inputImage: ResponseInputImage): T
+        fun visitInputImage(inputImage: ResponseInputImage): T = unknown(JsonValue.from(inputImage))
 
         /** A file input to the model. */
-        fun visitInputFile(inputFile: ResponseInputFile): T
+        fun visitInputFile(inputFile: ResponseInputFile): T = unknown(JsonValue.from(inputFile))
+
+        /** An audio input to the model. */
+        fun visitReturnedInputAudio(returnedInputAudio: ResponseReturnedInputAudio): T =
+            unknown(JsonValue.from(returnedInputAudio))
+
+        /** A stored video reference with its resolved execution mode and source ID. */
+        fun visitInputVideoReference(inputVideoReference: ResponseReturnedVideoReference): T =
+            unknown(JsonValue.from(inputVideoReference))
 
         /**
          * Maps an unknown variant of [ResponseInputContent] to a value of type [T].
@@ -224,6 +276,8 @@ private constructor(
          * deserialized from data that doesn't match any known variant. For example, if the SDK is
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -241,19 +295,32 @@ private constructor(
 
             when (type) {
                 "input_text" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseInputText>())?.let {
+                    return tryDeserialize(node, ResponseInputText::class.javaObjectType)?.let {
                         ResponseInputContent(inputText = it, _json = json)
                     } ?: ResponseInputContent(_json = json)
                 }
                 "input_image" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseInputImage>())?.let {
+                    return tryDeserialize(node, ResponseInputImage::class.javaObjectType)?.let {
                         ResponseInputContent(inputImage = it, _json = json)
                     } ?: ResponseInputContent(_json = json)
                 }
                 "input_file" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseInputFile>())?.let {
+                    return tryDeserialize(node, ResponseInputFile::class.javaObjectType)?.let {
                         ResponseInputContent(inputFile = it, _json = json)
                     } ?: ResponseInputContent(_json = json)
+                }
+                "input_audio" -> {
+                    return tryDeserialize(node, ResponseReturnedInputAudio::class.javaObjectType)
+                        ?.let { ResponseInputContent(returnedInputAudio = it, _json = json) }
+                        ?: ResponseInputContent(_json = json)
+                }
+                "input_video_reference" -> {
+                    return tryDeserialize(
+                            node,
+                            ResponseReturnedVideoReference::class.javaObjectType,
+                        )
+                        ?.let { ResponseInputContent(inputVideoReference = it, _json = json) }
+                        ?: ResponseInputContent(_json = json)
                 }
             }
 
@@ -272,6 +339,9 @@ private constructor(
                 value.inputText != null -> generator.writeObject(value.inputText)
                 value.inputImage != null -> generator.writeObject(value.inputImage)
                 value.inputFile != null -> generator.writeObject(value.inputFile)
+                value.returnedInputAudio != null -> generator.writeObject(value.returnedInputAudio)
+                value.inputVideoReference != null ->
+                    generator.writeObject(value.inputVideoReference)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid ResponseInputContent")
             }

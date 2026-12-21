@@ -25,10 +25,7 @@ interface MessageServiceAsync {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): MessageServiceAsync
 
-    /**
-     * Get the messages in a stored chat completion. Only Chat Completions that have been created
-     * with the `store` parameter set to `true` will be returned.
-     */
+    /** Get the messages in a stored chat completion. */
     fun list(completionId: String): CompletableFuture<MessageListPageAsync> =
         list(completionId, MessageListParams.none())
 

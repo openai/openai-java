@@ -2,6 +2,7 @@
 
 package com.openai.models.live
 
+import com.openai.models.decisions.DecisionChoiceOption
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -12,7 +13,7 @@ internal class LiveCreateParamsTest {
         LiveCreateParams.builder()
             .session(
                 MediaSessionConfig.builder()
-                    .model(MediaSessionConfig.Model.GPT_LIVE_1)
+                    .model(MediaSessionConfig.Model.GPT_LIVE_1_1)
                     .audio(
                         MediaSessionConfig.Audio.builder()
                             .output(
@@ -32,7 +33,8 @@ internal class LiveCreateParamsTest {
                             )
                             .build()
                     )
-                    .delegation(ClientDelegation.builder().build())
+                    .delegation(ClientDelegation.builder().acknowledgementDelayMs(0L).build())
+                    .idleTimeoutS(5L)
                     .addInput(
                         InitialItem.Developer.builder()
                             .addContent(
@@ -47,14 +49,22 @@ internal class LiveCreateParamsTest {
                             .build()
                     )
                     .instructions("instructions")
+                    .safetyIdentifier("safety_identifier")
+                    .speechEagerness(SpeechEagerness.LOW)
                     .store(true)
                     .addTrigger(
                         DecisionTrigger.builder()
                             .decisions(
                                 DecisionTrigger.Decisions.builder()
                                     .addQuestion(
-                                        DecisionTrigger.Decisions.Question.Predicate.builder()
-                                            .instructions("instructions")
+                                        DecisionQuestion.Choice.builder()
+                                            .addChoice(
+                                                DecisionChoiceOption.builder()
+                                                    .value("string")
+                                                    .description("description")
+                                                    .build()
+                                            )
+                                            .instructions("string")
                                             .name("name")
                                             .build()
                                     )
@@ -63,6 +73,7 @@ internal class LiveCreateParamsTest {
                             .eventType(DecisionTrigger.EventType.SESSION_INPUT_TRANSCRIPT_DELTA)
                             .build()
                     )
+                    .wakePolicy(MediaSessionConfig.WakePolicy.builder().vadThreshold(0.0).build())
                     .build()
             )
             .transport(LiveCreateParams.Transport.builder().sdp("x").build())
@@ -75,7 +86,7 @@ internal class LiveCreateParamsTest {
             LiveCreateParams.builder()
                 .session(
                     MediaSessionConfig.builder()
-                        .model(MediaSessionConfig.Model.GPT_LIVE_1)
+                        .model(MediaSessionConfig.Model.GPT_LIVE_1_1)
                         .audio(
                             MediaSessionConfig.Audio.builder()
                                 .output(
@@ -95,7 +106,8 @@ internal class LiveCreateParamsTest {
                                 )
                                 .build()
                         )
-                        .delegation(ClientDelegation.builder().build())
+                        .delegation(ClientDelegation.builder().acknowledgementDelayMs(0L).build())
+                        .idleTimeoutS(5L)
                         .addInput(
                             InitialItem.Developer.builder()
                                 .addContent(
@@ -110,14 +122,22 @@ internal class LiveCreateParamsTest {
                                 .build()
                         )
                         .instructions("instructions")
+                        .safetyIdentifier("safety_identifier")
+                        .speechEagerness(SpeechEagerness.LOW)
                         .store(true)
                         .addTrigger(
                             DecisionTrigger.builder()
                                 .decisions(
                                     DecisionTrigger.Decisions.builder()
                                         .addQuestion(
-                                            DecisionTrigger.Decisions.Question.Predicate.builder()
-                                                .instructions("instructions")
+                                            DecisionQuestion.Choice.builder()
+                                                .addChoice(
+                                                    DecisionChoiceOption.builder()
+                                                        .value("string")
+                                                        .description("description")
+                                                        .build()
+                                                )
+                                                .instructions("string")
                                                 .name("name")
                                                 .build()
                                         )
@@ -126,6 +146,9 @@ internal class LiveCreateParamsTest {
                                 .eventType(DecisionTrigger.EventType.SESSION_INPUT_TRANSCRIPT_DELTA)
                                 .build()
                         )
+                        .wakePolicy(
+                            MediaSessionConfig.WakePolicy.builder().vadThreshold(0.0).build()
+                        )
                         .build()
                 )
                 .transport(LiveCreateParams.Transport.builder().sdp("x").build())
@@ -133,10 +156,10 @@ internal class LiveCreateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.session())
+        assertThat(body.sessionOrThrow())
             .isEqualTo(
                 MediaSessionConfig.builder()
-                    .model(MediaSessionConfig.Model.GPT_LIVE_1)
+                    .model(MediaSessionConfig.Model.GPT_LIVE_1_1)
                     .audio(
                         MediaSessionConfig.Audio.builder()
                             .output(
@@ -156,7 +179,8 @@ internal class LiveCreateParamsTest {
                             )
                             .build()
                     )
-                    .delegation(ClientDelegation.builder().build())
+                    .delegation(ClientDelegation.builder().acknowledgementDelayMs(0L).build())
+                    .idleTimeoutS(5L)
                     .addInput(
                         InitialItem.Developer.builder()
                             .addContent(
@@ -171,14 +195,22 @@ internal class LiveCreateParamsTest {
                             .build()
                     )
                     .instructions("instructions")
+                    .safetyIdentifier("safety_identifier")
+                    .speechEagerness(SpeechEagerness.LOW)
                     .store(true)
                     .addTrigger(
                         DecisionTrigger.builder()
                             .decisions(
                                 DecisionTrigger.Decisions.builder()
                                     .addQuestion(
-                                        DecisionTrigger.Decisions.Question.Predicate.builder()
-                                            .instructions("instructions")
+                                        DecisionQuestion.Choice.builder()
+                                            .addChoice(
+                                                DecisionChoiceOption.builder()
+                                                    .value("string")
+                                                    .description("description")
+                                                    .build()
+                                            )
+                                            .instructions("string")
                                             .name("name")
                                             .build()
                                     )
@@ -187,9 +219,10 @@ internal class LiveCreateParamsTest {
                             .eventType(DecisionTrigger.EventType.SESSION_INPUT_TRANSCRIPT_DELTA)
                             .build()
                     )
+                    .wakePolicy(MediaSessionConfig.WakePolicy.builder().vadThreshold(0.0).build())
                     .build()
             )
-        assertThat(body.transport())
+        assertThat(body.transportOrThrow())
             .isEqualTo(LiveCreateParams.Transport.builder().sdp("x").build())
     }
 
@@ -198,18 +231,20 @@ internal class LiveCreateParamsTest {
         val params =
             LiveCreateParams.builder()
                 .session(
-                    MediaSessionConfig.builder().model(MediaSessionConfig.Model.GPT_LIVE_1).build()
+                    MediaSessionConfig.builder()
+                        .model(MediaSessionConfig.Model.GPT_LIVE_1_1)
+                        .build()
                 )
                 .transport(LiveCreateParams.Transport.builder().sdp("x").build())
                 .build()
 
         val body = params._body()
 
-        assertThat(body.session())
+        assertThat(body.sessionOrThrow())
             .isEqualTo(
-                MediaSessionConfig.builder().model(MediaSessionConfig.Model.GPT_LIVE_1).build()
+                MediaSessionConfig.builder().model(MediaSessionConfig.Model.GPT_LIVE_1_1).build()
             )
-        assertThat(body.transport())
+        assertThat(body.transportOrThrow())
             .isEqualTo(LiveCreateParams.Transport.builder().sdp("x").build())
     }
 }

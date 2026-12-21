@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class AzureExternalStorageProviderTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val azureExternalStorageProvider =
             AzureExternalStorageProvider.builder()
                 .accountName("account_name")
@@ -21,26 +21,14 @@ internal class AzureExternalStorageProviderTest {
                 .tenantId("tenant_id")
                 .build()
 
-        assertThat(azureExternalStorageProvider.accountName()).isEqualTo("account_name")
-        assertThat(azureExternalStorageProvider.container()).isEqualTo("container")
-        assertThat(azureExternalStorageProvider.region()).isEqualTo("region")
-        assertThat(azureExternalStorageProvider.resourceGroup()).isEqualTo("resource_group")
-        assertThat(azureExternalStorageProvider.subscriptionId()).isEqualTo("subscription_id")
-        assertThat(azureExternalStorageProvider.tenantId()).isEqualTo("tenant_id")
-    }
+        assertThat(azureExternalStorageProvider.accountName()).contains("account_name")
+        assertThat(azureExternalStorageProvider.container()).contains("container")
+        assertThat(azureExternalStorageProvider.region()).contains("region")
+        assertThat(azureExternalStorageProvider.resourceGroup()).contains("resource_group")
+        assertThat(azureExternalStorageProvider.subscriptionId()).contains("subscription_id")
+        assertThat(azureExternalStorageProvider.tenantId()).contains("tenant_id")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val azureExternalStorageProvider =
-            AzureExternalStorageProvider.builder()
-                .accountName("account_name")
-                .container("container")
-                .region("region")
-                .resourceGroup("resource_group")
-                .subscriptionId("subscription_id")
-                .tenantId("tenant_id")
-                .build()
 
         val roundtrippedAzureExternalStorageProvider =
             jsonMapper.readValue(

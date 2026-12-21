@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseComputerToolCallOutputItemTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseComputerToolCallOutputItem =
             BetaResponseComputerToolCallOutputItem.builder()
                 .id("id")
@@ -38,17 +38,17 @@ internal class BetaResponseComputerToolCallOutputItemTest {
                 .createdBy("created_by")
                 .build()
 
-        assertThat(betaResponseComputerToolCallOutputItem.id()).isEqualTo("id")
-        assertThat(betaResponseComputerToolCallOutputItem.callId()).isEqualTo("call_id")
+        assertThat(betaResponseComputerToolCallOutputItem.id()).contains("id")
+        assertThat(betaResponseComputerToolCallOutputItem.callId()).contains("call_id")
         assertThat(betaResponseComputerToolCallOutputItem.output())
-            .isEqualTo(
+            .contains(
                 BetaResponseComputerToolCallOutputScreenshot.builder()
                     .fileId("file_id")
                     .imageUrl("https://example.com")
                     .build()
             )
         assertThat(betaResponseComputerToolCallOutputItem.status())
-            .isEqualTo(BetaResponseComputerToolCallOutputItem.Status.COMPLETED)
+            .contains(BetaResponseComputerToolCallOutputItem.Status.COMPLETED)
         assertThat(betaResponseComputerToolCallOutputItem.acknowledgedSafetyChecks().getOrNull())
             .containsExactly(
                 BetaResponseComputerToolCallOutputItem.AcknowledgedSafetyCheck.builder()
@@ -64,36 +64,8 @@ internal class BetaResponseComputerToolCallOutputItemTest {
                     .build()
             )
         assertThat(betaResponseComputerToolCallOutputItem.createdBy()).contains("created_by")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseComputerToolCallOutputItem =
-            BetaResponseComputerToolCallOutputItem.builder()
-                .id("id")
-                .callId("call_id")
-                .output(
-                    BetaResponseComputerToolCallOutputScreenshot.builder()
-                        .fileId("file_id")
-                        .imageUrl("https://example.com")
-                        .build()
-                )
-                .status(BetaResponseComputerToolCallOutputItem.Status.COMPLETED)
-                .addAcknowledgedSafetyCheck(
-                    BetaResponseComputerToolCallOutputItem.AcknowledgedSafetyCheck.builder()
-                        .id("id")
-                        .code("code")
-                        .message("message")
-                        .build()
-                )
-                .agent(
-                    BetaResponseComputerToolCallOutputItem.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .createdBy("created_by")
-                .build()
 
         val roundtrippedBetaResponseComputerToolCallOutputItem =
             jsonMapper.readValue(

@@ -33,6 +33,8 @@ import com.openai.services.blocking.admin.organization.projects.DataRetentionSer
 import com.openai.services.blocking.admin.organization.projects.DataRetentionServiceImpl
 import com.openai.services.blocking.admin.organization.projects.GroupService
 import com.openai.services.blocking.admin.organization.projects.GroupServiceImpl
+import com.openai.services.blocking.admin.organization.projects.HealthService
+import com.openai.services.blocking.admin.organization.projects.HealthServiceImpl
 import com.openai.services.blocking.admin.organization.projects.HostedToolPermissionService
 import com.openai.services.blocking.admin.organization.projects.HostedToolPermissionServiceImpl
 import com.openai.services.blocking.admin.organization.projects.ModelPermissionService
@@ -43,10 +45,14 @@ import com.openai.services.blocking.admin.organization.projects.RoleService
 import com.openai.services.blocking.admin.organization.projects.RoleServiceImpl
 import com.openai.services.blocking.admin.organization.projects.ServiceAccountService
 import com.openai.services.blocking.admin.organization.projects.ServiceAccountServiceImpl
+import com.openai.services.blocking.admin.organization.projects.ServiceTierSettingService
+import com.openai.services.blocking.admin.organization.projects.ServiceTierSettingServiceImpl
 import com.openai.services.blocking.admin.organization.projects.SpendAlertService
 import com.openai.services.blocking.admin.organization.projects.SpendAlertServiceImpl
 import com.openai.services.blocking.admin.organization.projects.SpendLimitService
 import com.openai.services.blocking.admin.organization.projects.SpendLimitServiceImpl
+import com.openai.services.blocking.admin.organization.projects.TextWatermarkingService
+import com.openai.services.blocking.admin.organization.projects.TextWatermarkingServiceImpl
 import com.openai.services.blocking.admin.organization.projects.UserService
 import com.openai.services.blocking.admin.organization.projects.UserServiceImpl
 import java.util.function.Consumer
@@ -73,6 +79,10 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
         ModelPermissionServiceImpl(clientOptions)
     }
 
+    private val serviceTierSettings: ServiceTierSettingService by lazy {
+        ServiceTierSettingServiceImpl(clientOptions)
+    }
+
     private val hostedToolPermissions: HostedToolPermissionService by lazy {
         HostedToolPermissionServiceImpl(clientOptions)
     }
@@ -91,6 +101,12 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
 
     private val certificates: CertificateService by lazy { CertificateServiceImpl(clientOptions) }
 
+    private val health: HealthService by lazy { HealthServiceImpl(clientOptions) }
+
+    private val textWatermarking: TextWatermarkingService by lazy {
+        TextWatermarkingServiceImpl(clientOptions)
+    }
+
     override fun withRawResponse(): ProjectService.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): ProjectService =
@@ -106,6 +122,8 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
 
     override fun modelPermissions(): ModelPermissionService = modelPermissions
 
+    override fun serviceTierSettings(): ServiceTierSettingService = serviceTierSettings
+
     override fun hostedToolPermissions(): HostedToolPermissionService = hostedToolPermissions
 
     override fun groups(): GroupService = groups
@@ -120,25 +138,39 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
 
     override fun certificates(): CertificateService = certificates
 
+    override fun health(): HealthService = health
+
+    override fun textWatermarking(): TextWatermarkingService = textWatermarking
+
     override fun create(params: ProjectCreateParams, requestOptions: RequestOptions): Project =
         // post /organization/projects
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(params: ProjectRetrieveParams, requestOptions: RequestOptions): Project =
         // get /organization/projects/{project_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(params: ProjectUpdateParams, requestOptions: RequestOptions): Project =
         // post /organization/projects/{project_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(params: ProjectListParams, requestOptions: RequestOptions): ProjectListPage =
         // get /organization/projects
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun archive(params: ProjectArchiveParams, requestOptions: RequestOptions): Project =
         // post /organization/projects/{project_id}/archive
-        withRawResponse().archive(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().archive(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ProjectService.WithRawResponse {
@@ -164,6 +196,10 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
 
         private val modelPermissions: ModelPermissionService.WithRawResponse by lazy {
             ModelPermissionServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val serviceTierSettings: ServiceTierSettingService.WithRawResponse by lazy {
+            ServiceTierSettingServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
         private val hostedToolPermissions: HostedToolPermissionService.WithRawResponse by lazy {
@@ -194,6 +230,14 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
             CertificateServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val health: HealthService.WithRawResponse by lazy {
+            HealthServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val textWatermarking: TextWatermarkingService.WithRawResponse by lazy {
+            TextWatermarkingServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): ProjectService.WithRawResponse =
@@ -211,6 +255,9 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
 
         override fun modelPermissions(): ModelPermissionService.WithRawResponse = modelPermissions
 
+        override fun serviceTierSettings(): ServiceTierSettingService.WithRawResponse =
+            serviceTierSettings
+
         override fun hostedToolPermissions(): HostedToolPermissionService.WithRawResponse =
             hostedToolPermissions
 
@@ -226,9 +273,20 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
 
         override fun certificates(): CertificateService.WithRawResponse = certificates
 
-        private val createHandler: Handler<Project> = jsonHandler<Project>(clientOptions.jsonMapper)
+        override fun health(): HealthService.WithRawResponse = health
+
+        override fun textWatermarking(): TextWatermarkingService.WithRawResponse = textWatermarking
+
+        private val createHandler: Handler<Project> =
+            jsonHandler(clientOptions.jsonMapper, Project::class.javaObjectType)
 
         override fun create(
+            params: ProjectCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Project> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ProjectCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Project> {
@@ -258,9 +316,15 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val retrieveHandler: Handler<Project> =
-            jsonHandler<Project>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Project::class.javaObjectType)
 
         override fun retrieve(
+            params: ProjectRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Project> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ProjectRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Project> {
@@ -291,9 +355,16 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
             }
         }
 
-        private val updateHandler: Handler<Project> = jsonHandler<Project>(clientOptions.jsonMapper)
+        private val updateHandler: Handler<Project> =
+            jsonHandler(clientOptions.jsonMapper, Project::class.javaObjectType)
 
         override fun update(
+            params: ProjectUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Project> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: ProjectUpdateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Project> {
@@ -326,9 +397,15 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val listHandler: Handler<ProjectListPageResponse> =
-            jsonHandler<ProjectListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: ProjectListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ProjectListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ProjectListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ProjectListPage> {
@@ -364,9 +441,15 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val archiveHandler: Handler<Project> =
-            jsonHandler<Project>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Project::class.javaObjectType)
 
         override fun archive(
+            params: ProjectArchiveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Project> =
+            requestOptions.observeCall(clientOptions) { archiveRaw(params, it) }
+
+        private fun archiveRaw(
             params: ProjectArchiveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Project> {

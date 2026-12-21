@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -23,6 +22,7 @@ import com.openai.core.JsonValue
 import com.openai.core.allMaxBy
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
@@ -46,23 +46,33 @@ private constructor(
         @ExcludeMissing
         filters: JsonField<List<Filter>> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
-    ) : this(filters, type, mutableMapOf())
+    ) : this(filters.map { it.toImmutable() }, type, mutableMapOf())
 
     /**
-     * Array of filters to combine. Items can be `ComparisonFilter` or `CompoundFilter`.
+     * Array of filters to combine. Items can be `ComparisonFilter` or `CompoundFilter`. The schema
+     * requires this property. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun filters(): List<Filter> = filters.getRequired("filters")
+    fun filters(): java.util.Optional<List<Filter>> = filters.getOptional("filters")
 
     /**
-     * Type of operation: `and` or `or`.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun type(): Type = type.getRequired("type")
+    fun filtersOrThrow(): List<Filter> = filters.getRequired("filters")
+
+    /**
+     * Type of operation: `and` or `or`. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun type(): java.util.Optional<Type> = type.getOptional("type")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun typeOrThrow(): Type = type.getRequired("type")
 
     /**
      * Returns the raw JSON value of [filters].
@@ -83,10 +93,24 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(additionalProperties, "filters" to this.filters, "type" to this.type)
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -216,8 +240,8 @@ private constructor(
             return@apply
         }
 
-        filters().forEach { it.validate() }
-        type().validate()
+        filtersOrThrow().forEach { it.validate() }
+        typeOrThrow().validate()
         validated = true
     }
 
@@ -326,15 +350,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitComparison(comparison: ComparisonFilter) {
-                        comparison.validate()
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {}
-                }
-            )
+            when {
+                comparison != null -> comparison.validate()
+                jsonValue != null -> {}
+                else -> throw OpenAIInvalidDataException("Unknown Filter")
+            }
             validated = true
         }
 
@@ -354,26 +374,26 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitComparison(comparison: ComparisonFilter) =
-                        comparison.validity()
-
-                    override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                comparison != null -> comparison.validity()
+                jsonValue != null -> 1
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
                 return true
             }
 
-            return other is Filter && comparison == other.comparison && jsonValue == other.jsonValue
+            return other is Filter &&
+                comparison == other.comparison &&
+                jsonValue == other.jsonValue &&
+                (comparison != null || jsonValue != null || _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(comparison, jsonValue)
+        override fun hashCode(): Int =
+            if (comparison == null && jsonValue == null) Objects.hash(_json)
+            else Objects.hash(comparison, jsonValue)
 
         override fun toString(): String =
             when {
@@ -402,9 +422,10 @@ private constructor(
              * A filter used to compare a specified attribute key to a given value using a defined
              * comparison operation.
              */
-            fun visitComparison(comparison: ComparisonFilter): T
+            fun visitComparison(comparison: ComparisonFilter): T =
+                unknown(JsonValue.from(comparison))
 
-            fun visitJsonValue(jsonValue: JsonValue): T
+            fun visitJsonValue(jsonValue: JsonValue): T = unknown(JsonValue.from(jsonValue))
 
             /**
              * Maps an unknown variant of [Filter] to a value of type [T].
@@ -413,6 +434,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -428,10 +451,10 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<ComparisonFilter>())?.let {
+                            tryDeserialize(node, ComparisonFilter::class.javaObjectType)?.let {
                                 Filter(comparison = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())?.let {
+                            tryDeserialize(node, JsonValue::class.javaObjectType)?.let {
                                 Filter(jsonValue = it, _json = json)
                             },
                         )

@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -35,7 +34,7 @@ private constructor(
 
     /**
      * Returned when an error occurs, which could be a client problem or a server problem. Most
-     * errors are recoverable and the session will stay open, we recommend to implementors to
+     * errors are recoverable and the session will stay open, we recommend to implementers to
      * monitor and log error messages by default.
      */
     fun error(): Optional<RealtimeErrorEvent> = Optional.ofNullable(error)
@@ -102,7 +101,7 @@ private constructor(
 
     /**
      * Returned when an error occurs, which could be a client problem or a server problem. Most
-     * errors are recoverable and the session will stay open, we recommend to implementors to
+     * errors are recoverable and the session will stay open, we recommend to implementers to
      * monitor and log error messages by default.
      */
     fun asError(): RealtimeErrorEvent = error.getOrThrow("error")
@@ -214,49 +213,16 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitError(error: RealtimeErrorEvent) {
-                    error.validate()
-                }
-
-                override fun visitSessionCreated(
-                    sessionCreated: RealtimeTranslationSessionCreatedEvent
-                ) {
-                    sessionCreated.validate()
-                }
-
-                override fun visitSessionUpdated(
-                    sessionUpdated: RealtimeTranslationSessionUpdatedEvent
-                ) {
-                    sessionUpdated.validate()
-                }
-
-                override fun visitSessionClosed(
-                    sessionClosed: RealtimeTranslationSessionClosedEvent
-                ) {
-                    sessionClosed.validate()
-                }
-
-                override fun visitSessionInputTranscriptDelta(
-                    sessionInputTranscriptDelta: RealtimeTranslationInputTranscriptDeltaEvent
-                ) {
-                    sessionInputTranscriptDelta.validate()
-                }
-
-                override fun visitSessionOutputTranscriptDelta(
-                    sessionOutputTranscriptDelta: RealtimeTranslationOutputTranscriptDeltaEvent
-                ) {
-                    sessionOutputTranscriptDelta.validate()
-                }
-
-                override fun visitSessionOutputAudioDelta(
-                    sessionOutputAudioDelta: RealtimeTranslationOutputAudioDeltaEvent
-                ) {
-                    sessionOutputAudioDelta.validate()
-                }
-            }
-        )
+        when {
+            error != null -> error.validate()
+            sessionCreated != null -> sessionCreated.validate()
+            sessionUpdated != null -> sessionUpdated.validate()
+            sessionClosed != null -> sessionClosed.validate()
+            sessionInputTranscriptDelta != null -> sessionInputTranscriptDelta.validate()
+            sessionOutputTranscriptDelta != null -> sessionOutputTranscriptDelta.validate()
+            sessionOutputAudioDelta != null -> sessionOutputAudioDelta.validate()
+            else -> throw OpenAIInvalidDataException("Unknown RealtimeTranslationServerEvent")
+        }
         validated = true
     }
 
@@ -275,37 +241,16 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitError(error: RealtimeErrorEvent) = error.validity()
-
-                override fun visitSessionCreated(
-                    sessionCreated: RealtimeTranslationSessionCreatedEvent
-                ) = sessionCreated.validity()
-
-                override fun visitSessionUpdated(
-                    sessionUpdated: RealtimeTranslationSessionUpdatedEvent
-                ) = sessionUpdated.validity()
-
-                override fun visitSessionClosed(
-                    sessionClosed: RealtimeTranslationSessionClosedEvent
-                ) = sessionClosed.validity()
-
-                override fun visitSessionInputTranscriptDelta(
-                    sessionInputTranscriptDelta: RealtimeTranslationInputTranscriptDeltaEvent
-                ) = sessionInputTranscriptDelta.validity()
-
-                override fun visitSessionOutputTranscriptDelta(
-                    sessionOutputTranscriptDelta: RealtimeTranslationOutputTranscriptDeltaEvent
-                ) = sessionOutputTranscriptDelta.validity()
-
-                override fun visitSessionOutputAudioDelta(
-                    sessionOutputAudioDelta: RealtimeTranslationOutputAudioDeltaEvent
-                ) = sessionOutputAudioDelta.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            error != null -> error.validity()
+            sessionCreated != null -> sessionCreated.validity()
+            sessionUpdated != null -> sessionUpdated.validity()
+            sessionClosed != null -> sessionClosed.validity()
+            sessionInputTranscriptDelta != null -> sessionInputTranscriptDelta.validity()
+            sessionOutputTranscriptDelta != null -> sessionOutputTranscriptDelta.validity()
+            sessionOutputAudioDelta != null -> sessionOutputAudioDelta.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -319,19 +264,38 @@ private constructor(
             sessionClosed == other.sessionClosed &&
             sessionInputTranscriptDelta == other.sessionInputTranscriptDelta &&
             sessionOutputTranscriptDelta == other.sessionOutputTranscriptDelta &&
-            sessionOutputAudioDelta == other.sessionOutputAudioDelta
+            sessionOutputAudioDelta == other.sessionOutputAudioDelta &&
+            (error != null ||
+                sessionCreated != null ||
+                sessionUpdated != null ||
+                sessionClosed != null ||
+                sessionInputTranscriptDelta != null ||
+                sessionOutputTranscriptDelta != null ||
+                sessionOutputAudioDelta != null ||
+                _json == other._json)
     }
 
     override fun hashCode(): Int =
-        Objects.hash(
-            error,
-            sessionCreated,
-            sessionUpdated,
-            sessionClosed,
-            sessionInputTranscriptDelta,
-            sessionOutputTranscriptDelta,
-            sessionOutputAudioDelta,
+        if (
+            error == null &&
+                sessionCreated == null &&
+                sessionUpdated == null &&
+                sessionClosed == null &&
+                sessionInputTranscriptDelta == null &&
+                sessionOutputTranscriptDelta == null &&
+                sessionOutputAudioDelta == null
         )
+            Objects.hash(_json)
+        else
+            Objects.hash(
+                error,
+                sessionCreated,
+                sessionUpdated,
+                sessionClosed,
+                sessionInputTranscriptDelta,
+                sessionOutputTranscriptDelta,
+                sessionOutputAudioDelta,
+            )
 
     override fun toString(): String =
         when {
@@ -355,7 +319,7 @@ private constructor(
 
         /**
          * Returned when an error occurs, which could be a client problem or a server problem. Most
-         * errors are recoverable and the session will stay open, we recommend to implementors to
+         * errors are recoverable and the session will stay open, we recommend to implementers to
          * monitor and log error messages by default.
          */
         @JvmStatic
@@ -431,7 +395,7 @@ private constructor(
 
         /**
          * Returned when an error occurs, which could be a client problem or a server problem. Most
-         * errors are recoverable and the session will stay open, we recommend to implementors to
+         * errors are recoverable and the session will stay open, we recommend to implementers to
          * monitor and log error messages by default.
          */
         fun visitError(error: RealtimeErrorEvent): T = unknown(JsonValue.from(error))
@@ -493,8 +457,7 @@ private constructor(
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
          *
-         * Recognized variants also reach this method when their visit method is not overridden.
-         * This allows existing visitors to handle variants added by newer SDK versions.
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -512,14 +475,14 @@ private constructor(
 
             when (type) {
                 "error" -> {
-                    return tryDeserialize(node, jacksonTypeRef<RealtimeErrorEvent>())?.let {
+                    return tryDeserialize(node, RealtimeErrorEvent::class.javaObjectType)?.let {
                         RealtimeTranslationServerEvent(error = it, _json = json)
                     } ?: RealtimeTranslationServerEvent(_json = json)
                 }
                 "session.created" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<RealtimeTranslationSessionCreatedEvent>(),
+                            RealtimeTranslationSessionCreatedEvent::class.javaObjectType,
                         )
                         ?.let { RealtimeTranslationServerEvent(sessionCreated = it, _json = json) }
                         ?: RealtimeTranslationServerEvent(_json = json)
@@ -527,7 +490,7 @@ private constructor(
                 "session.updated" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<RealtimeTranslationSessionUpdatedEvent>(),
+                            RealtimeTranslationSessionUpdatedEvent::class.javaObjectType,
                         )
                         ?.let { RealtimeTranslationServerEvent(sessionUpdated = it, _json = json) }
                         ?: RealtimeTranslationServerEvent(_json = json)
@@ -535,7 +498,7 @@ private constructor(
                 "session.closed" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<RealtimeTranslationSessionClosedEvent>(),
+                            RealtimeTranslationSessionClosedEvent::class.javaObjectType,
                         )
                         ?.let { RealtimeTranslationServerEvent(sessionClosed = it, _json = json) }
                         ?: RealtimeTranslationServerEvent(_json = json)
@@ -543,7 +506,7 @@ private constructor(
                 "session.input_transcript.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<RealtimeTranslationInputTranscriptDeltaEvent>(),
+                            RealtimeTranslationInputTranscriptDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             RealtimeTranslationServerEvent(
@@ -555,7 +518,7 @@ private constructor(
                 "session.output_transcript.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<RealtimeTranslationOutputTranscriptDeltaEvent>(),
+                            RealtimeTranslationOutputTranscriptDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             RealtimeTranslationServerEvent(
@@ -567,7 +530,7 @@ private constructor(
                 "session.output_audio.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<RealtimeTranslationOutputAudioDeltaEvent>(),
+                            RealtimeTranslationOutputAudioDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             RealtimeTranslationServerEvent(

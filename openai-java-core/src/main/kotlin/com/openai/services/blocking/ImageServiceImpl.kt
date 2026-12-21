@@ -50,32 +50,42 @@ class ImageServiceImpl internal constructor(private val clientOptions: ClientOpt
         requestOptions: RequestOptions,
     ): ImagesResponse =
         // post /images/variations
-        withRawResponse().createVariation(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().createVariation(params, requestOptions).parse()
+        }
 
     override fun edit(params: ImageEditParams, requestOptions: RequestOptions): ImagesResponse =
         // post /images/edits
-        withRawResponse().edit(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().edit(params, requestOptions).parse()
+        }
 
     override fun editStreaming(
         params: ImageEditParams,
         requestOptions: RequestOptions,
     ): StreamResponse<ImageEditStreamEvent> =
         // post /images/edits
-        withRawResponse().editStreaming(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().editStreaming(params, requestOptions).parse()
+        }
 
     override fun generate(
         params: ImageGenerateParams,
         requestOptions: RequestOptions,
     ): ImagesResponse =
         // post /images/generations
-        withRawResponse().generate(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().generate(params, requestOptions).parse()
+        }
 
     override fun generateStreaming(
         params: ImageGenerateParams,
         requestOptions: RequestOptions,
     ): StreamResponse<ImageGenStreamEvent> =
         // post /images/generations
-        withRawResponse().generateStreaming(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().generateStreaming(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ImageService.WithRawResponse {
@@ -91,10 +101,16 @@ class ImageServiceImpl internal constructor(private val clientOptions: ClientOpt
             )
 
         private val createVariationHandler: Handler<ImagesResponse> =
-            jsonHandler<ImagesResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ImagesResponse::class.javaObjectType)
 
         @Deprecated("deprecated")
         override fun createVariation(
+            params: ImageCreateVariationParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ImagesResponse> =
+            requestOptions.observeCall(clientOptions) { createVariationRaw(params, it) }
+
+        private fun createVariationRaw(
             params: ImageCreateVariationParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ImagesResponse> {
@@ -124,9 +140,15 @@ class ImageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val editHandler: Handler<ImagesResponse> =
-            jsonHandler<ImagesResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ImagesResponse::class.javaObjectType)
 
         override fun edit(
+            params: ImageEditParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ImagesResponse> =
+            requestOptions.observeCall(clientOptions) { editRaw(params, it) }
+
+        private fun editRaw(
             params: ImageEditParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ImagesResponse> {
@@ -161,6 +183,12 @@ class ImageServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun editStreaming(
             params: ImageEditParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<StreamResponse<ImageEditStreamEvent>> =
+            requestOptions.observeCall(clientOptions) { editStreamingRaw(params, it) }
+
+        private fun editStreamingRaw(
+            params: ImageEditParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<StreamResponse<ImageEditStreamEvent>> {
             val request =
                 HttpRequest.builder()
@@ -187,7 +215,14 @@ class ImageServiceImpl internal constructor(private val clientOptions: ClientOpt
                     .let { editStreamingHandler.handle(it) }
                     .let { streamResponse ->
                         if (requestOptions.responseValidation!!) {
-                            streamResponse.map { it.validate() }
+                            val headers = response.headers()
+                            streamResponse.map {
+                                try {
+                                    it.validate()
+                                } catch (e: com.openai.errors.OpenAIInvalidDataException) {
+                                    throw e.withHeaders(headers)
+                                }
+                            }
                         } else {
                             streamResponse
                         }
@@ -196,9 +231,15 @@ class ImageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val generateHandler: Handler<ImagesResponse> =
-            jsonHandler<ImagesResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ImagesResponse::class.javaObjectType)
 
         override fun generate(
+            params: ImageGenerateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ImagesResponse> =
+            requestOptions.observeCall(clientOptions) { generateRaw(params, it) }
+
+        private fun generateRaw(
             params: ImageGenerateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ImagesResponse> {
@@ -233,6 +274,12 @@ class ImageServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun generateStreaming(
             params: ImageGenerateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<StreamResponse<ImageGenStreamEvent>> =
+            requestOptions.observeCall(clientOptions) { generateStreamingRaw(params, it) }
+
+        private fun generateStreamingRaw(
+            params: ImageGenerateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<StreamResponse<ImageGenStreamEvent>> {
             val request =
                 HttpRequest.builder()
@@ -263,7 +310,14 @@ class ImageServiceImpl internal constructor(private val clientOptions: ClientOpt
                     .let { generateStreamingHandler.handle(it) }
                     .let { streamResponse ->
                         if (requestOptions.responseValidation!!) {
-                            streamResponse.map { it.validate() }
+                            val headers = response.headers()
+                            streamResponse.map {
+                                try {
+                                    it.validate()
+                                } catch (e: com.openai.errors.OpenAIInvalidDataException) {
+                                    throw e.withHeaders(headers)
+                                }
+                            }
                         } else {
                             streamResponse
                         }

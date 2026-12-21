@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ModerationTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val moderation =
             Moderation.builder()
                 .categories(
@@ -76,7 +76,7 @@ internal class ModerationTest {
                 .build()
 
         assertThat(moderation.categories())
-            .isEqualTo(
+            .contains(
                 Moderation.Categories.builder()
                     .harassment(true)
                     .harassmentThreatening(true)
@@ -94,7 +94,7 @@ internal class ModerationTest {
                     .build()
             )
         assertThat(moderation.categoryAppliedInputTypes())
-            .isEqualTo(
+            .contains(
                 Moderation.CategoryAppliedInputTypes.builder()
                     .addHarassment(Moderation.CategoryAppliedInputTypes.Harassment.TEXT)
                     .addHarassmentThreatening(
@@ -116,7 +116,7 @@ internal class ModerationTest {
                     .build()
             )
         assertThat(moderation.categoryScores())
-            .isEqualTo(
+            .contains(
                 Moderation.CategoryScores.builder()
                     .harassment(0.0)
                     .harassmentThreatening(0.0)
@@ -133,75 +133,9 @@ internal class ModerationTest {
                     .violenceGraphic(0.0)
                     .build()
             )
-        assertThat(moderation.flagged()).isEqualTo(true)
-    }
+        assertThat(moderation.flagged()).contains(true)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val moderation =
-            Moderation.builder()
-                .categories(
-                    Moderation.Categories.builder()
-                        .harassment(true)
-                        .harassmentThreatening(true)
-                        .hate(true)
-                        .hateThreatening(true)
-                        .illicit(true)
-                        .illicitViolent(true)
-                        .selfHarm(true)
-                        .selfHarmInstructions(true)
-                        .selfHarmIntent(true)
-                        .sexual(true)
-                        .sexualMinors(true)
-                        .violence(true)
-                        .violenceGraphic(true)
-                        .build()
-                )
-                .categoryAppliedInputTypes(
-                    Moderation.CategoryAppliedInputTypes.builder()
-                        .addHarassment(Moderation.CategoryAppliedInputTypes.Harassment.TEXT)
-                        .addHarassmentThreatening(
-                            Moderation.CategoryAppliedInputTypes.HarassmentThreatening.TEXT
-                        )
-                        .addHate(Moderation.CategoryAppliedInputTypes.Hate.TEXT)
-                        .addHateThreatening(
-                            Moderation.CategoryAppliedInputTypes.HateThreatening.TEXT
-                        )
-                        .addIllicit(Moderation.CategoryAppliedInputTypes.Illicit.TEXT)
-                        .addIllicitViolent(Moderation.CategoryAppliedInputTypes.IllicitViolent.TEXT)
-                        .addSelfHarm(Moderation.CategoryAppliedInputTypes.SelfHarm.TEXT)
-                        .addSelfHarmInstruction(
-                            Moderation.CategoryAppliedInputTypes.SelfHarmInstruction.TEXT
-                        )
-                        .addSelfHarmIntent(Moderation.CategoryAppliedInputTypes.SelfHarmIntent.TEXT)
-                        .addSexual(Moderation.CategoryAppliedInputTypes.Sexual.TEXT)
-                        .addSexualMinor(Moderation.CategoryAppliedInputTypes.SexualMinor.TEXT)
-                        .addViolence(Moderation.CategoryAppliedInputTypes.Violence.TEXT)
-                        .addViolenceGraphic(
-                            Moderation.CategoryAppliedInputTypes.ViolenceGraphic.TEXT
-                        )
-                        .build()
-                )
-                .categoryScores(
-                    Moderation.CategoryScores.builder()
-                        .harassment(0.0)
-                        .harassmentThreatening(0.0)
-                        .hate(0.0)
-                        .hateThreatening(0.0)
-                        .illicit(0.0)
-                        .illicitViolent(0.0)
-                        .selfHarm(0.0)
-                        .selfHarmInstructions(0.0)
-                        .selfHarmIntent(0.0)
-                        .sexual(0.0)
-                        .sexualMinors(0.0)
-                        .violence(0.0)
-                        .violenceGraphic(0.0)
-                        .build()
-                )
-                .flagged(true)
-                .build()
 
         val roundtrippedModeration =
             jsonMapper.readValue(

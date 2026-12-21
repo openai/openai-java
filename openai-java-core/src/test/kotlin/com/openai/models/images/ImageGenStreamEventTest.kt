@@ -82,6 +82,7 @@ internal class ImageGenStreamEventTest {
                         .totalTokens(0L)
                         .build()
                 )
+                .model("model")
                 .safetyIdentifier("safety_identifier")
                 .build()
 
@@ -116,6 +117,7 @@ internal class ImageGenStreamEventTest {
                             .totalTokens(0L)
                             .build()
                     )
+                    .model("model")
                     .safetyIdentifier("safety_identifier")
                     .build()
             )

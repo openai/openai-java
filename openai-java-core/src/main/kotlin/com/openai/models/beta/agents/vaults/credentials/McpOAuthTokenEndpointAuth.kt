@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -183,10 +182,17 @@ private constructor(
         return other is McpOAuthTokenEndpointAuth &&
             none == other.none &&
             clientSecretBasic == other.clientSecretBasic &&
-            clientSecretPost == other.clientSecretPost
+            clientSecretPost == other.clientSecretPost &&
+            (none != null ||
+                clientSecretBasic != null ||
+                clientSecretPost != null ||
+                _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(none, clientSecretBasic, clientSecretPost)
+    override fun hashCode(): Int =
+        if (none == null && clientSecretBasic == null && clientSecretPost == null)
+            Objects.hash(_json)
+        else Objects.hash(none, clientSecretBasic, clientSecretPost)
 
     override fun toString(): String =
         when {
@@ -227,13 +233,15 @@ private constructor(
     interface Visitor<out T> {
 
         /** Sends the client ID without a client secret. */
-        fun visitNone(none: JsonValue): T
+        fun visitNone(none: JsonValue): T = unknown(JsonValue.from(none))
 
         /** Sends the client ID and secret using HTTP Basic authentication. */
-        fun visitClientSecretBasic(clientSecretBasic: JsonValue): T
+        fun visitClientSecretBasic(clientSecretBasic: JsonValue): T =
+            unknown(JsonValue.from(clientSecretBasic))
 
         /** Sends the client ID and secret in the token request body. */
-        fun visitClientSecretPost(clientSecretPost: JsonValue): T
+        fun visitClientSecretPost(clientSecretPost: JsonValue): T =
+            unknown(JsonValue.from(clientSecretPost))
 
         /**
          * Maps an unknown variant of [McpOAuthTokenEndpointAuth] to a value of type [T].
@@ -242,6 +250,8 @@ private constructor(
          * deserialized from data that doesn't match any known variant. For example, if the SDK is
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -259,17 +269,17 @@ private constructor(
 
             when (type) {
                 "none" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                    return tryDeserialize(node, JsonValue::class.javaObjectType)
                         ?.let { McpOAuthTokenEndpointAuth(none = it, _json = json) }
                         ?.takeIf { it.isValid() } ?: McpOAuthTokenEndpointAuth(_json = json)
                 }
                 "client_secret_basic" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                    return tryDeserialize(node, JsonValue::class.javaObjectType)
                         ?.let { McpOAuthTokenEndpointAuth(clientSecretBasic = it, _json = json) }
                         ?.takeIf { it.isValid() } ?: McpOAuthTokenEndpointAuth(_json = json)
                 }
                 "client_secret_post" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                    return tryDeserialize(node, JsonValue::class.javaObjectType)
                         ?.let { McpOAuthTokenEndpointAuth(clientSecretPost = it, _json = json) }
                         ?.takeIf { it.isValid() } ?: McpOAuthTokenEndpointAuth(_json = json)
                 }

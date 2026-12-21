@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -20,8 +19,10 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.errors.OpenAIInvalidDataException
+import com.openai.models.PromptCacheBreakpointTtl
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
@@ -133,25 +134,13 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitText(text: ChatCompletionContentPartText) {
-                    text.validate()
-                }
-
-                override fun visitImageUrl(imageUrl: ChatCompletionContentPartImage) {
-                    imageUrl.validate()
-                }
-
-                override fun visitInputAudio(inputAudio: ChatCompletionContentPartInputAudio) {
-                    inputAudio.validate()
-                }
-
-                override fun visitFile(file: File) {
-                    file.validate()
-                }
-            }
-        )
+        when {
+            text != null -> text.validate()
+            imageUrl != null -> imageUrl.validate()
+            inputAudio != null -> inputAudio.validate()
+            file != null -> file.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ChatCompletionContentPart")
+        }
         validated = true
     }
 
@@ -170,21 +159,13 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitText(text: ChatCompletionContentPartText) = text.validity()
-
-                override fun visitImageUrl(imageUrl: ChatCompletionContentPartImage) =
-                    imageUrl.validity()
-
-                override fun visitInputAudio(inputAudio: ChatCompletionContentPartInputAudio) =
-                    inputAudio.validity()
-
-                override fun visitFile(file: File) = file.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            text != null -> text.validity()
+            imageUrl != null -> imageUrl.validity()
+            inputAudio != null -> inputAudio.validity()
+            file != null -> file.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -195,10 +176,18 @@ private constructor(
             text == other.text &&
             imageUrl == other.imageUrl &&
             inputAudio == other.inputAudio &&
-            file == other.file
+            file == other.file &&
+            (text != null ||
+                imageUrl != null ||
+                inputAudio != null ||
+                file != null ||
+                _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(text, imageUrl, inputAudio, file)
+    override fun hashCode(): Int =
+        if (text == null && imageUrl == null && inputAudio == null && file == null)
+            Objects.hash(_json)
+        else Objects.hash(text, imageUrl, inputAudio, file)
 
     override fun toString(): String =
         when {
@@ -242,21 +231,23 @@ private constructor(
     interface Visitor<out T> {
 
         /** Learn about [text inputs](https://developers.openai.com/api/docs/guides/text). */
-        fun visitText(text: ChatCompletionContentPartText): T
+        fun visitText(text: ChatCompletionContentPartText): T = unknown(JsonValue.from(text))
 
         /**
          * Learn about [image inputs](https://developers.openai.com/api/docs/guides/images-vision).
          */
-        fun visitImageUrl(imageUrl: ChatCompletionContentPartImage): T
+        fun visitImageUrl(imageUrl: ChatCompletionContentPartImage): T =
+            unknown(JsonValue.from(imageUrl))
 
         /** Learn about [audio inputs](https://developers.openai.com/api/docs/guides/audio). */
-        fun visitInputAudio(inputAudio: ChatCompletionContentPartInputAudio): T
+        fun visitInputAudio(inputAudio: ChatCompletionContentPartInputAudio): T =
+            unknown(JsonValue.from(inputAudio))
 
         /**
          * Learn about [file inputs](https://developers.openai.com/api/docs/guides/text) for text
          * generation.
          */
-        fun visitFile(file: File): T
+        fun visitFile(file: File): T = unknown(JsonValue.from(file))
 
         /**
          * Maps an unknown variant of [ChatCompletionContentPart] to a value of type [T].
@@ -265,6 +256,8 @@ private constructor(
          * deserialized from data that doesn't match any known variant. For example, if the SDK is
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -282,25 +275,28 @@ private constructor(
 
             when (type) {
                 "text" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ChatCompletionContentPartText>())
+                    return tryDeserialize(node, ChatCompletionContentPartText::class.javaObjectType)
                         ?.let { ChatCompletionContentPart(text = it, _json = json) }
                         ?: ChatCompletionContentPart(_json = json)
                 }
                 "image_url" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ChatCompletionContentPartImage>())
+                    return tryDeserialize(
+                            node,
+                            ChatCompletionContentPartImage::class.javaObjectType,
+                        )
                         ?.let { ChatCompletionContentPart(imageUrl = it, _json = json) }
                         ?: ChatCompletionContentPart(_json = json)
                 }
                 "input_audio" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ChatCompletionContentPartInputAudio>(),
+                            ChatCompletionContentPartInputAudio::class.javaObjectType,
                         )
                         ?.let { ChatCompletionContentPart(inputAudio = it, _json = json) }
                         ?: ChatCompletionContentPart(_json = json)
                 }
                 "file" -> {
-                    return tryDeserialize(node, jacksonTypeRef<File>())?.let {
+                    return tryDeserialize(node, File::class.javaObjectType)?.let {
                         ChatCompletionContentPart(file = it, _json = json)
                     } ?: ChatCompletionContentPart(_json = json)
                 }
@@ -352,33 +348,58 @@ private constructor(
         ) : this(file, type, promptCacheBreakpoint, mutableMapOf())
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun file(): FileObject = file.getRequired("file")
+        fun file(): java.util.Optional<FileObject> = file.getOptional("file")
 
         /**
-         * The type of the content part. Always `file`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("file")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun fileOrThrow(): FileObject = file.getRequired("file")
 
         /**
-         * Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL from the
-         * request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
+         * The type of the content part. Always `file`. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun promptCacheBreakpoint(): Optional<PromptCacheBreakpoint> =
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("file")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the breakpoint
+         * inherits the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token
+         * block. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun promptCacheBreakpoint(): java.util.Optional<PromptCacheBreakpoint> =
             promptCacheBreakpoint.getOptional("prompt_cache_breakpoint")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun promptCacheBreakpointOrThrow(): PromptCacheBreakpoint =
+            promptCacheBreakpoint.getRequired("prompt_cache_breakpoint")
 
         /**
          * Returns the raw JSON value of [file].
@@ -402,10 +423,29 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "file" to this.file,
+                "type" to this.type,
+                "prompt_cache_breakpoint" to this.promptCacheBreakpoint,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -464,9 +504,9 @@ private constructor(
             fun type(type: JsonValue) = apply { this.type = type }
 
             /**
-             * Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL from
-             * the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token
-             * block.
+             * Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+             * breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is not
+             * rounded to a token block.
              */
             fun promptCacheBreakpoint(promptCacheBreakpoint: PromptCacheBreakpoint) =
                 promptCacheBreakpoint(JsonField.of(promptCacheBreakpoint))
@@ -539,12 +579,8 @@ private constructor(
                 return@apply
             }
 
-            file().validate()
-            _type().let {
-                if (it != JsonValue.from("file")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            fileOrThrow().validate()
+            typeOrThrow()
             promptCacheBreakpoint().ifPresent { it.validate() }
             validated = true
         }
@@ -593,27 +629,45 @@ private constructor(
 
             /**
              * The base64 encoded file data, used when passing the file to the model as a string.
+             * Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun fileData(): Optional<String> = fileData.getOptional("file_data")
+            fun fileData(): java.util.Optional<String> = fileData.getOptional("file_data")
 
             /**
-             * The ID of an uploaded file to use as input.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun fileId(): Optional<String> = fileId.getOptional("file_id")
+            fun fileDataOrThrow(): String = fileData.getRequired("file_data")
 
             /**
-             * The name of the file, used when passing the file to the model as a string.
+             * The ID of an uploaded file to use as input. Returns empty if the JSON property is
+             * missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun filename(): Optional<String> = filename.getOptional("filename")
+            fun fileId(): java.util.Optional<String> = fileId.getOptional("file_id")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun fileIdOrThrow(): String = fileId.getRequired("file_id")
+
+            /**
+             * The name of the file, used when passing the file to the model as a string. Returns
+             * empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun filename(): java.util.Optional<String> = filename.getOptional("filename")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun filenameOrThrow(): String = filename.getRequired("filename")
 
             /**
              * Returns the raw JSON value of [fileData].
@@ -643,10 +697,29 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "file_data" to this.fileData,
+                    "file_id" to this.fileId,
+                    "filename" to this.filename,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -808,43 +881,96 @@ private constructor(
         }
 
         /**
-         * Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL from the
-         * request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
+         * Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the breakpoint
+         * inherits the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token
+         * block.
          */
         class PromptCacheBreakpoint
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
             private val mode: JsonValue,
+            private val ttl: JsonField<PromptCacheBreakpointTtl>,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
 
             @JsonCreator
             private constructor(
-                @JsonProperty("mode") @ExcludeMissing mode: JsonValue = JsonMissing.of()
-            ) : this(mode, mutableMapOf())
+                @JsonProperty("mode") @ExcludeMissing mode: JsonValue = JsonMissing.of(),
+                @JsonProperty("ttl")
+                @ExcludeMissing
+                ttl: JsonField<PromptCacheBreakpointTtl> = JsonMissing.of(),
+            ) : this(mode, ttl, mutableMapOf())
 
             /**
-             * The breakpoint mode. Always `explicit`.
+             * The breakpoint mode. Always `explicit`. The schema requires this property. Returns
+             * empty if the JSON property is missing or null.
              *
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("explicit")
-             * ```
-             *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            @JsonProperty("mode") @ExcludeMissing fun _mode(): JsonValue = mode
+            fun mode(): java.util.Optional<JsonValue> {
+                val raw = mode
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("explicit")) ->
+                        throw OpenAIInvalidDataException("`mode` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun modeOrThrow(): JsonValue = mode().orElseGet { mode.getRequired("mode") }
+
+            @JsonProperty("mode") @ExcludeMissing fun _mode(): JsonField<JsonValue> = mode
+
+            /**
+             * The minimum lifetime of this cache breakpoint. Defaults to the request TTL. Returns
+             * empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun ttl(): java.util.Optional<PromptCacheBreakpointTtl> = ttl.getOptional("ttl")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun ttlOrThrow(): PromptCacheBreakpointTtl = ttl.getRequired("ttl")
+
+            /**
+             * Returns the raw JSON value of [ttl].
+             *
+             * Unlike [ttl], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("ttl")
+            @ExcludeMissing
+            fun _ttl(): JsonField<PromptCacheBreakpointTtl> = ttl
 
             @JsonAnySetter
             private fun putAdditionalProperty(key: String, value: JsonValue) {
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(additionalProperties, "mode" to this.mode, "ttl" to this.ttl)
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -861,11 +987,13 @@ private constructor(
             class Builder internal constructor() {
 
                 private var mode: JsonValue = JsonValue.from("explicit")
+                private var ttl: JsonField<PromptCacheBreakpointTtl> = JsonMissing.of()
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
                 internal fun from(promptCacheBreakpoint: PromptCacheBreakpoint) = apply {
                     mode = promptCacheBreakpoint.mode
+                    ttl = promptCacheBreakpoint.ttl
                     additionalProperties = promptCacheBreakpoint.additionalProperties.toMutableMap()
                 }
 
@@ -882,6 +1010,18 @@ private constructor(
                  * supported value.
                  */
                 fun mode(mode: JsonValue) = apply { this.mode = mode }
+
+                /** The minimum lifetime of this cache breakpoint. Defaults to the request TTL. */
+                fun ttl(ttl: PromptCacheBreakpointTtl) = ttl(JsonField.of(ttl))
+
+                /**
+                 * Sets [Builder.ttl] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.ttl] with a well-typed
+                 * [PromptCacheBreakpointTtl] value instead. This method is primarily for setting
+                 * the field to an undocumented or not yet supported value.
+                 */
+                fun ttl(ttl: JsonField<PromptCacheBreakpointTtl>) = apply { this.ttl = ttl }
 
                 fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                     this.additionalProperties.clear()
@@ -911,7 +1051,7 @@ private constructor(
                  * Further updates to this [Builder] will not mutate the returned instance.
                  */
                 fun build(): PromptCacheBreakpoint =
-                    PromptCacheBreakpoint(mode, additionalProperties.toMutableMap())
+                    PromptCacheBreakpoint(mode, ttl, additionalProperties.toMutableMap())
             }
 
             private var validated: Boolean = false
@@ -931,11 +1071,8 @@ private constructor(
                     return@apply
                 }
 
-                _mode().let {
-                    if (it != JsonValue.from("explicit")) {
-                        throw OpenAIInvalidDataException("'mode' is invalid, received $it")
-                    }
-                }
+                modeOrThrow()
+                ttl().ifPresent { it.validate() }
                 validated = true
             }
 
@@ -955,7 +1092,8 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                mode.let { if (it == JsonValue.from("explicit")) 1 else 0 }
+                mode.let { if (it == JsonValue.from("explicit")) 1 else 0 } +
+                    (ttl.asKnown().getOrNull()?.validity() ?: 0)
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -964,15 +1102,16 @@ private constructor(
 
                 return other is PromptCacheBreakpoint &&
                     mode == other.mode &&
+                    ttl == other.ttl &&
                     additionalProperties == other.additionalProperties
             }
 
-            private val hashCode: Int by lazy { Objects.hash(mode, additionalProperties) }
+            private val hashCode: Int by lazy { Objects.hash(mode, ttl, additionalProperties) }
 
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "PromptCacheBreakpoint{mode=$mode, additionalProperties=$additionalProperties}"
+                "PromptCacheBreakpoint{mode=$mode, ttl=$ttl, additionalProperties=$additionalProperties}"
         }
 
         override fun equals(other: Any?): Boolean {

@@ -58,6 +58,41 @@ internal class AgentTurnResultsTest {
             .sessions()
             .createStreaming(createParams())
 
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `domain errors preserve completed creation and follow-up results`(async: Boolean) {
+        for (creation in listOf(false, true)) {
+            val domainError =
+                """{"type":"error","event_id":"error","session_id":"s","error":{"type":"server_error","message":"Session error."}}"""
+            val transport =
+                Transport(
+                    listOf(turn("created"), message(), turn("completed"), domainError, idle())
+                )
+            val params = AgentSessionStreamParams.builder().sessionId("s").input("Question").build()
+            transport.client().useClient { client ->
+                if (async) {
+                    val sessions = client.async().beta().agents().sessions()
+                    val stream =
+                        if (creation) sessions.createStreaming(createParams())
+                        else sessions.stream(params)
+                    val result = AgentTurnResults.getFinalResult(stream).get(5, TimeUnit.SECONDS)
+                    assertThat(result.outputText()).isEqualTo("Answer")
+                    assertThat(AgentTurnResults.getFinalResult(stream).get(5, TimeUnit.SECONDS))
+                        .isSameAs(result)
+                } else {
+                    val sessions = client.beta().agents().sessions()
+                    val stream =
+                        if (creation) sessions.createStreaming(createParams())
+                        else sessions.stream(params)
+                    val result = AgentTurnResults.getFinalResult(stream)
+                    assertThat(result.outputText()).isEqualTo("Answer")
+                    assertThat(AgentTurnResults.getFinalResult(stream)).isSameAs(result)
+                }
+                assertThat(transport.streamingClosed.await(5, TimeUnit.SECONDS)).isTrue()
+            }
+        }
+    }
+
     @Test
     fun `collects all final messages in output order and caches result`() {
         val stream =
@@ -86,9 +121,9 @@ internal class AgentTurnResultsTest {
         assertThat(
                 result
                     .messages()[0]
-                    .content()[0]
+                    .contentOrThrow()[0]
                     .asOutputText()
-                    ._additionalProperties()["annotations"]
+                    ._allProperties()["annotations"]
             )
             .isEqualTo(com.openai.core.JsonValue.from(emptyList<Any>()))
         assertThat(AgentTurnResults.getFinalResult(stream)).isSameAs(result)
@@ -141,6 +176,20 @@ internal class AgentTurnResultsTest {
             source(listOf(turn("created"), message(phase = "null"), turn("completed"), idle()))
 
         assertThat(AgentTurnResults.getFinalResult(stream).outputText()).isEqualTo("Answer")
+    }
+
+    @Test
+    fun `completion with missing nested turn IDs reports a stream error`() {
+        val turns =
+            listOf("created", "completed").map { kind ->
+                turn(kind).replace(""""id":"root",""", "")
+            }
+        val failure =
+            catchThrowableOfType(
+                { AgentTurnResults.getFinalResult(source(turns + idle())) },
+                AgentTurnResultException::class.java,
+            )
+        assertThat(failure.reason()).isEqualTo(AgentTurnResultException.Reason.STREAM_ERROR)
     }
 
     @Test
@@ -263,6 +312,7 @@ internal class AgentTurnResultsTest {
         val posts = AtomicInteger()
         val closed = AtomicInteger()
         val responseClosed = CountDownLatch(1)
+        val streamingClosed = CountDownLatch(1)
 
         override fun execute(request: HttpRequest, requestOptions: RequestOptions): HttpResponse {
             val streaming =
@@ -305,6 +355,7 @@ internal class AgentTurnResultsTest {
                 override fun close() {
                     closed.incrementAndGet()
                     responseClosed.countDown()
+                    if (streaming) streamingClosed.countDown()
                 }
             }
         }
@@ -527,7 +578,7 @@ internal class AgentTurnResultsTest {
             .isEqualTo(report.findings.single().itemId)
         assertThat(result.outputParsed().findings.single().state).isEqualTo(FindingState.FOUND)
         assertThat(result.outputParsed().next).isEmpty()
-        assertThat(tool.definition().asFunction().description())
+        assertThat(tool.definition().asFunction().descriptionOrThrow())
             .contains("A report with optional follow-up")
         assertThatThrownBy { tool.handler().apply(arguments - "next") }
             .hasMessageContaining("parameter shape")

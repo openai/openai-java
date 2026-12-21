@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class CompletionChoiceTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val completionChoice =
             CompletionChoice.builder()
                 .finishReason(CompletionChoice.FinishReason.STOP)
@@ -31,8 +31,8 @@ internal class CompletionChoiceTest {
                 .text("text")
                 .build()
 
-        assertThat(completionChoice.finishReason()).isEqualTo(CompletionChoice.FinishReason.STOP)
-        assertThat(completionChoice.index()).isEqualTo(0L)
+        assertThat(completionChoice.finishReason()).contains(CompletionChoice.FinishReason.STOP)
+        assertThat(completionChoice.index()).contains(0L)
         assertThat(completionChoice.logprobs())
             .contains(
                 CompletionChoice.Logprobs.builder()
@@ -46,30 +46,9 @@ internal class CompletionChoiceTest {
                     )
                     .build()
             )
-        assertThat(completionChoice.text()).isEqualTo("text")
-    }
+        assertThat(completionChoice.text()).contains("text")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val completionChoice =
-            CompletionChoice.builder()
-                .finishReason(CompletionChoice.FinishReason.STOP)
-                .index(0L)
-                .logprobs(
-                    CompletionChoice.Logprobs.builder()
-                        .addTextOffset(0L)
-                        .addTokenLogprob(0.0)
-                        .addToken("string")
-                        .addTopLogprob(
-                            CompletionChoice.Logprobs.TopLogprob.builder()
-                                .putAdditionalProperty("foo", JsonValue.from(0))
-                                .build()
-                        )
-                        .build()
-                )
-                .text("text")
-                .build()
 
         val roundtrippedCompletionChoice =
             jsonMapper.readValue(

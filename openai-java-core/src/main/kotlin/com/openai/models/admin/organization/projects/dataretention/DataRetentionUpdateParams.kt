@@ -13,6 +13,7 @@ import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.Params
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.http.Headers
 import com.openai.core.http.QueryParams
 import com.openai.errors.OpenAIInvalidDataException
@@ -32,13 +33,11 @@ private constructor(
 
     fun projectId(): Optional<String> = Optional.ofNullable(projectId)
 
-    /**
-     * The desired project data retention type.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun retentionType(): RetentionType = body.retentionType()
+    /** @see Body.retentionType */
+    fun retentionType(): java.util.Optional<RetentionType> = body.retentionType()
+
+    /** @see Body.retentionTypeOrThrow */
+    fun retentionTypeOrThrow(): RetentionType = body.retentionTypeOrThrow()
 
     /**
      * Returns the raw JSON value of [retentionType].
@@ -282,12 +281,19 @@ private constructor(
         ) : this(retentionType, mutableMapOf())
 
         /**
-         * The desired project data retention type.
+         * The desired project data retention type. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun retentionType(): RetentionType = retentionType.getRequired("retention_type")
+        fun retentionType(): java.util.Optional<RetentionType> =
+            retentionType.getOptional("retention_type")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun retentionTypeOrThrow(): RetentionType = retentionType.getRequired("retention_type")
 
         /**
          * Returns the raw JSON value of [retentionType].
@@ -304,10 +310,24 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "retention_type" to this.retentionType)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -405,7 +425,7 @@ private constructor(
                 return@apply
             }
 
-            retentionType().validate()
+            retentionTypeOrThrow().validate()
             validated = true
         }
 

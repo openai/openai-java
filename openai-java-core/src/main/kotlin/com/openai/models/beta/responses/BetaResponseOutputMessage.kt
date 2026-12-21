@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -22,6 +21,7 @@ import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
@@ -55,77 +55,120 @@ private constructor(
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
         @JsonProperty("agent") @ExcludeMissing agent: JsonField<Agent> = JsonMissing.of(),
         @JsonProperty("phase") @ExcludeMissing phase: JsonField<Phase> = JsonMissing.of(),
-    ) : this(id, content, role, status, type, agent, phase, mutableMapOf())
+    ) : this(id, content.map { it.toImmutable() }, role, status, type, agent, phase, mutableMapOf())
 
     /**
-     * The unique ID of the output message.
+     * The unique ID of the output message. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun id(): String = id.getRequired("id")
+    fun id(): java.util.Optional<String> = id.getOptional("id")
 
     /**
-     * The content of the output message.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun content(): List<Content> = content.getRequired("content")
+    fun idOrThrow(): String = id.getRequired("id")
 
     /**
-     * The role of the output message. Always `assistant`.
+     * The content of the output message. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
      *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("assistant")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    @JsonProperty("role") @ExcludeMissing fun _role(): JsonValue = role
+    fun content(): java.util.Optional<List<Content>> = content.getOptional("content")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun contentOrThrow(): List<Content> = content.getRequired("content")
+
+    /**
+     * The role of the output message. Always `assistant`. The schema requires this property.
+     * Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun role(): java.util.Optional<JsonValue> {
+        val raw = role
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("assistant")) ->
+                throw OpenAIInvalidDataException("`role` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun roleOrThrow(): JsonValue = role().orElseGet { role.getRequired("role") }
+
+    @JsonProperty("role") @ExcludeMissing fun _role(): JsonField<JsonValue> = role
 
     /**
      * The status of the message input. One of `in_progress`, `completed`, or `incomplete`.
-     * Populated when input items are returned via API.
+     * Populated when input items are returned via API. The schema requires this property. Returns
+     * empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun status(): Status = status.getRequired("status")
+    fun status(): java.util.Optional<Status> = status.getOptional("status")
 
     /**
-     * The type of the output message. Always `message`.
-     *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("message")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+    fun statusOrThrow(): Status = status.getRequired("status")
 
     /**
-     * The agent that produced this item.
+     * The type of the output message. Always `message`. The schema requires this property. Returns
+     * empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun agent(): Optional<Agent> = agent.getOptional("agent")
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("message")) ->
+                throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+    /**
+     * The agent that produced this item. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun agent(): java.util.Optional<Agent> = agent.getOptional("agent")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun agentOrThrow(): Agent = agent.getRequired("agent")
 
     /**
      * Labels an `assistant` message as intermediate commentary (`commentary`) or the final answer
-     * (`final_answer`). For models like `gpt-5.3-codex` and beyond, when sending follow-up
-     * requests, preserve and resend phase on all assistant messages — dropping it can degrade
-     * performance. Not used for user messages.
+     * (`final_answer`). When sending follow-up requests, preserve the phase of every assistant
+     * message that includes it. Dropping the phase can degrade performance. User messages do not
+     * use this field. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun phase(): Optional<Phase> = phase.getOptional("phase")
+    fun phase(): java.util.Optional<Phase> = phase.getOptional("phase")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun phaseOrThrow(): Phase = phase.getRequired("phase")
 
     /**
      * Returns the raw JSON value of [id].
@@ -167,10 +210,33 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "id" to this.id,
+            "content" to this.content,
+            "role" to this.role,
+            "status" to this.status,
+            "type" to this.type,
+            "agent" to this.agent,
+            "phase" to this.phase,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -326,9 +392,9 @@ private constructor(
 
         /**
          * Labels an `assistant` message as intermediate commentary (`commentary`) or the final
-         * answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when sending
-         * follow-up requests, preserve and resend phase on all assistant messages — dropping it can
-         * degrade performance. Not used for user messages.
+         * answer (`final_answer`). When sending follow-up requests, preserve the phase of every
+         * assistant message that includes it. Dropping the phase can degrade performance. User
+         * messages do not use this field.
          */
         fun phase(phase: Phase?) = phase(JsonField.ofNullable(phase))
 
@@ -404,19 +470,11 @@ private constructor(
             return@apply
         }
 
-        id()
-        content().forEach { it.validate() }
-        _role().let {
-            if (it != JsonValue.from("assistant")) {
-                throw OpenAIInvalidDataException("'role' is invalid, received $it")
-            }
-        }
-        status().validate()
-        _type().let {
-            if (it != JsonValue.from("message")) {
-                throw OpenAIInvalidDataException("'type' is invalid, received $it")
-            }
-        }
+        idOrThrow()
+        contentOrThrow().forEach { it.validate() }
+        roleOrThrow()
+        statusOrThrow().validate()
+        typeOrThrow()
         agent().ifPresent { it.validate() }
         phase().ifPresent { it.validate() }
         validated = true
@@ -525,17 +583,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitOutputText(outputText: BetaResponseOutputText) {
-                        outputText.validate()
-                    }
-
-                    override fun visitRefusal(refusal: BetaResponseOutputRefusal) {
-                        refusal.validate()
-                    }
-                }
-            )
+            when {
+                outputText != null -> outputText.validate()
+                refusal != null -> refusal.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Content")
+            }
             validated = true
         }
 
@@ -555,27 +607,26 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitOutputText(outputText: BetaResponseOutputText) =
-                        outputText.validity()
-
-                    override fun visitRefusal(refusal: BetaResponseOutputRefusal) =
-                        refusal.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                outputText != null -> outputText.validity()
+                refusal != null -> refusal.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
                 return true
             }
 
-            return other is Content && outputText == other.outputText && refusal == other.refusal
+            return other is Content &&
+                outputText == other.outputText &&
+                refusal == other.refusal &&
+                (outputText != null || refusal != null || _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(outputText, refusal)
+        override fun hashCode(): Int =
+            if (outputText == null && refusal == null) Objects.hash(_json)
+            else Objects.hash(outputText, refusal)
 
         override fun toString(): String =
             when {
@@ -602,10 +653,12 @@ private constructor(
         interface Visitor<out T> {
 
             /** A text output from the model. */
-            fun visitOutputText(outputText: BetaResponseOutputText): T
+            fun visitOutputText(outputText: BetaResponseOutputText): T =
+                unknown(JsonValue.from(outputText))
 
             /** A refusal from the model. */
-            fun visitRefusal(refusal: BetaResponseOutputRefusal): T
+            fun visitRefusal(refusal: BetaResponseOutputRefusal): T =
+                unknown(JsonValue.from(refusal))
 
             /**
              * Maps an unknown variant of [Content] to a value of type [T].
@@ -614,6 +667,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -630,12 +685,12 @@ private constructor(
 
                 when (type) {
                     "output_text" -> {
-                        return tryDeserialize(node, jacksonTypeRef<BetaResponseOutputText>())?.let {
-                            Content(outputText = it, _json = json)
-                        } ?: Content(_json = json)
+                        return tryDeserialize(node, BetaResponseOutputText::class.javaObjectType)
+                            ?.let { Content(outputText = it, _json = json) }
+                            ?: Content(_json = json)
                     }
                     "refusal" -> {
-                        return tryDeserialize(node, jacksonTypeRef<BetaResponseOutputRefusal>())
+                        return tryDeserialize(node, BetaResponseOutputRefusal::class.javaObjectType)
                             ?.let { Content(refusal = it, _json = json) } ?: Content(_json = json)
                     }
                 }
@@ -821,12 +876,18 @@ private constructor(
         ) : this(agentName, mutableMapOf())
 
         /**
-         * The canonical name of the agent that produced this item.
+         * The canonical name of the agent that produced this item. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun agentName(): String = agentName.getRequired("agent_name")
+        fun agentName(): java.util.Optional<String> = agentName.getOptional("agent_name")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun agentNameOrThrow(): String = agentName.getRequired("agent_name")
 
         /**
          * Returns the raw JSON value of [agentName].
@@ -840,10 +901,24 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "agent_name" to this.agentName)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -935,7 +1010,7 @@ private constructor(
                 return@apply
             }
 
-            agentName()
+            agentNameOrThrow()
             validated = true
         }
 
@@ -975,9 +1050,9 @@ private constructor(
 
     /**
      * Labels an `assistant` message as intermediate commentary (`commentary`) or the final answer
-     * (`final_answer`). For models like `gpt-5.3-codex` and beyond, when sending follow-up
-     * requests, preserve and resend phase on all assistant messages — dropping it can degrade
-     * performance. Not used for user messages.
+     * (`final_answer`). When sending follow-up requests, preserve the phase of every assistant
+     * message that includes it. Dropping the phase can degrade performance. User messages do not
+     * use this field.
      */
     class Phase @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 

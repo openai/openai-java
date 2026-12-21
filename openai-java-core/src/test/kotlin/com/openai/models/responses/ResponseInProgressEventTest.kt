@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseInProgressEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseInProgressEvent =
             ResponseInProgressEvent.builder()
                 .response(
@@ -61,7 +61,7 @@ internal class ResponseInProgressEventTest {
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
                                 .build()
                         )
-                        .model(ChatModel.GPT_6_ASTRA)
+                        .model(ChatModel.GPT_6_3_ASTRA)
                         .addOutput(
                             ResponseOutputMessage.builder()
                                 .id("id")
@@ -122,6 +122,17 @@ internal class ResponseInProgressEventTest {
                         .background(true)
                         .completedAt(0.0)
                         .conversation(Response.Conversation.builder().id("id").build())
+                        .image(
+                            Response.Image.builder()
+                                .contextCompression(Response.Image.ContextCompression.ENABLED)
+                                .build()
+                        )
+                        .addInputTransformation(
+                            Response.InputTransformation.builder()
+                                .id("id")
+                                .reason(Response.InputTransformation.Reason.ORGANIZATION_MISMATCH)
+                                .build()
+                        )
                         .maxOutputTokens(0L)
                         .maxToolCalls(0L)
                         .moderation(
@@ -220,6 +231,17 @@ internal class ResponseInProgressEventTest {
                             Reasoning.builder()
                                 .context(Reasoning.Context.AUTO)
                                 .effort(ReasoningEffort.NONE)
+                                .experimental(
+                                    Reasoning.Experimental.builder()
+                                        .persistent(
+                                            Reasoning.Experimental.Persistent.builder()
+                                                .deadline(
+                                                    Reasoning.Experimental.Persistent.Deadline._24H
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+                                )
                                 .generateSummary(Reasoning.GenerateSummary.AUTO)
                                 .mode(Reasoning.Mode.STANDARD)
                                 .summary(Reasoning.Summary.AUTO)
@@ -234,6 +256,41 @@ internal class ResponseInProgressEventTest {
                                 .verbosity(ResponseTextConfig.Verbosity.LOW)
                                 .build()
                         )
+                        .toolUsage(
+                            Response.ToolUsage.builder()
+                                .imageGen(
+                                    Response.ToolUsage.ImageGen.builder()
+                                        .inputTokens(0L)
+                                        .inputTokensDetails(
+                                            Response.ToolUsage.ImageGen.InputTokensDetails.builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokens(0L)
+                                        .totalTokens(0L)
+                                        .cachedTokens(0L)
+                                        .cachedTokensDetails(
+                                            Response.ToolUsage.ImageGen.CachedTokensDetails
+                                                .builder()
+                                                .cachedImageTokens(0L)
+                                                .cachedTextTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokensDetails(
+                                            Response.ToolUsage.ImageGen.OutputTokensDetails
+                                                .builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .build()
+                                )
+                                .webSearch(
+                                    Response.ToolUsage.WebSearch.builder().numRequests(0L).build()
+                                )
+                                .build()
+                        )
                         .topLogprobs(0L)
                         .truncation(Response.Truncation.AUTO)
                         .usage(
@@ -243,6 +300,13 @@ internal class ResponseInProgressEventTest {
                                     ResponseUsage.InputTokensDetails.builder()
                                         .cacheWriteTokens(0L)
                                         .cachedTokens(0L)
+                                        .cacheWriteTokensDetails(
+                                            ResponseUsage.InputTokensDetails.CacheWriteTokensDetails
+                                                .builder()
+                                                .ttl12hTokens(0L)
+                                                .ttl30mTokens(0L)
+                                                .build()
+                                        )
                                         .build()
                                 )
                                 .outputTokens(0L)
@@ -261,7 +325,7 @@ internal class ResponseInProgressEventTest {
                 .build()
 
         assertThat(responseInProgressEvent.response())
-            .isEqualTo(
+            .contains(
                 Response.builder()
                     .id("id")
                     .accessPrograms(
@@ -304,7 +368,7 @@ internal class ResponseInProgressEventTest {
                             .putAdditionalProperty("foo", JsonValue.from("string"))
                             .build()
                     )
-                    .model(ChatModel.GPT_6_ASTRA)
+                    .model(ChatModel.GPT_6_3_ASTRA)
                     .addOutput(
                         ResponseOutputMessage.builder()
                             .id("id")
@@ -365,6 +429,17 @@ internal class ResponseInProgressEventTest {
                     .background(true)
                     .completedAt(0.0)
                     .conversation(Response.Conversation.builder().id("id").build())
+                    .image(
+                        Response.Image.builder()
+                            .contextCompression(Response.Image.ContextCompression.ENABLED)
+                            .build()
+                    )
+                    .addInputTransformation(
+                        Response.InputTransformation.builder()
+                            .id("id")
+                            .reason(Response.InputTransformation.Reason.ORGANIZATION_MISMATCH)
+                            .build()
+                    )
                     .maxOutputTokens(0L)
                     .maxToolCalls(0L)
                     .moderation(
@@ -459,6 +534,17 @@ internal class ResponseInProgressEventTest {
                         Reasoning.builder()
                             .context(Reasoning.Context.AUTO)
                             .effort(ReasoningEffort.NONE)
+                            .experimental(
+                                Reasoning.Experimental.builder()
+                                    .persistent(
+                                        Reasoning.Experimental.Persistent.builder()
+                                            .deadline(
+                                                Reasoning.Experimental.Persistent.Deadline._24H
+                                            )
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .generateSummary(Reasoning.GenerateSummary.AUTO)
                             .mode(Reasoning.Mode.STANDARD)
                             .summary(Reasoning.Summary.AUTO)
@@ -473,6 +559,39 @@ internal class ResponseInProgressEventTest {
                             .verbosity(ResponseTextConfig.Verbosity.LOW)
                             .build()
                     )
+                    .toolUsage(
+                        Response.ToolUsage.builder()
+                            .imageGen(
+                                Response.ToolUsage.ImageGen.builder()
+                                    .inputTokens(0L)
+                                    .inputTokensDetails(
+                                        Response.ToolUsage.ImageGen.InputTokensDetails.builder()
+                                            .imageTokens(0L)
+                                            .textTokens(0L)
+                                            .build()
+                                    )
+                                    .outputTokens(0L)
+                                    .totalTokens(0L)
+                                    .cachedTokens(0L)
+                                    .cachedTokensDetails(
+                                        Response.ToolUsage.ImageGen.CachedTokensDetails.builder()
+                                            .cachedImageTokens(0L)
+                                            .cachedTextTokens(0L)
+                                            .build()
+                                    )
+                                    .outputTokensDetails(
+                                        Response.ToolUsage.ImageGen.OutputTokensDetails.builder()
+                                            .imageTokens(0L)
+                                            .textTokens(0L)
+                                            .build()
+                                    )
+                                    .build()
+                            )
+                            .webSearch(
+                                Response.ToolUsage.WebSearch.builder().numRequests(0L).build()
+                            )
+                            .build()
+                    )
                     .topLogprobs(0L)
                     .truncation(Response.Truncation.AUTO)
                     .usage(
@@ -482,6 +601,13 @@ internal class ResponseInProgressEventTest {
                                 ResponseUsage.InputTokensDetails.builder()
                                     .cacheWriteTokens(0L)
                                     .cachedTokens(0L)
+                                    .cacheWriteTokensDetails(
+                                        ResponseUsage.InputTokensDetails.CacheWriteTokensDetails
+                                            .builder()
+                                            .ttl12hTokens(0L)
+                                            .ttl30mTokens(0L)
+                                            .build()
+                                    )
                                     .build()
                             )
                             .outputTokens(0L)
@@ -496,255 +622,9 @@ internal class ResponseInProgressEventTest {
                     .user("user-1234")
                     .build()
             )
-        assertThat(responseInProgressEvent.sequenceNumber()).isEqualTo(0L)
-    }
+        assertThat(responseInProgressEvent.sequenceNumber()).contains(0L)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseInProgressEvent =
-            ResponseInProgressEvent.builder()
-                .response(
-                    Response.builder()
-                        .id("id")
-                        .accessPrograms(
-                            Response.AccessPrograms.builder()
-                                .cyber(Response.AccessPrograms.Cyber.STANDARD)
-                                .build()
-                        )
-                        .createdAt(0.0)
-                        .error(
-                            ResponseError.builder()
-                                .code(ResponseError.Code.SERVER_ERROR)
-                                .message("message")
-                                .misalignment(
-                                    ResponseError.Misalignment.builder()
-                                        .detailedExplanation("detailed_explanation")
-                                        .errorType(
-                                            ResponseError.Misalignment.ErrorType
-                                                .POTENTIALLY_UNINTENDED_DATA_TRANSFER
-                                        )
-                                        .reviewTarget("review_target")
-                                        .steer(
-                                            ResponseError.Misalignment.Steer.builder()
-                                                .message("message")
-                                                .build()
-                                        )
-                                        .build()
-                                )
-                                .param("param")
-                                .type("type")
-                                .build()
-                        )
-                        .incompleteDetails(
-                            Response.IncompleteDetails.builder()
-                                .reason(Response.IncompleteDetails.Reason.MAX_OUTPUT_TOKENS)
-                                .build()
-                        )
-                        .instructions("string")
-                        .metadata(
-                            Response.Metadata.builder()
-                                .putAdditionalProperty("foo", JsonValue.from("string"))
-                                .build()
-                        )
-                        .model(ChatModel.GPT_6_ASTRA)
-                        .addOutput(
-                            ResponseOutputMessage.builder()
-                                .id("id")
-                                .addContent(
-                                    ResponseOutputText.builder()
-                                        .addAnnotation(
-                                            ResponseOutputText.Annotation.FileCitation.builder()
-                                                .fileId("file_id")
-                                                .filename("filename")
-                                                .index(0L)
-                                                .build()
-                                        )
-                                        .text("text")
-                                        .addLogprob(
-                                            ResponseOutputText.Logprob.builder()
-                                                .token("token")
-                                                .addByte(0L)
-                                                .logprob(0.0)
-                                                .addTopLogprob(
-                                                    ResponseOutputText.Logprob.TopLogprob.builder()
-                                                        .token("token")
-                                                        .addByte(0L)
-                                                        .logprob(0.0)
-                                                        .build()
-                                                )
-                                                .build()
-                                        )
-                                        .build()
-                                )
-                                .status(ResponseOutputMessage.Status.IN_PROGRESS)
-                                .phase(ResponseOutputMessage.Phase.COMMENTARY)
-                                .build()
-                        )
-                        .parallelToolCalls(true)
-                        .temperature(1.0)
-                        .toolChoice(ToolChoiceOptions.NONE)
-                        .addTool(
-                            FunctionTool.builder()
-                                .name("name")
-                                .parameters(
-                                    FunctionTool.Parameters.builder()
-                                        .putAdditionalProperty("foo", JsonValue.from("bar"))
-                                        .build()
-                                )
-                                .strict(true)
-                                .addAllowedCaller(FunctionTool.AllowedCaller.DIRECT)
-                                .async(true)
-                                .deferLoading(true)
-                                .description("description")
-                                .outputSchema(
-                                    FunctionTool.OutputSchema.builder()
-                                        .putAdditionalProperty("foo", JsonValue.from("bar"))
-                                        .build()
-                                )
-                                .build()
-                        )
-                        .topP(1.0)
-                        .background(true)
-                        .completedAt(0.0)
-                        .conversation(Response.Conversation.builder().id("id").build())
-                        .maxOutputTokens(0L)
-                        .maxToolCalls(0L)
-                        .moderation(
-                            Response.Moderation.builder()
-                                .input(
-                                    Response.Moderation.Input.ModerationResult.builder()
-                                        .categories(
-                                            Response.Moderation.Input.ModerationResult.Categories
-                                                .builder()
-                                                .putAdditionalProperty("foo", JsonValue.from(true))
-                                                .build()
-                                        )
-                                        .categoryAppliedInputTypes(
-                                            Response.Moderation.Input.ModerationResult
-                                                .CategoryAppliedInputTypes
-                                                .builder()
-                                                .putAdditionalProperty(
-                                                    "foo",
-                                                    JsonValue.from(listOf("text")),
-                                                )
-                                                .build()
-                                        )
-                                        .categoryScores(
-                                            Response.Moderation.Input.ModerationResult
-                                                .CategoryScores
-                                                .builder()
-                                                .putAdditionalProperty("foo", JsonValue.from(0))
-                                                .build()
-                                        )
-                                        .flagged(true)
-                                        .model("model")
-                                        .build()
-                                )
-                                .output(
-                                    Response.Moderation.Output.ModerationResult.builder()
-                                        .categories(
-                                            Response.Moderation.Output.ModerationResult.Categories
-                                                .builder()
-                                                .putAdditionalProperty("foo", JsonValue.from(true))
-                                                .build()
-                                        )
-                                        .categoryAppliedInputTypes(
-                                            Response.Moderation.Output.ModerationResult
-                                                .CategoryAppliedInputTypes
-                                                .builder()
-                                                .putAdditionalProperty(
-                                                    "foo",
-                                                    JsonValue.from(listOf("text")),
-                                                )
-                                                .build()
-                                        )
-                                        .categoryScores(
-                                            Response.Moderation.Output.ModerationResult
-                                                .CategoryScores
-                                                .builder()
-                                                .putAdditionalProperty("foo", JsonValue.from(0))
-                                                .build()
-                                        )
-                                        .flagged(true)
-                                        .model("model")
-                                        .build()
-                                )
-                                .build()
-                        )
-                        .previousResponseId("previous_response_id")
-                        .prompt(
-                            ResponsePrompt.builder()
-                                .id("id")
-                                .variables(
-                                    ResponsePrompt.Variables.builder()
-                                        .putAdditionalProperty("foo", JsonValue.from("string"))
-                                        .build()
-                                )
-                                .version("version")
-                                .build()
-                        )
-                        .promptCacheDiagnostics(
-                            Response.PromptCacheDiagnostics.CacheMiss.builder()
-                                .cacheMissedTokens(0L)
-                                .reason(
-                                    Response.PromptCacheDiagnostics.CacheMiss.Reason.MODEL_CHANGED
-                                )
-                                .comparisonReusableTokens(0L)
-                                .build()
-                        )
-                        .promptCacheKey("prompt-cache-key-1234")
-                        .promptCacheOptions(
-                            Response.PromptCacheOptions.builder()
-                                .mode(Response.PromptCacheOptions.Mode.IMPLICIT)
-                                .ttl(Response.PromptCacheOptions.Ttl._30M)
-                                .comparisonResponseId("comparison_response_id")
-                                .build()
-                        )
-                        .promptCacheRetention(Response.PromptCacheRetention.IN_MEMORY)
-                        .reasoning(
-                            Reasoning.builder()
-                                .context(Reasoning.Context.AUTO)
-                                .effort(ReasoningEffort.NONE)
-                                .generateSummary(Reasoning.GenerateSummary.AUTO)
-                                .mode(Reasoning.Mode.STANDARD)
-                                .summary(Reasoning.Summary.AUTO)
-                                .build()
-                        )
-                        .safetyIdentifier("safety-identifier-1234")
-                        .serviceTier(Response.ServiceTier.AUTO)
-                        .status(ResponseStatus.COMPLETED)
-                        .text(
-                            ResponseTextConfig.builder()
-                                .format(ResponseFormatText.builder().build())
-                                .verbosity(ResponseTextConfig.Verbosity.LOW)
-                                .build()
-                        )
-                        .topLogprobs(0L)
-                        .truncation(Response.Truncation.AUTO)
-                        .usage(
-                            ResponseUsage.builder()
-                                .inputTokens(0L)
-                                .inputTokensDetails(
-                                    ResponseUsage.InputTokensDetails.builder()
-                                        .cacheWriteTokens(0L)
-                                        .cachedTokens(0L)
-                                        .build()
-                                )
-                                .outputTokens(0L)
-                                .outputTokensDetails(
-                                    ResponseUsage.OutputTokensDetails.builder()
-                                        .reasoningTokens(0L)
-                                        .build()
-                                )
-                                .totalTokens(0L)
-                                .build()
-                        )
-                        .user("user-1234")
-                        .build()
-                )
-                .sequenceNumber(0L)
-                .build()
 
         val roundtrippedResponseInProgressEvent =
             jsonMapper.readValue(

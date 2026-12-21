@@ -35,7 +35,9 @@ class ContentServiceAsyncImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): CompletableFuture<HttpResponse> =
         // get /containers/{container_id}/files/{file_id}/content
-        withRawResponse().retrieve(params, requestOptions)
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions)
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ContentServiceAsync.WithRawResponse {
@@ -51,6 +53,12 @@ class ContentServiceAsyncImpl internal constructor(private val clientOptions: Cl
             )
 
         override fun retrieve(
+            params: ContentRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponse> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ContentRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponse> {

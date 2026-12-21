@@ -25,7 +25,6 @@ import com.openai.core.checkOneDelegationWrite
 import com.openai.core.findDelegationMethod
 import com.openai.core.http.Headers
 import com.openai.core.http.QueryParams
-import com.openai.core.responseFormatFromClass
 import com.openai.models.ChatModel
 import com.openai.models.FunctionDefinition
 import com.openai.models.ResponseFormatJsonSchema
@@ -364,7 +363,7 @@ internal class StructuredChatCompletionCreateParamsTest {
 
         assertThat(params).isInstanceOf(StructuredChatCompletionCreateParams::class.java)
         assertThat(params.responseType).isEqualTo(X::class.java)
-        assertThat(body.messages())
+        assertThat(body.messagesOrThrow())
             .containsExactly(
                 ChatCompletionMessageParam.ofDeveloper(
                     ChatCompletionDeveloperMessageParam.builder().content("dev message").build()
@@ -373,7 +372,7 @@ internal class StructuredChatCompletionCreateParamsTest {
                     ChatCompletionSystemMessageParam.builder().content("sys message").build()
                 ),
             )
-        assertThat(body.model()).isEqualTo(ChatModel.GPT_4_1)
+        assertThat(body.modelOrThrow()).isEqualTo(ChatModel.GPT_4_1)
     }
 
     @Test

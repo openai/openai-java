@@ -22,6 +22,7 @@ import com.openai.core.JsonValue
 import com.openai.core.Params
 import com.openai.core.allMaxBy
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.core.http.Headers
 import com.openai.core.http.QueryParams
@@ -43,24 +44,17 @@ private constructor(
     private val additionalQueryParams: QueryParams,
 ) : Params {
 
-    /**
-     * Input (or inputs) to classify. Can be a single string, an array of strings, or an array of
-     * multi-modal input objects similar to other models.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun input(): Input = body.input()
+    /** @see Body.input */
+    fun input(): java.util.Optional<Input> = body.input()
 
-    /**
-     * The content moderation model you would like to use. Learn more in
-     * [the moderation guide](https://developers.openai.com/api/docs/guides/moderation), and learn
-     * about available models [here](https://developers.openai.com/api/docs/guides/moderation).
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun model(): Optional<ModerationModel> = body.model()
+    /** @see Body.inputOrThrow */
+    fun inputOrThrow(): Input = body.inputOrThrow()
+
+    /** @see Body.model */
+    fun model(): java.util.Optional<ModerationModel> = body.model()
+
+    /** @see Body.modelOrThrow */
+    fun modelOrThrow(): ModerationModel = body.modelOrThrow()
 
     /**
      * Returns the raw JSON value of [input].
@@ -152,10 +146,8 @@ private constructor(
         ) = apply { body.inputOfModerationMultiModalArray(moderationMultiModalArray) }
 
         /**
-         * The content moderation model you would like to use. Learn more in
-         * [the moderation guide](https://developers.openai.com/api/docs/guides/moderation), and
-         * learn about available models
-         * [here](https://developers.openai.com/api/docs/guides/moderation).
+         * Use `omni-moderation-latest` for
+         * [text and image moderation](https://developers.openai.com/api/docs/guides/moderation).
          */
         fun model(model: ModerationModel) = apply { body.model(model) }
 
@@ -338,23 +330,33 @@ private constructor(
 
         /**
          * Input (or inputs) to classify. Can be a single string, an array of strings, or an array
-         * of multi-modal input objects similar to other models.
+         * of multi-modal input objects similar to other models. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun input(): Input = input.getRequired("input")
+        fun input(): java.util.Optional<Input> = input.getOptional("input")
 
         /**
-         * The content moderation model you would like to use. Learn more in
-         * [the moderation guide](https://developers.openai.com/api/docs/guides/moderation), and
-         * learn about available models
-         * [here](https://developers.openai.com/api/docs/guides/moderation).
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun model(): Optional<ModerationModel> = model.getOptional("model")
+        fun inputOrThrow(): Input = input.getRequired("input")
+
+        /**
+         * Use `omni-moderation-latest` for
+         * [text and image moderation](https://developers.openai.com/api/docs/guides/moderation).
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun model(): java.util.Optional<ModerationModel> = model.getOptional("model")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun modelOrThrow(): ModerationModel = model.getRequired("model")
 
         /**
          * Returns the raw JSON value of [input].
@@ -375,10 +377,24 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "input" to this.input, "model" to this.model)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -439,10 +455,8 @@ private constructor(
             ) = input(Input.ofModerationMultiModalArray(moderationMultiModalArray))
 
             /**
-             * The content moderation model you would like to use. Learn more in
-             * [the moderation guide](https://developers.openai.com/api/docs/guides/moderation), and
-             * learn about available models
-             * [here](https://developers.openai.com/api/docs/guides/moderation).
+             * Use `omni-moderation-latest` for
+             * [text and image moderation](https://developers.openai.com/api/docs/guides/moderation).
              */
             fun model(model: ModerationModel) = model(JsonField.of(model))
 
@@ -515,7 +529,7 @@ private constructor(
                 return@apply
             }
 
-            input().validate()
+            inputOrThrow().validate()
             model().ifPresent { it.validate() }
             validated = true
         }
@@ -708,10 +722,17 @@ private constructor(
             return other is Input &&
                 string == other.string &&
                 strings == other.strings &&
-                moderationMultiModalArray == other.moderationMultiModalArray
+                moderationMultiModalArray == other.moderationMultiModalArray &&
+                (string != null ||
+                    strings != null ||
+                    moderationMultiModalArray != null ||
+                    _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(string, strings, moderationMultiModalArray)
+        override fun hashCode(): Int =
+            if (string == null && strings == null && moderationMultiModalArray == null)
+                Objects.hash(_json)
+            else Objects.hash(string, strings, moderationMultiModalArray)
 
         override fun toString(): String =
             when {
@@ -742,15 +763,15 @@ private constructor(
         interface Visitor<out T> {
 
             /** A string of text to classify for moderation. */
-            fun visitString(string: String): T
+            fun visitString(string: String): T = unknown(JsonValue.from(string))
 
             /** An array of strings to classify for moderation. */
-            fun visitStrings(strings: List<String>): T
+            fun visitStrings(strings: List<String>): T = unknown(JsonValue.from(strings))
 
             /** An array of multi-modal inputs to the moderation model. */
             fun visitModerationMultiModalArray(
                 moderationMultiModalArray: List<ModerationMultiModalInput>
-            ): T
+            ): T = unknown(JsonValue.from(moderationMultiModalArray))
 
             /**
              * Maps an unknown variant of [Input] to a value of type [T].
@@ -759,6 +780,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -774,7 +797,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                            tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Input(string = it, _json = json)
                             },
                             tryDeserialize(node, jacksonTypeRef<List<String>>())?.let {

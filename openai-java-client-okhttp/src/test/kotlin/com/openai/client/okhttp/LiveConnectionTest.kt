@@ -1,6 +1,8 @@
 package com.openai.client.okhttp
 
 import com.fasterxml.jackson.databind.JsonNode
+import com.openai.client.okhttp.LiveWebSocketTestFixture.Peer
+import com.openai.client.okhttp.LiveWebSocketTestFixture.options
 import com.openai.core.ClientOptions
 import com.openai.core.RequestOptions
 import com.openai.core.http.HttpClient
@@ -9,13 +11,16 @@ import com.openai.core.http.HttpResponse
 import com.openai.core.http.WebSocketClient
 import com.openai.core.http.WebSocketWriteNotAttempted
 import com.openai.core.jsonMapper
+import com.openai.errors.OpenAIIoException
 import com.openai.helpers.LiveConnection
 import com.openai.helpers.LiveTranscriptGrouper
 import com.openai.helpers.LiveWebSocketOptions
 import com.openai.models.live.ClientEvent
 import com.openai.models.live.SessionCloseEvent
 import com.openai.models.live.SessionConfig
+import com.openai.models.live.SessionResource
 import com.openai.models.live.SessionStartEvent
+import com.openai.models.live.SpeechEagerness
 import java.io.IOException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -25,9 +30,6 @@ import java.util.concurrent.Executors
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
-import okhttp3.Response
-import okhttp3.WebSocket
-import okhttp3.WebSocketListener
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.assertj.core.api.Assertions.assertThat
@@ -51,34 +53,31 @@ class LiveConnectionTest {
 
     private fun finish() = ClientEvent.ofSessionClose(SessionCloseEvent.builder().build())
 
-    private class Peer : WebSocketListener() {
-        val socket = CompletableFuture<WebSocket>()
-        val messages = LinkedBlockingQueue<String>()
-        val closed = CountDownLatch(1)
+    @Test
+    fun strictValidationAcceptsOlderSessionSnapshots() {
+        val session = SessionResource.builder().id("s").expiresAt(1L).model("gpt-live-1.1").build()
+        MockWebServer().use { server ->
+            val peer = Peer()
+            server.enqueue(MockResponse().withWebSocketUpgrade(peer))
+            OkHttpClient.builder().build().use { http ->
+                val strict = options(server, http).toBuilder().responseValidation(true).build()
+                LiveConnection.connect(strict).use { live ->
+                    val socket = peer.socket.get(8, TimeUnit.SECONDS)
+                    socket.send(
+                        """{"type":"session.started","event_id":"e1","session":${mapper.writeValueAsString(session)}}"""
+                    )
+                    val started = live.receive().asSessionStarted().sessionOrThrow()
+                    assertThat(started.speechEagerness()).isEmpty()
 
-        override fun onOpen(webSocket: WebSocket, response: Response) {
-            socket.complete(webSocket)
-        }
-
-        override fun onMessage(webSocket: WebSocket, text: String) {
-            messages.add(text)
-        }
-
-        override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
-            closed.countDown()
-        }
-
-        override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-            closed.countDown()
+                    socket.send(
+                        """{"type":"session.updated","event_id":"e2","session":{"id":"s","expires_at":1,"model":"gpt-live-1.1","status":"active","speech_eagerness":"high"}}"""
+                    )
+                    val updated = live.receive().asSessionUpdated().sessionOrThrow()
+                    assertThat(updated.speechEagerness()).contains(SpeechEagerness.HIGH)
+                }
+            }
         }
     }
-
-    private fun options(server: MockWebServer, http: HttpClient) =
-        ClientOptions.builder()
-            .httpClient(http)
-            .apiKey("fake-live-key")
-            .baseUrl(server.url("/proxy/v1?inherited=one%2Ftwo&x=a%2Bb").toString())
-            .build()
 
     @Test
     fun nullableDecisionFieldsSurviveSyncAndAsyncTransport() {
@@ -168,8 +167,9 @@ class LiveConnectionTest {
                             val image =
                                 receive()
                                     .asDecisionItemCreated()
-                                    .item()
-                                    .content()
+                                    .itemOrThrow()
+                                    .asDecisionStoredUserMessage()
+                                    .contentOrThrow()
                                     .asDecisionItemCreatedEventItemContentItems()
                                     .single()
                                     .asInputImage()
@@ -196,12 +196,12 @@ class LiveConnectionTest {
                                     )
                                 )
                                 .isTrue()
-                            val session = receive().asSessionStarted().session()
+                            val session = receive().asSessionStarted().sessionOrThrow()
                             softly
                                 .assertThat(
                                     session
                                         .delegation()
-                                        .map { it.asDecisions().decisions().model() }
+                                        .map { it.asDecisions().decisionsOrThrow().modelOrThrow() }
                                         .orElse(null)
                                 )
                                 .describedAs(
@@ -263,7 +263,7 @@ class LiveConnectionTest {
                             if (async) conn.receiveAsync().get(8, TimeUnit.SECONDS)
                             else conn.receive()
                         assertThat(ready.isSessionStarted()).isTrue()
-                        assertThat(ready.asSessionStarted().eventId()).isEqualTo("ready")
+                        assertThat(ready.asSessionStarted().eventIdOrThrow()).isEqualTo("ready")
                         conn.send(finish())
                         assertThat(
                                 mapper
@@ -416,7 +416,7 @@ class LiveConnectionTest {
                         .send(
                             """{"type":"session.started","event_id":"after-cancel","session":{}}"""
                         )
-                    assertThat(next.get(8, TimeUnit.SECONDS).asSessionStarted().eventId())
+                    assertThat(next.get(8, TimeUnit.SECONDS).asSessionStarted().eventIdOrThrow())
                         .isEqualTo("after-cancel")
                 }
             }
@@ -468,7 +468,8 @@ class LiveConnectionTest {
                         .isEqualTo(payload)
                     socket.send("""{"type":"session.closed","event_id":"terminal","session":{}}""")
                     socket.close(1000, "done")
-                    assertThat(live.receive().asSessionClosed().eventId()).isEqualTo("terminal")
+                    assertThat(live.receive().asSessionClosed().eventIdOrThrow())
+                        .isEqualTo("terminal")
                     assertThatThrownBy { live.receive() }.hasMessageContaining("WebSocket")
                 }
             }
@@ -542,7 +543,9 @@ class LiveConnectionTest {
                         socket.send(
                             """{"type":"session.started","event_id":"second","session":{}}"""
                         )
-                        assertThat(second.get(3, TimeUnit.SECONDS).asSessionStarted().eventId())
+                        assertThat(
+                                second.get(3, TimeUnit.SECONDS).asSessionStarted().eventIdOrThrow()
+                            )
                             .isEqualTo("second")
                     }
                 } finally {
@@ -575,7 +578,7 @@ class LiveConnectionTest {
                                     .isEqualTo("session.start")
                             }
                         }
-                    opened.get(3, TimeUnit.SECONDS)
+                    opened.get(15, TimeUnit.SECONDS)
                 } finally {
                     single.shutdownNow()
                 }
@@ -645,6 +648,75 @@ class LiveConnectionTest {
                     .contains(if (malformed) "Invalid Live event" else "transport ended")
                 assertThat(readerExited.await(4, TimeUnit.SECONDS)).isTrue()
                 reader.join()
+            }
+        }
+    }
+
+    @Test
+    fun failureSettlesAsyncReceiveWhileTransportIsStillClosing() {
+        FakeTransport().use { http ->
+            val enteredClose = CountDownLatch(1)
+            val releaseClose = CountDownLatch(1)
+            http.onClose = {
+                enteredClose.countDown()
+                check(releaseClose.await(8, TimeUnit.SECONDS))
+            }
+            val client = ClientOptions.builder().httpClient(http).apiKey("fake-key").build()
+            LiveConnection.connect(client).use { live ->
+                val pending = live.receiveAsync()
+                val failure = IOException("transport ended")
+                try {
+                    http.listener!!.onFailure(failure)
+                    assertThat(enteredClose.await(3, TimeUnit.SECONDS)).isTrue()
+                    val error =
+                        assertThrows<ExecutionException> { pending.get(3, TimeUnit.SECONDS) }
+                    assertThat(error.cause).isSameAs(failure)
+                } finally {
+                    releaseClose.countDown()
+                }
+            }
+        }
+    }
+
+    @Test
+    fun failureSettlesBlockingReceiveWhileTransportIsStillClosing() {
+        FakeTransport().use { http ->
+            val enteredClose = CountDownLatch(1)
+            val releaseClose = CountDownLatch(1)
+            http.onClose = {
+                enteredClose.countDown()
+                check(releaseClose.await(8, TimeUnit.SECONDS))
+            }
+            val client = ClientOptions.builder().httpClient(http).apiKey("fake-key").build()
+            LiveConnection.connect(client).use { live ->
+                val received = CompletableFuture<Void>()
+                val reader = Thread {
+                    try {
+                        live.receive()
+                        received.complete(null)
+                    } catch (error: Throwable) {
+                        received.completeExceptionally(error)
+                    }
+                }
+                val failure = IOException("transport ended")
+                reader.start()
+                try {
+                    val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3)
+                    while (reader.state != Thread.State.WAITING && System.nanoTime() < deadline) {
+                        Thread.sleep(5)
+                    }
+                    assertThat(reader.state).isEqualTo(Thread.State.WAITING)
+                    http.listener!!.onFailure(failure)
+                    assertThat(enteredClose.await(3, TimeUnit.SECONDS)).isTrue()
+                    val error =
+                        assertThrows<ExecutionException> { received.get(3, TimeUnit.SECONDS) }
+                    assertThat(error.cause).isInstanceOf(OpenAIIoException::class.java)
+                    assertThat(error.cause!!.cause).isSameAs(failure)
+                } finally {
+                    releaseClose.countDown()
+                    reader.join(3000)
+                    assertThat(reader.isAlive).isFalse()
+                }
             }
         }
     }
@@ -769,6 +841,10 @@ class LiveConnectionTest {
                     http.closeFailure = AssertionError("close failed")
                     assertThatThrownBy { live.send(start()) }.isSameAs(failure)
                     assertThatThrownBy { read.get(8, TimeUnit.SECONDS) }.hasCause(failure)
+                    val until = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+                    while (failure.suppressed.isEmpty() && System.nanoTime() < until) {
+                        Thread.sleep(5)
+                    }
                     assertThat(failure.suppressed).containsExactly(http.closeFailure)
                     assertThat(http.closed).isTrue()
                     assertThatThrownBy { live.send(start()) }.hasMessageContaining("not connected")

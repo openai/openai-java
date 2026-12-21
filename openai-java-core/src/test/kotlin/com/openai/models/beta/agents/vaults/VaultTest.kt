@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class VaultTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val vault =
             Vault.builder()
                 .id("id")
@@ -24,31 +24,17 @@ internal class VaultTest {
                 .name("name")
                 .build()
 
-        assertThat(vault.id()).isEqualTo("id")
-        assertThat(vault.createdAt()).isEqualTo(0L)
+        assertThat(vault.id()).contains("id")
+        assertThat(vault.createdAt()).contains(0L)
         assertThat(vault.metadata())
-            .isEqualTo(
+            .contains(
                 Vault.Metadata.builder()
                     .putAdditionalProperty("foo", JsonValue.from("string"))
                     .build()
             )
         assertThat(vault.name()).contains("name")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val vault =
-            Vault.builder()
-                .id("id")
-                .createdAt(0L)
-                .metadata(
-                    Vault.Metadata.builder()
-                        .putAdditionalProperty("foo", JsonValue.from("string"))
-                        .build()
-                )
-                .name("name")
-                .build()
 
         val roundtrippedVault =
             jsonMapper.readValue(jsonMapper.writeValueAsString(vault), jacksonTypeRef<Vault>())

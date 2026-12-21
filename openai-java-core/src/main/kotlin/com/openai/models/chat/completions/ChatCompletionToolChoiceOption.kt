@@ -9,7 +9,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -151,29 +150,13 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitAuto(auto: Auto) {
-                    auto.validate()
-                }
-
-                override fun visitAllowedToolChoice(
-                    allowedToolChoice: ChatCompletionAllowedToolChoice
-                ) {
-                    allowedToolChoice.validate()
-                }
-
-                override fun visitNamedToolChoice(namedToolChoice: ChatCompletionNamedToolChoice) {
-                    namedToolChoice.validate()
-                }
-
-                override fun visitNamedToolChoiceCustom(
-                    namedToolChoiceCustom: ChatCompletionNamedToolChoiceCustom
-                ) {
-                    namedToolChoiceCustom.validate()
-                }
-            }
-        )
+        when {
+            auto != null -> auto.validate()
+            allowedToolChoice != null -> allowedToolChoice.validate()
+            namedToolChoice != null -> namedToolChoice.validate()
+            namedToolChoiceCustom != null -> namedToolChoiceCustom.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ChatCompletionToolChoiceOption")
+        }
         validated = true
     }
 
@@ -192,24 +175,13 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitAuto(auto: Auto) = auto.validity()
-
-                override fun visitAllowedToolChoice(
-                    allowedToolChoice: ChatCompletionAllowedToolChoice
-                ) = allowedToolChoice.validity()
-
-                override fun visitNamedToolChoice(namedToolChoice: ChatCompletionNamedToolChoice) =
-                    namedToolChoice.validity()
-
-                override fun visitNamedToolChoiceCustom(
-                    namedToolChoiceCustom: ChatCompletionNamedToolChoiceCustom
-                ) = namedToolChoiceCustom.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            auto != null -> auto.validity()
+            allowedToolChoice != null -> allowedToolChoice.validity()
+            namedToolChoice != null -> namedToolChoice.validity()
+            namedToolChoiceCustom != null -> namedToolChoiceCustom.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -220,11 +192,23 @@ private constructor(
             auto == other.auto &&
             allowedToolChoice == other.allowedToolChoice &&
             namedToolChoice == other.namedToolChoice &&
-            namedToolChoiceCustom == other.namedToolChoiceCustom
+            namedToolChoiceCustom == other.namedToolChoiceCustom &&
+            (auto != null ||
+                allowedToolChoice != null ||
+                namedToolChoice != null ||
+                namedToolChoiceCustom != null ||
+                _json == other._json)
     }
 
     override fun hashCode(): Int =
-        Objects.hash(auto, allowedToolChoice, namedToolChoice, namedToolChoiceCustom)
+        if (
+            auto == null &&
+                allowedToolChoice == null &&
+                namedToolChoice == null &&
+                namedToolChoiceCustom == null
+        )
+            Objects.hash(_json)
+        else Objects.hash(auto, allowedToolChoice, namedToolChoice, namedToolChoiceCustom)
 
     override fun toString(): String =
         when {
@@ -281,16 +265,18 @@ private constructor(
          * means the model can pick between generating a message or calling one or more tools.
          * `required` means the model must call one or more tools.
          */
-        fun visitAuto(auto: Auto): T
+        fun visitAuto(auto: Auto): T = unknown(JsonValue.from(auto))
 
         /** Constrains the tools available to the model to a pre-defined set. */
-        fun visitAllowedToolChoice(allowedToolChoice: ChatCompletionAllowedToolChoice): T
+        fun visitAllowedToolChoice(allowedToolChoice: ChatCompletionAllowedToolChoice): T =
+            unknown(JsonValue.from(allowedToolChoice))
 
         /**
          * Specifies a tool the model should use. Use to force the model to call a specific
          * function.
          */
-        fun visitNamedToolChoice(namedToolChoice: ChatCompletionNamedToolChoice): T
+        fun visitNamedToolChoice(namedToolChoice: ChatCompletionNamedToolChoice): T =
+            unknown(JsonValue.from(namedToolChoice))
 
         /**
          * Specifies a tool the model should use. Use to force the model to call a specific custom
@@ -298,7 +284,7 @@ private constructor(
          */
         fun visitNamedToolChoiceCustom(
             namedToolChoiceCustom: ChatCompletionNamedToolChoiceCustom
-        ): T
+        ): T = unknown(JsonValue.from(namedToolChoiceCustom))
 
         /**
          * Maps an unknown variant of [ChatCompletionToolChoiceOption] to a value of type [T].
@@ -307,6 +293,8 @@ private constructor(
          * deserialized from data that doesn't match any known variant. For example, if the SDK is
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -323,17 +311,21 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<Auto>())?.let {
+                        tryDeserialize(node, Auto::class.javaObjectType)?.let {
                             ChatCompletionToolChoiceOption(auto = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<ChatCompletionAllowedToolChoice>())
+                        tryDeserialize(node, ChatCompletionAllowedToolChoice::class.javaObjectType)
                             ?.let {
                                 ChatCompletionToolChoiceOption(allowedToolChoice = it, _json = json)
                             },
-                        tryDeserialize(node, jacksonTypeRef<ChatCompletionNamedToolChoice>())?.let {
-                            ChatCompletionToolChoiceOption(namedToolChoice = it, _json = json)
-                        },
-                        tryDeserialize(node, jacksonTypeRef<ChatCompletionNamedToolChoiceCustom>())
+                        tryDeserialize(node, ChatCompletionNamedToolChoice::class.javaObjectType)
+                            ?.let {
+                                ChatCompletionToolChoiceOption(namedToolChoice = it, _json = json)
+                            },
+                        tryDeserialize(
+                                node,
+                                ChatCompletionNamedToolChoiceCustom::class.javaObjectType,
+                            )
                             ?.let {
                                 ChatCompletionToolChoiceOption(
                                     namedToolChoiceCustom = it,

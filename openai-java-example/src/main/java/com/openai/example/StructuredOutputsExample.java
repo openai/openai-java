@@ -62,14 +62,14 @@ public final class StructuredOutputsExample {
         OpenAIClient client = OpenAIOkHttpClient.fromEnv();
 
         StructuredChatCompletionCreateParams<BookList> createParams = ChatCompletionCreateParams.builder()
-                .model(ChatModel.GPT_4O_MINI)
+                .model(ChatModel.GPT_6_2_SOL)
                 .maxCompletionTokens(2048)
                 .responseFormat(BookList.class)
                 .addUserMessage("List some famous late twentieth century novels.")
                 .build();
 
-        client.chat().completions().create(createParams).choices().stream()
-                .flatMap(choice -> choice.message().content().stream())
+        client.chat().completions().create(createParams).choicesOrThrow().stream()
+                .flatMap(choice -> choice.messageOrThrow().content().stream())
                 .flatMap(bookList -> bookList.books.stream())
                 .forEach(book -> System.out.println(" - " + book));
     }

@@ -4,18 +4,23 @@ package com.openai.models.responses
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class WebSearchToolTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val webSearchTool =
             WebSearchTool.builder()
                 .type(WebSearchTool.Type.WEB_SEARCH)
                 .externalWebAccess(true)
                 .filters(WebSearchTool.Filters.builder().addAllowedDomain("string").build())
+                .imageSettings(
+                    WebSearchTool.ImageSettings.builder().caption(true).maxResults(1L).build()
+                )
+                .addSearchContentType(WebSearchTool.SearchContentType.TEXT)
                 .searchContextSize(WebSearchTool.SearchContextSize.LOW)
                 .userLocation(
                     WebSearchTool.UserLocation.builder()
@@ -28,10 +33,14 @@ internal class WebSearchToolTest {
                 )
                 .build()
 
-        assertThat(webSearchTool.type()).isEqualTo(WebSearchTool.Type.WEB_SEARCH)
+        assertThat(webSearchTool.type()).contains(WebSearchTool.Type.WEB_SEARCH)
         assertThat(webSearchTool.externalWebAccess()).contains(true)
         assertThat(webSearchTool.filters())
             .contains(WebSearchTool.Filters.builder().addAllowedDomain("string").build())
+        assertThat(webSearchTool.imageSettings())
+            .contains(WebSearchTool.ImageSettings.builder().caption(true).maxResults(1L).build())
+        assertThat(webSearchTool.searchContentTypes().getOrNull())
+            .containsExactly(WebSearchTool.SearchContentType.TEXT)
         assertThat(webSearchTool.searchContextSize()).contains(WebSearchTool.SearchContextSize.LOW)
         assertThat(webSearchTool.userLocation())
             .contains(
@@ -43,27 +52,8 @@ internal class WebSearchToolTest {
                     .type(WebSearchTool.UserLocation.Type.APPROXIMATE)
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val webSearchTool =
-            WebSearchTool.builder()
-                .type(WebSearchTool.Type.WEB_SEARCH)
-                .externalWebAccess(true)
-                .filters(WebSearchTool.Filters.builder().addAllowedDomain("string").build())
-                .searchContextSize(WebSearchTool.SearchContextSize.LOW)
-                .userLocation(
-                    WebSearchTool.UserLocation.builder()
-                        .city("city")
-                        .country("country")
-                        .region("region")
-                        .timezone("timezone")
-                        .type(WebSearchTool.UserLocation.Type.APPROXIMATE)
-                        .build()
-                )
-                .build()
 
         val roundtrippedWebSearchTool =
             jsonMapper.readValue(

@@ -46,6 +46,7 @@ internal class ToolTest {
         assertThat(tool.webSearch()).isEmpty
         assertThat(tool.mcp()).isEmpty
         assertThat(tool.codeInterpreter()).isEmpty
+        assertThat(tool.clock()).isEmpty
         assertThat(tool.programmaticToolCalling()).isEmpty
         assertThat(tool.imageGeneration()).isEmpty
         assertThat(tool.localShell()).isEmpty
@@ -55,6 +56,7 @@ internal class ToolTest {
         assertThat(tool.search()).isEmpty
         assertThat(tool.webSearchPreview()).isEmpty
         assertThat(tool.applyPatch()).isEmpty
+        assertThat(tool.videoRead()).isEmpty
     }
 
     @Test
@@ -124,6 +126,7 @@ internal class ToolTest {
         assertThat(tool.webSearch()).isEmpty
         assertThat(tool.mcp()).isEmpty
         assertThat(tool.codeInterpreter()).isEmpty
+        assertThat(tool.clock()).isEmpty
         assertThat(tool.programmaticToolCalling()).isEmpty
         assertThat(tool.imageGeneration()).isEmpty
         assertThat(tool.localShell()).isEmpty
@@ -133,6 +136,7 @@ internal class ToolTest {
         assertThat(tool.search()).isEmpty
         assertThat(tool.webSearchPreview()).isEmpty
         assertThat(tool.applyPatch()).isEmpty
+        assertThat(tool.videoRead()).isEmpty
     }
 
     @Test
@@ -184,6 +188,7 @@ internal class ToolTest {
         assertThat(tool.webSearch()).isEmpty
         assertThat(tool.mcp()).isEmpty
         assertThat(tool.codeInterpreter()).isEmpty
+        assertThat(tool.clock()).isEmpty
         assertThat(tool.programmaticToolCalling()).isEmpty
         assertThat(tool.imageGeneration()).isEmpty
         assertThat(tool.localShell()).isEmpty
@@ -193,6 +198,7 @@ internal class ToolTest {
         assertThat(tool.search()).isEmpty
         assertThat(tool.webSearchPreview()).isEmpty
         assertThat(tool.applyPatch()).isEmpty
+        assertThat(tool.videoRead()).isEmpty
     }
 
     @Test
@@ -224,6 +230,7 @@ internal class ToolTest {
         assertThat(tool.webSearch()).isEmpty
         assertThat(tool.mcp()).isEmpty
         assertThat(tool.codeInterpreter()).isEmpty
+        assertThat(tool.clock()).isEmpty
         assertThat(tool.programmaticToolCalling()).isEmpty
         assertThat(tool.imageGeneration()).isEmpty
         assertThat(tool.localShell()).isEmpty
@@ -233,6 +240,7 @@ internal class ToolTest {
         assertThat(tool.search()).isEmpty
         assertThat(tool.webSearchPreview()).isEmpty
         assertThat(tool.applyPatch()).isEmpty
+        assertThat(tool.videoRead()).isEmpty
     }
 
     @Test
@@ -260,6 +268,10 @@ internal class ToolTest {
                 .type(WebSearchTool.Type.WEB_SEARCH)
                 .externalWebAccess(true)
                 .filters(WebSearchTool.Filters.builder().addAllowedDomain("string").build())
+                .imageSettings(
+                    WebSearchTool.ImageSettings.builder().caption(true).maxResults(1L).build()
+                )
+                .addSearchContentType(WebSearchTool.SearchContentType.TEXT)
                 .searchContextSize(WebSearchTool.SearchContextSize.LOW)
                 .userLocation(
                     WebSearchTool.UserLocation.builder()
@@ -281,6 +293,7 @@ internal class ToolTest {
         assertThat(tool.webSearch()).contains(webSearch)
         assertThat(tool.mcp()).isEmpty
         assertThat(tool.codeInterpreter()).isEmpty
+        assertThat(tool.clock()).isEmpty
         assertThat(tool.programmaticToolCalling()).isEmpty
         assertThat(tool.imageGeneration()).isEmpty
         assertThat(tool.localShell()).isEmpty
@@ -290,6 +303,7 @@ internal class ToolTest {
         assertThat(tool.search()).isEmpty
         assertThat(tool.webSearchPreview()).isEmpty
         assertThat(tool.applyPatch()).isEmpty
+        assertThat(tool.videoRead()).isEmpty
     }
 
     @Test
@@ -301,6 +315,10 @@ internal class ToolTest {
                     .type(WebSearchTool.Type.WEB_SEARCH)
                     .externalWebAccess(true)
                     .filters(WebSearchTool.Filters.builder().addAllowedDomain("string").build())
+                    .imageSettings(
+                        WebSearchTool.ImageSettings.builder().caption(true).maxResults(1L).build()
+                    )
+                    .addSearchContentType(WebSearchTool.SearchContentType.TEXT)
                     .searchContextSize(WebSearchTool.SearchContextSize.LOW)
                     .userLocation(
                         WebSearchTool.UserLocation.builder()
@@ -350,6 +368,7 @@ internal class ToolTest {
         assertThat(tool.webSearch()).isEmpty
         assertThat(tool.mcp()).contains(mcp)
         assertThat(tool.codeInterpreter()).isEmpty
+        assertThat(tool.clock()).isEmpty
         assertThat(tool.programmaticToolCalling()).isEmpty
         assertThat(tool.imageGeneration()).isEmpty
         assertThat(tool.localShell()).isEmpty
@@ -359,6 +378,7 @@ internal class ToolTest {
         assertThat(tool.search()).isEmpty
         assertThat(tool.webSearchPreview()).isEmpty
         assertThat(tool.applyPatch()).isEmpty
+        assertThat(tool.videoRead()).isEmpty
     }
 
     @Test
@@ -408,6 +428,7 @@ internal class ToolTest {
         assertThat(tool.webSearch()).isEmpty
         assertThat(tool.mcp()).isEmpty
         assertThat(tool.codeInterpreter()).contains(codeInterpreter)
+        assertThat(tool.clock()).isEmpty
         assertThat(tool.programmaticToolCalling()).isEmpty
         assertThat(tool.imageGeneration()).isEmpty
         assertThat(tool.localShell()).isEmpty
@@ -417,6 +438,7 @@ internal class ToolTest {
         assertThat(tool.search()).isEmpty
         assertThat(tool.webSearchPreview()).isEmpty
         assertThat(tool.applyPatch()).isEmpty
+        assertThat(tool.videoRead()).isEmpty
     }
 
     @Test
@@ -437,6 +459,43 @@ internal class ToolTest {
     }
 
     @Test
+    fun ofClock() {
+        val clock = ClockTool.builder().build()
+
+        val tool = Tool.ofClock(clock)
+
+        assertThat(tool.function()).isEmpty
+        assertThat(tool.fileSearch()).isEmpty
+        assertThat(tool.computer()).isEmpty
+        assertThat(tool.computerUsePreview()).isEmpty
+        assertThat(tool.webSearch()).isEmpty
+        assertThat(tool.mcp()).isEmpty
+        assertThat(tool.codeInterpreter()).isEmpty
+        assertThat(tool.clock()).contains(clock)
+        assertThat(tool.programmaticToolCalling()).isEmpty
+        assertThat(tool.imageGeneration()).isEmpty
+        assertThat(tool.localShell()).isEmpty
+        assertThat(tool.shell()).isEmpty
+        assertThat(tool.custom()).isEmpty
+        assertThat(tool.namespace()).isEmpty
+        assertThat(tool.search()).isEmpty
+        assertThat(tool.webSearchPreview()).isEmpty
+        assertThat(tool.applyPatch()).isEmpty
+        assertThat(tool.videoRead()).isEmpty
+    }
+
+    @Test
+    fun ofClockRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val tool = Tool.ofClock(ClockTool.builder().build())
+
+        val roundtrippedTool =
+            jsonMapper.readValue(jsonMapper.writeValueAsString(tool), jacksonTypeRef<Tool>())
+
+        assertThat(roundtrippedTool).isEqualTo(tool)
+    }
+
+    @Test
     fun ofProgrammaticToolCalling() {
         val tool = Tool.ofProgrammaticToolCalling()
 
@@ -447,6 +506,7 @@ internal class ToolTest {
         assertThat(tool.webSearch()).isEmpty
         assertThat(tool.mcp()).isEmpty
         assertThat(tool.codeInterpreter()).isEmpty
+        assertThat(tool.clock()).isEmpty
         assertThat(tool.programmaticToolCalling())
             .contains(JsonValue.from(mapOf("type" to "programmatic_tool_calling")))
         assertThat(tool.imageGeneration()).isEmpty
@@ -457,6 +517,7 @@ internal class ToolTest {
         assertThat(tool.search()).isEmpty
         assertThat(tool.webSearchPreview()).isEmpty
         assertThat(tool.applyPatch()).isEmpty
+        assertThat(tool.videoRead()).isEmpty
     }
 
     @Test
@@ -476,6 +537,9 @@ internal class ToolTest {
             Tool.ImageGeneration.builder()
                 .action(Tool.ImageGeneration.Action.GENERATE)
                 .background(Tool.ImageGeneration.Background.TRANSPARENT)
+                .complexity(Tool.ImageGeneration.Complexity.LOW)
+                .frameCount(2L)
+                .frameDurationMs(20L)
                 .inputFidelity(Tool.ImageGeneration.InputFidelity.HIGH)
                 .inputImageMask(
                     Tool.ImageGeneration.InputImageMask.builder()
@@ -483,13 +547,23 @@ internal class ToolTest {
                         .imageUrl("image_url")
                         .build()
                 )
-                .model(Tool.ImageGeneration.Model.GPT_IMAGE_1)
+                .model(Tool.ImageGeneration.Model.GPT_IMAGE_2)
                 .moderation(Tool.ImageGeneration.Moderation.AUTO)
                 .outputCompression(0L)
                 .outputFormat(Tool.ImageGeneration.OutputFormat.PNG)
                 .partialImages(0L)
                 .quality(Tool.ImageGeneration.Quality.LOW)
                 .size(Tool.ImageGeneration.Size._1024X1024)
+                .svg(
+                    Tool.ImageGeneration.Svg.builder()
+                        .model("x")
+                        .reasoning(
+                            Tool.ImageGeneration.Svg.Reasoning.builder()
+                                .effort(Tool.ImageGeneration.Svg.Reasoning.ReasoningEffortEnum.NONE)
+                                .build()
+                        )
+                        .build()
+                )
                 .build()
 
         val tool = Tool.ofImageGeneration(imageGeneration)
@@ -501,6 +575,7 @@ internal class ToolTest {
         assertThat(tool.webSearch()).isEmpty
         assertThat(tool.mcp()).isEmpty
         assertThat(tool.codeInterpreter()).isEmpty
+        assertThat(tool.clock()).isEmpty
         assertThat(tool.programmaticToolCalling()).isEmpty
         assertThat(tool.imageGeneration()).contains(imageGeneration)
         assertThat(tool.localShell()).isEmpty
@@ -510,6 +585,7 @@ internal class ToolTest {
         assertThat(tool.search()).isEmpty
         assertThat(tool.webSearchPreview()).isEmpty
         assertThat(tool.applyPatch()).isEmpty
+        assertThat(tool.videoRead()).isEmpty
     }
 
     @Test
@@ -520,6 +596,9 @@ internal class ToolTest {
                 Tool.ImageGeneration.builder()
                     .action(Tool.ImageGeneration.Action.GENERATE)
                     .background(Tool.ImageGeneration.Background.TRANSPARENT)
+                    .complexity(Tool.ImageGeneration.Complexity.LOW)
+                    .frameCount(2L)
+                    .frameDurationMs(20L)
                     .inputFidelity(Tool.ImageGeneration.InputFidelity.HIGH)
                     .inputImageMask(
                         Tool.ImageGeneration.InputImageMask.builder()
@@ -527,13 +606,25 @@ internal class ToolTest {
                             .imageUrl("image_url")
                             .build()
                     )
-                    .model(Tool.ImageGeneration.Model.GPT_IMAGE_1)
+                    .model(Tool.ImageGeneration.Model.GPT_IMAGE_2)
                     .moderation(Tool.ImageGeneration.Moderation.AUTO)
                     .outputCompression(0L)
                     .outputFormat(Tool.ImageGeneration.OutputFormat.PNG)
                     .partialImages(0L)
                     .quality(Tool.ImageGeneration.Quality.LOW)
                     .size(Tool.ImageGeneration.Size._1024X1024)
+                    .svg(
+                        Tool.ImageGeneration.Svg.builder()
+                            .model("x")
+                            .reasoning(
+                                Tool.ImageGeneration.Svg.Reasoning.builder()
+                                    .effort(
+                                        Tool.ImageGeneration.Svg.Reasoning.ReasoningEffortEnum.NONE
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
                     .build()
             )
 
@@ -554,6 +645,7 @@ internal class ToolTest {
         assertThat(tool.webSearch()).isEmpty
         assertThat(tool.mcp()).isEmpty
         assertThat(tool.codeInterpreter()).isEmpty
+        assertThat(tool.clock()).isEmpty
         assertThat(tool.programmaticToolCalling()).isEmpty
         assertThat(tool.imageGeneration()).isEmpty
         assertThat(tool.localShell()).contains(JsonValue.from(mapOf("type" to "local_shell")))
@@ -563,6 +655,7 @@ internal class ToolTest {
         assertThat(tool.search()).isEmpty
         assertThat(tool.webSearchPreview()).isEmpty
         assertThat(tool.applyPatch()).isEmpty
+        assertThat(tool.videoRead()).isEmpty
     }
 
     @Test
@@ -600,6 +693,7 @@ internal class ToolTest {
         assertThat(tool.webSearch()).isEmpty
         assertThat(tool.mcp()).isEmpty
         assertThat(tool.codeInterpreter()).isEmpty
+        assertThat(tool.clock()).isEmpty
         assertThat(tool.programmaticToolCalling()).isEmpty
         assertThat(tool.imageGeneration()).isEmpty
         assertThat(tool.localShell()).isEmpty
@@ -609,6 +703,7 @@ internal class ToolTest {
         assertThat(tool.search()).isEmpty
         assertThat(tool.webSearchPreview()).isEmpty
         assertThat(tool.applyPatch()).isEmpty
+        assertThat(tool.videoRead()).isEmpty
     }
 
     @Test
@@ -658,6 +753,7 @@ internal class ToolTest {
         assertThat(tool.webSearch()).isEmpty
         assertThat(tool.mcp()).isEmpty
         assertThat(tool.codeInterpreter()).isEmpty
+        assertThat(tool.clock()).isEmpty
         assertThat(tool.programmaticToolCalling()).isEmpty
         assertThat(tool.imageGeneration()).isEmpty
         assertThat(tool.localShell()).isEmpty
@@ -667,6 +763,7 @@ internal class ToolTest {
         assertThat(tool.search()).isEmpty
         assertThat(tool.webSearchPreview()).isEmpty
         assertThat(tool.applyPatch()).isEmpty
+        assertThat(tool.videoRead()).isEmpty
     }
 
     @Test
@@ -723,6 +820,7 @@ internal class ToolTest {
         assertThat(tool.webSearch()).isEmpty
         assertThat(tool.mcp()).isEmpty
         assertThat(tool.codeInterpreter()).isEmpty
+        assertThat(tool.clock()).isEmpty
         assertThat(tool.programmaticToolCalling()).isEmpty
         assertThat(tool.imageGeneration()).isEmpty
         assertThat(tool.localShell()).isEmpty
@@ -732,6 +830,7 @@ internal class ToolTest {
         assertThat(tool.search()).isEmpty
         assertThat(tool.webSearchPreview()).isEmpty
         assertThat(tool.applyPatch()).isEmpty
+        assertThat(tool.videoRead()).isEmpty
     }
 
     @Test
@@ -785,6 +884,7 @@ internal class ToolTest {
         assertThat(tool.webSearch()).isEmpty
         assertThat(tool.mcp()).isEmpty
         assertThat(tool.codeInterpreter()).isEmpty
+        assertThat(tool.clock()).isEmpty
         assertThat(tool.programmaticToolCalling()).isEmpty
         assertThat(tool.imageGeneration()).isEmpty
         assertThat(tool.localShell()).isEmpty
@@ -794,6 +894,7 @@ internal class ToolTest {
         assertThat(tool.search()).contains(search)
         assertThat(tool.webSearchPreview()).isEmpty
         assertThat(tool.applyPatch()).isEmpty
+        assertThat(tool.videoRead()).isEmpty
     }
 
     @Test
@@ -840,6 +941,7 @@ internal class ToolTest {
         assertThat(tool.webSearch()).isEmpty
         assertThat(tool.mcp()).isEmpty
         assertThat(tool.codeInterpreter()).isEmpty
+        assertThat(tool.clock()).isEmpty
         assertThat(tool.programmaticToolCalling()).isEmpty
         assertThat(tool.imageGeneration()).isEmpty
         assertThat(tool.localShell()).isEmpty
@@ -849,6 +951,7 @@ internal class ToolTest {
         assertThat(tool.search()).isEmpty
         assertThat(tool.webSearchPreview()).contains(webSearchPreview)
         assertThat(tool.applyPatch()).isEmpty
+        assertThat(tool.videoRead()).isEmpty
     }
 
     @Test
@@ -891,6 +994,7 @@ internal class ToolTest {
         assertThat(tool.webSearch()).isEmpty
         assertThat(tool.mcp()).isEmpty
         assertThat(tool.codeInterpreter()).isEmpty
+        assertThat(tool.clock()).isEmpty
         assertThat(tool.programmaticToolCalling()).isEmpty
         assertThat(tool.imageGeneration()).isEmpty
         assertThat(tool.localShell()).isEmpty
@@ -900,6 +1004,7 @@ internal class ToolTest {
         assertThat(tool.search()).isEmpty
         assertThat(tool.webSearchPreview()).isEmpty
         assertThat(tool.applyPatch()).contains(applyPatch)
+        assertThat(tool.videoRead()).isEmpty
     }
 
     @Test
@@ -909,6 +1014,51 @@ internal class ToolTest {
             Tool.ofApplyPatch(
                 ApplyPatchTool.builder()
                     .addAllowedCaller(ApplyPatchTool.AllowedCaller.DIRECT)
+                    .build()
+            )
+
+        val roundtrippedTool =
+            jsonMapper.readValue(jsonMapper.writeValueAsString(tool), jacksonTypeRef<Tool>())
+
+        assertThat(roundtrippedTool).isEqualTo(tool)
+    }
+
+    @Test
+    fun ofVideoRead() {
+        val videoRead =
+            ResponseVideoReadTool.builder()
+                .execution(ResponseVideoReadTool.Execution.CLIENT)
+                .build()
+
+        val tool = Tool.ofVideoRead(videoRead)
+
+        assertThat(tool.function()).isEmpty
+        assertThat(tool.fileSearch()).isEmpty
+        assertThat(tool.computer()).isEmpty
+        assertThat(tool.computerUsePreview()).isEmpty
+        assertThat(tool.webSearch()).isEmpty
+        assertThat(tool.mcp()).isEmpty
+        assertThat(tool.codeInterpreter()).isEmpty
+        assertThat(tool.clock()).isEmpty
+        assertThat(tool.programmaticToolCalling()).isEmpty
+        assertThat(tool.imageGeneration()).isEmpty
+        assertThat(tool.localShell()).isEmpty
+        assertThat(tool.shell()).isEmpty
+        assertThat(tool.custom()).isEmpty
+        assertThat(tool.namespace()).isEmpty
+        assertThat(tool.search()).isEmpty
+        assertThat(tool.webSearchPreview()).isEmpty
+        assertThat(tool.applyPatch()).isEmpty
+        assertThat(tool.videoRead()).contains(videoRead)
+    }
+
+    @Test
+    fun ofVideoReadRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val tool =
+            Tool.ofVideoRead(
+                ResponseVideoReadTool.builder()
+                    .execution(ResponseVideoReadTool.Execution.CLIENT)
                     .build()
             )
 

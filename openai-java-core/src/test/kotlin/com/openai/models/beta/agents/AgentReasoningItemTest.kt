@@ -4,13 +4,14 @@ package com.openai.models.beta.agents
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class AgentReasoningItemTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val agentReasoningItem =
             AgentReasoningItem.builder()
                 .id("id")
@@ -19,23 +20,13 @@ internal class AgentReasoningItemTest {
                 .turnId("turn_id")
                 .build()
 
-        assertThat(agentReasoningItem.id()).isEqualTo("id")
+        assertThat(agentReasoningItem.id()).contains("id")
         assertThat(agentReasoningItem.status()).contains(AgentOutputItemStatus.IN_PROGRESS)
-        assertThat(agentReasoningItem.summary())
+        assertThat(agentReasoningItem.summary().getOrNull())
             .containsExactly(SummaryText.builder().text("text").build())
-        assertThat(agentReasoningItem.turnId()).isEqualTo("turn_id")
-    }
+        assertThat(agentReasoningItem.turnId()).contains("turn_id")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val agentReasoningItem =
-            AgentReasoningItem.builder()
-                .id("id")
-                .status(AgentOutputItemStatus.IN_PROGRESS)
-                .addSummary(SummaryText.builder().text("text").build())
-                .turnId("turn_id")
-                .build()
 
         val roundtrippedAgentReasoningItem =
             jsonMapper.readValue(

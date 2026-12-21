@@ -46,35 +46,45 @@ class SpendAlertServiceImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): ProjectSpendAlert =
         // post /organization/projects/{project_id}/spend_alerts
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: SpendAlertRetrieveParams,
         requestOptions: RequestOptions,
     ): ProjectSpendAlert =
         // get /organization/projects/{project_id}/spend_alerts/{alert_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: SpendAlertUpdateParams,
         requestOptions: RequestOptions,
     ): ProjectSpendAlert =
         // post /organization/projects/{project_id}/spend_alerts/{alert_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(
         params: SpendAlertListParams,
         requestOptions: RequestOptions,
     ): SpendAlertListPage =
         // get /organization/projects/{project_id}/spend_alerts
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: SpendAlertDeleteParams,
         requestOptions: RequestOptions,
     ): ProjectSpendAlertDeleted =
         // delete /organization/projects/{project_id}/spend_alerts/{alert_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SpendAlertService.WithRawResponse {
@@ -90,9 +100,15 @@ class SpendAlertServiceImpl internal constructor(private val clientOptions: Clie
             )
 
         private val createHandler: Handler<ProjectSpendAlert> =
-            jsonHandler<ProjectSpendAlert>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectSpendAlert::class.javaObjectType)
 
         override fun create(
+            params: SpendAlertCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ProjectSpendAlert> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: SpendAlertCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ProjectSpendAlert> {
@@ -130,9 +146,15 @@ class SpendAlertServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val retrieveHandler: Handler<ProjectSpendAlert> =
-            jsonHandler<ProjectSpendAlert>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectSpendAlert::class.javaObjectType)
 
         override fun retrieve(
+            params: SpendAlertRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ProjectSpendAlert> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: SpendAlertRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ProjectSpendAlert> {
@@ -170,9 +192,15 @@ class SpendAlertServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val updateHandler: Handler<ProjectSpendAlert> =
-            jsonHandler<ProjectSpendAlert>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectSpendAlert::class.javaObjectType)
 
         override fun update(
+            params: SpendAlertUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ProjectSpendAlert> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: SpendAlertUpdateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ProjectSpendAlert> {
@@ -211,9 +239,15 @@ class SpendAlertServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val listHandler: Handler<SpendAlertListPageResponse> =
-            jsonHandler<SpendAlertListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SpendAlertListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: SpendAlertListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<SpendAlertListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: SpendAlertListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<SpendAlertListPage> {
@@ -257,9 +291,15 @@ class SpendAlertServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val deleteHandler: Handler<ProjectSpendAlertDeleted> =
-            jsonHandler<ProjectSpendAlertDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectSpendAlertDeleted::class.javaObjectType)
 
         override fun delete(
+            params: SpendAlertDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ProjectSpendAlertDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: SpendAlertDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ProjectSpendAlertDeleted> {

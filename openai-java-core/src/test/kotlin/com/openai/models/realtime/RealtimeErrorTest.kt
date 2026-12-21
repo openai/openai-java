@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class RealtimeErrorTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val realtimeError =
             RealtimeError.builder()
                 .message("message")
@@ -20,24 +20,13 @@ internal class RealtimeErrorTest {
                 .param("param")
                 .build()
 
-        assertThat(realtimeError.message()).isEqualTo("message")
-        assertThat(realtimeError.type()).isEqualTo("type")
+        assertThat(realtimeError.message()).contains("message")
+        assertThat(realtimeError.type()).contains("type")
         assertThat(realtimeError.code()).contains("code")
         assertThat(realtimeError.eventId()).contains("event_id")
         assertThat(realtimeError.param()).contains("param")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val realtimeError =
-            RealtimeError.builder()
-                .message("message")
-                .type("type")
-                .code("code")
-                .eventId("event_id")
-                .param("param")
-                .build()
 
         val roundtrippedRealtimeError =
             jsonMapper.readValue(

@@ -43,6 +43,8 @@ import com.openai.services.blocking.beta.agents.sessions.EventService
 import com.openai.services.blocking.beta.agents.sessions.EventServiceImpl
 import com.openai.services.blocking.beta.agents.sessions.ItemService
 import com.openai.services.blocking.beta.agents.sessions.ItemServiceImpl
+import com.openai.services.blocking.beta.agents.sessions.OutcomeEvaluationService
+import com.openai.services.blocking.beta.agents.sessions.OutcomeEvaluationServiceImpl
 import com.openai.services.blocking.beta.agents.sessions.SubagentService
 import com.openai.services.blocking.beta.agents.sessions.SubagentServiceImpl
 import com.openai.services.blocking.beta.agents.sessions.TraceService
@@ -76,6 +78,10 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
 
     private val turns: TurnService by lazy { TurnServiceImpl(clientOptions) }
 
+    private val outcomeEvaluations: OutcomeEvaluationService by lazy {
+        OutcomeEvaluationServiceImpl(clientOptions)
+    }
+
     override fun stream(
         params: AgentSessionStreamParams,
         requestOptions: RequestOptions,
@@ -103,16 +109,22 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
 
     override fun turns(): TurnService = turns
 
+    override fun outcomeEvaluations(): OutcomeEvaluationService = outcomeEvaluations
+
     override fun create(params: SessionCreateParams, requestOptions: RequestOptions): AgentSession =
         // post /agents/sessions
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun createStreaming(
         params: SessionCreateParams,
         requestOptions: RequestOptions,
     ): StreamResponse<AgentSessionEvent> =
         // post /agents/sessions
-        withRawResponse().createStreaming(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().createStreaming(params, requestOptions).parse()
+        }
 
     override fun createStreaming(
         params: SessionCreateParams,
@@ -129,22 +141,30 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         requestOptions: RequestOptions,
     ): AgentSession =
         // get /agents/sessions/{session_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(params: SessionUpdateParams, requestOptions: RequestOptions): AgentSession =
         // post /agents/sessions/{session_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(params: SessionListParams, requestOptions: RequestOptions): SessionListPage =
         // get /agents/sessions
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: SessionDeleteParams,
         requestOptions: RequestOptions,
     ): AgentSessionDeleted =
         // delete /agents/sessions/{session_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SessionService.WithRawResponse {
@@ -176,6 +196,10 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
             TurnServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val outcomeEvaluations: OutcomeEvaluationService.WithRawResponse by lazy {
+            OutcomeEvaluationServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): SessionService.WithRawResponse =
@@ -195,10 +219,19 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
 
         override fun turns(): TurnService.WithRawResponse = turns
 
+        override fun outcomeEvaluations(): OutcomeEvaluationService.WithRawResponse =
+            outcomeEvaluations
+
         private val createHandler: Handler<AgentSession> =
-            jsonHandler<AgentSession>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AgentSession::class.javaObjectType)
 
         override fun create(
+            params: SessionCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<AgentSession> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: SessionCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<AgentSession> {
@@ -229,9 +262,19 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val createStreamingHandler: Handler<StreamResponse<AgentSessionEvent>> =
-            sseHandler(clientOptions.jsonMapper).mapJson<AgentSessionEvent>()
+            sseHandler(
+                    clientOptions.jsonMapper,
+                    com.openai.core.handlers.SseErrorDeliveryMode.EVENTS,
+                )
+                .mapJson<AgentSessionEvent>()
 
         override fun createStreaming(
+            params: SessionCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<StreamResponse<AgentSessionEvent>> =
+            requestOptions.observeCall(clientOptions) { createStreamingRaw(params, it) }
+
+        private fun createStreamingRaw(
             params: SessionCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<StreamResponse<AgentSessionEvent>> {
@@ -265,7 +308,14 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
                     .let { createStreamingHandler.handle(it) }
                     .let { streamResponse ->
                         if (requestOptions.responseValidation!!) {
-                            streamResponse.map { it.validate() }
+                            val headers = response.headers()
+                            streamResponse.map {
+                                try {
+                                    it.validate()
+                                } catch (e: com.openai.errors.OpenAIInvalidDataException) {
+                                    throw e.withHeaders(headers)
+                                }
+                            }
                         } else {
                             streamResponse
                         }
@@ -275,9 +325,15 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val retrieveHandler: Handler<AgentSession> =
-            jsonHandler<AgentSession>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AgentSession::class.javaObjectType)
 
         override fun retrieve(
+            params: SessionRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<AgentSession> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: SessionRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<AgentSession> {
@@ -310,9 +366,15 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val updateHandler: Handler<AgentSession> =
-            jsonHandler<AgentSession>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AgentSession::class.javaObjectType)
 
         override fun update(
+            params: SessionUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<AgentSession> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: SessionUpdateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<AgentSession> {
@@ -346,9 +408,15 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val listHandler: Handler<SessionListPageResponse> =
-            jsonHandler<SessionListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SessionListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: SessionListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<SessionListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: SessionListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<SessionListPage> {
@@ -385,9 +453,15 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val deleteHandler: Handler<AgentSessionDeleted> =
-            jsonHandler<AgentSessionDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AgentSessionDeleted::class.javaObjectType)
 
         override fun delete(
+            params: SessionDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<AgentSessionDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: SessionDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<AgentSessionDeleted> {

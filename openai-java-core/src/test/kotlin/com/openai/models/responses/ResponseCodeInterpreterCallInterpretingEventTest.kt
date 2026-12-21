@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseCodeInterpreterCallInterpretingEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseCodeInterpreterCallInterpretingEvent =
             ResponseCodeInterpreterCallInterpretingEvent.builder()
                 .itemId("item_id")
@@ -18,20 +18,11 @@ internal class ResponseCodeInterpreterCallInterpretingEventTest {
                 .sequenceNumber(0L)
                 .build()
 
-        assertThat(responseCodeInterpreterCallInterpretingEvent.itemId()).isEqualTo("item_id")
-        assertThat(responseCodeInterpreterCallInterpretingEvent.outputIndex()).isEqualTo(0L)
-        assertThat(responseCodeInterpreterCallInterpretingEvent.sequenceNumber()).isEqualTo(0L)
-    }
+        assertThat(responseCodeInterpreterCallInterpretingEvent.itemId()).contains("item_id")
+        assertThat(responseCodeInterpreterCallInterpretingEvent.outputIndex()).contains(0L)
+        assertThat(responseCodeInterpreterCallInterpretingEvent.sequenceNumber()).contains(0L)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseCodeInterpreterCallInterpretingEvent =
-            ResponseCodeInterpreterCallInterpretingEvent.builder()
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .build()
 
         val roundtrippedResponseCodeInterpreterCallInterpretingEvent =
             jsonMapper.readValue(

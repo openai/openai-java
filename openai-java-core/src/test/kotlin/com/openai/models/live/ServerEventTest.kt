@@ -7,6 +7,7 @@ import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import com.openai.errors.OpenAIInvalidDataException
 import com.openai.models.decisions.Decision
+import com.openai.models.decisions.DecisionChoiceOption
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -45,19 +46,27 @@ internal class ServerEventTest {
                                 )
                                 .build()
                         )
-                        .delegation(ClientDelegation.builder().build())
+                        .delegation(ClientDelegation.builder().acknowledgementDelayMs(0L).build())
                         .input(listOf())
                         .instructions(
                             "Help the caller plan a restaurant reservation. Confirm details before booking."
                         )
+                        .safetyIdentifier("safety_identifier")
+                        .speechEagerness(SpeechEagerness.MEDIUM)
                         .store(true)
                         .addTrigger(
                             DecisionTrigger.builder()
                                 .decisions(
                                     DecisionTrigger.Decisions.builder()
                                         .addQuestion(
-                                            DecisionTrigger.Decisions.Question.Predicate.builder()
-                                                .instructions("instructions")
+                                            DecisionQuestion.Choice.builder()
+                                                .addChoice(
+                                                    DecisionChoiceOption.builder()
+                                                        .value("string")
+                                                        .description("description")
+                                                        .build()
+                                                )
+                                                .instructions("string")
                                                 .name("name")
                                                 .build()
                                         )
@@ -75,6 +84,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).contains(sessionStarted)
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -97,6 +108,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -134,20 +146,29 @@ internal class ServerEventTest {
                                     )
                                     .build()
                             )
-                            .delegation(ClientDelegation.builder().build())
+                            .delegation(
+                                ClientDelegation.builder().acknowledgementDelayMs(0L).build()
+                            )
                             .input(listOf())
                             .instructions(
                                 "Help the caller plan a restaurant reservation. Confirm details before booking."
                             )
+                            .safetyIdentifier("safety_identifier")
+                            .speechEagerness(SpeechEagerness.MEDIUM)
                             .store(true)
                             .addTrigger(
                                 DecisionTrigger.builder()
                                     .decisions(
                                         DecisionTrigger.Decisions.builder()
                                             .addQuestion(
-                                                DecisionTrigger.Decisions.Question.Predicate
-                                                    .builder()
-                                                    .instructions("instructions")
+                                                DecisionQuestion.Choice.builder()
+                                                    .addChoice(
+                                                        DecisionChoiceOption.builder()
+                                                            .value("string")
+                                                            .description("description")
+                                                            .build()
+                                                    )
+                                                    .instructions("string")
                                                     .name("name")
                                                     .build()
                                             )
@@ -203,46 +224,66 @@ internal class ServerEventTest {
                                 )
                                 .build()
                         )
-                        .responsesDelegation(
-                            ResponsesDelegationConfig.builder()
-                                .model("gpt-6-astra")
-                                .instructions(
-                                    "Check restaurant availability. Ask before confirming a booking."
-                                )
-                                .maxOutputTokens(1024L)
-                                .parallelToolCalls(true)
-                                .reasoning(
-                                    ResponsesDelegationConfig.Reasoning.builder()
-                                        .effort(ResponsesDelegationConfig.Reasoning.Effort.NONE)
-                                        .summary(
-                                            ResponsesDelegationConfig.Reasoning.Summary.CONCISE
+                        .delegation(
+                            SessionResource.Delegation.Responses.builder()
+                                .responses(
+                                    ResponsesDelegationConfig.builder()
+                                        .model("gpt-6.3-astra")
+                                        .includeInputAudio(true)
+                                        .instructions(
+                                            "Check restaurant availability. Ask before confirming a booking."
                                         )
+                                        .maxOutputTokens(1024L)
+                                        .parallelToolCalls(true)
+                                        .reasoning(
+                                            ResponsesDelegationConfig.Reasoning.builder()
+                                                .effort(
+                                                    ResponsesDelegationConfig.Reasoning.Effort.NONE
+                                                )
+                                                .summary(
+                                                    ResponsesDelegationConfig.Reasoning.Summary
+                                                        .CONCISE
+                                                )
+                                                .build()
+                                        )
+                                        .serviceTier(ResponsesDelegationConfig.ServiceTier.AUTO)
+                                        .text(
+                                            ResponsesDelegationConfig.Text.builder()
+                                                .verbosity(
+                                                    ResponsesDelegationConfig.Text.Verbosity.LOW
+                                                )
+                                                .build()
+                                        )
+                                        .toolChoice(
+                                            ResponsesDelegationConfig.ToolChoice.LiveToolChoiceEnum
+                                                .AUTO
+                                        )
+                                        .tools(listOf())
                                         .build()
                                 )
-                                .serviceTier(ResponsesDelegationConfig.ServiceTier.AUTO)
-                                .text(
-                                    ResponsesDelegationConfig.Text.builder()
-                                        .verbosity(ResponsesDelegationConfig.Text.Verbosity.LOW)
-                                        .build()
-                                )
-                                .toolChoice(
-                                    ResponsesDelegationConfig.ToolChoice.LiveToolChoiceEnum.AUTO
-                                )
-                                .tools(listOf())
+                                .acknowledgementDelayMs(0L)
                                 .build()
                         )
                         .input(listOf())
                         .instructions(
                             "Help the caller plan a restaurant reservation. Confirm details before booking."
                         )
+                        .safetyIdentifier("safety_identifier")
+                        .speechEagerness(SpeechEagerness.MEDIUM)
                         .store(true)
                         .addTrigger(
                             DecisionTrigger.builder()
                                 .decisions(
                                     DecisionTrigger.Decisions.builder()
                                         .addQuestion(
-                                            DecisionTrigger.Decisions.Question.Predicate.builder()
-                                                .instructions("instructions")
+                                            DecisionQuestion.Choice.builder()
+                                                .addChoice(
+                                                    DecisionChoiceOption.builder()
+                                                        .value("string")
+                                                        .description("description")
+                                                        .build()
+                                                )
+                                                .instructions("string")
                                                 .name("name")
                                                 .build()
                                         )
@@ -260,6 +301,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).contains(sessionUpdated)
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -282,6 +325,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -319,47 +363,68 @@ internal class ServerEventTest {
                                     )
                                     .build()
                             )
-                            .responsesDelegation(
-                                ResponsesDelegationConfig.builder()
-                                    .model("gpt-6-astra")
-                                    .instructions(
-                                        "Check restaurant availability. Ask before confirming a booking."
-                                    )
-                                    .maxOutputTokens(1024L)
-                                    .parallelToolCalls(true)
-                                    .reasoning(
-                                        ResponsesDelegationConfig.Reasoning.builder()
-                                            .effort(ResponsesDelegationConfig.Reasoning.Effort.NONE)
-                                            .summary(
-                                                ResponsesDelegationConfig.Reasoning.Summary.CONCISE
+                            .delegation(
+                                SessionResource.Delegation.Responses.builder()
+                                    .responses(
+                                        ResponsesDelegationConfig.builder()
+                                            .model("gpt-6.3-astra")
+                                            .includeInputAudio(true)
+                                            .instructions(
+                                                "Check restaurant availability. Ask before confirming a booking."
                                             )
+                                            .maxOutputTokens(1024L)
+                                            .parallelToolCalls(true)
+                                            .reasoning(
+                                                ResponsesDelegationConfig.Reasoning.builder()
+                                                    .effort(
+                                                        ResponsesDelegationConfig.Reasoning.Effort
+                                                            .NONE
+                                                    )
+                                                    .summary(
+                                                        ResponsesDelegationConfig.Reasoning.Summary
+                                                            .CONCISE
+                                                    )
+                                                    .build()
+                                            )
+                                            .serviceTier(ResponsesDelegationConfig.ServiceTier.AUTO)
+                                            .text(
+                                                ResponsesDelegationConfig.Text.builder()
+                                                    .verbosity(
+                                                        ResponsesDelegationConfig.Text.Verbosity.LOW
+                                                    )
+                                                    .build()
+                                            )
+                                            .toolChoice(
+                                                ResponsesDelegationConfig.ToolChoice
+                                                    .LiveToolChoiceEnum
+                                                    .AUTO
+                                            )
+                                            .tools(listOf())
                                             .build()
                                     )
-                                    .serviceTier(ResponsesDelegationConfig.ServiceTier.AUTO)
-                                    .text(
-                                        ResponsesDelegationConfig.Text.builder()
-                                            .verbosity(ResponsesDelegationConfig.Text.Verbosity.LOW)
-                                            .build()
-                                    )
-                                    .toolChoice(
-                                        ResponsesDelegationConfig.ToolChoice.LiveToolChoiceEnum.AUTO
-                                    )
-                                    .tools(listOf())
+                                    .acknowledgementDelayMs(0L)
                                     .build()
                             )
                             .input(listOf())
                             .instructions(
                                 "Help the caller plan a restaurant reservation. Confirm details before booking."
                             )
+                            .safetyIdentifier("safety_identifier")
+                            .speechEagerness(SpeechEagerness.MEDIUM)
                             .store(true)
                             .addTrigger(
                                 DecisionTrigger.builder()
                                     .decisions(
                                         DecisionTrigger.Decisions.builder()
                                             .addQuestion(
-                                                DecisionTrigger.Decisions.Question.Predicate
-                                                    .builder()
-                                                    .instructions("instructions")
+                                                DecisionQuestion.Choice.builder()
+                                                    .addChoice(
+                                                        DecisionChoiceOption.builder()
+                                                            .value("string")
+                                                            .description("description")
+                                                            .build()
+                                                    )
+                                                    .instructions("string")
                                                     .name("name")
                                                     .build()
                                             )
@@ -386,6 +451,130 @@ internal class ServerEventTest {
     }
 
     @Test
+    fun ofSessionResumed() {
+        val sessionResumed =
+            ServerEvent.SessionResumed.builder()
+                .eventId("event_id")
+                .clientEventId("client_event_id")
+                .build()
+
+        val serverEvent = ServerEvent.ofSessionResumed(sessionResumed)
+
+        assertThat(serverEvent.sessionStarted()).isEmpty
+        assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).contains(sessionResumed)
+        assertThat(serverEvent.sessionPaused()).isEmpty
+        assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
+        assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
+        assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
+        assertThat(serverEvent.sessionOutputAudioFixturePlayed()).isEmpty
+        assertThat(serverEvent.sessionInstructionsAppended()).isEmpty
+        assertThat(serverEvent.sessionThinkingAppended()).isEmpty
+        assertThat(serverEvent.sessionCommentaryAppended()).isEmpty
+        assertThat(serverEvent.sessionInputAudioAppend()).isEmpty
+        assertThat(serverEvent.sessionOutputAudioDelta()).isEmpty
+        assertThat(serverEvent.sessionInputTranscriptDelta()).isEmpty
+        assertThat(serverEvent.sessionOutputTranscriptDelta()).isEmpty
+        assertThat(serverEvent.sessionDelegationCreated()).isEmpty
+        assertThat(serverEvent.decisionEvent()).isEmpty
+        assertThat(serverEvent.decisionItemCreated()).isEmpty
+        assertThat(serverEvent.decisionItemDeleted()).isEmpty
+        assertThat(serverEvent.responseEvent()).isEmpty
+        assertThat(serverEvent.sessionUsageUpdated()).isEmpty
+        assertThat(serverEvent.sessionClosed()).isEmpty
+        assertThat(serverEvent.errorEvent()).isEmpty
+        assertThat(serverEvent.infoEvent()).isEmpty
+        assertThat(serverEvent.transportDtmfReceived()).isEmpty
+        assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
+        assertThat(serverEvent.transportRinging()).isEmpty
+        assertThat(serverEvent.transportAnswered()).isEmpty
+        assertThat(serverEvent.transportFailed()).isEmpty
+    }
+
+    @Test
+    fun ofSessionResumedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val serverEvent =
+            ServerEvent.ofSessionResumed(
+                ServerEvent.SessionResumed.builder()
+                    .eventId("event_id")
+                    .clientEventId("client_event_id")
+                    .build()
+            )
+
+        val roundtrippedServerEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(serverEvent),
+                jacksonTypeRef<ServerEvent>(),
+            )
+
+        assertThat(roundtrippedServerEvent).isEqualTo(serverEvent)
+    }
+
+    @Test
+    fun ofSessionPaused() {
+        val sessionPaused =
+            ServerEvent.SessionPaused.builder()
+                .eventId("event_id")
+                .clientEventId("client_event_id")
+                .build()
+
+        val serverEvent = ServerEvent.ofSessionPaused(sessionPaused)
+
+        assertThat(serverEvent.sessionStarted()).isEmpty
+        assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).contains(sessionPaused)
+        assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
+        assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
+        assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
+        assertThat(serverEvent.sessionOutputAudioFixturePlayed()).isEmpty
+        assertThat(serverEvent.sessionInstructionsAppended()).isEmpty
+        assertThat(serverEvent.sessionThinkingAppended()).isEmpty
+        assertThat(serverEvent.sessionCommentaryAppended()).isEmpty
+        assertThat(serverEvent.sessionInputAudioAppend()).isEmpty
+        assertThat(serverEvent.sessionOutputAudioDelta()).isEmpty
+        assertThat(serverEvent.sessionInputTranscriptDelta()).isEmpty
+        assertThat(serverEvent.sessionOutputTranscriptDelta()).isEmpty
+        assertThat(serverEvent.sessionDelegationCreated()).isEmpty
+        assertThat(serverEvent.decisionEvent()).isEmpty
+        assertThat(serverEvent.decisionItemCreated()).isEmpty
+        assertThat(serverEvent.decisionItemDeleted()).isEmpty
+        assertThat(serverEvent.responseEvent()).isEmpty
+        assertThat(serverEvent.sessionUsageUpdated()).isEmpty
+        assertThat(serverEvent.sessionClosed()).isEmpty
+        assertThat(serverEvent.errorEvent()).isEmpty
+        assertThat(serverEvent.infoEvent()).isEmpty
+        assertThat(serverEvent.transportDtmfReceived()).isEmpty
+        assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
+        assertThat(serverEvent.transportRinging()).isEmpty
+        assertThat(serverEvent.transportAnswered()).isEmpty
+        assertThat(serverEvent.transportFailed()).isEmpty
+    }
+
+    @Test
+    fun ofSessionPausedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val serverEvent =
+            ServerEvent.ofSessionPaused(
+                ServerEvent.SessionPaused.builder()
+                    .eventId("event_id")
+                    .clientEventId("client_event_id")
+                    .build()
+            )
+
+        val roundtrippedServerEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(serverEvent),
+                jacksonTypeRef<ServerEvent>(),
+            )
+
+        assertThat(roundtrippedServerEvent).isEqualTo(serverEvent)
+    }
+
+    @Test
     fun ofSessionInputAudioMuted() {
         val sessionInputAudioMuted =
             InputAudioMutedEvent.builder()
@@ -397,6 +586,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).contains(sessionInputAudioMuted)
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -419,6 +610,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -456,6 +648,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).contains(sessionInputAudioUnmuted)
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -478,6 +672,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -516,6 +711,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying())
@@ -539,6 +736,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -577,6 +775,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -600,6 +800,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -639,6 +840,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -661,6 +864,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -702,6 +906,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -724,6 +930,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -765,6 +972,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -787,6 +996,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -823,6 +1033,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -845,6 +1057,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -880,6 +1093,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -902,6 +1117,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -943,6 +1159,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -965,6 +1183,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -1008,6 +1227,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1031,6 +1252,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -1079,6 +1301,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1101,6 +1325,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -1182,6 +1407,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1204,6 +1431,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -1271,10 +1499,10 @@ internal class ServerEventTest {
             DecisionItemCreatedEvent.builder()
                 .eventId("evt_item_1")
                 .item(
-                    DecisionItemCreatedEvent.Item.builder()
+                    DecisionStoredUserMessage.builder()
                         .id("msg_browser_1")
                         .content("string")
-                        .type(DecisionItemCreatedEvent.Item.Type.MESSAGE)
+                        .type(DecisionStoredUserMessage.Type.MESSAGE)
                         .build()
                 )
                 .clientEventId("browser_1")
@@ -1284,6 +1512,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1306,6 +1536,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -1319,10 +1550,10 @@ internal class ServerEventTest {
                 DecisionItemCreatedEvent.builder()
                     .eventId("evt_item_1")
                     .item(
-                        DecisionItemCreatedEvent.Item.builder()
+                        DecisionStoredUserMessage.builder()
                             .id("msg_browser_1")
                             .content("string")
-                            .type(DecisionItemCreatedEvent.Item.Type.MESSAGE)
+                            .type(DecisionStoredUserMessage.Type.MESSAGE)
                             .build()
                     )
                     .clientEventId("browser_1")
@@ -1351,6 +1582,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1373,6 +1606,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -1426,6 +1660,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1448,6 +1684,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -1496,7 +1733,9 @@ internal class ServerEventTest {
         val sessionUsageUpdated =
             SessionUsageUpdatedEvent.builder()
                 .eventId("evt_usage_001")
-                .usage(SessionUsage.builder().seconds(32.5).build())
+                .usage(
+                    SessionUsage.builder().seconds(32.0).activeSeconds(0L).pausedSeconds(0L).build()
+                )
                 .clientEventId("client_event_id")
                 .contextWindow(
                     SessionUsageUpdatedEvent.ContextWindow.builder().usageRatio(0.12).build()
@@ -1507,6 +1746,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1529,6 +1770,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -1541,7 +1783,13 @@ internal class ServerEventTest {
             ServerEvent.ofSessionUsageUpdated(
                 SessionUsageUpdatedEvent.builder()
                     .eventId("evt_usage_001")
-                    .usage(SessionUsage.builder().seconds(32.5).build())
+                    .usage(
+                        SessionUsage.builder()
+                            .seconds(32.0)
+                            .activeSeconds(0L)
+                            .pausedSeconds(0L)
+                            .build()
+                    )
                     .clientEventId("client_event_id")
                     .contextWindow(
                         SessionUsageUpdatedEvent.ContextWindow.builder().usageRatio(0.12).build()
@@ -1589,19 +1837,27 @@ internal class ServerEventTest {
                                 )
                                 .build()
                         )
-                        .delegation(ClientDelegation.builder().build())
+                        .delegation(ClientDelegation.builder().acknowledgementDelayMs(0L).build())
                         .input(listOf())
                         .instructions(
                             "Help the caller plan a restaurant reservation. Confirm details before booking."
                         )
+                        .safetyIdentifier("safety_identifier")
+                        .speechEagerness(SpeechEagerness.MEDIUM)
                         .store(true)
                         .addTrigger(
                             DecisionTrigger.builder()
                                 .decisions(
                                     DecisionTrigger.Decisions.builder()
                                         .addQuestion(
-                                            DecisionTrigger.Decisions.Question.Predicate.builder()
-                                                .instructions("instructions")
+                                            DecisionQuestion.Choice.builder()
+                                                .addChoice(
+                                                    DecisionChoiceOption.builder()
+                                                        .value("string")
+                                                        .description("description")
+                                                        .build()
+                                                )
+                                                .instructions("string")
                                                 .name("name")
                                                 .build()
                                         )
@@ -1612,7 +1868,9 @@ internal class ServerEventTest {
                         )
                         .build()
                 )
-                .usage(SessionUsage.builder().seconds(45.8).build())
+                .usage(
+                    SessionUsage.builder().seconds(45.0).activeSeconds(0L).pausedSeconds(0L).build()
+                )
                 .clientEventId("evt_close_001")
                 .build()
 
@@ -1620,6 +1878,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1642,6 +1902,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -1680,20 +1941,29 @@ internal class ServerEventTest {
                                     )
                                     .build()
                             )
-                            .delegation(ClientDelegation.builder().build())
+                            .delegation(
+                                ClientDelegation.builder().acknowledgementDelayMs(0L).build()
+                            )
                             .input(listOf())
                             .instructions(
                                 "Help the caller plan a restaurant reservation. Confirm details before booking."
                             )
+                            .safetyIdentifier("safety_identifier")
+                            .speechEagerness(SpeechEagerness.MEDIUM)
                             .store(true)
                             .addTrigger(
                                 DecisionTrigger.builder()
                                     .decisions(
                                         DecisionTrigger.Decisions.builder()
                                             .addQuestion(
-                                                DecisionTrigger.Decisions.Question.Predicate
-                                                    .builder()
-                                                    .instructions("instructions")
+                                                DecisionQuestion.Choice.builder()
+                                                    .addChoice(
+                                                        DecisionChoiceOption.builder()
+                                                            .value("string")
+                                                            .description("description")
+                                                            .build()
+                                                    )
+                                                    .instructions("string")
                                                     .name("name")
                                                     .build()
                                             )
@@ -1706,7 +1976,13 @@ internal class ServerEventTest {
                             )
                             .build()
                     )
-                    .usage(SessionUsage.builder().seconds(45.8).build())
+                    .usage(
+                        SessionUsage.builder()
+                            .seconds(45.0)
+                            .activeSeconds(0L)
+                            .pausedSeconds(0L)
+                            .build()
+                    )
                     .clientEventId("evt_close_001")
                     .build()
             )
@@ -1741,6 +2017,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1763,6 +2041,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -1813,6 +2092,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1835,6 +2116,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).contains(infoEvent)
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -1873,6 +2155,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1895,6 +2179,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).contains(transportDtmfReceived)
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -1930,6 +2215,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1952,6 +2239,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).contains(transportDtmfSend)
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -1979,17 +2267,20 @@ internal class ServerEventTest {
     }
 
     @Test
-    fun ofTransportRinging() {
-        val transportRinging =
-            ServerEvent.TransportRinging.builder()
+    fun ofTransportDtmfSent() {
+        val transportDtmfSent =
+            ServerEvent.TransportDtmfSent.builder()
+                .event("#")
                 .eventId("event_id")
-                .sessionId("session_id")
+                .clientEventId("client_event_id")
                 .build()
 
-        val serverEvent = ServerEvent.ofTransportRinging(transportRinging)
+        val serverEvent = ServerEvent.ofTransportDtmfSent(transportDtmfSent)
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -2012,6 +2303,70 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).contains(transportDtmfSent)
+        assertThat(serverEvent.transportRinging()).isEmpty
+        assertThat(serverEvent.transportAnswered()).isEmpty
+        assertThat(serverEvent.transportFailed()).isEmpty
+    }
+
+    @Test
+    fun ofTransportDtmfSentRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val serverEvent =
+            ServerEvent.ofTransportDtmfSent(
+                ServerEvent.TransportDtmfSent.builder()
+                    .event("#")
+                    .eventId("event_id")
+                    .clientEventId("client_event_id")
+                    .build()
+            )
+
+        val roundtrippedServerEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(serverEvent),
+                jacksonTypeRef<ServerEvent>(),
+            )
+
+        assertThat(roundtrippedServerEvent).isEqualTo(serverEvent)
+    }
+
+    @Test
+    fun ofTransportRinging() {
+        val transportRinging =
+            ServerEvent.TransportRinging.builder()
+                .eventId("event_id")
+                .sessionId("session_id")
+                .build()
+
+        val serverEvent = ServerEvent.ofTransportRinging(transportRinging)
+
+        assertThat(serverEvent.sessionStarted()).isEmpty
+        assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
+        assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
+        assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
+        assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
+        assertThat(serverEvent.sessionOutputAudioFixturePlayed()).isEmpty
+        assertThat(serverEvent.sessionInstructionsAppended()).isEmpty
+        assertThat(serverEvent.sessionThinkingAppended()).isEmpty
+        assertThat(serverEvent.sessionCommentaryAppended()).isEmpty
+        assertThat(serverEvent.sessionInputAudioAppend()).isEmpty
+        assertThat(serverEvent.sessionOutputAudioDelta()).isEmpty
+        assertThat(serverEvent.sessionInputTranscriptDelta()).isEmpty
+        assertThat(serverEvent.sessionOutputTranscriptDelta()).isEmpty
+        assertThat(serverEvent.sessionDelegationCreated()).isEmpty
+        assertThat(serverEvent.decisionEvent()).isEmpty
+        assertThat(serverEvent.decisionItemCreated()).isEmpty
+        assertThat(serverEvent.decisionItemDeleted()).isEmpty
+        assertThat(serverEvent.responseEvent()).isEmpty
+        assertThat(serverEvent.sessionUsageUpdated()).isEmpty
+        assertThat(serverEvent.sessionClosed()).isEmpty
+        assertThat(serverEvent.errorEvent()).isEmpty
+        assertThat(serverEvent.infoEvent()).isEmpty
+        assertThat(serverEvent.transportDtmfReceived()).isEmpty
+        assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).contains(transportRinging)
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -2049,6 +2404,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -2071,6 +2428,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).contains(transportAnswered)
         assertThat(serverEvent.transportFailed()).isEmpty
@@ -2115,6 +2473,8 @@ internal class ServerEventTest {
 
         assertThat(serverEvent.sessionStarted()).isEmpty
         assertThat(serverEvent.sessionUpdated()).isEmpty
+        assertThat(serverEvent.sessionResumed()).isEmpty
+        assertThat(serverEvent.sessionPaused()).isEmpty
         assertThat(serverEvent.sessionInputAudioMuted()).isEmpty
         assertThat(serverEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(serverEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -2137,6 +2497,7 @@ internal class ServerEventTest {
         assertThat(serverEvent.infoEvent()).isEmpty
         assertThat(serverEvent.transportDtmfReceived()).isEmpty
         assertThat(serverEvent.transportDtmfSend()).isEmpty
+        assertThat(serverEvent.transportDtmfSent()).isEmpty
         assertThat(serverEvent.transportRinging()).isEmpty
         assertThat(serverEvent.transportAnswered()).isEmpty
         assertThat(serverEvent.transportFailed()).contains(transportFailed)

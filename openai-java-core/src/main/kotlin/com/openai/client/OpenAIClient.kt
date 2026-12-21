@@ -14,7 +14,6 @@ import com.openai.services.blocking.ContentProvenanceCheckService
 import com.openai.services.blocking.ConversationService
 import com.openai.services.blocking.DecisionService
 import com.openai.services.blocking.EmbeddingService
-import com.openai.services.blocking.EvalService
 import com.openai.services.blocking.FileService
 import com.openai.services.blocking.FineTuningService
 import com.openai.services.blocking.GraderService
@@ -28,7 +27,6 @@ import com.openai.services.blocking.SafetyService
 import com.openai.services.blocking.SkillService
 import com.openai.services.blocking.UploadService
 import com.openai.services.blocking.VectorStoreService
-import com.openai.services.blocking.VideoService
 import com.openai.services.blocking.WebhookService
 import java.util.function.Consumer
 
@@ -134,14 +132,9 @@ interface OpenAIClient {
     /** Manage conversations and conversation items. */
     fun conversations(): ConversationService
 
-    /** Manage and run evals in the OpenAI platform. */
-    fun evals(): EvalService
-
     fun containers(): ContainerService
 
     fun skills(): SkillService
-
-    fun videos(): VideoService
 
     /**
      * Closes this client, relinquishing any underlying resources.
@@ -231,13 +224,8 @@ interface OpenAIClient {
         /** Manage conversations and conversation items. */
         fun conversations(): ConversationService.WithRawResponse
 
-        /** Manage and run evals in the OpenAI platform. */
-        fun evals(): EvalService.WithRawResponse
-
         fun containers(): ContainerService.WithRawResponse
 
         fun skills(): SkillService.WithRawResponse
-
-        fun videos(): VideoService.WithRawResponse
     }
 }

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class AgentSessionEnvironmentConnectedEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val agentSessionEnvironmentConnectedEvent =
             AgentSessionEnvironmentConnectedEvent.builder()
                 .environment(
@@ -30,10 +30,11 @@ internal class AgentSessionEnvironmentConnectedEventTest {
                 .eventId("event_id")
                 .sessionId("session_id")
                 .turnId("turn_id")
+                .obfuscation("obfuscation")
                 .build()
 
         assertThat(agentSessionEnvironmentConnectedEvent.environment())
-            .isEqualTo(
+            .contains(
                 AgentSessionEnvironmentState.builder()
                     .id("id")
                     .error(
@@ -47,34 +48,12 @@ internal class AgentSessionEnvironmentConnectedEventTest {
                     .type("type")
                     .build()
             )
-        assertThat(agentSessionEnvironmentConnectedEvent.eventId()).isEqualTo("event_id")
-        assertThat(agentSessionEnvironmentConnectedEvent.sessionId()).isEqualTo("session_id")
+        assertThat(agentSessionEnvironmentConnectedEvent.eventId()).contains("event_id")
+        assertThat(agentSessionEnvironmentConnectedEvent.sessionId()).contains("session_id")
         assertThat(agentSessionEnvironmentConnectedEvent.turnId()).contains("turn_id")
-    }
+        assertThat(agentSessionEnvironmentConnectedEvent.obfuscation()).contains("obfuscation")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val agentSessionEnvironmentConnectedEvent =
-            AgentSessionEnvironmentConnectedEvent.builder()
-                .environment(
-                    AgentSessionEnvironmentState.builder()
-                        .id("id")
-                        .error(
-                            AgentSessionEnvironmentState.Error.builder()
-                                .code("code")
-                                .message("message")
-                                .type("type")
-                                .build()
-                        )
-                        .status(AgentSessionEnvironmentState.Status.PENDING)
-                        .type("type")
-                        .build()
-                )
-                .eventId("event_id")
-                .sessionId("session_id")
-                .turnId("turn_id")
-                .build()
 
         val roundtrippedAgentSessionEnvironmentConnectedEvent =
             jsonMapper.readValue(

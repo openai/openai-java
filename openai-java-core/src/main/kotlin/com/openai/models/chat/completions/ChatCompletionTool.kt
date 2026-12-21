@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -97,17 +96,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitFunction(function: ChatCompletionFunctionTool) {
-                    function.validate()
-                }
-
-                override fun visitCustom(custom: ChatCompletionCustomTool) {
-                    custom.validate()
-                }
-            }
-        )
+        when {
+            function != null -> function.validate()
+            custom != null -> custom.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ChatCompletionTool")
+        }
         validated = true
     }
 
@@ -126,26 +119,26 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitFunction(function: ChatCompletionFunctionTool) =
-                    function.validity()
-
-                override fun visitCustom(custom: ChatCompletionCustomTool) = custom.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            function != null -> function.validity()
+            custom != null -> custom.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
             return true
         }
 
-        return other is ChatCompletionTool && function == other.function && custom == other.custom
+        return other is ChatCompletionTool &&
+            function == other.function &&
+            custom == other.custom &&
+            (function != null || custom != null || _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(function, custom)
+    override fun hashCode(): Int =
+        if (function == null && custom == null) Objects.hash(_json)
+        else Objects.hash(function, custom)
 
     override fun toString(): String =
         when {
@@ -174,10 +167,11 @@ private constructor(
     interface Visitor<out T> {
 
         /** A function tool that can be used to generate a response. */
-        fun visitFunction(function: ChatCompletionFunctionTool): T
+        fun visitFunction(function: ChatCompletionFunctionTool): T =
+            unknown(JsonValue.from(function))
 
         /** A custom tool that processes input using a specified format. */
-        fun visitCustom(custom: ChatCompletionCustomTool): T
+        fun visitCustom(custom: ChatCompletionCustomTool): T = unknown(JsonValue.from(custom))
 
         /**
          * Maps an unknown variant of [ChatCompletionTool] to a value of type [T].
@@ -186,6 +180,8 @@ private constructor(
          * from data that doesn't match any known variant. For example, if the SDK is on an older
          * version than the API, then the API may respond with new variants that the SDK is unaware
          * of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -202,14 +198,14 @@ private constructor(
 
             when (type) {
                 "function" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ChatCompletionFunctionTool>())?.let {
-                        ChatCompletionTool(function = it, _json = json)
-                    } ?: ChatCompletionTool(_json = json)
+                    return tryDeserialize(node, ChatCompletionFunctionTool::class.javaObjectType)
+                        ?.let { ChatCompletionTool(function = it, _json = json) }
+                        ?: ChatCompletionTool(_json = json)
                 }
                 "custom" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ChatCompletionCustomTool>())?.let {
-                        ChatCompletionTool(custom = it, _json = json)
-                    } ?: ChatCompletionTool(_json = json)
+                    return tryDeserialize(node, ChatCompletionCustomTool::class.javaObjectType)
+                        ?.let { ChatCompletionTool(custom = it, _json = json) }
+                        ?: ChatCompletionTool(_json = json)
                 }
             }
 

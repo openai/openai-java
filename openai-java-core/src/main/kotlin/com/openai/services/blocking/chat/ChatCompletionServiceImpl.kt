@@ -60,42 +60,54 @@ class ChatCompletionServiceImpl internal constructor(private val clientOptions: 
         requestOptions: RequestOptions,
     ): ChatCompletion =
         // post /chat/completions
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun createStreaming(
         params: ChatCompletionCreateParams,
         requestOptions: RequestOptions,
     ): StreamResponse<ChatCompletionChunk> =
         // post /chat/completions
-        withRawResponse().createStreaming(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().createStreaming(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: ChatCompletionRetrieveParams,
         requestOptions: RequestOptions,
     ): ChatCompletion =
         // get /chat/completions/{completion_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: ChatCompletionUpdateParams,
         requestOptions: RequestOptions,
     ): ChatCompletion =
         // post /chat/completions/{completion_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(
         params: ChatCompletionListParams,
         requestOptions: RequestOptions,
     ): ChatCompletionListPage =
         // get /chat/completions
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: ChatCompletionDeleteParams,
         requestOptions: RequestOptions,
     ): ChatCompletionDeleted =
         // delete /chat/completions/{completion_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ChatCompletionService.WithRawResponse {
@@ -118,9 +130,15 @@ class ChatCompletionServiceImpl internal constructor(private val clientOptions: 
         override fun messages(): MessageService.WithRawResponse = messages
 
         private val createHandler: Handler<ChatCompletion> =
-            jsonHandler<ChatCompletion>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ChatCompletion::class.javaObjectType)
 
         override fun create(
+            params: ChatCompletionCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ChatCompletion> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ChatCompletionCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ChatCompletion> {
@@ -155,6 +173,12 @@ class ChatCompletionServiceImpl internal constructor(private val clientOptions: 
         override fun createStreaming(
             params: ChatCompletionCreateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<StreamResponse<ChatCompletionChunk>> =
+            requestOptions.observeCall(clientOptions) { createStreamingRaw(params, it) }
+
+        private fun createStreamingRaw(
+            params: ChatCompletionCreateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<StreamResponse<ChatCompletionChunk>> {
             val request =
                 HttpRequest.builder()
@@ -185,7 +209,14 @@ class ChatCompletionServiceImpl internal constructor(private val clientOptions: 
                     .let { createStreamingHandler.handle(it) }
                     .let { streamResponse ->
                         if (requestOptions.responseValidation!!) {
-                            streamResponse.map { it.validate() }
+                            val headers = response.headers()
+                            streamResponse.map {
+                                try {
+                                    it.validate()
+                                } catch (e: com.openai.errors.OpenAIInvalidDataException) {
+                                    throw e.withHeaders(headers)
+                                }
+                            }
                         } else {
                             streamResponse
                         }
@@ -194,9 +225,15 @@ class ChatCompletionServiceImpl internal constructor(private val clientOptions: 
         }
 
         private val retrieveHandler: Handler<ChatCompletion> =
-            jsonHandler<ChatCompletion>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ChatCompletion::class.javaObjectType)
 
         override fun retrieve(
+            params: ChatCompletionRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ChatCompletion> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ChatCompletionRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ChatCompletion> {
@@ -228,9 +265,15 @@ class ChatCompletionServiceImpl internal constructor(private val clientOptions: 
         }
 
         private val updateHandler: Handler<ChatCompletion> =
-            jsonHandler<ChatCompletion>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ChatCompletion::class.javaObjectType)
 
         override fun update(
+            params: ChatCompletionUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ChatCompletion> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: ChatCompletionUpdateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ChatCompletion> {
@@ -263,9 +306,18 @@ class ChatCompletionServiceImpl internal constructor(private val clientOptions: 
         }
 
         private val listHandler: Handler<ChatCompletionListPageResponse> =
-            jsonHandler<ChatCompletionListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                ChatCompletionListPageResponse::class.javaObjectType,
+            )
 
         override fun list(
+            params: ChatCompletionListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ChatCompletionListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ChatCompletionListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ChatCompletionListPage> {
@@ -301,9 +353,15 @@ class ChatCompletionServiceImpl internal constructor(private val clientOptions: 
         }
 
         private val deleteHandler: Handler<ChatCompletionDeleted> =
-            jsonHandler<ChatCompletionDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ChatCompletionDeleted::class.javaObjectType)
 
         override fun delete(
+            params: ChatCompletionDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ChatCompletionDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: ChatCompletionDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ChatCompletionDeleted> {

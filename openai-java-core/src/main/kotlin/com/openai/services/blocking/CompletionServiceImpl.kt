@@ -41,19 +41,25 @@ class CompletionServiceImpl internal constructor(private val clientOptions: Clie
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): CompletionService =
         CompletionServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
+    @Deprecated("deprecated")
     override fun create(
         params: CompletionCreateParams,
         requestOptions: RequestOptions,
     ): Completion =
         // post /completions
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
+    @Deprecated("deprecated")
     override fun createStreaming(
         params: CompletionCreateParams,
         requestOptions: RequestOptions,
     ): StreamResponse<Completion> =
         // post /completions
-        withRawResponse().createStreaming(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().createStreaming(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         CompletionService.WithRawResponse {
@@ -69,9 +75,16 @@ class CompletionServiceImpl internal constructor(private val clientOptions: Clie
             )
 
         private val createHandler: Handler<Completion> =
-            jsonHandler<Completion>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Completion::class.javaObjectType)
 
+        @Deprecated("deprecated")
         override fun create(
+            params: CompletionCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Completion> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: CompletionCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Completion> {
@@ -103,7 +116,14 @@ class CompletionServiceImpl internal constructor(private val clientOptions: Clie
         private val createStreamingHandler: Handler<StreamResponse<Completion>> =
             sseHandler(clientOptions.jsonMapper).mapJson<Completion>()
 
+        @Deprecated("deprecated")
         override fun createStreaming(
+            params: CompletionCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<StreamResponse<Completion>> =
+            requestOptions.observeCall(clientOptions) { createStreamingRaw(params, it) }
+
+        private fun createStreamingRaw(
             params: CompletionCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<StreamResponse<Completion>> {
@@ -136,7 +156,14 @@ class CompletionServiceImpl internal constructor(private val clientOptions: Clie
                     .let { createStreamingHandler.handle(it) }
                     .let { streamResponse ->
                         if (requestOptions.responseValidation!!) {
-                            streamResponse.map { it.validate() }
+                            val headers = response.headers()
+                            streamResponse.map {
+                                try {
+                                    it.validate()
+                                } catch (e: com.openai.errors.OpenAIInvalidDataException) {
+                                    throw e.withHeaders(headers)
+                                }
+                            }
                         } else {
                             streamResponse
                         }

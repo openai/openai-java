@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -20,7 +19,7 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * Developer-provided instructions that the model should follow, regardless of messages sent by the
- * user. With o1 models and newer, `developer` messages replace the previous `system` messages.
+ * user. On current reasoning models, `developer` messages replace `system` messages.
  */
 @JsonDeserialize(using = ChatCompletionMessageParam.Deserializer::class)
 @JsonSerialize(using = ChatCompletionMessageParam.Serializer::class)
@@ -37,14 +36,13 @@ private constructor(
 
     /**
      * Developer-provided instructions that the model should follow, regardless of messages sent by
-     * the user. With o1 models and newer, `developer` messages replace the previous `system`
-     * messages.
+     * the user. On current reasoning models, `developer` messages replace `system` messages.
      */
     fun developer(): Optional<ChatCompletionDeveloperMessageParam> = Optional.ofNullable(developer)
 
     /**
      * Developer-provided instructions that the model should follow, regardless of messages sent by
-     * the user. With o1 models and newer, use `developer` messages for this purpose instead.
+     * the user. Use `developer` messages for instructions on current reasoning models.
      */
     fun system(): Optional<ChatCompletionSystemMessageParam> = Optional.ofNullable(system)
 
@@ -73,14 +71,13 @@ private constructor(
 
     /**
      * Developer-provided instructions that the model should follow, regardless of messages sent by
-     * the user. With o1 models and newer, `developer` messages replace the previous `system`
-     * messages.
+     * the user. On current reasoning models, `developer` messages replace `system` messages.
      */
     fun asDeveloper(): ChatCompletionDeveloperMessageParam = developer.getOrThrow("developer")
 
     /**
      * Developer-provided instructions that the model should follow, regardless of messages sent by
-     * the user. With o1 models and newer, use `developer` messages for this purpose instead.
+     * the user. Use `developer` messages for instructions on current reasoning models.
      */
     fun asSystem(): ChatCompletionSystemMessageParam = system.getOrThrow("system")
 
@@ -152,33 +149,15 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitDeveloper(developer: ChatCompletionDeveloperMessageParam) {
-                    developer.validate()
-                }
-
-                override fun visitSystem(system: ChatCompletionSystemMessageParam) {
-                    system.validate()
-                }
-
-                override fun visitUser(user: ChatCompletionUserMessageParam) {
-                    user.validate()
-                }
-
-                override fun visitAssistant(assistant: ChatCompletionAssistantMessageParam) {
-                    assistant.validate()
-                }
-
-                override fun visitTool(tool: ChatCompletionToolMessageParam) {
-                    tool.validate()
-                }
-
-                override fun visitFunction(function: ChatCompletionFunctionMessageParam) {
-                    function.validate()
-                }
-            }
-        )
+        when {
+            developer != null -> developer.validate()
+            system != null -> system.validate()
+            user != null -> user.validate()
+            assistant != null -> assistant.validate()
+            tool != null -> tool.validate()
+            function != null -> function.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ChatCompletionMessageParam")
+        }
         validated = true
     }
 
@@ -197,27 +176,15 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitDeveloper(developer: ChatCompletionDeveloperMessageParam) =
-                    developer.validity()
-
-                override fun visitSystem(system: ChatCompletionSystemMessageParam) =
-                    system.validity()
-
-                override fun visitUser(user: ChatCompletionUserMessageParam) = user.validity()
-
-                override fun visitAssistant(assistant: ChatCompletionAssistantMessageParam) =
-                    assistant.validity()
-
-                override fun visitTool(tool: ChatCompletionToolMessageParam) = tool.validity()
-
-                override fun visitFunction(function: ChatCompletionFunctionMessageParam) =
-                    function.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            developer != null -> developer.validity()
+            system != null -> system.validity()
+            user != null -> user.validity()
+            assistant != null -> assistant.validity()
+            tool != null -> tool.validity()
+            function != null -> function.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -230,10 +197,27 @@ private constructor(
             user == other.user &&
             assistant == other.assistant &&
             tool == other.tool &&
-            function == other.function
+            function == other.function &&
+            (developer != null ||
+                system != null ||
+                user != null ||
+                assistant != null ||
+                tool != null ||
+                function != null ||
+                _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(developer, system, user, assistant, tool, function)
+    override fun hashCode(): Int =
+        if (
+            developer == null &&
+                system == null &&
+                user == null &&
+                assistant == null &&
+                tool == null &&
+                function == null
+        )
+            Objects.hash(_json)
+        else Objects.hash(developer, system, user, assistant, tool, function)
 
     override fun toString(): String =
         when {
@@ -251,8 +235,7 @@ private constructor(
 
         /**
          * Developer-provided instructions that the model should follow, regardless of messages sent
-         * by the user. With o1 models and newer, `developer` messages replace the previous `system`
-         * messages.
+         * by the user. On current reasoning models, `developer` messages replace `system` messages.
          */
         @JvmStatic
         fun ofDeveloper(developer: ChatCompletionDeveloperMessageParam) =
@@ -260,7 +243,7 @@ private constructor(
 
         /**
          * Developer-provided instructions that the model should follow, regardless of messages sent
-         * by the user. With o1 models and newer, use `developer` messages for this purpose instead.
+         * by the user. Use `developer` messages for instructions on current reasoning models.
          */
         @JvmStatic
         fun ofSystem(system: ChatCompletionSystemMessageParam) =
@@ -292,26 +275,30 @@ private constructor(
 
         /**
          * Developer-provided instructions that the model should follow, regardless of messages sent
-         * by the user. With o1 models and newer, `developer` messages replace the previous `system`
-         * messages.
+         * by the user. On current reasoning models, `developer` messages replace `system` messages.
          */
-        fun visitDeveloper(developer: ChatCompletionDeveloperMessageParam): T
+        fun visitDeveloper(developer: ChatCompletionDeveloperMessageParam): T =
+            unknown(JsonValue.from(developer))
 
         /**
          * Developer-provided instructions that the model should follow, regardless of messages sent
-         * by the user. With o1 models and newer, use `developer` messages for this purpose instead.
+         * by the user. Use `developer` messages for instructions on current reasoning models.
          */
-        fun visitSystem(system: ChatCompletionSystemMessageParam): T
+        fun visitSystem(system: ChatCompletionSystemMessageParam): T =
+            unknown(JsonValue.from(system))
 
         /** Messages sent by an end user, containing prompts or additional context information. */
-        fun visitUser(user: ChatCompletionUserMessageParam): T
+        fun visitUser(user: ChatCompletionUserMessageParam): T = unknown(JsonValue.from(user))
 
         /** Messages sent by the model in response to user messages. */
-        fun visitAssistant(assistant: ChatCompletionAssistantMessageParam): T
+        fun visitAssistant(assistant: ChatCompletionAssistantMessageParam): T =
+            unknown(JsonValue.from(assistant))
 
-        fun visitTool(tool: ChatCompletionToolMessageParam): T
+        fun visitTool(tool: ChatCompletionToolMessageParam): T = unknown(JsonValue.from(tool))
 
-        @Deprecated("deprecated") fun visitFunction(function: ChatCompletionFunctionMessageParam): T
+        @Deprecated("deprecated")
+        fun visitFunction(function: ChatCompletionFunctionMessageParam): T =
+            unknown(JsonValue.from(function))
 
         /**
          * Maps an unknown variant of [ChatCompletionMessageParam] to a value of type [T].
@@ -320,6 +307,8 @@ private constructor(
          * deserialized from data that doesn't match any known variant. For example, if the SDK is
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -339,38 +328,47 @@ private constructor(
                 "developer" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ChatCompletionDeveloperMessageParam>(),
+                            ChatCompletionDeveloperMessageParam::class.javaObjectType,
                         )
                         ?.let { ChatCompletionMessageParam(developer = it, _json = json) }
                         ?: ChatCompletionMessageParam(_json = json)
                 }
                 "system" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ChatCompletionSystemMessageParam>())
+                    return tryDeserialize(
+                            node,
+                            ChatCompletionSystemMessageParam::class.javaObjectType,
+                        )
                         ?.let { ChatCompletionMessageParam(system = it, _json = json) }
                         ?: ChatCompletionMessageParam(_json = json)
                 }
                 "user" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ChatCompletionUserMessageParam>())
+                    return tryDeserialize(
+                            node,
+                            ChatCompletionUserMessageParam::class.javaObjectType,
+                        )
                         ?.let { ChatCompletionMessageParam(user = it, _json = json) }
                         ?: ChatCompletionMessageParam(_json = json)
                 }
                 "assistant" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ChatCompletionAssistantMessageParam>(),
+                            ChatCompletionAssistantMessageParam::class.javaObjectType,
                         )
                         ?.let { ChatCompletionMessageParam(assistant = it, _json = json) }
                         ?: ChatCompletionMessageParam(_json = json)
                 }
                 "tool" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ChatCompletionToolMessageParam>())
+                    return tryDeserialize(
+                            node,
+                            ChatCompletionToolMessageParam::class.javaObjectType,
+                        )
                         ?.let { ChatCompletionMessageParam(tool = it, _json = json) }
                         ?: ChatCompletionMessageParam(_json = json)
                 }
                 "function" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ChatCompletionFunctionMessageParam>(),
+                            ChatCompletionFunctionMessageParam::class.javaObjectType,
                         )
                         ?.let { ChatCompletionMessageParam(function = it, _json = json) }
                         ?: ChatCompletionMessageParam(_json = json)

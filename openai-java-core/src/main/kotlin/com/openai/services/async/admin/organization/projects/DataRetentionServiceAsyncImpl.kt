@@ -41,14 +41,18 @@ class DataRetentionServiceAsyncImpl internal constructor(private val clientOptio
         requestOptions: RequestOptions,
     ): CompletableFuture<ProjectDataRetention> =
         // get /organization/projects/{project_id}/data_retention
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: DataRetentionUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ProjectDataRetention> =
         // post /organization/projects/{project_id}/data_retention
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         DataRetentionServiceAsync.WithRawResponse {
@@ -64,9 +68,15 @@ class DataRetentionServiceAsyncImpl internal constructor(private val clientOptio
             )
 
         private val retrieveHandler: Handler<ProjectDataRetention> =
-            jsonHandler<ProjectDataRetention>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectDataRetention::class.javaObjectType)
 
         override fun retrieve(
+            params: DataRetentionRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ProjectDataRetention>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: DataRetentionRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ProjectDataRetention>> {
@@ -106,9 +116,15 @@ class DataRetentionServiceAsyncImpl internal constructor(private val clientOptio
         }
 
         private val updateHandler: Handler<ProjectDataRetention> =
-            jsonHandler<ProjectDataRetention>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectDataRetention::class.javaObjectType)
 
         override fun update(
+            params: DataRetentionUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ProjectDataRetention>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: DataRetentionUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ProjectDataRetention>> {

@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -167,10 +166,11 @@ private constructor(
      * have been no other audio outputs yet.
      *
      * When the server receives a `session.update`, it will respond with a `session.updated` event
-     * showing the full, effective configuration. Only the fields that are present in the
-     * `session.update` are updated. To clear a field like `instructions`, pass an empty string. To
-     * clear a field like `tools`, pass an empty array. To clear a field like `turn_detection`, pass
-     * `null`.
+     * showing the full, effective configuration. Omitted fields generally keep their current
+     * values. Switching a transcription session to `gpt-live-transcribe` disables voice activity
+     * detection even if you omit `audio.input.turn_detection`. To clear a field like
+     * `instructions`, pass an empty string. To clear a field like `tools`, pass an empty array. To
+     * clear a field like `turn_detection`, pass `null`.
      *
      * To turn off input audio noise reduction, send this Realtime event:
      * ```json
@@ -179,6 +179,24 @@ private constructor(
      *
      * For a transcription session, use `"type":"transcription"` inside `session`. Omitting
      * `audio.input.noise_reduction` from an update leaves its current setting unchanged.
+     *
+     * This event sets an English language hint for live transcription and disables voice activity
+     * detection.
+     *
+     * ```json
+     * {
+     *   "type": "session.update",
+     *   "session": {
+     *     "type": "transcription",
+     *     "audio": {
+     *       "input": {
+     *         "transcription": {"model": "gpt-live-transcribe", "languages": ["en"]},
+     *         "turn_detection": null
+     *       }
+     *     }
+     *   }
+     * }
+     * ```
      */
     fun sessionUpdate(): Optional<SessionUpdateEvent> = Optional.ofNullable(sessionUpdate)
 
@@ -334,10 +352,11 @@ private constructor(
      * have been no other audio outputs yet.
      *
      * When the server receives a `session.update`, it will respond with a `session.updated` event
-     * showing the full, effective configuration. Only the fields that are present in the
-     * `session.update` are updated. To clear a field like `instructions`, pass an empty string. To
-     * clear a field like `tools`, pass an empty array. To clear a field like `turn_detection`, pass
-     * `null`.
+     * showing the full, effective configuration. Omitted fields generally keep their current
+     * values. Switching a transcription session to `gpt-live-transcribe` disables voice activity
+     * detection even if you omit `audio.input.turn_detection`. To clear a field like
+     * `instructions`, pass an empty string. To clear a field like `tools`, pass an empty array. To
+     * clear a field like `turn_detection`, pass `null`.
      *
      * To turn off input audio noise reduction, send this Realtime event:
      * ```json
@@ -346,6 +365,24 @@ private constructor(
      *
      * For a transcription session, use `"type":"transcription"` inside `session`. Omitting
      * `audio.input.noise_reduction` from an update leaves its current setting unchanged.
+     *
+     * This event sets an English language hint for live transcription and disables voice activity
+     * detection.
+     *
+     * ```json
+     * {
+     *   "type": "session.update",
+     *   "session": {
+     *     "type": "transcription",
+     *     "audio": {
+     *       "input": {
+     *         "transcription": {"model": "gpt-live-transcribe", "languages": ["en"]},
+     *         "turn_detection": null
+     *       }
+     *     }
+     *   }
+     * }
+     * ```
      */
     fun asSessionUpdate(): SessionUpdateEvent = sessionUpdate.getOrThrow("sessionUpdate")
 
@@ -419,69 +456,20 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitConversationItemCreate(
-                    conversationItemCreate: ConversationItemCreateEvent
-                ) {
-                    conversationItemCreate.validate()
-                }
-
-                override fun visitConversationItemDelete(
-                    conversationItemDelete: ConversationItemDeleteEvent
-                ) {
-                    conversationItemDelete.validate()
-                }
-
-                override fun visitConversationItemRetrieve(
-                    conversationItemRetrieve: ConversationItemRetrieveEvent
-                ) {
-                    conversationItemRetrieve.validate()
-                }
-
-                override fun visitConversationItemTruncate(
-                    conversationItemTruncate: ConversationItemTruncateEvent
-                ) {
-                    conversationItemTruncate.validate()
-                }
-
-                override fun visitInputAudioBufferAppend(
-                    inputAudioBufferAppend: InputAudioBufferAppendEvent
-                ) {
-                    inputAudioBufferAppend.validate()
-                }
-
-                override fun visitInputAudioBufferClear(
-                    inputAudioBufferClear: InputAudioBufferClearEvent
-                ) {
-                    inputAudioBufferClear.validate()
-                }
-
-                override fun visitOutputAudioBufferClear(
-                    outputAudioBufferClear: OutputAudioBufferClearEvent
-                ) {
-                    outputAudioBufferClear.validate()
-                }
-
-                override fun visitInputAudioBufferCommit(
-                    inputAudioBufferCommit: InputAudioBufferCommitEvent
-                ) {
-                    inputAudioBufferCommit.validate()
-                }
-
-                override fun visitResponseCancel(responseCancel: ResponseCancelEvent) {
-                    responseCancel.validate()
-                }
-
-                override fun visitResponseCreate(responseCreate: ResponseCreateEvent) {
-                    responseCreate.validate()
-                }
-
-                override fun visitSessionUpdate(sessionUpdate: SessionUpdateEvent) {
-                    sessionUpdate.validate()
-                }
-            }
-        )
+        when {
+            conversationItemCreate != null -> conversationItemCreate.validate()
+            conversationItemDelete != null -> conversationItemDelete.validate()
+            conversationItemRetrieve != null -> conversationItemRetrieve.validate()
+            conversationItemTruncate != null -> conversationItemTruncate.validate()
+            inputAudioBufferAppend != null -> inputAudioBufferAppend.validate()
+            inputAudioBufferClear != null -> inputAudioBufferClear.validate()
+            outputAudioBufferClear != null -> outputAudioBufferClear.validate()
+            inputAudioBufferCommit != null -> inputAudioBufferCommit.validate()
+            responseCancel != null -> responseCancel.validate()
+            responseCreate != null -> responseCreate.validate()
+            sessionUpdate != null -> sessionUpdate.validate()
+            else -> throw OpenAIInvalidDataException("Unknown RealtimeClientEvent")
+        }
         validated = true
     }
 
@@ -500,52 +488,20 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitConversationItemCreate(
-                    conversationItemCreate: ConversationItemCreateEvent
-                ) = conversationItemCreate.validity()
-
-                override fun visitConversationItemDelete(
-                    conversationItemDelete: ConversationItemDeleteEvent
-                ) = conversationItemDelete.validity()
-
-                override fun visitConversationItemRetrieve(
-                    conversationItemRetrieve: ConversationItemRetrieveEvent
-                ) = conversationItemRetrieve.validity()
-
-                override fun visitConversationItemTruncate(
-                    conversationItemTruncate: ConversationItemTruncateEvent
-                ) = conversationItemTruncate.validity()
-
-                override fun visitInputAudioBufferAppend(
-                    inputAudioBufferAppend: InputAudioBufferAppendEvent
-                ) = inputAudioBufferAppend.validity()
-
-                override fun visitInputAudioBufferClear(
-                    inputAudioBufferClear: InputAudioBufferClearEvent
-                ) = inputAudioBufferClear.validity()
-
-                override fun visitOutputAudioBufferClear(
-                    outputAudioBufferClear: OutputAudioBufferClearEvent
-                ) = outputAudioBufferClear.validity()
-
-                override fun visitInputAudioBufferCommit(
-                    inputAudioBufferCommit: InputAudioBufferCommitEvent
-                ) = inputAudioBufferCommit.validity()
-
-                override fun visitResponseCancel(responseCancel: ResponseCancelEvent) =
-                    responseCancel.validity()
-
-                override fun visitResponseCreate(responseCreate: ResponseCreateEvent) =
-                    responseCreate.validity()
-
-                override fun visitSessionUpdate(sessionUpdate: SessionUpdateEvent) =
-                    sessionUpdate.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            conversationItemCreate != null -> conversationItemCreate.validity()
+            conversationItemDelete != null -> conversationItemDelete.validity()
+            conversationItemRetrieve != null -> conversationItemRetrieve.validity()
+            conversationItemTruncate != null -> conversationItemTruncate.validity()
+            inputAudioBufferAppend != null -> inputAudioBufferAppend.validity()
+            inputAudioBufferClear != null -> inputAudioBufferClear.validity()
+            outputAudioBufferClear != null -> outputAudioBufferClear.validity()
+            inputAudioBufferCommit != null -> inputAudioBufferCommit.validity()
+            responseCancel != null -> responseCancel.validity()
+            responseCreate != null -> responseCreate.validity()
+            sessionUpdate != null -> sessionUpdate.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -563,23 +519,50 @@ private constructor(
             inputAudioBufferCommit == other.inputAudioBufferCommit &&
             responseCancel == other.responseCancel &&
             responseCreate == other.responseCreate &&
-            sessionUpdate == other.sessionUpdate
+            sessionUpdate == other.sessionUpdate &&
+            (conversationItemCreate != null ||
+                conversationItemDelete != null ||
+                conversationItemRetrieve != null ||
+                conversationItemTruncate != null ||
+                inputAudioBufferAppend != null ||
+                inputAudioBufferClear != null ||
+                outputAudioBufferClear != null ||
+                inputAudioBufferCommit != null ||
+                responseCancel != null ||
+                responseCreate != null ||
+                sessionUpdate != null ||
+                _json == other._json)
     }
 
     override fun hashCode(): Int =
-        Objects.hash(
-            conversationItemCreate,
-            conversationItemDelete,
-            conversationItemRetrieve,
-            conversationItemTruncate,
-            inputAudioBufferAppend,
-            inputAudioBufferClear,
-            outputAudioBufferClear,
-            inputAudioBufferCommit,
-            responseCancel,
-            responseCreate,
-            sessionUpdate,
+        if (
+            conversationItemCreate == null &&
+                conversationItemDelete == null &&
+                conversationItemRetrieve == null &&
+                conversationItemTruncate == null &&
+                inputAudioBufferAppend == null &&
+                inputAudioBufferClear == null &&
+                outputAudioBufferClear == null &&
+                inputAudioBufferCommit == null &&
+                responseCancel == null &&
+                responseCreate == null &&
+                sessionUpdate == null
         )
+            Objects.hash(_json)
+        else
+            Objects.hash(
+                conversationItemCreate,
+                conversationItemDelete,
+                conversationItemRetrieve,
+                conversationItemTruncate,
+                inputAudioBufferAppend,
+                inputAudioBufferClear,
+                outputAudioBufferClear,
+                inputAudioBufferCommit,
+                responseCancel,
+                responseCreate,
+                sessionUpdate,
+            )
 
     override fun toString(): String =
         when {
@@ -754,10 +737,11 @@ private constructor(
          * if there have been no other audio outputs yet.
          *
          * When the server receives a `session.update`, it will respond with a `session.updated`
-         * event showing the full, effective configuration. Only the fields that are present in the
-         * `session.update` are updated. To clear a field like `instructions`, pass an empty string.
-         * To clear a field like `tools`, pass an empty array. To clear a field like
-         * `turn_detection`, pass `null`.
+         * event showing the full, effective configuration. Omitted fields generally keep their
+         * current values. Switching a transcription session to `gpt-live-transcribe` disables voice
+         * activity detection even if you omit `audio.input.turn_detection`. To clear a field like
+         * `instructions`, pass an empty string. To clear a field like `tools`, pass an empty array.
+         * To clear a field like `turn_detection`, pass `null`.
          *
          * To turn off input audio noise reduction, send this Realtime event:
          * ```json
@@ -766,6 +750,24 @@ private constructor(
          *
          * For a transcription session, use `"type":"transcription"` inside `session`. Omitting
          * `audio.input.noise_reduction` from an update leaves its current setting unchanged.
+         *
+         * This event sets an English language hint for live transcription and disables voice
+         * activity detection.
+         *
+         * ```json
+         * {
+         *   "type": "session.update",
+         *   "session": {
+         *     "type": "transcription",
+         *     "audio": {
+         *       "input": {
+         *         "transcription": {"model": "gpt-live-transcribe", "languages": ["en"]},
+         *         "turn_detection": null
+         *       }
+         *     }
+         *   }
+         * }
+         * ```
          */
         @JvmStatic
         fun ofSessionUpdate(sessionUpdate: SessionUpdateEvent) =
@@ -787,14 +789,16 @@ private constructor(
          * If successful, the server will emit a `conversation.item.added` event and, when the item
          * is finalized, a `conversation.item.done` event. Otherwise, an `error` event will be sent.
          */
-        fun visitConversationItemCreate(conversationItemCreate: ConversationItemCreateEvent): T
+        fun visitConversationItemCreate(conversationItemCreate: ConversationItemCreateEvent): T =
+            unknown(JsonValue.from(conversationItemCreate))
 
         /**
          * Send this event when you want to remove any item from the conversation history. The
          * server will respond with a `conversation.item.deleted` event, unless the item does not
          * exist in the conversation history, in which case the server will respond with an error.
          */
-        fun visitConversationItemDelete(conversationItemDelete: ConversationItemDeleteEvent): T
+        fun visitConversationItemDelete(conversationItemDelete: ConversationItemDeleteEvent): T =
+            unknown(JsonValue.from(conversationItemDelete))
 
         /**
          * Send this event when you want to retrieve the server's representation of a specific item
@@ -805,7 +809,7 @@ private constructor(
          */
         fun visitConversationItemRetrieve(
             conversationItemRetrieve: ConversationItemRetrieveEvent
-        ): T
+        ): T = unknown(JsonValue.from(conversationItemRetrieve))
 
         /**
          * Send this event to truncate a previous assistant message’s audio. The server will produce
@@ -820,7 +824,7 @@ private constructor(
          */
         fun visitConversationItemTruncate(
             conversationItemTruncate: ConversationItemTruncateEvent
-        ): T
+        ): T = unknown(JsonValue.from(conversationItemTruncate))
 
         /**
          * Send this event to append audio bytes to the input audio buffer. The audio buffer is
@@ -837,13 +841,15 @@ private constructor(
          * responsive. Unlike most other client events, the server will not send a confirmation
          * response to this event.
          */
-        fun visitInputAudioBufferAppend(inputAudioBufferAppend: InputAudioBufferAppendEvent): T
+        fun visitInputAudioBufferAppend(inputAudioBufferAppend: InputAudioBufferAppendEvent): T =
+            unknown(JsonValue.from(inputAudioBufferAppend))
 
         /**
          * Send this event to clear the audio bytes in the buffer. The server will respond with an
          * `input_audio_buffer.cleared` event.
          */
-        fun visitInputAudioBufferClear(inputAudioBufferClear: InputAudioBufferClearEvent): T
+        fun visitInputAudioBufferClear(inputAudioBufferClear: InputAudioBufferClearEvent): T =
+            unknown(JsonValue.from(inputAudioBufferClear))
 
         /**
          * **WebRTC/SIP Only:** Emit to cut off the current audio response. This will trigger the
@@ -852,7 +858,8 @@ private constructor(
          * the current response.
          * [Learn more](https://developers.openai.com/api/docs/guides/realtime-conversations#client-and-server-events-for-audio-in-webrtc).
          */
-        fun visitOutputAudioBufferClear(outputAudioBufferClear: OutputAudioBufferClearEvent): T
+        fun visitOutputAudioBufferClear(outputAudioBufferClear: OutputAudioBufferClearEvent): T =
+            unknown(JsonValue.from(outputAudioBufferClear))
 
         /**
          * Send this event to commit the user input audio buffer, which will create a new user
@@ -864,7 +871,8 @@ private constructor(
          * session configuration), but it will not create a response from the model. The server will
          * respond with an `input_audio_buffer.committed` event.
          */
-        fun visitInputAudioBufferCommit(inputAudioBufferCommit: InputAudioBufferCommitEvent): T
+        fun visitInputAudioBufferCommit(inputAudioBufferCommit: InputAudioBufferCommitEvent): T =
+            unknown(JsonValue.from(inputAudioBufferCommit))
 
         /**
          * Send this event to cancel an in-progress response. The server will respond with a
@@ -873,7 +881,8 @@ private constructor(
          * `response.cancel` even if no response is in progress, an error will be returned the
          * session will remain unaffected.
          */
-        fun visitResponseCancel(responseCancel: ResponseCancelEvent): T
+        fun visitResponseCancel(responseCancel: ResponseCancelEvent): T =
+            unknown(JsonValue.from(responseCancel))
 
         /**
          * This event instructs the server to create a Response, which means triggering model
@@ -900,7 +909,8 @@ private constructor(
          * default Conversation. Arbitrary input can be provided with the `input` field, which is an
          * array accepting raw Items and references to existing Items.
          */
-        fun visitResponseCreate(responseCreate: ResponseCreateEvent): T
+        fun visitResponseCreate(responseCreate: ResponseCreateEvent): T =
+            unknown(JsonValue.from(responseCreate))
 
         /**
          * Send this event to update the session’s configuration. The client may send this event at
@@ -908,10 +918,11 @@ private constructor(
          * if there have been no other audio outputs yet.
          *
          * When the server receives a `session.update`, it will respond with a `session.updated`
-         * event showing the full, effective configuration. Only the fields that are present in the
-         * `session.update` are updated. To clear a field like `instructions`, pass an empty string.
-         * To clear a field like `tools`, pass an empty array. To clear a field like
-         * `turn_detection`, pass `null`.
+         * event showing the full, effective configuration. Omitted fields generally keep their
+         * current values. Switching a transcription session to `gpt-live-transcribe` disables voice
+         * activity detection even if you omit `audio.input.turn_detection`. To clear a field like
+         * `instructions`, pass an empty string. To clear a field like `tools`, pass an empty array.
+         * To clear a field like `turn_detection`, pass `null`.
          *
          * To turn off input audio noise reduction, send this Realtime event:
          * ```json
@@ -920,8 +931,27 @@ private constructor(
          *
          * For a transcription session, use `"type":"transcription"` inside `session`. Omitting
          * `audio.input.noise_reduction` from an update leaves its current setting unchanged.
+         *
+         * This event sets an English language hint for live transcription and disables voice
+         * activity detection.
+         *
+         * ```json
+         * {
+         *   "type": "session.update",
+         *   "session": {
+         *     "type": "transcription",
+         *     "audio": {
+         *       "input": {
+         *         "transcription": {"model": "gpt-live-transcribe", "languages": ["en"]},
+         *         "turn_detection": null
+         *       }
+         *     }
+         *   }
+         * }
+         * ```
          */
-        fun visitSessionUpdate(sessionUpdate: SessionUpdateEvent): T
+        fun visitSessionUpdate(sessionUpdate: SessionUpdateEvent): T =
+            unknown(JsonValue.from(sessionUpdate))
 
         /**
          * Maps an unknown variant of [RealtimeClientEvent] to a value of type [T].
@@ -930,6 +960,8 @@ private constructor(
          * deserialized from data that doesn't match any known variant. For example, if the SDK is
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -947,57 +979,57 @@ private constructor(
 
             when (type) {
                 "conversation.item.create" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ConversationItemCreateEvent>())
+                    return tryDeserialize(node, ConversationItemCreateEvent::class.javaObjectType)
                         ?.let { RealtimeClientEvent(conversationItemCreate = it, _json = json) }
                         ?: RealtimeClientEvent(_json = json)
                 }
                 "conversation.item.delete" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ConversationItemDeleteEvent>())
+                    return tryDeserialize(node, ConversationItemDeleteEvent::class.javaObjectType)
                         ?.let { RealtimeClientEvent(conversationItemDelete = it, _json = json) }
                         ?: RealtimeClientEvent(_json = json)
                 }
                 "conversation.item.retrieve" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ConversationItemRetrieveEvent>())
+                    return tryDeserialize(node, ConversationItemRetrieveEvent::class.javaObjectType)
                         ?.let { RealtimeClientEvent(conversationItemRetrieve = it, _json = json) }
                         ?: RealtimeClientEvent(_json = json)
                 }
                 "conversation.item.truncate" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ConversationItemTruncateEvent>())
+                    return tryDeserialize(node, ConversationItemTruncateEvent::class.javaObjectType)
                         ?.let { RealtimeClientEvent(conversationItemTruncate = it, _json = json) }
                         ?: RealtimeClientEvent(_json = json)
                 }
                 "input_audio_buffer.append" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InputAudioBufferAppendEvent>())
+                    return tryDeserialize(node, InputAudioBufferAppendEvent::class.javaObjectType)
                         ?.let { RealtimeClientEvent(inputAudioBufferAppend = it, _json = json) }
                         ?: RealtimeClientEvent(_json = json)
                 }
                 "input_audio_buffer.clear" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InputAudioBufferClearEvent>())?.let {
-                        RealtimeClientEvent(inputAudioBufferClear = it, _json = json)
-                    } ?: RealtimeClientEvent(_json = json)
+                    return tryDeserialize(node, InputAudioBufferClearEvent::class.javaObjectType)
+                        ?.let { RealtimeClientEvent(inputAudioBufferClear = it, _json = json) }
+                        ?: RealtimeClientEvent(_json = json)
                 }
                 "output_audio_buffer.clear" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OutputAudioBufferClearEvent>())
+                    return tryDeserialize(node, OutputAudioBufferClearEvent::class.javaObjectType)
                         ?.let { RealtimeClientEvent(outputAudioBufferClear = it, _json = json) }
                         ?: RealtimeClientEvent(_json = json)
                 }
                 "input_audio_buffer.commit" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InputAudioBufferCommitEvent>())
+                    return tryDeserialize(node, InputAudioBufferCommitEvent::class.javaObjectType)
                         ?.let { RealtimeClientEvent(inputAudioBufferCommit = it, _json = json) }
                         ?: RealtimeClientEvent(_json = json)
                 }
                 "response.cancel" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseCancelEvent>())?.let {
+                    return tryDeserialize(node, ResponseCancelEvent::class.javaObjectType)?.let {
                         RealtimeClientEvent(responseCancel = it, _json = json)
                     } ?: RealtimeClientEvent(_json = json)
                 }
                 "response.create" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseCreateEvent>())?.let {
+                    return tryDeserialize(node, ResponseCreateEvent::class.javaObjectType)?.let {
                         RealtimeClientEvent(responseCreate = it, _json = json)
                     } ?: RealtimeClientEvent(_json = json)
                 }
                 "session.update" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SessionUpdateEvent>())?.let {
+                    return tryDeserialize(node, SessionUpdateEvent::class.javaObjectType)?.let {
                         RealtimeClientEvent(sessionUpdate = it, _json = json)
                     } ?: RealtimeClientEvent(_json = json)
                 }

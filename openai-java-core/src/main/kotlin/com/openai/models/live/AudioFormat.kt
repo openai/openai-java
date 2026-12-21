@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -21,6 +20,7 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -120,21 +120,12 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitAudioPcm(audioPcm: AudioPcm) {
-                    audioPcm.validate()
-                }
-
-                override fun visitAudioPcmu(audioPcmu: AudioPcmu) {
-                    audioPcmu.validate()
-                }
-
-                override fun visitAudioPcma(audioPcma: AudioPcma) {
-                    audioPcma.validate()
-                }
-            }
-        )
+        when {
+            audioPcm != null -> audioPcm.validate()
+            audioPcmu != null -> audioPcmu.validate()
+            audioPcma != null -> audioPcma.validate()
+            else -> throw OpenAIInvalidDataException("Unknown AudioFormat")
+        }
         validated = true
     }
 
@@ -153,17 +144,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitAudioPcm(audioPcm: AudioPcm) = audioPcm.validity()
-
-                override fun visitAudioPcmu(audioPcmu: AudioPcmu) = audioPcmu.validity()
-
-                override fun visitAudioPcma(audioPcma: AudioPcma) = audioPcma.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            audioPcm != null -> audioPcm.validity()
+            audioPcmu != null -> audioPcmu.validity()
+            audioPcma != null -> audioPcma.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -173,10 +159,13 @@ private constructor(
         return other is AudioFormat &&
             audioPcm == other.audioPcm &&
             audioPcmu == other.audioPcmu &&
-            audioPcma == other.audioPcma
+            audioPcma == other.audioPcma &&
+            (audioPcm != null || audioPcmu != null || audioPcma != null || _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(audioPcm, audioPcmu, audioPcma)
+    override fun hashCode(): Int =
+        if (audioPcm == null && audioPcmu == null && audioPcma == null) Objects.hash(_json)
+        else Objects.hash(audioPcm, audioPcmu, audioPcma)
 
     override fun toString(): String =
         when {
@@ -205,13 +194,13 @@ private constructor(
     interface Visitor<out T> {
 
         /** Raw, mono 16-bit little-endian PCM audio for a Live WebSocket connection. */
-        fun visitAudioPcm(audioPcm: AudioPcm): T
+        fun visitAudioPcm(audioPcm: AudioPcm): T = unknown(JsonValue.from(audioPcm))
 
         /** Raw, mono G.711 μ-law audio for a Live WebSocket connection. */
-        fun visitAudioPcmu(audioPcmu: AudioPcmu): T
+        fun visitAudioPcmu(audioPcmu: AudioPcmu): T = unknown(JsonValue.from(audioPcmu))
 
         /** Raw, mono G.711 A-law audio for a Live WebSocket connection. */
-        fun visitAudioPcma(audioPcma: AudioPcma): T
+        fun visitAudioPcma(audioPcma: AudioPcma): T = unknown(JsonValue.from(audioPcma))
 
         /**
          * Maps an unknown variant of [AudioFormat] to a value of type [T].
@@ -219,6 +208,8 @@ private constructor(
          * An instance of [AudioFormat] can contain an unknown variant if it was deserialized from
          * data that doesn't match any known variant. For example, if the SDK is on an older version
          * than the API, then the API may respond with new variants that the SDK is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -235,17 +226,17 @@ private constructor(
 
             when (type) {
                 "audio/pcm" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AudioPcm>())?.let {
+                    return tryDeserialize(node, AudioPcm::class.javaObjectType)?.let {
                         AudioFormat(audioPcm = it, _json = json)
                     } ?: AudioFormat(_json = json)
                 }
                 "audio/pcmu" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AudioPcmu>())?.let {
+                    return tryDeserialize(node, AudioPcmu::class.javaObjectType)?.let {
                         AudioFormat(audioPcmu = it, _json = json)
                     } ?: AudioFormat(_json = json)
                 }
                 "audio/pcma" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AudioPcma>())?.let {
+                    return tryDeserialize(node, AudioPcma::class.javaObjectType)?.let {
                         AudioFormat(audioPcma = it, _json = json)
                     } ?: AudioFormat(_json = json)
                 }
@@ -288,25 +279,42 @@ private constructor(
         ) : this(rate, type, mutableMapOf())
 
         /**
-         * Audio sample rate in hertz. Live WebSocket PCM audio supports 16000 or 24000 Hz.
+         * Audio sample rate in hertz. Live WebSocket PCM audio supports 16000 or 24000 Hz. The
+         * schema requires this property. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun rate(): Rate = rate.getRequired("rate")
+        fun rate(): java.util.Optional<Rate> = rate.getOptional("rate")
 
         /**
-         * The audio encoding. Always `audio/pcm`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("audio/pcm")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun rateOrThrow(): Rate = rate.getRequired("rate")
+
+        /**
+         * The audio encoding. Always `audio/pcm`. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("audio/pcm")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [rate].
@@ -320,10 +328,24 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "rate" to this.rate, "type" to this.type)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -431,12 +453,8 @@ private constructor(
                 return@apply
             }
 
-            rate().validate()
-            _type().let {
-                if (it != JsonValue.from("audio/pcm")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            rateOrThrow().validate()
+            typeOrThrow()
             validated = true
         }
 
@@ -629,25 +647,42 @@ private constructor(
         ) : this(rate, type, mutableMapOf())
 
         /**
-         * Audio sample rate in hertz. G.711 audio uses 8000 Hz.
+         * Audio sample rate in hertz. G.711 audio uses 8000 Hz. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun rate(): Long = rate.getRequired("rate")
+        fun rate(): java.util.Optional<Long> = rate.getOptional("rate")
 
         /**
-         * The audio encoding. Always `audio/pcmu`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("audio/pcmu")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun rateOrThrow(): Long = rate.getRequired("rate")
+
+        /**
+         * The audio encoding. Always `audio/pcmu`. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("audio/pcmu")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [rate].
@@ -661,10 +696,24 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "rate" to this.rate, "type" to this.type)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -772,12 +821,8 @@ private constructor(
                 return@apply
             }
 
-            rate()
-            _type().let {
-                if (it != JsonValue.from("audio/pcmu")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            rateOrThrow()
+            typeOrThrow()
             validated = true
         }
 
@@ -835,25 +880,42 @@ private constructor(
         ) : this(rate, type, mutableMapOf())
 
         /**
-         * Audio sample rate in hertz. G.711 audio uses 8000 Hz.
+         * Audio sample rate in hertz. G.711 audio uses 8000 Hz. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun rate(): Long = rate.getRequired("rate")
+        fun rate(): java.util.Optional<Long> = rate.getOptional("rate")
 
         /**
-         * The audio encoding. Always `audio/pcma`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("audio/pcma")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun rateOrThrow(): Long = rate.getRequired("rate")
+
+        /**
+         * The audio encoding. Always `audio/pcma`. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("audio/pcma")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [rate].
@@ -867,10 +929,24 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "rate" to this.rate, "type" to this.type)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -978,12 +1054,8 @@ private constructor(
                 return@apply
             }
 
-            rate()
-            _type().let {
-                if (it != JsonValue.from("audio/pcma")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            rateOrThrow()
+            typeOrThrow()
             validated = true
         }
 

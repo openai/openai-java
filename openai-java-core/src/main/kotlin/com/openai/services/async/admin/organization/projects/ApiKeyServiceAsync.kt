@@ -29,7 +29,14 @@ interface ApiKeyServiceAsync {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): ApiKeyServiceAsync
 
-    /** Retrieves an API key in the project. */
+    /**
+     * Retrieves an API key's current retained metadata in the project.
+     *
+     * Set `include_disabled=true` to retrieve disabled or revoked keys, or active keys whose owners
+     * have lost project access. Revoked keys return `status: "inactive"`. Without this option,
+     * existing not-found responses are preserved. Keys whose owner or redacted value is no longer
+     * retained return `404` even when `include_disabled=true`.
+     */
     fun retrieve(apiKeyId: String, params: ApiKeyRetrieveParams): CompletableFuture<ProjectApiKey> =
         retrieve(apiKeyId, params, RequestOptions.none())
 
@@ -52,11 +59,11 @@ interface ApiKeyServiceAsync {
     ): CompletableFuture<ProjectApiKey>
 
     /**
-     * Updates the scopes and/or expiration of an existing API key in the project, including a
-     * service-account-owned key. Requires permission to write project API keys.
+     * Updates the scopes, expiration, or monthly hard spend limit of an existing project API key,
+     * including keys owned by service accounts. Requires permission to write project API keys.
      *
-     * Provide at least one of `scopes` or `expires_in_seconds`. Omitted fields stay unchanged;
-     * neither field accepts `null`. Both changes are saved together.
+     * Provide at least one of `scopes`, `expires_in_seconds`, or `spend_limit`. Omitted fields stay
+     * unchanged. Set `spend_limit` to `null` to remove the limit.
      *
      * `scopes` replaces the key's scope restrictions using the same scope identifiers as the
      * dashboard. An empty array means All permissions, subject to the owner's effective access; it
@@ -91,7 +98,16 @@ interface ApiKeyServiceAsync {
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<ProjectApiKey>
 
-    /** Returns a list of API keys in the project. */
+    /**
+     * Returns a list of API keys in the project. Use `status` to list active, inactive, or all
+     * retained keys. Inactive keys include expired, disabled, and revoked keys. Omitting `status`
+     * preserves the existing results and ordering, which can include expired keys.
+     *
+     * Status-filtered lists may take time to reflect changes, including revocations. Keep filters
+     * unchanged between pages; each page is a separate read. To check a known key's current
+     * retained metadata, use the retrieve endpoint with `include_disabled=true`. Keys whose owner
+     * or redacted value is no longer retained are omitted.
+     */
     fun list(projectId: String): CompletableFuture<ApiKeyListPageAsync> =
         list(projectId, ApiKeyListParams.none())
 
@@ -127,10 +143,12 @@ interface ApiKeyServiceAsync {
         list(projectId, ApiKeyListParams.none(), requestOptions)
 
     /**
-     * Deletes an API key from the project.
+     * Deletes an API key from the project, including keys owned by service accounts.
      *
-     * Returns confirmation of the key deletion, or an error if the key belonged to a service
-     * account.
+     * Requires permission to write project API keys. Deleting a service-account key does not delete
+     * the service account or its other keys.
+     *
+     * Returns confirmation of the key deletion.
      */
     fun delete(
         apiKeyId: String,

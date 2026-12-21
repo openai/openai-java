@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseReasoningSummaryPartAddedEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseReasoningSummaryPartAddedEvent =
             ResponseReasoningSummaryPartAddedEvent.builder()
                 .itemId("item_id")
@@ -20,25 +20,14 @@ internal class ResponseReasoningSummaryPartAddedEventTest {
                 .summaryIndex(0L)
                 .build()
 
-        assertThat(responseReasoningSummaryPartAddedEvent.itemId()).isEqualTo("item_id")
-        assertThat(responseReasoningSummaryPartAddedEvent.outputIndex()).isEqualTo(0L)
+        assertThat(responseReasoningSummaryPartAddedEvent.itemId()).contains("item_id")
+        assertThat(responseReasoningSummaryPartAddedEvent.outputIndex()).contains(0L)
         assertThat(responseReasoningSummaryPartAddedEvent.part())
-            .isEqualTo(ResponseReasoningSummaryPartAddedEvent.Part.builder().text("text").build())
-        assertThat(responseReasoningSummaryPartAddedEvent.sequenceNumber()).isEqualTo(0L)
-        assertThat(responseReasoningSummaryPartAddedEvent.summaryIndex()).isEqualTo(0L)
-    }
+            .contains(ResponseReasoningSummaryPartAddedEvent.Part.builder().text("text").build())
+        assertThat(responseReasoningSummaryPartAddedEvent.sequenceNumber()).contains(0L)
+        assertThat(responseReasoningSummaryPartAddedEvent.summaryIndex()).contains(0L)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseReasoningSummaryPartAddedEvent =
-            ResponseReasoningSummaryPartAddedEvent.builder()
-                .itemId("item_id")
-                .outputIndex(0L)
-                .part(ResponseReasoningSummaryPartAddedEvent.Part.builder().text("text").build())
-                .sequenceNumber(0L)
-                .summaryIndex(0L)
-                .build()
 
         val roundtrippedResponseReasoningSummaryPartAddedEvent =
             jsonMapper.readValue(

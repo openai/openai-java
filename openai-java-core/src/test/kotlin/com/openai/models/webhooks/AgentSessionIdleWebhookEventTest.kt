@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class AgentSessionIdleWebhookEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val agentSessionIdleWebhookEvent =
             AgentSessionIdleWebhookEvent.builder()
                 .id("id")
@@ -24,33 +24,18 @@ internal class AgentSessionIdleWebhookEventTest {
                 )
                 .build()
 
-        assertThat(agentSessionIdleWebhookEvent.id()).isEqualTo("id")
-        assertThat(agentSessionIdleWebhookEvent.createdAt()).isEqualTo(0L)
+        assertThat(agentSessionIdleWebhookEvent.id()).contains("id")
+        assertThat(agentSessionIdleWebhookEvent.createdAt()).contains(0L)
         assertThat(agentSessionIdleWebhookEvent.data())
-            .isEqualTo(
+            .contains(
                 AgentSessionIdleWebhookEvent.Data.builder()
                     .id("id")
                     .environmentType("environment_type")
                     .environmentId("environment_id")
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val agentSessionIdleWebhookEvent =
-            AgentSessionIdleWebhookEvent.builder()
-                .id("id")
-                .createdAt(0L)
-                .data(
-                    AgentSessionIdleWebhookEvent.Data.builder()
-                        .id("id")
-                        .environmentType("environment_type")
-                        .environmentId("environment_id")
-                        .build()
-                )
-                .build()
 
         val roundtrippedAgentSessionIdleWebhookEvent =
             jsonMapper.readValue(

@@ -10,6 +10,25 @@ import org.junit.jupiter.api.Test
 internal class HttpRequestBodiesTest {
 
     @Test
+    fun jsonSerializesLazilyAndReusesTheBytesForRetries() {
+        val value = mutableMapOf("input" to "initial")
+        json(jsonMapper(), value).use { body ->
+            value["input"] = "first attempt"
+            val expected = """{"input":"first attempt"}""".toByteArray()
+            assertThat(body.content().use { it.readBytes() }).isEqualTo(expected)
+
+            value["input"] = "changed"
+            val output = ByteArrayOutputStream()
+            body.writeTo(output)
+            assertThat(output.toByteArray()).isEqualTo(expected)
+            assertThat(body.content().use { it.readBytes() }).isEqualTo(expected)
+            assertThat(body.contentLength()).isEqualTo(expected.size.toLong())
+            assertThat(body.contentType()).isEqualTo("application/json")
+            assertThat(body.repeatable()).isTrue()
+        }
+    }
+
+    @Test
     fun multipartFormData_serializesFieldWithFilename() {
         val body =
             multipartFormData(

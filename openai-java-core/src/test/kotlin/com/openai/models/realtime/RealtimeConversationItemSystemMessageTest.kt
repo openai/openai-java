@@ -3,14 +3,16 @@
 package com.openai.models.realtime
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class RealtimeConversationItemSystemMessageTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val realtimeConversationItemSystemMessage =
             RealtimeConversationItemSystemMessage.builder()
                 .addContent(
@@ -24,7 +26,7 @@ internal class RealtimeConversationItemSystemMessageTest {
                 .status(RealtimeConversationItemSystemMessage.Status.COMPLETED)
                 .build()
 
-        assertThat(realtimeConversationItemSystemMessage.content())
+        assertThat(realtimeConversationItemSystemMessage.content().getOrNull())
             .containsExactly(
                 RealtimeConversationItemSystemMessage.Content.builder()
                     .text("text")
@@ -33,26 +35,11 @@ internal class RealtimeConversationItemSystemMessageTest {
             )
         assertThat(realtimeConversationItemSystemMessage.id()).contains("id")
         assertThat(realtimeConversationItemSystemMessage.object_())
-            .contains(RealtimeConversationItemSystemMessage.Object.REALTIME_ITEM)
+            .contains(JsonValue.from("realtime.item"))
         assertThat(realtimeConversationItemSystemMessage.status())
             .contains(RealtimeConversationItemSystemMessage.Status.COMPLETED)
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val realtimeConversationItemSystemMessage =
-            RealtimeConversationItemSystemMessage.builder()
-                .addContent(
-                    RealtimeConversationItemSystemMessage.Content.builder()
-                        .text("text")
-                        .type(RealtimeConversationItemSystemMessage.Content.Type.INPUT_TEXT)
-                        .build()
-                )
-                .id("id")
-                .object_(RealtimeConversationItemSystemMessage.Object.REALTIME_ITEM)
-                .status(RealtimeConversationItemSystemMessage.Status.COMPLETED)
-                .build()
 
         val roundtrippedRealtimeConversationItemSystemMessage =
             jsonMapper.readValue(

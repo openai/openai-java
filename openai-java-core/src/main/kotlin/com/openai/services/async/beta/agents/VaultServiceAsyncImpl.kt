@@ -61,35 +61,45 @@ class VaultServiceAsyncImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): CompletableFuture<Vault> =
         // post /vaults
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: VaultRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Vault> =
         // get /vaults/{vault_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: VaultUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Vault> =
         // post /vaults/{vault_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: VaultListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<VaultListPageAsync> =
         // get /vaults
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: VaultDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<VaultDeleted> =
         // delete /vaults/{vault_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         VaultServiceAsync.WithRawResponse {
@@ -110,9 +120,16 @@ class VaultServiceAsyncImpl internal constructor(private val clientOptions: Clie
 
         override fun credentials(): CredentialServiceAsync.WithRawResponse = credentials
 
-        private val createHandler: Handler<Vault> = jsonHandler<Vault>(clientOptions.jsonMapper)
+        private val createHandler: Handler<Vault> =
+            jsonHandler(clientOptions.jsonMapper, Vault::class.javaObjectType)
 
         override fun create(
+            params: VaultCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Vault>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: VaultCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Vault>> {
@@ -145,9 +162,16 @@ class VaultServiceAsyncImpl internal constructor(private val clientOptions: Clie
                 }
         }
 
-        private val retrieveHandler: Handler<Vault> = jsonHandler<Vault>(clientOptions.jsonMapper)
+        private val retrieveHandler: Handler<Vault> =
+            jsonHandler(clientOptions.jsonMapper, Vault::class.javaObjectType)
 
         override fun retrieve(
+            params: VaultRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Vault>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: VaultRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Vault>> {
@@ -182,9 +206,16 @@ class VaultServiceAsyncImpl internal constructor(private val clientOptions: Clie
                 }
         }
 
-        private val updateHandler: Handler<Vault> = jsonHandler<Vault>(clientOptions.jsonMapper)
+        private val updateHandler: Handler<Vault> =
+            jsonHandler(clientOptions.jsonMapper, Vault::class.javaObjectType)
 
         override fun update(
+            params: VaultUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Vault>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: VaultUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Vault>> {
@@ -221,9 +252,15 @@ class VaultServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val listHandler: Handler<VaultListPageResponse> =
-            jsonHandler<VaultListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VaultListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: VaultListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<VaultListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: VaultListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<VaultListPageAsync>> {
@@ -264,9 +301,15 @@ class VaultServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val deleteHandler: Handler<VaultDeleted> =
-            jsonHandler<VaultDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VaultDeleted::class.javaObjectType)
 
         override fun delete(
+            params: VaultDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<VaultDeleted>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: VaultDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<VaultDeleted>> {

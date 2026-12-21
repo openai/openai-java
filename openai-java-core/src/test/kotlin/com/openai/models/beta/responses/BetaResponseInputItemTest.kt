@@ -6,6 +6,7 @@ import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import com.openai.errors.OpenAIInvalidDataException
+import com.openai.models.PromptCacheBreakpointTtl
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -44,6 +45,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -95,7 +100,9 @@ internal class BetaResponseInputItemTest {
                     BetaResponseInputText.builder()
                         .text("text")
                         .promptCacheBreakpoint(
-                            BetaResponseInputText.PromptCacheBreakpoint.builder().build()
+                            BetaResponseInputText.PromptCacheBreakpoint.builder()
+                                .ttl(PromptCacheBreakpointTtl._30M)
+                                .build()
                         )
                         .build()
                 )
@@ -126,6 +133,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -157,7 +168,9 @@ internal class BetaResponseInputItemTest {
                         BetaResponseInputText.builder()
                             .text("text")
                             .promptCacheBreakpoint(
-                                BetaResponseInputText.PromptCacheBreakpoint.builder().build()
+                                BetaResponseInputText.PromptCacheBreakpoint.builder()
+                                    .ttl(PromptCacheBreakpointTtl._30M)
+                                    .build()
                             )
                             .build()
                     )
@@ -238,6 +251,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -353,6 +370,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -466,6 +487,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -581,6 +606,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -646,6 +675,7 @@ internal class BetaResponseInputItemTest {
         val webSearchCall =
             BetaResponseFunctionWebSearch.builder()
                 .id("id")
+                .status(BetaResponseFunctionWebSearch.Status.IN_PROGRESS)
                 .action(
                     BetaResponseFunctionWebSearch.Action.Search.builder()
                         .addQuery("string")
@@ -657,9 +687,15 @@ internal class BetaResponseInputItemTest {
                         )
                         .build()
                 )
-                .status(BetaResponseFunctionWebSearch.Status.IN_PROGRESS)
                 .agent(
                     BetaResponseFunctionWebSearch.Agent.builder().agentName("agent_name").build()
+                )
+                .addResult(
+                    BetaResponseFunctionWebSearch.Result.TextResult.builder()
+                        .snippet("snippet")
+                        .title("title")
+                        .url("https://example.com")
+                        .build()
                 )
                 .build()
 
@@ -682,6 +718,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -710,6 +750,7 @@ internal class BetaResponseInputItemTest {
             BetaResponseInputItem.ofWebSearchCall(
                 BetaResponseFunctionWebSearch.builder()
                     .id("id")
+                    .status(BetaResponseFunctionWebSearch.Status.IN_PROGRESS)
                     .action(
                         BetaResponseFunctionWebSearch.Action.Search.builder()
                             .addQuery("string")
@@ -721,10 +762,16 @@ internal class BetaResponseInputItemTest {
                             )
                             .build()
                     )
-                    .status(BetaResponseFunctionWebSearch.Status.IN_PROGRESS)
                     .agent(
                         BetaResponseFunctionWebSearch.Agent.builder()
                             .agentName("agent_name")
+                            .build()
+                    )
+                    .addResult(
+                        BetaResponseFunctionWebSearch.Result.TextResult.builder()
+                            .snippet("snippet")
+                            .title("title")
+                            .url("https://example.com")
                             .build()
                     )
                     .build()
@@ -773,6 +820,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -860,6 +911,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -920,7 +975,9 @@ internal class BetaResponseInputItemTest {
                     BetaResponseInputTextContent.builder()
                         .text("text")
                         .promptCacheBreakpoint(
-                            BetaResponseInputTextContent.PromptCacheBreakpoint.builder().build()
+                            BetaResponseInputTextContent.PromptCacheBreakpoint.builder()
+                                .ttl(PromptCacheBreakpointTtl._30M)
+                                .build()
                         )
                         .build()
                 )
@@ -952,6 +1009,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -984,7 +1045,9 @@ internal class BetaResponseInputItemTest {
                         BetaResponseInputTextContent.builder()
                             .text("text")
                             .promptCacheBreakpoint(
-                                BetaResponseInputTextContent.PromptCacheBreakpoint.builder().build()
+                                BetaResponseInputTextContent.PromptCacheBreakpoint.builder()
+                                    .ttl(PromptCacheBreakpointTtl._30M)
+                                    .build()
                             )
                             .build()
                     )
@@ -1041,6 +1104,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -1137,6 +1204,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -1233,6 +1304,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -1336,6 +1411,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -1455,6 +1534,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).contains(additionalTools)
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -1533,6 +1616,51 @@ internal class BetaResponseInputItemTest {
                 .reasoning(
                     BetaResponseConfigurationUpdateItemParam.Reasoning.builder()
                         .effort(BetaResponseConfigurationUpdateItemParam.Reasoning.Effort.NONE)
+                        .experimental(
+                            BetaResponseConfigurationUpdateItemParam.Reasoning.Experimental
+                                .builder()
+                                .persistent(
+                                    BetaResponseConfigurationUpdateItemParam.Reasoning.Experimental
+                                        .Persistent
+                                        .builder()
+                                        .deadline(
+                                            BetaResponseConfigurationUpdateItemParam.Reasoning
+                                                .Experimental
+                                                .Persistent
+                                                .Deadline
+                                                ._24H
+                                        )
+                                        .build()
+                                )
+                                .build()
+                        )
+                        .build()
+                )
+                .text(BetaResponseConfigurationUpdateItemParam.Text.builder().formatText().build())
+                .tools(
+                    BetaReplaceToolUpdate.builder()
+                        .addReplace(
+                            BetaToolDefinitionEntry.builder()
+                                .definition(
+                                    BetaToolDefinition.Function.builder()
+                                        .name("name")
+                                        .addAllowedCaller(
+                                            BetaToolDefinition.Function.AllowedCaller.DIRECT
+                                        )
+                                        .async(true)
+                                        .deferLoading(true)
+                                        .description("description")
+                                        .outputSchema(
+                                            BetaToolDefinition.Function.OutputSchema.builder()
+                                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                                .build()
+                                        )
+                                        .parameters(JsonValue.from(mapOf<String, Any>()))
+                                        .strict(true)
+                                        .build()
+                                )
+                                .build()
+                        )
                         .build()
                 )
                 .build()
@@ -1556,6 +1684,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).contains(configurationUpdate)
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -1592,6 +1724,57 @@ internal class BetaResponseInputItemTest {
                     .reasoning(
                         BetaResponseConfigurationUpdateItemParam.Reasoning.builder()
                             .effort(BetaResponseConfigurationUpdateItemParam.Reasoning.Effort.NONE)
+                            .experimental(
+                                BetaResponseConfigurationUpdateItemParam.Reasoning.Experimental
+                                    .builder()
+                                    .persistent(
+                                        BetaResponseConfigurationUpdateItemParam.Reasoning
+                                            .Experimental
+                                            .Persistent
+                                            .builder()
+                                            .deadline(
+                                                BetaResponseConfigurationUpdateItemParam.Reasoning
+                                                    .Experimental
+                                                    .Persistent
+                                                    .Deadline
+                                                    ._24H
+                                            )
+                                            .build()
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .text(
+                        BetaResponseConfigurationUpdateItemParam.Text.builder().formatText().build()
+                    )
+                    .tools(
+                        BetaReplaceToolUpdate.builder()
+                            .addReplace(
+                                BetaToolDefinitionEntry.builder()
+                                    .definition(
+                                        BetaToolDefinition.Function.builder()
+                                            .name("name")
+                                            .addAllowedCaller(
+                                                BetaToolDefinition.Function.AllowedCaller.DIRECT
+                                            )
+                                            .async(true)
+                                            .deferLoading(true)
+                                            .description("description")
+                                            .outputSchema(
+                                                BetaToolDefinition.Function.OutputSchema.builder()
+                                                    .putAdditionalProperty(
+                                                        "foo",
+                                                        JsonValue.from("bar"),
+                                                    )
+                                                    .build()
+                                            )
+                                            .parameters(JsonValue.from(mapOf<String, Any>()))
+                                            .strict(true)
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .build()
                     )
                     .build()
@@ -1637,6 +1820,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).contains(reasoning)
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -1685,6 +1872,291 @@ internal class BetaResponseInputItemTest {
     }
 
     @Test
+    fun ofReasoningDeadline() {
+        val reasoningDeadline =
+            BetaResponseReasoningDeadlineParam.builder()
+                .id("rd_123")
+                .deadline("+00:00")
+                .reason(BetaResponseReasoningDeadlineParam.Reason.ACTIVATED)
+                .build()
+
+        val betaResponseInputItem = BetaResponseInputItem.ofReasoningDeadline(reasoningDeadline)
+
+        assertThat(betaResponseInputItem.betaEasyInputMessage()).isEmpty
+        assertThat(betaResponseInputItem.message()).isEmpty
+        assertThat(betaResponseInputItem.betaResponseOutputMessage()).isEmpty
+        assertThat(betaResponseInputItem.fileSearchCall()).isEmpty
+        assertThat(betaResponseInputItem.computerCall()).isEmpty
+        assertThat(betaResponseInputItem.computerCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.webSearchCall()).isEmpty
+        assertThat(betaResponseInputItem.functionCall()).isEmpty
+        assertThat(betaResponseInputItem.functionCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.agentMessage()).isEmpty
+        assertThat(betaResponseInputItem.multiAgentCall()).isEmpty
+        assertThat(betaResponseInputItem.multiAgentCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.toolSearchCall()).isEmpty
+        assertThat(betaResponseInputItem.toolSearchOutput()).isEmpty
+        assertThat(betaResponseInputItem.additionalTools()).isEmpty
+        assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
+        assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).contains(reasoningDeadline)
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.compaction()).isEmpty
+        assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
+        assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
+        assertThat(betaResponseInputItem.localShellCall()).isEmpty
+        assertThat(betaResponseInputItem.localShellCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.shellCall()).isEmpty
+        assertThat(betaResponseInputItem.shellCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.applyPatchCall()).isEmpty
+        assertThat(betaResponseInputItem.applyPatchCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.mcpListTools()).isEmpty
+        assertThat(betaResponseInputItem.mcpApprovalRequest()).isEmpty
+        assertThat(betaResponseInputItem.mcpApprovalResponse()).isEmpty
+        assertThat(betaResponseInputItem.mcpCall()).isEmpty
+        assertThat(betaResponseInputItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.customToolCall()).isEmpty
+        assertThat(betaResponseInputItem.compactionTrigger()).isEmpty
+        assertThat(betaResponseInputItem.itemReference()).isEmpty
+        assertThat(betaResponseInputItem.program()).isEmpty
+        assertThat(betaResponseInputItem.programOutput()).isEmpty
+    }
+
+    @Test
+    fun ofReasoningDeadlineRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaResponseInputItem =
+            BetaResponseInputItem.ofReasoningDeadline(
+                BetaResponseReasoningDeadlineParam.builder()
+                    .id("rd_123")
+                    .deadline("+00:00")
+                    .reason(BetaResponseReasoningDeadlineParam.Reason.ACTIVATED)
+                    .build()
+            )
+
+        val roundtrippedBetaResponseInputItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaResponseInputItem),
+                jacksonTypeRef<BetaResponseInputItem>(),
+            )
+
+        assertThat(roundtrippedBetaResponseInputItem).isEqualTo(betaResponseInputItem)
+    }
+
+    @Test
+    fun ofCurrentTimeReminder() {
+        val currentTimeReminder =
+            BetaResponseCurrentTimeReminderParam.builder()
+                .id("ctr_123")
+                .currentTime("+00:00")
+                .build()
+
+        val betaResponseInputItem = BetaResponseInputItem.ofCurrentTimeReminder(currentTimeReminder)
+
+        assertThat(betaResponseInputItem.betaEasyInputMessage()).isEmpty
+        assertThat(betaResponseInputItem.message()).isEmpty
+        assertThat(betaResponseInputItem.betaResponseOutputMessage()).isEmpty
+        assertThat(betaResponseInputItem.fileSearchCall()).isEmpty
+        assertThat(betaResponseInputItem.computerCall()).isEmpty
+        assertThat(betaResponseInputItem.computerCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.webSearchCall()).isEmpty
+        assertThat(betaResponseInputItem.functionCall()).isEmpty
+        assertThat(betaResponseInputItem.functionCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.agentMessage()).isEmpty
+        assertThat(betaResponseInputItem.multiAgentCall()).isEmpty
+        assertThat(betaResponseInputItem.multiAgentCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.toolSearchCall()).isEmpty
+        assertThat(betaResponseInputItem.toolSearchOutput()).isEmpty
+        assertThat(betaResponseInputItem.additionalTools()).isEmpty
+        assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
+        assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).contains(currentTimeReminder)
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.compaction()).isEmpty
+        assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
+        assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
+        assertThat(betaResponseInputItem.localShellCall()).isEmpty
+        assertThat(betaResponseInputItem.localShellCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.shellCall()).isEmpty
+        assertThat(betaResponseInputItem.shellCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.applyPatchCall()).isEmpty
+        assertThat(betaResponseInputItem.applyPatchCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.mcpListTools()).isEmpty
+        assertThat(betaResponseInputItem.mcpApprovalRequest()).isEmpty
+        assertThat(betaResponseInputItem.mcpApprovalResponse()).isEmpty
+        assertThat(betaResponseInputItem.mcpCall()).isEmpty
+        assertThat(betaResponseInputItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.customToolCall()).isEmpty
+        assertThat(betaResponseInputItem.compactionTrigger()).isEmpty
+        assertThat(betaResponseInputItem.itemReference()).isEmpty
+        assertThat(betaResponseInputItem.program()).isEmpty
+        assertThat(betaResponseInputItem.programOutput()).isEmpty
+    }
+
+    @Test
+    fun ofCurrentTimeReminderRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaResponseInputItem =
+            BetaResponseInputItem.ofCurrentTimeReminder(
+                BetaResponseCurrentTimeReminderParam.builder()
+                    .id("ctr_123")
+                    .currentTime("+00:00")
+                    .build()
+            )
+
+        val roundtrippedBetaResponseInputItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaResponseInputItem),
+                jacksonTypeRef<BetaResponseInputItem>(),
+            )
+
+        assertThat(roundtrippedBetaResponseInputItem).isEqualTo(betaResponseInputItem)
+    }
+
+    @Test
+    fun ofClockCall() {
+        val clockCall = BetaResponseClockCallParam.builder().id("cc_123").callId("call_id").build()
+
+        val betaResponseInputItem = BetaResponseInputItem.ofClockCall(clockCall)
+
+        assertThat(betaResponseInputItem.betaEasyInputMessage()).isEmpty
+        assertThat(betaResponseInputItem.message()).isEmpty
+        assertThat(betaResponseInputItem.betaResponseOutputMessage()).isEmpty
+        assertThat(betaResponseInputItem.fileSearchCall()).isEmpty
+        assertThat(betaResponseInputItem.computerCall()).isEmpty
+        assertThat(betaResponseInputItem.computerCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.webSearchCall()).isEmpty
+        assertThat(betaResponseInputItem.functionCall()).isEmpty
+        assertThat(betaResponseInputItem.functionCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.agentMessage()).isEmpty
+        assertThat(betaResponseInputItem.multiAgentCall()).isEmpty
+        assertThat(betaResponseInputItem.multiAgentCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.toolSearchCall()).isEmpty
+        assertThat(betaResponseInputItem.toolSearchOutput()).isEmpty
+        assertThat(betaResponseInputItem.additionalTools()).isEmpty
+        assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
+        assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).contains(clockCall)
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.compaction()).isEmpty
+        assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
+        assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
+        assertThat(betaResponseInputItem.localShellCall()).isEmpty
+        assertThat(betaResponseInputItem.localShellCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.shellCall()).isEmpty
+        assertThat(betaResponseInputItem.shellCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.applyPatchCall()).isEmpty
+        assertThat(betaResponseInputItem.applyPatchCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.mcpListTools()).isEmpty
+        assertThat(betaResponseInputItem.mcpApprovalRequest()).isEmpty
+        assertThat(betaResponseInputItem.mcpApprovalResponse()).isEmpty
+        assertThat(betaResponseInputItem.mcpCall()).isEmpty
+        assertThat(betaResponseInputItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.customToolCall()).isEmpty
+        assertThat(betaResponseInputItem.compactionTrigger()).isEmpty
+        assertThat(betaResponseInputItem.itemReference()).isEmpty
+        assertThat(betaResponseInputItem.program()).isEmpty
+        assertThat(betaResponseInputItem.programOutput()).isEmpty
+    }
+
+    @Test
+    fun ofClockCallRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaResponseInputItem =
+            BetaResponseInputItem.ofClockCall(
+                BetaResponseClockCallParam.builder().id("cc_123").callId("call_id").build()
+            )
+
+        val roundtrippedBetaResponseInputItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaResponseInputItem),
+                jacksonTypeRef<BetaResponseInputItem>(),
+            )
+
+        assertThat(roundtrippedBetaResponseInputItem).isEqualTo(betaResponseInputItem)
+    }
+
+    @Test
+    fun ofClockCallOutput() {
+        val clockCallOutput =
+            BetaResponseClockCallOutputParam.builder()
+                .id("cco_123")
+                .callId("call_id")
+                .output("+00:00")
+                .build()
+
+        val betaResponseInputItem = BetaResponseInputItem.ofClockCallOutput(clockCallOutput)
+
+        assertThat(betaResponseInputItem.betaEasyInputMessage()).isEmpty
+        assertThat(betaResponseInputItem.message()).isEmpty
+        assertThat(betaResponseInputItem.betaResponseOutputMessage()).isEmpty
+        assertThat(betaResponseInputItem.fileSearchCall()).isEmpty
+        assertThat(betaResponseInputItem.computerCall()).isEmpty
+        assertThat(betaResponseInputItem.computerCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.webSearchCall()).isEmpty
+        assertThat(betaResponseInputItem.functionCall()).isEmpty
+        assertThat(betaResponseInputItem.functionCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.agentMessage()).isEmpty
+        assertThat(betaResponseInputItem.multiAgentCall()).isEmpty
+        assertThat(betaResponseInputItem.multiAgentCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.toolSearchCall()).isEmpty
+        assertThat(betaResponseInputItem.toolSearchOutput()).isEmpty
+        assertThat(betaResponseInputItem.additionalTools()).isEmpty
+        assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
+        assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).contains(clockCallOutput)
+        assertThat(betaResponseInputItem.compaction()).isEmpty
+        assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
+        assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
+        assertThat(betaResponseInputItem.localShellCall()).isEmpty
+        assertThat(betaResponseInputItem.localShellCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.shellCall()).isEmpty
+        assertThat(betaResponseInputItem.shellCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.applyPatchCall()).isEmpty
+        assertThat(betaResponseInputItem.applyPatchCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.mcpListTools()).isEmpty
+        assertThat(betaResponseInputItem.mcpApprovalRequest()).isEmpty
+        assertThat(betaResponseInputItem.mcpApprovalResponse()).isEmpty
+        assertThat(betaResponseInputItem.mcpCall()).isEmpty
+        assertThat(betaResponseInputItem.customToolCallOutput()).isEmpty
+        assertThat(betaResponseInputItem.customToolCall()).isEmpty
+        assertThat(betaResponseInputItem.compactionTrigger()).isEmpty
+        assertThat(betaResponseInputItem.itemReference()).isEmpty
+        assertThat(betaResponseInputItem.program()).isEmpty
+        assertThat(betaResponseInputItem.programOutput()).isEmpty
+    }
+
+    @Test
+    fun ofClockCallOutputRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaResponseInputItem =
+            BetaResponseInputItem.ofClockCallOutput(
+                BetaResponseClockCallOutputParam.builder()
+                    .id("cco_123")
+                    .callId("call_id")
+                    .output("+00:00")
+                    .build()
+            )
+
+        val roundtrippedBetaResponseInputItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaResponseInputItem),
+                jacksonTypeRef<BetaResponseInputItem>(),
+            )
+
+        assertThat(roundtrippedBetaResponseInputItem).isEqualTo(betaResponseInputItem)
+    }
+
+    @Test
     fun ofCompaction() {
         val compaction =
             BetaResponseCompactionItemParam.builder()
@@ -1714,6 +2186,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).contains(compaction)
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -1798,6 +2274,15 @@ internal class BetaResponseInputItemTest {
                 .quality(BetaResponseInputItem.ImageGenerationCall.Quality.LOW)
                 .revisedPrompt("revised_prompt")
                 .size(BetaResponseInputItem.ImageGenerationCall.Size._1024X1024)
+                .svgUsage(
+                    BetaResponseInputItem.ImageGenerationCall.SvgUsage.builder()
+                        .inputTokens(0L)
+                        .model("model")
+                        .outputTokens(0L)
+                        .reasoningTokens(0L)
+                        .totalTokens(0L)
+                        .build()
+                )
                 .build()
 
         val betaResponseInputItem = BetaResponseInputItem.ofImageGenerationCall(imageGenerationCall)
@@ -1819,6 +2304,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).contains(imageGenerationCall)
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -1880,6 +2369,15 @@ internal class BetaResponseInputItemTest {
                     .quality(BetaResponseInputItem.ImageGenerationCall.Quality.LOW)
                     .revisedPrompt("revised_prompt")
                     .size(BetaResponseInputItem.ImageGenerationCall.Size._1024X1024)
+                    .svgUsage(
+                        BetaResponseInputItem.ImageGenerationCall.SvgUsage.builder()
+                            .inputTokens(0L)
+                            .model("model")
+                            .outputTokens(0L)
+                            .reasoningTokens(0L)
+                            .totalTokens(0L)
+                            .build()
+                    )
                     .build()
             )
 
@@ -1927,6 +2425,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).contains(codeInterpreterCall)
@@ -2022,6 +2524,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -2116,6 +2622,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -2213,6 +2723,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -2321,6 +2835,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -2417,6 +2935,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -2507,6 +3029,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -2597,6 +3123,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -2686,6 +3216,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -2768,6 +3302,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -2857,6 +3395,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -2947,6 +3489,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -3028,6 +3574,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -3081,6 +3631,7 @@ internal class BetaResponseInputItemTest {
     fun ofCompactionTrigger() {
         val compactionTrigger =
             BetaResponseInputItem.CompactionTrigger.builder()
+                .id("msg_123")
                 .agent(
                     BetaResponseInputItem.CompactionTrigger.Agent.builder()
                         .agentName("agent_name")
@@ -3107,6 +3658,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -3134,6 +3689,7 @@ internal class BetaResponseInputItemTest {
         val betaResponseInputItem =
             BetaResponseInputItem.ofCompactionTrigger(
                 BetaResponseInputItem.CompactionTrigger.builder()
+                    .id("msg_123")
                     .agent(
                         BetaResponseInputItem.CompactionTrigger.Agent.builder()
                             .agentName("agent_name")
@@ -3183,6 +3739,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -3261,6 +3821,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty
@@ -3343,6 +3907,10 @@ internal class BetaResponseInputItemTest {
         assertThat(betaResponseInputItem.additionalTools()).isEmpty
         assertThat(betaResponseInputItem.configurationUpdate()).isEmpty
         assertThat(betaResponseInputItem.reasoning()).isEmpty
+        assertThat(betaResponseInputItem.reasoningDeadline()).isEmpty
+        assertThat(betaResponseInputItem.currentTimeReminder()).isEmpty
+        assertThat(betaResponseInputItem.clockCall()).isEmpty
+        assertThat(betaResponseInputItem.clockCallOutput()).isEmpty
         assertThat(betaResponseInputItem.compaction()).isEmpty
         assertThat(betaResponseInputItem.imageGenerationCall()).isEmpty
         assertThat(betaResponseInputItem.codeInterpreterCall()).isEmpty

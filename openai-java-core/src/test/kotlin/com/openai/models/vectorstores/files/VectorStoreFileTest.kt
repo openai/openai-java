@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test
 internal class VectorStoreFileTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val vectorStoreFile =
             VectorStoreFile.builder()
                 .id("id")
@@ -41,8 +41,8 @@ internal class VectorStoreFileTest {
                 )
                 .build()
 
-        assertThat(vectorStoreFile.id()).isEqualTo("id")
-        assertThat(vectorStoreFile.createdAt()).isEqualTo(0L)
+        assertThat(vectorStoreFile.id()).contains("id")
+        assertThat(vectorStoreFile.createdAt()).contains(0L)
         assertThat(vectorStoreFile.lastError())
             .contains(
                 VectorStoreFile.LastError.builder()
@@ -50,9 +50,9 @@ internal class VectorStoreFileTest {
                     .message("message")
                     .build()
             )
-        assertThat(vectorStoreFile.status()).isEqualTo(VectorStoreFile.Status.IN_PROGRESS)
-        assertThat(vectorStoreFile.usageBytes()).isEqualTo(0L)
-        assertThat(vectorStoreFile.vectorStoreId()).isEqualTo("vector_store_id")
+        assertThat(vectorStoreFile.status()).contains(VectorStoreFile.Status.IN_PROGRESS)
+        assertThat(vectorStoreFile.usageBytes()).contains(0L)
+        assertThat(vectorStoreFile.vectorStoreId()).contains("vector_store_id")
         assertThat(vectorStoreFile.attributes())
             .contains(
                 VectorStoreFile.Attributes.builder()
@@ -72,36 +72,8 @@ internal class VectorStoreFileTest {
                         .build()
                 )
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val vectorStoreFile =
-            VectorStoreFile.builder()
-                .id("id")
-                .createdAt(0L)
-                .lastError(
-                    VectorStoreFile.LastError.builder()
-                        .code(VectorStoreFile.LastError.Code.SERVER_ERROR)
-                        .message("message")
-                        .build()
-                )
-                .status(VectorStoreFile.Status.IN_PROGRESS)
-                .usageBytes(0L)
-                .vectorStoreId("vector_store_id")
-                .attributes(
-                    VectorStoreFile.Attributes.builder()
-                        .putAdditionalProperty("foo", JsonValue.from("string"))
-                        .build()
-                )
-                .staticChunkingStrategy(
-                    StaticFileChunkingStrategy.builder()
-                        .chunkOverlapTokens(0L)
-                        .maxChunkSizeTokens(100L)
-                        .build()
-                )
-                .build()
 
         val roundtrippedVectorStoreFile =
             jsonMapper.readValue(

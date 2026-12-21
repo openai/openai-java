@@ -3,6 +3,7 @@
 package com.openai.models.realtime
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -10,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class RealtimeConversationItemFunctionCallOutputTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val realtimeConversationItemFunctionCallOutput =
             RealtimeConversationItemFunctionCallOutput.builder()
                 .callId("call_id")
@@ -20,26 +21,15 @@ internal class RealtimeConversationItemFunctionCallOutputTest {
                 .status(RealtimeConversationItemFunctionCallOutput.Status.COMPLETED)
                 .build()
 
-        assertThat(realtimeConversationItemFunctionCallOutput.callId()).isEqualTo("call_id")
-        assertThat(realtimeConversationItemFunctionCallOutput.output()).isEqualTo("output")
+        assertThat(realtimeConversationItemFunctionCallOutput.callId()).contains("call_id")
+        assertThat(realtimeConversationItemFunctionCallOutput.output()).contains("output")
         assertThat(realtimeConversationItemFunctionCallOutput.id()).contains("id")
         assertThat(realtimeConversationItemFunctionCallOutput.object_())
-            .contains(RealtimeConversationItemFunctionCallOutput.Object.REALTIME_ITEM)
+            .contains(JsonValue.from("realtime.item"))
         assertThat(realtimeConversationItemFunctionCallOutput.status())
             .contains(RealtimeConversationItemFunctionCallOutput.Status.COMPLETED)
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val realtimeConversationItemFunctionCallOutput =
-            RealtimeConversationItemFunctionCallOutput.builder()
-                .callId("call_id")
-                .output("output")
-                .id("id")
-                .object_(RealtimeConversationItemFunctionCallOutput.Object.REALTIME_ITEM)
-                .status(RealtimeConversationItemFunctionCallOutput.Status.COMPLETED)
-                .build()
 
         val roundtrippedRealtimeConversationItemFunctionCallOutput =
             jsonMapper.readValue(

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseFunctionCallArgumentsDoneEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseFunctionCallArgumentsDoneEvent =
             ResponseFunctionCallArgumentsDoneEvent.builder()
                 .arguments("arguments")
@@ -22,28 +22,15 @@ internal class ResponseFunctionCallArgumentsDoneEventTest {
                 .responseId("response_id")
                 .build()
 
-        assertThat(responseFunctionCallArgumentsDoneEvent.arguments()).isEqualTo("arguments")
-        assertThat(responseFunctionCallArgumentsDoneEvent.callId()).isEqualTo("call_id")
-        assertThat(responseFunctionCallArgumentsDoneEvent.eventId()).isEqualTo("event_id")
-        assertThat(responseFunctionCallArgumentsDoneEvent.itemId()).isEqualTo("item_id")
-        assertThat(responseFunctionCallArgumentsDoneEvent.name()).isEqualTo("name")
-        assertThat(responseFunctionCallArgumentsDoneEvent.outputIndex()).isEqualTo(0L)
-        assertThat(responseFunctionCallArgumentsDoneEvent.responseId()).isEqualTo("response_id")
-    }
+        assertThat(responseFunctionCallArgumentsDoneEvent.arguments()).contains("arguments")
+        assertThat(responseFunctionCallArgumentsDoneEvent.callId()).contains("call_id")
+        assertThat(responseFunctionCallArgumentsDoneEvent.eventId()).contains("event_id")
+        assertThat(responseFunctionCallArgumentsDoneEvent.itemId()).contains("item_id")
+        assertThat(responseFunctionCallArgumentsDoneEvent.name()).contains("name")
+        assertThat(responseFunctionCallArgumentsDoneEvent.outputIndex()).contains(0L)
+        assertThat(responseFunctionCallArgumentsDoneEvent.responseId()).contains("response_id")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseFunctionCallArgumentsDoneEvent =
-            ResponseFunctionCallArgumentsDoneEvent.builder()
-                .arguments("arguments")
-                .callId("call_id")
-                .eventId("event_id")
-                .itemId("item_id")
-                .name("name")
-                .outputIndex(0L)
-                .responseId("response_id")
-                .build()
 
         val roundtrippedResponseFunctionCallArgumentsDoneEvent =
             jsonMapper.readValue(

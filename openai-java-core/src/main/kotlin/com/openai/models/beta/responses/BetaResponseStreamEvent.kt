@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -919,358 +918,84 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitResponseAudioDelta(
-                    responseAudioDelta: BetaResponseAudioDeltaEvent
-                ) {
-                    responseAudioDelta.validate()
-                }
-
-                override fun visitResponseAudioDone(responseAudioDone: BetaResponseAudioDoneEvent) {
-                    responseAudioDone.validate()
-                }
-
-                override fun visitResponseAudioTranscriptDelta(
-                    responseAudioTranscriptDelta: BetaResponseAudioTranscriptDeltaEvent
-                ) {
-                    responseAudioTranscriptDelta.validate()
-                }
-
-                override fun visitResponseAudioTranscriptDone(
-                    responseAudioTranscriptDone: BetaResponseAudioTranscriptDoneEvent
-                ) {
-                    responseAudioTranscriptDone.validate()
-                }
-
-                override fun visitResponseCodeInterpreterCallCodeDelta(
-                    responseCodeInterpreterCallCodeDelta:
-                        BetaResponseCodeInterpreterCallCodeDeltaEvent
-                ) {
-                    responseCodeInterpreterCallCodeDelta.validate()
-                }
-
-                override fun visitResponseCodeInterpreterCallCodeDone(
-                    responseCodeInterpreterCallCodeDone:
-                        BetaResponseCodeInterpreterCallCodeDoneEvent
-                ) {
-                    responseCodeInterpreterCallCodeDone.validate()
-                }
-
-                override fun visitResponseCodeInterpreterCallCompleted(
-                    responseCodeInterpreterCallCompleted:
-                        BetaResponseCodeInterpreterCallCompletedEvent
-                ) {
-                    responseCodeInterpreterCallCompleted.validate()
-                }
-
-                override fun visitResponseCodeInterpreterCallInProgress(
-                    responseCodeInterpreterCallInProgress:
-                        BetaResponseCodeInterpreterCallInProgressEvent
-                ) {
-                    responseCodeInterpreterCallInProgress.validate()
-                }
-
-                override fun visitResponseCodeInterpreterCallInterpreting(
-                    responseCodeInterpreterCallInterpreting:
-                        BetaResponseCodeInterpreterCallInterpretingEvent
-                ) {
-                    responseCodeInterpreterCallInterpreting.validate()
-                }
-
-                override fun visitResponseCompactionCompacting(
-                    responseCompactionCompacting: BetaResponseCompactionCompactingEvent
-                ) {
-                    responseCompactionCompacting.validate()
-                }
-
-                override fun visitResponseCompleted(responseCompleted: BetaResponseCompletedEvent) {
-                    responseCompleted.validate()
-                }
-
-                override fun visitResponseContentPartAdded(
-                    responseContentPartAdded: BetaResponseContentPartAddedEvent
-                ) {
-                    responseContentPartAdded.validate()
-                }
-
-                override fun visitResponseContentPartDone(
-                    responseContentPartDone: BetaResponseContentPartDoneEvent
-                ) {
-                    responseContentPartDone.validate()
-                }
-
-                override fun visitResponseCreated(responseCreated: BetaResponseCreatedEvent) {
-                    responseCreated.validate()
-                }
-
-                override fun visitError(error: BetaResponseErrorEvent) {
-                    error.validate()
-                }
-
-                override fun visitResponseFileSearchCallCompleted(
-                    responseFileSearchCallCompleted: BetaResponseFileSearchCallCompletedEvent
-                ) {
-                    responseFileSearchCallCompleted.validate()
-                }
-
-                override fun visitResponseFileSearchCallInProgress(
-                    responseFileSearchCallInProgress: BetaResponseFileSearchCallInProgressEvent
-                ) {
-                    responseFileSearchCallInProgress.validate()
-                }
-
-                override fun visitResponseFileSearchCallSearching(
-                    responseFileSearchCallSearching: BetaResponseFileSearchCallSearchingEvent
-                ) {
-                    responseFileSearchCallSearching.validate()
-                }
-
-                override fun visitResponseFunctionCallArgumentsDelta(
-                    responseFunctionCallArgumentsDelta: BetaResponseFunctionCallArgumentsDeltaEvent
-                ) {
-                    responseFunctionCallArgumentsDelta.validate()
-                }
-
-                override fun visitResponseFunctionCallArgumentsDone(
-                    responseFunctionCallArgumentsDone: BetaResponseFunctionCallArgumentsDoneEvent
-                ) {
-                    responseFunctionCallArgumentsDone.validate()
-                }
-
-                override fun visitResponseShellCallCommandAdded(
-                    responseShellCallCommandAdded: BetaResponseShellCallCommandAddedEvent
-                ) {
-                    responseShellCallCommandAdded.validate()
-                }
-
-                override fun visitResponseShellCallCommandDelta(
-                    responseShellCallCommandDelta: BetaResponseShellCallCommandDeltaEvent
-                ) {
-                    responseShellCallCommandDelta.validate()
-                }
-
-                override fun visitResponseShellCallCommandDone(
-                    responseShellCallCommandDone: BetaResponseShellCallCommandDoneEvent
-                ) {
-                    responseShellCallCommandDone.validate()
-                }
-
-                override fun visitResponseShellCallOutputContentDelta(
-                    responseShellCallOutputContentDelta:
-                        BetaResponseShellCallOutputContentDeltaEvent
-                ) {
-                    responseShellCallOutputContentDelta.validate()
-                }
-
-                override fun visitResponseShellCallOutputContentDone(
-                    responseShellCallOutputContentDone: BetaResponseShellCallOutputContentDoneEvent
-                ) {
-                    responseShellCallOutputContentDone.validate()
-                }
-
-                override fun visitResponseInProgress(
-                    responseInProgress: BetaResponseInProgressEvent
-                ) {
-                    responseInProgress.validate()
-                }
-
-                override fun visitResponseFailed(responseFailed: BetaResponseFailedEvent) {
-                    responseFailed.validate()
-                }
-
-                override fun visitResponseIncomplete(
-                    responseIncomplete: BetaResponseIncompleteEvent
-                ) {
-                    responseIncomplete.validate()
-                }
-
-                override fun visitResponseOutputItemAdded(
-                    responseOutputItemAdded: BetaResponseOutputItemAddedEvent
-                ) {
-                    responseOutputItemAdded.validate()
-                }
-
-                override fun visitResponseOutputItemDone(
-                    responseOutputItemDone: BetaResponseOutputItemDoneEvent
-                ) {
-                    responseOutputItemDone.validate()
-                }
-
-                override fun visitResponseReasoningSummaryPartAdded(
-                    responseReasoningSummaryPartAdded: BetaResponseReasoningSummaryPartAddedEvent
-                ) {
-                    responseReasoningSummaryPartAdded.validate()
-                }
-
-                override fun visitResponseReasoningSummaryPartDone(
-                    responseReasoningSummaryPartDone: BetaResponseReasoningSummaryPartDoneEvent
-                ) {
-                    responseReasoningSummaryPartDone.validate()
-                }
-
-                override fun visitResponseReasoningSummaryTextDelta(
-                    responseReasoningSummaryTextDelta: BetaResponseReasoningSummaryTextDeltaEvent
-                ) {
-                    responseReasoningSummaryTextDelta.validate()
-                }
-
-                override fun visitResponseReasoningSummaryTextDone(
-                    responseReasoningSummaryTextDone: BetaResponseReasoningSummaryTextDoneEvent
-                ) {
-                    responseReasoningSummaryTextDone.validate()
-                }
-
-                override fun visitResponseReasoningTextDelta(
-                    responseReasoningTextDelta: BetaResponseReasoningTextDeltaEvent
-                ) {
-                    responseReasoningTextDelta.validate()
-                }
-
-                override fun visitResponseReasoningTextDone(
-                    responseReasoningTextDone: BetaResponseReasoningTextDoneEvent
-                ) {
-                    responseReasoningTextDone.validate()
-                }
-
-                override fun visitResponseRefusalDelta(
-                    responseRefusalDelta: BetaResponseRefusalDeltaEvent
-                ) {
-                    responseRefusalDelta.validate()
-                }
-
-                override fun visitResponseRefusalDone(
-                    responseRefusalDone: BetaResponseRefusalDoneEvent
-                ) {
-                    responseRefusalDone.validate()
-                }
-
-                override fun visitResponseOutputTextDelta(
-                    responseOutputTextDelta: BetaResponseTextDeltaEvent
-                ) {
-                    responseOutputTextDelta.validate()
-                }
-
-                override fun visitResponseOutputTextDone(
-                    responseOutputTextDone: BetaResponseTextDoneEvent
-                ) {
-                    responseOutputTextDone.validate()
-                }
-
-                override fun visitResponseWebSearchCallCompleted(
-                    responseWebSearchCallCompleted: BetaResponseWebSearchCallCompletedEvent
-                ) {
-                    responseWebSearchCallCompleted.validate()
-                }
-
-                override fun visitResponseWebSearchCallInProgress(
-                    responseWebSearchCallInProgress: BetaResponseWebSearchCallInProgressEvent
-                ) {
-                    responseWebSearchCallInProgress.validate()
-                }
-
-                override fun visitResponseWebSearchCallSearching(
-                    responseWebSearchCallSearching: BetaResponseWebSearchCallSearchingEvent
-                ) {
-                    responseWebSearchCallSearching.validate()
-                }
-
-                override fun visitResponseImageGenerationCallCompleted(
-                    responseImageGenerationCallCompleted: BetaResponseImageGenCallCompletedEvent
-                ) {
-                    responseImageGenerationCallCompleted.validate()
-                }
-
-                override fun visitResponseImageGenerationCallGenerating(
-                    responseImageGenerationCallGenerating: BetaResponseImageGenCallGeneratingEvent
-                ) {
-                    responseImageGenerationCallGenerating.validate()
-                }
-
-                override fun visitResponseImageGenerationCallInProgress(
-                    responseImageGenerationCallInProgress: BetaResponseImageGenCallInProgressEvent
-                ) {
-                    responseImageGenerationCallInProgress.validate()
-                }
-
-                override fun visitResponseImageGenerationCallPartialImage(
-                    responseImageGenerationCallPartialImage:
-                        BetaResponseImageGenCallPartialImageEvent
-                ) {
-                    responseImageGenerationCallPartialImage.validate()
-                }
-
-                override fun visitResponseMcpCallArgumentsDelta(
-                    responseMcpCallArgumentsDelta: BetaResponseMcpCallArgumentsDeltaEvent
-                ) {
-                    responseMcpCallArgumentsDelta.validate()
-                }
-
-                override fun visitResponseMcpCallArgumentsDone(
-                    responseMcpCallArgumentsDone: BetaResponseMcpCallArgumentsDoneEvent
-                ) {
-                    responseMcpCallArgumentsDone.validate()
-                }
-
-                override fun visitResponseMcpCallCompleted(
-                    responseMcpCallCompleted: BetaResponseMcpCallCompletedEvent
-                ) {
-                    responseMcpCallCompleted.validate()
-                }
-
-                override fun visitResponseMcpCallFailed(
-                    responseMcpCallFailed: BetaResponseMcpCallFailedEvent
-                ) {
-                    responseMcpCallFailed.validate()
-                }
-
-                override fun visitResponseMcpCallInProgress(
-                    responseMcpCallInProgress: BetaResponseMcpCallInProgressEvent
-                ) {
-                    responseMcpCallInProgress.validate()
-                }
-
-                override fun visitResponseMcpListToolsCompleted(
-                    responseMcpListToolsCompleted: BetaResponseMcpListToolsCompletedEvent
-                ) {
-                    responseMcpListToolsCompleted.validate()
-                }
-
-                override fun visitResponseMcpListToolsFailed(
-                    responseMcpListToolsFailed: BetaResponseMcpListToolsFailedEvent
-                ) {
-                    responseMcpListToolsFailed.validate()
-                }
-
-                override fun visitResponseMcpListToolsInProgress(
-                    responseMcpListToolsInProgress: BetaResponseMcpListToolsInProgressEvent
-                ) {
-                    responseMcpListToolsInProgress.validate()
-                }
-
-                override fun visitResponseOutputTextAnnotationAdded(
-                    responseOutputTextAnnotationAdded: BetaResponseOutputTextAnnotationAddedEvent
-                ) {
-                    responseOutputTextAnnotationAdded.validate()
-                }
-
-                override fun visitResponseQueued(responseQueued: BetaResponseQueuedEvent) {
-                    responseQueued.validate()
-                }
-
-                override fun visitResponseCustomToolCallInputDelta(
-                    responseCustomToolCallInputDelta: BetaResponseCustomToolCallInputDeltaEvent
-                ) {
-                    responseCustomToolCallInputDelta.validate()
-                }
-
-                override fun visitResponseCustomToolCallInputDone(
-                    responseCustomToolCallInputDone: BetaResponseCustomToolCallInputDoneEvent
-                ) {
-                    responseCustomToolCallInputDone.validate()
-                }
-            }
-        )
+        when {
+            responseAudioDelta != null -> responseAudioDelta.validate()
+            responseAudioDone != null -> responseAudioDone.validate()
+            responseAudioTranscriptDelta != null -> responseAudioTranscriptDelta.validate()
+            responseAudioTranscriptDone != null -> responseAudioTranscriptDone.validate()
+            responseCodeInterpreterCallCodeDelta != null ->
+                responseCodeInterpreterCallCodeDelta.validate()
+            responseCodeInterpreterCallCodeDone != null ->
+                responseCodeInterpreterCallCodeDone.validate()
+            responseCodeInterpreterCallCompleted != null ->
+                responseCodeInterpreterCallCompleted.validate()
+            responseCodeInterpreterCallInProgress != null ->
+                responseCodeInterpreterCallInProgress.validate()
+            responseCodeInterpreterCallInterpreting != null ->
+                responseCodeInterpreterCallInterpreting.validate()
+            responseCompactionCompacting != null -> responseCompactionCompacting.validate()
+            responseCompleted != null -> responseCompleted.validate()
+            responseContentPartAdded != null -> responseContentPartAdded.validate()
+            responseContentPartDone != null -> responseContentPartDone.validate()
+            responseCreated != null -> responseCreated.validate()
+            error != null -> error.validate()
+            responseFileSearchCallCompleted != null -> responseFileSearchCallCompleted.validate()
+            responseFileSearchCallInProgress != null -> responseFileSearchCallInProgress.validate()
+            responseFileSearchCallSearching != null -> responseFileSearchCallSearching.validate()
+            responseFunctionCallArgumentsDelta != null ->
+                responseFunctionCallArgumentsDelta.validate()
+            responseFunctionCallArgumentsDone != null ->
+                responseFunctionCallArgumentsDone.validate()
+            responseShellCallCommandAdded != null -> responseShellCallCommandAdded.validate()
+            responseShellCallCommandDelta != null -> responseShellCallCommandDelta.validate()
+            responseShellCallCommandDone != null -> responseShellCallCommandDone.validate()
+            responseShellCallOutputContentDelta != null ->
+                responseShellCallOutputContentDelta.validate()
+            responseShellCallOutputContentDone != null ->
+                responseShellCallOutputContentDone.validate()
+            responseInProgress != null -> responseInProgress.validate()
+            responseFailed != null -> responseFailed.validate()
+            responseIncomplete != null -> responseIncomplete.validate()
+            responseOutputItemAdded != null -> responseOutputItemAdded.validate()
+            responseOutputItemDone != null -> responseOutputItemDone.validate()
+            responseReasoningSummaryPartAdded != null ->
+                responseReasoningSummaryPartAdded.validate()
+            responseReasoningSummaryPartDone != null -> responseReasoningSummaryPartDone.validate()
+            responseReasoningSummaryTextDelta != null ->
+                responseReasoningSummaryTextDelta.validate()
+            responseReasoningSummaryTextDone != null -> responseReasoningSummaryTextDone.validate()
+            responseReasoningTextDelta != null -> responseReasoningTextDelta.validate()
+            responseReasoningTextDone != null -> responseReasoningTextDone.validate()
+            responseRefusalDelta != null -> responseRefusalDelta.validate()
+            responseRefusalDone != null -> responseRefusalDone.validate()
+            responseOutputTextDelta != null -> responseOutputTextDelta.validate()
+            responseOutputTextDone != null -> responseOutputTextDone.validate()
+            responseWebSearchCallCompleted != null -> responseWebSearchCallCompleted.validate()
+            responseWebSearchCallInProgress != null -> responseWebSearchCallInProgress.validate()
+            responseWebSearchCallSearching != null -> responseWebSearchCallSearching.validate()
+            responseImageGenerationCallCompleted != null ->
+                responseImageGenerationCallCompleted.validate()
+            responseImageGenerationCallGenerating != null ->
+                responseImageGenerationCallGenerating.validate()
+            responseImageGenerationCallInProgress != null ->
+                responseImageGenerationCallInProgress.validate()
+            responseImageGenerationCallPartialImage != null ->
+                responseImageGenerationCallPartialImage.validate()
+            responseMcpCallArgumentsDelta != null -> responseMcpCallArgumentsDelta.validate()
+            responseMcpCallArgumentsDone != null -> responseMcpCallArgumentsDone.validate()
+            responseMcpCallCompleted != null -> responseMcpCallCompleted.validate()
+            responseMcpCallFailed != null -> responseMcpCallFailed.validate()
+            responseMcpCallInProgress != null -> responseMcpCallInProgress.validate()
+            responseMcpListToolsCompleted != null -> responseMcpListToolsCompleted.validate()
+            responseMcpListToolsFailed != null -> responseMcpListToolsFailed.validate()
+            responseMcpListToolsInProgress != null -> responseMcpListToolsInProgress.validate()
+            responseOutputTextAnnotationAdded != null ->
+                responseOutputTextAnnotationAdded.validate()
+            responseQueued != null -> responseQueued.validate()
+            responseCustomToolCallInputDelta != null -> responseCustomToolCallInputDelta.validate()
+            responseCustomToolCallInputDone != null -> responseCustomToolCallInputDone.validate()
+            else -> throw OpenAIInvalidDataException("Unknown BetaResponseStreamEvent")
+        }
         validated = true
     }
 
@@ -1289,247 +1014,84 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitResponseAudioDelta(
-                    responseAudioDelta: BetaResponseAudioDeltaEvent
-                ) = responseAudioDelta.validity()
-
-                override fun visitResponseAudioDone(responseAudioDone: BetaResponseAudioDoneEvent) =
-                    responseAudioDone.validity()
-
-                override fun visitResponseAudioTranscriptDelta(
-                    responseAudioTranscriptDelta: BetaResponseAudioTranscriptDeltaEvent
-                ) = responseAudioTranscriptDelta.validity()
-
-                override fun visitResponseAudioTranscriptDone(
-                    responseAudioTranscriptDone: BetaResponseAudioTranscriptDoneEvent
-                ) = responseAudioTranscriptDone.validity()
-
-                override fun visitResponseCodeInterpreterCallCodeDelta(
-                    responseCodeInterpreterCallCodeDelta:
-                        BetaResponseCodeInterpreterCallCodeDeltaEvent
-                ) = responseCodeInterpreterCallCodeDelta.validity()
-
-                override fun visitResponseCodeInterpreterCallCodeDone(
-                    responseCodeInterpreterCallCodeDone:
-                        BetaResponseCodeInterpreterCallCodeDoneEvent
-                ) = responseCodeInterpreterCallCodeDone.validity()
-
-                override fun visitResponseCodeInterpreterCallCompleted(
-                    responseCodeInterpreterCallCompleted:
-                        BetaResponseCodeInterpreterCallCompletedEvent
-                ) = responseCodeInterpreterCallCompleted.validity()
-
-                override fun visitResponseCodeInterpreterCallInProgress(
-                    responseCodeInterpreterCallInProgress:
-                        BetaResponseCodeInterpreterCallInProgressEvent
-                ) = responseCodeInterpreterCallInProgress.validity()
-
-                override fun visitResponseCodeInterpreterCallInterpreting(
-                    responseCodeInterpreterCallInterpreting:
-                        BetaResponseCodeInterpreterCallInterpretingEvent
-                ) = responseCodeInterpreterCallInterpreting.validity()
-
-                override fun visitResponseCompactionCompacting(
-                    responseCompactionCompacting: BetaResponseCompactionCompactingEvent
-                ) = responseCompactionCompacting.validity()
-
-                override fun visitResponseCompleted(responseCompleted: BetaResponseCompletedEvent) =
-                    responseCompleted.validity()
-
-                override fun visitResponseContentPartAdded(
-                    responseContentPartAdded: BetaResponseContentPartAddedEvent
-                ) = responseContentPartAdded.validity()
-
-                override fun visitResponseContentPartDone(
-                    responseContentPartDone: BetaResponseContentPartDoneEvent
-                ) = responseContentPartDone.validity()
-
-                override fun visitResponseCreated(responseCreated: BetaResponseCreatedEvent) =
-                    responseCreated.validity()
-
-                override fun visitError(error: BetaResponseErrorEvent) = error.validity()
-
-                override fun visitResponseFileSearchCallCompleted(
-                    responseFileSearchCallCompleted: BetaResponseFileSearchCallCompletedEvent
-                ) = responseFileSearchCallCompleted.validity()
-
-                override fun visitResponseFileSearchCallInProgress(
-                    responseFileSearchCallInProgress: BetaResponseFileSearchCallInProgressEvent
-                ) = responseFileSearchCallInProgress.validity()
-
-                override fun visitResponseFileSearchCallSearching(
-                    responseFileSearchCallSearching: BetaResponseFileSearchCallSearchingEvent
-                ) = responseFileSearchCallSearching.validity()
-
-                override fun visitResponseFunctionCallArgumentsDelta(
-                    responseFunctionCallArgumentsDelta: BetaResponseFunctionCallArgumentsDeltaEvent
-                ) = responseFunctionCallArgumentsDelta.validity()
-
-                override fun visitResponseFunctionCallArgumentsDone(
-                    responseFunctionCallArgumentsDone: BetaResponseFunctionCallArgumentsDoneEvent
-                ) = responseFunctionCallArgumentsDone.validity()
-
-                override fun visitResponseShellCallCommandAdded(
-                    responseShellCallCommandAdded: BetaResponseShellCallCommandAddedEvent
-                ) = responseShellCallCommandAdded.validity()
-
-                override fun visitResponseShellCallCommandDelta(
-                    responseShellCallCommandDelta: BetaResponseShellCallCommandDeltaEvent
-                ) = responseShellCallCommandDelta.validity()
-
-                override fun visitResponseShellCallCommandDone(
-                    responseShellCallCommandDone: BetaResponseShellCallCommandDoneEvent
-                ) = responseShellCallCommandDone.validity()
-
-                override fun visitResponseShellCallOutputContentDelta(
-                    responseShellCallOutputContentDelta:
-                        BetaResponseShellCallOutputContentDeltaEvent
-                ) = responseShellCallOutputContentDelta.validity()
-
-                override fun visitResponseShellCallOutputContentDone(
-                    responseShellCallOutputContentDone: BetaResponseShellCallOutputContentDoneEvent
-                ) = responseShellCallOutputContentDone.validity()
-
-                override fun visitResponseInProgress(
-                    responseInProgress: BetaResponseInProgressEvent
-                ) = responseInProgress.validity()
-
-                override fun visitResponseFailed(responseFailed: BetaResponseFailedEvent) =
-                    responseFailed.validity()
-
-                override fun visitResponseIncomplete(
-                    responseIncomplete: BetaResponseIncompleteEvent
-                ) = responseIncomplete.validity()
-
-                override fun visitResponseOutputItemAdded(
-                    responseOutputItemAdded: BetaResponseOutputItemAddedEvent
-                ) = responseOutputItemAdded.validity()
-
-                override fun visitResponseOutputItemDone(
-                    responseOutputItemDone: BetaResponseOutputItemDoneEvent
-                ) = responseOutputItemDone.validity()
-
-                override fun visitResponseReasoningSummaryPartAdded(
-                    responseReasoningSummaryPartAdded: BetaResponseReasoningSummaryPartAddedEvent
-                ) = responseReasoningSummaryPartAdded.validity()
-
-                override fun visitResponseReasoningSummaryPartDone(
-                    responseReasoningSummaryPartDone: BetaResponseReasoningSummaryPartDoneEvent
-                ) = responseReasoningSummaryPartDone.validity()
-
-                override fun visitResponseReasoningSummaryTextDelta(
-                    responseReasoningSummaryTextDelta: BetaResponseReasoningSummaryTextDeltaEvent
-                ) = responseReasoningSummaryTextDelta.validity()
-
-                override fun visitResponseReasoningSummaryTextDone(
-                    responseReasoningSummaryTextDone: BetaResponseReasoningSummaryTextDoneEvent
-                ) = responseReasoningSummaryTextDone.validity()
-
-                override fun visitResponseReasoningTextDelta(
-                    responseReasoningTextDelta: BetaResponseReasoningTextDeltaEvent
-                ) = responseReasoningTextDelta.validity()
-
-                override fun visitResponseReasoningTextDone(
-                    responseReasoningTextDone: BetaResponseReasoningTextDoneEvent
-                ) = responseReasoningTextDone.validity()
-
-                override fun visitResponseRefusalDelta(
-                    responseRefusalDelta: BetaResponseRefusalDeltaEvent
-                ) = responseRefusalDelta.validity()
-
-                override fun visitResponseRefusalDone(
-                    responseRefusalDone: BetaResponseRefusalDoneEvent
-                ) = responseRefusalDone.validity()
-
-                override fun visitResponseOutputTextDelta(
-                    responseOutputTextDelta: BetaResponseTextDeltaEvent
-                ) = responseOutputTextDelta.validity()
-
-                override fun visitResponseOutputTextDone(
-                    responseOutputTextDone: BetaResponseTextDoneEvent
-                ) = responseOutputTextDone.validity()
-
-                override fun visitResponseWebSearchCallCompleted(
-                    responseWebSearchCallCompleted: BetaResponseWebSearchCallCompletedEvent
-                ) = responseWebSearchCallCompleted.validity()
-
-                override fun visitResponseWebSearchCallInProgress(
-                    responseWebSearchCallInProgress: BetaResponseWebSearchCallInProgressEvent
-                ) = responseWebSearchCallInProgress.validity()
-
-                override fun visitResponseWebSearchCallSearching(
-                    responseWebSearchCallSearching: BetaResponseWebSearchCallSearchingEvent
-                ) = responseWebSearchCallSearching.validity()
-
-                override fun visitResponseImageGenerationCallCompleted(
-                    responseImageGenerationCallCompleted: BetaResponseImageGenCallCompletedEvent
-                ) = responseImageGenerationCallCompleted.validity()
-
-                override fun visitResponseImageGenerationCallGenerating(
-                    responseImageGenerationCallGenerating: BetaResponseImageGenCallGeneratingEvent
-                ) = responseImageGenerationCallGenerating.validity()
-
-                override fun visitResponseImageGenerationCallInProgress(
-                    responseImageGenerationCallInProgress: BetaResponseImageGenCallInProgressEvent
-                ) = responseImageGenerationCallInProgress.validity()
-
-                override fun visitResponseImageGenerationCallPartialImage(
-                    responseImageGenerationCallPartialImage:
-                        BetaResponseImageGenCallPartialImageEvent
-                ) = responseImageGenerationCallPartialImage.validity()
-
-                override fun visitResponseMcpCallArgumentsDelta(
-                    responseMcpCallArgumentsDelta: BetaResponseMcpCallArgumentsDeltaEvent
-                ) = responseMcpCallArgumentsDelta.validity()
-
-                override fun visitResponseMcpCallArgumentsDone(
-                    responseMcpCallArgumentsDone: BetaResponseMcpCallArgumentsDoneEvent
-                ) = responseMcpCallArgumentsDone.validity()
-
-                override fun visitResponseMcpCallCompleted(
-                    responseMcpCallCompleted: BetaResponseMcpCallCompletedEvent
-                ) = responseMcpCallCompleted.validity()
-
-                override fun visitResponseMcpCallFailed(
-                    responseMcpCallFailed: BetaResponseMcpCallFailedEvent
-                ) = responseMcpCallFailed.validity()
-
-                override fun visitResponseMcpCallInProgress(
-                    responseMcpCallInProgress: BetaResponseMcpCallInProgressEvent
-                ) = responseMcpCallInProgress.validity()
-
-                override fun visitResponseMcpListToolsCompleted(
-                    responseMcpListToolsCompleted: BetaResponseMcpListToolsCompletedEvent
-                ) = responseMcpListToolsCompleted.validity()
-
-                override fun visitResponseMcpListToolsFailed(
-                    responseMcpListToolsFailed: BetaResponseMcpListToolsFailedEvent
-                ) = responseMcpListToolsFailed.validity()
-
-                override fun visitResponseMcpListToolsInProgress(
-                    responseMcpListToolsInProgress: BetaResponseMcpListToolsInProgressEvent
-                ) = responseMcpListToolsInProgress.validity()
-
-                override fun visitResponseOutputTextAnnotationAdded(
-                    responseOutputTextAnnotationAdded: BetaResponseOutputTextAnnotationAddedEvent
-                ) = responseOutputTextAnnotationAdded.validity()
-
-                override fun visitResponseQueued(responseQueued: BetaResponseQueuedEvent) =
-                    responseQueued.validity()
-
-                override fun visitResponseCustomToolCallInputDelta(
-                    responseCustomToolCallInputDelta: BetaResponseCustomToolCallInputDeltaEvent
-                ) = responseCustomToolCallInputDelta.validity()
-
-                override fun visitResponseCustomToolCallInputDone(
-                    responseCustomToolCallInputDone: BetaResponseCustomToolCallInputDoneEvent
-                ) = responseCustomToolCallInputDone.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            responseAudioDelta != null -> responseAudioDelta.validity()
+            responseAudioDone != null -> responseAudioDone.validity()
+            responseAudioTranscriptDelta != null -> responseAudioTranscriptDelta.validity()
+            responseAudioTranscriptDone != null -> responseAudioTranscriptDone.validity()
+            responseCodeInterpreterCallCodeDelta != null ->
+                responseCodeInterpreterCallCodeDelta.validity()
+            responseCodeInterpreterCallCodeDone != null ->
+                responseCodeInterpreterCallCodeDone.validity()
+            responseCodeInterpreterCallCompleted != null ->
+                responseCodeInterpreterCallCompleted.validity()
+            responseCodeInterpreterCallInProgress != null ->
+                responseCodeInterpreterCallInProgress.validity()
+            responseCodeInterpreterCallInterpreting != null ->
+                responseCodeInterpreterCallInterpreting.validity()
+            responseCompactionCompacting != null -> responseCompactionCompacting.validity()
+            responseCompleted != null -> responseCompleted.validity()
+            responseContentPartAdded != null -> responseContentPartAdded.validity()
+            responseContentPartDone != null -> responseContentPartDone.validity()
+            responseCreated != null -> responseCreated.validity()
+            error != null -> error.validity()
+            responseFileSearchCallCompleted != null -> responseFileSearchCallCompleted.validity()
+            responseFileSearchCallInProgress != null -> responseFileSearchCallInProgress.validity()
+            responseFileSearchCallSearching != null -> responseFileSearchCallSearching.validity()
+            responseFunctionCallArgumentsDelta != null ->
+                responseFunctionCallArgumentsDelta.validity()
+            responseFunctionCallArgumentsDone != null ->
+                responseFunctionCallArgumentsDone.validity()
+            responseShellCallCommandAdded != null -> responseShellCallCommandAdded.validity()
+            responseShellCallCommandDelta != null -> responseShellCallCommandDelta.validity()
+            responseShellCallCommandDone != null -> responseShellCallCommandDone.validity()
+            responseShellCallOutputContentDelta != null ->
+                responseShellCallOutputContentDelta.validity()
+            responseShellCallOutputContentDone != null ->
+                responseShellCallOutputContentDone.validity()
+            responseInProgress != null -> responseInProgress.validity()
+            responseFailed != null -> responseFailed.validity()
+            responseIncomplete != null -> responseIncomplete.validity()
+            responseOutputItemAdded != null -> responseOutputItemAdded.validity()
+            responseOutputItemDone != null -> responseOutputItemDone.validity()
+            responseReasoningSummaryPartAdded != null ->
+                responseReasoningSummaryPartAdded.validity()
+            responseReasoningSummaryPartDone != null -> responseReasoningSummaryPartDone.validity()
+            responseReasoningSummaryTextDelta != null ->
+                responseReasoningSummaryTextDelta.validity()
+            responseReasoningSummaryTextDone != null -> responseReasoningSummaryTextDone.validity()
+            responseReasoningTextDelta != null -> responseReasoningTextDelta.validity()
+            responseReasoningTextDone != null -> responseReasoningTextDone.validity()
+            responseRefusalDelta != null -> responseRefusalDelta.validity()
+            responseRefusalDone != null -> responseRefusalDone.validity()
+            responseOutputTextDelta != null -> responseOutputTextDelta.validity()
+            responseOutputTextDone != null -> responseOutputTextDone.validity()
+            responseWebSearchCallCompleted != null -> responseWebSearchCallCompleted.validity()
+            responseWebSearchCallInProgress != null -> responseWebSearchCallInProgress.validity()
+            responseWebSearchCallSearching != null -> responseWebSearchCallSearching.validity()
+            responseImageGenerationCallCompleted != null ->
+                responseImageGenerationCallCompleted.validity()
+            responseImageGenerationCallGenerating != null ->
+                responseImageGenerationCallGenerating.validity()
+            responseImageGenerationCallInProgress != null ->
+                responseImageGenerationCallInProgress.validity()
+            responseImageGenerationCallPartialImage != null ->
+                responseImageGenerationCallPartialImage.validity()
+            responseMcpCallArgumentsDelta != null -> responseMcpCallArgumentsDelta.validity()
+            responseMcpCallArgumentsDone != null -> responseMcpCallArgumentsDone.validity()
+            responseMcpCallCompleted != null -> responseMcpCallCompleted.validity()
+            responseMcpCallFailed != null -> responseMcpCallFailed.validity()
+            responseMcpCallInProgress != null -> responseMcpCallInProgress.validity()
+            responseMcpListToolsCompleted != null -> responseMcpListToolsCompleted.validity()
+            responseMcpListToolsFailed != null -> responseMcpListToolsFailed.validity()
+            responseMcpListToolsInProgress != null -> responseMcpListToolsInProgress.validity()
+            responseOutputTextAnnotationAdded != null ->
+                responseOutputTextAnnotationAdded.validity()
+            responseQueued != null -> responseQueued.validity()
+            responseCustomToolCallInputDelta != null -> responseCustomToolCallInputDelta.validity()
+            responseCustomToolCallInputDone != null -> responseCustomToolCallInputDone.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -1597,71 +1159,194 @@ private constructor(
             responseOutputTextAnnotationAdded == other.responseOutputTextAnnotationAdded &&
             responseQueued == other.responseQueued &&
             responseCustomToolCallInputDelta == other.responseCustomToolCallInputDelta &&
-            responseCustomToolCallInputDone == other.responseCustomToolCallInputDone
+            responseCustomToolCallInputDone == other.responseCustomToolCallInputDone &&
+            (responseAudioDelta != null ||
+                responseAudioDone != null ||
+                responseAudioTranscriptDelta != null ||
+                responseAudioTranscriptDone != null ||
+                responseCodeInterpreterCallCodeDelta != null ||
+                responseCodeInterpreterCallCodeDone != null ||
+                responseCodeInterpreterCallCompleted != null ||
+                responseCodeInterpreterCallInProgress != null ||
+                responseCodeInterpreterCallInterpreting != null ||
+                responseCompactionCompacting != null ||
+                responseCompleted != null ||
+                responseContentPartAdded != null ||
+                responseContentPartDone != null ||
+                responseCreated != null ||
+                error != null ||
+                responseFileSearchCallCompleted != null ||
+                responseFileSearchCallInProgress != null ||
+                responseFileSearchCallSearching != null ||
+                responseFunctionCallArgumentsDelta != null ||
+                responseFunctionCallArgumentsDone != null ||
+                responseShellCallCommandAdded != null ||
+                responseShellCallCommandDelta != null ||
+                responseShellCallCommandDone != null ||
+                responseShellCallOutputContentDelta != null ||
+                responseShellCallOutputContentDone != null ||
+                responseInProgress != null ||
+                responseFailed != null ||
+                responseIncomplete != null ||
+                responseOutputItemAdded != null ||
+                responseOutputItemDone != null ||
+                responseReasoningSummaryPartAdded != null ||
+                responseReasoningSummaryPartDone != null ||
+                responseReasoningSummaryTextDelta != null ||
+                responseReasoningSummaryTextDone != null ||
+                responseReasoningTextDelta != null ||
+                responseReasoningTextDone != null ||
+                responseRefusalDelta != null ||
+                responseRefusalDone != null ||
+                responseOutputTextDelta != null ||
+                responseOutputTextDone != null ||
+                responseWebSearchCallCompleted != null ||
+                responseWebSearchCallInProgress != null ||
+                responseWebSearchCallSearching != null ||
+                responseImageGenerationCallCompleted != null ||
+                responseImageGenerationCallGenerating != null ||
+                responseImageGenerationCallInProgress != null ||
+                responseImageGenerationCallPartialImage != null ||
+                responseMcpCallArgumentsDelta != null ||
+                responseMcpCallArgumentsDone != null ||
+                responseMcpCallCompleted != null ||
+                responseMcpCallFailed != null ||
+                responseMcpCallInProgress != null ||
+                responseMcpListToolsCompleted != null ||
+                responseMcpListToolsFailed != null ||
+                responseMcpListToolsInProgress != null ||
+                responseOutputTextAnnotationAdded != null ||
+                responseQueued != null ||
+                responseCustomToolCallInputDelta != null ||
+                responseCustomToolCallInputDone != null ||
+                _json == other._json)
     }
 
     override fun hashCode(): Int =
-        Objects.hash(
-            responseAudioDelta,
-            responseAudioDone,
-            responseAudioTranscriptDelta,
-            responseAudioTranscriptDone,
-            responseCodeInterpreterCallCodeDelta,
-            responseCodeInterpreterCallCodeDone,
-            responseCodeInterpreterCallCompleted,
-            responseCodeInterpreterCallInProgress,
-            responseCodeInterpreterCallInterpreting,
-            responseCompactionCompacting,
-            responseCompleted,
-            responseContentPartAdded,
-            responseContentPartDone,
-            responseCreated,
-            error,
-            responseFileSearchCallCompleted,
-            responseFileSearchCallInProgress,
-            responseFileSearchCallSearching,
-            responseFunctionCallArgumentsDelta,
-            responseFunctionCallArgumentsDone,
-            responseShellCallCommandAdded,
-            responseShellCallCommandDelta,
-            responseShellCallCommandDone,
-            responseShellCallOutputContentDelta,
-            responseShellCallOutputContentDone,
-            responseInProgress,
-            responseFailed,
-            responseIncomplete,
-            responseOutputItemAdded,
-            responseOutputItemDone,
-            responseReasoningSummaryPartAdded,
-            responseReasoningSummaryPartDone,
-            responseReasoningSummaryTextDelta,
-            responseReasoningSummaryTextDone,
-            responseReasoningTextDelta,
-            responseReasoningTextDone,
-            responseRefusalDelta,
-            responseRefusalDone,
-            responseOutputTextDelta,
-            responseOutputTextDone,
-            responseWebSearchCallCompleted,
-            responseWebSearchCallInProgress,
-            responseWebSearchCallSearching,
-            responseImageGenerationCallCompleted,
-            responseImageGenerationCallGenerating,
-            responseImageGenerationCallInProgress,
-            responseImageGenerationCallPartialImage,
-            responseMcpCallArgumentsDelta,
-            responseMcpCallArgumentsDone,
-            responseMcpCallCompleted,
-            responseMcpCallFailed,
-            responseMcpCallInProgress,
-            responseMcpListToolsCompleted,
-            responseMcpListToolsFailed,
-            responseMcpListToolsInProgress,
-            responseOutputTextAnnotationAdded,
-            responseQueued,
-            responseCustomToolCallInputDelta,
-            responseCustomToolCallInputDone,
+        if (
+            responseAudioDelta == null &&
+                responseAudioDone == null &&
+                responseAudioTranscriptDelta == null &&
+                responseAudioTranscriptDone == null &&
+                responseCodeInterpreterCallCodeDelta == null &&
+                responseCodeInterpreterCallCodeDone == null &&
+                responseCodeInterpreterCallCompleted == null &&
+                responseCodeInterpreterCallInProgress == null &&
+                responseCodeInterpreterCallInterpreting == null &&
+                responseCompactionCompacting == null &&
+                responseCompleted == null &&
+                responseContentPartAdded == null &&
+                responseContentPartDone == null &&
+                responseCreated == null &&
+                error == null &&
+                responseFileSearchCallCompleted == null &&
+                responseFileSearchCallInProgress == null &&
+                responseFileSearchCallSearching == null &&
+                responseFunctionCallArgumentsDelta == null &&
+                responseFunctionCallArgumentsDone == null &&
+                responseShellCallCommandAdded == null &&
+                responseShellCallCommandDelta == null &&
+                responseShellCallCommandDone == null &&
+                responseShellCallOutputContentDelta == null &&
+                responseShellCallOutputContentDone == null &&
+                responseInProgress == null &&
+                responseFailed == null &&
+                responseIncomplete == null &&
+                responseOutputItemAdded == null &&
+                responseOutputItemDone == null &&
+                responseReasoningSummaryPartAdded == null &&
+                responseReasoningSummaryPartDone == null &&
+                responseReasoningSummaryTextDelta == null &&
+                responseReasoningSummaryTextDone == null &&
+                responseReasoningTextDelta == null &&
+                responseReasoningTextDone == null &&
+                responseRefusalDelta == null &&
+                responseRefusalDone == null &&
+                responseOutputTextDelta == null &&
+                responseOutputTextDone == null &&
+                responseWebSearchCallCompleted == null &&
+                responseWebSearchCallInProgress == null &&
+                responseWebSearchCallSearching == null &&
+                responseImageGenerationCallCompleted == null &&
+                responseImageGenerationCallGenerating == null &&
+                responseImageGenerationCallInProgress == null &&
+                responseImageGenerationCallPartialImage == null &&
+                responseMcpCallArgumentsDelta == null &&
+                responseMcpCallArgumentsDone == null &&
+                responseMcpCallCompleted == null &&
+                responseMcpCallFailed == null &&
+                responseMcpCallInProgress == null &&
+                responseMcpListToolsCompleted == null &&
+                responseMcpListToolsFailed == null &&
+                responseMcpListToolsInProgress == null &&
+                responseOutputTextAnnotationAdded == null &&
+                responseQueued == null &&
+                responseCustomToolCallInputDelta == null &&
+                responseCustomToolCallInputDone == null
         )
+            Objects.hash(_json)
+        else
+            Objects.hash(
+                responseAudioDelta,
+                responseAudioDone,
+                responseAudioTranscriptDelta,
+                responseAudioTranscriptDone,
+                responseCodeInterpreterCallCodeDelta,
+                responseCodeInterpreterCallCodeDone,
+                responseCodeInterpreterCallCompleted,
+                responseCodeInterpreterCallInProgress,
+                responseCodeInterpreterCallInterpreting,
+                responseCompactionCompacting,
+                responseCompleted,
+                responseContentPartAdded,
+                responseContentPartDone,
+                responseCreated,
+                error,
+                responseFileSearchCallCompleted,
+                responseFileSearchCallInProgress,
+                responseFileSearchCallSearching,
+                responseFunctionCallArgumentsDelta,
+                responseFunctionCallArgumentsDone,
+                responseShellCallCommandAdded,
+                responseShellCallCommandDelta,
+                responseShellCallCommandDone,
+                responseShellCallOutputContentDelta,
+                responseShellCallOutputContentDone,
+                responseInProgress,
+                responseFailed,
+                responseIncomplete,
+                responseOutputItemAdded,
+                responseOutputItemDone,
+                responseReasoningSummaryPartAdded,
+                responseReasoningSummaryPartDone,
+                responseReasoningSummaryTextDelta,
+                responseReasoningSummaryTextDone,
+                responseReasoningTextDelta,
+                responseReasoningTextDone,
+                responseRefusalDelta,
+                responseRefusalDone,
+                responseOutputTextDelta,
+                responseOutputTextDone,
+                responseWebSearchCallCompleted,
+                responseWebSearchCallInProgress,
+                responseWebSearchCallSearching,
+                responseImageGenerationCallCompleted,
+                responseImageGenerationCallGenerating,
+                responseImageGenerationCallInProgress,
+                responseImageGenerationCallPartialImage,
+                responseMcpCallArgumentsDelta,
+                responseMcpCallArgumentsDone,
+                responseMcpCallCompleted,
+                responseMcpCallFailed,
+                responseMcpCallInProgress,
+                responseMcpListToolsCompleted,
+                responseMcpListToolsFailed,
+                responseMcpListToolsInProgress,
+                responseOutputTextAnnotationAdded,
+                responseQueued,
+                responseCustomToolCallInputDelta,
+                responseCustomToolCallInputDone,
+            )
 
     override fun toString(): String =
         when {
@@ -2265,8 +1950,6 @@ private constructor(
         /**
          * Emitted when new summary content is sampled for a compaction trigger. Contains no summary
          * content.
-         *
-         * Defaults to [unknown] so existing visitors can handle newly added progress events.
          */
         fun visitResponseCompactionCompacting(
             responseCompactionCompacting: BetaResponseCompactionCompactingEvent
@@ -2526,8 +2209,7 @@ private constructor(
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
          *
-         * Recognized variants also reach this method when their visit method is not overridden.
-         * This allows existing visitors to handle variants added by newer SDK versions.
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -2545,19 +2227,19 @@ private constructor(
 
             when (type) {
                 "response.audio.delta" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseAudioDeltaEvent>())
+                    return tryDeserialize(node, BetaResponseAudioDeltaEvent::class.javaObjectType)
                         ?.let { BetaResponseStreamEvent(responseAudioDelta = it, _json = json) }
                         ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.audio.done" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseAudioDoneEvent>())?.let {
-                        BetaResponseStreamEvent(responseAudioDone = it, _json = json)
-                    } ?: BetaResponseStreamEvent(_json = json)
+                    return tryDeserialize(node, BetaResponseAudioDoneEvent::class.javaObjectType)
+                        ?.let { BetaResponseStreamEvent(responseAudioDone = it, _json = json) }
+                        ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.audio.transcript.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseAudioTranscriptDeltaEvent>(),
+                            BetaResponseAudioTranscriptDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(responseAudioTranscriptDelta = it, _json = json)
@@ -2566,7 +2248,7 @@ private constructor(
                 "response.audio.transcript.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseAudioTranscriptDoneEvent>(),
+                            BetaResponseAudioTranscriptDoneEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(responseAudioTranscriptDone = it, _json = json)
@@ -2575,7 +2257,7 @@ private constructor(
                 "response.code_interpreter_call_code.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseCodeInterpreterCallCodeDeltaEvent>(),
+                            BetaResponseCodeInterpreterCallCodeDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2587,7 +2269,7 @@ private constructor(
                 "response.code_interpreter_call_code.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseCodeInterpreterCallCodeDoneEvent>(),
+                            BetaResponseCodeInterpreterCallCodeDoneEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2599,7 +2281,7 @@ private constructor(
                 "response.code_interpreter_call.completed" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseCodeInterpreterCallCompletedEvent>(),
+                            BetaResponseCodeInterpreterCallCompletedEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2611,7 +2293,7 @@ private constructor(
                 "response.code_interpreter_call.in_progress" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseCodeInterpreterCallInProgressEvent>(),
+                            BetaResponseCodeInterpreterCallInProgressEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2623,7 +2305,7 @@ private constructor(
                 "response.code_interpreter_call.interpreting" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseCodeInterpreterCallInterpretingEvent>(),
+                            BetaResponseCodeInterpreterCallInterpretingEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2635,43 +2317,49 @@ private constructor(
                 "response.compaction.compacting" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseCompactionCompactingEvent>(),
+                            BetaResponseCompactionCompactingEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(responseCompactionCompacting = it, _json = json)
                         } ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.completed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseCompletedEvent>())?.let {
-                        BetaResponseStreamEvent(responseCompleted = it, _json = json)
-                    } ?: BetaResponseStreamEvent(_json = json)
+                    return tryDeserialize(node, BetaResponseCompletedEvent::class.javaObjectType)
+                        ?.let { BetaResponseStreamEvent(responseCompleted = it, _json = json) }
+                        ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.content_part.added" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseContentPartAddedEvent>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseContentPartAddedEvent::class.javaObjectType,
+                        )
                         ?.let {
                             BetaResponseStreamEvent(responseContentPartAdded = it, _json = json)
                         } ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.content_part.done" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseContentPartDoneEvent>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseContentPartDoneEvent::class.javaObjectType,
+                        )
                         ?.let {
                             BetaResponseStreamEvent(responseContentPartDone = it, _json = json)
                         } ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.created" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseCreatedEvent>())?.let {
-                        BetaResponseStreamEvent(responseCreated = it, _json = json)
-                    } ?: BetaResponseStreamEvent(_json = json)
+                    return tryDeserialize(node, BetaResponseCreatedEvent::class.javaObjectType)
+                        ?.let { BetaResponseStreamEvent(responseCreated = it, _json = json) }
+                        ?: BetaResponseStreamEvent(_json = json)
                 }
                 "error" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseErrorEvent>())?.let {
+                    return tryDeserialize(node, BetaResponseErrorEvent::class.javaObjectType)?.let {
                         BetaResponseStreamEvent(error = it, _json = json)
                     } ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.file_search_call.completed" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseFileSearchCallCompletedEvent>(),
+                            BetaResponseFileSearchCallCompletedEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2683,7 +2371,7 @@ private constructor(
                 "response.file_search_call.in_progress" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseFileSearchCallInProgressEvent>(),
+                            BetaResponseFileSearchCallInProgressEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2695,7 +2383,7 @@ private constructor(
                 "response.file_search_call.searching" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseFileSearchCallSearchingEvent>(),
+                            BetaResponseFileSearchCallSearchingEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2707,7 +2395,7 @@ private constructor(
                 "response.function_call_arguments.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseFunctionCallArgumentsDeltaEvent>(),
+                            BetaResponseFunctionCallArgumentsDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2719,7 +2407,7 @@ private constructor(
                 "response.function_call_arguments.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseFunctionCallArgumentsDoneEvent>(),
+                            BetaResponseFunctionCallArgumentsDoneEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2731,7 +2419,7 @@ private constructor(
                 "response.shell_call_command.added" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseShellCallCommandAddedEvent>(),
+                            BetaResponseShellCallCommandAddedEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2743,7 +2431,7 @@ private constructor(
                 "response.shell_call_command.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseShellCallCommandDeltaEvent>(),
+                            BetaResponseShellCallCommandDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2755,7 +2443,7 @@ private constructor(
                 "response.shell_call_command.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseShellCallCommandDoneEvent>(),
+                            BetaResponseShellCallCommandDoneEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(responseShellCallCommandDone = it, _json = json)
@@ -2764,7 +2452,7 @@ private constructor(
                 "response.shell_call_output_content.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseShellCallOutputContentDeltaEvent>(),
+                            BetaResponseShellCallOutputContentDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2776,7 +2464,7 @@ private constructor(
                 "response.shell_call_output_content.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseShellCallOutputContentDoneEvent>(),
+                            BetaResponseShellCallOutputContentDoneEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2786,35 +2474,41 @@ private constructor(
                         } ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.in_progress" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseInProgressEvent>())
+                    return tryDeserialize(node, BetaResponseInProgressEvent::class.javaObjectType)
                         ?.let { BetaResponseStreamEvent(responseInProgress = it, _json = json) }
                         ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.failed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseFailedEvent>())?.let {
-                        BetaResponseStreamEvent(responseFailed = it, _json = json)
-                    } ?: BetaResponseStreamEvent(_json = json)
+                    return tryDeserialize(node, BetaResponseFailedEvent::class.javaObjectType)
+                        ?.let { BetaResponseStreamEvent(responseFailed = it, _json = json) }
+                        ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.incomplete" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseIncompleteEvent>())
+                    return tryDeserialize(node, BetaResponseIncompleteEvent::class.javaObjectType)
                         ?.let { BetaResponseStreamEvent(responseIncomplete = it, _json = json) }
                         ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.output_item.added" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseOutputItemAddedEvent>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseOutputItemAddedEvent::class.javaObjectType,
+                        )
                         ?.let {
                             BetaResponseStreamEvent(responseOutputItemAdded = it, _json = json)
                         } ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.output_item.done" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseOutputItemDoneEvent>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseOutputItemDoneEvent::class.javaObjectType,
+                        )
                         ?.let { BetaResponseStreamEvent(responseOutputItemDone = it, _json = json) }
                         ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.reasoning_summary_part.added" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseReasoningSummaryPartAddedEvent>(),
+                            BetaResponseReasoningSummaryPartAddedEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2826,7 +2520,7 @@ private constructor(
                 "response.reasoning_summary_part.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseReasoningSummaryPartDoneEvent>(),
+                            BetaResponseReasoningSummaryPartDoneEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2838,7 +2532,7 @@ private constructor(
                 "response.reasoning_summary_text.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseReasoningSummaryTextDeltaEvent>(),
+                            BetaResponseReasoningSummaryTextDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2850,7 +2544,7 @@ private constructor(
                 "response.reasoning_summary_text.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseReasoningSummaryTextDoneEvent>(),
+                            BetaResponseReasoningSummaryTextDoneEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2862,7 +2556,7 @@ private constructor(
                 "response.reasoning_text.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseReasoningTextDeltaEvent>(),
+                            BetaResponseReasoningTextDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(responseReasoningTextDelta = it, _json = json)
@@ -2871,36 +2565,37 @@ private constructor(
                 "response.reasoning_text.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseReasoningTextDoneEvent>(),
+                            BetaResponseReasoningTextDoneEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(responseReasoningTextDone = it, _json = json)
                         } ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.refusal.delta" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseRefusalDeltaEvent>())
+                    return tryDeserialize(node, BetaResponseRefusalDeltaEvent::class.javaObjectType)
                         ?.let { BetaResponseStreamEvent(responseRefusalDelta = it, _json = json) }
                         ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.refusal.done" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseRefusalDoneEvent>())
+                    return tryDeserialize(node, BetaResponseRefusalDoneEvent::class.javaObjectType)
                         ?.let { BetaResponseStreamEvent(responseRefusalDone = it, _json = json) }
                         ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.output_text.delta" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseTextDeltaEvent>())?.let {
-                        BetaResponseStreamEvent(responseOutputTextDelta = it, _json = json)
-                    } ?: BetaResponseStreamEvent(_json = json)
+                    return tryDeserialize(node, BetaResponseTextDeltaEvent::class.javaObjectType)
+                        ?.let {
+                            BetaResponseStreamEvent(responseOutputTextDelta = it, _json = json)
+                        } ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.output_text.done" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseTextDoneEvent>())?.let {
-                        BetaResponseStreamEvent(responseOutputTextDone = it, _json = json)
-                    } ?: BetaResponseStreamEvent(_json = json)
+                    return tryDeserialize(node, BetaResponseTextDoneEvent::class.javaObjectType)
+                        ?.let { BetaResponseStreamEvent(responseOutputTextDone = it, _json = json) }
+                        ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.web_search_call.completed" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseWebSearchCallCompletedEvent>(),
+                            BetaResponseWebSearchCallCompletedEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2912,7 +2607,7 @@ private constructor(
                 "response.web_search_call.in_progress" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseWebSearchCallInProgressEvent>(),
+                            BetaResponseWebSearchCallInProgressEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2924,7 +2619,7 @@ private constructor(
                 "response.web_search_call.searching" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseWebSearchCallSearchingEvent>(),
+                            BetaResponseWebSearchCallSearchingEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2936,7 +2631,7 @@ private constructor(
                 "response.image_generation_call.completed" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseImageGenCallCompletedEvent>(),
+                            BetaResponseImageGenCallCompletedEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2948,7 +2643,7 @@ private constructor(
                 "response.image_generation_call.generating" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseImageGenCallGeneratingEvent>(),
+                            BetaResponseImageGenCallGeneratingEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2960,7 +2655,7 @@ private constructor(
                 "response.image_generation_call.in_progress" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseImageGenCallInProgressEvent>(),
+                            BetaResponseImageGenCallInProgressEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2972,7 +2667,7 @@ private constructor(
                 "response.image_generation_call.partial_image" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseImageGenCallPartialImageEvent>(),
+                            BetaResponseImageGenCallPartialImageEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2984,7 +2679,7 @@ private constructor(
                 "response.mcp_call_arguments.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseMcpCallArgumentsDeltaEvent>(),
+                            BetaResponseMcpCallArgumentsDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -2996,27 +2691,33 @@ private constructor(
                 "response.mcp_call_arguments.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseMcpCallArgumentsDoneEvent>(),
+                            BetaResponseMcpCallArgumentsDoneEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(responseMcpCallArgumentsDone = it, _json = json)
                         } ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.mcp_call.completed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseMcpCallCompletedEvent>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseMcpCallCompletedEvent::class.javaObjectType,
+                        )
                         ?.let {
                             BetaResponseStreamEvent(responseMcpCallCompleted = it, _json = json)
                         } ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.mcp_call.failed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseMcpCallFailedEvent>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseMcpCallFailedEvent::class.javaObjectType,
+                        )
                         ?.let { BetaResponseStreamEvent(responseMcpCallFailed = it, _json = json) }
                         ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.mcp_call.in_progress" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseMcpCallInProgressEvent>(),
+                            BetaResponseMcpCallInProgressEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(responseMcpCallInProgress = it, _json = json)
@@ -3025,7 +2726,7 @@ private constructor(
                 "response.mcp_list_tools.completed" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseMcpListToolsCompletedEvent>(),
+                            BetaResponseMcpListToolsCompletedEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -3037,7 +2738,7 @@ private constructor(
                 "response.mcp_list_tools.failed" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseMcpListToolsFailedEvent>(),
+                            BetaResponseMcpListToolsFailedEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(responseMcpListToolsFailed = it, _json = json)
@@ -3046,7 +2747,7 @@ private constructor(
                 "response.mcp_list_tools.in_progress" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseMcpListToolsInProgressEvent>(),
+                            BetaResponseMcpListToolsInProgressEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -3058,7 +2759,7 @@ private constructor(
                 "response.output_text.annotation.added" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseOutputTextAnnotationAddedEvent>(),
+                            BetaResponseOutputTextAnnotationAddedEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -3068,14 +2769,14 @@ private constructor(
                         } ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.queued" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseQueuedEvent>())?.let {
-                        BetaResponseStreamEvent(responseQueued = it, _json = json)
-                    } ?: BetaResponseStreamEvent(_json = json)
+                    return tryDeserialize(node, BetaResponseQueuedEvent::class.javaObjectType)
+                        ?.let { BetaResponseStreamEvent(responseQueued = it, _json = json) }
+                        ?: BetaResponseStreamEvent(_json = json)
                 }
                 "response.custom_tool_call_input.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseCustomToolCallInputDeltaEvent>(),
+                            BetaResponseCustomToolCallInputDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(
@@ -3087,7 +2788,7 @@ private constructor(
                 "response.custom_tool_call_input.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseCustomToolCallInputDoneEvent>(),
+                            BetaResponseCustomToolCallInputDoneEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponseStreamEvent(

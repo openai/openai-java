@@ -39,27 +39,33 @@ class CallServiceImpl internal constructor(private val clientOptions: ClientOpti
 
     override fun create(params: CallCreateParams, requestOptions: RequestOptions): HttpResponse =
         // post /realtime/calls
-        withRawResponse().create(params, requestOptions)
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions)
+        }
 
-    override fun accept(params: CallAcceptParams, requestOptions: RequestOptions) {
+    override fun accept(params: CallAcceptParams, requestOptions: RequestOptions) =
         // post /realtime/calls/{call_id}/accept
-        withRawResponse().accept(params, requestOptions)
-    }
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().accept(params, requestOptions).close()
+        }
 
-    override fun hangup(params: CallHangupParams, requestOptions: RequestOptions) {
+    override fun hangup(params: CallHangupParams, requestOptions: RequestOptions) =
         // post /realtime/calls/{call_id}/hangup
-        withRawResponse().hangup(params, requestOptions)
-    }
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().hangup(params, requestOptions).close()
+        }
 
-    override fun refer(params: CallReferParams, requestOptions: RequestOptions) {
+    override fun refer(params: CallReferParams, requestOptions: RequestOptions) =
         // post /realtime/calls/{call_id}/refer
-        withRawResponse().refer(params, requestOptions)
-    }
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().refer(params, requestOptions).close()
+        }
 
-    override fun reject(params: CallRejectParams, requestOptions: RequestOptions) {
+    override fun reject(params: CallRejectParams, requestOptions: RequestOptions) =
         // post /realtime/calls/{call_id}/reject
-        withRawResponse().reject(params, requestOptions)
-    }
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().reject(params, requestOptions).close()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         CallService.WithRawResponse {
@@ -75,6 +81,11 @@ class CallServiceImpl internal constructor(private val clientOptions: ClientOpti
             )
 
         override fun create(
+            params: CallCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponse = requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: CallCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponse {
@@ -112,6 +123,11 @@ class CallServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun accept(
             params: CallAcceptParams,
             requestOptions: RequestOptions,
+        ): HttpResponse = requestOptions.observeCall(clientOptions) { acceptRaw(params, it) }
+
+        private fun acceptRaw(
+            params: CallAcceptParams,
+            requestOptions: RequestOptions,
         ): HttpResponse {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -140,6 +156,11 @@ class CallServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun hangup(
             params: CallHangupParams,
             requestOptions: RequestOptions,
+        ): HttpResponse = requestOptions.observeCall(clientOptions) { hangupRaw(params, it) }
+
+        private fun hangupRaw(
+            params: CallHangupParams,
+            requestOptions: RequestOptions,
         ): HttpResponse {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -165,7 +186,13 @@ class CallServiceImpl internal constructor(private val clientOptions: ClientOpti
 
         private val referHandler: Handler<Void?> = emptyHandler()
 
-        override fun refer(params: CallReferParams, requestOptions: RequestOptions): HttpResponse {
+        override fun refer(params: CallReferParams, requestOptions: RequestOptions): HttpResponse =
+            requestOptions.observeCall(clientOptions) { referRaw(params, it) }
+
+        private fun referRaw(
+            params: CallReferParams,
+            requestOptions: RequestOptions,
+        ): HttpResponse {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("callId", params.callId().getOrNull())
@@ -191,6 +218,11 @@ class CallServiceImpl internal constructor(private val clientOptions: ClientOpti
         private val rejectHandler: Handler<Void?> = emptyHandler()
 
         override fun reject(
+            params: CallRejectParams,
+            requestOptions: RequestOptions,
+        ): HttpResponse = requestOptions.observeCall(clientOptions) { rejectRaw(params, it) }
+
+        private fun rejectRaw(
             params: CallRejectParams,
             requestOptions: RequestOptions,
         ): HttpResponse {

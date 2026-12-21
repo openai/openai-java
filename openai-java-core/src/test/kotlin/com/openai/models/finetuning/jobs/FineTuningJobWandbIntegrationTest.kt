@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class FineTuningJobWandbIntegrationTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val fineTuningJobWandbIntegration =
             FineTuningJobWandbIntegration.builder()
                 .project("my-wandb-project")
@@ -20,22 +20,12 @@ internal class FineTuningJobWandbIntegrationTest {
                 .addTag("custom-tag")
                 .build()
 
-        assertThat(fineTuningJobWandbIntegration.project()).isEqualTo("my-wandb-project")
+        assertThat(fineTuningJobWandbIntegration.project()).contains("my-wandb-project")
         assertThat(fineTuningJobWandbIntegration.entity()).contains("entity")
         assertThat(fineTuningJobWandbIntegration.name()).contains("name")
         assertThat(fineTuningJobWandbIntegration.tags().getOrNull()).containsExactly("custom-tag")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val fineTuningJobWandbIntegration =
-            FineTuningJobWandbIntegration.builder()
-                .project("my-wandb-project")
-                .entity("entity")
-                .name("name")
-                .addTag("custom-tag")
-                .build()
 
         val roundtrippedFineTuningJobWandbIntegration =
             jsonMapper.readValue(

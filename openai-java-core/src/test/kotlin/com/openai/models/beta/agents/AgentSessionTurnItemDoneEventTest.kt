@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class AgentSessionTurnItemDoneEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val agentSessionTurnItemDoneEvent =
             AgentSessionTurnItemDoneEvent.builder()
                 .eventId("event_id")
@@ -26,11 +26,12 @@ internal class AgentSessionTurnItemDoneEventTest {
                 .outputIndex(0L)
                 .sessionId("session_id")
                 .turnId("turn_id")
+                .obfuscation("obfuscation")
                 .build()
 
-        assertThat(agentSessionTurnItemDoneEvent.eventId()).isEqualTo("event_id")
+        assertThat(agentSessionTurnItemDoneEvent.eventId()).contains("event_id")
         assertThat(agentSessionTurnItemDoneEvent.item())
-            .isEqualTo(
+            .contains(
                 AgentOutputItem.ofMessage(
                     AgentSessionAssistantMessage.builder()
                         .id("id")
@@ -41,30 +42,12 @@ internal class AgentSessionTurnItemDoneEventTest {
                         .build()
                 )
             )
-        assertThat(agentSessionTurnItemDoneEvent.outputIndex()).isEqualTo(0L)
-        assertThat(agentSessionTurnItemDoneEvent.sessionId()).isEqualTo("session_id")
+        assertThat(agentSessionTurnItemDoneEvent.outputIndex()).contains(0L)
+        assertThat(agentSessionTurnItemDoneEvent.sessionId()).contains("session_id")
         assertThat(agentSessionTurnItemDoneEvent.turnId()).contains("turn_id")
-    }
+        assertThat(agentSessionTurnItemDoneEvent.obfuscation()).contains("obfuscation")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val agentSessionTurnItemDoneEvent =
-            AgentSessionTurnItemDoneEvent.builder()
-                .eventId("event_id")
-                .item(
-                    AgentSessionAssistantMessage.builder()
-                        .id("id")
-                        .addContent(OutputText.builder().text("text").build())
-                        .phase(AgentSessionAssistantMessage.Phase.COMMENTARY)
-                        .status(AgentOutputItemStatus.IN_PROGRESS)
-                        .turnId("turn_id")
-                        .build()
-                )
-                .outputIndex(0L)
-                .sessionId("session_id")
-                .turnId("turn_id")
-                .build()
 
         val roundtrippedAgentSessionTurnItemDoneEvent =
             jsonMapper.readValue(

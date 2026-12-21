@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseApplyPatchToolCallOutputTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseApplyPatchToolCallOutput =
             BetaResponseApplyPatchToolCallOutput.builder()
                 .id("id")
@@ -26,10 +26,10 @@ internal class BetaResponseApplyPatchToolCallOutputTest {
                 .output("output")
                 .build()
 
-        assertThat(betaResponseApplyPatchToolCallOutput.id()).isEqualTo("id")
-        assertThat(betaResponseApplyPatchToolCallOutput.callId()).isEqualTo("call_id")
+        assertThat(betaResponseApplyPatchToolCallOutput.id()).contains("id")
+        assertThat(betaResponseApplyPatchToolCallOutput.callId()).contains("call_id")
         assertThat(betaResponseApplyPatchToolCallOutput.status())
-            .isEqualTo(BetaResponseApplyPatchToolCallOutput.Status.COMPLETED)
+            .contains(BetaResponseApplyPatchToolCallOutput.Status.COMPLETED)
         assertThat(betaResponseApplyPatchToolCallOutput.agent())
             .contains(
                 BetaResponseApplyPatchToolCallOutput.Agent.builder().agentName("agent_name").build()
@@ -38,25 +38,8 @@ internal class BetaResponseApplyPatchToolCallOutputTest {
             .contains(BetaResponseApplyPatchToolCallOutput.Caller.ofDirect())
         assertThat(betaResponseApplyPatchToolCallOutput.createdBy()).contains("created_by")
         assertThat(betaResponseApplyPatchToolCallOutput.output()).contains("output")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseApplyPatchToolCallOutput =
-            BetaResponseApplyPatchToolCallOutput.builder()
-                .id("id")
-                .callId("call_id")
-                .status(BetaResponseApplyPatchToolCallOutput.Status.COMPLETED)
-                .agent(
-                    BetaResponseApplyPatchToolCallOutput.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .callerDirect()
-                .createdBy("created_by")
-                .output("output")
-                .build()
 
         val roundtrippedBetaResponseApplyPatchToolCallOutput =
             jsonMapper.readValue(

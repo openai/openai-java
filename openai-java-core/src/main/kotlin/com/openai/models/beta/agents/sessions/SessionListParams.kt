@@ -21,7 +21,9 @@ class SessionListParams
 private constructor(
     private val after: String?,
     private val agentId: String?,
+    private val fleetId: String?,
     private val limit: Long?,
+    private val metadata: Metadata?,
     private val order: Order?,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
@@ -35,8 +37,18 @@ private constructor(
      */
     fun agentId(): Optional<String> = Optional.ofNullable(agentId)
 
+    /** Filter by authenticated fleet membership, including finalizers. */
+    fun fleetId(): Optional<String> = Optional.ofNullable(fleetId)
+
     /** The maximum number of resources to return, between 1 and 100. Defaults to 20. */
     fun limit(): Optional<Long> = Optional.ofNullable(limit)
+
+    /**
+     * Exact string matches supplied as `metadata[key]=value`. All supplied pairs must match. Up to
+     * 16 pairs, with keys from 1 to 64 characters and values up to 512 characters. New sessions and
+     * metadata updates may take time to appear in filtered results.
+     */
+    fun metadata(): Optional<Metadata> = Optional.ofNullable(metadata)
 
     /** The order in which resources are returned. Defaults to `desc`. */
     fun order(): Optional<Order> = Optional.ofNullable(order)
@@ -62,7 +74,9 @@ private constructor(
 
         private var after: String? = null
         private var agentId: String? = null
+        private var fleetId: String? = null
         private var limit: Long? = null
+        private var metadata: Metadata? = null
         private var order: Order? = null
         private var additionalHeaders: Headers.Builder = Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
@@ -71,7 +85,9 @@ private constructor(
         internal fun from(sessionListParams: SessionListParams) = apply {
             after = sessionListParams.after
             agentId = sessionListParams.agentId
+            fleetId = sessionListParams.fleetId
             limit = sessionListParams.limit
+            metadata = sessionListParams.metadata
             order = sessionListParams.order
             additionalHeaders = sessionListParams.additionalHeaders.toBuilder()
             additionalQueryParams = sessionListParams.additionalQueryParams.toBuilder()
@@ -92,6 +108,12 @@ private constructor(
         /** Alias for calling [Builder.agentId] with `agentId.orElse(null)`. */
         fun agentId(agentId: Optional<String>) = agentId(agentId.getOrNull())
 
+        /** Filter by authenticated fleet membership, including finalizers. */
+        fun fleetId(fleetId: String?) = apply { this.fleetId = fleetId }
+
+        /** Alias for calling [Builder.fleetId] with `fleetId.orElse(null)`. */
+        fun fleetId(fleetId: Optional<String>) = fleetId(fleetId.getOrNull())
+
         /** The maximum number of resources to return, between 1 and 100. Defaults to 20. */
         fun limit(limit: Long?) = apply { this.limit = limit }
 
@@ -104,6 +126,16 @@ private constructor(
 
         /** Alias for calling [Builder.limit] with `limit.orElse(null)`. */
         fun limit(limit: Optional<Long>) = limit(limit.getOrNull())
+
+        /**
+         * Exact string matches supplied as `metadata[key]=value`. All supplied pairs must match. Up
+         * to 16 pairs, with keys from 1 to 64 characters and values up to 512 characters. New
+         * sessions and metadata updates may take time to appear in filtered results.
+         */
+        fun metadata(metadata: Metadata?) = apply { this.metadata = metadata }
+
+        /** Alias for calling [Builder.metadata] with `metadata.orElse(null)`. */
+        fun metadata(metadata: Optional<Metadata>) = metadata(metadata.getOrNull())
 
         /** The order in which resources are returned. Defaults to `desc`. */
         fun order(order: Order?) = apply { this.order = order }
@@ -218,7 +250,9 @@ private constructor(
             SessionListParams(
                 after,
                 agentId,
+                fleetId,
                 limit,
+                metadata,
                 order,
                 additionalHeaders.build(),
                 additionalQueryParams.build(),
@@ -232,11 +266,114 @@ private constructor(
             .apply {
                 after?.let { put("after", it) }
                 agentId?.let { put("agent_id", it) }
+                fleetId?.let { put("fleet_id", it) }
                 limit?.let { put("limit", it.toString()) }
+                metadata?.let {
+                    it._additionalProperties().keys().forEach { key ->
+                        it._additionalProperties().values(key).forEach { value ->
+                            put("metadata[$key]", value)
+                        }
+                    }
+                }
                 order?.let { put("order", it.toString()) }
                 putAll(additionalQueryParams)
             }
             .build()
+
+    class Metadata private constructor(private val additionalProperties: QueryParams) {
+
+        /** Query params to send with the request. */
+        fun _additionalProperties(): QueryParams = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /** Returns a mutable builder for constructing an instance of [Metadata]. */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [Metadata]. */
+        class Builder internal constructor() {
+
+            private var additionalProperties: QueryParams.Builder = QueryParams.builder()
+
+            @JvmSynthetic
+            internal fun from(metadata: Metadata) = apply {
+                additionalProperties = metadata.additionalProperties.toBuilder()
+            }
+
+            fun additionalProperties(additionalProperties: QueryParams) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, Iterable<String>>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: String) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAdditionalProperties(key: String, values: Iterable<String>) = apply {
+                additionalProperties.put(key, values)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: QueryParams) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, Iterable<String>>) =
+                apply {
+                    this.additionalProperties.putAll(additionalProperties)
+                }
+
+            fun replaceAdditionalProperties(key: String, value: String) = apply {
+                additionalProperties.replace(key, value)
+            }
+
+            fun replaceAdditionalProperties(key: String, values: Iterable<String>) = apply {
+                additionalProperties.replace(key, values)
+            }
+
+            fun replaceAllAdditionalProperties(additionalProperties: QueryParams) = apply {
+                this.additionalProperties.replaceAll(additionalProperties)
+            }
+
+            fun replaceAllAdditionalProperties(
+                additionalProperties: Map<String, Iterable<String>>
+            ) = apply { this.additionalProperties.replaceAll(additionalProperties) }
+
+            fun removeAdditionalProperties(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                additionalProperties.removeAll(keys)
+            }
+
+            /**
+             * Returns an immutable instance of [Metadata].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             */
+            fun build(): Metadata = Metadata(additionalProperties.build())
+        }
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Metadata && additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy { Objects.hash(additionalProperties) }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() = "Metadata{additionalProperties=$additionalProperties}"
+    }
 
     /** The order in which resources are returned. Defaults to `desc`. */
     class Order @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
@@ -387,15 +524,26 @@ private constructor(
         return other is SessionListParams &&
             after == other.after &&
             agentId == other.agentId &&
+            fleetId == other.fleetId &&
             limit == other.limit &&
+            metadata == other.metadata &&
             order == other.order &&
             additionalHeaders == other.additionalHeaders &&
             additionalQueryParams == other.additionalQueryParams
     }
 
     override fun hashCode(): Int =
-        Objects.hash(after, agentId, limit, order, additionalHeaders, additionalQueryParams)
+        Objects.hash(
+            after,
+            agentId,
+            fleetId,
+            limit,
+            metadata,
+            order,
+            additionalHeaders,
+            additionalQueryParams,
+        )
 
     override fun toString() =
-        "SessionListParams{after=$after, agentId=$agentId, limit=$limit, order=$order, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "SessionListParams{after=$after, agentId=$agentId, fleetId=$fleetId, limit=$limit, metadata=$metadata, order=$order, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

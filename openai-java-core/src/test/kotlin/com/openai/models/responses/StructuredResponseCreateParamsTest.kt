@@ -58,10 +58,22 @@ internal class StructuredResponseCreateParamsTest {
         private val RESPONSES_ONLY_MODEL = ResponsesModel.ResponsesOnlyModel.O1_PRO
         private val PARAMS_INPUT = ResponseCreateParams.Input.ofText(STRING)
 
+        private val BACKGROUND_OPTIONS =
+            ResponseCreateParams.BackgroundOptions.builder()
+                .completionWindow(ResponseCreateParams.BackgroundOptions.CompletionWindow._2H)
+                .continuationId(STRING)
+                .build()
+        private val IMAGE =
+            ResponseCreateParams.Image.builder()
+                .contextCompression(ResponseCreateParams.Image.ContextCompression.ENABLED)
+                .build()
+
         private val INCLUDABLE = ResponseIncludable.of(STRING)
         private val METADATA = ResponseCreateParams.Metadata.builder().build()
         private val MODERATION = ResponseCreateParams.Moderation.builder().model(STRING).build()
         private val SERVICE_TIER = ResponseCreateParams.ServiceTier.AUTO
+        private val STORAGE_ROUTING =
+            ResponseCreateParams.StorageRouting.builder().routingKey(STRING).build()
         private val REASONING = Reasoning.builder().build()
         private val PROMPT = ResponsePrompt.builder().id("test-prompt-id").build()
         private val PROMPT_CACHE_OPTIONS = ResponseCreateParams.PromptCacheOptions.builder().build()
@@ -97,6 +109,7 @@ internal class StructuredResponseCreateParamsTest {
                 .type(WebSearchPreviewTool.Type.WEB_SEARCH_PREVIEW)
                 .build()
         private val COMPUTER_TOOL = ComputerTool.builder().build()
+        private val CLOCK_TOOL = ClockTool.builder().build()
         private val COMPUTER_USE_PREVIEW_TOOL =
             ComputerUsePreviewTool.builder()
                 .displayWidth(LONG)
@@ -135,6 +148,7 @@ internal class StructuredResponseCreateParamsTest {
                 DelegationWriteTestCase("input", PARAMS_INPUT),
                 DelegationWriteTestCase("input", JSON_FIELD),
                 DelegationWriteTestCase("input", STRING),
+                DelegationWriteTestCase("inputOfMediaInputItemList", LIST),
                 DelegationWriteTestCase("inputOfResponse", LIST),
                 DelegationWriteTestCase(
                     "accessPrograms",
@@ -152,6 +166,8 @@ internal class StructuredResponseCreateParamsTest {
                 DelegationWriteTestCase("background", BOOLEAN),
                 DelegationWriteTestCase("background", OPTIONAL),
                 DelegationWriteTestCase("background", JSON_FIELD),
+                DelegationWriteTestCase("backgroundOptions", BACKGROUND_OPTIONS),
+                DelegationWriteTestCase("backgroundOptions", JsonField.of(BACKGROUND_OPTIONS)),
                 DelegationWriteTestCase("contextManagement", LIST),
                 DelegationWriteTestCase("contextManagement", OPTIONAL),
                 DelegationWriteTestCase("contextManagement", JSON_FIELD),
@@ -161,6 +177,8 @@ internal class StructuredResponseCreateParamsTest {
                 DelegationWriteTestCase("conversation", JSON_FIELD),
                 DelegationWriteTestCase("conversation", STRING),
                 DelegationWriteTestCase("conversation", RESPONSE_CONVERSATION_PARAM),
+                DelegationWriteTestCase("image", IMAGE),
+                DelegationWriteTestCase("image", JsonField.of(IMAGE)),
                 DelegationWriteTestCase("include", LIST),
                 DelegationWriteTestCase("include", OPTIONAL),
                 DelegationWriteTestCase("include", JSON_FIELD),
@@ -209,6 +227,9 @@ internal class StructuredResponseCreateParamsTest {
                 DelegationWriteTestCase("serviceTier", SERVICE_TIER),
                 DelegationWriteTestCase("serviceTier", OPTIONAL),
                 DelegationWriteTestCase("serviceTier", JSON_FIELD),
+                DelegationWriteTestCase("storageRouting", STORAGE_ROUTING),
+                DelegationWriteTestCase("storageRouting", Optional.of(STORAGE_ROUTING)),
+                DelegationWriteTestCase("storageRouting", JsonField.of(STORAGE_ROUTING)),
                 DelegationWriteTestCase("store", NULLABLE_BOOLEAN),
                 DelegationWriteTestCase("store", BOOLEAN),
                 DelegationWriteTestCase("store", OPTIONAL),
@@ -242,11 +263,19 @@ internal class StructuredResponseCreateParamsTest {
                 DelegationWriteTestCase("addTool", FILE_SEARCH_TOOL),
                 DelegationWriteTestCase("addFileSearchTool", LIST),
                 DelegationWriteTestCase("addTool", COMPUTER_TOOL),
+                DelegationWriteTestCase("addTool", CLOCK_TOOL),
                 DelegationWriteTestCase("addTool", WEB_SEARCH_TOOL),
                 DelegationWriteTestCase("addTool", WEB_SEARCH_PREVIEW_TOOL),
                 DelegationWriteTestCase("addTool", APPLY_PATCH_TOOL),
                 DelegationWriteTestCase("addTool", COMPUTER_USE_PREVIEW_TOOL),
                 DelegationWriteTestCase("addTool", MCP_TOOL),
+                DelegationWriteTestCase(
+                    "addTool",
+                    ResponseVideoReadTool.builder()
+                        .execution(ResponseVideoReadTool.Execution.CLIENT)
+                        .build(),
+                ),
+                DelegationWriteTestCase("addVideoReadTool", ResponseVideoReadTool.Execution.CLIENT),
                 DelegationWriteTestCase("addMcpTool", STRING),
                 DelegationWriteTestCase("addTool", CODE_INTERPRETER_TOOL),
                 DelegationWriteTestCase("addCodeInterpreterTool", CODE_INTERPRETER_CONTAINER),

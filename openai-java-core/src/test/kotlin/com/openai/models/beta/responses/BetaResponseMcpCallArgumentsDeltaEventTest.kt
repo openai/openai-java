@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseMcpCallArgumentsDeltaEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseMcpCallArgumentsDeltaEvent =
             BetaResponseMcpCallArgumentsDeltaEvent.builder()
                 .delta("delta")
@@ -24,33 +24,18 @@ internal class BetaResponseMcpCallArgumentsDeltaEventTest {
                 )
                 .build()
 
-        assertThat(betaResponseMcpCallArgumentsDeltaEvent.delta()).isEqualTo("delta")
-        assertThat(betaResponseMcpCallArgumentsDeltaEvent.itemId()).isEqualTo("item_id")
-        assertThat(betaResponseMcpCallArgumentsDeltaEvent.outputIndex()).isEqualTo(0L)
-        assertThat(betaResponseMcpCallArgumentsDeltaEvent.sequenceNumber()).isEqualTo(0L)
+        assertThat(betaResponseMcpCallArgumentsDeltaEvent.delta()).contains("delta")
+        assertThat(betaResponseMcpCallArgumentsDeltaEvent.itemId()).contains("item_id")
+        assertThat(betaResponseMcpCallArgumentsDeltaEvent.outputIndex()).contains(0L)
+        assertThat(betaResponseMcpCallArgumentsDeltaEvent.sequenceNumber()).contains(0L)
         assertThat(betaResponseMcpCallArgumentsDeltaEvent.agent())
             .contains(
                 BetaResponseMcpCallArgumentsDeltaEvent.Agent.builder()
                     .agentName("agent_name")
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseMcpCallArgumentsDeltaEvent =
-            BetaResponseMcpCallArgumentsDeltaEvent.builder()
-                .delta("delta")
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .agent(
-                    BetaResponseMcpCallArgumentsDeltaEvent.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .build()
 
         val roundtrippedBetaResponseMcpCallArgumentsDeltaEvent =
             jsonMapper.readValue(

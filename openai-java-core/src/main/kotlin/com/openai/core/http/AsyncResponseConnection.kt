@@ -6,7 +6,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode
 import com.openai.azure.AzureUrlCategory
 import com.openai.core.ClientOptions
 import com.openai.core.RequestOptions
-import com.openai.core.prepare
 import com.openai.models.responses.Response
 import com.openai.models.responses.ResponsesClientEvent
 import com.openai.models.responses.ResponsesServerEvent
@@ -138,18 +137,11 @@ private constructor(
             }
             clientOptions.requireWebSocketTransport()
             val request =
-                HttpRequest.builder()
-                    .method(HttpMethod.GET)
-                    .baseUrl(clientOptions.baseUrl())
-                    .pathSegments(
-                        com.openai.models.responses.ResponseWebSocketBinding.create().pathSegments
-                    )
-                    .build()
-                    .prepare(
-                        clientOptions,
-                        options,
-                        com.openai.models.responses.ResponseWebSocketBinding.create().security,
-                    )
+                WebSocketConnections.request(
+                    com.openai.models.responses.ResponseWebSocketBinding.create(),
+                    clientOptions,
+                    options,
+                )
             val opening =
                 clientOptions.connectWebSocket(
                     request,
@@ -399,8 +391,18 @@ private constructor(
         var detached: Detached? = null
         try {
             val raw = clientOptions.jsonMapper.valueToTree<ObjectNode>(event)
-            if (id != null && raw.path("type").asText() == "response.create") {
-                raw.put("stream_id", id)
+            if (id != null) {
+                when (raw.path("type").asText()) {
+                    "response.create" -> raw.put("stream_id", id)
+                    "content_part_buffer.create",
+                    "content_part_buffer.append",
+                    "content_part_buffer.delete" -> {
+                        require(!raw.has("stream_id") || raw.path("stream_id").asText() == id) {
+                            "The buffer command stream_id does not match its lane"
+                        }
+                        raw.put("stream_id", id)
+                    }
+                }
             }
             val text = clientOptions.jsonMapper.writeValueAsString(raw)
             require(utf8Size(text) <= maxMessageBytes) {
@@ -577,9 +579,10 @@ private constructor(
                                     val response =
                                         when (type) {
                                             "response.completed" ->
-                                                event.asResponseCompleted().response()
-                                            "response.failed" -> event.asResponseFailed().response()
-                                            else -> event.asResponseIncomplete().response()
+                                                event.asResponseCompleted().responseOrThrow()
+                                            "response.failed" ->
+                                                event.asResponseFailed().responseOrThrow()
+                                            else -> event.asResponseIncomplete().responseOrThrow()
                                         }
                                     result.complete(response)
                                 }

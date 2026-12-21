@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaInlineSkillTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaInlineSkill =
             BetaInlineSkill.builder()
                 .description("description")
@@ -18,21 +18,12 @@ internal class BetaInlineSkillTest {
                 .source(BetaInlineSkillSource.builder().data("x").build())
                 .build()
 
-        assertThat(betaInlineSkill.description()).isEqualTo("description")
-        assertThat(betaInlineSkill.name()).isEqualTo("name")
+        assertThat(betaInlineSkill.description()).contains("description")
+        assertThat(betaInlineSkill.name()).contains("name")
         assertThat(betaInlineSkill.source())
-            .isEqualTo(BetaInlineSkillSource.builder().data("x").build())
-    }
+            .contains(BetaInlineSkillSource.builder().data("x").build())
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaInlineSkill =
-            BetaInlineSkill.builder()
-                .description("description")
-                .name("name")
-                .source(BetaInlineSkillSource.builder().data("x").build())
-                .build()
 
         val roundtrippedBetaInlineSkill =
             jsonMapper.readValue(

@@ -15,9 +15,14 @@ internal class ImageEditParamsTest {
             .image("Example data".byteInputStream())
             .prompt("A cute baby sea otter wearing a beret")
             .background(ImageEditParams.Background.TRANSPARENT)
+            .complexity(ImageEditParams.Complexity.LOW)
+            .frameCount(2L)
+            .frameDurationMs(20L)
             .inputFidelity(ImageEditParams.InputFidelity.HIGH)
+            .markup("Example data".byteInputStream())
             .mask("Example data".byteInputStream())
-            .model(ImageModel.GPT_IMAGE_1_5)
+            .model(ImageModel.GPT_IMAGE_2_6_FLARE)
+            .moderation(ImageEditParams.Moderation.AUTO)
             .n(1L)
             .outputCompression(100L)
             .outputFormat(ImageEditParams.OutputFormat.PNG)
@@ -26,6 +31,16 @@ internal class ImageEditParamsTest {
             .responseFormat(ImageEditParams.ResponseFormat.URL)
             .safetyIdentifier("user-1234")
             .size(ImageEditParams.Size._1024X1024)
+            .svg(
+                ImageEditParams.Svg.builder()
+                    .model("x")
+                    .reasoning(
+                        ImageEditParams.Svg.Reasoning.builder()
+                            .effort(ImageEditParams.Svg.Reasoning.ReasoningEffortEnum.NONE)
+                            .build()
+                    )
+                    .build()
+            )
             .user("user-1234")
             .build()
     }
@@ -37,9 +52,14 @@ internal class ImageEditParamsTest {
                 .image("Example data".byteInputStream())
                 .prompt("A cute baby sea otter wearing a beret")
                 .background(ImageEditParams.Background.TRANSPARENT)
+                .complexity(ImageEditParams.Complexity.LOW)
+                .frameCount(2L)
+                .frameDurationMs(20L)
                 .inputFidelity(ImageEditParams.InputFidelity.HIGH)
+                .markup("Example data".byteInputStream())
                 .mask("Example data".byteInputStream())
-                .model(ImageModel.GPT_IMAGE_1_5)
+                .model(ImageModel.GPT_IMAGE_2_6_FLARE)
+                .moderation(ImageEditParams.Moderation.AUTO)
                 .n(1L)
                 .outputCompression(100L)
                 .outputFormat(ImageEditParams.OutputFormat.PNG)
@@ -48,6 +68,16 @@ internal class ImageEditParamsTest {
                 .responseFormat(ImageEditParams.ResponseFormat.URL)
                 .safetyIdentifier("user-1234")
                 .size(ImageEditParams.Size._1024X1024)
+                .svg(
+                    ImageEditParams.Svg.builder()
+                        .model("x")
+                        .reasoning(
+                            ImageEditParams.Svg.Reasoning.builder()
+                                .effort(ImageEditParams.Svg.Reasoning.ReasoningEffortEnum.NONE)
+                                .build()
+                        )
+                        .build()
+                )
                 .user("user-1234")
                 .build()
 
@@ -74,9 +104,14 @@ internal class ImageEditParamsTest {
                                 .build(),
                         "prompt" to MultipartField.of("A cute baby sea otter wearing a beret"),
                         "background" to MultipartField.of(ImageEditParams.Background.TRANSPARENT),
+                        "complexity" to MultipartField.of(ImageEditParams.Complexity.LOW),
+                        "frame_count" to MultipartField.of(2L),
+                        "frame_duration_ms" to MultipartField.of(20L),
                         "input_fidelity" to MultipartField.of(ImageEditParams.InputFidelity.HIGH),
+                        "markup" to MultipartField.of("Example data".byteInputStream()),
                         "mask" to MultipartField.of("Example data".byteInputStream()),
-                        "model" to MultipartField.of(ImageModel.GPT_IMAGE_1_5),
+                        "model" to MultipartField.of(ImageModel.GPT_IMAGE_2_6_FLARE),
+                        "moderation" to MultipartField.of(ImageEditParams.Moderation.AUTO),
                         "n" to MultipartField.of(1L),
                         "output_compression" to MultipartField.of(100L),
                         "output_format" to MultipartField.of(ImageEditParams.OutputFormat.PNG),
@@ -85,6 +120,20 @@ internal class ImageEditParamsTest {
                         "response_format" to MultipartField.of(ImageEditParams.ResponseFormat.URL),
                         "safety_identifier" to MultipartField.of("user-1234"),
                         "size" to MultipartField.of(ImageEditParams.Size._1024X1024),
+                        "svg" to
+                            MultipartField.of(
+                                ImageEditParams.Svg.builder()
+                                    .model("x")
+                                    .reasoning(
+                                        ImageEditParams.Svg.Reasoning.builder()
+                                            .effort(
+                                                ImageEditParams.Svg.Reasoning.ReasoningEffortEnum
+                                                    .NONE
+                                            )
+                                            .build()
+                                    )
+                                    .build()
+                            ),
                         "user" to MultipartField.of("user-1234"),
                     )
                     .mapValues { (_, field) ->

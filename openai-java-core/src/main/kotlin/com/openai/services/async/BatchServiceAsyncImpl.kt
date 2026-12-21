@@ -46,28 +46,36 @@ class BatchServiceAsyncImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): CompletableFuture<Batch> =
         // post /batches
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: BatchRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Batch> =
         // get /batches/{batch_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: BatchListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BatchListPageAsync> =
         // get /batches
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun cancel(
         params: BatchCancelParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Batch> =
         // post /batches/{batch_id}/cancel
-        withRawResponse().cancel(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().cancel(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         BatchServiceAsync.WithRawResponse {
@@ -82,9 +90,16 @@ class BatchServiceAsyncImpl internal constructor(private val clientOptions: Clie
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
 
-        private val createHandler: Handler<Batch> = jsonHandler<Batch>(clientOptions.jsonMapper)
+        private val createHandler: Handler<Batch> =
+            jsonHandler(clientOptions.jsonMapper, Batch::class.javaObjectType)
 
         override fun create(
+            params: BatchCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Batch>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: BatchCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Batch>> {
@@ -116,9 +131,16 @@ class BatchServiceAsyncImpl internal constructor(private val clientOptions: Clie
                 }
         }
 
-        private val retrieveHandler: Handler<Batch> = jsonHandler<Batch>(clientOptions.jsonMapper)
+        private val retrieveHandler: Handler<Batch> =
+            jsonHandler(clientOptions.jsonMapper, Batch::class.javaObjectType)
 
         override fun retrieve(
+            params: BatchRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Batch>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: BatchRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Batch>> {
@@ -153,9 +175,15 @@ class BatchServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val listHandler: Handler<BatchListPageResponse> =
-            jsonHandler<BatchListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, BatchListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: BatchListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<BatchListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: BatchListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<BatchListPageAsync>> {
@@ -194,9 +222,16 @@ class BatchServiceAsyncImpl internal constructor(private val clientOptions: Clie
                 }
         }
 
-        private val cancelHandler: Handler<Batch> = jsonHandler<Batch>(clientOptions.jsonMapper)
+        private val cancelHandler: Handler<Batch> =
+            jsonHandler(clientOptions.jsonMapper, Batch::class.javaObjectType)
 
         override fun cancel(
+            params: BatchCancelParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Batch>> =
+            requestOptions.observeCallAsync(clientOptions) { cancelRaw(params, it) }
+
+        private fun cancelRaw(
             params: BatchCancelParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Batch>> {

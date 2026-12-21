@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ProjectHostedToolPermissionsTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val projectHostedToolPermissions =
             ProjectHostedToolPermissions.builder()
                 .codeInterpreter(
@@ -25,32 +25,17 @@ internal class ProjectHostedToolPermissionsTest {
                 .build()
 
         assertThat(projectHostedToolPermissions.codeInterpreter())
-            .isEqualTo(ProjectHostedToolPermissions.CodeInterpreter.builder().enabled(true).build())
+            .contains(ProjectHostedToolPermissions.CodeInterpreter.builder().enabled(true).build())
         assertThat(projectHostedToolPermissions.fileSearch())
-            .isEqualTo(ProjectHostedToolPermissions.FileSearch.builder().enabled(true).build())
+            .contains(ProjectHostedToolPermissions.FileSearch.builder().enabled(true).build())
         assertThat(projectHostedToolPermissions.imageGeneration())
-            .isEqualTo(ProjectHostedToolPermissions.ImageGeneration.builder().enabled(true).build())
+            .contains(ProjectHostedToolPermissions.ImageGeneration.builder().enabled(true).build())
         assertThat(projectHostedToolPermissions.mcp())
-            .isEqualTo(ProjectHostedToolPermissions.Mcp.builder().enabled(true).build())
+            .contains(ProjectHostedToolPermissions.Mcp.builder().enabled(true).build())
         assertThat(projectHostedToolPermissions.webSearch())
-            .isEqualTo(ProjectHostedToolPermissions.WebSearch.builder().enabled(true).build())
-    }
+            .contains(ProjectHostedToolPermissions.WebSearch.builder().enabled(true).build())
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val projectHostedToolPermissions =
-            ProjectHostedToolPermissions.builder()
-                .codeInterpreter(
-                    ProjectHostedToolPermissions.CodeInterpreter.builder().enabled(true).build()
-                )
-                .fileSearch(ProjectHostedToolPermissions.FileSearch.builder().enabled(true).build())
-                .imageGeneration(
-                    ProjectHostedToolPermissions.ImageGeneration.builder().enabled(true).build()
-                )
-                .mcp(ProjectHostedToolPermissions.Mcp.builder().enabled(true).build())
-                .webSearch(ProjectHostedToolPermissions.WebSearch.builder().enabled(true).build())
-                .build()
 
         val roundtrippedProjectHostedToolPermissions =
             jsonMapper.readValue(

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class InputAudioBufferSpeechStartedEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val inputAudioBufferSpeechStartedEvent =
             InputAudioBufferSpeechStartedEvent.builder()
                 .audioStartMs(0L)
@@ -18,20 +18,11 @@ internal class InputAudioBufferSpeechStartedEventTest {
                 .itemId("item_id")
                 .build()
 
-        assertThat(inputAudioBufferSpeechStartedEvent.audioStartMs()).isEqualTo(0L)
-        assertThat(inputAudioBufferSpeechStartedEvent.eventId()).isEqualTo("event_id")
-        assertThat(inputAudioBufferSpeechStartedEvent.itemId()).isEqualTo("item_id")
-    }
+        assertThat(inputAudioBufferSpeechStartedEvent.audioStartMs()).contains(0L)
+        assertThat(inputAudioBufferSpeechStartedEvent.eventId()).contains("event_id")
+        assertThat(inputAudioBufferSpeechStartedEvent.itemId()).contains("item_id")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val inputAudioBufferSpeechStartedEvent =
-            InputAudioBufferSpeechStartedEvent.builder()
-                .audioStartMs(0L)
-                .eventId("event_id")
-                .itemId("item_id")
-                .build()
 
         val roundtrippedInputAudioBufferSpeechStartedEvent =
             jsonMapper.readValue(

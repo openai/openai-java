@@ -36,12 +36,15 @@ class CheckpointServiceAsyncImpl internal constructor(private val clientOptions:
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): CheckpointServiceAsync =
         CheckpointServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
+    @Deprecated("deprecated")
     override fun list(
         params: CheckpointListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<CheckpointListPageAsync> =
         // get /fine_tuning/jobs/{fine_tuning_job_id}/checkpoints
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         CheckpointServiceAsync.WithRawResponse {
@@ -57,9 +60,16 @@ class CheckpointServiceAsyncImpl internal constructor(private val clientOptions:
             )
 
         private val listHandler: Handler<CheckpointListPageResponse> =
-            jsonHandler<CheckpointListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, CheckpointListPageResponse::class.javaObjectType)
 
+        @Deprecated("deprecated")
         override fun list(
+            params: CheckpointListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<CheckpointListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: CheckpointListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<CheckpointListPageAsync>> {

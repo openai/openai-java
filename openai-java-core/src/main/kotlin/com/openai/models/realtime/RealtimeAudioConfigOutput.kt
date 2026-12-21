@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -22,6 +21,7 @@ import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.allMaxBy
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -48,12 +48,16 @@ private constructor(
     ) : this(format, speed, voice, mutableMapOf())
 
     /**
-     * The format of the output audio.
+     * The format of the output audio. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun format(): Optional<RealtimeAudioFormats> = format.getOptional("format")
+    fun format(): java.util.Optional<RealtimeAudioFormats> = format.getOptional("format")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun formatOrThrow(): RealtimeAudioFormats = format.getRequired("format")
 
     /**
      * The speed of the model's spoken response as a multiple of the original speed. 1.0 is the
@@ -61,12 +65,17 @@ private constructor(
      * changed in between model turns, not while a response is in progress.
      *
      * This parameter is a post-processing adjustment to the audio after it is generated, it's also
-     * possible to prompt the model to speak faster or slower.
+     * possible to prompt the model to speak faster or slower. Returns empty if the JSON property is
+     * missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun speed(): Optional<Double> = speed.getOptional("speed")
+    fun speed(): java.util.Optional<Double> = speed.getOptional("speed")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun speedOrThrow(): Double = speed.getRequired("speed")
 
     /**
      * The voice the model uses to respond. Supported built-in voices are `alloy`, `ash`, `ballad`,
@@ -74,12 +83,17 @@ private constructor(
      * custom voice object with an `id`, for example `{ "id": "voice_1234" }`. Voice cannot be
      * changed during the session once the model has responded with audio at least once. Custom
      * voices must be created from audio samples. Voices created from text prompts are supported
-     * only in Live. We recommend `marin` and `cedar` for best quality.
+     * only in Live. We recommend `marin` and `cedar` for best quality. Returns empty if the JSON
+     * property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun voice(): Optional<Voice> = voice.getOptional("voice")
+    fun voice(): java.util.Optional<Voice> = voice.getOptional("voice")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun voiceOrThrow(): Voice = voice.getRequired("voice")
 
     /**
      * Returns the raw JSON value of [format].
@@ -107,10 +121,29 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "format" to this.format,
+            "speed" to this.speed,
+            "voice" to this.voice,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -368,19 +401,12 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitString(string: String) {}
-
-                    override fun visitUnionMember1(unionMember1: UnionMember1) {
-                        unionMember1.validate()
-                    }
-
-                    override fun visitId(id: Id) {
-                        id.validate()
-                    }
-                }
-            )
+            when {
+                string != null -> {}
+                unionMember1 != null -> unionMember1.validate()
+                id != null -> id.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Voice")
+            }
             validated = true
         }
 
@@ -400,18 +426,12 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitString(string: String) = 1
-
-                    override fun visitUnionMember1(unionMember1: UnionMember1) =
-                        unionMember1.validity()
-
-                    override fun visitId(id: Id) = id.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                string != null -> 1
+                unionMember1 != null -> unionMember1.validity()
+                id != null -> id.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -421,10 +441,13 @@ private constructor(
             return other is Voice &&
                 string == other.string &&
                 unionMember1 == other.unionMember1 &&
-                id == other.id
+                id == other.id &&
+                (string != null || unionMember1 != null || id != null || _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(string, unionMember1, id)
+        override fun hashCode(): Int =
+            if (string == null && unionMember1 == null && id == null) Objects.hash(_json)
+            else Objects.hash(string, unionMember1, id)
 
         override fun toString(): String =
             when {
@@ -449,12 +472,13 @@ private constructor(
         /** An interface that defines how to map each variant of [Voice] to a value of type [T]. */
         interface Visitor<out T> {
 
-            fun visitString(string: String): T
+            fun visitString(string: String): T = unknown(JsonValue.from(string))
 
-            fun visitUnionMember1(unionMember1: UnionMember1): T
+            fun visitUnionMember1(unionMember1: UnionMember1): T =
+                unknown(JsonValue.from(unionMember1))
 
             /** Custom voice reference. */
-            fun visitId(id: Id): T
+            fun visitId(id: Id): T = unknown(JsonValue.from(id))
 
             /**
              * Maps an unknown variant of [Voice] to a value of type [T].
@@ -463,6 +487,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -478,13 +504,13 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<UnionMember1>())?.let {
+                            tryDeserialize(node, UnionMember1::class.javaObjectType)?.let {
                                 Voice(unionMember1 = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<Id>())?.let {
+                            tryDeserialize(node, Id::class.javaObjectType)?.let {
                                 Voice(id = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                            tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Voice(string = it, _json = json)
                             },
                         )
@@ -724,13 +750,18 @@ private constructor(
             ) : this(id, mutableMapOf())
 
             /**
-             * The custom voice ID, e.g. `voice_1234`.
+             * The custom voice ID, e.g. `voice_1234`. The schema requires this property. Returns
+             * empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun id(): String = id.getRequired("id")
+            fun id(): java.util.Optional<String> = id.getOptional("id")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun idOrThrow(): String = id.getRequired("id")
 
             /**
              * Returns the raw JSON value of [id].
@@ -744,10 +775,24 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(additionalProperties, "id" to this.id)
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -842,7 +887,7 @@ private constructor(
                     return@apply
                 }
 
-                id()
+                idOrThrow()
                 validated = true
             }
 

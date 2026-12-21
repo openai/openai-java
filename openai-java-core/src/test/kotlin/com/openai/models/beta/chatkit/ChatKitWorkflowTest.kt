@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class ChatKitWorkflowTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val chatkitWorkflow =
             ChatKitWorkflow.builder()
                 .id("id")
@@ -24,7 +24,7 @@ internal class ChatKitWorkflowTest {
                 .version("version")
                 .build()
 
-        assertThat(chatkitWorkflow.id()).isEqualTo("id")
+        assertThat(chatkitWorkflow.id()).contains("id")
         assertThat(chatkitWorkflow.stateVariables())
             .contains(
                 ChatKitWorkflow.StateVariables.builder()
@@ -32,24 +32,10 @@ internal class ChatKitWorkflowTest {
                     .build()
             )
         assertThat(chatkitWorkflow.tracing())
-            .isEqualTo(ChatKitWorkflow.Tracing.builder().enabled(true).build())
+            .contains(ChatKitWorkflow.Tracing.builder().enabled(true).build())
         assertThat(chatkitWorkflow.version()).contains("version")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val chatkitWorkflow =
-            ChatKitWorkflow.builder()
-                .id("id")
-                .stateVariables(
-                    ChatKitWorkflow.StateVariables.builder()
-                        .putAdditionalProperty("foo", JsonValue.from("string"))
-                        .build()
-                )
-                .tracing(ChatKitWorkflow.Tracing.builder().enabled(true).build())
-                .version("version")
-                .build()
 
         val roundtrippedChatKitWorkflow =
             jsonMapper.readValue(

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseShellCallCommandDeltaEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseShellCallCommandDeltaEvent =
             BetaResponseShellCallCommandDeltaEvent.builder()
                 .commandIndex(0L)
@@ -25,10 +25,10 @@ internal class BetaResponseShellCallCommandDeltaEventTest {
                 .obfuscation("obfuscation")
                 .build()
 
-        assertThat(betaResponseShellCallCommandDeltaEvent.commandIndex()).isEqualTo(0L)
-        assertThat(betaResponseShellCallCommandDeltaEvent.delta()).isEqualTo("delta")
-        assertThat(betaResponseShellCallCommandDeltaEvent.outputIndex()).isEqualTo(0L)
-        assertThat(betaResponseShellCallCommandDeltaEvent.sequenceNumber()).isEqualTo(0L)
+        assertThat(betaResponseShellCallCommandDeltaEvent.commandIndex()).contains(0L)
+        assertThat(betaResponseShellCallCommandDeltaEvent.delta()).contains("delta")
+        assertThat(betaResponseShellCallCommandDeltaEvent.outputIndex()).contains(0L)
+        assertThat(betaResponseShellCallCommandDeltaEvent.sequenceNumber()).contains(0L)
         assertThat(betaResponseShellCallCommandDeltaEvent.agent())
             .contains(
                 BetaResponseShellCallCommandDeltaEvent.Agent.builder()
@@ -36,24 +36,8 @@ internal class BetaResponseShellCallCommandDeltaEventTest {
                     .build()
             )
         assertThat(betaResponseShellCallCommandDeltaEvent.obfuscation()).contains("obfuscation")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseShellCallCommandDeltaEvent =
-            BetaResponseShellCallCommandDeltaEvent.builder()
-                .commandIndex(0L)
-                .delta("delta")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .agent(
-                    BetaResponseShellCallCommandDeltaEvent.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .obfuscation("obfuscation")
-                .build()
 
         val roundtrippedBetaResponseShellCallCommandDeltaEvent =
             jsonMapper.readValue(

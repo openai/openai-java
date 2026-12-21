@@ -35,16 +35,22 @@ class GraderServiceImpl internal constructor(private val clientOptions: ClientOp
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): GraderService =
         GraderServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
+    @Deprecated("deprecated")
     override fun run(params: GraderRunParams, requestOptions: RequestOptions): GraderRunResponse =
         // post /fine_tuning/alpha/graders/run
-        withRawResponse().run(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().run(params, requestOptions).parse()
+        }
 
+    @Deprecated("deprecated")
     override fun validate(
         params: GraderValidateParams,
         requestOptions: RequestOptions,
     ): GraderValidateResponse =
         // post /fine_tuning/alpha/graders/validate
-        withRawResponse().validate(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().validate(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         GraderService.WithRawResponse {
@@ -60,9 +66,16 @@ class GraderServiceImpl internal constructor(private val clientOptions: ClientOp
             )
 
         private val runHandler: Handler<GraderRunResponse> =
-            jsonHandler<GraderRunResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, GraderRunResponse::class.javaObjectType)
 
+        @Deprecated("deprecated")
         override fun run(
+            params: GraderRunParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<GraderRunResponse> =
+            requestOptions.observeCall(clientOptions) { runRaw(params, it) }
+
+        private fun runRaw(
             params: GraderRunParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<GraderRunResponse> {
@@ -92,9 +105,16 @@ class GraderServiceImpl internal constructor(private val clientOptions: ClientOp
         }
 
         private val validateHandler: Handler<GraderValidateResponse> =
-            jsonHandler<GraderValidateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, GraderValidateResponse::class.javaObjectType)
 
+        @Deprecated("deprecated")
         override fun validate(
+            params: GraderValidateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<GraderValidateResponse> =
+            requestOptions.observeCall(clientOptions) { validateRaw(params, it) }
+
+        private fun validateRaw(
             params: GraderValidateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<GraderValidateResponse> {

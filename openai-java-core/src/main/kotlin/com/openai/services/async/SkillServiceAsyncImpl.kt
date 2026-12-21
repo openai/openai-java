@@ -61,35 +61,45 @@ class SkillServiceAsyncImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): CompletableFuture<Skill> =
         // post /skills
-        withRawResponse().create(params, requestOptions).mapMultipartResponse { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).mapMultipartResponse { it.parse() }
+        }
 
     override fun retrieve(
         params: SkillRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Skill> =
         // get /skills/{skill_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: SkillUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Skill> =
         // post /skills/{skill_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: SkillListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<SkillListPageAsync> =
         // get /skills
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: SkillDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<DeletedSkill> =
         // delete /skills/{skill_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SkillServiceAsync.WithRawResponse {
@@ -116,9 +126,16 @@ class SkillServiceAsyncImpl internal constructor(private val clientOptions: Clie
 
         override fun versions(): VersionServiceAsync.WithRawResponse = versions
 
-        private val createHandler: Handler<Skill> = jsonHandler<Skill>(clientOptions.jsonMapper)
+        private val createHandler: Handler<Skill> =
+            jsonHandler(clientOptions.jsonMapper, Skill::class.javaObjectType)
 
         override fun create(
+            params: SkillCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Skill>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: SkillCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Skill>> {
@@ -150,9 +167,16 @@ class SkillServiceAsyncImpl internal constructor(private val clientOptions: Clie
                 }
         }
 
-        private val retrieveHandler: Handler<Skill> = jsonHandler<Skill>(clientOptions.jsonMapper)
+        private val retrieveHandler: Handler<Skill> =
+            jsonHandler(clientOptions.jsonMapper, Skill::class.javaObjectType)
 
         override fun retrieve(
+            params: SkillRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Skill>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: SkillRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Skill>> {
@@ -186,9 +210,16 @@ class SkillServiceAsyncImpl internal constructor(private val clientOptions: Clie
                 }
         }
 
-        private val updateHandler: Handler<Skill> = jsonHandler<Skill>(clientOptions.jsonMapper)
+        private val updateHandler: Handler<Skill> =
+            jsonHandler(clientOptions.jsonMapper, Skill::class.javaObjectType)
 
         override fun update(
+            params: SkillUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Skill>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: SkillUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Skill>> {
@@ -224,9 +255,15 @@ class SkillServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val listHandler: Handler<SkillList> =
-            jsonHandler<SkillList>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SkillList::class.javaObjectType)
 
         override fun list(
+            params: SkillListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<SkillListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: SkillListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<SkillListPageAsync>> {
@@ -266,9 +303,15 @@ class SkillServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val deleteHandler: Handler<DeletedSkill> =
-            jsonHandler<DeletedSkill>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, DeletedSkill::class.javaObjectType)
 
         override fun delete(
+            params: SkillDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<DeletedSkill>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: SkillDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<DeletedSkill>> {

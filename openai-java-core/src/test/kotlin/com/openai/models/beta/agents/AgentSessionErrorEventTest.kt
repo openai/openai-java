@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class AgentSessionErrorEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val agentSessionErrorEvent =
             AgentSessionErrorEvent.builder()
                 .error(
@@ -23,10 +23,11 @@ internal class AgentSessionErrorEventTest {
                 )
                 .eventId("event_id")
                 .sessionId("session_id")
+                .obfuscation("obfuscation")
                 .build()
 
         assertThat(agentSessionErrorEvent.error())
-            .isEqualTo(
+            .contains(
                 SessionError.builder()
                     .code("code")
                     .message("message")
@@ -34,26 +35,11 @@ internal class AgentSessionErrorEventTest {
                     .type("type")
                     .build()
             )
-        assertThat(agentSessionErrorEvent.eventId()).isEqualTo("event_id")
-        assertThat(agentSessionErrorEvent.sessionId()).isEqualTo("session_id")
-    }
+        assertThat(agentSessionErrorEvent.eventId()).contains("event_id")
+        assertThat(agentSessionErrorEvent.sessionId()).contains("session_id")
+        assertThat(agentSessionErrorEvent.obfuscation()).contains("obfuscation")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val agentSessionErrorEvent =
-            AgentSessionErrorEvent.builder()
-                .error(
-                    SessionError.builder()
-                        .code("code")
-                        .message("message")
-                        .param("param")
-                        .type("type")
-                        .build()
-                )
-                .eventId("event_id")
-                .sessionId("session_id")
-                .build()
 
         val roundtrippedAgentSessionErrorEvent =
             jsonMapper.readValue(

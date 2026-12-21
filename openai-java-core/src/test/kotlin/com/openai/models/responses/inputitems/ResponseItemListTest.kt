@@ -4,16 +4,18 @@ package com.openai.models.responses.inputitems
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import com.openai.models.PromptCacheBreakpointTtl
 import com.openai.models.responses.ResponseInputMessageItem
 import com.openai.models.responses.ResponseInputText
 import com.openai.models.responses.ResponseItem
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class ResponseItemListTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseItemList =
             ResponseItemList.builder()
                 .addData(
@@ -23,7 +25,9 @@ internal class ResponseItemListTest {
                             ResponseInputText.builder()
                                 .text("text")
                                 .promptCacheBreakpoint(
-                                    ResponseInputText.PromptCacheBreakpoint.builder().build()
+                                    ResponseInputText.PromptCacheBreakpoint.builder()
+                                        .ttl(PromptCacheBreakpointTtl._30M)
+                                        .build()
                                 )
                                 .build()
                         )
@@ -36,7 +40,7 @@ internal class ResponseItemListTest {
                 .lastId("last_id")
                 .build()
 
-        assertThat(responseItemList.data())
+        assertThat(responseItemList.data().getOrNull())
             .containsExactly(
                 ResponseItem.ofResponseInputMessageItem(
                     ResponseInputMessageItem.builder()
@@ -45,7 +49,9 @@ internal class ResponseItemListTest {
                             ResponseInputText.builder()
                                 .text("text")
                                 .promptCacheBreakpoint(
-                                    ResponseInputText.PromptCacheBreakpoint.builder().build()
+                                    ResponseInputText.PromptCacheBreakpoint.builder()
+                                        .ttl(PromptCacheBreakpointTtl._30M)
+                                        .build()
                                 )
                                 .build()
                         )
@@ -54,35 +60,11 @@ internal class ResponseItemListTest {
                         .build()
                 )
             )
-        assertThat(responseItemList.firstId()).isEqualTo("first_id")
-        assertThat(responseItemList.hasMore()).isEqualTo(true)
-        assertThat(responseItemList.lastId()).isEqualTo("last_id")
-    }
+        assertThat(responseItemList.firstId()).contains("first_id")
+        assertThat(responseItemList.hasMore()).contains(true)
+        assertThat(responseItemList.lastId()).contains("last_id")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseItemList =
-            ResponseItemList.builder()
-                .addData(
-                    ResponseInputMessageItem.builder()
-                        .id("id")
-                        .addContent(
-                            ResponseInputText.builder()
-                                .text("text")
-                                .promptCacheBreakpoint(
-                                    ResponseInputText.PromptCacheBreakpoint.builder().build()
-                                )
-                                .build()
-                        )
-                        .role(ResponseInputMessageItem.Role.USER)
-                        .status(ResponseInputMessageItem.Status.IN_PROGRESS)
-                        .build()
-                )
-                .firstId("first_id")
-                .hasMore(true)
-                .lastId("last_id")
-                .build()
 
         val roundtrippedResponseItemList =
             jsonMapper.readValue(

@@ -16,6 +16,7 @@ internal class ApiKeyCreateParamsTest {
             .expiresInSeconds(1L)
             .name("name")
             .addScope("string")
+            .spendLimit(ApiKeyCreateParams.SpendLimit.builder().thresholdAmount(1L).build())
             .build()
     }
 
@@ -42,6 +43,7 @@ internal class ApiKeyCreateParamsTest {
                 .expiresInSeconds(1L)
                 .name("name")
                 .addScope("string")
+                .spendLimit(ApiKeyCreateParams.SpendLimit.builder().thresholdAmount(1L).build())
                 .build()
 
         val body = params._body()
@@ -49,6 +51,8 @@ internal class ApiKeyCreateParamsTest {
         assertThat(body.expiresInSeconds()).contains(1L)
         assertThat(body.name()).contains("name")
         assertThat(body.scopes().getOrNull()).containsExactly("string")
+        assertThat(body.spendLimit())
+            .contains(ApiKeyCreateParams.SpendLimit.builder().thresholdAmount(1L).build())
     }
 
     @Test

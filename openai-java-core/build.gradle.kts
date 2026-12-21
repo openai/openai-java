@@ -1,8 +1,13 @@
+import com.openai.gradle.ClaimedCoreTestSourceSpec
+import com.openai.gradle.CoreDistribution
+import com.openai.gradle.DistributionSourceSpec
 import com.openai.gradle.CoreCompilationClaimedSourceSpec
 import com.openai.gradle.CoreCompilationDependencies
 import com.openai.gradle.CoreCompilationShards
 import com.openai.gradle.CoreCompilationStagingOutputSpec
+import com.openai.gradle.CoreTestCompilationLayout
 import com.openai.gradle.VerifyCoreCompilationArtifactTask
+import com.openai.gradle.VerifyCoreTestSourceSets
 import org.gradle.api.file.DuplicatesStrategy
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.tasks.Classpath
@@ -38,9 +43,11 @@ val mockitoAgent by configurations.creating {
 val coreCompilationShardProjects =
     CoreCompilationShards.projectNames.map { project(":$it") }
 val clientLayerClassesDirectory = layout.buildDirectory.dir("classes/kotlin/client-layer")
+val fullOnlyClassesDirectory = layout.buildDirectory.dir("classes/kotlin/full-only")
 val combinedClassesDirectory = layout.buildDirectory.dir("classes/kotlin/main")
 
 kotlin.sourceSets.named("main") {
+    kotlin.include(DistributionSourceSpec(CoreDistribution.FULL))
     kotlin.exclude(CoreCompilationClaimedSourceSpec())
 }
 
@@ -53,18 +60,32 @@ val compileCoreClientLayer = tasks.named<KotlinCompile>("compileKotlin") {
     )
 }
 
+val runtimeProject = project(":openai-java-runtime")
+val runtimeClasses = runtimeProject.layout.buildDirectory.dir("classes/kotlin/main")
+tasks.withType<KotlinCompile>().configureEach { friendPaths.from(runtimeClasses) }
+
 val coreCompilationShardOutputs =
     coreCompilationShardProjects.map {
         it.layout.buildDirectory.dir("classes/kotlin/main")
     }
 
-val assembleCoreClasses = tasks.register<Sync>("assembleCoreClasses") {
+val assembleFullOnlyClasses = tasks.register<Sync>("assembleFullOnlyClasses") {
     group = "build"
     description = "Assembles the client layer and internal shards into the core class directory."
     dependsOn(compileCoreClientLayer)
     dependsOn(coreCompilationShardProjects.map { "${it.path}:classes" })
     from(compileCoreClientLayer.flatMap { it.destinationDirectory })
     from(coreCompilationShardOutputs)
+    into(fullOnlyClassesDirectory)
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+}
+
+// Existing compatibility detectors inspect this directory directly. Keep the complete full
+// classpath here while publishing each class through exactly one artifact.
+val assembleCoreClasses = tasks.register<Sync>("assembleCoreClasses") {
+    from(assembleFullOnlyClasses)
+    dependsOn(":openai-java-runtime:classes")
+    from(runtimeClasses)
     into(combinedClassesDirectory)
     duplicatesStrategy = DuplicatesStrategy.FAIL
 }
@@ -74,35 +95,64 @@ val assembleCoreClasses = tasks.register<Sync>("assembleCoreClasses") {
 // outputs after compilation.
 val mainClassesDirectories =
     sourceSets.main.get().output.classesDirs as ConfigurableFileCollection
-mainClassesDirectories.setFrom(combinedClassesDirectory)
+mainClassesDirectories.setFrom(fullOnlyClassesDirectory)
 mainClassesDirectories.builtBy(assembleCoreClasses)
 tasks.named("classes") { dependsOn(assembleCoreClasses) }
 
-// These generated model tests do not use the shared fixtures needed by services and core tests.
-// Compile them independently, without moving generated sources or changing test discovery.
-val independentModelTests =
-    listOf(
-        "betaModelTest" to "com/openai/models/beta/**",
-        "adminModelTest" to "com/openai/models/admin/**",
-    )
+// Compile generated tests in balanced groups without changing their files or discovery.
+val originalCoreTestSources = kotlin.sourceSets.getByName("test").kotlin.files
+val testLayout = CoreTestCompilationLayout(originalCoreTestSources)
+val coreTestSourceSetNames = mutableListOf("test")
 val coreTestSourceSet = sourceSets.test.get()
 val coreTestClassesDirectories = coreTestSourceSet.output.classesDirs as ConfigurableFileCollection
-independentModelTests.forEach { (name, pattern) ->
-    val modelTests = sourceSets.create(name)
-    // Resolve exactly the dependencies/Java 17 attributes already used to compile core tests.
-    modelTests.compileClasspath = coreTestSourceSet.compileClasspath
+val coreTestCompileClasspath = coreTestSourceSet.compileClasspath
+kotlin.sourceSets.named("test") { kotlin.exclude(ClaimedCoreTestSourceSpec(testLayout.moved)) }
+
+fun registerTestCompilation(name: String, files: List<File>) = run {
+    val testSources = sourceSets.create(name)
+    coreTestSourceSetNames.add(name)
+    testSources.compileClasspath = coreTestCompileClasspath
     kotlin.sourceSets.named(name) {
         kotlin.setSrcDirs(listOf(layout.projectDirectory.dir("src/test/kotlin")))
-        kotlin.include(pattern)
+        // Includes must admit directories so Gradle can traverse to the selected files.
+        kotlin.include(ClaimedCoreTestSourceSpec(files.toSet(), includeDirectories = true))
     }
-    kotlin.sourceSets.named("test") { kotlin.exclude(pattern) }
-
-    val compileModelTests = tasks.named<KotlinCompile>(modelTests.getCompileTaskName("kotlin")) {
-        friendPaths.setFrom(sourceSets.main.map { it.output.classesDirs })
+    val compileTests = tasks.named<KotlinCompile>(testSources.getCompileTaskName("kotlin")) {
+        friendPaths.setFrom(sourceSets.main.map { it.output.classesDirs }, runtimeClasses)
     }
-    coreTestClassesDirectories.from(compileModelTests.flatMap { it.destinationDirectory })
-    tasks.named("testClasses") { dependsOn(modelTests.classesTaskName) }
+    coreTestClassesDirectories.from(compileTests.flatMap { it.destinationDirectory })
+    tasks.named("testClasses") { dependsOn(testSources.classesTaskName) }
+    testSources
 }
+
+// Compile the singleton server fixture once so every test group shares its process-wide lock.
+val serverFixture = registerTestCompilation("sharedFixtureTest", listOf(testLayout.fixture))
+testLayout.models.forEachIndexed { index, files -> registerTestCompilation("modelGroup${index}Test", files) }
+val serviceSourceSets = testLayout.services.mapIndexed { index, files ->
+    registerTestCompilation("serviceGroup${index}Test", files)
+}
+val fixtureConsumerSourceSets = serviceSourceSets + coreTestSourceSet
+fixtureConsumerSourceSets.forEach { testSources ->
+    testSources.compileClasspath += serverFixture.output
+    tasks.named<KotlinCompile>(testSources.getCompileTaskName("kotlin")) {
+        friendPaths.from(serverFixture.output.classesDirs)
+    }
+}
+
+val verifyCoreTestSourceSets = tasks.register<VerifyCoreTestSourceSets>("verifyCoreTestSourceSets") {
+    group = "verification"
+    originalSources.set(originalCoreTestSources.map { relativePath(it) })
+    fixtureConsumers.set(fixtureConsumerSourceSets.map { it.name })
+    fixtureClasses.set(serverFixture.output.classesDirs.files.map { it.absolutePath })
+    coreTestSourceSetNames.forEach { name ->
+        compileClasspaths.put(name, sourceSets.getByName(name).compileClasspath.files.map { it.absolutePath })
+    }
+    memberships.set(coreTestSourceSetNames.associateWith { name ->
+        kotlin.sourceSets.getByName(name).kotlin.files.map { relativePath(it) }
+    })
+}
+tasks.named("testClasses") { dependsOn(verifyCoreTestSourceSets) }
+tasks.withType<Test>().configureEach { dependsOn(verifyCoreTestSourceSets) }
 
 val coreJar = tasks.named<Jar>("jar") {
     // The Kotlin plugin captures compileKotlin's destination before it is relocated above. Publish
@@ -111,11 +161,14 @@ val coreJar = tasks.named<Jar>("jar") {
     duplicatesStrategy = DuplicatesStrategy.FAIL
 }
 
+sourceSets.main { resources.exclude("META-INF/proguard/**") }
+
 val coreSourcesJar = tasks.named<Jar>("sourcesJar") {
     duplicatesStrategy = DuplicatesStrategy.FAIL
     // Eclipse resolves sources from their package paths, without the Kotlin source-set prefix.
     filesMatching("**/*.kt") {
         path = path.removePrefix("main/")
+        if (CoreDistribution.owner(path) != CoreDistribution.FULL) exclude()
     }
 }
 
@@ -123,10 +176,13 @@ val verifyCoreCompilationArtifact =
     tasks.register<VerifyCoreCompilationArtifactTask>("verifyCoreCompilationArtifact") {
         group = "verification"
         description = "Verifies that the assembled core classes and sources are published once."
-        classesDirectory.set(combinedClassesDirectory)
-        sourceDirectory.set(layout.projectDirectory.dir("src/main/kotlin"))
-        binaryJar.set(coreJar.flatMap { it.archiveFile })
-        sourcesJar.set(coreSourcesJar.flatMap { it.archiveFile })
+        classesDirectories.from(fullOnlyClassesDirectory, runtimeClasses)
+        sourceDirectories.from(layout.projectDirectory.dir("src/main/kotlin"))
+        binaryJars.from(coreJar)
+        sourcesJars.from(coreSourcesJar)
+        sourceDirectories.from(runtimeProject.layout.projectDirectory.dir("src/main/kotlin"))
+        binaryJars.from(runtimeProject.tasks.named("jar"))
+        sourcesJars.from(runtimeProject.tasks.named("sourcesJar"))
         publicApiManifest.set(
             layout.projectDirectory.file(
                 "src/apiCompatibility/structured-output-public-api.txt"
@@ -137,10 +193,15 @@ val verifyCoreCompilationArtifact =
 
 tasks.named("check") { dependsOn(verifyCoreCompilationArtifact) }
 
-tasks.withType<AbstractDokkaLeafTask>().configureEach {
-    dokkaSourceSets.configureEach {
-        sourceRoots.from(layout.projectDirectory.dir("src/main/kotlin"))
+val fullDocumentationSources = tasks.register<Sync>("selectFullDocumentationSources") {
+    from(layout.projectDirectory.dir("src/main/kotlin")) {
+        include(DistributionSourceSpec(CoreDistribution.FULL))
     }
+    into(layout.buildDirectory.dir("docs/full-sources"))
+}
+tasks.withType<AbstractDokkaLeafTask>().configureEach {
+    dependsOn(fullDocumentationSources)
+    dokkaSourceSets.configureEach { sourceRoots.setFrom(fullDocumentationSources) }
 }
 
 // Runtime classpath for `testJacksonCompatibility`: the same dependencies as
@@ -163,7 +224,7 @@ configurations.testRuntimeClasspath.configure {
             requested.group == "com.fasterxml.jackson" ||
                 requested.group.startsWith("com.fasterxml.jackson.")
         ) {
-            useVersion(jacksonPublishedVersion)
+            useVersion(CoreCompilationDependencies.publishedJacksonModuleVersion(requested.name, jacksonPublishedVersion))
             because("tests must exercise the SDK's secure published Jackson release")
         }
     }
@@ -194,6 +255,7 @@ configurations.matching {
 }
 
 dependencies {
+    api(project(":openai-java-runtime"))
     coreCompilationShardProjects.forEach { compileOnly(it) }
 
     CoreCompilationDependencies.publishedApiDependencies(jacksonPublishedVersion).forEach { api(it) }
@@ -201,10 +263,13 @@ dependencies {
         implementation(it)
     }
 
+    compileOnly(CoreCompilationDependencies.SWAGGER_ANNOTATIONS)
+    testImplementation(CoreCompilationDependencies.SWAGGER_ANNOTATIONS)
     testImplementation(kotlin("test"))
     // Gradle 9 requires an explicit launcher; JUnit's BOM aligns it with the test engine.
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation(project(":openai-java-client-okhttp"))
+    testImplementation(libs.okhttp.mockwebserver)
     testImplementation(platform("com.fasterxml.jackson:jackson-bom:2.22.3"))
     testImplementation("org.assertj:assertj-core:3.27.7")
     testImplementation("org.junit.jupiter:junit-jupiter-api:5.9.3")
@@ -223,6 +288,8 @@ dependencies {
 // WireMock-specific tests exercise HTTP plumbing and the mock server rather than Jackson
 // compatibility, and WireMock 3 requires newer Jackson APIs.
 val testJacksonCompatibility by tasks.registering(Test::class) {
+    // The full compatibility suite needs more heap when reusing one JVM.
+    maxHeapSize = "2g"
     group = "verification"
     description = "Runs core and model tests against the older supported Jackson version."
     testClassesDirs = sourceSets.test.get().output.classesDirs
@@ -232,11 +299,13 @@ val testJacksonCompatibility by tasks.registering(Test::class) {
     exclude("**/services/**")
     exclude("**/RetryingHttpClientTest*")
     exclude("**/WireMockHandlebarsCompatibilityTest*")
+    exclude("**/VectorStoreHelpersTest*")
     systemProperty("junit.jupiter.execution.parallel.enabled", false)
     systemProperty("expected.jackson.version", jacksonCompatibilityVersion)
 }
 
 tasks.withType<Test>().configureEach {
+    systemProperty("expected.sdk.version", version.toString())
     jvmArgumentProviders.add(
         objects.newInstance<JavaAgentArgumentProvider>().apply {
             classpath.from(mockitoAgent)
@@ -245,7 +314,13 @@ tasks.withType<Test>().configureEach {
 }
 
 tasks.test {
+    // Model and serialization tests benefit from fewer young-generation collections.
+    maxHeapSize = "2g"
     systemProperty("expected.jackson.version", jacksonPublishedVersion)
+    systemProperty(
+        "expected.jackson.annotations.version",
+        CoreCompilationDependencies.publishedJacksonModuleVersion("jackson-annotations", jacksonPublishedVersion),
+    )
 }
 
 tasks.check { dependsOn(testJacksonCompatibility) }

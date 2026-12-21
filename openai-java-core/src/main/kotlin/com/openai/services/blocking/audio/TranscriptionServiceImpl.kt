@@ -45,14 +45,18 @@ class TranscriptionServiceImpl internal constructor(private val clientOptions: C
         requestOptions: RequestOptions,
     ): TranscriptionCreateResponse =
         // post /audio/transcriptions
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun createStreaming(
         params: TranscriptionCreateParams,
         requestOptions: RequestOptions,
     ): StreamResponse<TranscriptionStreamEvent> =
         // post /audio/transcriptions
-        withRawResponse().createStreaming(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().createStreaming(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         TranscriptionService.WithRawResponse {
@@ -70,6 +74,12 @@ class TranscriptionServiceImpl internal constructor(private val clientOptions: C
         private val createHandler = TranscriptionResponseHandler(clientOptions.jsonMapper)
 
         override fun create(
+            params: TranscriptionCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<TranscriptionCreateResponse> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: TranscriptionCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<TranscriptionCreateResponse> {
@@ -109,6 +119,12 @@ class TranscriptionServiceImpl internal constructor(private val clientOptions: C
         override fun createStreaming(
             params: TranscriptionCreateParams,
             requestOptions: RequestOptions,
+        ): HttpResponseFor<StreamResponse<TranscriptionStreamEvent>> =
+            requestOptions.observeCall(clientOptions) { createStreamingRaw(params, it) }
+
+        private fun createStreamingRaw(
+            params: TranscriptionCreateParams,
+            requestOptions: RequestOptions,
         ): HttpResponseFor<StreamResponse<TranscriptionStreamEvent>> {
             val request =
                 HttpRequest.builder()
@@ -135,7 +151,14 @@ class TranscriptionServiceImpl internal constructor(private val clientOptions: C
                     .let { createStreamingHandler.handle(it) }
                     .let { streamResponse ->
                         if (requestOptions.responseValidation!!) {
-                            streamResponse.map { it.validate() }
+                            val headers = response.headers()
+                            streamResponse.map {
+                                try {
+                                    it.validate()
+                                } catch (e: com.openai.errors.OpenAIInvalidDataException) {
+                                    throw e.withHeaders(headers)
+                                }
+                            }
                         } else {
                             streamResponse
                         }

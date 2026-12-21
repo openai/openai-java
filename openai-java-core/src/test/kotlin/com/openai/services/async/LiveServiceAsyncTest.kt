@@ -4,14 +4,17 @@ package com.openai.services.async
 
 import com.openai.TestServerExtension
 import com.openai.client.okhttp.OpenAIOkHttpClientAsync
+import com.openai.models.decisions.DecisionChoiceOption
 import com.openai.models.live.BuiltInVoice
 import com.openai.models.live.ClientConfig
 import com.openai.models.live.ClientDelegation
 import com.openai.models.live.DataChannelConfig
+import com.openai.models.live.DecisionQuestion
 import com.openai.models.live.DecisionTrigger
 import com.openai.models.live.InitialItem
 import com.openai.models.live.LiveCreateParams
 import com.openai.models.live.MediaSessionConfig
+import com.openai.models.live.SpeechEagerness
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 
@@ -33,7 +36,7 @@ internal class LiveServiceAsyncTest {
                 LiveCreateParams.builder()
                     .session(
                         MediaSessionConfig.builder()
-                            .model(MediaSessionConfig.Model.GPT_LIVE_1)
+                            .model(MediaSessionConfig.Model.GPT_LIVE_1_1)
                             .audio(
                                 MediaSessionConfig.Audio.builder()
                                     .output(
@@ -53,7 +56,10 @@ internal class LiveServiceAsyncTest {
                                     )
                                     .build()
                             )
-                            .delegation(ClientDelegation.builder().build())
+                            .delegation(
+                                ClientDelegation.builder().acknowledgementDelayMs(0L).build()
+                            )
+                            .idleTimeoutS(5L)
                             .addInput(
                                 InitialItem.Developer.builder()
                                     .addContent(
@@ -68,15 +74,22 @@ internal class LiveServiceAsyncTest {
                                     .build()
                             )
                             .instructions("instructions")
+                            .safetyIdentifier("safety_identifier")
+                            .speechEagerness(SpeechEagerness.LOW)
                             .store(true)
                             .addTrigger(
                                 DecisionTrigger.builder()
                                     .decisions(
                                         DecisionTrigger.Decisions.builder()
                                             .addQuestion(
-                                                DecisionTrigger.Decisions.Question.Predicate
-                                                    .builder()
-                                                    .instructions("instructions")
+                                                DecisionQuestion.Choice.builder()
+                                                    .addChoice(
+                                                        DecisionChoiceOption.builder()
+                                                            .value("string")
+                                                            .description("description")
+                                                            .build()
+                                                    )
+                                                    .instructions("string")
                                                     .name("name")
                                                     .build()
                                             )
@@ -86,6 +99,9 @@ internal class LiveServiceAsyncTest {
                                         DecisionTrigger.EventType.SESSION_INPUT_TRANSCRIPT_DELTA
                                     )
                                     .build()
+                            )
+                            .wakePolicy(
+                                MediaSessionConfig.WakePolicy.builder().vadThreshold(0.0).build()
                             )
                             .build()
                     )

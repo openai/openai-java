@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseFunctionToolCallTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseFunctionToolCall =
             ResponseFunctionToolCall.builder()
                 .arguments("arguments")
@@ -23,9 +23,9 @@ internal class ResponseFunctionToolCallTest {
                 .status(ResponseFunctionToolCall.Status.IN_PROGRESS)
                 .build()
 
-        assertThat(responseFunctionToolCall.arguments()).isEqualTo("arguments")
-        assertThat(responseFunctionToolCall.callId()).isEqualTo("call_id")
-        assertThat(responseFunctionToolCall.name()).isEqualTo("name")
+        assertThat(responseFunctionToolCall.arguments()).contains("arguments")
+        assertThat(responseFunctionToolCall.callId()).contains("call_id")
+        assertThat(responseFunctionToolCall.name()).contains("name")
         assertThat(responseFunctionToolCall.id()).contains("id")
         assertThat(responseFunctionToolCall.async()).contains(true)
         assertThat(responseFunctionToolCall.caller())
@@ -33,22 +33,8 @@ internal class ResponseFunctionToolCallTest {
         assertThat(responseFunctionToolCall.namespace()).contains("namespace")
         assertThat(responseFunctionToolCall.status())
             .contains(ResponseFunctionToolCall.Status.IN_PROGRESS)
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseFunctionToolCall =
-            ResponseFunctionToolCall.builder()
-                .arguments("arguments")
-                .callId("call_id")
-                .name("name")
-                .id("id")
-                .async(true)
-                .callerDirect()
-                .namespace("namespace")
-                .status(ResponseFunctionToolCall.Status.IN_PROGRESS)
-                .build()
 
         val roundtrippedResponseFunctionToolCall =
             jsonMapper.readValue(

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class GroupTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val group =
             Group.builder()
                 .id("id")
@@ -20,24 +20,13 @@ internal class GroupTest {
                 .name("name")
                 .build()
 
-        assertThat(group.id()).isEqualTo("id")
-        assertThat(group.createdAt()).isEqualTo(0L)
-        assertThat(group.groupType()).isEqualTo(Group.GroupType.GROUP)
-        assertThat(group.isScimManaged()).isEqualTo(true)
-        assertThat(group.name()).isEqualTo("name")
-    }
+        assertThat(group.id()).contains("id")
+        assertThat(group.createdAt()).contains(0L)
+        assertThat(group.groupType()).contains(Group.GroupType.GROUP)
+        assertThat(group.isScimManaged()).contains(true)
+        assertThat(group.name()).contains("name")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val group =
-            Group.builder()
-                .id("id")
-                .createdAt(0L)
-                .groupType(Group.GroupType.GROUP)
-                .isScimManaged(true)
-                .name("name")
-                .build()
 
         val roundtrippedGroup =
             jsonMapper.readValue(jsonMapper.writeValueAsString(group), jacksonTypeRef<Group>())

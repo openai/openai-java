@@ -10,25 +10,17 @@ import org.junit.jupiter.api.Test
 internal class ResponseSteerEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseSteerEvent =
             ResponseSteerEvent.builder()
                 .input("string")
                 .previousResponseId("previous_response_id")
                 .build()
 
-        assertThat(responseSteerEvent.input()).isEqualTo(ResponseSteerInput.ofText("string"))
-        assertThat(responseSteerEvent.previousResponseId()).isEqualTo("previous_response_id")
-    }
+        assertThat(responseSteerEvent.input()).contains(ResponseSteerInput.ofText("string"))
+        assertThat(responseSteerEvent.previousResponseId()).contains("previous_response_id")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseSteerEvent =
-            ResponseSteerEvent.builder()
-                .input("string")
-                .previousResponseId("previous_response_id")
-                .build()
 
         val roundtrippedResponseSteerEvent =
             jsonMapper.readValue(

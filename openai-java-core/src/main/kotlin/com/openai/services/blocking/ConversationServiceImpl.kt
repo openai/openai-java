@@ -51,28 +51,36 @@ class ConversationServiceImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): Conversation =
         // post /conversations
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: ConversationRetrieveParams,
         requestOptions: RequestOptions,
     ): Conversation =
         // get /conversations/{conversation_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: ConversationUpdateParams,
         requestOptions: RequestOptions,
     ): Conversation =
         // post /conversations/{conversation_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: ConversationDeleteParams,
         requestOptions: RequestOptions,
     ): ConversationDeletedResource =
         // delete /conversations/{conversation_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ConversationService.WithRawResponse {
@@ -95,9 +103,15 @@ class ConversationServiceImpl internal constructor(private val clientOptions: Cl
         override fun items(): ItemService.WithRawResponse = items
 
         private val createHandler: Handler<Conversation> =
-            jsonHandler<Conversation>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Conversation::class.javaObjectType)
 
         override fun create(
+            params: ConversationCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Conversation> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ConversationCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Conversation> {
@@ -127,9 +141,15 @@ class ConversationServiceImpl internal constructor(private val clientOptions: Cl
         }
 
         private val retrieveHandler: Handler<Conversation> =
-            jsonHandler<Conversation>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Conversation::class.javaObjectType)
 
         override fun retrieve(
+            params: ConversationRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Conversation> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ConversationRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Conversation> {
@@ -161,9 +181,15 @@ class ConversationServiceImpl internal constructor(private val clientOptions: Cl
         }
 
         private val updateHandler: Handler<Conversation> =
-            jsonHandler<Conversation>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Conversation::class.javaObjectType)
 
         override fun update(
+            params: ConversationUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Conversation> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: ConversationUpdateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Conversation> {
@@ -196,9 +222,15 @@ class ConversationServiceImpl internal constructor(private val clientOptions: Cl
         }
 
         private val deleteHandler: Handler<ConversationDeletedResource> =
-            jsonHandler<ConversationDeletedResource>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ConversationDeletedResource::class.javaObjectType)
 
         override fun delete(
+            params: ConversationDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ConversationDeletedResource> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: ConversationDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ConversationDeletedResource> {

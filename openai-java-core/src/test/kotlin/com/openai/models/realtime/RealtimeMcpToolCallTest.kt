@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class RealtimeMcpToolCallTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val realtimeMcpToolCall =
             RealtimeMcpToolCall.builder()
                 .id("id")
@@ -22,10 +22,10 @@ internal class RealtimeMcpToolCallTest {
                 .output("output")
                 .build()
 
-        assertThat(realtimeMcpToolCall.id()).isEqualTo("id")
-        assertThat(realtimeMcpToolCall.arguments()).isEqualTo("arguments")
-        assertThat(realtimeMcpToolCall.name()).isEqualTo("name")
-        assertThat(realtimeMcpToolCall.serverLabel()).isEqualTo("server_label")
+        assertThat(realtimeMcpToolCall.id()).contains("id")
+        assertThat(realtimeMcpToolCall.arguments()).contains("arguments")
+        assertThat(realtimeMcpToolCall.name()).contains("name")
+        assertThat(realtimeMcpToolCall.serverLabel()).contains("server_label")
         assertThat(realtimeMcpToolCall.approvalRequestId()).contains("approval_request_id")
         assertThat(realtimeMcpToolCall.error())
             .contains(
@@ -34,21 +34,8 @@ internal class RealtimeMcpToolCallTest {
                 )
             )
         assertThat(realtimeMcpToolCall.output()).contains("output")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val realtimeMcpToolCall =
-            RealtimeMcpToolCall.builder()
-                .id("id")
-                .arguments("arguments")
-                .name("name")
-                .serverLabel("server_label")
-                .approvalRequestId("approval_request_id")
-                .error(RealtimeMcpProtocolError.builder().code(0L).message("message").build())
-                .output("output")
-                .build()
 
         val roundtrippedRealtimeMcpToolCall =
             jsonMapper.readValue(

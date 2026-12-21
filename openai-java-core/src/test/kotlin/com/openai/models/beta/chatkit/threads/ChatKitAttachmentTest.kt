@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ChatKitAttachmentTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val chatkitAttachment =
             ChatKitAttachment.builder()
                 .id("id")
@@ -20,24 +20,13 @@ internal class ChatKitAttachmentTest {
                 .type(ChatKitAttachment.Type.IMAGE)
                 .build()
 
-        assertThat(chatkitAttachment.id()).isEqualTo("id")
-        assertThat(chatkitAttachment.mimeType()).isEqualTo("mime_type")
-        assertThat(chatkitAttachment.name()).isEqualTo("name")
+        assertThat(chatkitAttachment.id()).contains("id")
+        assertThat(chatkitAttachment.mimeType()).contains("mime_type")
+        assertThat(chatkitAttachment.name()).contains("name")
         assertThat(chatkitAttachment.previewUrl()).contains("https://example.com")
-        assertThat(chatkitAttachment.type()).isEqualTo(ChatKitAttachment.Type.IMAGE)
-    }
+        assertThat(chatkitAttachment.type()).contains(ChatKitAttachment.Type.IMAGE)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val chatkitAttachment =
-            ChatKitAttachment.builder()
-                .id("id")
-                .mimeType("mime_type")
-                .name("name")
-                .previewUrl("https://example.com")
-                .type(ChatKitAttachment.Type.IMAGE)
-                .build()
 
         val roundtrippedChatKitAttachment =
             jsonMapper.readValue(

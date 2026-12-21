@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class AgentSessionTurnOutputTextDeltaEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val agentSessionTurnOutputTextDeltaEvent =
             AgentSessionTurnOutputTextDeltaEvent.builder()
                 .contentIndex(0L)
@@ -20,30 +20,19 @@ internal class AgentSessionTurnOutputTextDeltaEventTest {
                 .outputIndex(0L)
                 .sessionId("session_id")
                 .turnId("turn_id")
+                .obfuscation("obfuscation")
                 .build()
 
-        assertThat(agentSessionTurnOutputTextDeltaEvent.contentIndex()).isEqualTo(0L)
-        assertThat(agentSessionTurnOutputTextDeltaEvent.delta()).isEqualTo("delta")
-        assertThat(agentSessionTurnOutputTextDeltaEvent.eventId()).isEqualTo("event_id")
-        assertThat(agentSessionTurnOutputTextDeltaEvent.itemId()).isEqualTo("item_id")
-        assertThat(agentSessionTurnOutputTextDeltaEvent.outputIndex()).isEqualTo(0L)
-        assertThat(agentSessionTurnOutputTextDeltaEvent.sessionId()).isEqualTo("session_id")
+        assertThat(agentSessionTurnOutputTextDeltaEvent.contentIndex()).contains(0L)
+        assertThat(agentSessionTurnOutputTextDeltaEvent.delta()).contains("delta")
+        assertThat(agentSessionTurnOutputTextDeltaEvent.eventId()).contains("event_id")
+        assertThat(agentSessionTurnOutputTextDeltaEvent.itemId()).contains("item_id")
+        assertThat(agentSessionTurnOutputTextDeltaEvent.outputIndex()).contains(0L)
+        assertThat(agentSessionTurnOutputTextDeltaEvent.sessionId()).contains("session_id")
         assertThat(agentSessionTurnOutputTextDeltaEvent.turnId()).contains("turn_id")
-    }
+        assertThat(agentSessionTurnOutputTextDeltaEvent.obfuscation()).contains("obfuscation")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val agentSessionTurnOutputTextDeltaEvent =
-            AgentSessionTurnOutputTextDeltaEvent.builder()
-                .contentIndex(0L)
-                .delta("delta")
-                .eventId("event_id")
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sessionId("session_id")
-                .turnId("turn_id")
-                .build()
 
         val roundtrippedAgentSessionTurnOutputTextDeltaEvent =
             jsonMapper.readValue(

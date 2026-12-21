@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class TextSimilarityGraderTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val textSimilarityGrader =
             TextSimilarityGrader.builder()
                 .evaluationMetric(TextSimilarityGrader.EvaluationMetric.COSINE)
@@ -20,22 +20,12 @@ internal class TextSimilarityGraderTest {
                 .build()
 
         assertThat(textSimilarityGrader.evaluationMetric())
-            .isEqualTo(TextSimilarityGrader.EvaluationMetric.COSINE)
-        assertThat(textSimilarityGrader.input()).isEqualTo("input")
-        assertThat(textSimilarityGrader.name()).isEqualTo("name")
-        assertThat(textSimilarityGrader.reference()).isEqualTo("reference")
-    }
+            .contains(TextSimilarityGrader.EvaluationMetric.COSINE)
+        assertThat(textSimilarityGrader.input()).contains("input")
+        assertThat(textSimilarityGrader.name()).contains("name")
+        assertThat(textSimilarityGrader.reference()).contains("reference")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val textSimilarityGrader =
-            TextSimilarityGrader.builder()
-                .evaluationMetric(TextSimilarityGrader.EvaluationMetric.COSINE)
-                .input("input")
-                .name("name")
-                .reference("reference")
-                .build()
 
         val roundtrippedTextSimilarityGrader =
             jsonMapper.readValue(

@@ -37,7 +37,9 @@ class ClientSecretServiceImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): ClientSecretCreateResponse =
         // post /realtime/client_secrets
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ClientSecretService.WithRawResponse {
@@ -53,9 +55,15 @@ class ClientSecretServiceImpl internal constructor(private val clientOptions: Cl
             )
 
         private val createHandler: Handler<ClientSecretCreateResponse> =
-            jsonHandler<ClientSecretCreateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ClientSecretCreateResponse::class.javaObjectType)
 
         override fun create(
+            params: ClientSecretCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ClientSecretCreateResponse> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ClientSecretCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ClientSecretCreateResponse> {

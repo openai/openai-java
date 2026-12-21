@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -101,17 +100,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitStatic(static_: StaticFileChunkingStrategyObject) {
-                    static_.validate()
-                }
-
-                override fun visitOther(other: OtherFileChunkingStrategyObject) {
-                    other.validate()
-                }
-            }
-        )
+        when {
+            static_ != null -> static_.validate()
+            other != null -> other.validate()
+            else -> throw OpenAIInvalidDataException("Unknown FileChunkingStrategy")
+        }
         validated = true
     }
 
@@ -130,16 +123,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitStatic(static_: StaticFileChunkingStrategyObject) =
-                    static_.validity()
-
-                override fun visitOther(other: OtherFileChunkingStrategyObject) = other.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            static_ != null -> static_.validity()
+            other != null -> other.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -148,10 +136,12 @@ private constructor(
 
         return other is FileChunkingStrategy &&
             static_ == other.static_ &&
-            this.other == other.other
+            this.other == other.other &&
+            (static_ != null || this.other != null || _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(static_, other)
+    override fun hashCode(): Int =
+        if (static_ == null && other == null) Objects.hash(_json) else Objects.hash(static_, other)
 
     override fun toString(): String =
         when {
@@ -181,13 +171,14 @@ private constructor(
      */
     interface Visitor<out T> {
 
-        fun visitStatic(static_: StaticFileChunkingStrategyObject): T
+        fun visitStatic(static_: StaticFileChunkingStrategyObject): T =
+            unknown(JsonValue.from(static_))
 
         /**
          * This is returned when the chunking strategy is unknown. Typically, this is because the
          * file was indexed before the `chunking_strategy` concept was introduced in the API.
          */
-        fun visitOther(other: OtherFileChunkingStrategyObject): T
+        fun visitOther(other: OtherFileChunkingStrategyObject): T = unknown(JsonValue.from(other))
 
         /**
          * Maps an unknown variant of [FileChunkingStrategy] to a value of type [T].
@@ -196,6 +187,8 @@ private constructor(
          * deserialized from data that doesn't match any known variant. For example, if the SDK is
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -213,12 +206,18 @@ private constructor(
 
             when (type) {
                 "static" -> {
-                    return tryDeserialize(node, jacksonTypeRef<StaticFileChunkingStrategyObject>())
+                    return tryDeserialize(
+                            node,
+                            StaticFileChunkingStrategyObject::class.javaObjectType,
+                        )
                         ?.let { FileChunkingStrategy(static_ = it, _json = json) }
                         ?: FileChunkingStrategy(_json = json)
                 }
                 "other" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OtherFileChunkingStrategyObject>())
+                    return tryDeserialize(
+                            node,
+                            OtherFileChunkingStrategyObject::class.javaObjectType,
+                        )
                         ?.let { FileChunkingStrategy(other = it, _json = json) }
                         ?: FileChunkingStrategy(_json = json)
                 }

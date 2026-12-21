@@ -7,11 +7,14 @@ import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.openai.core.ExcludeMissing
+import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
+import com.openai.core.collectAllProperties
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
 import java.util.Objects
+import java.util.Optional
 
 /**
  * Delegate tasks to your application. The Live session emits delegation events that your backend
@@ -21,36 +24,97 @@ class ClientDelegation
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val type: JsonValue,
+    private val acknowledgementDelayMs: JsonField<Long>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of()
-    ) : this(type, mutableMapOf())
+        @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+        @JsonProperty("acknowledgement_delay_ms")
+        @ExcludeMissing
+        acknowledgementDelayMs: JsonField<Long> = JsonMissing.of(),
+    ) : this(type, acknowledgementDelayMs, mutableMapOf())
 
     /**
-     * The delegation owner. Always `client` for tasks handled by your application.
+     * The delegation owner. Always `client` for tasks handled by your application. The schema
+     * requires this property. Returns empty if the JSON property is missing or null.
      *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("client")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("client")) ->
+                throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+    /**
+     * Milliseconds to wait before requesting an automatic spoken acknowledgement for a delegation.
+     * The model may still speak before this delay. Any commentary or thinking appended to the
+     * session cancels all pending acknowledgements, including those for other delegations. Defaults
+     * to 400 for Decisions sessions and 0 (request immediately) for other sessions. Omission in a
+     * session update preserves the current value. Updates apply to subsequent delegations. Returns
+     * empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun acknowledgementDelayMs(): java.util.Optional<Long> =
+        acknowledgementDelayMs.getOptional("acknowledgement_delay_ms")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun acknowledgementDelayMsOrThrow(): Long =
+        acknowledgementDelayMs.getRequired("acknowledgement_delay_ms")
+
+    /**
+     * Returns the raw JSON value of [acknowledgementDelayMs].
+     *
+     * Unlike [acknowledgementDelayMs], this method doesn't throw if the JSON field has an
+     * unexpected type.
+     */
+    @JsonProperty("acknowledgement_delay_ms")
+    @ExcludeMissing
+    fun _acknowledgementDelayMs(): JsonField<Long> = acknowledgementDelayMs
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "type" to this.type,
+            "acknowledgement_delay_ms" to this.acknowledgementDelayMs,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -64,11 +128,13 @@ private constructor(
     class Builder internal constructor() {
 
         private var type: JsonValue = JsonValue.from("client")
+        private var acknowledgementDelayMs: JsonField<Long> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(clientDelegation: ClientDelegation) = apply {
             type = clientDelegation.type
+            acknowledgementDelayMs = clientDelegation.acknowledgementDelayMs
             additionalProperties = clientDelegation.additionalProperties.toMutableMap()
         }
 
@@ -85,6 +151,28 @@ private constructor(
          * value.
          */
         fun type(type: JsonValue) = apply { this.type = type }
+
+        /**
+         * Milliseconds to wait before requesting an automatic spoken acknowledgement for a
+         * delegation. The model may still speak before this delay. Any commentary or thinking
+         * appended to the session cancels all pending acknowledgements, including those for other
+         * delegations. Defaults to 400 for Decisions sessions and 0 (request immediately) for other
+         * sessions. Omission in a session update preserves the current value. Updates apply to
+         * subsequent delegations.
+         */
+        fun acknowledgementDelayMs(acknowledgementDelayMs: Long) =
+            acknowledgementDelayMs(JsonField.of(acknowledgementDelayMs))
+
+        /**
+         * Sets [Builder.acknowledgementDelayMs] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.acknowledgementDelayMs] with a well-typed [Long] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun acknowledgementDelayMs(acknowledgementDelayMs: JsonField<Long>) = apply {
+            this.acknowledgementDelayMs = acknowledgementDelayMs
+        }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
@@ -110,7 +198,8 @@ private constructor(
          *
          * Further updates to this [Builder] will not mutate the returned instance.
          */
-        fun build(): ClientDelegation = ClientDelegation(type, additionalProperties.toMutableMap())
+        fun build(): ClientDelegation =
+            ClientDelegation(type, acknowledgementDelayMs, additionalProperties.toMutableMap())
     }
 
     private var validated: Boolean = false
@@ -128,11 +217,8 @@ private constructor(
             return@apply
         }
 
-        _type().let {
-            if (it != JsonValue.from("client")) {
-                throw OpenAIInvalidDataException("'type' is invalid, received $it")
-            }
-        }
+        typeOrThrow()
+        acknowledgementDelayMs()
         validated = true
     }
 
@@ -150,7 +236,9 @@ private constructor(
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = type.let { if (it == JsonValue.from("client")) 1 else 0 }
+    internal fun validity(): Int =
+        type.let { if (it == JsonValue.from("client")) 1 else 0 } +
+            (if (acknowledgementDelayMs.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -159,13 +247,16 @@ private constructor(
 
         return other is ClientDelegation &&
             type == other.type &&
+            acknowledgementDelayMs == other.acknowledgementDelayMs &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(type, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(type, acknowledgementDelayMs, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ClientDelegation{type=$type, additionalProperties=$additionalProperties}"
+        "ClientDelegation{type=$type, acknowledgementDelayMs=$acknowledgementDelayMs, additionalProperties=$additionalProperties}"
 }

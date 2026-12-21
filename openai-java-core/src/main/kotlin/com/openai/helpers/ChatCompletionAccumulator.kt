@@ -56,6 +56,11 @@ class ChatCompletionAccumulator private constructor() {
      */
     private val messageRefusals = mutableMapOf<Long, StringBuilder>()
 
+    private val legacyFunctionBuilders =
+        mutableMapOf<Long, ChatCompletionMessage.FunctionCall.Builder>()
+    private val legacyFunctionNames = mutableMapOf<Long, StringBuilder>()
+    private val legacyFunctionArgs = mutableMapOf<Long, StringBuilder>()
+
     private val messageAudio = mutableMapOf<Long, AudioState>()
 
     private class AudioState {
@@ -203,9 +208,9 @@ class ChatCompletionAccumulator private constructor() {
         // is simpler copy them each time they are encountered.
         chatCompletionBuilder
             // These are the mandatory fields that must be set to something.
-            .id(chunk.id())
-            .created(chunk.created())
-            .model(chunk.model())
+            .id(chunk.idOrThrow())
+            .created(chunk.createdOrThrow())
+            .model(chunk.modelOrThrow())
             // The other fields are optional and `object` has an appropriate default value.
             .systemFingerprint(chunk._systemFingerprint())
             .apply {
@@ -219,13 +224,13 @@ class ChatCompletionAccumulator private constructor() {
         // chunked `choice` has an `index`, that identifies the corresponding `Choice` within the
         // accumulated list of choices; and a `Delta`, that contains additional content to be
         // accumulated in that `Choice`, mostly within its `message`.
-        chunk.choices().forEach { choice ->
-            val index = choice.index()
+        chunk.choicesOrThrow().forEach { choice ->
+            val index = choice.indexOrThrow()
             val choiceBuilder =
                 choiceBuilders.getOrPut(index) { ChatCompletion.Choice.builder().index(index) }
 
             accumulateLogprobs(index, choice.logprobs())
-            accumulateMessage(index, choice.delta())
+            accumulateMessage(index, choice.deltaOrThrow())
 
             choiceBuilder.additionalProperties(choice._additionalProperties())
 
@@ -254,7 +259,9 @@ class ChatCompletionAccumulator private constructor() {
         }
 
         if (
-            chunk.choices().any { it.finishReason().isPresent || isTerminalAudioUpdate(it) } &&
+            chunk.choicesOrThrow().any {
+                it.finishReason().isPresent || isTerminalAudioUpdate(it)
+            } &&
                 choiceBuilders.keys.all { isFinished[it] == true } &&
                 messageAudio.values.all { it.isComplete() }
         ) {
@@ -264,6 +271,9 @@ class ChatCompletionAccumulator private constructor() {
             messageContents.clear()
             messageRefusals.clear()
             messageAudio.clear()
+            legacyFunctionBuilders.clear()
+            legacyFunctionNames.clear()
+            legacyFunctionArgs.clear()
         }
 
         return chunk
@@ -321,7 +331,17 @@ class ChatCompletionAccumulator private constructor() {
         // The `role` defaults to "assistant", so if no other `role` is set on the delta, there is
         // no need to set it explicitly to anything else.
         delta.role().ifPresent { messageBuilder.role(JsonValue.from(it.asString())) }
-        delta.functionCall().ifPresent { messageBuilder.functionCall(convertFunctionCall(it)) }
+        delta.functionCall().ifPresent { function ->
+            legacyFunctionBuilders
+                .getOrPut(index) { ChatCompletionMessage.FunctionCall.builder() }
+                .putAllAdditionalProperties(function._additionalProperties())
+            function.name().ifPresent {
+                legacyFunctionNames.getOrPut(index) { StringBuilder() }.append(it)
+            }
+            function.arguments().ifPresent {
+                legacyFunctionArgs.getOrPut(index) { StringBuilder() }.append(it)
+            }
+        }
 
         delta.toolCalls().ifPresent {
             it.map { deltaToolCall ->
@@ -330,7 +350,7 @@ class ChatCompletionAccumulator private constructor() {
                 // index will identify the function to which those argument fragments belong.
                 val messageToolCallBuilders = toolCallBuilders.getOrPut(index) { mutableMapOf() }
 
-                messageToolCallBuilders.getOrPut(deltaToolCall.index()) {
+                messageToolCallBuilders.getOrPut(deltaToolCall.indexOrThrow()) {
                     ChatCompletionMessageFunctionToolCall.builder()
                         .id(deltaToolCall._id())
                         .additionalProperties(deltaToolCall._additionalProperties())
@@ -341,7 +361,7 @@ class ChatCompletionAccumulator private constructor() {
                 val messageToolCallFunctionBuilders =
                     toolCallFunctionBuilders.getOrPut(index) { mutableMapOf() }
 
-                messageToolCallFunctionBuilders.getOrPut(deltaToolCall.index()) {
+                messageToolCallFunctionBuilders.getOrPut(deltaToolCall.indexOrThrow()) {
                     ChatCompletionMessageFunctionToolCall.Function.builder()
                         .name(ensureFunction(deltaToolCall.function())._name())
                         .additionalProperties(deltaToolCall._additionalProperties())
@@ -353,7 +373,7 @@ class ChatCompletionAccumulator private constructor() {
                 val fragment =
                     ensureFunction(deltaToolCall.function()).arguments().getOrNull() ?: ""
                 messageToolCallFunctionArgs
-                    .getOrPut(deltaToolCall.index()) { StringBuilder() }
+                    .getOrPut(deltaToolCall.indexOrThrow()) { StringBuilder() }
                     .append(fragment)
             }
         }
@@ -367,7 +387,7 @@ class ChatCompletionAccumulator private constructor() {
         function.orElseThrow { OpenAIInvalidDataException("Tool call chunk missing function.") }
 
     private fun isTerminalAudioUpdate(choice: ChatCompletionChunk.Choice): Boolean =
-        choice.delta().audio().getOrNull()?.let {
+        choice.deltaOrThrow().audio().getOrNull()?.let {
             it.expiresAt().isPresent &&
                 !it.id().isPresent &&
                 !it.data().isPresent &&
@@ -392,7 +412,14 @@ class ChatCompletionAccumulator private constructor() {
             .content(messageContents[index]?.toString())
             .refusal(messageRefusals[index]?.toString())
             .toolCalls(buildToolCalls(index))
-            .apply { messageAudio[index]?.let { audio(it.build()) } }
+            .apply {
+                messageAudio[index]?.let { audio(it.build()) }
+                legacyFunctionBuilders[index]?.let { function ->
+                    legacyFunctionNames[index]?.let { function.name(it.toString()) }
+                    legacyFunctionArgs[index]?.let { function.arguments(it.toString()) }
+                    functionCall(function.build())
+                }
+            }
             .build()
 
     private fun buildToolCalls(index: Long): List<ChatCompletionMessageToolCall> =

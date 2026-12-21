@@ -5,13 +5,14 @@ package com.openai.models.responses
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class NamespaceToolTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val namespaceTool =
             NamespaceTool.builder()
                 .description("description")
@@ -34,9 +35,9 @@ internal class NamespaceToolTest {
                 )
                 .build()
 
-        assertThat(namespaceTool.description()).isEqualTo("description")
-        assertThat(namespaceTool.name()).isEqualTo("x")
-        assertThat(namespaceTool.tools())
+        assertThat(namespaceTool.description()).contains("description")
+        assertThat(namespaceTool.name()).contains("x")
+        assertThat(namespaceTool.tools().getOrNull())
             .containsExactly(
                 NamespaceTool.Tool.ofFunction(
                     NamespaceTool.Tool.Function.builder()
@@ -55,32 +56,8 @@ internal class NamespaceToolTest {
                         .build()
                 )
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val namespaceTool =
-            NamespaceTool.builder()
-                .description("description")
-                .name("x")
-                .addTool(
-                    NamespaceTool.Tool.Function.builder()
-                        .name("name")
-                        .addAllowedCaller(NamespaceTool.Tool.Function.AllowedCaller.DIRECT)
-                        .async(true)
-                        .deferLoading(true)
-                        .description("description")
-                        .outputSchema(
-                            NamespaceTool.Tool.Function.OutputSchema.builder()
-                                .putAdditionalProperty("foo", JsonValue.from("bar"))
-                                .build()
-                        )
-                        .parameters(JsonValue.from(mapOf<String, Any>()))
-                        .strict(true)
-                        .build()
-                )
-                .build()
 
         val roundtrippedNamespaceTool =
             jsonMapper.readValue(

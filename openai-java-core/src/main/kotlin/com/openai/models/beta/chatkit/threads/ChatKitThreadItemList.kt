@@ -12,16 +12,17 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
 import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
+import com.openai.core.JsonNull
 import com.openai.core.JsonValue
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
@@ -49,52 +50,82 @@ private constructor(
         @JsonProperty("has_more") @ExcludeMissing hasMore: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("last_id") @ExcludeMissing lastId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("object") @ExcludeMissing object_: JsonValue = JsonMissing.of(),
-    ) : this(data, firstId, hasMore, lastId, object_, mutableMapOf())
+    ) : this(data.map { it.toImmutable() }, firstId, hasMore, lastId, object_, mutableMapOf())
 
     /**
-     * A list of items
+     * A list of items The schema requires this property. Returns empty if the JSON property is
+     * missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun data(): List<Data> = data.getRequired("data")
+    fun data(): java.util.Optional<List<Data>> = data.getOptional("data")
 
     /**
-     * The ID of the first item in the list.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun firstId(): Optional<String> = firstId.getOptional("first_id")
+    fun dataOrThrow(): List<Data> = data.getRequired("data")
 
     /**
-     * Whether there are more items available.
+     * The ID of the first item in the list. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun hasMore(): Boolean = hasMore.getRequired("has_more")
+    fun firstId(): java.util.Optional<String> = firstId.getOptional("first_id")
 
     /**
-     * The ID of the last item in the list.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun lastId(): Optional<String> = lastId.getOptional("last_id")
+    fun firstIdOrThrow(): String = firstId.getRequired("first_id")
 
     /**
-     * The type of object returned, must be `list`.
+     * Whether there are more items available. The schema requires this property. Returns empty if
+     * the JSON property is missing or null.
      *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("list")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    @JsonProperty("object") @ExcludeMissing fun _object_(): JsonValue = object_
+    fun hasMore(): java.util.Optional<Boolean> = hasMore.getOptional("has_more")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun hasMoreOrThrow(): Boolean = hasMore.getRequired("has_more")
+
+    /**
+     * The ID of the last item in the list. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun lastId(): java.util.Optional<String> = lastId.getOptional("last_id")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun lastIdOrThrow(): String = lastId.getRequired("last_id")
+
+    /**
+     * The type of object returned, must be `list`. The schema requires this property. Returns empty
+     * if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun object_(): java.util.Optional<JsonValue> {
+        val raw = object_
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("list")) ->
+                throw OpenAIInvalidDataException("`object` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun object_OrThrow(): JsonValue = object_().orElseGet { object_.getRequired("object") }
+
+    @JsonProperty("object") @ExcludeMissing fun _object_(): JsonField<JsonValue> = object_
 
     /**
      * Returns the raw JSON value of [data].
@@ -129,10 +160,31 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "data" to this.data,
+            "first_id" to this.firstId,
+            "has_more" to this.hasMore,
+            "last_id" to this.lastId,
+            "object" to this.object_,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -144,9 +196,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .data()
-         * .firstId()
          * .hasMore()
-         * .lastId()
          * ```
          */
         @JvmStatic fun builder() = Builder()
@@ -156,9 +206,9 @@ private constructor(
     class Builder internal constructor() {
 
         private var data: JsonField<MutableList<Data>>? = null
-        private var firstId: JsonField<String>? = null
+        private var firstId: JsonField<String>? = JsonNull.of()
         private var hasMore: JsonField<Boolean>? = null
-        private var lastId: JsonField<String>? = null
+        private var lastId: JsonField<String>? = JsonNull.of()
         private var object_: JsonValue = JsonValue.from("list")
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -304,9 +354,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .data()
-         * .firstId()
          * .hasMore()
-         * .lastId()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -337,15 +385,11 @@ private constructor(
             return@apply
         }
 
-        data().forEach { it.validate() }
+        dataOrThrow().forEach { it.validate() }
         firstId()
-        hasMore()
+        hasMoreOrThrow()
         lastId()
-        _object_().let {
-            if (it != JsonValue.from("list")) {
-                throw OpenAIInvalidDataException("'object_' is invalid, received $it")
-            }
-        }
+        object_OrThrow()
         validated = true
     }
 
@@ -498,39 +542,15 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitChatKitUserMessage(
-                        chatkitUserMessage: ChatKitThreadUserMessageItem
-                    ) {
-                        chatkitUserMessage.validate()
-                    }
-
-                    override fun visitChatKitAssistantMessage(
-                        chatkitAssistantMessage: ChatKitThreadAssistantMessageItem
-                    ) {
-                        chatkitAssistantMessage.validate()
-                    }
-
-                    override fun visitChatKitWidget(chatkitWidget: ChatKitWidgetItem) {
-                        chatkitWidget.validate()
-                    }
-
-                    override fun visitChatKitClientToolCall(
-                        chatkitClientToolCall: ChatKitClientToolCall
-                    ) {
-                        chatkitClientToolCall.validate()
-                    }
-
-                    override fun visitChatKitTask(chatkitTask: ChatKitTask) {
-                        chatkitTask.validate()
-                    }
-
-                    override fun visitChatKitTaskGroup(chatkitTaskGroup: ChatKitTaskGroup) {
-                        chatkitTaskGroup.validate()
-                    }
-                }
-            )
+            when {
+                chatkitUserMessage != null -> chatkitUserMessage.validate()
+                chatkitAssistantMessage != null -> chatkitAssistantMessage.validate()
+                chatkitWidget != null -> chatkitWidget.validate()
+                chatkitClientToolCall != null -> chatkitClientToolCall.validate()
+                chatkitTask != null -> chatkitTask.validate()
+                chatkitTaskGroup != null -> chatkitTaskGroup.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Data")
+            }
             validated = true
         }
 
@@ -550,31 +570,15 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitChatKitUserMessage(
-                        chatkitUserMessage: ChatKitThreadUserMessageItem
-                    ) = chatkitUserMessage.validity()
-
-                    override fun visitChatKitAssistantMessage(
-                        chatkitAssistantMessage: ChatKitThreadAssistantMessageItem
-                    ) = chatkitAssistantMessage.validity()
-
-                    override fun visitChatKitWidget(chatkitWidget: ChatKitWidgetItem) =
-                        chatkitWidget.validity()
-
-                    override fun visitChatKitClientToolCall(
-                        chatkitClientToolCall: ChatKitClientToolCall
-                    ) = chatkitClientToolCall.validity()
-
-                    override fun visitChatKitTask(chatkitTask: ChatKitTask) = chatkitTask.validity()
-
-                    override fun visitChatKitTaskGroup(chatkitTaskGroup: ChatKitTaskGroup) =
-                        chatkitTaskGroup.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                chatkitUserMessage != null -> chatkitUserMessage.validity()
+                chatkitAssistantMessage != null -> chatkitAssistantMessage.validity()
+                chatkitWidget != null -> chatkitWidget.validity()
+                chatkitClientToolCall != null -> chatkitClientToolCall.validity()
+                chatkitTask != null -> chatkitTask.validity()
+                chatkitTaskGroup != null -> chatkitTaskGroup.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -587,18 +591,35 @@ private constructor(
                 chatkitWidget == other.chatkitWidget &&
                 chatkitClientToolCall == other.chatkitClientToolCall &&
                 chatkitTask == other.chatkitTask &&
-                chatkitTaskGroup == other.chatkitTaskGroup
+                chatkitTaskGroup == other.chatkitTaskGroup &&
+                (chatkitUserMessage != null ||
+                    chatkitAssistantMessage != null ||
+                    chatkitWidget != null ||
+                    chatkitClientToolCall != null ||
+                    chatkitTask != null ||
+                    chatkitTaskGroup != null ||
+                    _json == other._json)
         }
 
         override fun hashCode(): Int =
-            Objects.hash(
-                chatkitUserMessage,
-                chatkitAssistantMessage,
-                chatkitWidget,
-                chatkitClientToolCall,
-                chatkitTask,
-                chatkitTaskGroup,
+            if (
+                chatkitUserMessage == null &&
+                    chatkitAssistantMessage == null &&
+                    chatkitWidget == null &&
+                    chatkitClientToolCall == null &&
+                    chatkitTask == null &&
+                    chatkitTaskGroup == null
             )
+                Objects.hash(_json)
+            else
+                Objects.hash(
+                    chatkitUserMessage,
+                    chatkitAssistantMessage,
+                    chatkitWidget,
+                    chatkitClientToolCall,
+                    chatkitTask,
+                    chatkitTaskGroup,
+                )
 
         override fun toString(): String =
             when {
@@ -650,24 +671,28 @@ private constructor(
         interface Visitor<out T> {
 
             /** User-authored messages within a thread. */
-            fun visitChatKitUserMessage(chatkitUserMessage: ChatKitThreadUserMessageItem): T
+            fun visitChatKitUserMessage(chatkitUserMessage: ChatKitThreadUserMessageItem): T =
+                unknown(JsonValue.from(chatkitUserMessage))
 
             /** Assistant-authored message within a thread. */
             fun visitChatKitAssistantMessage(
                 chatkitAssistantMessage: ChatKitThreadAssistantMessageItem
-            ): T
+            ): T = unknown(JsonValue.from(chatkitAssistantMessage))
 
             /** Thread item that renders a widget payload. */
-            fun visitChatKitWidget(chatkitWidget: ChatKitWidgetItem): T
+            fun visitChatKitWidget(chatkitWidget: ChatKitWidgetItem): T =
+                unknown(JsonValue.from(chatkitWidget))
 
             /** Record of a client side tool invocation initiated by the assistant. */
-            fun visitChatKitClientToolCall(chatkitClientToolCall: ChatKitClientToolCall): T
+            fun visitChatKitClientToolCall(chatkitClientToolCall: ChatKitClientToolCall): T =
+                unknown(JsonValue.from(chatkitClientToolCall))
 
             /** Task emitted by the workflow to show progress and status updates. */
-            fun visitChatKitTask(chatkitTask: ChatKitTask): T
+            fun visitChatKitTask(chatkitTask: ChatKitTask): T = unknown(JsonValue.from(chatkitTask))
 
             /** Collection of workflow tasks grouped together in the thread. */
-            fun visitChatKitTaskGroup(chatkitTaskGroup: ChatKitTaskGroup): T
+            fun visitChatKitTaskGroup(chatkitTaskGroup: ChatKitTaskGroup): T =
+                unknown(JsonValue.from(chatkitTaskGroup))
 
             /**
              * Maps an unknown variant of [Data] to a value of type [T].
@@ -675,6 +700,8 @@ private constructor(
              * An instance of [Data] can contain an unknown variant if it was deserialized from data
              * that doesn't match any known variant. For example, if the SDK is on an older version
              * than the API, then the API may respond with new variants that the SDK is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -691,35 +718,38 @@ private constructor(
 
                 when (type) {
                     "chatkit.user_message" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ChatKitThreadUserMessageItem>())
+                        return tryDeserialize(
+                                node,
+                                ChatKitThreadUserMessageItem::class.javaObjectType,
+                            )
                             ?.let { Data(chatkitUserMessage = it, _json = json) }
                             ?: Data(_json = json)
                     }
                     "chatkit.assistant_message" -> {
                         return tryDeserialize(
                                 node,
-                                jacksonTypeRef<ChatKitThreadAssistantMessageItem>(),
+                                ChatKitThreadAssistantMessageItem::class.javaObjectType,
                             )
                             ?.let { Data(chatkitAssistantMessage = it, _json = json) }
                             ?: Data(_json = json)
                     }
                     "chatkit.widget" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ChatKitWidgetItem>())?.let {
+                        return tryDeserialize(node, ChatKitWidgetItem::class.javaObjectType)?.let {
                             Data(chatkitWidget = it, _json = json)
                         } ?: Data(_json = json)
                     }
                     "chatkit.client_tool_call" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ChatKitClientToolCall>())?.let {
-                            Data(chatkitClientToolCall = it, _json = json)
-                        } ?: Data(_json = json)
+                        return tryDeserialize(node, ChatKitClientToolCall::class.javaObjectType)
+                            ?.let { Data(chatkitClientToolCall = it, _json = json) }
+                            ?: Data(_json = json)
                     }
                     "chatkit.task" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ChatKitTask>())?.let {
+                        return tryDeserialize(node, ChatKitTask::class.javaObjectType)?.let {
                             Data(chatkitTask = it, _json = json)
                         } ?: Data(_json = json)
                     }
                     "chatkit.task_group" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ChatKitTaskGroup>())?.let {
+                        return tryDeserialize(node, ChatKitTaskGroup::class.javaObjectType)?.let {
                             Data(chatkitTaskGroup = it, _json = json)
                         } ?: Data(_json = json)
                     }
@@ -808,102 +838,165 @@ private constructor(
             )
 
             /**
-             * Identifier of the thread item.
+             * Identifier of the thread item. The schema requires this property. Returns empty if
+             * the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun id(): String = id.getRequired("id")
+            fun id(): java.util.Optional<String> = id.getOptional("id")
 
             /**
-             * JSON-encoded arguments that were sent to the tool.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun arguments(): String = arguments.getRequired("arguments")
+            fun idOrThrow(): String = id.getRequired("id")
 
             /**
-             * Identifier for the client tool call.
+             * JSON-encoded arguments that were sent to the tool. The schema requires this property.
+             * Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun callId(): String = callId.getRequired("call_id")
+            fun arguments(): java.util.Optional<String> = arguments.getOptional("arguments")
 
             /**
-             * Unix timestamp (in seconds) for when the item was created.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun createdAt(): Long = createdAt.getRequired("created_at")
+            fun argumentsOrThrow(): String = arguments.getRequired("arguments")
 
             /**
-             * Tool name that was invoked.
+             * Identifier for the client tool call. The schema requires this property. Returns empty
+             * if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun name(): String = name.getRequired("name")
+            fun callId(): java.util.Optional<String> = callId.getOptional("call_id")
 
             /**
-             * Type discriminator that is always `chatkit.thread_item`.
-             *
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("chatkit.thread_item")
-             * ```
-             *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            @JsonProperty("object") @ExcludeMissing fun _object_(): JsonValue = object_
+            fun callIdOrThrow(): String = callId.getRequired("call_id")
+
+            /**
+             * Unix timestamp (in seconds) for when the item was created. The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun createdAt(): java.util.Optional<Long> = createdAt.getOptional("created_at")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun createdAtOrThrow(): Long = createdAt.getRequired("created_at")
+
+            /**
+             * Tool name that was invoked. The schema requires this property. Returns empty if the
+             * JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun name(): java.util.Optional<String> = name.getOptional("name")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun nameOrThrow(): String = name.getRequired("name")
+
+            /**
+             * Type discriminator that is always `chatkit.thread_item`. The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun object_(): java.util.Optional<JsonValue> {
+                val raw = object_
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("chatkit.thread_item")) ->
+                        throw OpenAIInvalidDataException("`object` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun object_OrThrow(): JsonValue = object_().orElseGet { object_.getRequired("object") }
+
+            @JsonProperty("object") @ExcludeMissing fun _object_(): JsonField<JsonValue> = object_
 
             /**
              * JSON-encoded output captured from the tool. Defaults to null while execution is in
-             * progress.
+             * progress. The schema requires this property. Returns empty if the JSON property is
+             * missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun output(): Optional<String> = output.getOptional("output")
+            fun output(): java.util.Optional<String> = output.getOptional("output")
 
             /**
-             * Execution status for the tool call.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun status(): Status = status.getRequired("status")
+            fun outputOrThrow(): String = output.getRequired("output")
 
             /**
-             * Identifier of the parent thread.
+             * Execution status for the tool call. The schema requires this property. Returns empty
+             * if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun threadId(): String = threadId.getRequired("thread_id")
+            fun status(): java.util.Optional<Status> = status.getOptional("status")
 
             /**
-             * Type discriminator that is always `chatkit.client_tool_call`.
-             *
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("chatkit.client_tool_call")
-             * ```
-             *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun statusOrThrow(): Status = status.getRequired("status")
+
+            /**
+             * Identifier of the parent thread. The schema requires this property. Returns empty if
+             * the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun threadId(): java.util.Optional<String> = threadId.getOptional("thread_id")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun threadIdOrThrow(): String = threadId.getRequired("thread_id")
+
+            /**
+             * Type discriminator that is always `chatkit.client_tool_call`. The schema requires
+             * this property. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("chatkit.client_tool_call")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
             /**
              * Returns the raw JSON value of [id].
@@ -973,10 +1066,36 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "id" to this.id,
+                    "arguments" to this.arguments,
+                    "call_id" to this.callId,
+                    "created_at" to this.createdAt,
+                    "name" to this.name,
+                    "object" to this.object_,
+                    "output" to this.output,
+                    "status" to this.status,
+                    "thread_id" to this.threadId,
+                    "type" to this.type,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -993,7 +1112,6 @@ private constructor(
                  * .callId()
                  * .createdAt()
                  * .name()
-                 * .output()
                  * .status()
                  * .threadId()
                  * ```
@@ -1010,7 +1128,7 @@ private constructor(
                 private var createdAt: JsonField<Long>? = null
                 private var name: JsonField<String>? = null
                 private var object_: JsonValue = JsonValue.from("chatkit.thread_item")
-                private var output: JsonField<String>? = null
+                private var output: JsonField<String>? = JsonNull.of()
                 private var status: JsonField<Status>? = null
                 private var threadId: JsonField<String>? = null
                 private var type: JsonValue = JsonValue.from("chatkit.client_tool_call")
@@ -1195,7 +1313,6 @@ private constructor(
                  * .callId()
                  * .createdAt()
                  * .name()
-                 * .output()
                  * .status()
                  * .threadId()
                  * ```
@@ -1235,24 +1352,16 @@ private constructor(
                     return@apply
                 }
 
-                id()
-                arguments()
-                callId()
-                createdAt()
-                name()
-                _object_().let {
-                    if (it != JsonValue.from("chatkit.thread_item")) {
-                        throw OpenAIInvalidDataException("'object_' is invalid, received $it")
-                    }
-                }
+                idOrThrow()
+                argumentsOrThrow()
+                callIdOrThrow()
+                createdAtOrThrow()
+                nameOrThrow()
+                object_OrThrow()
                 output()
-                status().validate()
-                threadId()
-                _type().let {
-                    if (it != JsonValue.from("chatkit.client_tool_call")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
+                statusOrThrow().validate()
+                threadIdOrThrow()
+                typeOrThrow()
                 validated = true
             }
 
@@ -1514,82 +1623,136 @@ private constructor(
             )
 
             /**
-             * Identifier of the thread item.
+             * Identifier of the thread item. The schema requires this property. Returns empty if
+             * the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun id(): String = id.getRequired("id")
+            fun id(): java.util.Optional<String> = id.getOptional("id")
 
             /**
-             * Unix timestamp (in seconds) for when the item was created.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun createdAt(): Long = createdAt.getRequired("created_at")
+            fun idOrThrow(): String = id.getRequired("id")
 
             /**
-             * Optional heading for the task. Defaults to null when not provided.
+             * Unix timestamp (in seconds) for when the item was created. The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun heading(): Optional<String> = heading.getOptional("heading")
+            fun createdAt(): java.util.Optional<Long> = createdAt.getOptional("created_at")
 
             /**
-             * Type discriminator that is always `chatkit.thread_item`.
-             *
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("chatkit.thread_item")
-             * ```
-             *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            @JsonProperty("object") @ExcludeMissing fun _object_(): JsonValue = object_
+            fun createdAtOrThrow(): Long = createdAt.getRequired("created_at")
 
             /**
-             * Optional summary that describes the task. Defaults to null when omitted.
+             * Optional heading for the task. Defaults to null when not provided. The schema
+             * requires this property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun summary(): Optional<String> = summary.getOptional("summary")
+            fun heading(): java.util.Optional<String> = heading.getOptional("heading")
 
             /**
-             * Subtype for the task.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun taskType(): TaskType = taskType.getRequired("task_type")
+            fun headingOrThrow(): String = heading.getRequired("heading")
 
             /**
-             * Identifier of the parent thread.
+             * Type discriminator that is always `chatkit.thread_item`. The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun threadId(): String = threadId.getRequired("thread_id")
+            fun object_(): java.util.Optional<JsonValue> {
+                val raw = object_
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("chatkit.thread_item")) ->
+                        throw OpenAIInvalidDataException("`object` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
 
             /**
-             * Type discriminator that is always `chatkit.task`.
-             *
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("chatkit.task")
-             * ```
-             *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun object_OrThrow(): JsonValue = object_().orElseGet { object_.getRequired("object") }
+
+            @JsonProperty("object") @ExcludeMissing fun _object_(): JsonField<JsonValue> = object_
+
+            /**
+             * Optional summary that describes the task. Defaults to null when omitted. The schema
+             * requires this property. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun summary(): java.util.Optional<String> = summary.getOptional("summary")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun summaryOrThrow(): String = summary.getRequired("summary")
+
+            /**
+             * Subtype for the task. The schema requires this property. Returns empty if the JSON
+             * property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun taskType(): java.util.Optional<TaskType> = taskType.getOptional("task_type")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun taskTypeOrThrow(): TaskType = taskType.getRequired("task_type")
+
+            /**
+             * Identifier of the parent thread. The schema requires this property. Returns empty if
+             * the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun threadId(): java.util.Optional<String> = threadId.getOptional("thread_id")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun threadIdOrThrow(): String = threadId.getRequired("thread_id")
+
+            /**
+             * Type discriminator that is always `chatkit.task`. The schema requires this property.
+             * Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("chatkit.task")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
             /**
              * Returns the raw JSON value of [id].
@@ -1645,10 +1808,34 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "id" to this.id,
+                    "created_at" to this.createdAt,
+                    "heading" to this.heading,
+                    "object" to this.object_,
+                    "summary" to this.summary,
+                    "task_type" to this.taskType,
+                    "thread_id" to this.threadId,
+                    "type" to this.type,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -1661,8 +1848,6 @@ private constructor(
                  * ```java
                  * .id()
                  * .createdAt()
-                 * .heading()
-                 * .summary()
                  * .taskType()
                  * .threadId()
                  * ```
@@ -1675,9 +1860,9 @@ private constructor(
 
                 private var id: JsonField<String>? = null
                 private var createdAt: JsonField<Long>? = null
-                private var heading: JsonField<String>? = null
+                private var heading: JsonField<String>? = JsonNull.of()
                 private var object_: JsonValue = JsonValue.from("chatkit.thread_item")
-                private var summary: JsonField<String>? = null
+                private var summary: JsonField<String>? = JsonNull.of()
                 private var taskType: JsonField<TaskType>? = null
                 private var threadId: JsonField<String>? = null
                 private var type: JsonValue = JsonValue.from("chatkit.task")
@@ -1833,8 +2018,6 @@ private constructor(
                  * ```java
                  * .id()
                  * .createdAt()
-                 * .heading()
-                 * .summary()
                  * .taskType()
                  * .threadId()
                  * ```
@@ -1872,22 +2055,14 @@ private constructor(
                     return@apply
                 }
 
-                id()
-                createdAt()
+                idOrThrow()
+                createdAtOrThrow()
                 heading()
-                _object_().let {
-                    if (it != JsonValue.from("chatkit.thread_item")) {
-                        throw OpenAIInvalidDataException("'object_' is invalid, received $it")
-                    }
-                }
+                object_OrThrow()
                 summary()
-                taskType().validate()
-                threadId()
-                _type().let {
-                    if (it != JsonValue.from("chatkit.task")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
+                taskTypeOrThrow().validate()
+                threadIdOrThrow()
+                typeOrThrow()
                 validated = true
             }
 
@@ -2122,69 +2297,119 @@ private constructor(
                 @ExcludeMissing
                 threadId: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-            ) : this(id, createdAt, object_, tasks, threadId, type, mutableMapOf())
+            ) : this(
+                id,
+                createdAt,
+                object_,
+                tasks.map { it.toImmutable() },
+                threadId,
+                type,
+                mutableMapOf(),
+            )
 
             /**
-             * Identifier of the thread item.
+             * Identifier of the thread item. The schema requires this property. Returns empty if
+             * the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun id(): String = id.getRequired("id")
+            fun id(): java.util.Optional<String> = id.getOptional("id")
 
             /**
-             * Unix timestamp (in seconds) for when the item was created.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun createdAt(): Long = createdAt.getRequired("created_at")
+            fun idOrThrow(): String = id.getRequired("id")
 
             /**
-             * Type discriminator that is always `chatkit.thread_item`.
+             * Unix timestamp (in seconds) for when the item was created. The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
              *
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("chatkit.thread_item")
-             * ```
-             *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            @JsonProperty("object") @ExcludeMissing fun _object_(): JsonValue = object_
+            fun createdAt(): java.util.Optional<Long> = createdAt.getOptional("created_at")
 
             /**
-             * Tasks included in the group.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun tasks(): List<Task> = tasks.getRequired("tasks")
+            fun createdAtOrThrow(): Long = createdAt.getRequired("created_at")
 
             /**
-             * Identifier of the parent thread.
+             * Type discriminator that is always `chatkit.thread_item`. The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun threadId(): String = threadId.getRequired("thread_id")
+            fun object_(): java.util.Optional<JsonValue> {
+                val raw = object_
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("chatkit.thread_item")) ->
+                        throw OpenAIInvalidDataException("`object` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
 
             /**
-             * Type discriminator that is always `chatkit.task_group`.
-             *
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("chatkit.task_group")
-             * ```
-             *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun object_OrThrow(): JsonValue = object_().orElseGet { object_.getRequired("object") }
+
+            @JsonProperty("object") @ExcludeMissing fun _object_(): JsonField<JsonValue> = object_
+
+            /**
+             * Tasks included in the group. The schema requires this property. Returns empty if the
+             * JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun tasks(): java.util.Optional<List<Task>> = tasks.getOptional("tasks")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun tasksOrThrow(): List<Task> = tasks.getRequired("tasks")
+
+            /**
+             * Identifier of the parent thread. The schema requires this property. Returns empty if
+             * the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun threadId(): java.util.Optional<String> = threadId.getOptional("thread_id")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun threadIdOrThrow(): String = threadId.getRequired("thread_id")
+
+            /**
+             * Type discriminator that is always `chatkit.task_group`. The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("chatkit.task_group")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
             /**
              * Returns the raw JSON value of [id].
@@ -2223,10 +2448,32 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "id" to this.id,
+                    "created_at" to this.createdAt,
+                    "object" to this.object_,
+                    "tasks" to this.tasks,
+                    "thread_id" to this.threadId,
+                    "type" to this.type,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -2424,20 +2671,12 @@ private constructor(
                     return@apply
                 }
 
-                id()
-                createdAt()
-                _object_().let {
-                    if (it != JsonValue.from("chatkit.thread_item")) {
-                        throw OpenAIInvalidDataException("'object_' is invalid, received $it")
-                    }
-                }
-                tasks().forEach { it.validate() }
-                threadId()
-                _type().let {
-                    if (it != JsonValue.from("chatkit.task_group")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
+                idOrThrow()
+                createdAtOrThrow()
+                object_OrThrow()
+                tasksOrThrow().forEach { it.validate() }
+                threadIdOrThrow()
+                typeOrThrow()
                 validated = true
             }
 
@@ -2486,29 +2725,48 @@ private constructor(
                 ) : this(heading, summary, type, mutableMapOf())
 
                 /**
-                 * Optional heading for the grouped task. Defaults to null when not provided.
+                 * Optional heading for the grouped task. Defaults to null when not provided. The
+                 * schema requires this property. Returns empty if the JSON property is missing or
+                 * null.
                  *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g.
-                 *   if the server responded with an unexpected value).
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
                  */
-                fun heading(): Optional<String> = heading.getOptional("heading")
+                fun heading(): java.util.Optional<String> = heading.getOptional("heading")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun headingOrThrow(): String = heading.getRequired("heading")
 
                 /**
                  * Optional summary that describes the grouped task. Defaults to null when omitted.
+                 * The schema requires this property. Returns empty if the JSON property is missing
+                 * or null.
                  *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g.
-                 *   if the server responded with an unexpected value).
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
                  */
-                fun summary(): Optional<String> = summary.getOptional("summary")
+                fun summary(): java.util.Optional<String> = summary.getOptional("summary")
 
                 /**
-                 * Subtype for the grouped task.
-                 *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-                 *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-                 *   value).
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
                  */
-                fun type(): Type = type.getRequired("type")
+                fun summaryOrThrow(): String = summary.getRequired("summary")
+
+                /**
+                 * Subtype for the grouped task. The schema requires this property. Returns empty if
+                 * the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun type(): java.util.Optional<Type> = type.getOptional("type")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun typeOrThrow(): Type = type.getRequired("type")
 
                 /**
                  * Returns the raw JSON value of [heading].
@@ -2539,10 +2797,29 @@ private constructor(
                     additionalProperties.put(key, value)
                 }
 
+                /**
+                 * Returns an immutable snapshot of all present JSON properties, including declared
+                 * and additional properties.
+                 *
+                 * Keys use their JSON names. Declared properties take precedence over additional
+                 * properties with the same name. Missing properties are omitted, while explicit
+                 * nulls and unrecognized values are preserved.
+                 */
+                fun _allProperties(): Map<String, JsonValue> =
+                    collectAllProperties(
+                        additionalProperties,
+                        "heading" to this.heading,
+                        "summary" to this.summary,
+                        "type" to this.type,
+                    )
+
+                @JvmSynthetic
+                internal fun _additionalProperties(): Map<String, JsonValue> =
+                    Collections.unmodifiableMap(additionalProperties)
+
                 @JsonAnyGetter
                 @ExcludeMissing
-                fun _additionalProperties(): Map<String, JsonValue> =
-                    Collections.unmodifiableMap(additionalProperties)
+                private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
                 fun toBuilder() = Builder().from(this)
 
@@ -2553,8 +2830,6 @@ private constructor(
                      *
                      * The following fields are required:
                      * ```java
-                     * .heading()
-                     * .summary()
                      * .type()
                      * ```
                      */
@@ -2564,8 +2839,8 @@ private constructor(
                 /** A builder for [Task]. */
                 class Builder internal constructor() {
 
-                    private var heading: JsonField<String>? = null
-                    private var summary: JsonField<String>? = null
+                    private var heading: JsonField<String>? = JsonNull.of()
+                    private var summary: JsonField<String>? = JsonNull.of()
                     private var type: JsonField<Type>? = null
                     private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -2653,8 +2928,6 @@ private constructor(
                      *
                      * The following fields are required:
                      * ```java
-                     * .heading()
-                     * .summary()
                      * .type()
                      * ```
                      *
@@ -2688,7 +2961,7 @@ private constructor(
 
                     heading()
                     summary()
-                    type().validate()
+                    typeOrThrow().validate()
                     validated = true
                 }
 

@@ -47,35 +47,45 @@ class SpendAlertServiceAsyncImpl internal constructor(private val clientOptions:
         requestOptions: RequestOptions,
     ): CompletableFuture<ProjectSpendAlert> =
         // post /organization/projects/{project_id}/spend_alerts
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: SpendAlertRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ProjectSpendAlert> =
         // get /organization/projects/{project_id}/spend_alerts/{alert_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: SpendAlertUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ProjectSpendAlert> =
         // post /organization/projects/{project_id}/spend_alerts/{alert_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: SpendAlertListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<SpendAlertListPageAsync> =
         // get /organization/projects/{project_id}/spend_alerts
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: SpendAlertDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ProjectSpendAlertDeleted> =
         // delete /organization/projects/{project_id}/spend_alerts/{alert_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SpendAlertServiceAsync.WithRawResponse {
@@ -91,9 +101,15 @@ class SpendAlertServiceAsyncImpl internal constructor(private val clientOptions:
             )
 
         private val createHandler: Handler<ProjectSpendAlert> =
-            jsonHandler<ProjectSpendAlert>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectSpendAlert::class.javaObjectType)
 
         override fun create(
+            params: SpendAlertCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ProjectSpendAlert>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: SpendAlertCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ProjectSpendAlert>> {
@@ -134,9 +150,15 @@ class SpendAlertServiceAsyncImpl internal constructor(private val clientOptions:
         }
 
         private val retrieveHandler: Handler<ProjectSpendAlert> =
-            jsonHandler<ProjectSpendAlert>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectSpendAlert::class.javaObjectType)
 
         override fun retrieve(
+            params: SpendAlertRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ProjectSpendAlert>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: SpendAlertRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ProjectSpendAlert>> {
@@ -177,9 +199,15 @@ class SpendAlertServiceAsyncImpl internal constructor(private val clientOptions:
         }
 
         private val updateHandler: Handler<ProjectSpendAlert> =
-            jsonHandler<ProjectSpendAlert>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectSpendAlert::class.javaObjectType)
 
         override fun update(
+            params: SpendAlertUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ProjectSpendAlert>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: SpendAlertUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ProjectSpendAlert>> {
@@ -221,9 +249,15 @@ class SpendAlertServiceAsyncImpl internal constructor(private val clientOptions:
         }
 
         private val listHandler: Handler<SpendAlertListPageResponse> =
-            jsonHandler<SpendAlertListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SpendAlertListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: SpendAlertListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<SpendAlertListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: SpendAlertListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<SpendAlertListPageAsync>> {
@@ -271,9 +305,15 @@ class SpendAlertServiceAsyncImpl internal constructor(private val clientOptions:
         }
 
         private val deleteHandler: Handler<ProjectSpendAlertDeleted> =
-            jsonHandler<ProjectSpendAlertDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectSpendAlertDeleted::class.javaObjectType)
 
         override fun delete(
+            params: SpendAlertDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ProjectSpendAlertDeleted>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: SpendAlertDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ProjectSpendAlertDeleted>> {

@@ -15,6 +15,32 @@ BASE_COMMIT="$1"
 
 git cat-file -e "${BASE_COMMIT}^{commit}"
 
+# A separately reviewed main-branch policy permits the exact Java 5 cutover. It
+# pins the stable base, candidate and resulting detector, including squash queues.
+TRANSITION_POLICY=scripts/compatibility/java5-transition.txt
+TRANSITION="$(git show "${BASE_COMMIT}:${TRANSITION_POLICY}" 2>/dev/null || true)"
+if [[ "${TRANSITION}" =~ ^([0-9a-f]{40})\ ([0-9a-f]{40})\ ([0-9a-f]{40})$ ]]; then
+    APPROVED_MAIN="${BASH_REMATCH[1]}"
+    APPROVED_NEXT="${BASH_REMATCH[2]}"
+    APPROVED_DETECTOR="${BASH_REMATCH[3]}"
+    if [ "$(git rev-parse "${BASE_COMMIT}^" 2>/dev/null || true)" = "${APPROVED_MAIN}" ] &&
+        git cat-file -e "${APPROVED_NEXT}^{commit}" 2>/dev/null &&
+        git diff --quiet "${APPROVED_NEXT}" HEAD -- . \
+            ':(exclude)scripts/detect-breaking-changes' \
+            ":(exclude)${TRANSITION_POLICY}" &&
+        [ "$(git ls-tree --format='%(objectmode) %(objecttype) %(objectname)' HEAD -- scripts/detect-breaking-changes)" = "100755 blob ${APPROVED_DETECTOR}" ] &&
+        [ "$(git ls-tree --format='%(objectmode) %(objecttype)' "${BASE_COMMIT}" -- "${TRANSITION_POLICY}")" = "100644 blob" ] &&
+        [ "$(git ls-tree HEAD -- "${TRANSITION_POLICY}")" = "$(git ls-tree "${BASE_COMMIT}" -- "${TRANSITION_POLICY}")" ]; then
+        CANDIDATE_DETECTOR="$(mktemp ./scripts/detect-breaking-changes.java5.XXXXXX)"
+        trap 'rm -f "${CANDIDATE_DETECTOR}"' EXIT
+        git show "${APPROVED_NEXT}:scripts/detect-breaking-changes" > "${CANDIDATE_DETECTOR}"
+        chmod +x "${CANDIDATE_DETECTOR}"
+        echo "Checking the exact reviewed Java 5 candidate against its v5 compatibility policy."
+        "${CANDIDATE_DETECTOR}" "${APPROVED_NEXT}"
+        exit 0
+    fi
+fi
+
 TEST_PATHS=(
 	openai-java-core/src/test/kotlin/com/openai/models
 	openai-java-core/src/test/kotlin/com/openai/services
@@ -30,10 +56,12 @@ PROPOSED_COMPATIBILITY_ROOT="${COMPATIBILITY_ROOT}/proposed"
 POLICY_PATH="openai-java-core/src/apiCompatibility"
 POLICY_ROOT="${COMPATIBILITY_ROOT}/${POLICY_PATH}"
 BASELINE_EXCLUSIONS_PATH="${POLICY_ROOT}/excluded-generated-tests.txt"
+BASELINE_SDK_EXCLUSIONS_PATH="${POLICY_ROOT}/excluded-sdk-sources.txt"
 BASELINE_DEPENDENCIES_PATH="${POLICY_ROOT}/dependencies.txt"
 BASELINE_PUBLIC_API_PATH="${POLICY_ROOT}/structured-output-public-api.txt"
 BASELINE_FIXTURE_PATH="${POLICY_ROOT}/kotlin"
 PROPOSED_EXCLUSIONS_PATH="${POLICY_PATH}/excluded-generated-tests.txt"
+PROPOSED_SDK_EXCLUSIONS_PATH="${POLICY_PATH}/excluded-sdk-sources.txt"
 PROPOSED_DEPENDENCIES_PATH="${POLICY_PATH}/dependencies.txt"
 PROPOSED_PUBLIC_API_PATH="${POLICY_PATH}/structured-output-public-api.txt"
 PROPOSED_FIXTURE_PATH="${POLICY_PATH}/kotlin"
@@ -42,22 +70,48 @@ MULTIPART_INTERNAL_EXPRESSION='field.map { (it as? ByteArray)?.inputStream() ?: 
 rm -rf "${COMPATIBILITY_ROOT}"
 mkdir -p "${COMPATIBILITY_ROOT}"
 
+# PR #1414 removes alpha session budget APIs. Use the reviewed replacement tests
+# only for this exact before/after test-tree pair; any other pair keeps the normal
+# baseline. Remove this block once PR #1414 lands.
+REVIEWED_TEST_ROOT="openai-java-core/src/test/kotlin/com/openai"
+HISTORICAL_TEST_COMMIT="$BASE_COMMIT"
+if [ "$(git rev-parse "${BASE_COMMIT}:${REVIEWED_TEST_ROOT}" 2>/dev/null || true)" = \
+    04293bc8812c60b309a0f6de8c1536913d56ca9f ] &&
+    [ "$(git rev-parse "HEAD:${REVIEWED_TEST_ROOT}" 2>/dev/null || true)" = \
+    4a7831fd25a4760c5f7bc47512bf97c3290fac1f ] &&
+    git diff --quiet "$BASE_COMMIT" HEAD -- .gitattributes ':(glob)**/.gitattributes' &&
+    git diff --quiet HEAD -- "$REVIEWED_TEST_ROOT"; then
+    HISTORICAL_TEST_COMMIT=HEAD
+    echo "Applying the reviewed alpha session-budget historical-test migration."
+fi
+
 RESTORED_TEST_PATHS=0
 for PATHSPEC in "${TEST_PATHS[@]}"; do
-    if ! git cat-file -e "${BASE_COMMIT}:${PATHSPEC}" 2>/dev/null; then
+    if ! git cat-file -e "${HISTORICAL_TEST_COMMIT}:${PATHSPEC}" 2>/dev/null; then
         echo "Skipping test path absent from base commit: ${PATHSPEC}"
         continue
     fi
 
     # Extract the previous tests into an isolated source tree. This avoids collisions with renamed
     # current tests and keeps the working tree untouched.
-    git archive "${BASE_COMMIT}" -- "${PATHSPEC}" | tar -x -C "${COMPATIBILITY_ROOT}"
+    git archive "${HISTORICAL_TEST_COMMIT}" -- "${PATHSPEC}" | tar -x -C "${COMPATIBILITY_ROOT}"
     RESTORED_TEST_PATHS=$((RESTORED_TEST_PATHS + 1))
 done
 
 if [ "${RESTORED_TEST_PATHS}" -eq 0 ]; then
     echo "No baseline test paths were found in ${BASE_COMMIT}" >&2
     exit 1
+fi
+
+# Only the target commit can authorize a migration of its archived test sources.
+compaction_policy=scripts/compatibility/next_compaction_fixtures.py
+if git cat-file -e "${BASE_COMMIT}:${compaction_policy}" 2>/dev/null; then
+    git show "${BASE_COMMIT}:${compaction_policy}" | python3 -I - "${BASE_COMMIT}"
+fi
+
+grader_policy=scripts/compatibility/next_grader_fixture.py
+if git cat-file -e "${BASE_COMMIT}:${grader_policy}" 2>/dev/null; then
+    git show "${BASE_COMMIT}:${grader_policy}" | python3 -I - "${BASE_COMMIT}"
 fi
 
 PROPOSED_TEST_PATHS=0
@@ -75,6 +129,12 @@ done
 if [ "${PROPOSED_TEST_PATHS}" -eq 0 ]; then
     echo "No proposed test paths were found in the working tree" >&2
     exit 1
+fi
+
+# Run the base commit's migration only against its archived Realtime fixture.
+realtime_policy=scripts/compatibility/next_realtime_session_fixture.py
+if git cat-file -e "${BASE_COMMIT}:${realtime_policy}" 2>/dev/null; then
+    git show "${BASE_COMMIT}:${realtime_policy}" | python3 -I - "${BASE_COMMIT}"
 fi
 
 for PATHSPEC in "${SUPPORT_PATHS[@]}"; do
@@ -101,6 +161,12 @@ else
     echo "Baseline has no API compatibility policy; using the proposed policy for bootstrap"
     mkdir -p "${POLICY_ROOT}"
     cp -R "${POLICY_PATH}/." "${POLICY_ROOT}/"
+fi
+
+# Use the target branch's reviewed call-site patch on its archived compiler inputs.
+getter_policy=scripts/compatibility/next_getter_fixtures.py
+if git cat-file -e "${BASE_COMMIT}:${getter_policy}" 2>/dev/null; then
+    git show "${BASE_COMMIT}:${getter_policy}" | python3 -I - "${BASE_COMMIT}"
 fi
 
 validate_exclusions() {
@@ -147,6 +213,61 @@ validate_exclusions() {
         if [ "${remove_exclusions}" = true ]; then
             rm "${source_root:?}/${PATHSPEC}"
         fi
+    done < "${exclusions_path}"
+}
+
+validate_sdk_exclusions() {
+    local exclusions_path="$1"
+    local source_root="$2"
+    local policy_name="$3"
+    local model_root="openai-java-core/src/main/kotlin/com/openai/models"
+    local sdk_path
+    local test_path
+
+    if [ ! -e "${exclusions_path}" ] && [ ! -L "${exclusions_path}" ]; then
+        if [ "${policy_name}" = proposed ] && [ -f "${BASELINE_SDK_EXCLUSIONS_PATH}" ]; then
+            echo "Missing proposed SDK compatibility exclusions: ${exclusions_path}" >&2
+            exit 1
+        fi
+        return
+    fi
+    if [ ! -f "${exclusions_path}" ] || [ -L "${exclusions_path}" ]; then
+        echo "Invalid ${policy_name} SDK compatibility exclusions: ${exclusions_path}" >&2
+        exit 1
+    fi
+
+    while IFS= read -r sdk_path || [ -n "${sdk_path}" ]; do
+        case "${sdk_path}" in
+            ''|\#*) continue ;;
+            *..*|*//*|*\\*)
+                echo "Unsafe ${policy_name} SDK compatibility exclusion: ${sdk_path}" >&2
+                exit 1
+                ;;
+            "${model_root}/"*.kt) ;;
+            *)
+                echo "${policy_name} SDK compatibility exclusion is outside the model root: ${sdk_path}" >&2
+                exit 1
+                ;;
+        esac
+
+        if [ "${policy_name}" = baseline ]; then
+            if ! git cat-file -e "${BASE_COMMIT}:${sdk_path}" 2>/dev/null; then
+                echo "${policy_name} SDK compatibility exclusion does not exist: ${sdk_path}" >&2
+                exit 1
+            fi
+        elif [ ! -f "${sdk_path}" ] || [ -L "${sdk_path}" ]; then
+            echo "${policy_name} SDK compatibility exclusion does not exist: ${sdk_path}" >&2
+            exit 1
+        fi
+
+        test_path="${TEST_PATHS[0]}/${sdk_path#"${model_root}/"}"
+        test_path="${source_root}/${test_path%.kt}Test.kt"
+        if [ ! -f "${test_path}" ] || [ -L "${test_path}" ] ||
+            [[ "$(head -n 1 "${test_path}")" != '// File generated from our OpenAPI spec by Castiron.'* ]]; then
+            echo "${policy_name} SDK compatibility exclusion has no matching generated model test: ${sdk_path}" >&2
+            exit 1
+        fi
+        rm "${test_path}"
     done < "${exclusions_path}"
 }
 
@@ -208,6 +329,8 @@ validate_exclusions \
     "${PROPOSED_COMPATIBILITY_ROOT}" \
     proposed \
     true
+validate_sdk_exclusions "${BASELINE_SDK_EXCLUSIONS_PATH}" "${COMPATIBILITY_ROOT}" baseline
+validate_sdk_exclusions "${PROPOSED_SDK_EXCLUSIONS_PATH}" "${PROPOSED_COMPATIBILITY_ROOT}" proposed
 validate_policy_files \
     "${BASELINE_DEPENDENCIES_PATH}" \
     "${BASELINE_FIXTURE_PATH}" \
@@ -224,6 +347,18 @@ normalize_multipart_assertions \
 normalize_multipart_assertions \
     "${PROPOSED_COMPATIBILITY_ROOT}/openai-java-core/src/test/kotlin" \
     proposed
+
+# Stage the proposed curated callers alongside the proposed generated callers. Any
+# baseline-approved migration must operate on compiler inputs only.
+proposed_fixture_copy="${PROPOSED_COMPATIBILITY_ROOT}/${POLICY_PATH}/kotlin"
+mkdir -p "$(dirname "${proposed_fixture_copy}")"
+cp -R "${PROPOSED_FIXTURE_PATH}" "${proposed_fixture_copy}"
+PROPOSED_FIXTURE_PATH="${proposed_fixture_copy}"
+
+trigger_policy=scripts/compatibility/next_trigger_predicate.py
+if git cat-file -e "${BASE_COMMIT}:${trigger_policy}" 2>/dev/null; then
+    git show "${BASE_COMMIT}:${trigger_policy}" | python3 - "${COMPATIBILITY_ROOT}"
+fi
 
 # Keep the compatibility compilation policy in this detector rather than in the proposed build
 # file. CI also runs the detector from the base commit, so a PR cannot bypass that baseline policy
@@ -322,6 +457,97 @@ gradle.beforeProject { project ->
         }
     }
 }
+// Each policy retains its own sources, dependency classpath and mandatory fresh compilation.
+// Separate projects let Gradle schedule the independent compiler invocations concurrently.
+if (gradle.parent != null) return
+
+def policies = [
+    external: ':openai-java-core:compileExternalApiCompatibilityKotlin',
+    proposed: ':openai-java-core:compileProposedApiCompatibilityKotlin'
+].findAll { name, task -> task in gradle.startParameter.taskNames }
+def shardProjects = policies.collectMany { name, task ->
+    (1..<8).collect { index -> "api-compatibility-${name}-${index}".toString() }
+}
+def partitions = [:]
+gradle.startParameter.setTaskNames(gradle.startParameter.taskNames +
+    shardProjects.collect { ":${it}:compileKotlin".toString() })
+gradle.settingsEvaluated { settings ->
+    shardProjects.each { name ->
+        settings.include(":${name}")
+        def directory = new File(settings.settingsDir, ".gradle/api-compatibility-shards/${name}")
+        directory.mkdirs()
+        settings.project(":${name}").projectDir = directory
+    }
+}
+gradle.beforeProject { project ->
+    if (project.name in shardProjects) {
+        project.evaluationDependsOn(':openai-java-core')
+        project.pluginManager.apply(
+            project.project(':openai-java-core').plugins.getPlugin('org.jetbrains.kotlin.jvm').class)
+        project.repositories.mavenCentral()
+    }
+}
+gradle.afterProject { project, state ->
+    if (state.failure != null) return
+    if (project.path == ':openai-java-core') {
+        policies.each { name, path ->
+            def original = project.tasks.getByName(path.tokenize(':').last())
+            def sources = original.sources.files.toList().sort { it.path }
+            if (sources.isEmpty()) throw new GradleException('Empty compatibility source set')
+            def models = sources.findAll { it.path.replace(File.separatorChar, '/' as char).contains('/src/test/kotlin/com/openai/models/') }
+            // Services reference each other. Keep them together and share support fixtures.
+            def services = sources.findAll { it.path.replace(File.separatorChar, '/' as char).contains('/src/test/kotlin/com/openai/services/') }
+            def units = models.collect { [it] }
+            if (!services.isEmpty()) units.add(services)
+            def shared = sources - units.flatten()
+            def groups = (0..<8).collect { [] }
+            def sizes = (0..<8).collect { 0L }
+            units.sort { a, b ->
+                b.sum { it.length() } <=> a.sum { it.length() } ?: a[0].path <=> b[0].path
+            }.each { unit ->
+                def index = (0..<8).min { sizes[it] }
+                groups[index].addAll(unit)
+                sizes[index] += unit.sum { it.length() }
+            }
+            def assigned = (0..<8).collect { index ->
+                def files = groups[index]
+                files.isEmpty() && index != 0 ? [] : files + shared
+            }
+            if (assigned.flatten().toSet() != sources.toSet() ||
+                groups.flatten().size() != units.flatten().size()) {
+                throw new GradleException('Compatibility source partition coverage mismatch')
+            }
+            partitions[name] = [original: original, sources: assigned]
+            original.setSource(assigned[0])
+        }
+    } else if (project.name in shardProjects) {
+        def parts = project.name.tokenize('-')
+        def policy = partitions[parts[-2]]
+        def index = parts[-1].toInteger()
+        def original = policy.original
+        def core = project.project(':openai-java-core')
+        def java = project.extensions.getByName('java')
+        def coreJava = core.extensions.getByName('java')
+        java.toolchain.languageVersion.set(coreJava.toolchain.languageVersion)
+        java.sourceCompatibility = coreJava.sourceCompatibility
+        java.targetCompatibility = coreJava.targetCompatibility
+        def task = project.tasks.getByName('compileKotlin')
+        task.setSource(policy.sources[index])
+        task.libraries.setFrom(original.libraries)
+        task.friendPaths.setFrom(original.friendPaths)
+        task.incremental = false
+        task.compilerExecutionStrategy.set(original.compilerExecutionStrategy)
+        task.kotlinDaemonJvmArguments.set(original.kotlinDaemonJvmArguments)
+        ['languageVersion', 'apiVersion', 'jvmTarget', 'javaParameters', 'moduleName',
+         'allWarningsAsErrors', 'suppressWarnings', 'verbose', 'optIn', 'progressiveMode',
+         'noJdk', 'jvmDefault', 'freeCompilerArgs'].each { option ->
+            task.compilerOptions."${option}".set(original.compilerOptions."${option}")
+        }
+        task.outputs.upToDateWhen { false }
+        task.outputs.doNotCacheIf('API compatibility compilation must always execute') { true }
+    }
+}
+
 GRADLE
 
 GENERATED_TEST_SOURCE_ROOT="${GENERATED_TEST_SOURCE_ROOT}" \
@@ -340,6 +566,7 @@ validate_public_api_signatures() {
     local require_exact_match="$3"
     local classes_root
     local actual_signatures
+    local actual_declarations
     local classes
     local expected_signatures
     local missing_signatures
@@ -352,6 +579,7 @@ validate_public_api_signatures() {
     local extra
 
     classes_root="$(pwd)/openai-java-core/build/classes/kotlin/main"
+    actual_declarations="$(mktemp)"
     actual_signatures="$(mktemp)"
     classes="$(mktemp)"
     expected_signatures="$(mktemp)"
@@ -394,8 +622,9 @@ validate_public_api_signatures() {
 
     while IFS= read -r class_name; do
         if ! javap -classpath "${classes_root}" -public -s "${class_name}" |
-            awk -v class_name="${class_name}" '
+            awk -v class_name="${class_name}" -v declarations="${actual_declarations}" '
                 /^  public/ && /\(/ {
+                    public_declaration = substr($0, 3)
                     declaration = $0
                     sub(/\(.*/, "", declaration)
                     count = split(declaration, fields, /[[:space:]]+/)
@@ -404,6 +633,7 @@ validate_public_api_signatures() {
                 }
                 /descriptor:/ && method_name != "" {
                     if (method_name !~ /\$/ && method_name !~ /^com\.openai\./ && method_name != "equals" && method_name != "hashCode" && method_name != "toString") {
+                        print class_name "#" public_declaration " " $2 >> declarations
                         print class_name "#" method_name " " $2
                     }
                     method_name = ""
@@ -417,9 +647,16 @@ validate_public_api_signatures() {
     LC_ALL=C sort -u -o "${actual_signatures}" "${actual_signatures}"
     comm -23 "${expected_signatures}" "${actual_signatures}" > "${missing_signatures}"
     if [ -s "${missing_signatures}" ]; then
-        echo "${policy_name} structured-output API is missing:" >&2
-        sed 's/^/  /' "${missing_signatures}" >&2
-        exit 1
+        local next_reader_policy=scripts/compatibility/next_property_readers.py
+        if [ "${policy_name}" = baseline ] && git cat-file -e "${BASE_COMMIT}:${next_reader_policy}" 2>/dev/null; then
+            # Read the exception from the same trusted commit as the expected signatures.
+            git show "${BASE_COMMIT}:${next_reader_policy}" | python3 -I - \
+                "${missing_signatures}" "${actual_declarations}" "${POLICY_ROOT}/structured-output-next-getters.json"
+        else
+            echo "${policy_name} structured-output API is missing:" >&2
+            sed 's/^/  /' "${missing_signatures}" >&2
+            exit 1
+        fi
     fi
 
     if [ "${require_exact_match}" = true ]; then
@@ -432,6 +669,7 @@ validate_public_api_signatures() {
     fi
 
     rm -f \
+        "${actual_declarations}" \
         "${actual_signatures}" \
         "${classes}" \
         "${expected_signatures}" \

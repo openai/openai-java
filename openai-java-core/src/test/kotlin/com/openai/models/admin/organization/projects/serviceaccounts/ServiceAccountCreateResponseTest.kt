@@ -4,13 +4,14 @@ package com.openai.models.admin.organization.projects.serviceaccounts
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import com.openai.models.admin.organization.projects.ProjectApiKeySpendLimit
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class ServiceAccountCreateResponseTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val serviceAccountCreateResponse =
             ServiceAccountCreateResponse.builder()
                 .id("id")
@@ -21,6 +22,16 @@ internal class ServiceAccountCreateResponseTest {
                         .name("name")
                         .value("value")
                         .expiresAt(0L)
+                        .spendLimit(
+                            ProjectApiKeySpendLimit.builder()
+                                .enforcement(
+                                    ProjectApiKeySpendLimit.Enforcement.builder()
+                                        .status(ProjectApiKeySpendLimit.Enforcement.Status.INACTIVE)
+                                        .build()
+                                )
+                                .thresholdAmount(0L)
+                                .build()
+                        )
                         .build()
                 )
                 .createdAt(0L)
@@ -28,7 +39,7 @@ internal class ServiceAccountCreateResponseTest {
                 .role(ServiceAccountCreateResponse.Role.MEMBER)
                 .build()
 
-        assertThat(serviceAccountCreateResponse.id()).isEqualTo("id")
+        assertThat(serviceAccountCreateResponse.id()).contains("id")
         assertThat(serviceAccountCreateResponse.apiKey())
             .contains(
                 ServiceAccountCreateResponse.ApiKey.builder()
@@ -37,33 +48,24 @@ internal class ServiceAccountCreateResponseTest {
                     .name("name")
                     .value("value")
                     .expiresAt(0L)
+                    .spendLimit(
+                        ProjectApiKeySpendLimit.builder()
+                            .enforcement(
+                                ProjectApiKeySpendLimit.Enforcement.builder()
+                                    .status(ProjectApiKeySpendLimit.Enforcement.Status.INACTIVE)
+                                    .build()
+                            )
+                            .thresholdAmount(0L)
+                            .build()
+                    )
                     .build()
             )
-        assertThat(serviceAccountCreateResponse.createdAt()).isEqualTo(0L)
-        assertThat(serviceAccountCreateResponse.name()).isEqualTo("name")
+        assertThat(serviceAccountCreateResponse.createdAt()).contains(0L)
+        assertThat(serviceAccountCreateResponse.name()).contains("name")
         assertThat(serviceAccountCreateResponse.role())
-            .isEqualTo(ServiceAccountCreateResponse.Role.MEMBER)
-    }
+            .contains(ServiceAccountCreateResponse.Role.MEMBER)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val serviceAccountCreateResponse =
-            ServiceAccountCreateResponse.builder()
-                .id("id")
-                .apiKey(
-                    ServiceAccountCreateResponse.ApiKey.builder()
-                        .id("id")
-                        .createdAt(0L)
-                        .name("name")
-                        .value("value")
-                        .expiresAt(0L)
-                        .build()
-                )
-                .createdAt(0L)
-                .name("name")
-                .role(ServiceAccountCreateResponse.Role.MEMBER)
-                .build()
 
         val roundtrippedServiceAccountCreateResponse =
             jsonMapper.readValue(

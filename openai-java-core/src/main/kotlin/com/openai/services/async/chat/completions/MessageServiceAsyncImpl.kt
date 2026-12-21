@@ -41,7 +41,9 @@ class MessageServiceAsyncImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): CompletableFuture<MessageListPageAsync> =
         // get /chat/completions/{completion_id}/messages
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         MessageServiceAsync.WithRawResponse {
@@ -57,9 +59,15 @@ class MessageServiceAsyncImpl internal constructor(private val clientOptions: Cl
             )
 
         private val listHandler: Handler<MessageListPageResponse> =
-            jsonHandler<MessageListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, MessageListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: MessageListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<MessageListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: MessageListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<MessageListPageAsync>> {

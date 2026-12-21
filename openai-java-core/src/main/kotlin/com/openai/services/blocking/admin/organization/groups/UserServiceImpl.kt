@@ -45,25 +45,33 @@ class UserServiceImpl internal constructor(private val clientOptions: ClientOpti
         requestOptions: RequestOptions,
     ): UserCreateResponse =
         // post /organization/groups/{group_id}/users
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: UserRetrieveParams,
         requestOptions: RequestOptions,
     ): UserRetrieveResponse =
         // get /organization/groups/{group_id}/users/{user_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun list(params: UserListParams, requestOptions: RequestOptions): UserListPage =
         // get /organization/groups/{group_id}/users
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: UserDeleteParams,
         requestOptions: RequestOptions,
     ): UserDeleteResponse =
         // delete /organization/groups/{group_id}/users/{user_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         UserService.WithRawResponse {
@@ -79,9 +87,15 @@ class UserServiceImpl internal constructor(private val clientOptions: ClientOpti
             )
 
         private val createHandler: Handler<UserCreateResponse> =
-            jsonHandler<UserCreateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UserCreateResponse::class.javaObjectType)
 
         override fun create(
+            params: UserCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<UserCreateResponse> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: UserCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<UserCreateResponse> {
@@ -114,9 +128,15 @@ class UserServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val retrieveHandler: Handler<UserRetrieveResponse> =
-            jsonHandler<UserRetrieveResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UserRetrieveResponse::class.javaObjectType)
 
         override fun retrieve(
+            params: UserRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<UserRetrieveResponse> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: UserRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<UserRetrieveResponse> {
@@ -154,9 +174,15 @@ class UserServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val listHandler: Handler<UserListPageResponse> =
-            jsonHandler<UserListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UserListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: UserListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<UserListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: UserListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<UserListPage> {
@@ -195,9 +221,15 @@ class UserServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val deleteHandler: Handler<UserDeleteResponse> =
-            jsonHandler<UserDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UserDeleteResponse::class.javaObjectType)
 
         override fun delete(
+            params: UserDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<UserDeleteResponse> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: UserDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<UserDeleteResponse> {

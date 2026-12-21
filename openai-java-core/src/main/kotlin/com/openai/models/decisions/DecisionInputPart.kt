@@ -8,12 +8,12 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
 import com.openai.core.getOrThrow
 import com.openai.errors.OpenAIInvalidDataException
+import com.openai.models.DecisionInputJson
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
@@ -28,6 +28,7 @@ class DecisionInputPart
 private constructor(
     private val inputText: DecisionInputText? = null,
     private val inputImage: DecisionInputImage? = null,
+    private val inputJson: DecisionInputJson? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -39,9 +40,17 @@ private constructor(
      */
     fun inputImage(): Optional<DecisionInputImage> = Optional.ofNullable(inputImage)
 
+    /**
+     * A JSON object or an array of objects rendered as text. Nested values may be any JSON value.
+     * Limited to 32 container levels, 10,000 values, and 256 KiB of compact UTF-8 JSON.
+     */
+    fun inputJson(): Optional<DecisionInputJson> = Optional.ofNullable(inputJson)
+
     fun isInputText(): Boolean = inputText != null
 
     fun isInputImage(): Boolean = inputImage != null
+
+    fun isInputJson(): Boolean = inputJson != null
 
     fun asInputText(): DecisionInputText = inputText.getOrThrow("inputText")
 
@@ -50,6 +59,12 @@ private constructor(
      * supported.
      */
     fun asInputImage(): DecisionInputImage = inputImage.getOrThrow("inputImage")
+
+    /**
+     * A JSON object or an array of objects rendered as text. Nested values may be any JSON value.
+     * Limited to 32 container levels, 10,000 values, and 256 KiB of compact UTF-8 JSON.
+     */
+    fun asInputJson(): DecisionInputJson = inputJson.getOrThrow("inputJson")
 
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -86,6 +101,7 @@ private constructor(
         when {
             inputText != null -> visitor.visitInputText(inputText)
             inputImage != null -> visitor.visitInputImage(inputImage)
+            inputJson != null -> visitor.visitInputJson(inputJson)
             else -> visitor.unknown(_json)
         }
 
@@ -104,17 +120,12 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitInputText(inputText: DecisionInputText) {
-                    inputText.validate()
-                }
-
-                override fun visitInputImage(inputImage: DecisionInputImage) {
-                    inputImage.validate()
-                }
-            }
-        )
+        when {
+            inputText != null -> inputText.validate()
+            inputImage != null -> inputImage.validate()
+            inputJson != null -> inputJson.validate()
+            else -> throw OpenAIInvalidDataException("Unknown DecisionInputPart")
+        }
         validated = true
     }
 
@@ -133,15 +144,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitInputText(inputText: DecisionInputText) = inputText.validity()
-
-                override fun visitInputImage(inputImage: DecisionInputImage) = inputImage.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            inputText != null -> inputText.validity()
+            inputImage != null -> inputImage.validity()
+            inputJson != null -> inputJson.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -150,15 +158,20 @@ private constructor(
 
         return other is DecisionInputPart &&
             inputText == other.inputText &&
-            inputImage == other.inputImage
+            inputImage == other.inputImage &&
+            inputJson == other.inputJson &&
+            (inputText != null || inputImage != null || inputJson != null || _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(inputText, inputImage)
+    override fun hashCode(): Int =
+        if (inputText == null && inputImage == null && inputJson == null) Objects.hash(_json)
+        else Objects.hash(inputText, inputImage, inputJson)
 
     override fun toString(): String =
         when {
             inputText != null -> "DecisionInputPart{inputText=$inputText}"
             inputImage != null -> "DecisionInputPart{inputImage=$inputImage}"
+            inputJson != null -> "DecisionInputPart{inputJson=$inputJson}"
             _json != null -> "DecisionInputPart{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid DecisionInputPart")
         }
@@ -175,6 +188,13 @@ private constructor(
         @JvmStatic
         fun ofInputImage(inputImage: DecisionInputImage) =
             DecisionInputPart(inputImage = inputImage)
+
+        /**
+         * A JSON object or an array of objects rendered as text. Nested values may be any JSON
+         * value. Limited to 32 container levels, 10,000 values, and 256 KiB of compact UTF-8 JSON.
+         */
+        @JvmStatic
+        fun ofInputJson(inputJson: DecisionInputJson) = DecisionInputPart(inputJson = inputJson)
     }
 
     /**
@@ -183,13 +203,19 @@ private constructor(
      */
     interface Visitor<out T> {
 
-        fun visitInputText(inputText: DecisionInputText): T
+        fun visitInputText(inputText: DecisionInputText): T = unknown(JsonValue.from(inputText))
 
         /**
          * An image provided as a base64 data URL or a publicly accessible HTTP(S) URL. File IDs are
          * not supported.
          */
-        fun visitInputImage(inputImage: DecisionInputImage): T
+        fun visitInputImage(inputImage: DecisionInputImage): T = unknown(JsonValue.from(inputImage))
+
+        /**
+         * A JSON object or an array of objects rendered as text. Nested values may be any JSON
+         * value. Limited to 32 container levels, 10,000 values, and 256 KiB of compact UTF-8 JSON.
+         */
+        fun visitInputJson(inputJson: DecisionInputJson): T = unknown(JsonValue.from(inputJson))
 
         /**
          * Maps an unknown variant of [DecisionInputPart] to a value of type [T].
@@ -198,6 +224,8 @@ private constructor(
          * from data that doesn't match any known variant. For example, if the SDK is on an older
          * version than the API, then the API may respond with new variants that the SDK is unaware
          * of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -214,13 +242,18 @@ private constructor(
 
             when (type) {
                 "input_text" -> {
-                    return tryDeserialize(node, jacksonTypeRef<DecisionInputText>())?.let {
+                    return tryDeserialize(node, DecisionInputText::class.javaObjectType)?.let {
                         DecisionInputPart(inputText = it, _json = json)
                     } ?: DecisionInputPart(_json = json)
                 }
                 "input_image" -> {
-                    return tryDeserialize(node, jacksonTypeRef<DecisionInputImage>())?.let {
+                    return tryDeserialize(node, DecisionInputImage::class.javaObjectType)?.let {
                         DecisionInputPart(inputImage = it, _json = json)
+                    } ?: DecisionInputPart(_json = json)
+                }
+                "input_json" -> {
+                    return tryDeserialize(node, DecisionInputJson::class.javaObjectType)?.let {
+                        DecisionInputPart(inputJson = it, _json = json)
                     } ?: DecisionInputPart(_json = json)
                 }
             }
@@ -239,6 +272,7 @@ private constructor(
             when {
                 value.inputText != null -> generator.writeObject(value.inputText)
                 value.inputImage != null -> generator.writeObject(value.inputImage)
+                value.inputJson != null -> generator.writeObject(value.inputJson)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid DecisionInputPart")
             }

@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class AgentSessionTurnCancelledEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val agentSessionTurnCancelledEvent =
             AgentSessionTurnCancelledEvent.builder()
                 .eventId("event_id")
@@ -48,6 +48,11 @@ internal class AgentSessionTurnCancelledEventTest {
                                 .totalTokens(0L)
                                 .build()
                         )
+                        .promptCacheOptions(
+                            Turn.PromptCacheOptions.builder()
+                                .ttl(Turn.PromptCacheOptions.Ttl._30M)
+                                .build()
+                        )
                         .build()
                 )
                 .turnId("turn_id")
@@ -64,12 +69,13 @@ internal class AgentSessionTurnCancelledEventTest {
                         .totalTokens(0L)
                         .build()
                 )
+                .obfuscation("obfuscation")
                 .build()
 
-        assertThat(agentSessionTurnCancelledEvent.eventId()).isEqualTo("event_id")
-        assertThat(agentSessionTurnCancelledEvent.sessionId()).isEqualTo("session_id")
+        assertThat(agentSessionTurnCancelledEvent.eventId()).contains("event_id")
+        assertThat(agentSessionTurnCancelledEvent.sessionId()).contains("session_id")
         assertThat(agentSessionTurnCancelledEvent.turn())
-            .isEqualTo(
+            .contains(
                 Turn.builder()
                     .id("id")
                     .agentId("agent_id")
@@ -99,9 +105,14 @@ internal class AgentSessionTurnCancelledEventTest {
                             .totalTokens(0L)
                             .build()
                     )
+                    .promptCacheOptions(
+                        Turn.PromptCacheOptions.builder()
+                            .ttl(Turn.PromptCacheOptions.Ttl._30M)
+                            .build()
+                    )
                     .build()
             )
-        assertThat(agentSessionTurnCancelledEvent.turnId()).isEqualTo("turn_id")
+        assertThat(agentSessionTurnCancelledEvent.turnId()).contains("turn_id")
         assertThat(agentSessionTurnCancelledEvent.usage())
             .contains(
                 TokenUsage.builder()
@@ -116,64 +127,9 @@ internal class AgentSessionTurnCancelledEventTest {
                     .totalTokens(0L)
                     .build()
             )
-    }
+        assertThat(agentSessionTurnCancelledEvent.obfuscation()).contains("obfuscation")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val agentSessionTurnCancelledEvent =
-            AgentSessionTurnCancelledEvent.builder()
-                .eventId("event_id")
-                .sessionId("session_id")
-                .turn(
-                    Turn.builder()
-                        .id("id")
-                        .agentId("agent_id")
-                        .completedAt(0L)
-                        .createdAt(0L)
-                        .error(
-                            SessionTurnError.builder()
-                                .code(SessionTurnError.Code.CONTEXT_LENGTH_EXCEEDED)
-                                .message("message")
-                                .build()
-                        )
-                        .object_(Turn.Object.AGENT_SESSION_TURN)
-                        .sessionId("session_id")
-                        .startedAt(0L)
-                        .status(Turn.Status.QUEUED)
-                        .subagentId("subagent_id")
-                        .usage(
-                            TokenUsage.builder()
-                                .inputTokens(0L)
-                                .inputTokensDetails(
-                                    TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
-                                )
-                                .outputTokens(0L)
-                                .outputTokensDetails(
-                                    TokenUsage.OutputTokensDetails.builder()
-                                        .reasoningTokens(0L)
-                                        .build()
-                                )
-                                .totalTokens(0L)
-                                .build()
-                        )
-                        .build()
-                )
-                .turnId("turn_id")
-                .usage(
-                    TokenUsage.builder()
-                        .inputTokens(0L)
-                        .inputTokensDetails(
-                            TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
-                        )
-                        .outputTokens(0L)
-                        .outputTokensDetails(
-                            TokenUsage.OutputTokensDetails.builder().reasoningTokens(0L).build()
-                        )
-                        .totalTokens(0L)
-                        .build()
-                )
-                .build()
 
         val roundtrippedAgentSessionTurnCancelledEvent =
             jsonMapper.readValue(

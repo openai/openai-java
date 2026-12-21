@@ -9,8 +9,10 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
+import com.openai.core.JsonNull
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
 import java.util.Objects
@@ -37,36 +39,56 @@ private constructor(
     ) : this(code, message, param, type, mutableMapOf())
 
     /**
-     * The machine-readable error code, if any.
+     * The machine-readable error code, if any. The schema requires this property. Returns empty if
+     * the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun code(): Optional<String> = code.getOptional("code")
+    fun code(): java.util.Optional<String> = code.getOptional("code")
 
     /**
-     * A customer-safe explanation of the error.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun message(): String = message.getRequired("message")
+    fun codeOrThrow(): String = code.getRequired("code")
 
     /**
-     * The request parameter associated with the error, if any.
+     * A customer-safe explanation of the error. The schema requires this property. Returns empty if
+     * the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun param(): Optional<String> = param.getOptional("param")
+    fun message(): java.util.Optional<String> = message.getOptional("message")
 
     /**
-     * The error type.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun type(): String = type.getRequired("type")
+    fun messageOrThrow(): String = message.getRequired("message")
+
+    /**
+     * The request parameter associated with the error, if any. The schema requires this property.
+     * Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun param(): java.util.Optional<String> = param.getOptional("param")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun paramOrThrow(): String = param.getRequired("param")
+
+    /**
+     * The error type. The schema requires this property. Returns empty if the JSON property is
+     * missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun type(): java.util.Optional<String> = type.getOptional("type")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun typeOrThrow(): String = type.getRequired("type")
 
     /**
      * Returns the raw JSON value of [code].
@@ -101,10 +123,30 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "code" to this.code,
+            "message" to this.message,
+            "param" to this.param,
+            "type" to this.type,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -115,9 +157,7 @@ private constructor(
          *
          * The following fields are required:
          * ```java
-         * .code()
          * .message()
-         * .param()
          * .type()
          * ```
          */
@@ -127,9 +167,9 @@ private constructor(
     /** A builder for [SessionError]. */
     class Builder internal constructor() {
 
-        private var code: JsonField<String>? = null
+        private var code: JsonField<String>? = JsonNull.of()
         private var message: JsonField<String>? = null
-        private var param: JsonField<String>? = null
+        private var param: JsonField<String>? = JsonNull.of()
         private var type: JsonField<String>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -218,9 +258,7 @@ private constructor(
          *
          * The following fields are required:
          * ```java
-         * .code()
          * .message()
-         * .param()
          * .type()
          * ```
          *
@@ -252,9 +290,9 @@ private constructor(
         }
 
         code()
-        message()
+        messageOrThrow()
         param()
-        type()
+        typeOrThrow()
         validated = true
     }
 

@@ -5,13 +5,14 @@ package com.openai.models.beta.responses
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class BetaResponseToolSearchOutputItemParamTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseToolSearchOutputItemParam =
             BetaResponseToolSearchOutputItemParam.builder()
                 .addTool(
@@ -45,7 +46,7 @@ internal class BetaResponseToolSearchOutputItemParamTest {
                 .status(BetaResponseToolSearchOutputItemParam.Status.IN_PROGRESS)
                 .build()
 
-        assertThat(betaResponseToolSearchOutputItemParam.tools())
+        assertThat(betaResponseToolSearchOutputItemParam.tools().getOrNull())
             .containsExactly(
                 BetaTool.ofFunction(
                     BetaFunctionTool.builder()
@@ -80,43 +81,8 @@ internal class BetaResponseToolSearchOutputItemParamTest {
             .contains(BetaResponseToolSearchOutputItemParam.Execution.SERVER)
         assertThat(betaResponseToolSearchOutputItemParam.status())
             .contains(BetaResponseToolSearchOutputItemParam.Status.IN_PROGRESS)
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseToolSearchOutputItemParam =
-            BetaResponseToolSearchOutputItemParam.builder()
-                .addTool(
-                    BetaFunctionTool.builder()
-                        .name("name")
-                        .parameters(
-                            BetaFunctionTool.Parameters.builder()
-                                .putAdditionalProperty("foo", JsonValue.from("bar"))
-                                .build()
-                        )
-                        .strict(true)
-                        .addAllowedCaller(BetaFunctionTool.AllowedCaller.DIRECT)
-                        .async(true)
-                        .deferLoading(true)
-                        .description("description")
-                        .outputSchema(
-                            BetaFunctionTool.OutputSchema.builder()
-                                .putAdditionalProperty("foo", JsonValue.from("bar"))
-                                .build()
-                        )
-                        .build()
-                )
-                .id("tso_123")
-                .agent(
-                    BetaResponseToolSearchOutputItemParam.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .callId("x")
-                .execution(BetaResponseToolSearchOutputItemParam.Execution.SERVER)
-                .status(BetaResponseToolSearchOutputItemParam.Status.IN_PROGRESS)
-                .build()
 
         val roundtrippedBetaResponseToolSearchOutputItemParam =
             jsonMapper.readValue(

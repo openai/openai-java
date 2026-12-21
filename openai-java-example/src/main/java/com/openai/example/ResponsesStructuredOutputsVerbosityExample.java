@@ -64,12 +64,12 @@ public final class ResponsesStructuredOutputsVerbosityExample {
                         .verbosity(ResponseTextConfig.Verbosity.HIGH)
                         .format(BookList.class)
                         .build())
-                .model(ChatModel.GPT_5)
+                .model(ChatModel.GPT_6_2_SOL)
                 .build();
 
-        client.responses().create(createParams).output().stream()
+        client.responses().create(createParams).outputOrThrow().stream()
                 .flatMap(item -> item.message().stream())
-                .flatMap(message -> message.content().stream())
+                .flatMap(message -> message.contentOrThrow().stream())
                 .flatMap(content -> content.outputText().stream())
                 .flatMap(bookList -> bookList.books.stream())
                 .forEach(book -> System.out.println(" - " + book));

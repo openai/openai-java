@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class AgentSessionActionRequiredWebhookEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val agentSessionActionRequiredWebhookEvent =
             AgentSessionActionRequiredWebhookEvent.builder()
                 .id("id")
@@ -30,10 +30,10 @@ internal class AgentSessionActionRequiredWebhookEventTest {
                 )
                 .build()
 
-        assertThat(agentSessionActionRequiredWebhookEvent.id()).isEqualTo("id")
-        assertThat(agentSessionActionRequiredWebhookEvent.createdAt()).isEqualTo(0L)
+        assertThat(agentSessionActionRequiredWebhookEvent.id()).contains("id")
+        assertThat(agentSessionActionRequiredWebhookEvent.createdAt()).contains(0L)
         assertThat(agentSessionActionRequiredWebhookEvent.data())
-            .isEqualTo(
+            .contains(
                 AgentSessionActionRequiredWebhookEvent.Data.builder()
                     .id("id")
                     .requiredAction(
@@ -46,29 +46,8 @@ internal class AgentSessionActionRequiredWebhookEventTest {
                     )
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val agentSessionActionRequiredWebhookEvent =
-            AgentSessionActionRequiredWebhookEvent.builder()
-                .id("id")
-                .createdAt(0L)
-                .data(
-                    AgentSessionActionRequiredWebhookEvent.Data.builder()
-                        .id("id")
-                        .requiredAction(
-                            AgentSessionActionRequiredWebhookEvent.Data.RequiredAction.builder()
-                                .type(
-                                    AgentSessionActionRequiredWebhookEvent.Data.RequiredAction.Type
-                                        .COMPUTER_USE_APPROVAL_REQUEST
-                                )
-                                .build()
-                        )
-                        .build()
-                )
-                .build()
 
         val roundtrippedAgentSessionActionRequiredWebhookEvent =
             jsonMapper.readValue(

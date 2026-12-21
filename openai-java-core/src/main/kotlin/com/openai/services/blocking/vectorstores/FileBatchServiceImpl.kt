@@ -50,28 +50,36 @@ class FileBatchServiceImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): VectorStoreFileBatch =
         // post /vector_stores/{vector_store_id}/file_batches
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: FileBatchRetrieveParams,
         requestOptions: RequestOptions,
     ): VectorStoreFileBatch =
         // get /vector_stores/{vector_store_id}/file_batches/{batch_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun cancel(
         params: FileBatchCancelParams,
         requestOptions: RequestOptions,
     ): VectorStoreFileBatch =
         // post /vector_stores/{vector_store_id}/file_batches/{batch_id}/cancel
-        withRawResponse().cancel(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().cancel(params, requestOptions).parse()
+        }
 
     override fun listFiles(
         params: FileBatchListFilesParams,
         requestOptions: RequestOptions,
     ): FileBatchListFilesPage =
         // get /vector_stores/{vector_store_id}/file_batches/{batch_id}/files
-        withRawResponse().listFiles(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().listFiles(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         FileBatchService.WithRawResponse {
@@ -87,9 +95,15 @@ class FileBatchServiceImpl internal constructor(private val clientOptions: Clien
             )
 
         private val createHandler: Handler<VectorStoreFileBatch> =
-            jsonHandler<VectorStoreFileBatch>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VectorStoreFileBatch::class.javaObjectType)
 
         override fun create(
+            params: FileBatchCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<VectorStoreFileBatch> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: FileBatchCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<VectorStoreFileBatch> {
@@ -123,9 +137,15 @@ class FileBatchServiceImpl internal constructor(private val clientOptions: Clien
         }
 
         private val retrieveHandler: Handler<VectorStoreFileBatch> =
-            jsonHandler<VectorStoreFileBatch>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VectorStoreFileBatch::class.javaObjectType)
 
         override fun retrieve(
+            params: FileBatchRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<VectorStoreFileBatch> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: FileBatchRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<VectorStoreFileBatch> {
@@ -163,9 +183,15 @@ class FileBatchServiceImpl internal constructor(private val clientOptions: Clien
         }
 
         private val cancelHandler: Handler<VectorStoreFileBatch> =
-            jsonHandler<VectorStoreFileBatch>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VectorStoreFileBatch::class.javaObjectType)
 
         override fun cancel(
+            params: FileBatchCancelParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<VectorStoreFileBatch> =
+            requestOptions.observeCall(clientOptions) { cancelRaw(params, it) }
+
+        private fun cancelRaw(
             params: FileBatchCancelParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<VectorStoreFileBatch> {
@@ -205,9 +231,18 @@ class FileBatchServiceImpl internal constructor(private val clientOptions: Clien
         }
 
         private val listFilesHandler: Handler<FileBatchListFilesPageResponse> =
-            jsonHandler<FileBatchListFilesPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                FileBatchListFilesPageResponse::class.javaObjectType,
+            )
 
         override fun listFiles(
+            params: FileBatchListFilesParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FileBatchListFilesPage> =
+            requestOptions.observeCall(clientOptions) { listFilesRaw(params, it) }
+
+        private fun listFilesRaw(
             params: FileBatchListFilesParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FileBatchListFilesPage> {

@@ -12,16 +12,17 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
 import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
+import com.openai.core.JsonNull
 import com.openai.core.JsonValue
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
@@ -152,8 +153,8 @@ private constructor(
     fun additionalTools(): Optional<AdditionalTools> = Optional.ofNullable(additionalTools)
 
     /**
-     * A configuration update that applies to subsequent responses until it is replaced by another
-     * configuration update.
+     * A configuration update for subsequent responses. Each setting stays in effect until a later
+     * update changes it.
      */
     fun configurationUpdate(): Optional<ResponseConfigurationUpdateItem> =
         Optional.ofNullable(configurationUpdate)
@@ -328,8 +329,8 @@ private constructor(
     fun asAdditionalTools(): AdditionalTools = additionalTools.getOrThrow("additionalTools")
 
     /**
-     * A configuration update that applies to subsequent responses until it is replaced by another
-     * configuration update.
+     * A configuration update for subsequent responses. Each setting stays in effect until a later
+     * update changes it.
      */
     fun asConfigurationUpdate(): ResponseConfigurationUpdateItem =
         configurationUpdate.getOrThrow("configurationUpdate")
@@ -478,139 +479,38 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitMessage(message: Message) {
-                    message.validate()
-                }
-
-                override fun visitFunctionCall(functionCall: ResponseFunctionToolCallItem) {
-                    functionCall.validate()
-                }
-
-                override fun visitFunctionCallOutput(
-                    functionCallOutput: ResponseFunctionToolCallOutputItem
-                ) {
-                    functionCallOutput.validate()
-                }
-
-                override fun visitFileSearchCall(fileSearchCall: ResponseFileSearchToolCall) {
-                    fileSearchCall.validate()
-                }
-
-                override fun visitWebSearchCall(webSearchCall: ResponseFunctionWebSearch) {
-                    webSearchCall.validate()
-                }
-
-                override fun visitImageGenerationCall(imageGenerationCall: ImageGenerationCall) {
-                    imageGenerationCall.validate()
-                }
-
-                override fun visitComputerCall(computerCall: ResponseComputerToolCall) {
-                    computerCall.validate()
-                }
-
-                override fun visitComputerCallOutput(
-                    computerCallOutput: ResponseComputerToolCallOutputItem
-                ) {
-                    computerCallOutput.validate()
-                }
-
-                override fun visitToolSearchCall(toolSearchCall: ResponseToolSearchCall) {
-                    toolSearchCall.validate()
-                }
-
-                override fun visitToolSearchOutput(toolSearchOutput: ResponseToolSearchOutputItem) {
-                    toolSearchOutput.validate()
-                }
-
-                override fun visitAdditionalTools(additionalTools: AdditionalTools) {
-                    additionalTools.validate()
-                }
-
-                override fun visitConfigurationUpdate(
-                    configurationUpdate: ResponseConfigurationUpdateItem
-                ) {
-                    configurationUpdate.validate()
-                }
-
-                override fun visitReasoning(reasoning: ResponseReasoningItem) {
-                    reasoning.validate()
-                }
-
-                override fun visitProgram(program: Program) {
-                    program.validate()
-                }
-
-                override fun visitProgramOutput(programOutput: ProgramOutput) {
-                    programOutput.validate()
-                }
-
-                override fun visitCompaction(compaction: ResponseCompactionItem) {
-                    compaction.validate()
-                }
-
-                override fun visitCodeInterpreterCall(
-                    codeInterpreterCall: ResponseCodeInterpreterToolCall
-                ) {
-                    codeInterpreterCall.validate()
-                }
-
-                override fun visitLocalShellCall(localShellCall: LocalShellCall) {
-                    localShellCall.validate()
-                }
-
-                override fun visitLocalShellCallOutput(localShellCallOutput: LocalShellCallOutput) {
-                    localShellCallOutput.validate()
-                }
-
-                override fun visitShellCall(shellCall: ResponseFunctionShellToolCall) {
-                    shellCall.validate()
-                }
-
-                override fun visitShellCallOutput(
-                    shellCallOutput: ResponseFunctionShellToolCallOutput
-                ) {
-                    shellCallOutput.validate()
-                }
-
-                override fun visitApplyPatchCall(applyPatchCall: ResponseApplyPatchToolCall) {
-                    applyPatchCall.validate()
-                }
-
-                override fun visitApplyPatchCallOutput(
-                    applyPatchCallOutput: ResponseApplyPatchToolCallOutput
-                ) {
-                    applyPatchCallOutput.validate()
-                }
-
-                override fun visitMcpListTools(mcpListTools: McpListTools) {
-                    mcpListTools.validate()
-                }
-
-                override fun visitMcpApprovalRequest(mcpApprovalRequest: McpApprovalRequest) {
-                    mcpApprovalRequest.validate()
-                }
-
-                override fun visitMcpApprovalResponse(mcpApprovalResponse: McpApprovalResponse) {
-                    mcpApprovalResponse.validate()
-                }
-
-                override fun visitMcpCall(mcpCall: McpCall) {
-                    mcpCall.validate()
-                }
-
-                override fun visitCustomToolCall(customToolCall: ResponseCustomToolCall) {
-                    customToolCall.validate()
-                }
-
-                override fun visitCustomToolCallOutput(
-                    customToolCallOutput: ResponseCustomToolCallOutput
-                ) {
-                    customToolCallOutput.validate()
-                }
-            }
-        )
+        when {
+            message != null -> message.validate()
+            functionCall != null -> functionCall.validate()
+            functionCallOutput != null -> functionCallOutput.validate()
+            fileSearchCall != null -> fileSearchCall.validate()
+            webSearchCall != null -> webSearchCall.validate()
+            imageGenerationCall != null -> imageGenerationCall.validate()
+            computerCall != null -> computerCall.validate()
+            computerCallOutput != null -> computerCallOutput.validate()
+            toolSearchCall != null -> toolSearchCall.validate()
+            toolSearchOutput != null -> toolSearchOutput.validate()
+            additionalTools != null -> additionalTools.validate()
+            configurationUpdate != null -> configurationUpdate.validate()
+            reasoning != null -> reasoning.validate()
+            program != null -> program.validate()
+            programOutput != null -> programOutput.validate()
+            compaction != null -> compaction.validate()
+            codeInterpreterCall != null -> codeInterpreterCall.validate()
+            localShellCall != null -> localShellCall.validate()
+            localShellCallOutput != null -> localShellCallOutput.validate()
+            shellCall != null -> shellCall.validate()
+            shellCallOutput != null -> shellCallOutput.validate()
+            applyPatchCall != null -> applyPatchCall.validate()
+            applyPatchCallOutput != null -> applyPatchCallOutput.validate()
+            mcpListTools != null -> mcpListTools.validate()
+            mcpApprovalRequest != null -> mcpApprovalRequest.validate()
+            mcpApprovalResponse != null -> mcpApprovalResponse.validate()
+            mcpCall != null -> mcpCall.validate()
+            customToolCall != null -> customToolCall.validate()
+            customToolCallOutput != null -> customToolCallOutput.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ConversationItem")
+        }
         validated = true
     }
 
@@ -629,100 +529,38 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitMessage(message: Message) = message.validity()
-
-                override fun visitFunctionCall(functionCall: ResponseFunctionToolCallItem) =
-                    functionCall.validity()
-
-                override fun visitFunctionCallOutput(
-                    functionCallOutput: ResponseFunctionToolCallOutputItem
-                ) = functionCallOutput.validity()
-
-                override fun visitFileSearchCall(fileSearchCall: ResponseFileSearchToolCall) =
-                    fileSearchCall.validity()
-
-                override fun visitWebSearchCall(webSearchCall: ResponseFunctionWebSearch) =
-                    webSearchCall.validity()
-
-                override fun visitImageGenerationCall(imageGenerationCall: ImageGenerationCall) =
-                    imageGenerationCall.validity()
-
-                override fun visitComputerCall(computerCall: ResponseComputerToolCall) =
-                    computerCall.validity()
-
-                override fun visitComputerCallOutput(
-                    computerCallOutput: ResponseComputerToolCallOutputItem
-                ) = computerCallOutput.validity()
-
-                override fun visitToolSearchCall(toolSearchCall: ResponseToolSearchCall) =
-                    toolSearchCall.validity()
-
-                override fun visitToolSearchOutput(toolSearchOutput: ResponseToolSearchOutputItem) =
-                    toolSearchOutput.validity()
-
-                override fun visitAdditionalTools(additionalTools: AdditionalTools) =
-                    additionalTools.validity()
-
-                override fun visitConfigurationUpdate(
-                    configurationUpdate: ResponseConfigurationUpdateItem
-                ) = configurationUpdate.validity()
-
-                override fun visitReasoning(reasoning: ResponseReasoningItem) = reasoning.validity()
-
-                override fun visitProgram(program: Program) = program.validity()
-
-                override fun visitProgramOutput(programOutput: ProgramOutput) =
-                    programOutput.validity()
-
-                override fun visitCompaction(compaction: ResponseCompactionItem) =
-                    compaction.validity()
-
-                override fun visitCodeInterpreterCall(
-                    codeInterpreterCall: ResponseCodeInterpreterToolCall
-                ) = codeInterpreterCall.validity()
-
-                override fun visitLocalShellCall(localShellCall: LocalShellCall) =
-                    localShellCall.validity()
-
-                override fun visitLocalShellCallOutput(localShellCallOutput: LocalShellCallOutput) =
-                    localShellCallOutput.validity()
-
-                override fun visitShellCall(shellCall: ResponseFunctionShellToolCall) =
-                    shellCall.validity()
-
-                override fun visitShellCallOutput(
-                    shellCallOutput: ResponseFunctionShellToolCallOutput
-                ) = shellCallOutput.validity()
-
-                override fun visitApplyPatchCall(applyPatchCall: ResponseApplyPatchToolCall) =
-                    applyPatchCall.validity()
-
-                override fun visitApplyPatchCallOutput(
-                    applyPatchCallOutput: ResponseApplyPatchToolCallOutput
-                ) = applyPatchCallOutput.validity()
-
-                override fun visitMcpListTools(mcpListTools: McpListTools) = mcpListTools.validity()
-
-                override fun visitMcpApprovalRequest(mcpApprovalRequest: McpApprovalRequest) =
-                    mcpApprovalRequest.validity()
-
-                override fun visitMcpApprovalResponse(mcpApprovalResponse: McpApprovalResponse) =
-                    mcpApprovalResponse.validity()
-
-                override fun visitMcpCall(mcpCall: McpCall) = mcpCall.validity()
-
-                override fun visitCustomToolCall(customToolCall: ResponseCustomToolCall) =
-                    customToolCall.validity()
-
-                override fun visitCustomToolCallOutput(
-                    customToolCallOutput: ResponseCustomToolCallOutput
-                ) = customToolCallOutput.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            message != null -> message.validity()
+            functionCall != null -> functionCall.validity()
+            functionCallOutput != null -> functionCallOutput.validity()
+            fileSearchCall != null -> fileSearchCall.validity()
+            webSearchCall != null -> webSearchCall.validity()
+            imageGenerationCall != null -> imageGenerationCall.validity()
+            computerCall != null -> computerCall.validity()
+            computerCallOutput != null -> computerCallOutput.validity()
+            toolSearchCall != null -> toolSearchCall.validity()
+            toolSearchOutput != null -> toolSearchOutput.validity()
+            additionalTools != null -> additionalTools.validity()
+            configurationUpdate != null -> configurationUpdate.validity()
+            reasoning != null -> reasoning.validity()
+            program != null -> program.validity()
+            programOutput != null -> programOutput.validity()
+            compaction != null -> compaction.validity()
+            codeInterpreterCall != null -> codeInterpreterCall.validity()
+            localShellCall != null -> localShellCall.validity()
+            localShellCallOutput != null -> localShellCallOutput.validity()
+            shellCall != null -> shellCall.validity()
+            shellCallOutput != null -> shellCallOutput.validity()
+            applyPatchCall != null -> applyPatchCall.validity()
+            applyPatchCallOutput != null -> applyPatchCallOutput.validity()
+            mcpListTools != null -> mcpListTools.validity()
+            mcpApprovalRequest != null -> mcpApprovalRequest.validity()
+            mcpApprovalResponse != null -> mcpApprovalResponse.validity()
+            mcpCall != null -> mcpCall.validity()
+            customToolCall != null -> customToolCall.validity()
+            customToolCallOutput != null -> customToolCallOutput.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -758,41 +596,104 @@ private constructor(
             mcpApprovalResponse == other.mcpApprovalResponse &&
             mcpCall == other.mcpCall &&
             customToolCall == other.customToolCall &&
-            customToolCallOutput == other.customToolCallOutput
+            customToolCallOutput == other.customToolCallOutput &&
+            (message != null ||
+                functionCall != null ||
+                functionCallOutput != null ||
+                fileSearchCall != null ||
+                webSearchCall != null ||
+                imageGenerationCall != null ||
+                computerCall != null ||
+                computerCallOutput != null ||
+                toolSearchCall != null ||
+                toolSearchOutput != null ||
+                additionalTools != null ||
+                configurationUpdate != null ||
+                reasoning != null ||
+                program != null ||
+                programOutput != null ||
+                compaction != null ||
+                codeInterpreterCall != null ||
+                localShellCall != null ||
+                localShellCallOutput != null ||
+                shellCall != null ||
+                shellCallOutput != null ||
+                applyPatchCall != null ||
+                applyPatchCallOutput != null ||
+                mcpListTools != null ||
+                mcpApprovalRequest != null ||
+                mcpApprovalResponse != null ||
+                mcpCall != null ||
+                customToolCall != null ||
+                customToolCallOutput != null ||
+                _json == other._json)
     }
 
     override fun hashCode(): Int =
-        Objects.hash(
-            message,
-            functionCall,
-            functionCallOutput,
-            fileSearchCall,
-            webSearchCall,
-            imageGenerationCall,
-            computerCall,
-            computerCallOutput,
-            toolSearchCall,
-            toolSearchOutput,
-            additionalTools,
-            configurationUpdate,
-            reasoning,
-            program,
-            programOutput,
-            compaction,
-            codeInterpreterCall,
-            localShellCall,
-            localShellCallOutput,
-            shellCall,
-            shellCallOutput,
-            applyPatchCall,
-            applyPatchCallOutput,
-            mcpListTools,
-            mcpApprovalRequest,
-            mcpApprovalResponse,
-            mcpCall,
-            customToolCall,
-            customToolCallOutput,
+        if (
+            message == null &&
+                functionCall == null &&
+                functionCallOutput == null &&
+                fileSearchCall == null &&
+                webSearchCall == null &&
+                imageGenerationCall == null &&
+                computerCall == null &&
+                computerCallOutput == null &&
+                toolSearchCall == null &&
+                toolSearchOutput == null &&
+                additionalTools == null &&
+                configurationUpdate == null &&
+                reasoning == null &&
+                program == null &&
+                programOutput == null &&
+                compaction == null &&
+                codeInterpreterCall == null &&
+                localShellCall == null &&
+                localShellCallOutput == null &&
+                shellCall == null &&
+                shellCallOutput == null &&
+                applyPatchCall == null &&
+                applyPatchCallOutput == null &&
+                mcpListTools == null &&
+                mcpApprovalRequest == null &&
+                mcpApprovalResponse == null &&
+                mcpCall == null &&
+                customToolCall == null &&
+                customToolCallOutput == null
         )
+            Objects.hash(_json)
+        else
+            Objects.hash(
+                message,
+                functionCall,
+                functionCallOutput,
+                fileSearchCall,
+                webSearchCall,
+                imageGenerationCall,
+                computerCall,
+                computerCallOutput,
+                toolSearchCall,
+                toolSearchOutput,
+                additionalTools,
+                configurationUpdate,
+                reasoning,
+                program,
+                programOutput,
+                compaction,
+                codeInterpreterCall,
+                localShellCall,
+                localShellCallOutput,
+                shellCall,
+                shellCallOutput,
+                applyPatchCall,
+                applyPatchCallOutput,
+                mcpListTools,
+                mcpApprovalRequest,
+                mcpApprovalResponse,
+                mcpCall,
+                customToolCall,
+                customToolCallOutput,
+            )
 
     override fun toString(): String =
         when {
@@ -903,8 +804,8 @@ private constructor(
             ConversationItem(additionalTools = additionalTools)
 
         /**
-         * A configuration update that applies to subsequent responses until it is replaced by
-         * another configuration update.
+         * A configuration update for subsequent responses. Each setting stays in effect until a
+         * later update changes it.
          */
         @JvmStatic
         fun ofConfigurationUpdate(configurationUpdate: ResponseConfigurationUpdateItem) =
@@ -1004,54 +905,65 @@ private constructor(
     interface Visitor<out T> {
 
         /** A message to or from the model. */
-        fun visitMessage(message: Message): T
+        fun visitMessage(message: Message): T = unknown(JsonValue.from(message))
 
         /**
          * A tool call to run a function. See the
          * [function calling guide](https://developers.openai.com/api/docs/guides/function-calling)
          * for more information.
          */
-        fun visitFunctionCall(functionCall: ResponseFunctionToolCallItem): T
+        fun visitFunctionCall(functionCall: ResponseFunctionToolCallItem): T =
+            unknown(JsonValue.from(functionCall))
 
-        fun visitFunctionCallOutput(functionCallOutput: ResponseFunctionToolCallOutputItem): T
+        fun visitFunctionCallOutput(functionCallOutput: ResponseFunctionToolCallOutputItem): T =
+            unknown(JsonValue.from(functionCallOutput))
 
         /**
          * The results of a file search tool call. See the
          * [file search guide](https://developers.openai.com/api/docs/guides/tools-file-search) for
          * more information.
          */
-        fun visitFileSearchCall(fileSearchCall: ResponseFileSearchToolCall): T
+        fun visitFileSearchCall(fileSearchCall: ResponseFileSearchToolCall): T =
+            unknown(JsonValue.from(fileSearchCall))
 
         /**
          * The results of a web search tool call. See the
          * [web search guide](https://developers.openai.com/api/docs/guides/tools-web-search) for
          * more information.
          */
-        fun visitWebSearchCall(webSearchCall: ResponseFunctionWebSearch): T
+        fun visitWebSearchCall(webSearchCall: ResponseFunctionWebSearch): T =
+            unknown(JsonValue.from(webSearchCall))
 
         /** An image generation request made by the model. */
-        fun visitImageGenerationCall(imageGenerationCall: ImageGenerationCall): T
+        fun visitImageGenerationCall(imageGenerationCall: ImageGenerationCall): T =
+            unknown(JsonValue.from(imageGenerationCall))
 
         /**
          * A tool call to a computer use tool. See the
          * [computer use guide](https://developers.openai.com/api/docs/guides/tools-computer-use)
          * for more information.
          */
-        fun visitComputerCall(computerCall: ResponseComputerToolCall): T
+        fun visitComputerCall(computerCall: ResponseComputerToolCall): T =
+            unknown(JsonValue.from(computerCall))
 
-        fun visitComputerCallOutput(computerCallOutput: ResponseComputerToolCallOutputItem): T
+        fun visitComputerCallOutput(computerCallOutput: ResponseComputerToolCallOutputItem): T =
+            unknown(JsonValue.from(computerCallOutput))
 
-        fun visitToolSearchCall(toolSearchCall: ResponseToolSearchCall): T
+        fun visitToolSearchCall(toolSearchCall: ResponseToolSearchCall): T =
+            unknown(JsonValue.from(toolSearchCall))
 
-        fun visitToolSearchOutput(toolSearchOutput: ResponseToolSearchOutputItem): T
+        fun visitToolSearchOutput(toolSearchOutput: ResponseToolSearchOutputItem): T =
+            unknown(JsonValue.from(toolSearchOutput))
 
-        fun visitAdditionalTools(additionalTools: AdditionalTools): T
+        fun visitAdditionalTools(additionalTools: AdditionalTools): T =
+            unknown(JsonValue.from(additionalTools))
 
         /**
-         * A configuration update that applies to subsequent responses until it is replaced by
-         * another configuration update.
+         * A configuration update for subsequent responses. Each setting stays in effect until a
+         * later update changes it.
          */
-        fun visitConfigurationUpdate(configurationUpdate: ResponseConfigurationUpdateItem): T
+        fun visitConfigurationUpdate(configurationUpdate: ResponseConfigurationUpdateItem): T =
+            unknown(JsonValue.from(configurationUpdate))
 
         /**
          * A description of the chain of thought used by a reasoning model while generating a
@@ -1059,56 +971,69 @@ private constructor(
          * subsequent turns of a conversation if you are manually
          * [managing context](https://developers.openai.com/api/docs/guides/conversation-state).
          */
-        fun visitReasoning(reasoning: ResponseReasoningItem): T
+        fun visitReasoning(reasoning: ResponseReasoningItem): T = unknown(JsonValue.from(reasoning))
 
-        fun visitProgram(program: Program): T
+        fun visitProgram(program: Program): T = unknown(JsonValue.from(program))
 
-        fun visitProgramOutput(programOutput: ProgramOutput): T
+        fun visitProgramOutput(programOutput: ProgramOutput): T =
+            unknown(JsonValue.from(programOutput))
 
         /**
          * A compaction item generated by the
          * [`v1/responses/compact` API](https://developers.openai.com/api/reference/resources/responses/methods/compact).
          */
-        fun visitCompaction(compaction: ResponseCompactionItem): T
+        fun visitCompaction(compaction: ResponseCompactionItem): T =
+            unknown(JsonValue.from(compaction))
 
         /** A tool call to run code. */
-        fun visitCodeInterpreterCall(codeInterpreterCall: ResponseCodeInterpreterToolCall): T
+        fun visitCodeInterpreterCall(codeInterpreterCall: ResponseCodeInterpreterToolCall): T =
+            unknown(JsonValue.from(codeInterpreterCall))
 
         /** A tool call to run a command on the local shell. */
-        fun visitLocalShellCall(localShellCall: LocalShellCall): T
+        fun visitLocalShellCall(localShellCall: LocalShellCall): T =
+            unknown(JsonValue.from(localShellCall))
 
         /** The output of a local shell tool call. */
-        fun visitLocalShellCallOutput(localShellCallOutput: LocalShellCallOutput): T
+        fun visitLocalShellCallOutput(localShellCallOutput: LocalShellCallOutput): T =
+            unknown(JsonValue.from(localShellCallOutput))
 
         /** A tool call that executes one or more shell commands in a managed environment. */
-        fun visitShellCall(shellCall: ResponseFunctionShellToolCall): T
+        fun visitShellCall(shellCall: ResponseFunctionShellToolCall): T =
+            unknown(JsonValue.from(shellCall))
 
         /** The output of a shell tool call that was emitted. */
-        fun visitShellCallOutput(shellCallOutput: ResponseFunctionShellToolCallOutput): T
+        fun visitShellCallOutput(shellCallOutput: ResponseFunctionShellToolCallOutput): T =
+            unknown(JsonValue.from(shellCallOutput))
 
         /** A tool call that applies file diffs by creating, deleting, or updating files. */
-        fun visitApplyPatchCall(applyPatchCall: ResponseApplyPatchToolCall): T
+        fun visitApplyPatchCall(applyPatchCall: ResponseApplyPatchToolCall): T =
+            unknown(JsonValue.from(applyPatchCall))
 
         /** The output emitted by an apply patch tool call. */
-        fun visitApplyPatchCallOutput(applyPatchCallOutput: ResponseApplyPatchToolCallOutput): T
+        fun visitApplyPatchCallOutput(applyPatchCallOutput: ResponseApplyPatchToolCallOutput): T =
+            unknown(JsonValue.from(applyPatchCallOutput))
 
         /** A list of tools available on an MCP server. */
-        fun visitMcpListTools(mcpListTools: McpListTools): T
+        fun visitMcpListTools(mcpListTools: McpListTools): T = unknown(JsonValue.from(mcpListTools))
 
         /** A request for human approval of a tool invocation. */
-        fun visitMcpApprovalRequest(mcpApprovalRequest: McpApprovalRequest): T
+        fun visitMcpApprovalRequest(mcpApprovalRequest: McpApprovalRequest): T =
+            unknown(JsonValue.from(mcpApprovalRequest))
 
         /** A response to an MCP approval request. */
-        fun visitMcpApprovalResponse(mcpApprovalResponse: McpApprovalResponse): T
+        fun visitMcpApprovalResponse(mcpApprovalResponse: McpApprovalResponse): T =
+            unknown(JsonValue.from(mcpApprovalResponse))
 
         /** An invocation of a tool on an MCP server. */
-        fun visitMcpCall(mcpCall: McpCall): T
+        fun visitMcpCall(mcpCall: McpCall): T = unknown(JsonValue.from(mcpCall))
 
         /** A call to a custom tool created by the model. */
-        fun visitCustomToolCall(customToolCall: ResponseCustomToolCall): T
+        fun visitCustomToolCall(customToolCall: ResponseCustomToolCall): T =
+            unknown(JsonValue.from(customToolCall))
 
         /** The output of a custom tool call from your code, being sent back to the model. */
-        fun visitCustomToolCallOutput(customToolCallOutput: ResponseCustomToolCallOutput): T
+        fun visitCustomToolCallOutput(customToolCallOutput: ResponseCustomToolCallOutput): T =
+            unknown(JsonValue.from(customToolCallOutput))
 
         /**
          * Maps an unknown variant of [ConversationItem] to a value of type [T].
@@ -1117,6 +1042,8 @@ private constructor(
          * from data that doesn't match any known variant. For example, if the SDK is on an older
          * version than the API, then the API may respond with new variants that the SDK is unaware
          * of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -1133,156 +1060,165 @@ private constructor(
 
             when (type) {
                 "message" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Message>())?.let {
+                    return tryDeserialize(node, Message::class.javaObjectType)?.let {
                         ConversationItem(message = it, _json = json)
                     } ?: ConversationItem(_json = json)
                 }
                 "function_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseFunctionToolCallItem>())
+                    return tryDeserialize(node, ResponseFunctionToolCallItem::class.javaObjectType)
                         ?.let { ConversationItem(functionCall = it, _json = json) }
                         ?: ConversationItem(_json = json)
                 }
                 "function_call_output" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ResponseFunctionToolCallOutputItem>(),
+                            ResponseFunctionToolCallOutputItem::class.javaObjectType,
                         )
                         ?.let { ConversationItem(functionCallOutput = it, _json = json) }
                         ?: ConversationItem(_json = json)
                 }
                 "file_search_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseFileSearchToolCall>())?.let {
-                        ConversationItem(fileSearchCall = it, _json = json)
-                    } ?: ConversationItem(_json = json)
+                    return tryDeserialize(node, ResponseFileSearchToolCall::class.javaObjectType)
+                        ?.let { ConversationItem(fileSearchCall = it, _json = json) }
+                        ?: ConversationItem(_json = json)
                 }
                 "web_search_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseFunctionWebSearch>())?.let {
-                        ConversationItem(webSearchCall = it, _json = json)
-                    } ?: ConversationItem(_json = json)
+                    return tryDeserialize(node, ResponseFunctionWebSearch::class.javaObjectType)
+                        ?.let { ConversationItem(webSearchCall = it, _json = json) }
+                        ?: ConversationItem(_json = json)
                 }
                 "image_generation_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ImageGenerationCall>())?.let {
+                    return tryDeserialize(node, ImageGenerationCall::class.javaObjectType)?.let {
                         ConversationItem(imageGenerationCall = it, _json = json)
                     } ?: ConversationItem(_json = json)
                 }
                 "computer_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseComputerToolCall>())?.let {
-                        ConversationItem(computerCall = it, _json = json)
-                    } ?: ConversationItem(_json = json)
+                    return tryDeserialize(node, ResponseComputerToolCall::class.javaObjectType)
+                        ?.let { ConversationItem(computerCall = it, _json = json) }
+                        ?: ConversationItem(_json = json)
                 }
                 "computer_call_output" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ResponseComputerToolCallOutputItem>(),
+                            ResponseComputerToolCallOutputItem::class.javaObjectType,
                         )
                         ?.let { ConversationItem(computerCallOutput = it, _json = json) }
                         ?: ConversationItem(_json = json)
                 }
                 "tool_search_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseToolSearchCall>())?.let {
+                    return tryDeserialize(node, ResponseToolSearchCall::class.javaObjectType)?.let {
                         ConversationItem(toolSearchCall = it, _json = json)
                     } ?: ConversationItem(_json = json)
                 }
                 "tool_search_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseToolSearchOutputItem>())
+                    return tryDeserialize(node, ResponseToolSearchOutputItem::class.javaObjectType)
                         ?.let { ConversationItem(toolSearchOutput = it, _json = json) }
                         ?: ConversationItem(_json = json)
                 }
                 "additional_tools" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AdditionalTools>())?.let {
+                    return tryDeserialize(node, AdditionalTools::class.javaObjectType)?.let {
                         ConversationItem(additionalTools = it, _json = json)
                     } ?: ConversationItem(_json = json)
                 }
                 "configuration_update" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseConfigurationUpdateItem>())
+                    return tryDeserialize(
+                            node,
+                            ResponseConfigurationUpdateItem::class.javaObjectType,
+                        )
                         ?.let { ConversationItem(configurationUpdate = it, _json = json) }
                         ?: ConversationItem(_json = json)
                 }
                 "reasoning" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseReasoningItem>())?.let {
+                    return tryDeserialize(node, ResponseReasoningItem::class.javaObjectType)?.let {
                         ConversationItem(reasoning = it, _json = json)
                     } ?: ConversationItem(_json = json)
                 }
                 "program" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Program>())?.let {
+                    return tryDeserialize(node, Program::class.javaObjectType)?.let {
                         ConversationItem(program = it, _json = json)
                     } ?: ConversationItem(_json = json)
                 }
                 "program_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ProgramOutput>())?.let {
+                    return tryDeserialize(node, ProgramOutput::class.javaObjectType)?.let {
                         ConversationItem(programOutput = it, _json = json)
                     } ?: ConversationItem(_json = json)
                 }
                 "compaction" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseCompactionItem>())?.let {
+                    return tryDeserialize(node, ResponseCompactionItem::class.javaObjectType)?.let {
                         ConversationItem(compaction = it, _json = json)
                     } ?: ConversationItem(_json = json)
                 }
                 "code_interpreter_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseCodeInterpreterToolCall>())
+                    return tryDeserialize(
+                            node,
+                            ResponseCodeInterpreterToolCall::class.javaObjectType,
+                        )
                         ?.let { ConversationItem(codeInterpreterCall = it, _json = json) }
                         ?: ConversationItem(_json = json)
                 }
                 "local_shell_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<LocalShellCall>())?.let {
+                    return tryDeserialize(node, LocalShellCall::class.javaObjectType)?.let {
                         ConversationItem(localShellCall = it, _json = json)
                     } ?: ConversationItem(_json = json)
                 }
                 "local_shell_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<LocalShellCallOutput>())?.let {
+                    return tryDeserialize(node, LocalShellCallOutput::class.javaObjectType)?.let {
                         ConversationItem(localShellCallOutput = it, _json = json)
                     } ?: ConversationItem(_json = json)
                 }
                 "shell_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseFunctionShellToolCall>())
+                    return tryDeserialize(node, ResponseFunctionShellToolCall::class.javaObjectType)
                         ?.let { ConversationItem(shellCall = it, _json = json) }
                         ?: ConversationItem(_json = json)
                 }
                 "shell_call_output" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ResponseFunctionShellToolCallOutput>(),
+                            ResponseFunctionShellToolCallOutput::class.javaObjectType,
                         )
                         ?.let { ConversationItem(shellCallOutput = it, _json = json) }
                         ?: ConversationItem(_json = json)
                 }
                 "apply_patch_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseApplyPatchToolCall>())?.let {
-                        ConversationItem(applyPatchCall = it, _json = json)
-                    } ?: ConversationItem(_json = json)
+                    return tryDeserialize(node, ResponseApplyPatchToolCall::class.javaObjectType)
+                        ?.let { ConversationItem(applyPatchCall = it, _json = json) }
+                        ?: ConversationItem(_json = json)
                 }
                 "apply_patch_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseApplyPatchToolCallOutput>())
+                    return tryDeserialize(
+                            node,
+                            ResponseApplyPatchToolCallOutput::class.javaObjectType,
+                        )
                         ?.let { ConversationItem(applyPatchCallOutput = it, _json = json) }
                         ?: ConversationItem(_json = json)
                 }
                 "mcp_list_tools" -> {
-                    return tryDeserialize(node, jacksonTypeRef<McpListTools>())?.let {
+                    return tryDeserialize(node, McpListTools::class.javaObjectType)?.let {
                         ConversationItem(mcpListTools = it, _json = json)
                     } ?: ConversationItem(_json = json)
                 }
                 "mcp_approval_request" -> {
-                    return tryDeserialize(node, jacksonTypeRef<McpApprovalRequest>())?.let {
+                    return tryDeserialize(node, McpApprovalRequest::class.javaObjectType)?.let {
                         ConversationItem(mcpApprovalRequest = it, _json = json)
                     } ?: ConversationItem(_json = json)
                 }
                 "mcp_approval_response" -> {
-                    return tryDeserialize(node, jacksonTypeRef<McpApprovalResponse>())?.let {
+                    return tryDeserialize(node, McpApprovalResponse::class.javaObjectType)?.let {
                         ConversationItem(mcpApprovalResponse = it, _json = json)
                     } ?: ConversationItem(_json = json)
                 }
                 "mcp_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<McpCall>())?.let {
+                    return tryDeserialize(node, McpCall::class.javaObjectType)?.let {
                         ConversationItem(mcpCall = it, _json = json)
                     } ?: ConversationItem(_json = json)
                 }
                 "custom_tool_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseCustomToolCall>())?.let {
+                    return tryDeserialize(node, ResponseCustomToolCall::class.javaObjectType)?.let {
                         ConversationItem(customToolCall = it, _json = json)
                     } ?: ConversationItem(_json = json)
                 }
                 "custom_tool_call_output" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseCustomToolCallOutput>())
+                    return tryDeserialize(node, ResponseCustomToolCallOutput::class.javaObjectType)
                         ?.let { ConversationItem(customToolCallOutput = it, _json = json) }
                         ?: ConversationItem(_json = json)
                 }
@@ -1357,6 +1293,7 @@ private constructor(
         private val quality: JsonField<Quality>,
         private val revisedPrompt: JsonField<String>,
         private val size: JsonField<Size>,
+        private val svgUsage: JsonField<SvgUsage>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -1379,6 +1316,9 @@ private constructor(
             @ExcludeMissing
             revisedPrompt: JsonField<String> = JsonMissing.of(),
             @JsonProperty("size") @ExcludeMissing size: JsonField<Size> = JsonMissing.of(),
+            @JsonProperty("svg_usage")
+            @ExcludeMissing
+            svgUsage: JsonField<SvgUsage> = JsonMissing.of(),
         ) : this(
             id,
             result,
@@ -1391,102 +1331,189 @@ private constructor(
             quality,
             revisedPrompt,
             size,
+            svgUsage,
             mutableMapOf(),
         )
 
         /**
-         * The unique ID of the image generation call.
+         * The unique ID of the image generation call. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun id(): String = id.getRequired("id")
+        fun id(): java.util.Optional<String> = id.getOptional("id")
 
         /**
-         * The generated image encoded in base64.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun result(): Optional<String> = result.getOptional("result")
+        fun idOrThrow(): String = id.getRequired("id")
 
         /**
-         * The status of the image generation call.
+         * The generated image encoded in base64. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun status(): Status = status.getRequired("status")
+        fun result(): java.util.Optional<String> = result.getOptional("result")
 
         /**
-         * The type of the image generation call. Always `image_generation_call`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("image_generation_call")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun resultOrThrow(): String = result.getRequired("result")
 
         /**
-         * The action used for image generation.
+         * The status of the image generation call. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun action(): Optional<Action> = action.getOptional("action")
+        fun status(): java.util.Optional<Status> = status.getOptional("status")
 
         /**
-         * The background setting used for generation.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun background(): Optional<Background> = background.getOptional("background")
+        fun statusOrThrow(): Status = status.getRequired("status")
 
         /**
-         * Details of a moderation failure, when available.
+         * The type of the image generation call. Always `image_generation_call`. The schema
+         * requires this property. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun error(): Optional<Error> = error.getOptional("error")
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("image_generation_call")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
 
         /**
-         * The output format used for generation.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun outputFormat(): Optional<OutputFormat> = outputFormat.getOptional("output_format")
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * The action used for image generation. Returns empty if the JSON property is missing or
+         * null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun action(): java.util.Optional<Action> = action.getOptional("action")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun actionOrThrow(): Action = action.getRequired("action")
+
+        /**
+         * The background setting used for generation. Returns empty if the JSON property is missing
+         * or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun background(): java.util.Optional<Background> = background.getOptional("background")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun backgroundOrThrow(): Background = background.getRequired("background")
+
+        /**
+         * Details of a moderation failure, when available. Returns empty if the JSON property is
+         * missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun error(): java.util.Optional<Error> = error.getOptional("error")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun errorOrThrow(): Error = error.getRequired("error")
+
+        /**
+         * The output format used for generation. Returns empty if the JSON property is missing or
+         * null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun outputFormat(): java.util.Optional<OutputFormat> =
+            outputFormat.getOptional("output_format")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun outputFormatOrThrow(): OutputFormat = outputFormat.getRequired("output_format")
 
         /**
          * The quality of the image generated by the image generation tool call. One of `low`,
-         * `medium`, `high`, `xhigh`, `max`, or `auto`.
+         * `medium`, `high`, `xhigh`, `max`, or `auto`. Returns empty if the JSON property is
+         * missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun quality(): Optional<Quality> = quality.getOptional("quality")
+        fun quality(): java.util.Optional<Quality> = quality.getOptional("quality")
 
         /**
-         * The prompt that was used after any model prompt rewriting.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun revisedPrompt(): Optional<String> = revisedPrompt.getOptional("revised_prompt")
+        fun qualityOrThrow(): Quality = quality.getRequired("quality")
 
         /**
-         * The image dimensions as a `WIDTHxHEIGHT` string, for example `1536x864`.
+         * The prompt that was used after any model prompt rewriting. Returns empty if the JSON
+         * property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun size(): Optional<Size> = size.getOptional("size")
+        fun revisedPrompt(): java.util.Optional<String> =
+            revisedPrompt.getOptional("revised_prompt")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun revisedPromptOrThrow(): String = revisedPrompt.getRequired("revised_prompt")
+
+        /**
+         * The image dimensions as a `WIDTHxHEIGHT` string, for example `1536x864`. Returns empty if
+         * the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun size(): java.util.Optional<Size> = size.getOptional("size")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun sizeOrThrow(): Size = size.getRequired("size")
+
+        /**
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun svgUsage(): java.util.Optional<SvgUsage> = svgUsage.getOptional("svg_usage")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun svgUsageOrThrow(): SvgUsage = svgUsage.getRequired("svg_usage")
 
         /**
          * Returns the raw JSON value of [id].
@@ -1566,15 +1593,50 @@ private constructor(
          */
         @JsonProperty("size") @ExcludeMissing fun _size(): JsonField<Size> = size
 
+        /**
+         * Returns the raw JSON value of [svgUsage].
+         *
+         * Unlike [svgUsage], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("svg_usage") @ExcludeMissing fun _svgUsage(): JsonField<SvgUsage> = svgUsage
+
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "id" to this.id,
+                "result" to this.result,
+                "status" to this.status,
+                "type" to this.type,
+                "action" to this.action,
+                "background" to this.background,
+                "error" to this.error,
+                "output_format" to this.outputFormat,
+                "quality" to this.quality,
+                "revised_prompt" to this.revisedPrompt,
+                "size" to this.size,
+                "svg_usage" to this.svgUsage,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -1586,7 +1648,6 @@ private constructor(
              * The following fields are required:
              * ```java
              * .id()
-             * .result()
              * .status()
              * ```
              */
@@ -1597,7 +1658,7 @@ private constructor(
         class Builder internal constructor() {
 
             private var id: JsonField<String>? = null
-            private var result: JsonField<String>? = null
+            private var result: JsonField<String>? = JsonNull.of()
             private var status: JsonField<Status>? = null
             private var type: JsonValue = JsonValue.from("image_generation_call")
             private var action: JsonField<Action> = JsonMissing.of()
@@ -1607,6 +1668,7 @@ private constructor(
             private var quality: JsonField<Quality> = JsonMissing.of()
             private var revisedPrompt: JsonField<String> = JsonMissing.of()
             private var size: JsonField<Size> = JsonMissing.of()
+            private var svgUsage: JsonField<SvgUsage> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
@@ -1622,6 +1684,7 @@ private constructor(
                 quality = imageGenerationCall.quality
                 revisedPrompt = imageGenerationCall.revisedPrompt
                 size = imageGenerationCall.size
+                svgUsage = imageGenerationCall.svgUsage
                 additionalProperties = imageGenerationCall.additionalProperties.toMutableMap()
             }
 
@@ -1801,6 +1864,17 @@ private constructor(
              */
             fun size(value: String) = size(Size.of(value))
 
+            fun svgUsage(svgUsage: SvgUsage) = svgUsage(JsonField.of(svgUsage))
+
+            /**
+             * Sets [Builder.svgUsage] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.svgUsage] with a well-typed [SvgUsage] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun svgUsage(svgUsage: JsonField<SvgUsage>) = apply { this.svgUsage = svgUsage }
+
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
                 putAllAdditionalProperties(additionalProperties)
@@ -1828,7 +1902,6 @@ private constructor(
              * The following fields are required:
              * ```java
              * .id()
-             * .result()
              * .status()
              * ```
              *
@@ -1847,6 +1920,7 @@ private constructor(
                     quality,
                     revisedPrompt,
                     size,
+                    svgUsage,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -1867,14 +1941,10 @@ private constructor(
                 return@apply
             }
 
-            id()
+            idOrThrow()
             result()
-            status().validate()
-            _type().let {
-                if (it != JsonValue.from("image_generation_call")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            statusOrThrow().validate()
+            typeOrThrow()
             action().ifPresent { it.validate() }
             background().ifPresent { it.validate() }
             error().ifPresent { it.validate() }
@@ -1882,6 +1952,7 @@ private constructor(
             quality().ifPresent { it.validate() }
             revisedPrompt()
             size()
+            svgUsage().ifPresent { it.validate() }
             validated = true
         }
 
@@ -1911,7 +1982,8 @@ private constructor(
                 (outputFormat.asKnown().getOrNull()?.validity() ?: 0) +
                 (quality.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (revisedPrompt.asKnown().isPresent) 1 else 0) +
-                (if (size.asKnown().isPresent) 1 else 0)
+                (if (size.asKnown().isPresent) 1 else 0) +
+                (svgUsage.asKnown().getOrNull()?.validity() ?: 0)
 
         /** The status of the image generation call. */
         class Status @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
@@ -2385,47 +2457,76 @@ private constructor(
             ) : this(code, message, param, type, moderationDetails, mutableMapOf())
 
             /**
-             * The error code.
+             * The error code. The schema requires this property. Returns empty if the JSON property
+             * is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun code(): Optional<String> = code.getOptional("code")
+            fun code(): java.util.Optional<String> = code.getOptional("code")
 
             /**
-             * A description of the error.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun message(): String = message.getRequired("message")
+            fun codeOrThrow(): String = code.getRequired("code")
 
             /**
-             * The related request parameter.
+             * A description of the error. The schema requires this property. Returns empty if the
+             * JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun param(): Optional<String> = param.getOptional("param")
+            fun message(): java.util.Optional<String> = message.getOptional("message")
 
             /**
-             * The error type.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun type(): String = type.getRequired("type")
+            fun messageOrThrow(): String = message.getRequired("message")
 
             /**
-             * Public details for a `moderation_blocked` error, when available.
+             * The related request parameter. The schema requires this property. Returns empty if
+             * the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun moderationDetails(): Optional<ModerationDetails> =
+            fun param(): java.util.Optional<String> = param.getOptional("param")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun paramOrThrow(): String = param.getRequired("param")
+
+            /**
+             * The error type. The schema requires this property. Returns empty if the JSON property
+             * is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<String> = type.getOptional("type")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): String = type.getRequired("type")
+
+            /**
+             * Public details for a `moderation_blocked` error, when available. Returns empty if the
+             * JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun moderationDetails(): java.util.Optional<ModerationDetails> =
                 moderationDetails.getOptional("moderation_details")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun moderationDetailsOrThrow(): ModerationDetails =
+                moderationDetails.getRequired("moderation_details")
 
             /**
              * Returns the raw JSON value of [code].
@@ -2470,10 +2571,31 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "code" to this.code,
+                    "message" to this.message,
+                    "param" to this.param,
+                    "type" to this.type,
+                    "moderation_details" to this.moderationDetails,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -2484,9 +2606,7 @@ private constructor(
                  *
                  * The following fields are required:
                  * ```java
-                 * .code()
                  * .message()
-                 * .param()
                  * .type()
                  * ```
                  */
@@ -2496,9 +2616,9 @@ private constructor(
             /** A builder for [Error]. */
             class Builder internal constructor() {
 
-                private var code: JsonField<String>? = null
+                private var code: JsonField<String>? = JsonNull.of()
                 private var message: JsonField<String>? = null
-                private var param: JsonField<String>? = null
+                private var param: JsonField<String>? = JsonNull.of()
                 private var type: JsonField<String>? = null
                 private var moderationDetails: JsonField<ModerationDetails> = JsonMissing.of()
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -2611,9 +2731,7 @@ private constructor(
                  *
                  * The following fields are required:
                  * ```java
-                 * .code()
                  * .message()
-                 * .param()
                  * .type()
                  * ```
                  *
@@ -2648,9 +2766,9 @@ private constructor(
                 }
 
                 code()
-                message()
+                messageOrThrow()
                 param()
-                type()
+                typeOrThrow()
                 moderationDetails().ifPresent { it.validate() }
                 validated = true
             }
@@ -2694,25 +2812,38 @@ private constructor(
                     @JsonProperty("moderation_stage")
                     @ExcludeMissing
                     moderationStage: JsonField<ModerationStage> = JsonMissing.of(),
-                ) : this(categories, moderationStage, mutableMapOf())
+                ) : this(categories.map { it.toImmutable() }, moderationStage, mutableMapOf())
 
                 /**
-                 * Public moderation categories. New category values may be added over time.
+                 * Public moderation categories. New category values may be added over time. The
+                 * schema requires this property. Returns empty if the JSON property is missing or
+                 * null.
                  *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-                 *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-                 *   value).
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
                  */
-                fun categories(): List<String> = categories.getRequired("categories")
+                fun categories(): java.util.Optional<List<String>> =
+                    categories.getOptional("categories")
 
                 /**
-                 * The stage where moderation blocked the image generation call.
-                 *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-                 *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-                 *   value).
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
                  */
-                fun moderationStage(): ModerationStage =
+                fun categoriesOrThrow(): List<String> = categories.getRequired("categories")
+
+                /**
+                 * The stage where moderation blocked the image generation call. The schema requires
+                 * this property. Returns empty if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun moderationStage(): java.util.Optional<ModerationStage> =
+                    moderationStage.getOptional("moderation_stage")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun moderationStageOrThrow(): ModerationStage =
                     moderationStage.getRequired("moderation_stage")
 
                 /**
@@ -2740,10 +2871,28 @@ private constructor(
                     additionalProperties.put(key, value)
                 }
 
+                /**
+                 * Returns an immutable snapshot of all present JSON properties, including declared
+                 * and additional properties.
+                 *
+                 * Keys use their JSON names. Declared properties take precedence over additional
+                 * properties with the same name. Missing properties are omitted, while explicit
+                 * nulls and unrecognized values are preserved.
+                 */
+                fun _allProperties(): Map<String, JsonValue> =
+                    collectAllProperties(
+                        additionalProperties,
+                        "categories" to this.categories,
+                        "moderation_stage" to this.moderationStage,
+                    )
+
+                @JvmSynthetic
+                internal fun _additionalProperties(): Map<String, JsonValue> =
+                    Collections.unmodifiableMap(additionalProperties)
+
                 @JsonAnyGetter
                 @ExcludeMissing
-                fun _additionalProperties(): Map<String, JsonValue> =
-                    Collections.unmodifiableMap(additionalProperties)
+                private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
                 fun toBuilder() = Builder().from(this)
 
@@ -2877,8 +3026,8 @@ private constructor(
                         return@apply
                     }
 
-                    categories()
-                    moderationStage().validate()
+                    categoriesOrThrow()
+                    moderationStageOrThrow().validate()
                     validated = true
                 }
 
@@ -3122,6 +3271,10 @@ private constructor(
 
                 @JvmField val JPEG = of("jpeg")
 
+                @JvmField val GIF = of("gif")
+
+                @JvmField val SVG = of("svg")
+
                 @JvmStatic fun of(value: String) = OutputFormat(JsonField.of(value))
             }
 
@@ -3130,6 +3283,8 @@ private constructor(
                 PNG,
                 WEBP,
                 JPEG,
+                GIF,
+                SVG,
             }
 
             /**
@@ -3145,6 +3300,8 @@ private constructor(
                 PNG,
                 WEBP,
                 JPEG,
+                GIF,
+                SVG,
                 /**
                  * An enum member indicating that [OutputFormat] was instantiated with an unknown
                  * value.
@@ -3164,6 +3321,8 @@ private constructor(
                     PNG -> Value.PNG
                     WEBP -> Value.WEBP
                     JPEG -> Value.JPEG
+                    GIF -> Value.GIF
+                    SVG -> Value.SVG
                     else -> Value._UNKNOWN
                 }
 
@@ -3181,6 +3340,8 @@ private constructor(
                     PNG -> Known.PNG
                     WEBP -> Known.WEBP
                     JPEG -> Known.JPEG
+                    GIF -> Known.GIF
+                    SVG -> Known.SVG
                     else -> throw OpenAIInvalidDataException("Unknown OutputFormat: $value")
                 }
 
@@ -3560,6 +3721,413 @@ private constructor(
             override fun toString() = value.toString()
         }
 
+        class SvgUsage
+        @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+        private constructor(
+            private val inputTokens: JsonField<Long>,
+            private val model: JsonField<String>,
+            private val outputTokens: JsonField<Long>,
+            private val reasoningTokens: JsonField<Long>,
+            private val totalTokens: JsonField<Long>,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+
+            @JsonCreator
+            private constructor(
+                @JsonProperty("input_tokens")
+                @ExcludeMissing
+                inputTokens: JsonField<Long> = JsonMissing.of(),
+                @JsonProperty("model") @ExcludeMissing model: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("output_tokens")
+                @ExcludeMissing
+                outputTokens: JsonField<Long> = JsonMissing.of(),
+                @JsonProperty("reasoning_tokens")
+                @ExcludeMissing
+                reasoningTokens: JsonField<Long> = JsonMissing.of(),
+                @JsonProperty("total_tokens")
+                @ExcludeMissing
+                totalTokens: JsonField<Long> = JsonMissing.of(),
+            ) : this(inputTokens, model, outputTokens, reasoningTokens, totalTokens, mutableMapOf())
+
+            /**
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun inputTokens(): java.util.Optional<Long> = inputTokens.getOptional("input_tokens")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun inputTokensOrThrow(): Long = inputTokens.getRequired("input_tokens")
+
+            /**
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun model(): java.util.Optional<String> = model.getOptional("model")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun modelOrThrow(): String = model.getRequired("model")
+
+            /**
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun outputTokens(): java.util.Optional<Long> = outputTokens.getOptional("output_tokens")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun outputTokensOrThrow(): Long = outputTokens.getRequired("output_tokens")
+
+            /**
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun reasoningTokens(): java.util.Optional<Long> =
+                reasoningTokens.getOptional("reasoning_tokens")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun reasoningTokensOrThrow(): Long = reasoningTokens.getRequired("reasoning_tokens")
+
+            /**
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun totalTokens(): java.util.Optional<Long> = totalTokens.getOptional("total_tokens")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun totalTokensOrThrow(): Long = totalTokens.getRequired("total_tokens")
+
+            /**
+             * Returns the raw JSON value of [inputTokens].
+             *
+             * Unlike [inputTokens], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("input_tokens")
+            @ExcludeMissing
+            fun _inputTokens(): JsonField<Long> = inputTokens
+
+            /**
+             * Returns the raw JSON value of [model].
+             *
+             * Unlike [model], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("model") @ExcludeMissing fun _model(): JsonField<String> = model
+
+            /**
+             * Returns the raw JSON value of [outputTokens].
+             *
+             * Unlike [outputTokens], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("output_tokens")
+            @ExcludeMissing
+            fun _outputTokens(): JsonField<Long> = outputTokens
+
+            /**
+             * Returns the raw JSON value of [reasoningTokens].
+             *
+             * Unlike [reasoningTokens], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("reasoning_tokens")
+            @ExcludeMissing
+            fun _reasoningTokens(): JsonField<Long> = reasoningTokens
+
+            /**
+             * Returns the raw JSON value of [totalTokens].
+             *
+             * Unlike [totalTokens], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("total_tokens")
+            @ExcludeMissing
+            fun _totalTokens(): JsonField<Long> = totalTokens
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "input_tokens" to this.inputTokens,
+                    "model" to this.model,
+                    "output_tokens" to this.outputTokens,
+                    "reasoning_tokens" to this.reasoningTokens,
+                    "total_tokens" to this.totalTokens,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+
+                /**
+                 * Returns a mutable builder for constructing an instance of [SvgUsage].
+                 *
+                 * The following fields are required:
+                 * ```java
+                 * .inputTokens()
+                 * .model()
+                 * .outputTokens()
+                 * .reasoningTokens()
+                 * .totalTokens()
+                 * ```
+                 */
+                @JvmStatic fun builder() = Builder()
+            }
+
+            /** A builder for [SvgUsage]. */
+            class Builder internal constructor() {
+
+                private var inputTokens: JsonField<Long>? = null
+                private var model: JsonField<String>? = null
+                private var outputTokens: JsonField<Long>? = null
+                private var reasoningTokens: JsonField<Long>? = null
+                private var totalTokens: JsonField<Long>? = null
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                @JvmSynthetic
+                internal fun from(svgUsage: SvgUsage) = apply {
+                    inputTokens = svgUsage.inputTokens
+                    model = svgUsage.model
+                    outputTokens = svgUsage.outputTokens
+                    reasoningTokens = svgUsage.reasoningTokens
+                    totalTokens = svgUsage.totalTokens
+                    additionalProperties = svgUsage.additionalProperties.toMutableMap()
+                }
+
+                fun inputTokens(inputTokens: Long) = inputTokens(JsonField.of(inputTokens))
+
+                /**
+                 * Sets [Builder.inputTokens] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.inputTokens] with a well-typed [Long] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun inputTokens(inputTokens: JsonField<Long>) = apply {
+                    this.inputTokens = inputTokens
+                }
+
+                fun model(model: String) = model(JsonField.of(model))
+
+                /**
+                 * Sets [Builder.model] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.model] with a well-typed [String] value instead.
+                 * This method is primarily for setting the field to an undocumented or not yet
+                 * supported value.
+                 */
+                fun model(model: JsonField<String>) = apply { this.model = model }
+
+                fun outputTokens(outputTokens: Long) = outputTokens(JsonField.of(outputTokens))
+
+                /**
+                 * Sets [Builder.outputTokens] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.outputTokens] with a well-typed [Long] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun outputTokens(outputTokens: JsonField<Long>) = apply {
+                    this.outputTokens = outputTokens
+                }
+
+                fun reasoningTokens(reasoningTokens: Long) =
+                    reasoningTokens(JsonField.of(reasoningTokens))
+
+                /**
+                 * Sets [Builder.reasoningTokens] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.reasoningTokens] with a well-typed [Long] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun reasoningTokens(reasoningTokens: JsonField<Long>) = apply {
+                    this.reasoningTokens = reasoningTokens
+                }
+
+                fun totalTokens(totalTokens: Long) = totalTokens(JsonField.of(totalTokens))
+
+                /**
+                 * Sets [Builder.totalTokens] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.totalTokens] with a well-typed [Long] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun totalTokens(totalTokens: JsonField<Long>) = apply {
+                    this.totalTokens = totalTokens
+                }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                /**
+                 * Returns an immutable instance of [SvgUsage].
+                 *
+                 * Further updates to this [Builder] will not mutate the returned instance.
+                 *
+                 * The following fields are required:
+                 * ```java
+                 * .inputTokens()
+                 * .model()
+                 * .outputTokens()
+                 * .reasoningTokens()
+                 * .totalTokens()
+                 * ```
+                 *
+                 * @throws IllegalStateException if any required field is unset.
+                 */
+                fun build(): SvgUsage =
+                    SvgUsage(
+                        checkRequired("inputTokens", inputTokens),
+                        checkRequired("model", model),
+                        checkRequired("outputTokens", outputTokens),
+                        checkRequired("reasoningTokens", reasoningTokens),
+                        checkRequired("totalTokens", totalTokens),
+                        additionalProperties.toMutableMap(),
+                    )
+            }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): SvgUsage = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                inputTokensOrThrow()
+                modelOrThrow()
+                outputTokensOrThrow()
+                reasoningTokensOrThrow()
+                totalTokensOrThrow()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: OpenAIInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic
+            internal fun validity(): Int =
+                (if (inputTokens.asKnown().isPresent) 1 else 0) +
+                    (if (model.asKnown().isPresent) 1 else 0) +
+                    (if (outputTokens.asKnown().isPresent) 1 else 0) +
+                    (if (reasoningTokens.asKnown().isPresent) 1 else 0) +
+                    (if (totalTokens.asKnown().isPresent) 1 else 0)
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is SvgUsage &&
+                    inputTokens == other.inputTokens &&
+                    model == other.model &&
+                    outputTokens == other.outputTokens &&
+                    reasoningTokens == other.reasoningTokens &&
+                    totalTokens == other.totalTokens &&
+                    additionalProperties == other.additionalProperties
+            }
+
+            private val hashCode: Int by lazy {
+                Objects.hash(
+                    inputTokens,
+                    model,
+                    outputTokens,
+                    reasoningTokens,
+                    totalTokens,
+                    additionalProperties,
+                )
+            }
+
+            override fun hashCode(): Int = hashCode
+
+            override fun toString() =
+                "SvgUsage{inputTokens=$inputTokens, model=$model, outputTokens=$outputTokens, reasoningTokens=$reasoningTokens, totalTokens=$totalTokens, additionalProperties=$additionalProperties}"
+        }
+
         override fun equals(other: Any?): Boolean {
             if (this === other) {
                 return true
@@ -3577,6 +4145,7 @@ private constructor(
                 quality == other.quality &&
                 revisedPrompt == other.revisedPrompt &&
                 size == other.size &&
+                svgUsage == other.svgUsage &&
                 additionalProperties == other.additionalProperties
         }
 
@@ -3593,6 +4162,7 @@ private constructor(
                 quality,
                 revisedPrompt,
                 size,
+                svgUsage,
                 additionalProperties,
             )
         }
@@ -3600,7 +4170,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "ImageGenerationCall{id=$id, result=$result, status=$status, type=$type, action=$action, background=$background, error=$error, outputFormat=$outputFormat, quality=$quality, revisedPrompt=$revisedPrompt, size=$size, additionalProperties=$additionalProperties}"
+            "ImageGenerationCall{id=$id, result=$result, status=$status, type=$type, action=$action, background=$background, error=$error, outputFormat=$outputFormat, quality=$quality, revisedPrompt=$revisedPrompt, size=$size, svgUsage=$svgUsage, additionalProperties=$additionalProperties}"
     }
 
     class AdditionalTools
@@ -3619,44 +4189,73 @@ private constructor(
             @JsonProperty("role") @ExcludeMissing role: JsonField<Role> = JsonMissing.of(),
             @JsonProperty("tools") @ExcludeMissing tools: JsonField<List<Tool>> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-        ) : this(id, role, tools, type, mutableMapOf())
+        ) : this(id, role, tools.map { it.toImmutable() }, type, mutableMapOf())
 
         /**
-         * The unique ID of the additional tools item.
+         * The unique ID of the additional tools item. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun id(): String = id.getRequired("id")
+        fun id(): java.util.Optional<String> = id.getOptional("id")
 
         /**
-         * The role that provided the additional tools.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun role(): Role = role.getRequired("role")
+        fun idOrThrow(): String = id.getRequired("id")
 
         /**
-         * The additional tool definitions made available at this item.
+         * The role that provided the additional tools. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun tools(): List<Tool> = tools.getRequired("tools")
+        fun role(): java.util.Optional<Role> = role.getOptional("role")
 
         /**
-         * The type of the item. Always `additional_tools`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("additional_tools")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun roleOrThrow(): Role = role.getRequired("role")
+
+        /**
+         * The additional tool definitions made available at this item. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun tools(): java.util.Optional<List<Tool>> = tools.getOptional("tools")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun toolsOrThrow(): List<Tool> = tools.getRequired("tools")
+
+        /**
+         * The type of the item. Always `additional_tools`. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("additional_tools")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [id].
@@ -3684,10 +4283,30 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "id" to this.id,
+                "role" to this.role,
+                "tools" to this.tools,
+                "type" to this.type,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -3759,6 +4378,14 @@ private constructor(
              * supported value.
              */
             fun tools(tools: JsonField<List<Tool>>) = apply {
+                require(tools.asKnown().getOrNull()?.none { it.isClock() } != false) {
+                    "Clock is not supported in tools here"
+                }
+
+                require(tools.asKnown().getOrNull()?.none { it.isVideoRead() } != false) {
+                    "VideoRead is not supported in tools here"
+                }
+
                 this.tools = tools.map { it.toMutableList() }
             }
 
@@ -3768,6 +4395,10 @@ private constructor(
              * @throws IllegalStateException if the field was previously set to a non-list.
              */
             fun addTool(tool: Tool) = apply {
+                require(!tool.isClock()) { "Clock is not supported in tools here" }
+
+                require(!tool.isVideoRead()) { "VideoRead is not supported in tools here" }
+
                 tools =
                     (tools ?: JsonField.of(mutableListOf())).also {
                         checkKnown("tools", it).add(tool)
@@ -3962,14 +4593,10 @@ private constructor(
                 return@apply
             }
 
-            id()
-            role().validate()
-            tools().forEach { it.validate() }
-            _type().let {
-                if (it != JsonValue.from("additional_tools")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            idOrThrow()
+            roleOrThrow().validate()
+            toolsOrThrow().forEach { it.validate() }
+            typeOrThrow()
             validated = true
         }
 
@@ -4214,49 +4841,84 @@ private constructor(
         ) : this(id, callId, code, fingerprint, type, mutableMapOf())
 
         /**
-         * The unique ID of the program item.
+         * The unique ID of the program item. The schema requires this property. Returns empty if
+         * the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun id(): String = id.getRequired("id")
+        fun id(): java.util.Optional<String> = id.getOptional("id")
 
         /**
-         * The stable call ID of the program item.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun callId(): String = callId.getRequired("call_id")
+        fun idOrThrow(): String = id.getRequired("id")
 
         /**
-         * The JavaScript source executed by programmatic tool calling.
+         * The stable call ID of the program item. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun code(): String = code.getRequired("code")
+        fun callId(): java.util.Optional<String> = callId.getOptional("call_id")
 
         /**
-         * Opaque program replay fingerprint that must be round-tripped.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun fingerprint(): String = fingerprint.getRequired("fingerprint")
+        fun callIdOrThrow(): String = callId.getRequired("call_id")
 
         /**
-         * The type of the item. Always `program`.
+         * The JavaScript source executed by programmatic tool calling. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("program")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun code(): java.util.Optional<String> = code.getOptional("code")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun codeOrThrow(): String = code.getRequired("code")
+
+        /**
+         * Opaque program replay fingerprint that must be round-tripped. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun fingerprint(): java.util.Optional<String> = fingerprint.getOptional("fingerprint")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun fingerprintOrThrow(): String = fingerprint.getRequired("fingerprint")
+
+        /**
+         * The type of the item. Always `program`. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("program")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [id].
@@ -4293,10 +4955,31 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "id" to this.id,
+                "call_id" to this.callId,
+                "code" to this.code,
+                "fingerprint" to this.fingerprint,
+                "type" to this.type,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -4461,15 +5144,11 @@ private constructor(
                 return@apply
             }
 
-            id()
-            callId()
-            code()
-            fingerprint()
-            _type().let {
-                if (it != JsonValue.from("program")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            idOrThrow()
+            callIdOrThrow()
+            codeOrThrow()
+            fingerprintOrThrow()
+            typeOrThrow()
             validated = true
         }
 
@@ -4540,49 +5219,84 @@ private constructor(
         ) : this(id, callId, result, status, type, mutableMapOf())
 
         /**
-         * The unique ID of the program output item.
+         * The unique ID of the program output item. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun id(): String = id.getRequired("id")
+        fun id(): java.util.Optional<String> = id.getOptional("id")
 
         /**
-         * The call ID of the program item.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun callId(): String = callId.getRequired("call_id")
+        fun idOrThrow(): String = id.getRequired("id")
 
         /**
-         * The result produced by the program item.
+         * The call ID of the program item. The schema requires this property. Returns empty if the
+         * JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun result(): String = result.getRequired("result")
+        fun callId(): java.util.Optional<String> = callId.getOptional("call_id")
 
         /**
-         * The terminal status of the program output item.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun status(): Status = status.getRequired("status")
+        fun callIdOrThrow(): String = callId.getRequired("call_id")
 
         /**
-         * The type of the item. Always `program_output`.
+         * The result produced by the program item. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("program_output")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun result(): java.util.Optional<String> = result.getOptional("result")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun resultOrThrow(): String = result.getRequired("result")
+
+        /**
+         * The terminal status of the program output item. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun status(): java.util.Optional<Status> = status.getOptional("status")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun statusOrThrow(): Status = status.getRequired("status")
+
+        /**
+         * The type of the item. Always `program_output`. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("program_output")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [id].
@@ -4617,10 +5331,31 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "id" to this.id,
+                "call_id" to this.callId,
+                "result" to this.result,
+                "status" to this.status,
+                "type" to this.type,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -4783,15 +5518,11 @@ private constructor(
                 return@apply
             }
 
-            id()
-            callId()
-            result()
-            status().validate()
-            _type().let {
-                if (it != JsonValue.from("program_output")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            idOrThrow()
+            callIdOrThrow()
+            resultOrThrow()
+            statusOrThrow().validate()
+            typeOrThrow()
             validated = true
         }
 
@@ -5003,49 +5734,84 @@ private constructor(
         ) : this(id, action, callId, status, type, mutableMapOf())
 
         /**
-         * The unique ID of the local shell call.
+         * The unique ID of the local shell call. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun id(): String = id.getRequired("id")
+        fun id(): java.util.Optional<String> = id.getOptional("id")
 
         /**
-         * Execute a shell command on the server.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun action(): Action = action.getRequired("action")
+        fun idOrThrow(): String = id.getRequired("id")
 
         /**
-         * The unique ID of the local shell tool call generated by the model.
+         * Execute a shell command on the server. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun callId(): String = callId.getRequired("call_id")
+        fun action(): java.util.Optional<Action> = action.getOptional("action")
 
         /**
-         * The status of the local shell call.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun status(): Status = status.getRequired("status")
+        fun actionOrThrow(): Action = action.getRequired("action")
 
         /**
-         * The type of the local shell call. Always `local_shell_call`.
+         * The unique ID of the local shell tool call generated by the model. The schema requires
+         * this property. Returns empty if the JSON property is missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("local_shell_call")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun callId(): java.util.Optional<String> = callId.getOptional("call_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun callIdOrThrow(): String = callId.getRequired("call_id")
+
+        /**
+         * The status of the local shell call. The schema requires this property. Returns empty if
+         * the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun status(): java.util.Optional<Status> = status.getOptional("status")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun statusOrThrow(): Status = status.getRequired("status")
+
+        /**
+         * The type of the local shell call. Always `local_shell_call`. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("local_shell_call")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [id].
@@ -5080,10 +5846,31 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "id" to this.id,
+                "action" to this.action,
+                "call_id" to this.callId,
+                "status" to this.status,
+                "type" to this.type,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -5246,15 +6033,11 @@ private constructor(
                 return@apply
             }
 
-            id()
-            action().validate()
-            callId()
-            status().validate()
-            _type().let {
-                if (it != JsonValue.from("local_shell_call")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            idOrThrow()
+            actionOrThrow().validate()
+            callIdOrThrow()
+            statusOrThrow().validate()
+            typeOrThrow()
             validated = true
         }
 
@@ -5307,63 +6090,111 @@ private constructor(
                 @JsonProperty("working_directory")
                 @ExcludeMissing
                 workingDirectory: JsonField<String> = JsonMissing.of(),
-            ) : this(command, env, type, timeoutMs, user, workingDirectory, mutableMapOf())
+            ) : this(
+                command.map { it.toImmutable() },
+                env,
+                type,
+                timeoutMs,
+                user,
+                workingDirectory,
+                mutableMapOf(),
+            )
 
             /**
-             * The command to run.
+             * The command to run. The schema requires this property. Returns empty if the JSON
+             * property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun command(): List<String> = command.getRequired("command")
+            fun command(): java.util.Optional<List<String>> = command.getOptional("command")
 
             /**
-             * Environment variables to set for the command.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun env(): Env = env.getRequired("env")
+            fun commandOrThrow(): List<String> = command.getRequired("command")
 
             /**
-             * The type of the local shell action. Always `exec`.
+             * Environment variables to set for the command. The schema requires this property.
+             * Returns empty if the JSON property is missing or null.
              *
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("exec")
-             * ```
-             *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun env(): java.util.Optional<Env> = env.getOptional("env")
 
             /**
-             * Optional timeout in milliseconds for the command.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun timeoutMs(): Optional<Long> = timeoutMs.getOptional("timeout_ms")
+            fun envOrThrow(): Env = env.getRequired("env")
 
             /**
-             * Optional user to run the command as.
+             * The type of the local shell action. Always `exec`. The schema requires this property.
+             * Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun user(): Optional<String> = user.getOptional("user")
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("exec")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
 
             /**
-             * Optional working directory to run the command in.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun workingDirectory(): Optional<String> =
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+            /**
+             * Optional timeout in milliseconds for the command. Returns empty if the JSON property
+             * is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun timeoutMs(): java.util.Optional<Long> = timeoutMs.getOptional("timeout_ms")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun timeoutMsOrThrow(): Long = timeoutMs.getRequired("timeout_ms")
+
+            /**
+             * Optional user to run the command as. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun user(): java.util.Optional<String> = user.getOptional("user")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun userOrThrow(): String = user.getRequired("user")
+
+            /**
+             * Optional working directory to run the command in. Returns empty if the JSON property
+             * is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun workingDirectory(): java.util.Optional<String> =
                 workingDirectory.getOptional("working_directory")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun workingDirectoryOrThrow(): String =
+                workingDirectory.getRequired("working_directory")
 
             /**
              * Returns the raw JSON value of [command].
@@ -5413,10 +6244,32 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "command" to this.command,
+                    "env" to this.env,
+                    "type" to this.type,
+                    "timeout_ms" to this.timeoutMs,
+                    "user" to this.user,
+                    "working_directory" to this.workingDirectory,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -5631,13 +6484,9 @@ private constructor(
                     return@apply
                 }
 
-                command()
-                env().validate()
-                _type().let {
-                    if (it != JsonValue.from("exec")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
+                commandOrThrow()
+                envOrThrow().validate()
+                typeOrThrow()
                 timeoutMs()
                 user()
                 workingDirectory()
@@ -5675,9 +6524,23 @@ private constructor(
                 private val additionalProperties: Map<String, JsonValue>
             ) {
 
+                /**
+                 * Returns an immutable snapshot of all present JSON properties, including declared
+                 * and additional properties.
+                 *
+                 * Keys use their JSON names. Declared properties take precedence over additional
+                 * properties with the same name. Missing properties are omitted, while explicit
+                 * nulls and unrecognized values are preserved.
+                 */
+                fun _allProperties(): Map<String, JsonValue> =
+                    collectAllProperties(additionalProperties)
+
+                @JvmSynthetic
+                internal fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+
                 @JsonAnyGetter
                 @ExcludeMissing
-                fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+                private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
                 fun toBuilder() = Builder().from(this)
 
@@ -5995,6 +6858,7 @@ private constructor(
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
         private val id: JsonField<String>,
+        private val callId: JsonField<String>,
         private val output: JsonField<String>,
         private val type: JsonValue,
         private val status: JsonField<Status>,
@@ -6004,47 +6868,91 @@ private constructor(
         @JsonCreator
         private constructor(
             @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("call_id") @ExcludeMissing callId: JsonField<String> = JsonMissing.of(),
             @JsonProperty("output") @ExcludeMissing output: JsonField<String> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
             @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
-        ) : this(id, output, type, status, mutableMapOf())
+        ) : this(id, callId, output, type, status, mutableMapOf())
 
         /**
-         * The unique ID of the local shell tool call generated by the model.
+         * The unique ID of the local shell tool call output. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun id(): String = id.getRequired("id")
+        fun id(): java.util.Optional<String> = id.getOptional("id")
 
         /**
-         * A JSON string of the output of the local shell tool call.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun output(): String = output.getRequired("output")
+        fun idOrThrow(): String = id.getRequired("id")
 
         /**
-         * The type of the local shell tool call output. Always `local_shell_call_output`.
+         * The unique ID of the local shell tool call generated by the model. The schema requires
+         * this property. Returns empty if the JSON property is missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("local_shell_call_output")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun callId(): java.util.Optional<String> = callId.getOptional("call_id")
 
         /**
-         * The status of the item. One of `in_progress`, `completed`, or `incomplete`.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun status(): Optional<Status> = status.getOptional("status")
+        fun callIdOrThrow(): String = callId.getRequired("call_id")
+
+        /**
+         * A JSON string of the output of the local shell tool call. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun output(): java.util.Optional<String> = output.getOptional("output")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun outputOrThrow(): String = output.getRequired("output")
+
+        /**
+         * The type of the local shell tool call output. Always `local_shell_call_output`. The
+         * schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("local_shell_call_output")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * The status of the item. One of `in_progress`, `completed`, or `incomplete`. Returns empty
+         * if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun status(): java.util.Optional<Status> = status.getOptional("status")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun statusOrThrow(): Status = status.getRequired("status")
 
         /**
          * Returns the raw JSON value of [id].
@@ -6052,6 +6960,13 @@ private constructor(
          * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+
+        /**
+         * Returns the raw JSON value of [callId].
+         *
+         * Unlike [callId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("call_id") @ExcludeMissing fun _callId(): JsonField<String> = callId
 
         /**
          * Returns the raw JSON value of [output].
@@ -6072,10 +6987,31 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "id" to this.id,
+                "call_id" to this.callId,
+                "output" to this.output,
+                "type" to this.type,
+                "status" to this.status,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -6087,6 +7023,7 @@ private constructor(
              * The following fields are required:
              * ```java
              * .id()
+             * .callId()
              * .output()
              * ```
              */
@@ -6097,6 +7034,7 @@ private constructor(
         class Builder internal constructor() {
 
             private var id: JsonField<String>? = null
+            private var callId: JsonField<String>? = null
             private var output: JsonField<String>? = null
             private var type: JsonValue = JsonValue.from("local_shell_call_output")
             private var status: JsonField<Status> = JsonMissing.of()
@@ -6105,13 +7043,14 @@ private constructor(
             @JvmSynthetic
             internal fun from(localShellCallOutput: LocalShellCallOutput) = apply {
                 id = localShellCallOutput.id
+                callId = localShellCallOutput.callId
                 output = localShellCallOutput.output
                 type = localShellCallOutput.type
                 status = localShellCallOutput.status
                 additionalProperties = localShellCallOutput.additionalProperties.toMutableMap()
             }
 
-            /** The unique ID of the local shell tool call generated by the model. */
+            /** The unique ID of the local shell tool call output. */
             fun id(id: String) = id(JsonField.of(id))
 
             /**
@@ -6122,6 +7061,18 @@ private constructor(
              * value.
              */
             fun id(id: JsonField<String>) = apply { this.id = id }
+
+            /** The unique ID of the local shell tool call generated by the model. */
+            fun callId(callId: String) = callId(JsonField.of(callId))
+
+            /**
+             * Sets [Builder.callId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.callId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun callId(callId: JsonField<String>) = apply { this.callId = callId }
 
             /** A JSON string of the output of the local shell tool call. */
             fun output(output: String) = output(JsonField.of(output))
@@ -6191,6 +7142,7 @@ private constructor(
              * The following fields are required:
              * ```java
              * .id()
+             * .callId()
              * .output()
              * ```
              *
@@ -6199,6 +7151,7 @@ private constructor(
             fun build(): LocalShellCallOutput =
                 LocalShellCallOutput(
                     checkRequired("id", id),
+                    checkRequired("callId", callId),
                     checkRequired("output", output),
                     type,
                     status,
@@ -6222,13 +7175,10 @@ private constructor(
                 return@apply
             }
 
-            id()
-            output()
-            _type().let {
-                if (it != JsonValue.from("local_shell_call_output")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            idOrThrow()
+            callIdOrThrow()
+            outputOrThrow()
+            typeOrThrow()
             status().ifPresent { it.validate() }
             validated = true
         }
@@ -6250,6 +7200,7 @@ private constructor(
         @JvmSynthetic
         internal fun validity(): Int =
             (if (id.asKnown().isPresent) 1 else 0) +
+                (if (callId.asKnown().isPresent) 1 else 0) +
                 (if (output.asKnown().isPresent) 1 else 0) +
                 type.let { if (it == JsonValue.from("local_shell_call_output")) 1 else 0 } +
                 (status.asKnown().getOrNull()?.validity() ?: 0)
@@ -6407,6 +7358,7 @@ private constructor(
 
             return other is LocalShellCallOutput &&
                 id == other.id &&
+                callId == other.callId &&
                 output == other.output &&
                 type == other.type &&
                 status == other.status &&
@@ -6414,13 +7366,13 @@ private constructor(
         }
 
         private val hashCode: Int by lazy {
-            Objects.hash(id, output, type, status, additionalProperties)
+            Objects.hash(id, callId, output, type, status, additionalProperties)
         }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "LocalShellCallOutput{id=$id, output=$output, type=$type, status=$status, additionalProperties=$additionalProperties}"
+            "LocalShellCallOutput{id=$id, callId=$callId, output=$output, type=$type, status=$status, additionalProperties=$additionalProperties}"
     }
 
     /** A list of tools available on an MCP server. */
@@ -6444,52 +7396,87 @@ private constructor(
             @JsonProperty("tools") @ExcludeMissing tools: JsonField<List<Tool>> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
             @JsonProperty("error") @ExcludeMissing error: JsonField<String> = JsonMissing.of(),
-        ) : this(id, serverLabel, tools, type, error, mutableMapOf())
+        ) : this(id, serverLabel, tools.map { it.toImmutable() }, type, error, mutableMapOf())
 
         /**
-         * The unique ID of the list.
+         * The unique ID of the list. The schema requires this property. Returns empty if the JSON
+         * property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun id(): String = id.getRequired("id")
+        fun id(): java.util.Optional<String> = id.getOptional("id")
 
         /**
-         * The label of the MCP server.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun serverLabel(): String = serverLabel.getRequired("server_label")
+        fun idOrThrow(): String = id.getRequired("id")
 
         /**
-         * The tools available on the server.
+         * The label of the MCP server. The schema requires this property. Returns empty if the JSON
+         * property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun tools(): List<Tool> = tools.getRequired("tools")
+        fun serverLabel(): java.util.Optional<String> = serverLabel.getOptional("server_label")
 
         /**
-         * The type of the item. Always `mcp_list_tools`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("mcp_list_tools")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun serverLabelOrThrow(): String = serverLabel.getRequired("server_label")
 
         /**
-         * Error message if the server could not list tools.
+         * The tools available on the server. The schema requires this property. Returns empty if
+         * the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun error(): Optional<String> = error.getOptional("error")
+        fun tools(): java.util.Optional<List<Tool>> = tools.getOptional("tools")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun toolsOrThrow(): List<Tool> = tools.getRequired("tools")
+
+        /**
+         * The type of the item. Always `mcp_list_tools`. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("mcp_list_tools")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * Error message if the server could not list tools. Returns empty if the JSON property is
+         * missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun error(): java.util.Optional<String> = error.getOptional("error")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun errorOrThrow(): String = error.getRequired("error")
 
         /**
          * Returns the raw JSON value of [id].
@@ -6526,10 +7513,31 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "id" to this.id,
+                "server_label" to this.serverLabel,
+                "tools" to this.tools,
+                "type" to this.type,
+                "error" to this.error,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -6709,14 +7717,10 @@ private constructor(
                 return@apply
             }
 
-            id()
-            serverLabel()
-            tools().forEach { it.validate() }
-            _type().let {
-                if (it != JsonValue.from("mcp_list_tools")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            idOrThrow()
+            serverLabelOrThrow()
+            toolsOrThrow().forEach { it.validate() }
+            typeOrThrow()
             error()
             validated = true
         }
@@ -6769,45 +7773,81 @@ private constructor(
             ) : this(inputSchema, name, annotations, description, mutableMapOf())
 
             /**
-             * The JSON schema describing the tool's input.
+             * The JSON schema describing the tool's input. The schema requires this property.
+             * Returns empty if the JSON property is missing or null.
              *
-             * This arbitrary value can be deserialized into a custom type using the `convert`
-             * method:
-             * ```java
-             * MyClass myObject = tool.inputSchema().convert(MyClass.class);
-             * ```
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
+            fun inputSchema(): java.util.Optional<JsonValue> {
+                val raw = inputSchema
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun inputSchemaOrThrow(): JsonValue =
+                inputSchema().orElseGet { inputSchema.getRequired("input_schema") }
+
             @JsonProperty("input_schema")
             @ExcludeMissing
-            fun _inputSchema(): JsonValue = inputSchema
+            fun _inputSchema(): JsonField<JsonValue> = inputSchema
 
             /**
-             * The name of the tool.
+             * The name of the tool. The schema requires this property. Returns empty if the JSON
+             * property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun name(): String = name.getRequired("name")
+            fun name(): java.util.Optional<String> = name.getOptional("name")
 
             /**
-             * Additional annotations about the tool.
-             *
-             * This arbitrary value can be deserialized into a custom type using the `convert`
-             * method:
-             * ```java
-             * MyClass myObject = tool.annotations().convert(MyClass.class);
-             * ```
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            @JsonProperty("annotations") @ExcludeMissing fun _annotations(): JsonValue = annotations
+            fun nameOrThrow(): String = name.getRequired("name")
 
             /**
-             * The description of the tool.
+             * Additional annotations about the tool. Returns empty if the JSON property is missing
+             * or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun description(): Optional<String> = description.getOptional("description")
+            fun annotations(): java.util.Optional<JsonValue> {
+                val raw = annotations
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun annotationsOrThrow(): JsonValue =
+                annotations().orElseGet { annotations.getRequired("annotations") }
+
+            @JsonProperty("annotations")
+            @ExcludeMissing
+            fun _annotations(): JsonField<JsonValue> = annotations
+
+            /**
+             * The description of the tool. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun description(): java.util.Optional<String> = description.getOptional("description")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun descriptionOrThrow(): String = description.getRequired("description")
 
             /**
              * Returns the raw JSON value of [name].
@@ -6831,10 +7871,30 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "input_schema" to this.inputSchema,
+                    "name" to this.name,
+                    "annotations" to this.annotations,
+                    "description" to this.description,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -6969,7 +8029,7 @@ private constructor(
                     return@apply
                 }
 
-                name()
+                nameOrThrow()
                 description()
                 validated = true
             }
@@ -7066,49 +8126,84 @@ private constructor(
         ) : this(id, arguments, name, serverLabel, type, mutableMapOf())
 
         /**
-         * The unique ID of the approval request.
+         * The unique ID of the approval request. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun id(): String = id.getRequired("id")
+        fun id(): java.util.Optional<String> = id.getOptional("id")
 
         /**
-         * A JSON string of arguments for the tool.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun arguments(): String = arguments.getRequired("arguments")
+        fun idOrThrow(): String = id.getRequired("id")
 
         /**
-         * The name of the tool to run.
+         * A JSON string of arguments for the tool. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun name(): String = name.getRequired("name")
+        fun arguments(): java.util.Optional<String> = arguments.getOptional("arguments")
 
         /**
-         * The label of the MCP server making the request.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun serverLabel(): String = serverLabel.getRequired("server_label")
+        fun argumentsOrThrow(): String = arguments.getRequired("arguments")
 
         /**
-         * The type of the item. Always `mcp_approval_request`.
+         * The name of the tool to run. The schema requires this property. Returns empty if the JSON
+         * property is missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("mcp_approval_request")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun name(): java.util.Optional<String> = name.getOptional("name")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun nameOrThrow(): String = name.getRequired("name")
+
+        /**
+         * The label of the MCP server making the request. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun serverLabel(): java.util.Optional<String> = serverLabel.getOptional("server_label")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun serverLabelOrThrow(): String = serverLabel.getRequired("server_label")
+
+        /**
+         * The type of the item. Always `mcp_approval_request`. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("mcp_approval_request")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [id].
@@ -7145,10 +8240,31 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "id" to this.id,
+                "arguments" to this.arguments,
+                "name" to this.name,
+                "server_label" to this.serverLabel,
+                "type" to this.type,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -7313,15 +8429,11 @@ private constructor(
                 return@apply
             }
 
-            id()
-            arguments()
-            name()
-            serverLabel()
-            _type().let {
-                if (it != JsonValue.from("mcp_approval_request")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            idOrThrow()
+            argumentsOrThrow()
+            nameOrThrow()
+            serverLabelOrThrow()
+            typeOrThrow()
             validated = true
         }
 
@@ -7395,49 +8507,85 @@ private constructor(
         ) : this(id, approvalRequestId, approve, type, reason, mutableMapOf())
 
         /**
-         * The unique ID of the approval response
+         * The unique ID of the approval response The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun id(): String = id.getRequired("id")
+        fun id(): java.util.Optional<String> = id.getOptional("id")
 
         /**
-         * The ID of the approval request being answered.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun approvalRequestId(): String = approvalRequestId.getRequired("approval_request_id")
+        fun idOrThrow(): String = id.getRequired("id")
 
         /**
-         * Whether the request was approved.
+         * The ID of the approval request being answered. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun approve(): Boolean = approve.getRequired("approve")
+        fun approvalRequestId(): java.util.Optional<String> =
+            approvalRequestId.getOptional("approval_request_id")
 
         /**
-         * The type of the item. Always `mcp_approval_response`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("mcp_approval_response")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun approvalRequestIdOrThrow(): String =
+            approvalRequestId.getRequired("approval_request_id")
 
         /**
-         * Optional reason for the decision.
+         * Whether the request was approved. The schema requires this property. Returns empty if the
+         * JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun reason(): Optional<String> = reason.getOptional("reason")
+        fun approve(): java.util.Optional<Boolean> = approve.getOptional("approve")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun approveOrThrow(): Boolean = approve.getRequired("approve")
+
+        /**
+         * The type of the item. Always `mcp_approval_response`. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("mcp_approval_response")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * Optional reason for the decision. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun reason(): java.util.Optional<String> = reason.getOptional("reason")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun reasonOrThrow(): String = reason.getRequired("reason")
 
         /**
          * Returns the raw JSON value of [id].
@@ -7475,10 +8623,31 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "id" to this.id,
+                "approval_request_id" to this.approvalRequestId,
+                "approve" to this.approve,
+                "type" to this.type,
+                "reason" to this.reason,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -7645,14 +8814,10 @@ private constructor(
                 return@apply
             }
 
-            id()
-            approvalRequestId()
-            approve()
-            _type().let {
-                if (it != JsonValue.from("mcp_approval_response")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            idOrThrow()
+            approvalRequestIdOrThrow()
+            approveOrThrow()
+            typeOrThrow()
             reason()
             validated = true
         }
@@ -7752,85 +8917,142 @@ private constructor(
         )
 
         /**
-         * The unique ID of the tool call.
+         * The unique ID of the tool call. The schema requires this property. Returns empty if the
+         * JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun id(): String = id.getRequired("id")
+        fun id(): java.util.Optional<String> = id.getOptional("id")
 
         /**
-         * A JSON string of the arguments passed to the tool.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun arguments(): String = arguments.getRequired("arguments")
+        fun idOrThrow(): String = id.getRequired("id")
 
         /**
-         * The name of the tool that was run.
+         * A JSON string of the arguments passed to the tool. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun name(): String = name.getRequired("name")
+        fun arguments(): java.util.Optional<String> = arguments.getOptional("arguments")
 
         /**
-         * The label of the MCP server running the tool.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun serverLabel(): String = serverLabel.getRequired("server_label")
+        fun argumentsOrThrow(): String = arguments.getRequired("arguments")
 
         /**
-         * The type of the item. Always `mcp_call`.
+         * The name of the tool that was run. The schema requires this property. Returns empty if
+         * the JSON property is missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("mcp_call")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun name(): java.util.Optional<String> = name.getOptional("name")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun nameOrThrow(): String = name.getRequired("name")
+
+        /**
+         * The label of the MCP server running the tool. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun serverLabel(): java.util.Optional<String> = serverLabel.getOptional("server_label")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun serverLabelOrThrow(): String = serverLabel.getRequired("server_label")
+
+        /**
+         * The type of the item. Always `mcp_call`. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("mcp_call")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Unique identifier for the MCP tool call approval request. Include this value in a
          * subsequent `mcp_approval_response` input to approve or reject the corresponding tool
-         * call.
+         * call. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun approvalRequestId(): Optional<String> =
+        fun approvalRequestId(): java.util.Optional<String> =
             approvalRequestId.getOptional("approval_request_id")
 
         /**
-         * The error from the tool call, if any.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun error(): Optional<McpToolCallError> = error.getOptional("error")
+        fun approvalRequestIdOrThrow(): String =
+            approvalRequestId.getRequired("approval_request_id")
 
         /**
-         * The output from the tool call.
+         * The error from the tool call, if any. Returns empty if the JSON property is missing or
+         * null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun output(): Optional<String> = output.getOptional("output")
+        fun error(): java.util.Optional<McpToolCallError> = error.getOptional("error")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun errorOrThrow(): McpToolCallError = error.getRequired("error")
+
+        /**
+         * The output from the tool call. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun output(): java.util.Optional<String> = output.getOptional("output")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun outputOrThrow(): String = output.getRequired("output")
 
         /**
          * The status of the tool call. One of `in_progress`, `completed`, `incomplete`, `calling`,
-         * or `failed`.
+         * or `failed`. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun status(): Optional<Status> = status.getOptional("status")
+        fun status(): java.util.Optional<Status> = status.getOptional("status")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun statusOrThrow(): Status = status.getRequired("status")
 
         /**
          * Returns the raw JSON value of [id].
@@ -7898,10 +9120,35 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "id" to this.id,
+                "arguments" to this.arguments,
+                "name" to this.name,
+                "server_label" to this.serverLabel,
+                "type" to this.type,
+                "approval_request_id" to this.approvalRequestId,
+                "error" to this.error,
+                "output" to this.output,
+                "status" to this.status,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -8170,15 +9417,11 @@ private constructor(
                 return@apply
             }
 
-            id()
-            arguments()
-            name()
-            serverLabel()
-            _type().let {
-                if (it != JsonValue.from("mcp_call")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            idOrThrow()
+            argumentsOrThrow()
+            nameOrThrow()
+            serverLabelOrThrow()
+            typeOrThrow()
             approvalRequestId()
             error().ifPresent { it.validate() }
             output()

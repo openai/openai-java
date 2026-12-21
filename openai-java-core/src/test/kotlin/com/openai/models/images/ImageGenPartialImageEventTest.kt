@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ImageGenPartialImageEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val imageGenPartialImageEvent =
             ImageGenPartialImageEvent.builder()
                 .b64Json("b64_json")
@@ -22,32 +22,19 @@ internal class ImageGenPartialImageEventTest {
                 .size(ImageGenPartialImageEvent.Size._1024X1024)
                 .build()
 
-        assertThat(imageGenPartialImageEvent.b64Json()).isEqualTo("b64_json")
+        assertThat(imageGenPartialImageEvent.b64Json()).contains("b64_json")
         assertThat(imageGenPartialImageEvent.background())
-            .isEqualTo(ImageGenPartialImageEvent.Background.TRANSPARENT)
-        assertThat(imageGenPartialImageEvent.createdAt()).isEqualTo(0L)
+            .contains(ImageGenPartialImageEvent.Background.TRANSPARENT)
+        assertThat(imageGenPartialImageEvent.createdAt()).contains(0L)
         assertThat(imageGenPartialImageEvent.outputFormat())
-            .isEqualTo(ImageGenPartialImageEvent.OutputFormat.PNG)
-        assertThat(imageGenPartialImageEvent.partialImageIndex()).isEqualTo(0L)
+            .contains(ImageGenPartialImageEvent.OutputFormat.PNG)
+        assertThat(imageGenPartialImageEvent.partialImageIndex()).contains(0L)
         assertThat(imageGenPartialImageEvent.quality())
-            .isEqualTo(ImageGenPartialImageEvent.Quality.LOW)
+            .contains(ImageGenPartialImageEvent.Quality.LOW)
         assertThat(imageGenPartialImageEvent.size())
-            .isEqualTo(ImageGenPartialImageEvent.Size._1024X1024)
-    }
+            .contains(ImageGenPartialImageEvent.Size._1024X1024)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val imageGenPartialImageEvent =
-            ImageGenPartialImageEvent.builder()
-                .b64Json("b64_json")
-                .background(ImageGenPartialImageEvent.Background.TRANSPARENT)
-                .createdAt(0L)
-                .outputFormat(ImageGenPartialImageEvent.OutputFormat.PNG)
-                .partialImageIndex(0L)
-                .quality(ImageGenPartialImageEvent.Quality.LOW)
-                .size(ImageGenPartialImageEvent.Size._1024X1024)
-                .build()
 
         val roundtrippedImageGenPartialImageEvent =
             jsonMapper.readValue(

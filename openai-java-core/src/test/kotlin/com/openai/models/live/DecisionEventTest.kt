@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class DecisionEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val decisionEvent =
             DecisionEvent.builder()
                 .delegationId("del_abc123")
@@ -56,7 +56,7 @@ internal class DecisionEventTest {
 
         assertThat(decisionEvent.delegationId()).contains("del_abc123")
         assertThat(decisionEvent.event())
-            .isEqualTo(
+            .contains(
                 DecisionEvent.Event.builder()
                     .decision(
                         Decision.builder()
@@ -89,56 +89,12 @@ internal class DecisionEventTest {
                     )
                     .build()
             )
-        assertThat(decisionEvent.eventId()).isEqualTo("evt_decision_1")
+        assertThat(decisionEvent.eventId()).contains("evt_decision_1")
         assertThat(decisionEvent.sourceEventId()).isEmpty
         assertThat(decisionEvent.sourceEventType()).isEmpty
         assertThat(decisionEvent.triggerId()).isEmpty
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val decisionEvent =
-            DecisionEvent.builder()
-                .delegationId("del_abc123")
-                .event(
-                    DecisionEvent.Event.builder()
-                        .decision(
-                            Decision.builder()
-                                .addAnswer(
-                                    Decision.Answer.Predicate.builder()
-                                        .name("damaged")
-                                        .probability(0.95)
-                                        .build()
-                                )
-                                .model("gpt-6-luna")
-                                .usage(
-                                    Decision.Usage.builder()
-                                        .inputTokens(42L)
-                                        .inputTokensDetails(
-                                            Decision.Usage.InputTokensDetails.builder()
-                                                .cacheWriteTokens(0L)
-                                                .cachedTokens(0L)
-                                                .build()
-                                        )
-                                        .outputTokens(0L)
-                                        .outputTokensDetails(
-                                            Decision.Usage.OutputTokensDetails.builder()
-                                                .reasoningTokens(0L)
-                                                .build()
-                                        )
-                                        .totalTokens(42L)
-                                        .build()
-                                )
-                                .build()
-                        )
-                        .build()
-                )
-                .eventId("evt_decision_1")
-                .sourceEventId(null)
-                .sourceEventType(null)
-                .triggerId(null)
-                .build()
 
         val roundtrippedDecisionEvent =
             jsonMapper.readValue(

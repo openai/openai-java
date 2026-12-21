@@ -49,11 +49,15 @@ class TurnServiceImpl internal constructor(private val clientOptions: ClientOpti
 
     override fun retrieve(params: TurnRetrieveParams, requestOptions: RequestOptions): Turn =
         // get /agents/sessions/{session_id}/turns/{turn_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun list(params: TurnListParams, requestOptions: RequestOptions): TurnListPage =
         // get /agents/sessions/{session_id}/turns
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         TurnService.WithRawResponse {
@@ -74,9 +78,16 @@ class TurnServiceImpl internal constructor(private val clientOptions: ClientOpti
 
         override fun items(): ItemService.WithRawResponse = items
 
-        private val retrieveHandler: Handler<Turn> = jsonHandler<Turn>(clientOptions.jsonMapper)
+        private val retrieveHandler: Handler<Turn> =
+            jsonHandler(clientOptions.jsonMapper, Turn::class.javaObjectType)
 
         override fun retrieve(
+            params: TurnRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Turn> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: TurnRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Turn> {
@@ -115,9 +126,15 @@ class TurnServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val listHandler: Handler<TurnListPageResponse> =
-            jsonHandler<TurnListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, TurnListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: TurnListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<TurnListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: TurnListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<TurnListPage> {

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class RealtimeTranscriptionSessionAudioInputTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val realtimeTranscriptionSessionAudioInput =
             RealtimeTranscriptionSessionAudioInput.builder()
                 .format(
@@ -21,6 +21,7 @@ internal class RealtimeTranscriptionSessionAudioInputTest {
                 )
                 .noiseReduction(
                     RealtimeTranscriptionSessionAudioInput.NoiseReduction.builder()
+                        .strength(0.0)
                         .type(NoiseReductionType.NEAR_FIELD)
                         .build()
                 )
@@ -29,8 +30,8 @@ internal class RealtimeTranscriptionSessionAudioInputTest {
                         .delay(AudioTranscription.Delay.MINIMAL)
                         .addKeyword("string")
                         .language("language")
-                        .addLanguage("string")
-                        .model(AudioTranscription.Model.WHISPER_1)
+                        .addLanguage("en")
+                        .model(AudioTranscription.Model.GPT_LIVE_TRANSCRIBE)
                         .prompt("prompt")
                         .build()
                 )
@@ -58,6 +59,7 @@ internal class RealtimeTranscriptionSessionAudioInputTest {
         assertThat(realtimeTranscriptionSessionAudioInput.noiseReduction())
             .contains(
                 RealtimeTranscriptionSessionAudioInput.NoiseReduction.builder()
+                    .strength(0.0)
                     .type(NoiseReductionType.NEAR_FIELD)
                     .build()
             )
@@ -67,8 +69,8 @@ internal class RealtimeTranscriptionSessionAudioInputTest {
                     .delay(AudioTranscription.Delay.MINIMAL)
                     .addKeyword("string")
                     .language("language")
-                    .addLanguage("string")
-                    .model(AudioTranscription.Model.WHISPER_1)
+                    .addLanguage("en")
+                    .model(AudioTranscription.Model.GPT_LIVE_TRANSCRIBE)
                     .prompt("prompt")
                     .build()
             )
@@ -85,45 +87,8 @@ internal class RealtimeTranscriptionSessionAudioInputTest {
                         .build()
                 )
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val realtimeTranscriptionSessionAudioInput =
-            RealtimeTranscriptionSessionAudioInput.builder()
-                .format(
-                    RealtimeAudioFormats.AudioPcm.builder()
-                        .rate(RealtimeAudioFormats.AudioPcm.Rate._24000)
-                        .type(RealtimeAudioFormats.AudioPcm.Type.AUDIO_PCM)
-                        .build()
-                )
-                .noiseReduction(
-                    RealtimeTranscriptionSessionAudioInput.NoiseReduction.builder()
-                        .type(NoiseReductionType.NEAR_FIELD)
-                        .build()
-                )
-                .transcription(
-                    AudioTranscription.builder()
-                        .delay(AudioTranscription.Delay.MINIMAL)
-                        .addKeyword("string")
-                        .language("language")
-                        .addLanguage("string")
-                        .model(AudioTranscription.Model.WHISPER_1)
-                        .prompt("prompt")
-                        .build()
-                )
-                .turnDetection(
-                    RealtimeTranscriptionSessionAudioInputTurnDetection.ServerVad.builder()
-                        .createResponse(true)
-                        .idleTimeoutMs(5000L)
-                        .interruptResponse(true)
-                        .prefixPaddingMs(0L)
-                        .silenceDurationMs(0L)
-                        .threshold(0.0)
-                        .build()
-                )
-                .build()
 
         val roundtrippedRealtimeTranscriptionSessionAudioInput =
             jsonMapper.readValue(

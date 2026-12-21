@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class RealtimeTranslationSessionCreateRequestTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val realtimeTranslationSessionCreateRequest =
             RealtimeTranslationSessionCreateRequest.builder()
                 .model("model")
@@ -23,6 +23,7 @@ internal class RealtimeTranslationSessionCreateRequestTest {
                                         .NoiseReduction
                                         .builder()
                                         .type(NoiseReductionType.NEAR_FIELD)
+                                        .strength(0.0)
                                         .build()
                                 )
                                 .transcription(
@@ -43,7 +44,7 @@ internal class RealtimeTranslationSessionCreateRequestTest {
                 )
                 .build()
 
-        assertThat(realtimeTranslationSessionCreateRequest.model()).isEqualTo("model")
+        assertThat(realtimeTranslationSessionCreateRequest.model()).contains("model")
         assertThat(realtimeTranslationSessionCreateRequest.audio())
             .contains(
                 RealtimeTranslationSessionCreateRequest.Audio.builder()
@@ -53,6 +54,7 @@ internal class RealtimeTranslationSessionCreateRequestTest {
                                 RealtimeTranslationSessionCreateRequest.Audio.Input.NoiseReduction
                                     .builder()
                                     .type(NoiseReductionType.NEAR_FIELD)
+                                    .strength(0.0)
                                     .build()
                             )
                             .transcription(
@@ -70,42 +72,8 @@ internal class RealtimeTranslationSessionCreateRequestTest {
                     )
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val realtimeTranslationSessionCreateRequest =
-            RealtimeTranslationSessionCreateRequest.builder()
-                .model("model")
-                .audio(
-                    RealtimeTranslationSessionCreateRequest.Audio.builder()
-                        .input(
-                            RealtimeTranslationSessionCreateRequest.Audio.Input.builder()
-                                .noiseReduction(
-                                    RealtimeTranslationSessionCreateRequest.Audio.Input
-                                        .NoiseReduction
-                                        .builder()
-                                        .type(NoiseReductionType.NEAR_FIELD)
-                                        .build()
-                                )
-                                .transcription(
-                                    RealtimeTranslationSessionCreateRequest.Audio.Input
-                                        .Transcription
-                                        .builder()
-                                        .model("model")
-                                        .build()
-                                )
-                                .build()
-                        )
-                        .output(
-                            RealtimeTranslationSessionCreateRequest.Audio.Output.builder()
-                                .language("language")
-                                .build()
-                        )
-                        .build()
-                )
-                .build()
 
         val roundtrippedRealtimeTranslationSessionCreateRequest =
             jsonMapper.readValue(

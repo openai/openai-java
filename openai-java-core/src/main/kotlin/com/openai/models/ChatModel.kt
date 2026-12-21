@@ -22,7 +22,15 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
 
         @JvmField val GPT_6_ASTRA = of("gpt-6-astra")
 
+        @JvmField val GPT_6_2_ASTRA = of("gpt-6.2-astra")
+
+        @JvmField val GPT_6_3_ASTRA = of("gpt-6.3-astra")
+
         @JvmField val GPT_6_1_SOL = of("gpt-6.1-sol")
+
+        @JvmField val GPT_6_2_SOL = of("gpt-6.2-sol")
+
+        @JvmField val GPT_6_1_TERRA = of("gpt-6.1-terra")
 
         @JvmField val GPT_6_SOL = of("gpt-6-sol")
 
@@ -50,7 +58,11 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
 
         @JvmField val GPT_5_4_MINI_2026_03_17 = of("gpt-5.4-mini-2026-03-17")
 
-        @JvmField val GPT_5_4_NANO_2026_03_17 = of("gpt-5.4-nano-2026-03-17")
+        @Deprecated(
+            "Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
+        @JvmField
+        val GPT_5_4_NANO_2026_03_17 = of("gpt-5.4-nano-2026-03-17")
 
         @Deprecated(
             "Announced shutdown date: 2026-08-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -78,7 +90,11 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
         @JvmField
         val GPT_5_1 = of("gpt-5.1")
 
-        @JvmField val GPT_5_1_2025_11_13 = of("gpt-5.1-2025-11-13")
+        @Deprecated(
+            "Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
+        @JvmField
+        val GPT_5_1_2025_11_13 = of("gpt-5.1-2025-11-13")
 
         @Deprecated(
             "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -397,12 +413,6 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
         val GPT_4_1106_PREVIEW = of("gpt-4-1106-preview")
 
         @Deprecated(
-            "Announced shutdown date: 2024-12-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-        )
-        @JvmField
-        val GPT_4_VISION_PREVIEW = of("gpt-4-vision-preview")
-
-        @Deprecated(
             "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
         )
         @JvmField
@@ -457,12 +467,6 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
         val GPT_3_5_TURBO_0301 = of("gpt-3.5-turbo-0301")
 
         @Deprecated(
-            "Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-        )
-        @JvmField
-        val GPT_3_5_TURBO_0613 = of("gpt-3.5-turbo-0613")
-
-        @Deprecated(
             "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
         )
         @JvmField
@@ -474,19 +478,17 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
         @JvmField
         val GPT_3_5_TURBO_0125 = of("gpt-3.5-turbo-0125")
 
-        @Deprecated(
-            "Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-        )
-        @JvmField
-        val GPT_3_5_TURBO_16K_0613 = of("gpt-3.5-turbo-16k-0613")
-
         @JvmStatic fun of(value: String) = ChatModel(JsonField.of(value))
     }
 
     /** An enum containing [ChatModel]'s known values. */
     enum class Known {
         GPT_6_ASTRA,
+        GPT_6_2_ASTRA,
+        GPT_6_3_ASTRA,
         GPT_6_1_SOL,
+        GPT_6_2_SOL,
+        GPT_6_1_TERRA,
         GPT_6_SOL,
         GPT_6_LUNA,
         GPT_5_6_SOL,
@@ -501,6 +503,9 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
         )
         GPT_5_4_NANO,
         GPT_5_4_MINI_2026_03_17,
+        @Deprecated(
+            "Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
         GPT_5_4_NANO_2026_03_17,
         @Deprecated(
             "Announced shutdown date: 2026-08-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -518,6 +523,9 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
             "Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
         )
         GPT_5_1,
+        @Deprecated(
+            "Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
         GPT_5_1_2025_11_13,
         @Deprecated(
             "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -729,10 +737,6 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
         )
         GPT_4_1106_PREVIEW,
         @Deprecated(
-            "Announced shutdown date: 2024-12-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-        )
-        GPT_4_VISION_PREVIEW,
-        @Deprecated(
             "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
         )
         GPT_4,
@@ -769,10 +773,6 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
         )
         GPT_3_5_TURBO_0301,
         @Deprecated(
-            "Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-        )
-        GPT_3_5_TURBO_0613,
-        @Deprecated(
             "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
         )
         GPT_3_5_TURBO_1106,
@@ -780,10 +780,6 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
             "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
         )
         GPT_3_5_TURBO_0125,
-        @Deprecated(
-            "Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-        )
-        GPT_3_5_TURBO_16K_0613,
     }
 
     /**
@@ -797,7 +793,11 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
      */
     enum class Value {
         GPT_6_ASTRA,
+        GPT_6_2_ASTRA,
+        GPT_6_3_ASTRA,
         GPT_6_1_SOL,
+        GPT_6_2_SOL,
+        GPT_6_1_TERRA,
         GPT_6_SOL,
         GPT_6_LUNA,
         GPT_5_6_SOL,
@@ -812,6 +812,9 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
         )
         GPT_5_4_NANO,
         GPT_5_4_MINI_2026_03_17,
+        @Deprecated(
+            "Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
         GPT_5_4_NANO_2026_03_17,
         @Deprecated(
             "Announced shutdown date: 2026-08-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -829,6 +832,9 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
             "Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
         )
         GPT_5_1,
+        @Deprecated(
+            "Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
         GPT_5_1_2025_11_13,
         @Deprecated(
             "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -1040,10 +1046,6 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
         )
         GPT_4_1106_PREVIEW,
         @Deprecated(
-            "Announced shutdown date: 2024-12-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-        )
-        GPT_4_VISION_PREVIEW,
-        @Deprecated(
             "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
         )
         GPT_4,
@@ -1080,10 +1082,6 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
         )
         GPT_3_5_TURBO_0301,
         @Deprecated(
-            "Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-        )
-        GPT_3_5_TURBO_0613,
-        @Deprecated(
             "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
         )
         GPT_3_5_TURBO_1106,
@@ -1091,10 +1089,6 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
             "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
         )
         GPT_3_5_TURBO_0125,
-        @Deprecated(
-            "Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-        )
-        GPT_3_5_TURBO_16K_0613,
         /** An enum member indicating that [ChatModel] was instantiated with an unknown value. */
         _UNKNOWN,
     }
@@ -1109,7 +1103,11 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
     fun value(): Value =
         when (this) {
             GPT_6_ASTRA -> Value.GPT_6_ASTRA
+            GPT_6_2_ASTRA -> Value.GPT_6_2_ASTRA
+            GPT_6_3_ASTRA -> Value.GPT_6_3_ASTRA
             GPT_6_1_SOL -> Value.GPT_6_1_SOL
+            GPT_6_2_SOL -> Value.GPT_6_2_SOL
+            GPT_6_1_TERRA -> Value.GPT_6_1_TERRA
             GPT_6_SOL -> Value.GPT_6_SOL
             GPT_6_LUNA -> Value.GPT_6_LUNA
             GPT_5_6_SOL -> Value.GPT_5_6_SOL
@@ -1183,7 +1181,6 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
             GPT_4_0125_PREVIEW -> Value.GPT_4_0125_PREVIEW
             GPT_4_TURBO_PREVIEW -> Value.GPT_4_TURBO_PREVIEW
             GPT_4_1106_PREVIEW -> Value.GPT_4_1106_PREVIEW
-            GPT_4_VISION_PREVIEW -> Value.GPT_4_VISION_PREVIEW
             GPT_4 -> Value.GPT_4
             GPT_4_0314 -> Value.GPT_4_0314
             GPT_4_0613 -> Value.GPT_4_0613
@@ -1193,10 +1190,8 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
             GPT_3_5_TURBO -> Value.GPT_3_5_TURBO
             GPT_3_5_TURBO_16K -> Value.GPT_3_5_TURBO_16K
             GPT_3_5_TURBO_0301 -> Value.GPT_3_5_TURBO_0301
-            GPT_3_5_TURBO_0613 -> Value.GPT_3_5_TURBO_0613
             GPT_3_5_TURBO_1106 -> Value.GPT_3_5_TURBO_1106
             GPT_3_5_TURBO_0125 -> Value.GPT_3_5_TURBO_0125
-            GPT_3_5_TURBO_16K_0613 -> Value.GPT_3_5_TURBO_16K_0613
             else -> Value._UNKNOWN
         }
 
@@ -1211,7 +1206,11 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
     fun known(): Known =
         when (this) {
             GPT_6_ASTRA -> Known.GPT_6_ASTRA
+            GPT_6_2_ASTRA -> Known.GPT_6_2_ASTRA
+            GPT_6_3_ASTRA -> Known.GPT_6_3_ASTRA
             GPT_6_1_SOL -> Known.GPT_6_1_SOL
+            GPT_6_2_SOL -> Known.GPT_6_2_SOL
+            GPT_6_1_TERRA -> Known.GPT_6_1_TERRA
             GPT_6_SOL -> Known.GPT_6_SOL
             GPT_6_LUNA -> Known.GPT_6_LUNA
             GPT_5_6_SOL -> Known.GPT_5_6_SOL
@@ -1285,7 +1284,6 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
             GPT_4_0125_PREVIEW -> Known.GPT_4_0125_PREVIEW
             GPT_4_TURBO_PREVIEW -> Known.GPT_4_TURBO_PREVIEW
             GPT_4_1106_PREVIEW -> Known.GPT_4_1106_PREVIEW
-            GPT_4_VISION_PREVIEW -> Known.GPT_4_VISION_PREVIEW
             GPT_4 -> Known.GPT_4
             GPT_4_0314 -> Known.GPT_4_0314
             GPT_4_0613 -> Known.GPT_4_0613
@@ -1295,10 +1293,8 @@ class ChatModel @JsonCreator private constructor(private val value: JsonField<St
             GPT_3_5_TURBO -> Known.GPT_3_5_TURBO
             GPT_3_5_TURBO_16K -> Known.GPT_3_5_TURBO_16K
             GPT_3_5_TURBO_0301 -> Known.GPT_3_5_TURBO_0301
-            GPT_3_5_TURBO_0613 -> Known.GPT_3_5_TURBO_0613
             GPT_3_5_TURBO_1106 -> Known.GPT_3_5_TURBO_1106
             GPT_3_5_TURBO_0125 -> Known.GPT_3_5_TURBO_0125
-            GPT_3_5_TURBO_16K_0613 -> Known.GPT_3_5_TURBO_16K_0613
             else -> throw OpenAIInvalidDataException("Unknown ChatModel: $value")
         }
 

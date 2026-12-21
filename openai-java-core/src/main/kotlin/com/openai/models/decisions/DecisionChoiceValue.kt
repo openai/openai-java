@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -93,13 +92,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitString(string: String) {}
-
-                override fun visitBool(bool: Boolean) {}
-            }
-        )
+        when {
+            string != null -> {}
+            bool != null -> {}
+            else -> throw OpenAIInvalidDataException("Unknown DecisionChoiceValue")
+        }
         validated = true
     }
 
@@ -118,25 +115,25 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitString(string: String) = 1
-
-                override fun visitBool(bool: Boolean) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            string != null -> 1
+            bool != null -> 1
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
             return true
         }
 
-        return other is DecisionChoiceValue && string == other.string && bool == other.bool
+        return other is DecisionChoiceValue &&
+            string == other.string &&
+            bool == other.bool &&
+            (string != null || bool != null || _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(string, bool)
+    override fun hashCode(): Int =
+        if (string == null && bool == null) Objects.hash(_json) else Objects.hash(string, bool)
 
     override fun toString(): String =
         when {
@@ -159,9 +156,9 @@ private constructor(
      */
     interface Visitor<out T> {
 
-        fun visitString(string: String): T
+        fun visitString(string: String): T = unknown(JsonValue.from(string))
 
-        fun visitBool(bool: Boolean): T
+        fun visitBool(bool: Boolean): T = unknown(JsonValue.from(bool))
 
         /**
          * Maps an unknown variant of [DecisionChoiceValue] to a value of type [T].
@@ -170,6 +167,8 @@ private constructor(
          * deserialized from data that doesn't match any known variant. For example, if the SDK is
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -186,10 +185,10 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                        tryDeserialize(node, String::class.javaObjectType)?.let {
                             DecisionChoiceValue(string = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<Boolean>())?.let {
+                        tryDeserialize(node, Boolean::class.javaObjectType)?.let {
                             DecisionChoiceValue(bool = it, _json = json)
                         },
                     )

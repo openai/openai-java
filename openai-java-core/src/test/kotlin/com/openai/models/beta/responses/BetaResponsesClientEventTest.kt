@@ -26,6 +26,16 @@ internal class BetaResponsesClientEventTest {
                         .build()
                 )
                 .background(true)
+                .backgroundOptions(
+                    BetaResponsesClientEvent.ResponseCreate.BackgroundOptions.builder()
+                        .completionWindow(
+                            BetaResponsesClientEvent.ResponseCreate.BackgroundOptions
+                                .CompletionWindow
+                                .SOONEST
+                        )
+                        .continuationId("continuation_id")
+                        .build()
+                )
                 .addContextManagement(
                     BetaResponsesClientEvent.ResponseCreate.ContextManagement.builder()
                         .type("type")
@@ -33,6 +43,14 @@ internal class BetaResponsesClientEventTest {
                         .build()
                 )
                 .conversation("string")
+                .generate(true)
+                .image(
+                    BetaResponsesClientEvent.ResponseCreate.Image.builder()
+                        .contextCompression(
+                            BetaResponsesClientEvent.ResponseCreate.Image.ContextCompression.AUTO
+                        )
+                        .build()
+                )
                 .addInclude(BetaResponseIncludable.FILE_SEARCH_CALL_RESULTS)
                 .input("string")
                 .instructions("instructions")
@@ -43,7 +61,7 @@ internal class BetaResponsesClientEventTest {
                         .putAdditionalProperty("foo", JsonValue.from("string"))
                         .build()
                 )
-                .model(BetaResponsesClientEvent.ResponseCreate.Model.GPT_6_ASTRA)
+                .model(BetaResponsesClientEvent.ResponseCreate.Model.GPT_6_3_ASTRA)
                 .moderation(
                     BetaResponsesClientEvent.ResponseCreate.Moderation.builder()
                         .model("model")
@@ -114,6 +132,23 @@ internal class BetaResponsesClientEventTest {
                     BetaResponsesClientEvent.ResponseCreate.Reasoning.builder()
                         .context(BetaResponsesClientEvent.ResponseCreate.Reasoning.Context.AUTO)
                         .effort(BetaResponsesClientEvent.ResponseCreate.Reasoning.Effort.NONE)
+                        .experimental(
+                            BetaResponsesClientEvent.ResponseCreate.Reasoning.Experimental.builder()
+                                .persistent(
+                                    BetaResponsesClientEvent.ResponseCreate.Reasoning.Experimental
+                                        .Persistent
+                                        .builder()
+                                        .deadline(
+                                            BetaResponsesClientEvent.ResponseCreate.Reasoning
+                                                .Experimental
+                                                .Persistent
+                                                .Deadline
+                                                ._24H
+                                        )
+                                        .build()
+                                )
+                                .build()
+                        )
                         .generateSummary(
                             BetaResponsesClientEvent.ResponseCreate.Reasoning.GenerateSummary.AUTO
                         )
@@ -123,6 +158,11 @@ internal class BetaResponsesClientEventTest {
                 )
                 .safetyIdentifier("safety-identifier-1234")
                 .serviceTier(BetaResponsesClientEvent.ResponseCreate.ServiceTier.AUTO)
+                .storageRouting(
+                    BetaResponsesClientEvent.ResponseCreate.StorageRouting.builder()
+                        .routingKey("x")
+                        .build()
+                )
                 .store(true)
                 .stream(true)
                 .streamId("stream_id")
@@ -170,6 +210,9 @@ internal class BetaResponsesClientEventTest {
         assertThat(betaResponsesClientEvent.responseCreate()).contains(responseCreate)
         assertThat(betaResponsesClientEvent.responseSteer()).isEmpty
         assertThat(betaResponsesClientEvent.responseInject()).isEmpty
+        assertThat(betaResponsesClientEvent.contentPartBufferCreate()).isEmpty
+        assertThat(betaResponsesClientEvent.contentPartBufferAppend()).isEmpty
+        assertThat(betaResponsesClientEvent.contentPartBufferDelete()).isEmpty
     }
 
     @Test
@@ -187,6 +230,16 @@ internal class BetaResponsesClientEventTest {
                             .build()
                     )
                     .background(true)
+                    .backgroundOptions(
+                        BetaResponsesClientEvent.ResponseCreate.BackgroundOptions.builder()
+                            .completionWindow(
+                                BetaResponsesClientEvent.ResponseCreate.BackgroundOptions
+                                    .CompletionWindow
+                                    .SOONEST
+                            )
+                            .continuationId("continuation_id")
+                            .build()
+                    )
                     .addContextManagement(
                         BetaResponsesClientEvent.ResponseCreate.ContextManagement.builder()
                             .type("type")
@@ -194,6 +247,15 @@ internal class BetaResponsesClientEventTest {
                             .build()
                     )
                     .conversation("string")
+                    .generate(true)
+                    .image(
+                        BetaResponsesClientEvent.ResponseCreate.Image.builder()
+                            .contextCompression(
+                                BetaResponsesClientEvent.ResponseCreate.Image.ContextCompression
+                                    .AUTO
+                            )
+                            .build()
+                    )
                     .addInclude(BetaResponseIncludable.FILE_SEARCH_CALL_RESULTS)
                     .input("string")
                     .instructions("instructions")
@@ -204,7 +266,7 @@ internal class BetaResponsesClientEventTest {
                             .putAdditionalProperty("foo", JsonValue.from("string"))
                             .build()
                     )
-                    .model(BetaResponsesClientEvent.ResponseCreate.Model.GPT_6_ASTRA)
+                    .model(BetaResponsesClientEvent.ResponseCreate.Model.GPT_6_3_ASTRA)
                     .moderation(
                         BetaResponsesClientEvent.ResponseCreate.Moderation.builder()
                             .model("model")
@@ -280,6 +342,25 @@ internal class BetaResponsesClientEventTest {
                         BetaResponsesClientEvent.ResponseCreate.Reasoning.builder()
                             .context(BetaResponsesClientEvent.ResponseCreate.Reasoning.Context.AUTO)
                             .effort(BetaResponsesClientEvent.ResponseCreate.Reasoning.Effort.NONE)
+                            .experimental(
+                                BetaResponsesClientEvent.ResponseCreate.Reasoning.Experimental
+                                    .builder()
+                                    .persistent(
+                                        BetaResponsesClientEvent.ResponseCreate.Reasoning
+                                            .Experimental
+                                            .Persistent
+                                            .builder()
+                                            .deadline(
+                                                BetaResponsesClientEvent.ResponseCreate.Reasoning
+                                                    .Experimental
+                                                    .Persistent
+                                                    .Deadline
+                                                    ._24H
+                                            )
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .generateSummary(
                                 BetaResponsesClientEvent.ResponseCreate.Reasoning.GenerateSummary
                                     .AUTO
@@ -290,6 +371,11 @@ internal class BetaResponsesClientEventTest {
                     )
                     .safetyIdentifier("safety-identifier-1234")
                     .serviceTier(BetaResponsesClientEvent.ResponseCreate.ServiceTier.AUTO)
+                    .storageRouting(
+                        BetaResponsesClientEvent.ResponseCreate.StorageRouting.builder()
+                            .routingKey("x")
+                            .build()
+                    )
                     .store(true)
                     .stream(true)
                     .streamId("stream_id")
@@ -355,6 +441,9 @@ internal class BetaResponsesClientEventTest {
         assertThat(betaResponsesClientEvent.responseCreate()).isEmpty
         assertThat(betaResponsesClientEvent.responseSteer()).contains(responseSteer)
         assertThat(betaResponsesClientEvent.responseInject()).isEmpty
+        assertThat(betaResponsesClientEvent.contentPartBufferCreate()).isEmpty
+        assertThat(betaResponsesClientEvent.contentPartBufferAppend()).isEmpty
+        assertThat(betaResponsesClientEvent.contentPartBufferDelete()).isEmpty
     }
 
     @Test
@@ -397,6 +486,9 @@ internal class BetaResponsesClientEventTest {
         assertThat(betaResponsesClientEvent.responseCreate()).isEmpty
         assertThat(betaResponsesClientEvent.responseSteer()).isEmpty
         assertThat(betaResponsesClientEvent.responseInject()).contains(responseInject)
+        assertThat(betaResponsesClientEvent.contentPartBufferCreate()).isEmpty
+        assertThat(betaResponsesClientEvent.contentPartBufferAppend()).isEmpty
+        assertThat(betaResponsesClientEvent.contentPartBufferDelete()).isEmpty
     }
 
     @Test
@@ -414,6 +506,153 @@ internal class BetaResponsesClientEventTest {
                             .build()
                     )
                     .responseId("response_id")
+                    .build()
+            )
+
+        val roundtrippedBetaResponsesClientEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaResponsesClientEvent),
+                jacksonTypeRef<BetaResponsesClientEvent>(),
+            )
+
+        assertThat(roundtrippedBetaResponsesClientEvent).isEqualTo(betaResponsesClientEvent)
+    }
+
+    @Test
+    fun ofContentPartBufferCreate() {
+        val contentPartBufferCreate =
+            BetaResponseContentPartBufferCreateEvent.builder()
+                .bufferId("x")
+                .content(
+                    BetaResponseContentPartBufferAudio.builder()
+                        .format(
+                            BetaResponseInputAudioFormat.BetaEncodedAudioFormatParam.builder()
+                                .type(
+                                    BetaResponseInputAudioFormat.BetaEncodedAudioFormatParam.Type
+                                        .AUDIO_WAV
+                                )
+                                .build()
+                        )
+                        .build()
+                )
+                .streamId("stream_id")
+                .build()
+
+        val betaResponsesClientEvent =
+            BetaResponsesClientEvent.ofContentPartBufferCreate(contentPartBufferCreate)
+
+        assertThat(betaResponsesClientEvent.responseCreate()).isEmpty
+        assertThat(betaResponsesClientEvent.responseSteer()).isEmpty
+        assertThat(betaResponsesClientEvent.responseInject()).isEmpty
+        assertThat(betaResponsesClientEvent.contentPartBufferCreate())
+            .contains(contentPartBufferCreate)
+        assertThat(betaResponsesClientEvent.contentPartBufferAppend()).isEmpty
+        assertThat(betaResponsesClientEvent.contentPartBufferDelete()).isEmpty
+    }
+
+    @Test
+    fun ofContentPartBufferCreateRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaResponsesClientEvent =
+            BetaResponsesClientEvent.ofContentPartBufferCreate(
+                BetaResponseContentPartBufferCreateEvent.builder()
+                    .bufferId("x")
+                    .content(
+                        BetaResponseContentPartBufferAudio.builder()
+                            .format(
+                                BetaResponseInputAudioFormat.BetaEncodedAudioFormatParam.builder()
+                                    .type(
+                                        BetaResponseInputAudioFormat.BetaEncodedAudioFormatParam
+                                            .Type
+                                            .AUDIO_WAV
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .streamId("stream_id")
+                    .build()
+            )
+
+        val roundtrippedBetaResponsesClientEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaResponsesClientEvent),
+                jacksonTypeRef<BetaResponsesClientEvent>(),
+            )
+
+        assertThat(roundtrippedBetaResponsesClientEvent).isEqualTo(betaResponsesClientEvent)
+    }
+
+    @Test
+    fun ofContentPartBufferAppend() {
+        val contentPartBufferAppend =
+            BetaResponseContentPartBufferAppendEvent.builder()
+                .bufferId("x")
+                .data("U3RhaW5sZXNzIHJvY2tz")
+                .streamId("stream_id")
+                .build()
+
+        val betaResponsesClientEvent =
+            BetaResponsesClientEvent.ofContentPartBufferAppend(contentPartBufferAppend)
+
+        assertThat(betaResponsesClientEvent.responseCreate()).isEmpty
+        assertThat(betaResponsesClientEvent.responseSteer()).isEmpty
+        assertThat(betaResponsesClientEvent.responseInject()).isEmpty
+        assertThat(betaResponsesClientEvent.contentPartBufferCreate()).isEmpty
+        assertThat(betaResponsesClientEvent.contentPartBufferAppend())
+            .contains(contentPartBufferAppend)
+        assertThat(betaResponsesClientEvent.contentPartBufferDelete()).isEmpty
+    }
+
+    @Test
+    fun ofContentPartBufferAppendRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaResponsesClientEvent =
+            BetaResponsesClientEvent.ofContentPartBufferAppend(
+                BetaResponseContentPartBufferAppendEvent.builder()
+                    .bufferId("x")
+                    .data("U3RhaW5sZXNzIHJvY2tz")
+                    .streamId("stream_id")
+                    .build()
+            )
+
+        val roundtrippedBetaResponsesClientEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaResponsesClientEvent),
+                jacksonTypeRef<BetaResponsesClientEvent>(),
+            )
+
+        assertThat(roundtrippedBetaResponsesClientEvent).isEqualTo(betaResponsesClientEvent)
+    }
+
+    @Test
+    fun ofContentPartBufferDelete() {
+        val contentPartBufferDelete =
+            BetaResponseContentPartBufferDeleteEvent.builder()
+                .bufferId("x")
+                .streamId("stream_id")
+                .build()
+
+        val betaResponsesClientEvent =
+            BetaResponsesClientEvent.ofContentPartBufferDelete(contentPartBufferDelete)
+
+        assertThat(betaResponsesClientEvent.responseCreate()).isEmpty
+        assertThat(betaResponsesClientEvent.responseSteer()).isEmpty
+        assertThat(betaResponsesClientEvent.responseInject()).isEmpty
+        assertThat(betaResponsesClientEvent.contentPartBufferCreate()).isEmpty
+        assertThat(betaResponsesClientEvent.contentPartBufferAppend()).isEmpty
+        assertThat(betaResponsesClientEvent.contentPartBufferDelete())
+            .contains(contentPartBufferDelete)
+    }
+
+    @Test
+    fun ofContentPartBufferDeleteRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaResponsesClientEvent =
+            BetaResponsesClientEvent.ofContentPartBufferDelete(
+                BetaResponseContentPartBufferDeleteEvent.builder()
+                    .bufferId("x")
+                    .streamId("stream_id")
                     .build()
             )
 

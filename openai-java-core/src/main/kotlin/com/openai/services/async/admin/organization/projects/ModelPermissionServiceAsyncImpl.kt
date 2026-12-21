@@ -45,21 +45,27 @@ internal constructor(private val clientOptions: ClientOptions) : ModelPermission
         requestOptions: RequestOptions,
     ): CompletableFuture<ProjectModelPermissions> =
         // get /organization/projects/{project_id}/model_permissions
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: ModelPermissionUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ProjectModelPermissions> =
         // post /organization/projects/{project_id}/model_permissions
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: ModelPermissionDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ProjectModelPermissionsDeleted> =
         // delete /organization/projects/{project_id}/model_permissions
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ModelPermissionServiceAsync.WithRawResponse {
@@ -75,9 +81,15 @@ internal constructor(private val clientOptions: ClientOptions) : ModelPermission
             )
 
         private val retrieveHandler: Handler<ProjectModelPermissions> =
-            jsonHandler<ProjectModelPermissions>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectModelPermissions::class.javaObjectType)
 
         override fun retrieve(
+            params: ModelPermissionRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ProjectModelPermissions>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ModelPermissionRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ProjectModelPermissions>> {
@@ -117,9 +129,15 @@ internal constructor(private val clientOptions: ClientOptions) : ModelPermission
         }
 
         private val updateHandler: Handler<ProjectModelPermissions> =
-            jsonHandler<ProjectModelPermissions>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectModelPermissions::class.javaObjectType)
 
         override fun update(
+            params: ModelPermissionUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ProjectModelPermissions>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: ModelPermissionUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ProjectModelPermissions>> {
@@ -160,9 +178,18 @@ internal constructor(private val clientOptions: ClientOptions) : ModelPermission
         }
 
         private val deleteHandler: Handler<ProjectModelPermissionsDeleted> =
-            jsonHandler<ProjectModelPermissionsDeleted>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                ProjectModelPermissionsDeleted::class.javaObjectType,
+            )
 
         override fun delete(
+            params: ModelPermissionDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ProjectModelPermissionsDeleted>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: ModelPermissionDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ProjectModelPermissionsDeleted>> {

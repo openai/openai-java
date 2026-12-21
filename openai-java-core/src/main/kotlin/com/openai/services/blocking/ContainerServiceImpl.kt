@@ -6,7 +6,6 @@ import com.openai.core.ClientOptions
 import com.openai.core.RequestOptions
 import com.openai.core.SecurityOptions
 import com.openai.core.checkRequired
-import com.openai.core.handlers.emptyHandler
 import com.openai.core.handlers.errorBodyHandler
 import com.openai.core.handlers.errorHandler
 import com.openai.core.handlers.jsonHandler
@@ -21,6 +20,7 @@ import com.openai.core.prepare
 import com.openai.models.containers.ContainerCreateParams
 import com.openai.models.containers.ContainerCreateResponse
 import com.openai.models.containers.ContainerDeleteParams
+import com.openai.models.containers.ContainerDeleteResponse
 import com.openai.models.containers.ContainerListPage
 import com.openai.models.containers.ContainerListPageResponse
 import com.openai.models.containers.ContainerListParams
@@ -52,26 +52,36 @@ class ContainerServiceImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): ContainerCreateResponse =
         // post /containers
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: ContainerRetrieveParams,
         requestOptions: RequestOptions,
     ): ContainerRetrieveResponse =
         // get /containers/{container_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun list(
         params: ContainerListParams,
         requestOptions: RequestOptions,
     ): ContainerListPage =
         // get /containers
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
-    override fun delete(params: ContainerDeleteParams, requestOptions: RequestOptions) {
+    override fun delete(
+        params: ContainerDeleteParams,
+        requestOptions: RequestOptions,
+    ): ContainerDeleteResponse =
         // delete /containers/{container_id}
-        withRawResponse().delete(params, requestOptions)
-    }
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ContainerService.WithRawResponse {
@@ -93,9 +103,15 @@ class ContainerServiceImpl internal constructor(private val clientOptions: Clien
         override fun files(): FileService.WithRawResponse = files
 
         private val createHandler: Handler<ContainerCreateResponse> =
-            jsonHandler<ContainerCreateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ContainerCreateResponse::class.javaObjectType)
 
         override fun create(
+            params: ContainerCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ContainerCreateResponse> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ContainerCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ContainerCreateResponse> {
@@ -125,9 +141,15 @@ class ContainerServiceImpl internal constructor(private val clientOptions: Clien
         }
 
         private val retrieveHandler: Handler<ContainerRetrieveResponse> =
-            jsonHandler<ContainerRetrieveResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ContainerRetrieveResponse::class.javaObjectType)
 
         override fun retrieve(
+            params: ContainerRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ContainerRetrieveResponse> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ContainerRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ContainerRetrieveResponse> {
@@ -159,9 +181,15 @@ class ContainerServiceImpl internal constructor(private val clientOptions: Clien
         }
 
         private val listHandler: Handler<ContainerListPageResponse> =
-            jsonHandler<ContainerListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ContainerListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: ContainerListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ContainerListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ContainerListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ContainerListPage> {
@@ -196,12 +224,19 @@ class ContainerServiceImpl internal constructor(private val clientOptions: Clien
             }
         }
 
-        private val deleteHandler: Handler<Void?> = emptyHandler()
+        private val deleteHandler: Handler<ContainerDeleteResponse> =
+            jsonHandler(clientOptions.jsonMapper, ContainerDeleteResponse::class.javaObjectType)
 
         override fun delete(
             params: ContainerDeleteParams,
             requestOptions: RequestOptions,
-        ): HttpResponse {
+        ): HttpResponseFor<ContainerDeleteResponse> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
+            params: ContainerDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ContainerDeleteResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("containerId", params.containerId().getOrNull())
@@ -220,7 +255,13 @@ class ContainerServiceImpl internal constructor(private val clientOptions: Clien
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.execute(request, requestOptions)
             return errorHandler.handle(response).parseable {
-                response.use { deleteHandler.handle(it) }
+                response
+                    .use { deleteHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
             }
         }
     }

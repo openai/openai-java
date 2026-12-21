@@ -14,6 +14,7 @@ import com.openai.core.JsonValue
 import com.openai.core.Params
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.http.Headers
 import com.openai.core.http.QueryParams
 import com.openai.core.toImmutable
@@ -34,21 +35,17 @@ private constructor(
 
     fun projectId(): Optional<String> = Optional.ofNullable(projectId)
 
-    /**
-     * The model permissions mode to apply.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun mode(): Mode = body.mode()
+    /** @see Body.mode */
+    fun mode(): java.util.Optional<Mode> = body.mode()
 
-    /**
-     * The model IDs included in this permissions policy.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun modelIds(): List<String> = body.modelIds()
+    /** @see Body.modeOrThrow */
+    fun modeOrThrow(): Mode = body.modeOrThrow()
+
+    /** @see Body.modelIds */
+    fun modelIds(): java.util.Optional<List<String>> = body.modelIds()
+
+    /** @see Body.modelIdsOrThrow */
+    fun modelIdsOrThrow(): List<String> = body.modelIdsOrThrow()
 
     /**
      * Returns the raw JSON value of [mode].
@@ -317,20 +314,32 @@ private constructor(
         ) : this(mode, modelIds, mutableMapOf())
 
         /**
-         * The model permissions mode to apply.
+         * The model permissions mode to apply. The schema requires this property. Returns empty if
+         * the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun mode(): Mode = mode.getRequired("mode")
+        fun mode(): java.util.Optional<Mode> = mode.getOptional("mode")
 
         /**
-         * The model IDs included in this permissions policy.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun modelIds(): List<String> = modelIds.getRequired("model_ids")
+        fun modeOrThrow(): Mode = mode.getRequired("mode")
+
+        /**
+         * The model IDs included in this permissions policy. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun modelIds(): java.util.Optional<List<String>> = modelIds.getOptional("model_ids")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun modelIdsOrThrow(): List<String> = modelIds.getRequired("model_ids")
 
         /**
          * Returns the raw JSON value of [mode].
@@ -353,10 +362,28 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "mode" to this.mode,
+                "model_ids" to this.modelIds,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -481,8 +508,8 @@ private constructor(
                 return@apply
             }
 
-            mode().validate()
-            modelIds()
+            modeOrThrow().validate()
+            modelIdsOrThrow()
             validated = true
         }
 

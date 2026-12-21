@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test
 internal class RealtimeTranscriptionSessionCreateResponseTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val realtimeTranscriptionSessionCreateResponse =
             RealtimeTranscriptionSessionCreateResponse.builder()
                 .id("id")
@@ -33,6 +33,7 @@ internal class RealtimeTranscriptionSessionCreateResponseTest {
                                     RealtimeTranscriptionSessionCreateResponse.Audio.Input
                                         .NoiseReduction
                                         .builder()
+                                        .strength(0.0)
                                         .type(NoiseReductionType.NEAR_FIELD)
                                         .build()
                                 )
@@ -42,7 +43,7 @@ internal class RealtimeTranscriptionSessionCreateResponseTest {
                                         .addKeyword("string")
                                         .language("language")
                                         .addLanguage("string")
-                                        .model(AudioTranscription.Model.WHISPER_1)
+                                        .model(AudioTranscription.Model.GPT_LIVE_TRANSCRIBE)
                                         .prompt("prompt")
                                         .build()
                                 )
@@ -65,8 +66,8 @@ internal class RealtimeTranscriptionSessionCreateResponseTest {
                 )
                 .build()
 
-        assertThat(realtimeTranscriptionSessionCreateResponse.id()).isEqualTo("id")
-        assertThat(realtimeTranscriptionSessionCreateResponse.object_()).isEqualTo("object")
+        assertThat(realtimeTranscriptionSessionCreateResponse.id()).contains("id")
+        assertThat(realtimeTranscriptionSessionCreateResponse.object_()).contains("object")
         assertThat(realtimeTranscriptionSessionCreateResponse.audio())
             .contains(
                 RealtimeTranscriptionSessionCreateResponse.Audio.builder()
@@ -82,6 +83,7 @@ internal class RealtimeTranscriptionSessionCreateResponseTest {
                                 RealtimeTranscriptionSessionCreateResponse.Audio.Input
                                     .NoiseReduction
                                     .builder()
+                                    .strength(0.0)
                                     .type(NoiseReductionType.NEAR_FIELD)
                                     .build()
                             )
@@ -91,7 +93,7 @@ internal class RealtimeTranscriptionSessionCreateResponseTest {
                                     .addKeyword("string")
                                     .language("language")
                                     .addLanguage("string")
-                                    .model(AudioTranscription.Model.WHISPER_1)
+                                    .model(AudioTranscription.Model.GPT_LIVE_TRANSCRIBE)
                                     .prompt("prompt")
                                     .build()
                             )
@@ -113,60 +115,8 @@ internal class RealtimeTranscriptionSessionCreateResponseTest {
                 RealtimeTranscriptionSessionCreateResponse.Include
                     .ITEM_INPUT_AUDIO_TRANSCRIPTION_LOGPROBS
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val realtimeTranscriptionSessionCreateResponse =
-            RealtimeTranscriptionSessionCreateResponse.builder()
-                .id("id")
-                .object_("object")
-                .audio(
-                    RealtimeTranscriptionSessionCreateResponse.Audio.builder()
-                        .input(
-                            RealtimeTranscriptionSessionCreateResponse.Audio.Input.builder()
-                                .format(
-                                    RealtimeAudioFormats.AudioPcm.builder()
-                                        .rate(RealtimeAudioFormats.AudioPcm.Rate._24000)
-                                        .type(RealtimeAudioFormats.AudioPcm.Type.AUDIO_PCM)
-                                        .build()
-                                )
-                                .noiseReduction(
-                                    RealtimeTranscriptionSessionCreateResponse.Audio.Input
-                                        .NoiseReduction
-                                        .builder()
-                                        .type(NoiseReductionType.NEAR_FIELD)
-                                        .build()
-                                )
-                                .transcription(
-                                    AudioTranscription.builder()
-                                        .delay(AudioTranscription.Delay.MINIMAL)
-                                        .addKeyword("string")
-                                        .language("language")
-                                        .addLanguage("string")
-                                        .model(AudioTranscription.Model.WHISPER_1)
-                                        .prompt("prompt")
-                                        .build()
-                                )
-                                .turnDetection(
-                                    RealtimeTranscriptionSessionTurnDetection.builder()
-                                        .prefixPaddingMs(0L)
-                                        .silenceDurationMs(0L)
-                                        .threshold(0.0)
-                                        .type("type")
-                                        .build()
-                                )
-                                .build()
-                        )
-                        .build()
-                )
-                .expiresAt(0L)
-                .addInclude(
-                    RealtimeTranscriptionSessionCreateResponse.Include
-                        .ITEM_INPUT_AUDIO_TRANSCRIPTION_LOGPROBS
-                )
-                .build()
 
         val roundtrippedRealtimeTranscriptionSessionCreateResponse =
             jsonMapper.readValue(

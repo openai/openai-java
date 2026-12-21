@@ -23,7 +23,6 @@ import java.util.Objects
 import java.util.Optional
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executor
-import kotlin.jvm.optionals.getOrNull
 
 /** @see ItemServiceAsync.list */
 class ItemListPageAsync
@@ -34,27 +33,32 @@ private constructor(
     private val response: ItemListPageResponse,
 ) : PageAsync<AgentSessionItem> {
 
-    /**
-     * Delegates to [ItemListPageResponse], but gracefully handles missing data.
-     *
-     * @see ItemListPageResponse.data
-     */
-    fun data(): List<AgentSessionItem> =
-        response._data().getOptional("data").getOrNull() ?: emptyList()
+    /** @see ItemListPageResponse.data */
+    fun data() = response.data()
 
-    /**
-     * Delegates to [ItemListPageResponse], but gracefully handles missing data.
-     *
-     * @see ItemListPageResponse.hasMore
-     */
-    fun hasMore(): Optional<Boolean> = response._hasMore().getOptional("has_more")
+    fun dataOrThrow(): List<AgentSessionItem> =
+        data().orElseGet { response._data().getRequired("data") }
 
-    override fun items(): List<AgentSessionItem> = data()
+    fun _data() = response._data()
+
+    /** @see ItemListPageResponse.hasMore */
+    fun hasMore() = response.hasMore()
+
+    fun hasMoreOrThrow(): Boolean =
+        hasMore().orElseGet { response._hasMore().getRequired("has_more") }
+
+    fun _hasMore() = response._hasMore()
+
+    override fun items(): List<AgentSessionItem> = data().orElseGet { emptyList() }
 
     override fun hasNextPage(): Boolean = hasMore().orElse(true) && items().isNotEmpty()
 
-    fun nextPageParams(): ItemListParams =
-        params
+    fun nextPageParams(): ItemListParams {
+        val envelopeCursor = response._lastId().getOptional("last_id")
+        if (envelopeCursor.isPresent) {
+            return params.toBuilder().after(envelopeCursor).build()
+        }
+        return params
             .toBuilder()
             .after(
                 items()
@@ -134,6 +138,7 @@ private constructor(
                     )
             )
             .build()
+    }
 
     override fun nextPage(): CompletableFuture<ItemListPageAsync> = service.list(nextPageParams())
 

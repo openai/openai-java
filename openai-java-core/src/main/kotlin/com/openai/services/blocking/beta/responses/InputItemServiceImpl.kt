@@ -40,7 +40,9 @@ class InputItemServiceImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): InputItemListPage =
         // get /responses/{response_id}/input_items?beta=true
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         InputItemService.WithRawResponse {
@@ -56,9 +58,15 @@ class InputItemServiceImpl internal constructor(private val clientOptions: Clien
             )
 
         private val listHandler: Handler<BetaResponseItemList> =
-            jsonHandler<BetaResponseItemList>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, BetaResponseItemList::class.javaObjectType)
 
         override fun list(
+            params: InputItemListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<InputItemListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: InputItemListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<InputItemListPage> {

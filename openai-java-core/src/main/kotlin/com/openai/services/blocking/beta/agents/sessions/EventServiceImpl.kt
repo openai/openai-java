@@ -45,17 +45,20 @@ class EventServiceImpl internal constructor(private val clientOptions: ClientOpt
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): EventService =
         EventServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
-    override fun create(params: EventCreateParams, requestOptions: RequestOptions) {
+    override fun create(params: EventCreateParams, requestOptions: RequestOptions) =
         // post /agents/sessions/{session_id}/events
-        withRawResponse().create(params, requestOptions)
-    }
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).close()
+        }
 
     override fun streamStreaming(
         params: EventStreamParams,
         requestOptions: RequestOptions,
     ): StreamResponse<AgentSessionEvent> =
         // get /agents/sessions/{session_id}/events
-        withRawResponse().streamStreaming(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().streamStreaming(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         EventService.WithRawResponse {
@@ -73,6 +76,11 @@ class EventServiceImpl internal constructor(private val clientOptions: ClientOpt
         private val createHandler: Handler<Void?> = emptyHandler()
 
         override fun create(
+            params: EventCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponse = requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: EventCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponse {
@@ -100,9 +108,19 @@ class EventServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val streamStreamingHandler: Handler<StreamResponse<AgentSessionEvent>> =
-            sseHandler(clientOptions.jsonMapper).mapJson<AgentSessionEvent>()
+            sseHandler(
+                    clientOptions.jsonMapper,
+                    com.openai.core.handlers.SseErrorDeliveryMode.EVENTS,
+                )
+                .mapJson<AgentSessionEvent>()
 
         override fun streamStreaming(
+            params: EventStreamParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<StreamResponse<AgentSessionEvent>> =
+            requestOptions.observeCall(clientOptions) { streamStreamingRaw(params, it) }
+
+        private fun streamStreamingRaw(
             params: EventStreamParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<StreamResponse<AgentSessionEvent>> {
@@ -129,7 +147,14 @@ class EventServiceImpl internal constructor(private val clientOptions: ClientOpt
                     .let { streamStreamingHandler.handle(it) }
                     .let { streamResponse ->
                         if (requestOptions.responseValidation!!) {
-                            streamResponse.map { it.validate() }
+                            val headers = response.headers()
+                            streamResponse.map {
+                                try {
+                                    it.validate()
+                                } catch (e: com.openai.errors.OpenAIInvalidDataException) {
+                                    throw e.withHeaders(headers)
+                                }
+                            }
                         } else {
                             streamResponse
                         }

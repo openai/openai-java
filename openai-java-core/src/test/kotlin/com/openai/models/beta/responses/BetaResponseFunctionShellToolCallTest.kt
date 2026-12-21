@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseFunctionShellToolCallTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseFunctionShellToolCall =
             BetaResponseFunctionShellToolCall.builder()
                 .id("id")
@@ -33,16 +33,16 @@ internal class BetaResponseFunctionShellToolCallTest {
                 .createdBy("created_by")
                 .build()
 
-        assertThat(betaResponseFunctionShellToolCall.id()).isEqualTo("id")
+        assertThat(betaResponseFunctionShellToolCall.id()).contains("id")
         assertThat(betaResponseFunctionShellToolCall.action())
-            .isEqualTo(
+            .contains(
                 BetaResponseFunctionShellToolCall.Action.builder()
                     .addCommand("string")
                     .maxOutputLength(0L)
                     .timeoutMs(0L)
                     .build()
             )
-        assertThat(betaResponseFunctionShellToolCall.callId()).isEqualTo("call_id")
+        assertThat(betaResponseFunctionShellToolCall.callId()).contains("call_id")
         assertThat(betaResponseFunctionShellToolCall.environment())
             .contains(
                 BetaResponseFunctionShellToolCall.Environment.ofLocal(
@@ -50,7 +50,7 @@ internal class BetaResponseFunctionShellToolCallTest {
                 )
             )
         assertThat(betaResponseFunctionShellToolCall.status())
-            .isEqualTo(BetaResponseFunctionShellToolCall.Status.IN_PROGRESS)
+            .contains(BetaResponseFunctionShellToolCall.Status.IN_PROGRESS)
         assertThat(betaResponseFunctionShellToolCall.agent())
             .contains(
                 BetaResponseFunctionShellToolCall.Agent.builder().agentName("agent_name").build()
@@ -58,32 +58,8 @@ internal class BetaResponseFunctionShellToolCallTest {
         assertThat(betaResponseFunctionShellToolCall.caller())
             .contains(BetaResponseFunctionShellToolCall.Caller.ofDirect())
         assertThat(betaResponseFunctionShellToolCall.createdBy()).contains("created_by")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseFunctionShellToolCall =
-            BetaResponseFunctionShellToolCall.builder()
-                .id("id")
-                .action(
-                    BetaResponseFunctionShellToolCall.Action.builder()
-                        .addCommand("string")
-                        .maxOutputLength(0L)
-                        .timeoutMs(0L)
-                        .build()
-                )
-                .callId("call_id")
-                .environment(BetaResponseLocalEnvironment.builder().build())
-                .status(BetaResponseFunctionShellToolCall.Status.IN_PROGRESS)
-                .agent(
-                    BetaResponseFunctionShellToolCall.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .callerDirect()
-                .createdBy("created_by")
-                .build()
 
         val roundtrippedBetaResponseFunctionShellToolCall =
             jsonMapper.readValue(

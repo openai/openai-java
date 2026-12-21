@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class ModelTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val model =
             Model.builder()
                 .id("id")
@@ -20,22 +20,12 @@ internal class ModelTest {
                 .shutdownDate(LocalDate.parse("2019-12-27"))
                 .build()
 
-        assertThat(model.id()).isEqualTo("id")
-        assertThat(model.created()).isEqualTo(0L)
-        assertThat(model.ownedBy()).isEqualTo("owned_by")
+        assertThat(model.id()).contains("id")
+        assertThat(model.created()).contains(0L)
+        assertThat(model.ownedBy()).contains("owned_by")
         assertThat(model.shutdownDate()).contains(LocalDate.parse("2019-12-27"))
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val model =
-            Model.builder()
-                .id("id")
-                .created(0L)
-                .ownedBy("owned_by")
-                .shutdownDate(LocalDate.parse("2019-12-27"))
-                .build()
 
         val roundtrippedModel =
             jsonMapper.readValue(jsonMapper.writeValueAsString(model), jacksonTypeRef<Model>())

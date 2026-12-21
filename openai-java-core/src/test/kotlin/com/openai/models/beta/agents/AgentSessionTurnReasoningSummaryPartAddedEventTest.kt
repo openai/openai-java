@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class AgentSessionTurnReasoningSummaryPartAddedEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val agentSessionTurnReasoningSummaryPartAddedEvent =
             AgentSessionTurnReasoningSummaryPartAddedEvent.builder()
                 .eventId("event_id")
@@ -20,32 +20,22 @@ internal class AgentSessionTurnReasoningSummaryPartAddedEventTest {
                 .sessionId("session_id")
                 .summaryIndex(0L)
                 .turnId("turn_id")
+                .obfuscation("obfuscation")
                 .build()
 
-        assertThat(agentSessionTurnReasoningSummaryPartAddedEvent.eventId()).isEqualTo("event_id")
-        assertThat(agentSessionTurnReasoningSummaryPartAddedEvent.itemId()).isEqualTo("item_id")
-        assertThat(agentSessionTurnReasoningSummaryPartAddedEvent.outputIndex()).isEqualTo(0L)
+        assertThat(agentSessionTurnReasoningSummaryPartAddedEvent.eventId()).contains("event_id")
+        assertThat(agentSessionTurnReasoningSummaryPartAddedEvent.itemId()).contains("item_id")
+        assertThat(agentSessionTurnReasoningSummaryPartAddedEvent.outputIndex()).contains(0L)
         assertThat(agentSessionTurnReasoningSummaryPartAddedEvent.part())
-            .isEqualTo(SummaryText.builder().text("text").build())
+            .contains(SummaryText.builder().text("text").build())
         assertThat(agentSessionTurnReasoningSummaryPartAddedEvent.sessionId())
-            .isEqualTo("session_id")
-        assertThat(agentSessionTurnReasoningSummaryPartAddedEvent.summaryIndex()).isEqualTo(0L)
+            .contains("session_id")
+        assertThat(agentSessionTurnReasoningSummaryPartAddedEvent.summaryIndex()).contains(0L)
         assertThat(agentSessionTurnReasoningSummaryPartAddedEvent.turnId()).contains("turn_id")
-    }
+        assertThat(agentSessionTurnReasoningSummaryPartAddedEvent.obfuscation())
+            .contains("obfuscation")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val agentSessionTurnReasoningSummaryPartAddedEvent =
-            AgentSessionTurnReasoningSummaryPartAddedEvent.builder()
-                .eventId("event_id")
-                .itemId("item_id")
-                .outputIndex(0L)
-                .part(SummaryText.builder().text("text").build())
-                .sessionId("session_id")
-                .summaryIndex(0L)
-                .turnId("turn_id")
-                .build()
 
         val roundtrippedAgentSessionTurnReasoningSummaryPartAddedEvent =
             jsonMapper.readValue(

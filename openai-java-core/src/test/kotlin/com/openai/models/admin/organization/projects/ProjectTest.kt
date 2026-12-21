@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ProjectTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val project =
             Project.builder()
                 .id("id")
@@ -22,28 +22,15 @@ internal class ProjectTest {
                 .status("status")
                 .build()
 
-        assertThat(project.id()).isEqualTo("id")
-        assertThat(project.createdAt()).isEqualTo(0L)
+        assertThat(project.id()).contains("id")
+        assertThat(project.createdAt()).contains(0L)
         assertThat(project.archivedAt()).contains(0L)
         assertThat(project.externalKeyId()).contains("external_key_id")
         assertThat(project.name()).contains("name")
         assertThat(project.residency()).contains(ProjectResidency.GLOBAL)
         assertThat(project.status()).contains("status")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val project =
-            Project.builder()
-                .id("id")
-                .createdAt(0L)
-                .archivedAt(0L)
-                .externalKeyId("external_key_id")
-                .name("name")
-                .residency(ProjectResidency.GLOBAL)
-                .status("status")
-                .build()
 
         val roundtrippedProject =
             jsonMapper.readValue(jsonMapper.writeValueAsString(project), jacksonTypeRef<Project>())

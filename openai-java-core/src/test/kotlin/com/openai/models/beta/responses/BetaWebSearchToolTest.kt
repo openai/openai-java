@@ -4,18 +4,23 @@ package com.openai.models.beta.responses
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class BetaWebSearchToolTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaWebSearchTool =
             BetaWebSearchTool.builder()
                 .type(BetaWebSearchTool.Type.WEB_SEARCH)
                 .externalWebAccess(true)
                 .filters(BetaWebSearchTool.Filters.builder().addAllowedDomain("string").build())
+                .imageSettings(
+                    BetaWebSearchTool.ImageSettings.builder().caption(true).maxResults(1L).build()
+                )
+                .addSearchContentType(BetaWebSearchTool.SearchContentType.TEXT)
                 .searchContextSize(BetaWebSearchTool.SearchContextSize.LOW)
                 .userLocation(
                     BetaWebSearchTool.UserLocation.builder()
@@ -28,10 +33,16 @@ internal class BetaWebSearchToolTest {
                 )
                 .build()
 
-        assertThat(betaWebSearchTool.type()).isEqualTo(BetaWebSearchTool.Type.WEB_SEARCH)
+        assertThat(betaWebSearchTool.type()).contains(BetaWebSearchTool.Type.WEB_SEARCH)
         assertThat(betaWebSearchTool.externalWebAccess()).contains(true)
         assertThat(betaWebSearchTool.filters())
             .contains(BetaWebSearchTool.Filters.builder().addAllowedDomain("string").build())
+        assertThat(betaWebSearchTool.imageSettings())
+            .contains(
+                BetaWebSearchTool.ImageSettings.builder().caption(true).maxResults(1L).build()
+            )
+        assertThat(betaWebSearchTool.searchContentTypes().getOrNull())
+            .containsExactly(BetaWebSearchTool.SearchContentType.TEXT)
         assertThat(betaWebSearchTool.searchContextSize())
             .contains(BetaWebSearchTool.SearchContextSize.LOW)
         assertThat(betaWebSearchTool.userLocation())
@@ -44,27 +55,8 @@ internal class BetaWebSearchToolTest {
                     .type(BetaWebSearchTool.UserLocation.Type.APPROXIMATE)
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaWebSearchTool =
-            BetaWebSearchTool.builder()
-                .type(BetaWebSearchTool.Type.WEB_SEARCH)
-                .externalWebAccess(true)
-                .filters(BetaWebSearchTool.Filters.builder().addAllowedDomain("string").build())
-                .searchContextSize(BetaWebSearchTool.SearchContextSize.LOW)
-                .userLocation(
-                    BetaWebSearchTool.UserLocation.builder()
-                        .city("city")
-                        .country("country")
-                        .region("region")
-                        .timezone("timezone")
-                        .type(BetaWebSearchTool.UserLocation.Type.APPROXIMATE)
-                        .build()
-                )
-                .build()
 
         val roundtrippedBetaWebSearchTool =
             jsonMapper.readValue(

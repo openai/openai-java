@@ -22,6 +22,7 @@ import com.openai.models.beta.agents.sessions.SessionUpdateParams
 import com.openai.services.async.beta.agents.sessions.ArtifactServiceAsync
 import com.openai.services.async.beta.agents.sessions.EventServiceAsync
 import com.openai.services.async.beta.agents.sessions.ItemServiceAsync
+import com.openai.services.async.beta.agents.sessions.OutcomeEvaluationServiceAsync
 import com.openai.services.async.beta.agents.sessions.SubagentServiceAsync
 import com.openai.services.async.beta.agents.sessions.TraceServiceAsync
 import com.openai.services.async.beta.agents.sessions.TurnServiceAsync
@@ -73,33 +74,53 @@ interface SessionServiceAsync {
     fun turns(): TurnServiceAsync =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
+    fun outcomeEvaluations(): OutcomeEvaluationServiceAsync =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
     /**
      * Creates a managed agent session, optionally submits initial input, and returns the session or
      * streams its events when stream is true. See
      * [running sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions).
      */
-    fun create(params: SessionCreateParams): CompletableFuture<AgentSession> =
-        create(params, RequestOptions.none())
+    fun create(): CompletableFuture<AgentSession> = create(SessionCreateParams.none())
 
     /** @see create */
     fun create(
-        params: SessionCreateParams,
+        params: SessionCreateParams = SessionCreateParams.none(),
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<AgentSession>
+
+    /** @see create */
+    fun create(
+        params: SessionCreateParams = SessionCreateParams.none()
+    ): CompletableFuture<AgentSession> = create(params, RequestOptions.none())
+
+    /** @see create */
+    fun create(requestOptions: RequestOptions): CompletableFuture<AgentSession> =
+        create(SessionCreateParams.none(), requestOptions)
 
     /**
      * Creates a managed agent session, optionally submits initial input, and returns the session or
      * streams its events when stream is true. See
      * [running sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions).
      */
-    fun createStreaming(params: SessionCreateParams): AsyncStreamResponse<AgentSessionEvent> =
-        createStreaming(params, RequestOptions.none())
+    fun createStreaming(): AsyncStreamResponse<AgentSessionEvent> =
+        createStreaming(SessionCreateParams.none())
 
     /** @see createStreaming */
     fun createStreaming(
-        params: SessionCreateParams,
+        params: SessionCreateParams = SessionCreateParams.none(),
         requestOptions: RequestOptions = RequestOptions.none(),
     ): AsyncStreamResponse<AgentSessionEvent>
+
+    /** @see createStreaming */
+    fun createStreaming(
+        params: SessionCreateParams = SessionCreateParams.none()
+    ): AsyncStreamResponse<AgentSessionEvent> = createStreaming(params, RequestOptions.none())
+
+    /** @see createStreaming */
+    fun createStreaming(requestOptions: RequestOptions): AsyncStreamResponse<AgentSessionEvent> =
+        createStreaming(SessionCreateParams.none(), requestOptions)
 
     /** Creates and handles the initial turn using local function callbacks. */
     fun createStreaming(
@@ -157,8 +178,9 @@ interface SessionServiceAsync {
         retrieve(sessionId, SessionRetrieveParams.none(), requestOptions)
 
     /**
-     * Updates session metadata, model, reasoning effort, or service tier. Model settings apply to
-     * subsequent turns. Omitted fields are unchanged. See
+     * Updates session tools, vaults, metadata, model, reasoning effort, service tier, or the
+     * default prompt cache lifetime. Model settings apply to subsequent turns. Omitted fields are
+     * unchanged. See
      * [managing sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage).
      */
     fun update(sessionId: String): CompletableFuture<AgentSession> =
@@ -216,8 +238,9 @@ interface SessionServiceAsync {
     /**
      * Removes a managed agent session from the public API and returns a deletion confirmation. If
      * backend execution has ended, deletion can cancel a still-open public turn and abandon
-     * unpublished outputs. Running execution must be cancelled first. Physical cleanup may continue
-     * asynchronously. See
+     * unpublished outputs. Deletion may stop an active turn. If an active turn prevents deletion,
+     * cancel it or wait for it to finish, then retry. Physical cleanup may continue asynchronously.
+     * See
      * [managing sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage).
      */
     fun delete(sessionId: String): CompletableFuture<AgentSessionDeleted> =
@@ -298,35 +321,64 @@ interface SessionServiceAsync {
                 "Subservice is not supported by this implementation"
             )
 
+        fun outcomeEvaluations(): OutcomeEvaluationServiceAsync.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
         /**
          * Returns a raw HTTP response for `post /agents/sessions`, but is otherwise the same as
          * [SessionServiceAsync.create].
          */
-        fun create(params: SessionCreateParams): CompletableFuture<HttpResponseFor<AgentSession>> =
-            create(params, RequestOptions.none())
+        fun create(): CompletableFuture<HttpResponseFor<AgentSession>> =
+            create(SessionCreateParams.none())
 
         /** @see create */
         fun create(
-            params: SessionCreateParams,
+            params: SessionCreateParams = SessionCreateParams.none(),
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponseFor<AgentSession>>
+
+        /** @see create */
+        fun create(
+            params: SessionCreateParams = SessionCreateParams.none()
+        ): CompletableFuture<HttpResponseFor<AgentSession>> = create(params, RequestOptions.none())
+
+        /** @see create */
+        fun create(
+            requestOptions: RequestOptions
+        ): CompletableFuture<HttpResponseFor<AgentSession>> =
+            create(SessionCreateParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `post /agents/sessions`, but is otherwise the same as
          * [SessionServiceAsync.createStreaming].
          */
         @MustBeClosed
+        fun createStreaming():
+            CompletableFuture<HttpResponseFor<StreamResponse<AgentSessionEvent>>> =
+            createStreaming(SessionCreateParams.none())
+
+        /** @see createStreaming */
+        @MustBeClosed
         fun createStreaming(
-            params: SessionCreateParams
+            params: SessionCreateParams = SessionCreateParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<StreamResponse<AgentSessionEvent>>>
+
+        /** @see createStreaming */
+        @MustBeClosed
+        fun createStreaming(
+            params: SessionCreateParams = SessionCreateParams.none()
         ): CompletableFuture<HttpResponseFor<StreamResponse<AgentSessionEvent>>> =
             createStreaming(params, RequestOptions.none())
 
         /** @see createStreaming */
         @MustBeClosed
         fun createStreaming(
-            params: SessionCreateParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponseFor<StreamResponse<AgentSessionEvent>>>
+            requestOptions: RequestOptions
+        ): CompletableFuture<HttpResponseFor<StreamResponse<AgentSessionEvent>>> =
+            createStreaming(SessionCreateParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `get /agents/sessions/{session_id}`, but is otherwise the

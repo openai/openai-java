@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class OrganizationUserTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val organizationUser =
             OrganizationUser.builder()
                 .id("id")
@@ -50,8 +50,8 @@ internal class OrganizationUserTest {
                 )
                 .build()
 
-        assertThat(organizationUser.id()).isEqualTo("id")
-        assertThat(organizationUser.addedAt()).isEqualTo(0L)
+        assertThat(organizationUser.id()).contains("id")
+        assertThat(organizationUser.addedAt()).contains(0L)
         assertThat(organizationUser.apiKeyLastUsedAt()).contains(0L)
         assertThat(organizationUser.created()).contains(0L)
         assertThat(organizationUser.developerPersona()).contains("developer_persona")
@@ -87,49 +87,8 @@ internal class OrganizationUserTest {
                     .picture("picture")
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val organizationUser =
-            OrganizationUser.builder()
-                .id("id")
-                .addedAt(0L)
-                .apiKeyLastUsedAt(0L)
-                .created(0L)
-                .developerPersona("developer_persona")
-                .email("email")
-                .isDefault(true)
-                .isScaleTierAuthorizedPurchaser(true)
-                .isScimManaged(true)
-                .isServiceAccount(true)
-                .name("name")
-                .projects(
-                    OrganizationUser.Projects.builder()
-                        .addData(
-                            OrganizationUser.Projects.Data.builder()
-                                .id("id")
-                                .name("name")
-                                .role("role")
-                                .build()
-                        )
-                        .build()
-                )
-                .role("role")
-                .technicalLevel("technical_level")
-                .user(
-                    OrganizationUser.User.builder()
-                        .id("id")
-                        .banned(true)
-                        .bannedAt(0L)
-                        .email("email")
-                        .enabled(true)
-                        .name("name")
-                        .picture("picture")
-                        .build()
-                )
-                .build()
 
         val roundtrippedOrganizationUser =
             jsonMapper.readValue(

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseAudioDoneEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseAudioDoneEvent =
             ResponseAudioDoneEvent.builder()
                 .contentIndex(0L)
@@ -20,24 +20,13 @@ internal class ResponseAudioDoneEventTest {
                 .responseId("response_id")
                 .build()
 
-        assertThat(responseAudioDoneEvent.contentIndex()).isEqualTo(0L)
-        assertThat(responseAudioDoneEvent.eventId()).isEqualTo("event_id")
-        assertThat(responseAudioDoneEvent.itemId()).isEqualTo("item_id")
-        assertThat(responseAudioDoneEvent.outputIndex()).isEqualTo(0L)
-        assertThat(responseAudioDoneEvent.responseId()).isEqualTo("response_id")
-    }
+        assertThat(responseAudioDoneEvent.contentIndex()).contains(0L)
+        assertThat(responseAudioDoneEvent.eventId()).contains("event_id")
+        assertThat(responseAudioDoneEvent.itemId()).contains("item_id")
+        assertThat(responseAudioDoneEvent.outputIndex()).contains(0L)
+        assertThat(responseAudioDoneEvent.responseId()).contains("response_id")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseAudioDoneEvent =
-            ResponseAudioDoneEvent.builder()
-                .contentIndex(0L)
-                .eventId("event_id")
-                .itemId("item_id")
-                .outputIndex(0L)
-                .responseId("response_id")
-                .build()
 
         val roundtrippedResponseAudioDoneEvent =
             jsonMapper.readValue(

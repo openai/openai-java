@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class SessionErrorTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val sessionError =
             SessionError.builder()
                 .code("code")
@@ -20,21 +20,11 @@ internal class SessionErrorTest {
                 .build()
 
         assertThat(sessionError.code()).contains("code")
-        assertThat(sessionError.message()).isEqualTo("message")
+        assertThat(sessionError.message()).contains("message")
         assertThat(sessionError.param()).contains("param")
-        assertThat(sessionError.type()).isEqualTo("type")
-    }
+        assertThat(sessionError.type()).contains("type")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val sessionError =
-            SessionError.builder()
-                .code("code")
-                .message("message")
-                .param("param")
-                .type("type")
-                .build()
 
         val roundtrippedSessionError =
             jsonMapper.readValue(

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseFunctionCallArgumentsDeltaEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseFunctionCallArgumentsDeltaEvent =
             ResponseFunctionCallArgumentsDeltaEvent.builder()
                 .callId("call_id")
@@ -21,26 +21,14 @@ internal class ResponseFunctionCallArgumentsDeltaEventTest {
                 .responseId("response_id")
                 .build()
 
-        assertThat(responseFunctionCallArgumentsDeltaEvent.callId()).isEqualTo("call_id")
-        assertThat(responseFunctionCallArgumentsDeltaEvent.delta()).isEqualTo("delta")
-        assertThat(responseFunctionCallArgumentsDeltaEvent.eventId()).isEqualTo("event_id")
-        assertThat(responseFunctionCallArgumentsDeltaEvent.itemId()).isEqualTo("item_id")
-        assertThat(responseFunctionCallArgumentsDeltaEvent.outputIndex()).isEqualTo(0L)
-        assertThat(responseFunctionCallArgumentsDeltaEvent.responseId()).isEqualTo("response_id")
-    }
+        assertThat(responseFunctionCallArgumentsDeltaEvent.callId()).contains("call_id")
+        assertThat(responseFunctionCallArgumentsDeltaEvent.delta()).contains("delta")
+        assertThat(responseFunctionCallArgumentsDeltaEvent.eventId()).contains("event_id")
+        assertThat(responseFunctionCallArgumentsDeltaEvent.itemId()).contains("item_id")
+        assertThat(responseFunctionCallArgumentsDeltaEvent.outputIndex()).contains(0L)
+        assertThat(responseFunctionCallArgumentsDeltaEvent.responseId()).contains("response_id")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseFunctionCallArgumentsDeltaEvent =
-            ResponseFunctionCallArgumentsDeltaEvent.builder()
-                .callId("call_id")
-                .delta("delta")
-                .eventId("event_id")
-                .itemId("item_id")
-                .outputIndex(0L)
-                .responseId("response_id")
-                .build()
 
         val roundtrippedResponseFunctionCallArgumentsDeltaEvent =
             jsonMapper.readValue(

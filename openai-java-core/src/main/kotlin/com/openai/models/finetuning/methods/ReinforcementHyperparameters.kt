@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -21,6 +20,7 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.allMaxBy
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -76,65 +76,99 @@ private constructor(
 
     /**
      * Number of examples in each batch. A larger batch size means that model parameters are updated
-     * less frequently, but with lower variance.
+     * less frequently, but with lower variance. Returns empty if the JSON property is missing or
+     * null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun batchSize(): Optional<BatchSize> = batchSize.getOptional("batch_size")
+    fun batchSize(): java.util.Optional<BatchSize> = batchSize.getOptional("batch_size")
 
     /**
-     * Multiplier on amount of compute used for exploring search space during training.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun computeMultiplier(): Optional<ComputeMultiplier> =
+    fun batchSizeOrThrow(): BatchSize = batchSize.getRequired("batch_size")
+
+    /**
+     * Multiplier on amount of compute used for exploring search space during training. Returns
+     * empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun computeMultiplier(): java.util.Optional<ComputeMultiplier> =
         computeMultiplier.getOptional("compute_multiplier")
 
     /**
-     * The number of training steps between evaluation runs.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun evalInterval(): Optional<EvalInterval> = evalInterval.getOptional("eval_interval")
+    fun computeMultiplierOrThrow(): ComputeMultiplier =
+        computeMultiplier.getRequired("compute_multiplier")
 
     /**
-     * Number of evaluation samples to generate per training step.
+     * The number of training steps between evaluation runs. Returns empty if the JSON property is
+     * missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun evalSamples(): Optional<EvalSamples> = evalSamples.getOptional("eval_samples")
+    fun evalInterval(): java.util.Optional<EvalInterval> = evalInterval.getOptional("eval_interval")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun evalIntervalOrThrow(): EvalInterval = evalInterval.getRequired("eval_interval")
+
+    /**
+     * Number of evaluation samples to generate per training step. Returns empty if the JSON
+     * property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun evalSamples(): java.util.Optional<EvalSamples> = evalSamples.getOptional("eval_samples")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun evalSamplesOrThrow(): EvalSamples = evalSamples.getRequired("eval_samples")
 
     /**
      * Scaling factor for the learning rate. A smaller learning rate may be useful to avoid
-     * overfitting.
+     * overfitting. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun learningRateMultiplier(): Optional<LearningRateMultiplier> =
+    fun learningRateMultiplier(): java.util.Optional<LearningRateMultiplier> =
         learningRateMultiplier.getOptional("learning_rate_multiplier")
 
     /**
-     * The number of epochs to train the model for. An epoch refers to one full cycle through the
-     * training dataset.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun nEpochs(): Optional<NEpochs> = nEpochs.getOptional("n_epochs")
+    fun learningRateMultiplierOrThrow(): LearningRateMultiplier =
+        learningRateMultiplier.getRequired("learning_rate_multiplier")
 
     /**
-     * Level of reasoning effort.
+     * The number of epochs to train the model for. An epoch refers to one full cycle through the
+     * training dataset. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun reasoningEffort(): Optional<ReasoningEffort> =
+    fun nEpochs(): java.util.Optional<NEpochs> = nEpochs.getOptional("n_epochs")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun nEpochsOrThrow(): NEpochs = nEpochs.getRequired("n_epochs")
+
+    /**
+     * Level of reasoning effort. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun reasoningEffort(): java.util.Optional<ReasoningEffort> =
         reasoningEffort.getOptional("reasoning_effort")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun reasoningEffortOrThrow(): ReasoningEffort = reasoningEffort.getRequired("reasoning_effort")
 
     /**
      * Returns the raw JSON value of [batchSize].
@@ -202,10 +236,33 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "batch_size" to this.batchSize,
+            "compute_multiplier" to this.computeMultiplier,
+            "eval_interval" to this.evalInterval,
+            "eval_samples" to this.evalSamples,
+            "learning_rate_multiplier" to this.learningRateMultiplier,
+            "n_epochs" to this.nEpochs,
+            "reasoning_effort" to this.reasoningEffort,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -600,10 +657,15 @@ private constructor(
                 return true
             }
 
-            return other is BatchSize && auto == other.auto && integer == other.integer
+            return other is BatchSize &&
+                auto == other.auto &&
+                integer == other.integer &&
+                (auto != null || integer != null || _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(auto, integer)
+        override fun hashCode(): Int =
+            if (auto == null && integer == null) Objects.hash(_json)
+            else Objects.hash(auto, integer)
 
         override fun toString(): String =
             when {
@@ -625,9 +687,9 @@ private constructor(
          */
         interface Visitor<out T> {
 
-            fun visitAuto(auto: JsonValue): T
+            fun visitAuto(auto: JsonValue): T = unknown(JsonValue.from(auto))
 
-            fun visitInteger(integer: Long): T
+            fun visitInteger(integer: Long): T = unknown(JsonValue.from(integer))
 
             /**
              * Maps an unknown variant of [BatchSize] to a value of type [T].
@@ -636,6 +698,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -651,10 +715,10 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { BatchSize(auto = it, _json = json) }
                                 ?.takeIf { it.isValid() },
-                            tryDeserialize(node, jacksonTypeRef<Long>())?.let {
+                            tryDeserialize(node, Long::class.javaObjectType)?.let {
                                 BatchSize(integer = it, _json = json)
                             },
                         )
@@ -815,10 +879,14 @@ private constructor(
                 return true
             }
 
-            return other is ComputeMultiplier && auto == other.auto && number == other.number
+            return other is ComputeMultiplier &&
+                auto == other.auto &&
+                number == other.number &&
+                (auto != null || number != null || _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(auto, number)
+        override fun hashCode(): Int =
+            if (auto == null && number == null) Objects.hash(_json) else Objects.hash(auto, number)
 
         override fun toString(): String =
             when {
@@ -841,9 +909,9 @@ private constructor(
          */
         interface Visitor<out T> {
 
-            fun visitAuto(auto: JsonValue): T
+            fun visitAuto(auto: JsonValue): T = unknown(JsonValue.from(auto))
 
-            fun visitNumber(number: Double): T
+            fun visitNumber(number: Double): T = unknown(JsonValue.from(number))
 
             /**
              * Maps an unknown variant of [ComputeMultiplier] to a value of type [T].
@@ -852,6 +920,8 @@ private constructor(
              * deserialized from data that doesn't match any known variant. For example, if the SDK
              * is on an older version than the API, then the API may respond with new variants that
              * the SDK is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -868,10 +938,10 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { ComputeMultiplier(auto = it, _json = json) }
                                 ?.takeIf { it.isValid() },
-                            tryDeserialize(node, jacksonTypeRef<Double>())?.let {
+                            tryDeserialize(node, Double::class.javaObjectType)?.let {
                                 ComputeMultiplier(number = it, _json = json)
                             },
                         )
@@ -1032,10 +1102,15 @@ private constructor(
                 return true
             }
 
-            return other is EvalInterval && auto == other.auto && integer == other.integer
+            return other is EvalInterval &&
+                auto == other.auto &&
+                integer == other.integer &&
+                (auto != null || integer != null || _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(auto, integer)
+        override fun hashCode(): Int =
+            if (auto == null && integer == null) Objects.hash(_json)
+            else Objects.hash(auto, integer)
 
         override fun toString(): String =
             when {
@@ -1058,9 +1133,9 @@ private constructor(
          */
         interface Visitor<out T> {
 
-            fun visitAuto(auto: JsonValue): T
+            fun visitAuto(auto: JsonValue): T = unknown(JsonValue.from(auto))
 
-            fun visitInteger(integer: Long): T
+            fun visitInteger(integer: Long): T = unknown(JsonValue.from(integer))
 
             /**
              * Maps an unknown variant of [EvalInterval] to a value of type [T].
@@ -1069,6 +1144,8 @@ private constructor(
              * from data that doesn't match any known variant. For example, if the SDK is on an
              * older version than the API, then the API may respond with new variants that the SDK
              * is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -1084,10 +1161,10 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { EvalInterval(auto = it, _json = json) }
                                 ?.takeIf { it.isValid() },
-                            tryDeserialize(node, jacksonTypeRef<Long>())?.let {
+                            tryDeserialize(node, Long::class.javaObjectType)?.let {
                                 EvalInterval(integer = it, _json = json)
                             },
                         )
@@ -1248,10 +1325,15 @@ private constructor(
                 return true
             }
 
-            return other is EvalSamples && auto == other.auto && integer == other.integer
+            return other is EvalSamples &&
+                auto == other.auto &&
+                integer == other.integer &&
+                (auto != null || integer != null || _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(auto, integer)
+        override fun hashCode(): Int =
+            if (auto == null && integer == null) Objects.hash(_json)
+            else Objects.hash(auto, integer)
 
         override fun toString(): String =
             when {
@@ -1274,9 +1356,9 @@ private constructor(
          */
         interface Visitor<out T> {
 
-            fun visitAuto(auto: JsonValue): T
+            fun visitAuto(auto: JsonValue): T = unknown(JsonValue.from(auto))
 
-            fun visitInteger(integer: Long): T
+            fun visitInteger(integer: Long): T = unknown(JsonValue.from(integer))
 
             /**
              * Maps an unknown variant of [EvalSamples] to a value of type [T].
@@ -1285,6 +1367,8 @@ private constructor(
              * from data that doesn't match any known variant. For example, if the SDK is on an
              * older version than the API, then the API may respond with new variants that the SDK
              * is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -1300,10 +1384,10 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { EvalSamples(auto = it, _json = json) }
                                 ?.takeIf { it.isValid() },
-                            tryDeserialize(node, jacksonTypeRef<Long>())?.let {
+                            tryDeserialize(node, Long::class.javaObjectType)?.let {
                                 EvalSamples(integer = it, _json = json)
                             },
                         )
@@ -1467,10 +1551,14 @@ private constructor(
                 return true
             }
 
-            return other is LearningRateMultiplier && auto == other.auto && number == other.number
+            return other is LearningRateMultiplier &&
+                auto == other.auto &&
+                number == other.number &&
+                (auto != null || number != null || _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(auto, number)
+        override fun hashCode(): Int =
+            if (auto == null && number == null) Objects.hash(_json) else Objects.hash(auto, number)
 
         override fun toString(): String =
             when {
@@ -1493,9 +1581,9 @@ private constructor(
          */
         interface Visitor<out T> {
 
-            fun visitAuto(auto: JsonValue): T
+            fun visitAuto(auto: JsonValue): T = unknown(JsonValue.from(auto))
 
-            fun visitNumber(number: Double): T
+            fun visitNumber(number: Double): T = unknown(JsonValue.from(number))
 
             /**
              * Maps an unknown variant of [LearningRateMultiplier] to a value of type [T].
@@ -1504,6 +1592,8 @@ private constructor(
              * deserialized from data that doesn't match any known variant. For example, if the SDK
              * is on an older version than the API, then the API may respond with new variants that
              * the SDK is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -1520,10 +1610,10 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { LearningRateMultiplier(auto = it, _json = json) }
                                 ?.takeIf { it.isValid() },
-                            tryDeserialize(node, jacksonTypeRef<Double>())?.let {
+                            tryDeserialize(node, Double::class.javaObjectType)?.let {
                                 LearningRateMultiplier(number = it, _json = json)
                             },
                         )
@@ -1688,10 +1778,15 @@ private constructor(
                 return true
             }
 
-            return other is NEpochs && auto == other.auto && integer == other.integer
+            return other is NEpochs &&
+                auto == other.auto &&
+                integer == other.integer &&
+                (auto != null || integer != null || _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(auto, integer)
+        override fun hashCode(): Int =
+            if (auto == null && integer == null) Objects.hash(_json)
+            else Objects.hash(auto, integer)
 
         override fun toString(): String =
             when {
@@ -1713,9 +1808,9 @@ private constructor(
          */
         interface Visitor<out T> {
 
-            fun visitAuto(auto: JsonValue): T
+            fun visitAuto(auto: JsonValue): T = unknown(JsonValue.from(auto))
 
-            fun visitInteger(integer: Long): T
+            fun visitInteger(integer: Long): T = unknown(JsonValue.from(integer))
 
             /**
              * Maps an unknown variant of [NEpochs] to a value of type [T].
@@ -1724,6 +1819,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -1739,10 +1836,10 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { NEpochs(auto = it, _json = json) }
                                 ?.takeIf { it.isValid() },
-                            tryDeserialize(node, jacksonTypeRef<Long>())?.let {
+                            tryDeserialize(node, Long::class.javaObjectType)?.let {
                                 NEpochs(integer = it, _json = json)
                             },
                         )

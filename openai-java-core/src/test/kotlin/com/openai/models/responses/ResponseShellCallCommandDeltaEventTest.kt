@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseShellCallCommandDeltaEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseShellCallCommandDeltaEvent =
             ResponseShellCallCommandDeltaEvent.builder()
                 .commandIndex(0L)
@@ -20,24 +20,13 @@ internal class ResponseShellCallCommandDeltaEventTest {
                 .obfuscation("obfuscation")
                 .build()
 
-        assertThat(responseShellCallCommandDeltaEvent.commandIndex()).isEqualTo(0L)
-        assertThat(responseShellCallCommandDeltaEvent.delta()).isEqualTo("delta")
-        assertThat(responseShellCallCommandDeltaEvent.outputIndex()).isEqualTo(0L)
-        assertThat(responseShellCallCommandDeltaEvent.sequenceNumber()).isEqualTo(0L)
+        assertThat(responseShellCallCommandDeltaEvent.commandIndex()).contains(0L)
+        assertThat(responseShellCallCommandDeltaEvent.delta()).contains("delta")
+        assertThat(responseShellCallCommandDeltaEvent.outputIndex()).contains(0L)
+        assertThat(responseShellCallCommandDeltaEvent.sequenceNumber()).contains(0L)
         assertThat(responseShellCallCommandDeltaEvent.obfuscation()).contains("obfuscation")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseShellCallCommandDeltaEvent =
-            ResponseShellCallCommandDeltaEvent.builder()
-                .commandIndex(0L)
-                .delta("delta")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .obfuscation("obfuscation")
-                .build()
 
         val roundtrippedResponseShellCallCommandDeltaEvent =
             jsonMapper.readValue(

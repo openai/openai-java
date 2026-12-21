@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class AdminApiKeyTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val adminApiKey =
             AdminApiKey.builder()
                 .id("key_abc")
@@ -31,11 +31,11 @@ internal class AdminApiKeyTest {
                 .name("Administration Key")
                 .build()
 
-        assertThat(adminApiKey.id()).isEqualTo("key_abc")
-        assertThat(adminApiKey.createdAt()).isEqualTo(1711471533L)
+        assertThat(adminApiKey.id()).contains("key_abc")
+        assertThat(adminApiKey.createdAt()).contains(1711471533L)
         assertThat(adminApiKey.expiresAt()).contains(1714063533L)
         assertThat(adminApiKey.owner())
-            .isEqualTo(
+            .contains(
                 AdminApiKey.Owner.builder()
                     .id("sa_456")
                     .createdAt(1711471533L)
@@ -45,33 +45,11 @@ internal class AdminApiKeyTest {
                     .type("user")
                     .build()
             )
-        assertThat(adminApiKey.redactedValue()).isEqualTo("sk-admin...def")
+        assertThat(adminApiKey.redactedValue()).contains("sk-admin...def")
         assertThat(adminApiKey.lastUsedAt()).contains(1711471534L)
         assertThat(adminApiKey.name()).contains("Administration Key")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val adminApiKey =
-            AdminApiKey.builder()
-                .id("key_abc")
-                .createdAt(1711471533L)
-                .expiresAt(1714063533L)
-                .owner(
-                    AdminApiKey.Owner.builder()
-                        .id("sa_456")
-                        .createdAt(1711471533L)
-                        .name("My Service Account")
-                        .object_("organization.user")
-                        .role("owner")
-                        .type("user")
-                        .build()
-                )
-                .redactedValue("sk-admin...def")
-                .lastUsedAt(1711471534L)
-                .name("Administration Key")
-                .build()
 
         val roundtrippedAdminApiKey =
             jsonMapper.readValue(

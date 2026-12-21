@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ConversationItemInputAudioTranscriptionSegmentTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val conversationItemInputAudioTranscriptionSegment =
             ConversationItemInputAudioTranscriptionSegment.builder()
                 .id("id")
@@ -23,30 +23,16 @@ internal class ConversationItemInputAudioTranscriptionSegmentTest {
                 .text("text")
                 .build()
 
-        assertThat(conversationItemInputAudioTranscriptionSegment.id()).isEqualTo("id")
-        assertThat(conversationItemInputAudioTranscriptionSegment.contentIndex()).isEqualTo(0L)
-        assertThat(conversationItemInputAudioTranscriptionSegment.end()).isEqualTo(0.0)
-        assertThat(conversationItemInputAudioTranscriptionSegment.eventId()).isEqualTo("event_id")
-        assertThat(conversationItemInputAudioTranscriptionSegment.itemId()).isEqualTo("item_id")
-        assertThat(conversationItemInputAudioTranscriptionSegment.speaker()).isEqualTo("speaker")
-        assertThat(conversationItemInputAudioTranscriptionSegment.start()).isEqualTo(0.0)
-        assertThat(conversationItemInputAudioTranscriptionSegment.text()).isEqualTo("text")
-    }
+        assertThat(conversationItemInputAudioTranscriptionSegment.id()).contains("id")
+        assertThat(conversationItemInputAudioTranscriptionSegment.contentIndex()).contains(0L)
+        assertThat(conversationItemInputAudioTranscriptionSegment.end()).contains(0.0)
+        assertThat(conversationItemInputAudioTranscriptionSegment.eventId()).contains("event_id")
+        assertThat(conversationItemInputAudioTranscriptionSegment.itemId()).contains("item_id")
+        assertThat(conversationItemInputAudioTranscriptionSegment.speaker()).contains("speaker")
+        assertThat(conversationItemInputAudioTranscriptionSegment.start()).contains(0.0)
+        assertThat(conversationItemInputAudioTranscriptionSegment.text()).contains("text")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val conversationItemInputAudioTranscriptionSegment =
-            ConversationItemInputAudioTranscriptionSegment.builder()
-                .id("id")
-                .contentIndex(0L)
-                .end(0.0)
-                .eventId("event_id")
-                .itemId("item_id")
-                .speaker("speaker")
-                .start(0.0)
-                .text("text")
-                .build()
 
         val roundtrippedConversationItemInputAudioTranscriptionSegment =
             jsonMapper.readValue(

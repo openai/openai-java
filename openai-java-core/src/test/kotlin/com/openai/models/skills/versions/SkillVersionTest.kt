@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class SkillVersionTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val skillVersion =
             SkillVersion.builder()
                 .id("id")
@@ -21,26 +21,14 @@ internal class SkillVersionTest {
                 .version("version")
                 .build()
 
-        assertThat(skillVersion.id()).isEqualTo("id")
-        assertThat(skillVersion.createdAt()).isEqualTo(0L)
-        assertThat(skillVersion.description()).isEqualTo("description")
-        assertThat(skillVersion.name()).isEqualTo("name")
-        assertThat(skillVersion.skillId()).isEqualTo("skill_id")
-        assertThat(skillVersion.version()).isEqualTo("version")
-    }
+        assertThat(skillVersion.id()).contains("id")
+        assertThat(skillVersion.createdAt()).contains(0L)
+        assertThat(skillVersion.description()).contains("description")
+        assertThat(skillVersion.name()).contains("name")
+        assertThat(skillVersion.skillId()).contains("skill_id")
+        assertThat(skillVersion.version()).contains("version")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val skillVersion =
-            SkillVersion.builder()
-                .id("id")
-                .createdAt(0L)
-                .description("description")
-                .name("name")
-                .skillId("skill_id")
-                .version("version")
-                .build()
 
         val roundtrippedSkillVersion =
             jsonMapper.readValue(

@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -20,6 +19,7 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -168,7 +168,7 @@ private constructor(
 
     /**
      * Returned when an error occurs, which could be a client problem or a server problem. Most
-     * errors are recoverable and the session will stay open, we recommend to implementors to
+     * errors are recoverable and the session will stay open, we recommend to implementers to
      * monitor and log error messages by default.
      */
     fun error(): Optional<RealtimeErrorEvent> = Optional.ofNullable(error)
@@ -616,7 +616,7 @@ private constructor(
 
     /**
      * Returned when an error occurs, which could be a client problem or a server problem. Most
-     * errors are recoverable and the session will stay open, we recommend to implementors to
+     * errors are recoverable and the session will stay open, we recommend to implementers to
      * monitor and log error messages by default.
      */
     fun asError(): RealtimeErrorEvent = error.getOrThrow("error")
@@ -1028,273 +1028,64 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitConversationCreated(
-                    conversationCreated: ConversationCreatedEvent
-                ) {
-                    conversationCreated.validate()
-                }
-
-                override fun visitConversationItemCreated(
-                    conversationItemCreated: ConversationItemCreatedEvent
-                ) {
-                    conversationItemCreated.validate()
-                }
-
-                override fun visitConversationItemDeleted(
-                    conversationItemDeleted: ConversationItemDeletedEvent
-                ) {
-                    conversationItemDeleted.validate()
-                }
-
-                override fun visitConversationItemInputAudioTranscriptionCompleted(
-                    conversationItemInputAudioTranscriptionCompleted:
-                        ConversationItemInputAudioTranscriptionCompletedEvent
-                ) {
-                    conversationItemInputAudioTranscriptionCompleted.validate()
-                }
-
-                override fun visitConversationItemInputAudioTranscriptionDelta(
-                    conversationItemInputAudioTranscriptionDelta:
-                        ConversationItemInputAudioTranscriptionDeltaEvent
-                ) {
-                    conversationItemInputAudioTranscriptionDelta.validate()
-                }
-
-                override fun visitConversationItemInputAudioTranscriptionFailed(
-                    conversationItemInputAudioTranscriptionFailed:
-                        ConversationItemInputAudioTranscriptionFailedEvent
-                ) {
-                    conversationItemInputAudioTranscriptionFailed.validate()
-                }
-
-                override fun visitConversationItemRetrieved(
-                    conversationItemRetrieved: ConversationItemRetrieved
-                ) {
-                    conversationItemRetrieved.validate()
-                }
-
-                override fun visitConversationItemTruncated(
-                    conversationItemTruncated: ConversationItemTruncatedEvent
-                ) {
-                    conversationItemTruncated.validate()
-                }
-
-                override fun visitError(error: RealtimeErrorEvent) {
-                    error.validate()
-                }
-
-                override fun visitInputAudioBufferCleared(
-                    inputAudioBufferCleared: InputAudioBufferClearedEvent
-                ) {
-                    inputAudioBufferCleared.validate()
-                }
-
-                override fun visitInputAudioBufferCommitted(
-                    inputAudioBufferCommitted: InputAudioBufferCommittedEvent
-                ) {
-                    inputAudioBufferCommitted.validate()
-                }
-
-                override fun visitInputAudioBufferDtmfEventReceived(
-                    inputAudioBufferDtmfEventReceived: InputAudioBufferDtmfEventReceivedEvent
-                ) {
-                    inputAudioBufferDtmfEventReceived.validate()
-                }
-
-                override fun visitInputAudioBufferSpeechStarted(
-                    inputAudioBufferSpeechStarted: InputAudioBufferSpeechStartedEvent
-                ) {
-                    inputAudioBufferSpeechStarted.validate()
-                }
-
-                override fun visitInputAudioBufferSpeechStopped(
-                    inputAudioBufferSpeechStopped: InputAudioBufferSpeechStoppedEvent
-                ) {
-                    inputAudioBufferSpeechStopped.validate()
-                }
-
-                override fun visitRateLimitsUpdated(rateLimitsUpdated: RateLimitsUpdatedEvent) {
-                    rateLimitsUpdated.validate()
-                }
-
-                override fun visitResponseOutputAudioDelta(
-                    responseOutputAudioDelta: ResponseAudioDeltaEvent
-                ) {
-                    responseOutputAudioDelta.validate()
-                }
-
-                override fun visitResponseOutputAudioDone(
-                    responseOutputAudioDone: ResponseAudioDoneEvent
-                ) {
-                    responseOutputAudioDone.validate()
-                }
-
-                override fun visitResponseOutputAudioTranscriptDelta(
-                    responseOutputAudioTranscriptDelta: ResponseAudioTranscriptDeltaEvent
-                ) {
-                    responseOutputAudioTranscriptDelta.validate()
-                }
-
-                override fun visitResponseOutputAudioTranscriptDone(
-                    responseOutputAudioTranscriptDone: ResponseAudioTranscriptDoneEvent
-                ) {
-                    responseOutputAudioTranscriptDone.validate()
-                }
-
-                override fun visitResponseContentPartAdded(
-                    responseContentPartAdded: ResponseContentPartAddedEvent
-                ) {
-                    responseContentPartAdded.validate()
-                }
-
-                override fun visitResponseContentPartDone(
-                    responseContentPartDone: ResponseContentPartDoneEvent
-                ) {
-                    responseContentPartDone.validate()
-                }
-
-                override fun visitResponseCreated(responseCreated: ResponseCreatedEvent) {
-                    responseCreated.validate()
-                }
-
-                override fun visitResponseDone(responseDone: ResponseDoneEvent) {
-                    responseDone.validate()
-                }
-
-                override fun visitResponseFunctionCallArgumentsDelta(
-                    responseFunctionCallArgumentsDelta: ResponseFunctionCallArgumentsDeltaEvent
-                ) {
-                    responseFunctionCallArgumentsDelta.validate()
-                }
-
-                override fun visitResponseFunctionCallArgumentsDone(
-                    responseFunctionCallArgumentsDone: ResponseFunctionCallArgumentsDoneEvent
-                ) {
-                    responseFunctionCallArgumentsDone.validate()
-                }
-
-                override fun visitResponseOutputItemAdded(
-                    responseOutputItemAdded: ResponseOutputItemAddedEvent
-                ) {
-                    responseOutputItemAdded.validate()
-                }
-
-                override fun visitResponseOutputItemDone(
-                    responseOutputItemDone: ResponseOutputItemDoneEvent
-                ) {
-                    responseOutputItemDone.validate()
-                }
-
-                override fun visitResponseOutputTextDelta(
-                    responseOutputTextDelta: ResponseTextDeltaEvent
-                ) {
-                    responseOutputTextDelta.validate()
-                }
-
-                override fun visitResponseOutputTextDone(
-                    responseOutputTextDone: ResponseTextDoneEvent
-                ) {
-                    responseOutputTextDone.validate()
-                }
-
-                override fun visitSessionCreated(sessionCreated: SessionCreatedEvent) {
-                    sessionCreated.validate()
-                }
-
-                override fun visitSessionUpdated(sessionUpdated: SessionUpdatedEvent) {
-                    sessionUpdated.validate()
-                }
-
-                override fun visitOutputAudioBufferStarted(
-                    outputAudioBufferStarted: OutputAudioBufferStarted
-                ) {
-                    outputAudioBufferStarted.validate()
-                }
-
-                override fun visitOutputAudioBufferStopped(
-                    outputAudioBufferStopped: OutputAudioBufferStopped
-                ) {
-                    outputAudioBufferStopped.validate()
-                }
-
-                override fun visitOutputAudioBufferCleared(
-                    outputAudioBufferCleared: OutputAudioBufferCleared
-                ) {
-                    outputAudioBufferCleared.validate()
-                }
-
-                override fun visitConversationItemAdded(
-                    conversationItemAdded: ConversationItemAdded
-                ) {
-                    conversationItemAdded.validate()
-                }
-
-                override fun visitConversationItemDone(conversationItemDone: ConversationItemDone) {
-                    conversationItemDone.validate()
-                }
-
-                override fun visitInputAudioBufferTimeoutTriggered(
-                    inputAudioBufferTimeoutTriggered: InputAudioBufferTimeoutTriggered
-                ) {
-                    inputAudioBufferTimeoutTriggered.validate()
-                }
-
-                override fun visitConversationItemInputAudioTranscriptionSegment(
-                    conversationItemInputAudioTranscriptionSegment:
-                        ConversationItemInputAudioTranscriptionSegment
-                ) {
-                    conversationItemInputAudioTranscriptionSegment.validate()
-                }
-
-                override fun visitMcpListToolsInProgress(
-                    mcpListToolsInProgress: McpListToolsInProgress
-                ) {
-                    mcpListToolsInProgress.validate()
-                }
-
-                override fun visitMcpListToolsCompleted(
-                    mcpListToolsCompleted: McpListToolsCompleted
-                ) {
-                    mcpListToolsCompleted.validate()
-                }
-
-                override fun visitMcpListToolsFailed(mcpListToolsFailed: McpListToolsFailed) {
-                    mcpListToolsFailed.validate()
-                }
-
-                override fun visitResponseMcpCallArgumentsDelta(
-                    responseMcpCallArgumentsDelta: ResponseMcpCallArgumentsDelta
-                ) {
-                    responseMcpCallArgumentsDelta.validate()
-                }
-
-                override fun visitResponseMcpCallArgumentsDone(
-                    responseMcpCallArgumentsDone: ResponseMcpCallArgumentsDone
-                ) {
-                    responseMcpCallArgumentsDone.validate()
-                }
-
-                override fun visitResponseMcpCallInProgress(
-                    responseMcpCallInProgress: ResponseMcpCallInProgress
-                ) {
-                    responseMcpCallInProgress.validate()
-                }
-
-                override fun visitResponseMcpCallCompleted(
-                    responseMcpCallCompleted: ResponseMcpCallCompleted
-                ) {
-                    responseMcpCallCompleted.validate()
-                }
-
-                override fun visitResponseMcpCallFailed(
-                    responseMcpCallFailed: ResponseMcpCallFailed
-                ) {
-                    responseMcpCallFailed.validate()
-                }
-            }
-        )
+        when {
+            conversationCreated != null -> conversationCreated.validate()
+            conversationItemCreated != null -> conversationItemCreated.validate()
+            conversationItemDeleted != null -> conversationItemDeleted.validate()
+            conversationItemInputAudioTranscriptionCompleted != null ->
+                conversationItemInputAudioTranscriptionCompleted.validate()
+            conversationItemInputAudioTranscriptionDelta != null ->
+                conversationItemInputAudioTranscriptionDelta.validate()
+            conversationItemInputAudioTranscriptionFailed != null ->
+                conversationItemInputAudioTranscriptionFailed.validate()
+            conversationItemRetrieved != null -> conversationItemRetrieved.validate()
+            conversationItemTruncated != null -> conversationItemTruncated.validate()
+            error != null -> error.validate()
+            inputAudioBufferCleared != null -> inputAudioBufferCleared.validate()
+            inputAudioBufferCommitted != null -> inputAudioBufferCommitted.validate()
+            inputAudioBufferDtmfEventReceived != null ->
+                inputAudioBufferDtmfEventReceived.validate()
+            inputAudioBufferSpeechStarted != null -> inputAudioBufferSpeechStarted.validate()
+            inputAudioBufferSpeechStopped != null -> inputAudioBufferSpeechStopped.validate()
+            rateLimitsUpdated != null -> rateLimitsUpdated.validate()
+            responseOutputAudioDelta != null -> responseOutputAudioDelta.validate()
+            responseOutputAudioDone != null -> responseOutputAudioDone.validate()
+            responseOutputAudioTranscriptDelta != null ->
+                responseOutputAudioTranscriptDelta.validate()
+            responseOutputAudioTranscriptDone != null ->
+                responseOutputAudioTranscriptDone.validate()
+            responseContentPartAdded != null -> responseContentPartAdded.validate()
+            responseContentPartDone != null -> responseContentPartDone.validate()
+            responseCreated != null -> responseCreated.validate()
+            responseDone != null -> responseDone.validate()
+            responseFunctionCallArgumentsDelta != null ->
+                responseFunctionCallArgumentsDelta.validate()
+            responseFunctionCallArgumentsDone != null ->
+                responseFunctionCallArgumentsDone.validate()
+            responseOutputItemAdded != null -> responseOutputItemAdded.validate()
+            responseOutputItemDone != null -> responseOutputItemDone.validate()
+            responseOutputTextDelta != null -> responseOutputTextDelta.validate()
+            responseOutputTextDone != null -> responseOutputTextDone.validate()
+            sessionCreated != null -> sessionCreated.validate()
+            sessionUpdated != null -> sessionUpdated.validate()
+            outputAudioBufferStarted != null -> outputAudioBufferStarted.validate()
+            outputAudioBufferStopped != null -> outputAudioBufferStopped.validate()
+            outputAudioBufferCleared != null -> outputAudioBufferCleared.validate()
+            conversationItemAdded != null -> conversationItemAdded.validate()
+            conversationItemDone != null -> conversationItemDone.validate()
+            inputAudioBufferTimeoutTriggered != null -> inputAudioBufferTimeoutTriggered.validate()
+            conversationItemInputAudioTranscriptionSegment != null ->
+                conversationItemInputAudioTranscriptionSegment.validate()
+            mcpListToolsInProgress != null -> mcpListToolsInProgress.validate()
+            mcpListToolsCompleted != null -> mcpListToolsCompleted.validate()
+            mcpListToolsFailed != null -> mcpListToolsFailed.validate()
+            responseMcpCallArgumentsDelta != null -> responseMcpCallArgumentsDelta.validate()
+            responseMcpCallArgumentsDone != null -> responseMcpCallArgumentsDone.validate()
+            responseMcpCallInProgress != null -> responseMcpCallInProgress.validate()
+            responseMcpCallCompleted != null -> responseMcpCallCompleted.validate()
+            responseMcpCallFailed != null -> responseMcpCallFailed.validate()
+            else -> throw OpenAIInvalidDataException("Unknown RealtimeServerEvent")
+        }
         validated = true
     }
 
@@ -1313,190 +1104,64 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitConversationCreated(
-                    conversationCreated: ConversationCreatedEvent
-                ) = conversationCreated.validity()
-
-                override fun visitConversationItemCreated(
-                    conversationItemCreated: ConversationItemCreatedEvent
-                ) = conversationItemCreated.validity()
-
-                override fun visitConversationItemDeleted(
-                    conversationItemDeleted: ConversationItemDeletedEvent
-                ) = conversationItemDeleted.validity()
-
-                override fun visitConversationItemInputAudioTranscriptionCompleted(
-                    conversationItemInputAudioTranscriptionCompleted:
-                        ConversationItemInputAudioTranscriptionCompletedEvent
-                ) = conversationItemInputAudioTranscriptionCompleted.validity()
-
-                override fun visitConversationItemInputAudioTranscriptionDelta(
-                    conversationItemInputAudioTranscriptionDelta:
-                        ConversationItemInputAudioTranscriptionDeltaEvent
-                ) = conversationItemInputAudioTranscriptionDelta.validity()
-
-                override fun visitConversationItemInputAudioTranscriptionFailed(
-                    conversationItemInputAudioTranscriptionFailed:
-                        ConversationItemInputAudioTranscriptionFailedEvent
-                ) = conversationItemInputAudioTranscriptionFailed.validity()
-
-                override fun visitConversationItemRetrieved(
-                    conversationItemRetrieved: ConversationItemRetrieved
-                ) = conversationItemRetrieved.validity()
-
-                override fun visitConversationItemTruncated(
-                    conversationItemTruncated: ConversationItemTruncatedEvent
-                ) = conversationItemTruncated.validity()
-
-                override fun visitError(error: RealtimeErrorEvent) = error.validity()
-
-                override fun visitInputAudioBufferCleared(
-                    inputAudioBufferCleared: InputAudioBufferClearedEvent
-                ) = inputAudioBufferCleared.validity()
-
-                override fun visitInputAudioBufferCommitted(
-                    inputAudioBufferCommitted: InputAudioBufferCommittedEvent
-                ) = inputAudioBufferCommitted.validity()
-
-                override fun visitInputAudioBufferDtmfEventReceived(
-                    inputAudioBufferDtmfEventReceived: InputAudioBufferDtmfEventReceivedEvent
-                ) = inputAudioBufferDtmfEventReceived.validity()
-
-                override fun visitInputAudioBufferSpeechStarted(
-                    inputAudioBufferSpeechStarted: InputAudioBufferSpeechStartedEvent
-                ) = inputAudioBufferSpeechStarted.validity()
-
-                override fun visitInputAudioBufferSpeechStopped(
-                    inputAudioBufferSpeechStopped: InputAudioBufferSpeechStoppedEvent
-                ) = inputAudioBufferSpeechStopped.validity()
-
-                override fun visitRateLimitsUpdated(rateLimitsUpdated: RateLimitsUpdatedEvent) =
-                    rateLimitsUpdated.validity()
-
-                override fun visitResponseOutputAudioDelta(
-                    responseOutputAudioDelta: ResponseAudioDeltaEvent
-                ) = responseOutputAudioDelta.validity()
-
-                override fun visitResponseOutputAudioDone(
-                    responseOutputAudioDone: ResponseAudioDoneEvent
-                ) = responseOutputAudioDone.validity()
-
-                override fun visitResponseOutputAudioTranscriptDelta(
-                    responseOutputAudioTranscriptDelta: ResponseAudioTranscriptDeltaEvent
-                ) = responseOutputAudioTranscriptDelta.validity()
-
-                override fun visitResponseOutputAudioTranscriptDone(
-                    responseOutputAudioTranscriptDone: ResponseAudioTranscriptDoneEvent
-                ) = responseOutputAudioTranscriptDone.validity()
-
-                override fun visitResponseContentPartAdded(
-                    responseContentPartAdded: ResponseContentPartAddedEvent
-                ) = responseContentPartAdded.validity()
-
-                override fun visitResponseContentPartDone(
-                    responseContentPartDone: ResponseContentPartDoneEvent
-                ) = responseContentPartDone.validity()
-
-                override fun visitResponseCreated(responseCreated: ResponseCreatedEvent) =
-                    responseCreated.validity()
-
-                override fun visitResponseDone(responseDone: ResponseDoneEvent) =
-                    responseDone.validity()
-
-                override fun visitResponseFunctionCallArgumentsDelta(
-                    responseFunctionCallArgumentsDelta: ResponseFunctionCallArgumentsDeltaEvent
-                ) = responseFunctionCallArgumentsDelta.validity()
-
-                override fun visitResponseFunctionCallArgumentsDone(
-                    responseFunctionCallArgumentsDone: ResponseFunctionCallArgumentsDoneEvent
-                ) = responseFunctionCallArgumentsDone.validity()
-
-                override fun visitResponseOutputItemAdded(
-                    responseOutputItemAdded: ResponseOutputItemAddedEvent
-                ) = responseOutputItemAdded.validity()
-
-                override fun visitResponseOutputItemDone(
-                    responseOutputItemDone: ResponseOutputItemDoneEvent
-                ) = responseOutputItemDone.validity()
-
-                override fun visitResponseOutputTextDelta(
-                    responseOutputTextDelta: ResponseTextDeltaEvent
-                ) = responseOutputTextDelta.validity()
-
-                override fun visitResponseOutputTextDone(
-                    responseOutputTextDone: ResponseTextDoneEvent
-                ) = responseOutputTextDone.validity()
-
-                override fun visitSessionCreated(sessionCreated: SessionCreatedEvent) =
-                    sessionCreated.validity()
-
-                override fun visitSessionUpdated(sessionUpdated: SessionUpdatedEvent) =
-                    sessionUpdated.validity()
-
-                override fun visitOutputAudioBufferStarted(
-                    outputAudioBufferStarted: OutputAudioBufferStarted
-                ) = outputAudioBufferStarted.validity()
-
-                override fun visitOutputAudioBufferStopped(
-                    outputAudioBufferStopped: OutputAudioBufferStopped
-                ) = outputAudioBufferStopped.validity()
-
-                override fun visitOutputAudioBufferCleared(
-                    outputAudioBufferCleared: OutputAudioBufferCleared
-                ) = outputAudioBufferCleared.validity()
-
-                override fun visitConversationItemAdded(
-                    conversationItemAdded: ConversationItemAdded
-                ) = conversationItemAdded.validity()
-
-                override fun visitConversationItemDone(conversationItemDone: ConversationItemDone) =
-                    conversationItemDone.validity()
-
-                override fun visitInputAudioBufferTimeoutTriggered(
-                    inputAudioBufferTimeoutTriggered: InputAudioBufferTimeoutTriggered
-                ) = inputAudioBufferTimeoutTriggered.validity()
-
-                override fun visitConversationItemInputAudioTranscriptionSegment(
-                    conversationItemInputAudioTranscriptionSegment:
-                        ConversationItemInputAudioTranscriptionSegment
-                ) = conversationItemInputAudioTranscriptionSegment.validity()
-
-                override fun visitMcpListToolsInProgress(
-                    mcpListToolsInProgress: McpListToolsInProgress
-                ) = mcpListToolsInProgress.validity()
-
-                override fun visitMcpListToolsCompleted(
-                    mcpListToolsCompleted: McpListToolsCompleted
-                ) = mcpListToolsCompleted.validity()
-
-                override fun visitMcpListToolsFailed(mcpListToolsFailed: McpListToolsFailed) =
-                    mcpListToolsFailed.validity()
-
-                override fun visitResponseMcpCallArgumentsDelta(
-                    responseMcpCallArgumentsDelta: ResponseMcpCallArgumentsDelta
-                ) = responseMcpCallArgumentsDelta.validity()
-
-                override fun visitResponseMcpCallArgumentsDone(
-                    responseMcpCallArgumentsDone: ResponseMcpCallArgumentsDone
-                ) = responseMcpCallArgumentsDone.validity()
-
-                override fun visitResponseMcpCallInProgress(
-                    responseMcpCallInProgress: ResponseMcpCallInProgress
-                ) = responseMcpCallInProgress.validity()
-
-                override fun visitResponseMcpCallCompleted(
-                    responseMcpCallCompleted: ResponseMcpCallCompleted
-                ) = responseMcpCallCompleted.validity()
-
-                override fun visitResponseMcpCallFailed(
-                    responseMcpCallFailed: ResponseMcpCallFailed
-                ) = responseMcpCallFailed.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            conversationCreated != null -> conversationCreated.validity()
+            conversationItemCreated != null -> conversationItemCreated.validity()
+            conversationItemDeleted != null -> conversationItemDeleted.validity()
+            conversationItemInputAudioTranscriptionCompleted != null ->
+                conversationItemInputAudioTranscriptionCompleted.validity()
+            conversationItemInputAudioTranscriptionDelta != null ->
+                conversationItemInputAudioTranscriptionDelta.validity()
+            conversationItemInputAudioTranscriptionFailed != null ->
+                conversationItemInputAudioTranscriptionFailed.validity()
+            conversationItemRetrieved != null -> conversationItemRetrieved.validity()
+            conversationItemTruncated != null -> conversationItemTruncated.validity()
+            error != null -> error.validity()
+            inputAudioBufferCleared != null -> inputAudioBufferCleared.validity()
+            inputAudioBufferCommitted != null -> inputAudioBufferCommitted.validity()
+            inputAudioBufferDtmfEventReceived != null ->
+                inputAudioBufferDtmfEventReceived.validity()
+            inputAudioBufferSpeechStarted != null -> inputAudioBufferSpeechStarted.validity()
+            inputAudioBufferSpeechStopped != null -> inputAudioBufferSpeechStopped.validity()
+            rateLimitsUpdated != null -> rateLimitsUpdated.validity()
+            responseOutputAudioDelta != null -> responseOutputAudioDelta.validity()
+            responseOutputAudioDone != null -> responseOutputAudioDone.validity()
+            responseOutputAudioTranscriptDelta != null ->
+                responseOutputAudioTranscriptDelta.validity()
+            responseOutputAudioTranscriptDone != null ->
+                responseOutputAudioTranscriptDone.validity()
+            responseContentPartAdded != null -> responseContentPartAdded.validity()
+            responseContentPartDone != null -> responseContentPartDone.validity()
+            responseCreated != null -> responseCreated.validity()
+            responseDone != null -> responseDone.validity()
+            responseFunctionCallArgumentsDelta != null ->
+                responseFunctionCallArgumentsDelta.validity()
+            responseFunctionCallArgumentsDone != null ->
+                responseFunctionCallArgumentsDone.validity()
+            responseOutputItemAdded != null -> responseOutputItemAdded.validity()
+            responseOutputItemDone != null -> responseOutputItemDone.validity()
+            responseOutputTextDelta != null -> responseOutputTextDelta.validity()
+            responseOutputTextDone != null -> responseOutputTextDone.validity()
+            sessionCreated != null -> sessionCreated.validity()
+            sessionUpdated != null -> sessionUpdated.validity()
+            outputAudioBufferStarted != null -> outputAudioBufferStarted.validity()
+            outputAudioBufferStopped != null -> outputAudioBufferStopped.validity()
+            outputAudioBufferCleared != null -> outputAudioBufferCleared.validity()
+            conversationItemAdded != null -> conversationItemAdded.validity()
+            conversationItemDone != null -> conversationItemDone.validity()
+            inputAudioBufferTimeoutTriggered != null -> inputAudioBufferTimeoutTriggered.validity()
+            conversationItemInputAudioTranscriptionSegment != null ->
+                conversationItemInputAudioTranscriptionSegment.validity()
+            mcpListToolsInProgress != null -> mcpListToolsInProgress.validity()
+            mcpListToolsCompleted != null -> mcpListToolsCompleted.validity()
+            mcpListToolsFailed != null -> mcpListToolsFailed.validity()
+            responseMcpCallArgumentsDelta != null -> responseMcpCallArgumentsDelta.validity()
+            responseMcpCallArgumentsDone != null -> responseMcpCallArgumentsDone.validity()
+            responseMcpCallInProgress != null -> responseMcpCallInProgress.validity()
+            responseMcpCallCompleted != null -> responseMcpCallCompleted.validity()
+            responseMcpCallFailed != null -> responseMcpCallFailed.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -1553,58 +1218,155 @@ private constructor(
             responseMcpCallArgumentsDone == other.responseMcpCallArgumentsDone &&
             responseMcpCallInProgress == other.responseMcpCallInProgress &&
             responseMcpCallCompleted == other.responseMcpCallCompleted &&
-            responseMcpCallFailed == other.responseMcpCallFailed
+            responseMcpCallFailed == other.responseMcpCallFailed &&
+            (conversationCreated != null ||
+                conversationItemCreated != null ||
+                conversationItemDeleted != null ||
+                conversationItemInputAudioTranscriptionCompleted != null ||
+                conversationItemInputAudioTranscriptionDelta != null ||
+                conversationItemInputAudioTranscriptionFailed != null ||
+                conversationItemRetrieved != null ||
+                conversationItemTruncated != null ||
+                error != null ||
+                inputAudioBufferCleared != null ||
+                inputAudioBufferCommitted != null ||
+                inputAudioBufferDtmfEventReceived != null ||
+                inputAudioBufferSpeechStarted != null ||
+                inputAudioBufferSpeechStopped != null ||
+                rateLimitsUpdated != null ||
+                responseOutputAudioDelta != null ||
+                responseOutputAudioDone != null ||
+                responseOutputAudioTranscriptDelta != null ||
+                responseOutputAudioTranscriptDone != null ||
+                responseContentPartAdded != null ||
+                responseContentPartDone != null ||
+                responseCreated != null ||
+                responseDone != null ||
+                responseFunctionCallArgumentsDelta != null ||
+                responseFunctionCallArgumentsDone != null ||
+                responseOutputItemAdded != null ||
+                responseOutputItemDone != null ||
+                responseOutputTextDelta != null ||
+                responseOutputTextDone != null ||
+                sessionCreated != null ||
+                sessionUpdated != null ||
+                outputAudioBufferStarted != null ||
+                outputAudioBufferStopped != null ||
+                outputAudioBufferCleared != null ||
+                conversationItemAdded != null ||
+                conversationItemDone != null ||
+                inputAudioBufferTimeoutTriggered != null ||
+                conversationItemInputAudioTranscriptionSegment != null ||
+                mcpListToolsInProgress != null ||
+                mcpListToolsCompleted != null ||
+                mcpListToolsFailed != null ||
+                responseMcpCallArgumentsDelta != null ||
+                responseMcpCallArgumentsDone != null ||
+                responseMcpCallInProgress != null ||
+                responseMcpCallCompleted != null ||
+                responseMcpCallFailed != null ||
+                _json == other._json)
     }
 
     override fun hashCode(): Int =
-        Objects.hash(
-            conversationCreated,
-            conversationItemCreated,
-            conversationItemDeleted,
-            conversationItemInputAudioTranscriptionCompleted,
-            conversationItemInputAudioTranscriptionDelta,
-            conversationItemInputAudioTranscriptionFailed,
-            conversationItemRetrieved,
-            conversationItemTruncated,
-            error,
-            inputAudioBufferCleared,
-            inputAudioBufferCommitted,
-            inputAudioBufferDtmfEventReceived,
-            inputAudioBufferSpeechStarted,
-            inputAudioBufferSpeechStopped,
-            rateLimitsUpdated,
-            responseOutputAudioDelta,
-            responseOutputAudioDone,
-            responseOutputAudioTranscriptDelta,
-            responseOutputAudioTranscriptDone,
-            responseContentPartAdded,
-            responseContentPartDone,
-            responseCreated,
-            responseDone,
-            responseFunctionCallArgumentsDelta,
-            responseFunctionCallArgumentsDone,
-            responseOutputItemAdded,
-            responseOutputItemDone,
-            responseOutputTextDelta,
-            responseOutputTextDone,
-            sessionCreated,
-            sessionUpdated,
-            outputAudioBufferStarted,
-            outputAudioBufferStopped,
-            outputAudioBufferCleared,
-            conversationItemAdded,
-            conversationItemDone,
-            inputAudioBufferTimeoutTriggered,
-            conversationItemInputAudioTranscriptionSegment,
-            mcpListToolsInProgress,
-            mcpListToolsCompleted,
-            mcpListToolsFailed,
-            responseMcpCallArgumentsDelta,
-            responseMcpCallArgumentsDone,
-            responseMcpCallInProgress,
-            responseMcpCallCompleted,
-            responseMcpCallFailed,
+        if (
+            conversationCreated == null &&
+                conversationItemCreated == null &&
+                conversationItemDeleted == null &&
+                conversationItemInputAudioTranscriptionCompleted == null &&
+                conversationItemInputAudioTranscriptionDelta == null &&
+                conversationItemInputAudioTranscriptionFailed == null &&
+                conversationItemRetrieved == null &&
+                conversationItemTruncated == null &&
+                error == null &&
+                inputAudioBufferCleared == null &&
+                inputAudioBufferCommitted == null &&
+                inputAudioBufferDtmfEventReceived == null &&
+                inputAudioBufferSpeechStarted == null &&
+                inputAudioBufferSpeechStopped == null &&
+                rateLimitsUpdated == null &&
+                responseOutputAudioDelta == null &&
+                responseOutputAudioDone == null &&
+                responseOutputAudioTranscriptDelta == null &&
+                responseOutputAudioTranscriptDone == null &&
+                responseContentPartAdded == null &&
+                responseContentPartDone == null &&
+                responseCreated == null &&
+                responseDone == null &&
+                responseFunctionCallArgumentsDelta == null &&
+                responseFunctionCallArgumentsDone == null &&
+                responseOutputItemAdded == null &&
+                responseOutputItemDone == null &&
+                responseOutputTextDelta == null &&
+                responseOutputTextDone == null &&
+                sessionCreated == null &&
+                sessionUpdated == null &&
+                outputAudioBufferStarted == null &&
+                outputAudioBufferStopped == null &&
+                outputAudioBufferCleared == null &&
+                conversationItemAdded == null &&
+                conversationItemDone == null &&
+                inputAudioBufferTimeoutTriggered == null &&
+                conversationItemInputAudioTranscriptionSegment == null &&
+                mcpListToolsInProgress == null &&
+                mcpListToolsCompleted == null &&
+                mcpListToolsFailed == null &&
+                responseMcpCallArgumentsDelta == null &&
+                responseMcpCallArgumentsDone == null &&
+                responseMcpCallInProgress == null &&
+                responseMcpCallCompleted == null &&
+                responseMcpCallFailed == null
         )
+            Objects.hash(_json)
+        else
+            Objects.hash(
+                conversationCreated,
+                conversationItemCreated,
+                conversationItemDeleted,
+                conversationItemInputAudioTranscriptionCompleted,
+                conversationItemInputAudioTranscriptionDelta,
+                conversationItemInputAudioTranscriptionFailed,
+                conversationItemRetrieved,
+                conversationItemTruncated,
+                error,
+                inputAudioBufferCleared,
+                inputAudioBufferCommitted,
+                inputAudioBufferDtmfEventReceived,
+                inputAudioBufferSpeechStarted,
+                inputAudioBufferSpeechStopped,
+                rateLimitsUpdated,
+                responseOutputAudioDelta,
+                responseOutputAudioDone,
+                responseOutputAudioTranscriptDelta,
+                responseOutputAudioTranscriptDone,
+                responseContentPartAdded,
+                responseContentPartDone,
+                responseCreated,
+                responseDone,
+                responseFunctionCallArgumentsDelta,
+                responseFunctionCallArgumentsDone,
+                responseOutputItemAdded,
+                responseOutputItemDone,
+                responseOutputTextDelta,
+                responseOutputTextDone,
+                sessionCreated,
+                sessionUpdated,
+                outputAudioBufferStarted,
+                outputAudioBufferStopped,
+                outputAudioBufferCleared,
+                conversationItemAdded,
+                conversationItemDone,
+                inputAudioBufferTimeoutTriggered,
+                conversationItemInputAudioTranscriptionSegment,
+                mcpListToolsInProgress,
+                mcpListToolsCompleted,
+                mcpListToolsFailed,
+                responseMcpCallArgumentsDelta,
+                responseMcpCallArgumentsDone,
+                responseMcpCallInProgress,
+                responseMcpCallCompleted,
+                responseMcpCallFailed,
+            )
 
     override fun toString(): String =
         when {
@@ -1802,7 +1564,7 @@ private constructor(
 
         /**
          * Returned when an error occurs, which could be a client problem or a server problem. Most
-         * errors are recoverable and the session will stay open, we recommend to implementors to
+         * errors are recoverable and the session will stay open, we recommend to implementers to
          * monitor and log error messages by default.
          */
         @JvmStatic fun ofError(error: RealtimeErrorEvent) = RealtimeServerEvent(error = error)
@@ -2237,7 +1999,7 @@ private constructor(
 
         /**
          * Returned when an error occurs, which could be a client problem or a server problem. Most
-         * errors are recoverable and the session will stay open, we recommend to implementors to
+         * errors are recoverable and the session will stay open, we recommend to implementers to
          * monitor and log error messages by default.
          */
         fun visitError(error: RealtimeErrorEvent): T = unknown(JsonValue.from(error))
@@ -2536,8 +2298,7 @@ private constructor(
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
          *
-         * Recognized variants also reach this method when their visit method is not overridden.
-         * This allows existing visitors to handle variants added by newer SDK versions.
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -2555,24 +2316,25 @@ private constructor(
 
             when (type) {
                 "conversation.created" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ConversationCreatedEvent>())?.let {
-                        RealtimeServerEvent(conversationCreated = it, _json = json)
-                    } ?: RealtimeServerEvent(_json = json)
+                    return tryDeserialize(node, ConversationCreatedEvent::class.javaObjectType)
+                        ?.let { RealtimeServerEvent(conversationCreated = it, _json = json) }
+                        ?: RealtimeServerEvent(_json = json)
                 }
                 "conversation.item.created" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ConversationItemCreatedEvent>())
+                    return tryDeserialize(node, ConversationItemCreatedEvent::class.javaObjectType)
                         ?.let { RealtimeServerEvent(conversationItemCreated = it, _json = json) }
                         ?: RealtimeServerEvent(_json = json)
                 }
                 "conversation.item.deleted" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ConversationItemDeletedEvent>())
+                    return tryDeserialize(node, ConversationItemDeletedEvent::class.javaObjectType)
                         ?.let { RealtimeServerEvent(conversationItemDeleted = it, _json = json) }
                         ?: RealtimeServerEvent(_json = json)
                 }
                 "conversation.item.input_audio_transcription.completed" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ConversationItemInputAudioTranscriptionCompletedEvent>(),
+                            ConversationItemInputAudioTranscriptionCompletedEvent::class
+                                .javaObjectType,
                         )
                         ?.let {
                             RealtimeServerEvent(
@@ -2584,7 +2346,7 @@ private constructor(
                 "conversation.item.input_audio_transcription.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ConversationItemInputAudioTranscriptionDeltaEvent>(),
+                            ConversationItemInputAudioTranscriptionDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             RealtimeServerEvent(
@@ -2596,7 +2358,7 @@ private constructor(
                 "conversation.item.input_audio_transcription.failed" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ConversationItemInputAudioTranscriptionFailedEvent>(),
+                            ConversationItemInputAudioTranscriptionFailedEvent::class.javaObjectType,
                         )
                         ?.let {
                             RealtimeServerEvent(
@@ -2606,34 +2368,40 @@ private constructor(
                         } ?: RealtimeServerEvent(_json = json)
                 }
                 "conversation.item.retrieved" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ConversationItemRetrieved>())?.let {
-                        RealtimeServerEvent(conversationItemRetrieved = it, _json = json)
-                    } ?: RealtimeServerEvent(_json = json)
+                    return tryDeserialize(node, ConversationItemRetrieved::class.javaObjectType)
+                        ?.let { RealtimeServerEvent(conversationItemRetrieved = it, _json = json) }
+                        ?: RealtimeServerEvent(_json = json)
                 }
                 "conversation.item.truncated" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ConversationItemTruncatedEvent>())
+                    return tryDeserialize(
+                            node,
+                            ConversationItemTruncatedEvent::class.javaObjectType,
+                        )
                         ?.let { RealtimeServerEvent(conversationItemTruncated = it, _json = json) }
                         ?: RealtimeServerEvent(_json = json)
                 }
                 "error" -> {
-                    return tryDeserialize(node, jacksonTypeRef<RealtimeErrorEvent>())?.let {
+                    return tryDeserialize(node, RealtimeErrorEvent::class.javaObjectType)?.let {
                         RealtimeServerEvent(error = it, _json = json)
                     } ?: RealtimeServerEvent(_json = json)
                 }
                 "input_audio_buffer.cleared" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InputAudioBufferClearedEvent>())
+                    return tryDeserialize(node, InputAudioBufferClearedEvent::class.javaObjectType)
                         ?.let { RealtimeServerEvent(inputAudioBufferCleared = it, _json = json) }
                         ?: RealtimeServerEvent(_json = json)
                 }
                 "input_audio_buffer.committed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InputAudioBufferCommittedEvent>())
+                    return tryDeserialize(
+                            node,
+                            InputAudioBufferCommittedEvent::class.javaObjectType,
+                        )
                         ?.let { RealtimeServerEvent(inputAudioBufferCommitted = it, _json = json) }
                         ?: RealtimeServerEvent(_json = json)
                 }
                 "input_audio_buffer.dtmf_event_received" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<InputAudioBufferDtmfEventReceivedEvent>(),
+                            InputAudioBufferDtmfEventReceivedEvent::class.javaObjectType,
                         )
                         ?.let {
                             RealtimeServerEvent(
@@ -2645,7 +2413,7 @@ private constructor(
                 "input_audio_buffer.speech_started" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<InputAudioBufferSpeechStartedEvent>(),
+                            InputAudioBufferSpeechStartedEvent::class.javaObjectType,
                         )
                         ?.let {
                             RealtimeServerEvent(inputAudioBufferSpeechStarted = it, _json = json)
@@ -2654,29 +2422,32 @@ private constructor(
                 "input_audio_buffer.speech_stopped" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<InputAudioBufferSpeechStoppedEvent>(),
+                            InputAudioBufferSpeechStoppedEvent::class.javaObjectType,
                         )
                         ?.let {
                             RealtimeServerEvent(inputAudioBufferSpeechStopped = it, _json = json)
                         } ?: RealtimeServerEvent(_json = json)
                 }
                 "rate_limits.updated" -> {
-                    return tryDeserialize(node, jacksonTypeRef<RateLimitsUpdatedEvent>())?.let {
+                    return tryDeserialize(node, RateLimitsUpdatedEvent::class.javaObjectType)?.let {
                         RealtimeServerEvent(rateLimitsUpdated = it, _json = json)
                     } ?: RealtimeServerEvent(_json = json)
                 }
                 "response.output_audio.delta" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseAudioDeltaEvent>())?.let {
-                        RealtimeServerEvent(responseOutputAudioDelta = it, _json = json)
-                    } ?: RealtimeServerEvent(_json = json)
+                    return tryDeserialize(node, ResponseAudioDeltaEvent::class.javaObjectType)
+                        ?.let { RealtimeServerEvent(responseOutputAudioDelta = it, _json = json) }
+                        ?: RealtimeServerEvent(_json = json)
                 }
                 "response.output_audio.done" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseAudioDoneEvent>())?.let {
+                    return tryDeserialize(node, ResponseAudioDoneEvent::class.javaObjectType)?.let {
                         RealtimeServerEvent(responseOutputAudioDone = it, _json = json)
                     } ?: RealtimeServerEvent(_json = json)
                 }
                 "response.output_audio_transcript.delta" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseAudioTranscriptDeltaEvent>())
+                    return tryDeserialize(
+                            node,
+                            ResponseAudioTranscriptDeltaEvent::class.javaObjectType,
+                        )
                         ?.let {
                             RealtimeServerEvent(
                                 responseOutputAudioTranscriptDelta = it,
@@ -2685,7 +2456,10 @@ private constructor(
                         } ?: RealtimeServerEvent(_json = json)
                 }
                 "response.output_audio_transcript.done" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseAudioTranscriptDoneEvent>())
+                    return tryDeserialize(
+                            node,
+                            ResponseAudioTranscriptDoneEvent::class.javaObjectType,
+                        )
                         ?.let {
                             RealtimeServerEvent(
                                 responseOutputAudioTranscriptDone = it,
@@ -2694,29 +2468,29 @@ private constructor(
                         } ?: RealtimeServerEvent(_json = json)
                 }
                 "response.content_part.added" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseContentPartAddedEvent>())
+                    return tryDeserialize(node, ResponseContentPartAddedEvent::class.javaObjectType)
                         ?.let { RealtimeServerEvent(responseContentPartAdded = it, _json = json) }
                         ?: RealtimeServerEvent(_json = json)
                 }
                 "response.content_part.done" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseContentPartDoneEvent>())
+                    return tryDeserialize(node, ResponseContentPartDoneEvent::class.javaObjectType)
                         ?.let { RealtimeServerEvent(responseContentPartDone = it, _json = json) }
                         ?: RealtimeServerEvent(_json = json)
                 }
                 "response.created" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseCreatedEvent>())?.let {
+                    return tryDeserialize(node, ResponseCreatedEvent::class.javaObjectType)?.let {
                         RealtimeServerEvent(responseCreated = it, _json = json)
                     } ?: RealtimeServerEvent(_json = json)
                 }
                 "response.done" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseDoneEvent>())?.let {
+                    return tryDeserialize(node, ResponseDoneEvent::class.javaObjectType)?.let {
                         RealtimeServerEvent(responseDone = it, _json = json)
                     } ?: RealtimeServerEvent(_json = json)
                 }
                 "response.function_call_arguments.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ResponseFunctionCallArgumentsDeltaEvent>(),
+                            ResponseFunctionCallArgumentsDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             RealtimeServerEvent(
@@ -2728,7 +2502,7 @@ private constructor(
                 "response.function_call_arguments.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ResponseFunctionCallArgumentsDoneEvent>(),
+                            ResponseFunctionCallArgumentsDoneEvent::class.javaObjectType,
                         )
                         ?.let {
                             RealtimeServerEvent(
@@ -2738,62 +2512,65 @@ private constructor(
                         } ?: RealtimeServerEvent(_json = json)
                 }
                 "response.output_item.added" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseOutputItemAddedEvent>())
+                    return tryDeserialize(node, ResponseOutputItemAddedEvent::class.javaObjectType)
                         ?.let { RealtimeServerEvent(responseOutputItemAdded = it, _json = json) }
                         ?: RealtimeServerEvent(_json = json)
                 }
                 "response.output_item.done" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseOutputItemDoneEvent>())
+                    return tryDeserialize(node, ResponseOutputItemDoneEvent::class.javaObjectType)
                         ?.let { RealtimeServerEvent(responseOutputItemDone = it, _json = json) }
                         ?: RealtimeServerEvent(_json = json)
                 }
                 "response.output_text.delta" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseTextDeltaEvent>())?.let {
+                    return tryDeserialize(node, ResponseTextDeltaEvent::class.javaObjectType)?.let {
                         RealtimeServerEvent(responseOutputTextDelta = it, _json = json)
                     } ?: RealtimeServerEvent(_json = json)
                 }
                 "response.output_text.done" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseTextDoneEvent>())?.let {
+                    return tryDeserialize(node, ResponseTextDoneEvent::class.javaObjectType)?.let {
                         RealtimeServerEvent(responseOutputTextDone = it, _json = json)
                     } ?: RealtimeServerEvent(_json = json)
                 }
                 "session.created" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SessionCreatedEvent>())?.let {
+                    return tryDeserialize(node, SessionCreatedEvent::class.javaObjectType)?.let {
                         RealtimeServerEvent(sessionCreated = it, _json = json)
                     } ?: RealtimeServerEvent(_json = json)
                 }
                 "session.updated" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SessionUpdatedEvent>())?.let {
+                    return tryDeserialize(node, SessionUpdatedEvent::class.javaObjectType)?.let {
                         RealtimeServerEvent(sessionUpdated = it, _json = json)
                     } ?: RealtimeServerEvent(_json = json)
                 }
                 "output_audio_buffer.started" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OutputAudioBufferStarted>())?.let {
-                        RealtimeServerEvent(outputAudioBufferStarted = it, _json = json)
-                    } ?: RealtimeServerEvent(_json = json)
+                    return tryDeserialize(node, OutputAudioBufferStarted::class.javaObjectType)
+                        ?.let { RealtimeServerEvent(outputAudioBufferStarted = it, _json = json) }
+                        ?: RealtimeServerEvent(_json = json)
                 }
                 "output_audio_buffer.stopped" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OutputAudioBufferStopped>())?.let {
-                        RealtimeServerEvent(outputAudioBufferStopped = it, _json = json)
-                    } ?: RealtimeServerEvent(_json = json)
+                    return tryDeserialize(node, OutputAudioBufferStopped::class.javaObjectType)
+                        ?.let { RealtimeServerEvent(outputAudioBufferStopped = it, _json = json) }
+                        ?: RealtimeServerEvent(_json = json)
                 }
                 "output_audio_buffer.cleared" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OutputAudioBufferCleared>())?.let {
-                        RealtimeServerEvent(outputAudioBufferCleared = it, _json = json)
-                    } ?: RealtimeServerEvent(_json = json)
+                    return tryDeserialize(node, OutputAudioBufferCleared::class.javaObjectType)
+                        ?.let { RealtimeServerEvent(outputAudioBufferCleared = it, _json = json) }
+                        ?: RealtimeServerEvent(_json = json)
                 }
                 "conversation.item.added" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ConversationItemAdded>())?.let {
+                    return tryDeserialize(node, ConversationItemAdded::class.javaObjectType)?.let {
                         RealtimeServerEvent(conversationItemAdded = it, _json = json)
                     } ?: RealtimeServerEvent(_json = json)
                 }
                 "conversation.item.done" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ConversationItemDone>())?.let {
+                    return tryDeserialize(node, ConversationItemDone::class.javaObjectType)?.let {
                         RealtimeServerEvent(conversationItemDone = it, _json = json)
                     } ?: RealtimeServerEvent(_json = json)
                 }
                 "input_audio_buffer.timeout_triggered" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InputAudioBufferTimeoutTriggered>())
+                    return tryDeserialize(
+                            node,
+                            InputAudioBufferTimeoutTriggered::class.javaObjectType,
+                        )
                         ?.let {
                             RealtimeServerEvent(inputAudioBufferTimeoutTriggered = it, _json = json)
                         } ?: RealtimeServerEvent(_json = json)
@@ -2801,7 +2578,7 @@ private constructor(
                 "conversation.item.input_audio_transcription.segment" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<ConversationItemInputAudioTranscriptionSegment>(),
+                            ConversationItemInputAudioTranscriptionSegment::class.javaObjectType,
                         )
                         ?.let {
                             RealtimeServerEvent(
@@ -2811,44 +2588,44 @@ private constructor(
                         } ?: RealtimeServerEvent(_json = json)
                 }
                 "mcp_list_tools.in_progress" -> {
-                    return tryDeserialize(node, jacksonTypeRef<McpListToolsInProgress>())?.let {
+                    return tryDeserialize(node, McpListToolsInProgress::class.javaObjectType)?.let {
                         RealtimeServerEvent(mcpListToolsInProgress = it, _json = json)
                     } ?: RealtimeServerEvent(_json = json)
                 }
                 "mcp_list_tools.completed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<McpListToolsCompleted>())?.let {
+                    return tryDeserialize(node, McpListToolsCompleted::class.javaObjectType)?.let {
                         RealtimeServerEvent(mcpListToolsCompleted = it, _json = json)
                     } ?: RealtimeServerEvent(_json = json)
                 }
                 "mcp_list_tools.failed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<McpListToolsFailed>())?.let {
+                    return tryDeserialize(node, McpListToolsFailed::class.javaObjectType)?.let {
                         RealtimeServerEvent(mcpListToolsFailed = it, _json = json)
                     } ?: RealtimeServerEvent(_json = json)
                 }
                 "response.mcp_call_arguments.delta" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseMcpCallArgumentsDelta>())
+                    return tryDeserialize(node, ResponseMcpCallArgumentsDelta::class.javaObjectType)
                         ?.let {
                             RealtimeServerEvent(responseMcpCallArgumentsDelta = it, _json = json)
                         } ?: RealtimeServerEvent(_json = json)
                 }
                 "response.mcp_call_arguments.done" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseMcpCallArgumentsDone>())
+                    return tryDeserialize(node, ResponseMcpCallArgumentsDone::class.javaObjectType)
                         ?.let {
                             RealtimeServerEvent(responseMcpCallArgumentsDone = it, _json = json)
                         } ?: RealtimeServerEvent(_json = json)
                 }
                 "response.mcp_call.in_progress" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseMcpCallInProgress>())?.let {
-                        RealtimeServerEvent(responseMcpCallInProgress = it, _json = json)
-                    } ?: RealtimeServerEvent(_json = json)
+                    return tryDeserialize(node, ResponseMcpCallInProgress::class.javaObjectType)
+                        ?.let { RealtimeServerEvent(responseMcpCallInProgress = it, _json = json) }
+                        ?: RealtimeServerEvent(_json = json)
                 }
                 "response.mcp_call.completed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseMcpCallCompleted>())?.let {
-                        RealtimeServerEvent(responseMcpCallCompleted = it, _json = json)
-                    } ?: RealtimeServerEvent(_json = json)
+                    return tryDeserialize(node, ResponseMcpCallCompleted::class.javaObjectType)
+                        ?.let { RealtimeServerEvent(responseMcpCallCompleted = it, _json = json) }
+                        ?: RealtimeServerEvent(_json = json)
                 }
                 "response.mcp_call.failed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseMcpCallFailed>())?.let {
+                    return tryDeserialize(node, ResponseMcpCallFailed::class.javaObjectType)?.let {
                         RealtimeServerEvent(responseMcpCallFailed = it, _json = json)
                     } ?: RealtimeServerEvent(_json = json)
                 }
@@ -2982,33 +2759,56 @@ private constructor(
         ) : this(eventId, item, type, mutableMapOf())
 
         /**
-         * The unique ID of the server event.
+         * The unique ID of the server event. The schema requires this property. Returns empty if
+         * the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun eventId(): String = eventId.getRequired("event_id")
+        fun eventId(): java.util.Optional<String> = eventId.getOptional("event_id")
 
         /**
-         * A single item within a Realtime conversation.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun item(): ConversationItem = item.getRequired("item")
+        fun eventIdOrThrow(): String = eventId.getRequired("event_id")
 
         /**
-         * The event type, must be `conversation.item.retrieved`.
+         * A single item within a Realtime conversation. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("conversation.item.retrieved")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun item(): java.util.Optional<ConversationItem> = item.getOptional("item")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun itemOrThrow(): ConversationItem = item.getRequired("item")
+
+        /**
+         * The event type, must be `conversation.item.retrieved`. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("conversation.item.retrieved")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [eventId].
@@ -3029,10 +2829,29 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "event_id" to this.eventId,
+                "item" to this.item,
+                "type" to this.type,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -3265,13 +3084,9 @@ private constructor(
                 return@apply
             }
 
-            eventId()
-            item().validate()
-            _type().let {
-                if (it != JsonValue.from("conversation.item.retrieved")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            eventIdOrThrow()
+            itemOrThrow().validate()
+            typeOrThrow()
             validated = true
         }
 
@@ -3342,33 +3157,56 @@ private constructor(
         ) : this(eventId, responseId, type, mutableMapOf())
 
         /**
-         * The unique ID of the server event.
+         * The unique ID of the server event. The schema requires this property. Returns empty if
+         * the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun eventId(): String = eventId.getRequired("event_id")
+        fun eventId(): java.util.Optional<String> = eventId.getOptional("event_id")
 
         /**
-         * The unique ID of the response that produced the audio.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun responseId(): String = responseId.getRequired("response_id")
+        fun eventIdOrThrow(): String = eventId.getRequired("event_id")
 
         /**
-         * The event type, must be `output_audio_buffer.started`.
+         * The unique ID of the response that produced the audio. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("output_audio_buffer.started")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun responseId(): java.util.Optional<String> = responseId.getOptional("response_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun responseIdOrThrow(): String = responseId.getRequired("response_id")
+
+        /**
+         * The event type, must be `output_audio_buffer.started`. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("output_audio_buffer.started")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [eventId].
@@ -3391,10 +3229,29 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "event_id" to this.eventId,
+                "response_id" to this.responseId,
+                "type" to this.type,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -3523,13 +3380,9 @@ private constructor(
                 return@apply
             }
 
-            eventId()
-            responseId()
-            _type().let {
-                if (it != JsonValue.from("output_audio_buffer.started")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            eventIdOrThrow()
+            responseIdOrThrow()
+            typeOrThrow()
             validated = true
         }
 
@@ -3600,33 +3453,56 @@ private constructor(
         ) : this(eventId, responseId, type, mutableMapOf())
 
         /**
-         * The unique ID of the server event.
+         * The unique ID of the server event. The schema requires this property. Returns empty if
+         * the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun eventId(): String = eventId.getRequired("event_id")
+        fun eventId(): java.util.Optional<String> = eventId.getOptional("event_id")
 
         /**
-         * The unique ID of the response that produced the audio.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun responseId(): String = responseId.getRequired("response_id")
+        fun eventIdOrThrow(): String = eventId.getRequired("event_id")
 
         /**
-         * The event type, must be `output_audio_buffer.stopped`.
+         * The unique ID of the response that produced the audio. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("output_audio_buffer.stopped")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun responseId(): java.util.Optional<String> = responseId.getOptional("response_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun responseIdOrThrow(): String = responseId.getRequired("response_id")
+
+        /**
+         * The event type, must be `output_audio_buffer.stopped`. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("output_audio_buffer.stopped")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [eventId].
@@ -3649,10 +3525,29 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "event_id" to this.eventId,
+                "response_id" to this.responseId,
+                "type" to this.type,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -3781,13 +3676,9 @@ private constructor(
                 return@apply
             }
 
-            eventId()
-            responseId()
-            _type().let {
-                if (it != JsonValue.from("output_audio_buffer.stopped")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            eventIdOrThrow()
+            responseIdOrThrow()
+            typeOrThrow()
             validated = true
         }
 
@@ -3859,33 +3750,56 @@ private constructor(
         ) : this(eventId, responseId, type, mutableMapOf())
 
         /**
-         * The unique ID of the server event.
+         * The unique ID of the server event. The schema requires this property. Returns empty if
+         * the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun eventId(): String = eventId.getRequired("event_id")
+        fun eventId(): java.util.Optional<String> = eventId.getOptional("event_id")
 
         /**
-         * The unique ID of the response that produced the audio.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun responseId(): String = responseId.getRequired("response_id")
+        fun eventIdOrThrow(): String = eventId.getRequired("event_id")
 
         /**
-         * The event type, must be `output_audio_buffer.cleared`.
+         * The unique ID of the response that produced the audio. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("output_audio_buffer.cleared")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun responseId(): java.util.Optional<String> = responseId.getOptional("response_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun responseIdOrThrow(): String = responseId.getRequired("response_id")
+
+        /**
+         * The event type, must be `output_audio_buffer.cleared`. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("output_audio_buffer.cleared")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [eventId].
@@ -3908,10 +3822,29 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "event_id" to this.eventId,
+                "response_id" to this.responseId,
+                "type" to this.type,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -4040,13 +3973,9 @@ private constructor(
                 return@apply
             }
 
-            eventId()
-            responseId()
-            _type().let {
-                if (it != JsonValue.from("output_audio_buffer.cleared")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            eventIdOrThrow()
+            responseIdOrThrow()
+            typeOrThrow()
             validated = true
         }
 

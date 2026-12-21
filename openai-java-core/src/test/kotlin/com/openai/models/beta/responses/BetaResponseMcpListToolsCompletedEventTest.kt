@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseMcpListToolsCompletedEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseMcpListToolsCompletedEvent =
             BetaResponseMcpListToolsCompletedEvent.builder()
                 .itemId("item_id")
@@ -23,31 +23,17 @@ internal class BetaResponseMcpListToolsCompletedEventTest {
                 )
                 .build()
 
-        assertThat(betaResponseMcpListToolsCompletedEvent.itemId()).isEqualTo("item_id")
-        assertThat(betaResponseMcpListToolsCompletedEvent.outputIndex()).isEqualTo(0L)
-        assertThat(betaResponseMcpListToolsCompletedEvent.sequenceNumber()).isEqualTo(0L)
+        assertThat(betaResponseMcpListToolsCompletedEvent.itemId()).contains("item_id")
+        assertThat(betaResponseMcpListToolsCompletedEvent.outputIndex()).contains(0L)
+        assertThat(betaResponseMcpListToolsCompletedEvent.sequenceNumber()).contains(0L)
         assertThat(betaResponseMcpListToolsCompletedEvent.agent())
             .contains(
                 BetaResponseMcpListToolsCompletedEvent.Agent.builder()
                     .agentName("agent_name")
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseMcpListToolsCompletedEvent =
-            BetaResponseMcpListToolsCompletedEvent.builder()
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .agent(
-                    BetaResponseMcpListToolsCompletedEvent.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .build()
 
         val roundtrippedBetaResponseMcpListToolsCompletedEvent =
             jsonMapper.readValue(

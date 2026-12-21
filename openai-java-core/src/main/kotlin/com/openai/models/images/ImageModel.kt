@@ -20,11 +20,17 @@ class ImageModel @JsonCreator private constructor(private val value: JsonField<S
 
     companion object {
 
-        @JvmField val GPT_IMAGE_1_5 = of("gpt-image-1.5")
+        @Deprecated(
+            "Announced shutdown date: 2027-02-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
+        @JvmField
+        val GPT_IMAGE_2 = of("gpt-image-2")
 
-        @JvmField val GPT_IMAGE_2 = of("gpt-image-2")
-
-        @JvmField val GPT_IMAGE_2_2026_04_21 = of("gpt-image-2-2026-04-21")
+        @Deprecated(
+            "Announced shutdown date: 2027-02-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
+        @JvmField
+        val GPT_IMAGE_2_2026_04_21 = of("gpt-image-2-2026-04-21")
 
         @JvmField val GPT_IMAGE_2_5_SUNBURST = of("gpt-image-2.5-sunburst")
 
@@ -34,39 +40,29 @@ class ImageModel @JsonCreator private constructor(private val value: JsonField<S
 
         @JvmField val GPT_IMAGE_2_5_FLARE_2026_09_08 = of("gpt-image-2.5-flare-2026-09-08")
 
-        @JvmField val GPT_IMAGE_1 = of("gpt-image-1")
+        @JvmField val GPT_IMAGE_2_6_SUNBURST = of("gpt-image-2.6-sunburst")
 
-        @JvmField val GPT_IMAGE_1_MINI = of("gpt-image-1-mini")
-
-        @JvmField val CHATGPT_IMAGE_LATEST = of("chatgpt-image-latest")
-
-        @Deprecated("This model was retired on May 12, 2026. Use a GPT image model instead.")
-        @JvmField
-        val DALL_E_2 = of("dall-e-2")
-
-        @Deprecated("This model was retired on May 12, 2026. Use a GPT image model instead.")
-        @JvmField
-        val DALL_E_3 = of("dall-e-3")
+        @JvmField val GPT_IMAGE_2_6_FLARE = of("gpt-image-2.6-flare")
 
         @JvmStatic fun of(value: String) = ImageModel(JsonField.of(value))
     }
 
     /** An enum containing [ImageModel]'s known values. */
     enum class Known {
-        GPT_IMAGE_1_5,
+        @Deprecated(
+            "Announced shutdown date: 2027-02-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
         GPT_IMAGE_2,
+        @Deprecated(
+            "Announced shutdown date: 2027-02-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
         GPT_IMAGE_2_2026_04_21,
         GPT_IMAGE_2_5_SUNBURST,
         GPT_IMAGE_2_5_SUNBURST_2026_09_08,
         GPT_IMAGE_2_5_FLARE,
         GPT_IMAGE_2_5_FLARE_2026_09_08,
-        GPT_IMAGE_1,
-        GPT_IMAGE_1_MINI,
-        CHATGPT_IMAGE_LATEST,
-        @Deprecated("This model was retired on May 12, 2026. Use a GPT image model instead.")
-        DALL_E_2,
-        @Deprecated("This model was retired on May 12, 2026. Use a GPT image model instead.")
-        DALL_E_3,
+        GPT_IMAGE_2_6_SUNBURST,
+        GPT_IMAGE_2_6_FLARE,
     }
 
     /**
@@ -79,20 +75,20 @@ class ImageModel @JsonCreator private constructor(private val value: JsonField<S
      * - It was constructed with an arbitrary value using the [of] method.
      */
     enum class Value {
-        GPT_IMAGE_1_5,
+        @Deprecated(
+            "Announced shutdown date: 2027-02-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
         GPT_IMAGE_2,
+        @Deprecated(
+            "Announced shutdown date: 2027-02-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+        )
         GPT_IMAGE_2_2026_04_21,
         GPT_IMAGE_2_5_SUNBURST,
         GPT_IMAGE_2_5_SUNBURST_2026_09_08,
         GPT_IMAGE_2_5_FLARE,
         GPT_IMAGE_2_5_FLARE_2026_09_08,
-        GPT_IMAGE_1,
-        GPT_IMAGE_1_MINI,
-        CHATGPT_IMAGE_LATEST,
-        @Deprecated("This model was retired on May 12, 2026. Use a GPT image model instead.")
-        DALL_E_2,
-        @Deprecated("This model was retired on May 12, 2026. Use a GPT image model instead.")
-        DALL_E_3,
+        GPT_IMAGE_2_6_SUNBURST,
+        GPT_IMAGE_2_6_FLARE,
         /** An enum member indicating that [ImageModel] was instantiated with an unknown value. */
         _UNKNOWN,
     }
@@ -106,18 +102,14 @@ class ImageModel @JsonCreator private constructor(private val value: JsonField<S
      */
     fun value(): Value =
         when (this) {
-            GPT_IMAGE_1_5 -> Value.GPT_IMAGE_1_5
             GPT_IMAGE_2 -> Value.GPT_IMAGE_2
             GPT_IMAGE_2_2026_04_21 -> Value.GPT_IMAGE_2_2026_04_21
             GPT_IMAGE_2_5_SUNBURST -> Value.GPT_IMAGE_2_5_SUNBURST
             GPT_IMAGE_2_5_SUNBURST_2026_09_08 -> Value.GPT_IMAGE_2_5_SUNBURST_2026_09_08
             GPT_IMAGE_2_5_FLARE -> Value.GPT_IMAGE_2_5_FLARE
             GPT_IMAGE_2_5_FLARE_2026_09_08 -> Value.GPT_IMAGE_2_5_FLARE_2026_09_08
-            GPT_IMAGE_1 -> Value.GPT_IMAGE_1
-            GPT_IMAGE_1_MINI -> Value.GPT_IMAGE_1_MINI
-            CHATGPT_IMAGE_LATEST -> Value.CHATGPT_IMAGE_LATEST
-            DALL_E_2 -> Value.DALL_E_2
-            DALL_E_3 -> Value.DALL_E_3
+            GPT_IMAGE_2_6_SUNBURST -> Value.GPT_IMAGE_2_6_SUNBURST
+            GPT_IMAGE_2_6_FLARE -> Value.GPT_IMAGE_2_6_FLARE
             else -> Value._UNKNOWN
         }
 
@@ -131,18 +123,14 @@ class ImageModel @JsonCreator private constructor(private val value: JsonField<S
      */
     fun known(): Known =
         when (this) {
-            GPT_IMAGE_1_5 -> Known.GPT_IMAGE_1_5
             GPT_IMAGE_2 -> Known.GPT_IMAGE_2
             GPT_IMAGE_2_2026_04_21 -> Known.GPT_IMAGE_2_2026_04_21
             GPT_IMAGE_2_5_SUNBURST -> Known.GPT_IMAGE_2_5_SUNBURST
             GPT_IMAGE_2_5_SUNBURST_2026_09_08 -> Known.GPT_IMAGE_2_5_SUNBURST_2026_09_08
             GPT_IMAGE_2_5_FLARE -> Known.GPT_IMAGE_2_5_FLARE
             GPT_IMAGE_2_5_FLARE_2026_09_08 -> Known.GPT_IMAGE_2_5_FLARE_2026_09_08
-            GPT_IMAGE_1 -> Known.GPT_IMAGE_1
-            GPT_IMAGE_1_MINI -> Known.GPT_IMAGE_1_MINI
-            CHATGPT_IMAGE_LATEST -> Known.CHATGPT_IMAGE_LATEST
-            DALL_E_2 -> Known.DALL_E_2
-            DALL_E_3 -> Known.DALL_E_3
+            GPT_IMAGE_2_6_SUNBURST -> Known.GPT_IMAGE_2_6_SUNBURST
+            GPT_IMAGE_2_6_FLARE -> Known.GPT_IMAGE_2_6_FLARE
             else -> throw OpenAIInvalidDataException("Unknown ImageModel: $value")
         }
 

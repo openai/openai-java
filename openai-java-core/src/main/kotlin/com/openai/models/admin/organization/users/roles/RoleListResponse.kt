@@ -9,9 +9,11 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
+import com.openai.core.JsonNull
 import com.openai.core.JsonValue
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -66,14 +68,14 @@ private constructor(
         @JsonProperty("updated_at") @ExcludeMissing updatedAt: JsonField<Long> = JsonMissing.of(),
     ) : this(
         id,
-        assignmentSources,
+        assignmentSources.map { it.toImmutable() },
         createdAt,
         createdBy,
         createdByUserObj,
         description,
         metadata,
         name,
-        permissions,
+        permissions.map { it.toImmutable() },
         predefinedRole,
         resourceType,
         updatedAt,
@@ -81,102 +83,165 @@ private constructor(
     )
 
     /**
-     * Identifier for the role.
+     * Identifier for the role. The schema requires this property. Returns empty if the JSON
+     * property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun id(): String = id.getRequired("id")
+    fun id(): java.util.Optional<String> = id.getOptional("id")
 
     /**
-     * Principals from which the role assignment is inherited, when available.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun assignmentSources(): Optional<List<AssignmentSource>> =
+    fun idOrThrow(): String = id.getRequired("id")
+
+    /**
+     * Principals from which the role assignment is inherited, when available. The schema requires
+     * this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun assignmentSources(): java.util.Optional<List<AssignmentSource>> =
         assignmentSources.getOptional("assignment_sources")
 
     /**
-     * When the role was created.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun createdAt(): Optional<Long> = createdAt.getOptional("created_at")
+    fun assignmentSourcesOrThrow(): List<AssignmentSource> =
+        assignmentSources.getRequired("assignment_sources")
 
     /**
-     * Identifier of the actor who created the role.
+     * When the role was created. The schema requires this property. Returns empty if the JSON
+     * property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun createdBy(): Optional<String> = createdBy.getOptional("created_by")
+    fun createdAt(): java.util.Optional<Long> = createdAt.getOptional("created_at")
 
     /**
-     * User details for the actor that created the role, when available.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun createdByUserObj(): Optional<CreatedByUserObj> =
+    fun createdAtOrThrow(): Long = createdAt.getRequired("created_at")
+
+    /**
+     * Identifier of the actor who created the role. The schema requires this property. Returns
+     * empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun createdBy(): java.util.Optional<String> = createdBy.getOptional("created_by")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun createdByOrThrow(): String = createdBy.getRequired("created_by")
+
+    /**
+     * User details for the actor that created the role, when available. The schema requires this
+     * property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun createdByUserObj(): java.util.Optional<CreatedByUserObj> =
         createdByUserObj.getOptional("created_by_user_obj")
 
     /**
-     * Description of the role.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun description(): Optional<String> = description.getOptional("description")
+    fun createdByUserObjOrThrow(): CreatedByUserObj =
+        createdByUserObj.getRequired("created_by_user_obj")
 
     /**
-     * Arbitrary metadata stored on the role.
+     * Description of the role. The schema requires this property. Returns empty if the JSON
+     * property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun metadata(): Optional<Metadata> = metadata.getOptional("metadata")
+    fun description(): java.util.Optional<String> = description.getOptional("description")
 
     /**
-     * Name of the role.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun name(): String = name.getRequired("name")
+    fun descriptionOrThrow(): String = description.getRequired("description")
 
     /**
-     * Permissions associated with the role.
+     * Arbitrary metadata stored on the role. The schema requires this property. Returns empty if
+     * the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun permissions(): List<String> = permissions.getRequired("permissions")
+    fun metadata(): java.util.Optional<Metadata> = metadata.getOptional("metadata")
 
     /**
-     * Whether the role is predefined by OpenAI.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun predefinedRole(): Boolean = predefinedRole.getRequired("predefined_role")
+    fun metadataOrThrow(): Metadata = metadata.getRequired("metadata")
 
     /**
-     * Resource type the role applies to.
+     * Name of the role. The schema requires this property. Returns empty if the JSON property is
+     * missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun resourceType(): String = resourceType.getRequired("resource_type")
+    fun name(): java.util.Optional<String> = name.getOptional("name")
 
     /**
-     * When the role was last updated.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun updatedAt(): Optional<Long> = updatedAt.getOptional("updated_at")
+    fun nameOrThrow(): String = name.getRequired("name")
+
+    /**
+     * Permissions associated with the role. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun permissions(): java.util.Optional<List<String>> = permissions.getOptional("permissions")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun permissionsOrThrow(): List<String> = permissions.getRequired("permissions")
+
+    /**
+     * Whether the role is predefined by OpenAI. The schema requires this property. Returns empty if
+     * the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun predefinedRole(): java.util.Optional<Boolean> =
+        predefinedRole.getOptional("predefined_role")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun predefinedRoleOrThrow(): Boolean = predefinedRole.getRequired("predefined_role")
+
+    /**
+     * Resource type the role applies to. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun resourceType(): java.util.Optional<String> = resourceType.getOptional("resource_type")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun resourceTypeOrThrow(): String = resourceType.getRequired("resource_type")
+
+    /**
+     * When the role was last updated. The schema requires this property. Returns empty if the JSON
+     * property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun updatedAt(): java.util.Optional<Long> = updatedAt.getOptional("updated_at")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun updatedAtOrThrow(): Long = updatedAt.getRequired("updated_at")
 
     /**
      * Returns the raw JSON value of [id].
@@ -279,10 +344,38 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "id" to this.id,
+            "assignment_sources" to this.assignmentSources,
+            "created_at" to this.createdAt,
+            "created_by" to this.createdBy,
+            "created_by_user_obj" to this.createdByUserObj,
+            "description" to this.description,
+            "metadata" to this.metadata,
+            "name" to this.name,
+            "permissions" to this.permissions,
+            "predefined_role" to this.predefinedRole,
+            "resource_type" to this.resourceType,
+            "updated_at" to this.updatedAt,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -294,17 +387,10 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
-         * .assignmentSources()
-         * .createdAt()
-         * .createdBy()
-         * .createdByUserObj()
-         * .description()
-         * .metadata()
          * .name()
          * .permissions()
          * .predefinedRole()
          * .resourceType()
-         * .updatedAt()
          * ```
          */
         @JvmStatic fun builder() = Builder()
@@ -315,16 +401,16 @@ private constructor(
 
         private var id: JsonField<String>? = null
         private var assignmentSources: JsonField<MutableList<AssignmentSource>>? = null
-        private var createdAt: JsonField<Long>? = null
-        private var createdBy: JsonField<String>? = null
-        private var createdByUserObj: JsonField<CreatedByUserObj>? = null
-        private var description: JsonField<String>? = null
-        private var metadata: JsonField<Metadata>? = null
+        private var createdAt: JsonField<Long>? = JsonNull.of()
+        private var createdBy: JsonField<String>? = JsonNull.of()
+        private var createdByUserObj: JsonField<CreatedByUserObj>? = JsonNull.of()
+        private var description: JsonField<String>? = JsonNull.of()
+        private var metadata: JsonField<Metadata>? = JsonNull.of()
         private var name: JsonField<String>? = null
         private var permissions: JsonField<MutableList<String>>? = null
         private var predefinedRole: JsonField<Boolean>? = null
         private var resourceType: JsonField<String>? = null
-        private var updatedAt: JsonField<Long>? = null
+        private var updatedAt: JsonField<Long>? = JsonNull.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -584,17 +670,10 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
-         * .assignmentSources()
-         * .createdAt()
-         * .createdBy()
-         * .createdByUserObj()
-         * .description()
-         * .metadata()
          * .name()
          * .permissions()
          * .predefinedRole()
          * .resourceType()
-         * .updatedAt()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -602,7 +681,9 @@ private constructor(
         fun build(): RoleListResponse =
             RoleListResponse(
                 checkRequired("id", id),
-                checkRequired("assignmentSources", assignmentSources).map { it.toImmutable() },
+                checkRequired("assignmentSources", assignmentSources ?: JsonNull.of()).map {
+                    it.toImmutable()
+                },
                 checkRequired("createdAt", createdAt),
                 checkRequired("createdBy", createdBy),
                 checkRequired("createdByUserObj", createdByUserObj),
@@ -632,17 +713,17 @@ private constructor(
             return@apply
         }
 
-        id()
+        idOrThrow()
         assignmentSources().ifPresent { it.forEach { it.validate() } }
         createdAt()
         createdBy()
         createdByUserObj().ifPresent { it.validate() }
         description()
         metadata().ifPresent { it.validate() }
-        name()
-        permissions()
-        predefinedRole()
-        resourceType()
+        nameOrThrow()
+        permissionsOrThrow()
+        predefinedRoleOrThrow()
+        resourceTypeOrThrow()
         updatedAt()
         validated = true
     }
@@ -694,16 +775,31 @@ private constructor(
         ) : this(principalId, principalType, mutableMapOf())
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun principalId(): String = principalId.getRequired("principal_id")
+        fun principalId(): java.util.Optional<String> = principalId.getOptional("principal_id")
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun principalType(): String = principalType.getRequired("principal_type")
+        fun principalIdOrThrow(): String = principalId.getRequired("principal_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun principalType(): java.util.Optional<String> =
+            principalType.getOptional("principal_type")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun principalTypeOrThrow(): String = principalType.getRequired("principal_type")
 
         /**
          * Returns the raw JSON value of [principalId].
@@ -729,10 +825,28 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "principal_id" to this.principalId,
+                "principal_type" to this.principalType,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -846,8 +960,8 @@ private constructor(
                 return@apply
             }
 
-            principalId()
-            principalType()
+            principalIdOrThrow()
+            principalTypeOrThrow()
             validated = true
         }
 
@@ -899,9 +1013,22 @@ private constructor(
         private val additionalProperties: Map<String, JsonValue>
     ) {
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> = collectAllProperties(additionalProperties)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -1008,9 +1135,22 @@ private constructor(
         private val additionalProperties: Map<String, JsonValue>
     ) {
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> = collectAllProperties(additionalProperties)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 

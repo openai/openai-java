@@ -32,7 +32,7 @@ internal class CredentialUpdateParamsTest {
             )
             .metadata(
                 CredentialUpdateParams.Metadata.builder()
-                    .putAdditionalProperty("foo", JsonValue.from("string"))
+                    .putAdditionalProperty("environment", JsonValue.from("staging"))
                     .build()
             )
             .build()
@@ -77,7 +77,7 @@ internal class CredentialUpdateParamsTest {
                 )
                 .metadata(
                     CredentialUpdateParams.Metadata.builder()
-                        .putAdditionalProperty("foo", JsonValue.from("string"))
+                        .putAdditionalProperty("environment", JsonValue.from("staging"))
                         .build()
                 )
                 .build()
@@ -107,7 +107,7 @@ internal class CredentialUpdateParamsTest {
         assertThat(body.metadata())
             .contains(
                 CredentialUpdateParams.Metadata.builder()
-                    .putAdditionalProperty("foo", JsonValue.from("string"))
+                    .putAdditionalProperty("environment", JsonValue.from("staging"))
                     .build()
             )
     }

@@ -87,6 +87,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -223,6 +226,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -313,6 +319,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -406,6 +415,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -503,6 +515,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -605,6 +620,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -706,6 +724,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -806,6 +827,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -906,6 +930,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -1004,6 +1031,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -1074,7 +1104,7 @@ internal class ResponsesServerEventTest {
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
                                 .build()
                         )
-                        .model(ChatModel.GPT_6_ASTRA)
+                        .model(ChatModel.GPT_6_3_ASTRA)
                         .addOutput(
                             ResponseOutputMessage.builder()
                                 .id("id")
@@ -1135,6 +1165,17 @@ internal class ResponsesServerEventTest {
                         .background(true)
                         .completedAt(0.0)
                         .conversation(Response.Conversation.builder().id("id").build())
+                        .image(
+                            Response.Image.builder()
+                                .contextCompression(Response.Image.ContextCompression.ENABLED)
+                                .build()
+                        )
+                        .addInputTransformation(
+                            Response.InputTransformation.builder()
+                                .id("id")
+                                .reason(Response.InputTransformation.Reason.ORGANIZATION_MISMATCH)
+                                .build()
+                        )
                         .maxOutputTokens(0L)
                         .maxToolCalls(0L)
                         .moderation(
@@ -1233,6 +1274,17 @@ internal class ResponsesServerEventTest {
                             Reasoning.builder()
                                 .context(Reasoning.Context.AUTO)
                                 .effort(ReasoningEffort.NONE)
+                                .experimental(
+                                    Reasoning.Experimental.builder()
+                                        .persistent(
+                                            Reasoning.Experimental.Persistent.builder()
+                                                .deadline(
+                                                    Reasoning.Experimental.Persistent.Deadline._24H
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+                                )
                                 .generateSummary(Reasoning.GenerateSummary.AUTO)
                                 .mode(Reasoning.Mode.STANDARD)
                                 .summary(Reasoning.Summary.AUTO)
@@ -1247,6 +1299,41 @@ internal class ResponsesServerEventTest {
                                 .verbosity(ResponseTextConfig.Verbosity.LOW)
                                 .build()
                         )
+                        .toolUsage(
+                            Response.ToolUsage.builder()
+                                .imageGen(
+                                    Response.ToolUsage.ImageGen.builder()
+                                        .inputTokens(0L)
+                                        .inputTokensDetails(
+                                            Response.ToolUsage.ImageGen.InputTokensDetails.builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokens(0L)
+                                        .totalTokens(0L)
+                                        .cachedTokens(0L)
+                                        .cachedTokensDetails(
+                                            Response.ToolUsage.ImageGen.CachedTokensDetails
+                                                .builder()
+                                                .cachedImageTokens(0L)
+                                                .cachedTextTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokensDetails(
+                                            Response.ToolUsage.ImageGen.OutputTokensDetails
+                                                .builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .build()
+                                )
+                                .webSearch(
+                                    Response.ToolUsage.WebSearch.builder().numRequests(0L).build()
+                                )
+                                .build()
+                        )
                         .topLogprobs(0L)
                         .truncation(Response.Truncation.AUTO)
                         .usage(
@@ -1256,6 +1343,13 @@ internal class ResponsesServerEventTest {
                                     ResponseUsage.InputTokensDetails.builder()
                                         .cacheWriteTokens(0L)
                                         .cachedTokens(0L)
+                                        .cacheWriteTokensDetails(
+                                            ResponseUsage.InputTokensDetails.CacheWriteTokensDetails
+                                                .builder()
+                                                .ttl12hTokens(0L)
+                                                .ttl30mTokens(0L)
+                                                .build()
+                                        )
                                         .build()
                                 )
                                 .outputTokens(0L)
@@ -1337,6 +1431,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -1388,7 +1485,7 @@ internal class ResponsesServerEventTest {
                                     .putAdditionalProperty("foo", JsonValue.from("string"))
                                     .build()
                             )
-                            .model(ChatModel.GPT_6_ASTRA)
+                            .model(ChatModel.GPT_6_3_ASTRA)
                             .addOutput(
                                 ResponseOutputMessage.builder()
                                     .id("id")
@@ -1450,6 +1547,19 @@ internal class ResponsesServerEventTest {
                             .background(true)
                             .completedAt(0.0)
                             .conversation(Response.Conversation.builder().id("id").build())
+                            .image(
+                                Response.Image.builder()
+                                    .contextCompression(Response.Image.ContextCompression.ENABLED)
+                                    .build()
+                            )
+                            .addInputTransformation(
+                                Response.InputTransformation.builder()
+                                    .id("id")
+                                    .reason(
+                                        Response.InputTransformation.Reason.ORGANIZATION_MISMATCH
+                                    )
+                                    .build()
+                            )
                             .maxOutputTokens(0L)
                             .maxToolCalls(0L)
                             .moderation(
@@ -1557,6 +1667,18 @@ internal class ResponsesServerEventTest {
                                 Reasoning.builder()
                                     .context(Reasoning.Context.AUTO)
                                     .effort(ReasoningEffort.NONE)
+                                    .experimental(
+                                        Reasoning.Experimental.builder()
+                                            .persistent(
+                                                Reasoning.Experimental.Persistent.builder()
+                                                    .deadline(
+                                                        Reasoning.Experimental.Persistent.Deadline
+                                                            ._24H
+                                                    )
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
                                     .generateSummary(Reasoning.GenerateSummary.AUTO)
                                     .mode(Reasoning.Mode.STANDARD)
                                     .summary(Reasoning.Summary.AUTO)
@@ -1571,6 +1693,44 @@ internal class ResponsesServerEventTest {
                                     .verbosity(ResponseTextConfig.Verbosity.LOW)
                                     .build()
                             )
+                            .toolUsage(
+                                Response.ToolUsage.builder()
+                                    .imageGen(
+                                        Response.ToolUsage.ImageGen.builder()
+                                            .inputTokens(0L)
+                                            .inputTokensDetails(
+                                                Response.ToolUsage.ImageGen.InputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokens(0L)
+                                            .totalTokens(0L)
+                                            .cachedTokens(0L)
+                                            .cachedTokensDetails(
+                                                Response.ToolUsage.ImageGen.CachedTokensDetails
+                                                    .builder()
+                                                    .cachedImageTokens(0L)
+                                                    .cachedTextTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokensDetails(
+                                                Response.ToolUsage.ImageGen.OutputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
+                                    .webSearch(
+                                        Response.ToolUsage.WebSearch.builder()
+                                            .numRequests(0L)
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .topLogprobs(0L)
                             .truncation(Response.Truncation.AUTO)
                             .usage(
@@ -1580,6 +1740,14 @@ internal class ResponsesServerEventTest {
                                         ResponseUsage.InputTokensDetails.builder()
                                             .cacheWriteTokens(0L)
                                             .cachedTokens(0L)
+                                            .cacheWriteTokensDetails(
+                                                ResponseUsage.InputTokensDetails
+                                                    .CacheWriteTokensDetails
+                                                    .builder()
+                                                    .ttl12hTokens(0L)
+                                                    .ttl30mTokens(0L)
+                                                    .build()
+                                            )
                                             .build()
                                     )
                                     .outputTokens(0L)
@@ -1709,6 +1877,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -1860,6 +2031,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -1957,7 +2131,7 @@ internal class ResponsesServerEventTest {
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
                                 .build()
                         )
-                        .model(ChatModel.GPT_6_ASTRA)
+                        .model(ChatModel.GPT_6_3_ASTRA)
                         .addOutput(
                             ResponseOutputMessage.builder()
                                 .id("id")
@@ -2018,6 +2192,17 @@ internal class ResponsesServerEventTest {
                         .background(true)
                         .completedAt(0.0)
                         .conversation(Response.Conversation.builder().id("id").build())
+                        .image(
+                            Response.Image.builder()
+                                .contextCompression(Response.Image.ContextCompression.ENABLED)
+                                .build()
+                        )
+                        .addInputTransformation(
+                            Response.InputTransformation.builder()
+                                .id("id")
+                                .reason(Response.InputTransformation.Reason.ORGANIZATION_MISMATCH)
+                                .build()
+                        )
                         .maxOutputTokens(0L)
                         .maxToolCalls(0L)
                         .moderation(
@@ -2116,6 +2301,17 @@ internal class ResponsesServerEventTest {
                             Reasoning.builder()
                                 .context(Reasoning.Context.AUTO)
                                 .effort(ReasoningEffort.NONE)
+                                .experimental(
+                                    Reasoning.Experimental.builder()
+                                        .persistent(
+                                            Reasoning.Experimental.Persistent.builder()
+                                                .deadline(
+                                                    Reasoning.Experimental.Persistent.Deadline._24H
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+                                )
                                 .generateSummary(Reasoning.GenerateSummary.AUTO)
                                 .mode(Reasoning.Mode.STANDARD)
                                 .summary(Reasoning.Summary.AUTO)
@@ -2130,6 +2326,41 @@ internal class ResponsesServerEventTest {
                                 .verbosity(ResponseTextConfig.Verbosity.LOW)
                                 .build()
                         )
+                        .toolUsage(
+                            Response.ToolUsage.builder()
+                                .imageGen(
+                                    Response.ToolUsage.ImageGen.builder()
+                                        .inputTokens(0L)
+                                        .inputTokensDetails(
+                                            Response.ToolUsage.ImageGen.InputTokensDetails.builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokens(0L)
+                                        .totalTokens(0L)
+                                        .cachedTokens(0L)
+                                        .cachedTokensDetails(
+                                            Response.ToolUsage.ImageGen.CachedTokensDetails
+                                                .builder()
+                                                .cachedImageTokens(0L)
+                                                .cachedTextTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokensDetails(
+                                            Response.ToolUsage.ImageGen.OutputTokensDetails
+                                                .builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .build()
+                                )
+                                .webSearch(
+                                    Response.ToolUsage.WebSearch.builder().numRequests(0L).build()
+                                )
+                                .build()
+                        )
                         .topLogprobs(0L)
                         .truncation(Response.Truncation.AUTO)
                         .usage(
@@ -2139,6 +2370,13 @@ internal class ResponsesServerEventTest {
                                     ResponseUsage.InputTokensDetails.builder()
                                         .cacheWriteTokens(0L)
                                         .cachedTokens(0L)
+                                        .cacheWriteTokensDetails(
+                                            ResponseUsage.InputTokensDetails.CacheWriteTokensDetails
+                                                .builder()
+                                                .ttl12hTokens(0L)
+                                                .ttl30mTokens(0L)
+                                                .build()
+                                        )
                                         .build()
                                 )
                                 .outputTokens(0L)
@@ -2220,6 +2458,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -2271,7 +2512,7 @@ internal class ResponsesServerEventTest {
                                     .putAdditionalProperty("foo", JsonValue.from("string"))
                                     .build()
                             )
-                            .model(ChatModel.GPT_6_ASTRA)
+                            .model(ChatModel.GPT_6_3_ASTRA)
                             .addOutput(
                                 ResponseOutputMessage.builder()
                                     .id("id")
@@ -2333,6 +2574,19 @@ internal class ResponsesServerEventTest {
                             .background(true)
                             .completedAt(0.0)
                             .conversation(Response.Conversation.builder().id("id").build())
+                            .image(
+                                Response.Image.builder()
+                                    .contextCompression(Response.Image.ContextCompression.ENABLED)
+                                    .build()
+                            )
+                            .addInputTransformation(
+                                Response.InputTransformation.builder()
+                                    .id("id")
+                                    .reason(
+                                        Response.InputTransformation.Reason.ORGANIZATION_MISMATCH
+                                    )
+                                    .build()
+                            )
                             .maxOutputTokens(0L)
                             .maxToolCalls(0L)
                             .moderation(
@@ -2440,6 +2694,18 @@ internal class ResponsesServerEventTest {
                                 Reasoning.builder()
                                     .context(Reasoning.Context.AUTO)
                                     .effort(ReasoningEffort.NONE)
+                                    .experimental(
+                                        Reasoning.Experimental.builder()
+                                            .persistent(
+                                                Reasoning.Experimental.Persistent.builder()
+                                                    .deadline(
+                                                        Reasoning.Experimental.Persistent.Deadline
+                                                            ._24H
+                                                    )
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
                                     .generateSummary(Reasoning.GenerateSummary.AUTO)
                                     .mode(Reasoning.Mode.STANDARD)
                                     .summary(Reasoning.Summary.AUTO)
@@ -2454,6 +2720,44 @@ internal class ResponsesServerEventTest {
                                     .verbosity(ResponseTextConfig.Verbosity.LOW)
                                     .build()
                             )
+                            .toolUsage(
+                                Response.ToolUsage.builder()
+                                    .imageGen(
+                                        Response.ToolUsage.ImageGen.builder()
+                                            .inputTokens(0L)
+                                            .inputTokensDetails(
+                                                Response.ToolUsage.ImageGen.InputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokens(0L)
+                                            .totalTokens(0L)
+                                            .cachedTokens(0L)
+                                            .cachedTokensDetails(
+                                                Response.ToolUsage.ImageGen.CachedTokensDetails
+                                                    .builder()
+                                                    .cachedImageTokens(0L)
+                                                    .cachedTextTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokensDetails(
+                                                Response.ToolUsage.ImageGen.OutputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
+                                    .webSearch(
+                                        Response.ToolUsage.WebSearch.builder()
+                                            .numRequests(0L)
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .topLogprobs(0L)
                             .truncation(Response.Truncation.AUTO)
                             .usage(
@@ -2463,6 +2767,14 @@ internal class ResponsesServerEventTest {
                                         ResponseUsage.InputTokensDetails.builder()
                                             .cacheWriteTokens(0L)
                                             .cachedTokens(0L)
+                                            .cacheWriteTokensDetails(
+                                                ResponseUsage.InputTokensDetails
+                                                    .CacheWriteTokensDetails
+                                                    .builder()
+                                                    .ttl12hTokens(0L)
+                                                    .ttl30mTokens(0L)
+                                                    .build()
+                                            )
                                             .build()
                                     )
                                     .outputTokens(0L)
@@ -2565,6 +2877,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -2665,6 +2980,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -2763,6 +3081,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -2864,6 +3185,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -2966,6 +3290,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -3066,6 +3393,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -3167,6 +3497,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -3268,6 +3601,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -3376,6 +3712,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -3492,6 +3831,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -3571,7 +3913,7 @@ internal class ResponsesServerEventTest {
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
                                 .build()
                         )
-                        .model(ChatModel.GPT_6_ASTRA)
+                        .model(ChatModel.GPT_6_3_ASTRA)
                         .addOutput(
                             ResponseOutputMessage.builder()
                                 .id("id")
@@ -3632,6 +3974,17 @@ internal class ResponsesServerEventTest {
                         .background(true)
                         .completedAt(0.0)
                         .conversation(Response.Conversation.builder().id("id").build())
+                        .image(
+                            Response.Image.builder()
+                                .contextCompression(Response.Image.ContextCompression.ENABLED)
+                                .build()
+                        )
+                        .addInputTransformation(
+                            Response.InputTransformation.builder()
+                                .id("id")
+                                .reason(Response.InputTransformation.Reason.ORGANIZATION_MISMATCH)
+                                .build()
+                        )
                         .maxOutputTokens(0L)
                         .maxToolCalls(0L)
                         .moderation(
@@ -3730,6 +4083,17 @@ internal class ResponsesServerEventTest {
                             Reasoning.builder()
                                 .context(Reasoning.Context.AUTO)
                                 .effort(ReasoningEffort.NONE)
+                                .experimental(
+                                    Reasoning.Experimental.builder()
+                                        .persistent(
+                                            Reasoning.Experimental.Persistent.builder()
+                                                .deadline(
+                                                    Reasoning.Experimental.Persistent.Deadline._24H
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+                                )
                                 .generateSummary(Reasoning.GenerateSummary.AUTO)
                                 .mode(Reasoning.Mode.STANDARD)
                                 .summary(Reasoning.Summary.AUTO)
@@ -3744,6 +4108,41 @@ internal class ResponsesServerEventTest {
                                 .verbosity(ResponseTextConfig.Verbosity.LOW)
                                 .build()
                         )
+                        .toolUsage(
+                            Response.ToolUsage.builder()
+                                .imageGen(
+                                    Response.ToolUsage.ImageGen.builder()
+                                        .inputTokens(0L)
+                                        .inputTokensDetails(
+                                            Response.ToolUsage.ImageGen.InputTokensDetails.builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokens(0L)
+                                        .totalTokens(0L)
+                                        .cachedTokens(0L)
+                                        .cachedTokensDetails(
+                                            Response.ToolUsage.ImageGen.CachedTokensDetails
+                                                .builder()
+                                                .cachedImageTokens(0L)
+                                                .cachedTextTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokensDetails(
+                                            Response.ToolUsage.ImageGen.OutputTokensDetails
+                                                .builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .build()
+                                )
+                                .webSearch(
+                                    Response.ToolUsage.WebSearch.builder().numRequests(0L).build()
+                                )
+                                .build()
+                        )
                         .topLogprobs(0L)
                         .truncation(Response.Truncation.AUTO)
                         .usage(
@@ -3753,6 +4152,13 @@ internal class ResponsesServerEventTest {
                                     ResponseUsage.InputTokensDetails.builder()
                                         .cacheWriteTokens(0L)
                                         .cachedTokens(0L)
+                                        .cacheWriteTokensDetails(
+                                            ResponseUsage.InputTokensDetails.CacheWriteTokensDetails
+                                                .builder()
+                                                .ttl12hTokens(0L)
+                                                .ttl30mTokens(0L)
+                                                .build()
+                                        )
                                         .build()
                                 )
                                 .outputTokens(0L)
@@ -3834,6 +4240,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -3885,7 +4294,7 @@ internal class ResponsesServerEventTest {
                                     .putAdditionalProperty("foo", JsonValue.from("string"))
                                     .build()
                             )
-                            .model(ChatModel.GPT_6_ASTRA)
+                            .model(ChatModel.GPT_6_3_ASTRA)
                             .addOutput(
                                 ResponseOutputMessage.builder()
                                     .id("id")
@@ -3947,6 +4356,19 @@ internal class ResponsesServerEventTest {
                             .background(true)
                             .completedAt(0.0)
                             .conversation(Response.Conversation.builder().id("id").build())
+                            .image(
+                                Response.Image.builder()
+                                    .contextCompression(Response.Image.ContextCompression.ENABLED)
+                                    .build()
+                            )
+                            .addInputTransformation(
+                                Response.InputTransformation.builder()
+                                    .id("id")
+                                    .reason(
+                                        Response.InputTransformation.Reason.ORGANIZATION_MISMATCH
+                                    )
+                                    .build()
+                            )
                             .maxOutputTokens(0L)
                             .maxToolCalls(0L)
                             .moderation(
@@ -4054,6 +4476,18 @@ internal class ResponsesServerEventTest {
                                 Reasoning.builder()
                                     .context(Reasoning.Context.AUTO)
                                     .effort(ReasoningEffort.NONE)
+                                    .experimental(
+                                        Reasoning.Experimental.builder()
+                                            .persistent(
+                                                Reasoning.Experimental.Persistent.builder()
+                                                    .deadline(
+                                                        Reasoning.Experimental.Persistent.Deadline
+                                                            ._24H
+                                                    )
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
                                     .generateSummary(Reasoning.GenerateSummary.AUTO)
                                     .mode(Reasoning.Mode.STANDARD)
                                     .summary(Reasoning.Summary.AUTO)
@@ -4068,6 +4502,44 @@ internal class ResponsesServerEventTest {
                                     .verbosity(ResponseTextConfig.Verbosity.LOW)
                                     .build()
                             )
+                            .toolUsage(
+                                Response.ToolUsage.builder()
+                                    .imageGen(
+                                        Response.ToolUsage.ImageGen.builder()
+                                            .inputTokens(0L)
+                                            .inputTokensDetails(
+                                                Response.ToolUsage.ImageGen.InputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokens(0L)
+                                            .totalTokens(0L)
+                                            .cachedTokens(0L)
+                                            .cachedTokensDetails(
+                                                Response.ToolUsage.ImageGen.CachedTokensDetails
+                                                    .builder()
+                                                    .cachedImageTokens(0L)
+                                                    .cachedTextTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokensDetails(
+                                                Response.ToolUsage.ImageGen.OutputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
+                                    .webSearch(
+                                        Response.ToolUsage.WebSearch.builder()
+                                            .numRequests(0L)
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .topLogprobs(0L)
                             .truncation(Response.Truncation.AUTO)
                             .usage(
@@ -4077,6 +4549,14 @@ internal class ResponsesServerEventTest {
                                         ResponseUsage.InputTokensDetails.builder()
                                             .cacheWriteTokens(0L)
                                             .cachedTokens(0L)
+                                            .cacheWriteTokensDetails(
+                                                ResponseUsage.InputTokensDetails
+                                                    .CacheWriteTokensDetails
+                                                    .builder()
+                                                    .ttl12hTokens(0L)
+                                                    .ttl30mTokens(0L)
+                                                    .build()
+                                            )
                                             .build()
                                     )
                                     .outputTokens(0L)
@@ -4151,7 +4631,7 @@ internal class ResponsesServerEventTest {
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
                                 .build()
                         )
-                        .model(ChatModel.GPT_6_ASTRA)
+                        .model(ChatModel.GPT_6_3_ASTRA)
                         .addOutput(
                             ResponseOutputMessage.builder()
                                 .id("id")
@@ -4212,6 +4692,17 @@ internal class ResponsesServerEventTest {
                         .background(true)
                         .completedAt(0.0)
                         .conversation(Response.Conversation.builder().id("id").build())
+                        .image(
+                            Response.Image.builder()
+                                .contextCompression(Response.Image.ContextCompression.ENABLED)
+                                .build()
+                        )
+                        .addInputTransformation(
+                            Response.InputTransformation.builder()
+                                .id("id")
+                                .reason(Response.InputTransformation.Reason.ORGANIZATION_MISMATCH)
+                                .build()
+                        )
                         .maxOutputTokens(0L)
                         .maxToolCalls(0L)
                         .moderation(
@@ -4310,6 +4801,17 @@ internal class ResponsesServerEventTest {
                             Reasoning.builder()
                                 .context(Reasoning.Context.AUTO)
                                 .effort(ReasoningEffort.NONE)
+                                .experimental(
+                                    Reasoning.Experimental.builder()
+                                        .persistent(
+                                            Reasoning.Experimental.Persistent.builder()
+                                                .deadline(
+                                                    Reasoning.Experimental.Persistent.Deadline._24H
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+                                )
                                 .generateSummary(Reasoning.GenerateSummary.AUTO)
                                 .mode(Reasoning.Mode.STANDARD)
                                 .summary(Reasoning.Summary.AUTO)
@@ -4324,6 +4826,41 @@ internal class ResponsesServerEventTest {
                                 .verbosity(ResponseTextConfig.Verbosity.LOW)
                                 .build()
                         )
+                        .toolUsage(
+                            Response.ToolUsage.builder()
+                                .imageGen(
+                                    Response.ToolUsage.ImageGen.builder()
+                                        .inputTokens(0L)
+                                        .inputTokensDetails(
+                                            Response.ToolUsage.ImageGen.InputTokensDetails.builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokens(0L)
+                                        .totalTokens(0L)
+                                        .cachedTokens(0L)
+                                        .cachedTokensDetails(
+                                            Response.ToolUsage.ImageGen.CachedTokensDetails
+                                                .builder()
+                                                .cachedImageTokens(0L)
+                                                .cachedTextTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokensDetails(
+                                            Response.ToolUsage.ImageGen.OutputTokensDetails
+                                                .builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .build()
+                                )
+                                .webSearch(
+                                    Response.ToolUsage.WebSearch.builder().numRequests(0L).build()
+                                )
+                                .build()
+                        )
                         .topLogprobs(0L)
                         .truncation(Response.Truncation.AUTO)
                         .usage(
@@ -4333,6 +4870,13 @@ internal class ResponsesServerEventTest {
                                     ResponseUsage.InputTokensDetails.builder()
                                         .cacheWriteTokens(0L)
                                         .cachedTokens(0L)
+                                        .cacheWriteTokensDetails(
+                                            ResponseUsage.InputTokensDetails.CacheWriteTokensDetails
+                                                .builder()
+                                                .ttl12hTokens(0L)
+                                                .ttl30mTokens(0L)
+                                                .build()
+                                        )
                                         .build()
                                 )
                                 .outputTokens(0L)
@@ -4414,6 +4958,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -4465,7 +5012,7 @@ internal class ResponsesServerEventTest {
                                     .putAdditionalProperty("foo", JsonValue.from("string"))
                                     .build()
                             )
-                            .model(ChatModel.GPT_6_ASTRA)
+                            .model(ChatModel.GPT_6_3_ASTRA)
                             .addOutput(
                                 ResponseOutputMessage.builder()
                                     .id("id")
@@ -4527,6 +5074,19 @@ internal class ResponsesServerEventTest {
                             .background(true)
                             .completedAt(0.0)
                             .conversation(Response.Conversation.builder().id("id").build())
+                            .image(
+                                Response.Image.builder()
+                                    .contextCompression(Response.Image.ContextCompression.ENABLED)
+                                    .build()
+                            )
+                            .addInputTransformation(
+                                Response.InputTransformation.builder()
+                                    .id("id")
+                                    .reason(
+                                        Response.InputTransformation.Reason.ORGANIZATION_MISMATCH
+                                    )
+                                    .build()
+                            )
                             .maxOutputTokens(0L)
                             .maxToolCalls(0L)
                             .moderation(
@@ -4634,6 +5194,18 @@ internal class ResponsesServerEventTest {
                                 Reasoning.builder()
                                     .context(Reasoning.Context.AUTO)
                                     .effort(ReasoningEffort.NONE)
+                                    .experimental(
+                                        Reasoning.Experimental.builder()
+                                            .persistent(
+                                                Reasoning.Experimental.Persistent.builder()
+                                                    .deadline(
+                                                        Reasoning.Experimental.Persistent.Deadline
+                                                            ._24H
+                                                    )
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
                                     .generateSummary(Reasoning.GenerateSummary.AUTO)
                                     .mode(Reasoning.Mode.STANDARD)
                                     .summary(Reasoning.Summary.AUTO)
@@ -4648,6 +5220,44 @@ internal class ResponsesServerEventTest {
                                     .verbosity(ResponseTextConfig.Verbosity.LOW)
                                     .build()
                             )
+                            .toolUsage(
+                                Response.ToolUsage.builder()
+                                    .imageGen(
+                                        Response.ToolUsage.ImageGen.builder()
+                                            .inputTokens(0L)
+                                            .inputTokensDetails(
+                                                Response.ToolUsage.ImageGen.InputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokens(0L)
+                                            .totalTokens(0L)
+                                            .cachedTokens(0L)
+                                            .cachedTokensDetails(
+                                                Response.ToolUsage.ImageGen.CachedTokensDetails
+                                                    .builder()
+                                                    .cachedImageTokens(0L)
+                                                    .cachedTextTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokensDetails(
+                                                Response.ToolUsage.ImageGen.OutputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
+                                    .webSearch(
+                                        Response.ToolUsage.WebSearch.builder()
+                                            .numRequests(0L)
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .topLogprobs(0L)
                             .truncation(Response.Truncation.AUTO)
                             .usage(
@@ -4657,6 +5267,14 @@ internal class ResponsesServerEventTest {
                                         ResponseUsage.InputTokensDetails.builder()
                                             .cacheWriteTokens(0L)
                                             .cachedTokens(0L)
+                                            .cacheWriteTokensDetails(
+                                                ResponseUsage.InputTokensDetails
+                                                    .CacheWriteTokensDetails
+                                                    .builder()
+                                                    .ttl12hTokens(0L)
+                                                    .ttl30mTokens(0L)
+                                                    .build()
+                                            )
                                             .build()
                                     )
                                     .outputTokens(0L)
@@ -4731,7 +5349,7 @@ internal class ResponsesServerEventTest {
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
                                 .build()
                         )
-                        .model(ChatModel.GPT_6_ASTRA)
+                        .model(ChatModel.GPT_6_3_ASTRA)
                         .addOutput(
                             ResponseOutputMessage.builder()
                                 .id("id")
@@ -4792,6 +5410,17 @@ internal class ResponsesServerEventTest {
                         .background(true)
                         .completedAt(0.0)
                         .conversation(Response.Conversation.builder().id("id").build())
+                        .image(
+                            Response.Image.builder()
+                                .contextCompression(Response.Image.ContextCompression.ENABLED)
+                                .build()
+                        )
+                        .addInputTransformation(
+                            Response.InputTransformation.builder()
+                                .id("id")
+                                .reason(Response.InputTransformation.Reason.ORGANIZATION_MISMATCH)
+                                .build()
+                        )
                         .maxOutputTokens(0L)
                         .maxToolCalls(0L)
                         .moderation(
@@ -4890,6 +5519,17 @@ internal class ResponsesServerEventTest {
                             Reasoning.builder()
                                 .context(Reasoning.Context.AUTO)
                                 .effort(ReasoningEffort.NONE)
+                                .experimental(
+                                    Reasoning.Experimental.builder()
+                                        .persistent(
+                                            Reasoning.Experimental.Persistent.builder()
+                                                .deadline(
+                                                    Reasoning.Experimental.Persistent.Deadline._24H
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+                                )
                                 .generateSummary(Reasoning.GenerateSummary.AUTO)
                                 .mode(Reasoning.Mode.STANDARD)
                                 .summary(Reasoning.Summary.AUTO)
@@ -4904,6 +5544,41 @@ internal class ResponsesServerEventTest {
                                 .verbosity(ResponseTextConfig.Verbosity.LOW)
                                 .build()
                         )
+                        .toolUsage(
+                            Response.ToolUsage.builder()
+                                .imageGen(
+                                    Response.ToolUsage.ImageGen.builder()
+                                        .inputTokens(0L)
+                                        .inputTokensDetails(
+                                            Response.ToolUsage.ImageGen.InputTokensDetails.builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokens(0L)
+                                        .totalTokens(0L)
+                                        .cachedTokens(0L)
+                                        .cachedTokensDetails(
+                                            Response.ToolUsage.ImageGen.CachedTokensDetails
+                                                .builder()
+                                                .cachedImageTokens(0L)
+                                                .cachedTextTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokensDetails(
+                                            Response.ToolUsage.ImageGen.OutputTokensDetails
+                                                .builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .build()
+                                )
+                                .webSearch(
+                                    Response.ToolUsage.WebSearch.builder().numRequests(0L).build()
+                                )
+                                .build()
+                        )
                         .topLogprobs(0L)
                         .truncation(Response.Truncation.AUTO)
                         .usage(
@@ -4913,6 +5588,13 @@ internal class ResponsesServerEventTest {
                                     ResponseUsage.InputTokensDetails.builder()
                                         .cacheWriteTokens(0L)
                                         .cachedTokens(0L)
+                                        .cacheWriteTokensDetails(
+                                            ResponseUsage.InputTokensDetails.CacheWriteTokensDetails
+                                                .builder()
+                                                .ttl12hTokens(0L)
+                                                .ttl30mTokens(0L)
+                                                .build()
+                                        )
                                         .build()
                                 )
                                 .outputTokens(0L)
@@ -4994,6 +5676,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -5045,7 +5730,7 @@ internal class ResponsesServerEventTest {
                                     .putAdditionalProperty("foo", JsonValue.from("string"))
                                     .build()
                             )
-                            .model(ChatModel.GPT_6_ASTRA)
+                            .model(ChatModel.GPT_6_3_ASTRA)
                             .addOutput(
                                 ResponseOutputMessage.builder()
                                     .id("id")
@@ -5107,6 +5792,19 @@ internal class ResponsesServerEventTest {
                             .background(true)
                             .completedAt(0.0)
                             .conversation(Response.Conversation.builder().id("id").build())
+                            .image(
+                                Response.Image.builder()
+                                    .contextCompression(Response.Image.ContextCompression.ENABLED)
+                                    .build()
+                            )
+                            .addInputTransformation(
+                                Response.InputTransformation.builder()
+                                    .id("id")
+                                    .reason(
+                                        Response.InputTransformation.Reason.ORGANIZATION_MISMATCH
+                                    )
+                                    .build()
+                            )
                             .maxOutputTokens(0L)
                             .maxToolCalls(0L)
                             .moderation(
@@ -5214,6 +5912,18 @@ internal class ResponsesServerEventTest {
                                 Reasoning.builder()
                                     .context(Reasoning.Context.AUTO)
                                     .effort(ReasoningEffort.NONE)
+                                    .experimental(
+                                        Reasoning.Experimental.builder()
+                                            .persistent(
+                                                Reasoning.Experimental.Persistent.builder()
+                                                    .deadline(
+                                                        Reasoning.Experimental.Persistent.Deadline
+                                                            ._24H
+                                                    )
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
                                     .generateSummary(Reasoning.GenerateSummary.AUTO)
                                     .mode(Reasoning.Mode.STANDARD)
                                     .summary(Reasoning.Summary.AUTO)
@@ -5228,6 +5938,44 @@ internal class ResponsesServerEventTest {
                                     .verbosity(ResponseTextConfig.Verbosity.LOW)
                                     .build()
                             )
+                            .toolUsage(
+                                Response.ToolUsage.builder()
+                                    .imageGen(
+                                        Response.ToolUsage.ImageGen.builder()
+                                            .inputTokens(0L)
+                                            .inputTokensDetails(
+                                                Response.ToolUsage.ImageGen.InputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokens(0L)
+                                            .totalTokens(0L)
+                                            .cachedTokens(0L)
+                                            .cachedTokensDetails(
+                                                Response.ToolUsage.ImageGen.CachedTokensDetails
+                                                    .builder()
+                                                    .cachedImageTokens(0L)
+                                                    .cachedTextTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokensDetails(
+                                                Response.ToolUsage.ImageGen.OutputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
+                                    .webSearch(
+                                        Response.ToolUsage.WebSearch.builder()
+                                            .numRequests(0L)
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .topLogprobs(0L)
                             .truncation(Response.Truncation.AUTO)
                             .usage(
@@ -5237,6 +5985,14 @@ internal class ResponsesServerEventTest {
                                         ResponseUsage.InputTokensDetails.builder()
                                             .cacheWriteTokens(0L)
                                             .cachedTokens(0L)
+                                            .cacheWriteTokensDetails(
+                                                ResponseUsage.InputTokensDetails
+                                                    .CacheWriteTokensDetails
+                                                    .builder()
+                                                    .ttl12hTokens(0L)
+                                                    .ttl30mTokens(0L)
+                                                    .build()
+                                            )
                                             .build()
                                     )
                                     .outputTokens(0L)
@@ -5370,6 +6126,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -5531,6 +6290,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -5665,6 +6427,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -5772,6 +6537,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -5877,6 +6645,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -5981,6 +6752,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -6083,6 +6857,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -6185,6 +6962,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -6285,6 +7065,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -6385,6 +7168,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -6498,6 +7284,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -6623,6 +7412,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -6735,6 +7527,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -6833,6 +7628,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -6931,6 +7729,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -7031,6 +7832,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -7131,6 +7935,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -7231,6 +8038,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -7337,6 +8147,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -7442,6 +8255,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -7542,6 +8358,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -7641,6 +8460,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -7738,6 +8560,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -7836,6 +8661,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -7934,6 +8762,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -8032,6 +8863,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -8130,6 +8964,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -8239,6 +9076,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -8318,7 +9158,7 @@ internal class ResponsesServerEventTest {
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
                                 .build()
                         )
-                        .model(ChatModel.GPT_6_ASTRA)
+                        .model(ChatModel.GPT_6_3_ASTRA)
                         .addOutput(
                             ResponseOutputMessage.builder()
                                 .id("id")
@@ -8379,6 +9219,17 @@ internal class ResponsesServerEventTest {
                         .background(true)
                         .completedAt(0.0)
                         .conversation(Response.Conversation.builder().id("id").build())
+                        .image(
+                            Response.Image.builder()
+                                .contextCompression(Response.Image.ContextCompression.ENABLED)
+                                .build()
+                        )
+                        .addInputTransformation(
+                            Response.InputTransformation.builder()
+                                .id("id")
+                                .reason(Response.InputTransformation.Reason.ORGANIZATION_MISMATCH)
+                                .build()
+                        )
                         .maxOutputTokens(0L)
                         .maxToolCalls(0L)
                         .moderation(
@@ -8477,6 +9328,17 @@ internal class ResponsesServerEventTest {
                             Reasoning.builder()
                                 .context(Reasoning.Context.AUTO)
                                 .effort(ReasoningEffort.NONE)
+                                .experimental(
+                                    Reasoning.Experimental.builder()
+                                        .persistent(
+                                            Reasoning.Experimental.Persistent.builder()
+                                                .deadline(
+                                                    Reasoning.Experimental.Persistent.Deadline._24H
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+                                )
                                 .generateSummary(Reasoning.GenerateSummary.AUTO)
                                 .mode(Reasoning.Mode.STANDARD)
                                 .summary(Reasoning.Summary.AUTO)
@@ -8491,6 +9353,41 @@ internal class ResponsesServerEventTest {
                                 .verbosity(ResponseTextConfig.Verbosity.LOW)
                                 .build()
                         )
+                        .toolUsage(
+                            Response.ToolUsage.builder()
+                                .imageGen(
+                                    Response.ToolUsage.ImageGen.builder()
+                                        .inputTokens(0L)
+                                        .inputTokensDetails(
+                                            Response.ToolUsage.ImageGen.InputTokensDetails.builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokens(0L)
+                                        .totalTokens(0L)
+                                        .cachedTokens(0L)
+                                        .cachedTokensDetails(
+                                            Response.ToolUsage.ImageGen.CachedTokensDetails
+                                                .builder()
+                                                .cachedImageTokens(0L)
+                                                .cachedTextTokens(0L)
+                                                .build()
+                                        )
+                                        .outputTokensDetails(
+                                            Response.ToolUsage.ImageGen.OutputTokensDetails
+                                                .builder()
+                                                .imageTokens(0L)
+                                                .textTokens(0L)
+                                                .build()
+                                        )
+                                        .build()
+                                )
+                                .webSearch(
+                                    Response.ToolUsage.WebSearch.builder().numRequests(0L).build()
+                                )
+                                .build()
+                        )
                         .topLogprobs(0L)
                         .truncation(Response.Truncation.AUTO)
                         .usage(
@@ -8500,6 +9397,13 @@ internal class ResponsesServerEventTest {
                                     ResponseUsage.InputTokensDetails.builder()
                                         .cacheWriteTokens(0L)
                                         .cachedTokens(0L)
+                                        .cacheWriteTokensDetails(
+                                            ResponseUsage.InputTokensDetails.CacheWriteTokensDetails
+                                                .builder()
+                                                .ttl12hTokens(0L)
+                                                .ttl30mTokens(0L)
+                                                .build()
+                                        )
                                         .build()
                                 )
                                 .outputTokens(0L)
@@ -8581,6 +9485,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -8632,7 +9539,7 @@ internal class ResponsesServerEventTest {
                                     .putAdditionalProperty("foo", JsonValue.from("string"))
                                     .build()
                             )
-                            .model(ChatModel.GPT_6_ASTRA)
+                            .model(ChatModel.GPT_6_3_ASTRA)
                             .addOutput(
                                 ResponseOutputMessage.builder()
                                     .id("id")
@@ -8694,6 +9601,19 @@ internal class ResponsesServerEventTest {
                             .background(true)
                             .completedAt(0.0)
                             .conversation(Response.Conversation.builder().id("id").build())
+                            .image(
+                                Response.Image.builder()
+                                    .contextCompression(Response.Image.ContextCompression.ENABLED)
+                                    .build()
+                            )
+                            .addInputTransformation(
+                                Response.InputTransformation.builder()
+                                    .id("id")
+                                    .reason(
+                                        Response.InputTransformation.Reason.ORGANIZATION_MISMATCH
+                                    )
+                                    .build()
+                            )
                             .maxOutputTokens(0L)
                             .maxToolCalls(0L)
                             .moderation(
@@ -8801,6 +9721,18 @@ internal class ResponsesServerEventTest {
                                 Reasoning.builder()
                                     .context(Reasoning.Context.AUTO)
                                     .effort(ReasoningEffort.NONE)
+                                    .experimental(
+                                        Reasoning.Experimental.builder()
+                                            .persistent(
+                                                Reasoning.Experimental.Persistent.builder()
+                                                    .deadline(
+                                                        Reasoning.Experimental.Persistent.Deadline
+                                                            ._24H
+                                                    )
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
                                     .generateSummary(Reasoning.GenerateSummary.AUTO)
                                     .mode(Reasoning.Mode.STANDARD)
                                     .summary(Reasoning.Summary.AUTO)
@@ -8815,6 +9747,44 @@ internal class ResponsesServerEventTest {
                                     .verbosity(ResponseTextConfig.Verbosity.LOW)
                                     .build()
                             )
+                            .toolUsage(
+                                Response.ToolUsage.builder()
+                                    .imageGen(
+                                        Response.ToolUsage.ImageGen.builder()
+                                            .inputTokens(0L)
+                                            .inputTokensDetails(
+                                                Response.ToolUsage.ImageGen.InputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokens(0L)
+                                            .totalTokens(0L)
+                                            .cachedTokens(0L)
+                                            .cachedTokensDetails(
+                                                Response.ToolUsage.ImageGen.CachedTokensDetails
+                                                    .builder()
+                                                    .cachedImageTokens(0L)
+                                                    .cachedTextTokens(0L)
+                                                    .build()
+                                            )
+                                            .outputTokensDetails(
+                                                Response.ToolUsage.ImageGen.OutputTokensDetails
+                                                    .builder()
+                                                    .imageTokens(0L)
+                                                    .textTokens(0L)
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
+                                    .webSearch(
+                                        Response.ToolUsage.WebSearch.builder()
+                                            .numRequests(0L)
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .topLogprobs(0L)
                             .truncation(Response.Truncation.AUTO)
                             .usage(
@@ -8824,6 +9794,14 @@ internal class ResponsesServerEventTest {
                                         ResponseUsage.InputTokensDetails.builder()
                                             .cacheWriteTokens(0L)
                                             .cachedTokens(0L)
+                                            .cacheWriteTokensDetails(
+                                                ResponseUsage.InputTokensDetails
+                                                    .CacheWriteTokensDetails
+                                                    .builder()
+                                                    .ttl12hTokens(0L)
+                                                    .ttl30mTokens(0L)
+                                                    .build()
+                                            )
                                             .build()
                                     )
                                     .outputTokens(0L)
@@ -8929,6 +9907,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -9029,6 +10010,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -9063,6 +10047,12 @@ internal class ResponsesServerEventTest {
                         .message("message")
                         .param("param")
                         .type("type")
+                        .details(
+                            ResponsesServerEvent.ResponseWsError.Error.Details.builder()
+                                .bufferId("buffer_id")
+                                .expiresAt(0L)
+                                .build()
+                        )
                         .headers(
                             ResponsesServerEvent.ResponseWsError.Error.Headers.builder()
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
@@ -9156,6 +10146,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -9170,6 +10163,12 @@ internal class ResponsesServerEventTest {
                             .message("message")
                             .param("param")
                             .type("type")
+                            .details(
+                                ResponsesServerEvent.ResponseWsError.Error.Details.builder()
+                                    .bufferId("buffer_id")
+                                    .expiresAt(0L)
+                                    .build()
+                            )
                             .headers(
                                 ResponsesServerEvent.ResponseWsError.Error.Headers.builder()
                                     .putAdditionalProperty("foo", JsonValue.from("string"))
@@ -9222,6 +10221,12 @@ internal class ResponsesServerEventTest {
                             .message("message")
                             .param("param")
                             .type("type")
+                            .details(
+                                ResponsesServerEvent.ResponseWsError.Error.Details.builder()
+                                    .bufferId("buffer_id")
+                                    .expiresAt(0L)
+                                    .build()
+                            )
                             .headers(
                                 ResponsesServerEvent.ResponseWsError.Error.Headers.builder()
                                     .putAdditionalProperty("foo", JsonValue.from("string"))
@@ -9371,6 +10376,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).contains(responseSteerAccepted)
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -9542,6 +10550,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).contains(responseSteerPending)
         assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -9727,6 +10738,9 @@ internal class ResponsesServerEventTest {
         assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
         assertThat(responsesServerEvent.responseSteerPending()).isEmpty
         assertThat(responsesServerEvent.responseSteerFailed()).contains(responseSteerFailed)
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
     }
 
     @Test
@@ -9806,6 +10820,500 @@ internal class ResponsesServerEventTest {
                 )
             for (event in listOf(deserialized, wrapped)) {
                 assertThat(event.isResponseSteerFailed()).isTrue()
+                assertThat(mapper.readTree(mapper.writeValueAsString(event))).isEqualTo(node)
+                when (value) {
+                    null,
+                    "null" -> assertThat(event.streamId()).isEmpty
+                    "\"route\"" -> assertThat(event.streamId()).contains("route")
+                    else -> {
+                        assertThrows<OpenAIInvalidDataException> { event.streamId() }
+                        assertThrows<OpenAIInvalidDataException> { event.validate() }
+                        assertThat(event.isValid()).isFalse()
+                        continue
+                    }
+                }
+                assertThat(event.isValid()).isEqualTo(originalIsValid)
+                if (originalIsValid) {
+                    assertThat(event.validate()).isSameAs(event)
+                    assertThat(event.validate()).isSameAs(event)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun ofContentPartBufferCreated() {
+        val contentPartBufferCreated =
+            ResponseContentPartBufferCreatedEvent.builder()
+                .bufferId("x")
+                .content(
+                    ResponseContentPartBufferAudio.builder()
+                        .format(
+                            ResponseInputAudioFormat.EncodedAudioFormatParam.builder()
+                                .type(
+                                    ResponseInputAudioFormat.EncodedAudioFormatParam.Type.AUDIO_WAV
+                                )
+                                .build()
+                        )
+                        .build()
+                )
+                .expiresAt(0L)
+                .streamId("stream_id")
+                .build()
+
+        val responsesServerEvent =
+            ResponsesServerEvent.ofContentPartBufferCreated(contentPartBufferCreated)
+
+        assertThat(responsesServerEvent.responseAudioDelta()).isEmpty
+        assertThat(responsesServerEvent.responseAudioDone()).isEmpty
+        assertThat(responsesServerEvent.responseAudioTranscriptDelta()).isEmpty
+        assertThat(responsesServerEvent.responseAudioTranscriptDone()).isEmpty
+        assertThat(responsesServerEvent.responseCodeInterpreterCallCodeDelta()).isEmpty
+        assertThat(responsesServerEvent.responseCodeInterpreterCallCodeDone()).isEmpty
+        assertThat(responsesServerEvent.responseCodeInterpreterCallCompleted()).isEmpty
+        assertThat(responsesServerEvent.responseCodeInterpreterCallInProgress()).isEmpty
+        assertThat(responsesServerEvent.responseCodeInterpreterCallInterpreting()).isEmpty
+        assertThat(responsesServerEvent.responseCompactionCompacting()).isEmpty
+        assertThat(responsesServerEvent.responseCompleted()).isEmpty
+        assertThat(responsesServerEvent.responseContentPartAdded()).isEmpty
+        assertThat(responsesServerEvent.responseContentPartDone()).isEmpty
+        assertThat(responsesServerEvent.responseCreated()).isEmpty
+        assertThat(responsesServerEvent.responseFileSearchCallCompleted()).isEmpty
+        assertThat(responsesServerEvent.responseFileSearchCallInProgress()).isEmpty
+        assertThat(responsesServerEvent.responseFileSearchCallSearching()).isEmpty
+        assertThat(responsesServerEvent.responseFunctionCallArgumentsDelta()).isEmpty
+        assertThat(responsesServerEvent.responseFunctionCallArgumentsDone()).isEmpty
+        assertThat(responsesServerEvent.responseShellCallCommandAdded()).isEmpty
+        assertThat(responsesServerEvent.responseShellCallCommandDelta()).isEmpty
+        assertThat(responsesServerEvent.responseShellCallCommandDone()).isEmpty
+        assertThat(responsesServerEvent.responseShellCallOutputContentDelta()).isEmpty
+        assertThat(responsesServerEvent.responseShellCallOutputContentDone()).isEmpty
+        assertThat(responsesServerEvent.responseInProgress()).isEmpty
+        assertThat(responsesServerEvent.responseFailed()).isEmpty
+        assertThat(responsesServerEvent.responseIncomplete()).isEmpty
+        assertThat(responsesServerEvent.responseOutputItemAdded()).isEmpty
+        assertThat(responsesServerEvent.responseOutputItemDone()).isEmpty
+        assertThat(responsesServerEvent.responseReasoningSummaryPartAdded()).isEmpty
+        assertThat(responsesServerEvent.responseReasoningSummaryPartDone()).isEmpty
+        assertThat(responsesServerEvent.responseReasoningSummaryTextDelta()).isEmpty
+        assertThat(responsesServerEvent.responseReasoningSummaryTextDone()).isEmpty
+        assertThat(responsesServerEvent.responseReasoningTextDelta()).isEmpty
+        assertThat(responsesServerEvent.responseReasoningTextDone()).isEmpty
+        assertThat(responsesServerEvent.responseRefusalDelta()).isEmpty
+        assertThat(responsesServerEvent.responseRefusalDone()).isEmpty
+        assertThat(responsesServerEvent.responseOutputTextDelta()).isEmpty
+        assertThat(responsesServerEvent.responseOutputTextDone()).isEmpty
+        assertThat(responsesServerEvent.responseWebSearchCallCompleted()).isEmpty
+        assertThat(responsesServerEvent.responseWebSearchCallInProgress()).isEmpty
+        assertThat(responsesServerEvent.responseWebSearchCallSearching()).isEmpty
+        assertThat(responsesServerEvent.responseImageGenerationCallCompleted()).isEmpty
+        assertThat(responsesServerEvent.responseImageGenerationCallGenerating()).isEmpty
+        assertThat(responsesServerEvent.responseImageGenerationCallInProgress()).isEmpty
+        assertThat(responsesServerEvent.responseImageGenerationCallPartialImage()).isEmpty
+        assertThat(responsesServerEvent.responseMcpCallArgumentsDelta()).isEmpty
+        assertThat(responsesServerEvent.responseMcpCallArgumentsDone()).isEmpty
+        assertThat(responsesServerEvent.responseMcpCallCompleted()).isEmpty
+        assertThat(responsesServerEvent.responseMcpCallFailed()).isEmpty
+        assertThat(responsesServerEvent.responseMcpCallInProgress()).isEmpty
+        assertThat(responsesServerEvent.responseMcpListToolsCompleted()).isEmpty
+        assertThat(responsesServerEvent.responseMcpListToolsFailed()).isEmpty
+        assertThat(responsesServerEvent.responseMcpListToolsInProgress()).isEmpty
+        assertThat(responsesServerEvent.responseOutputTextAnnotationAdded()).isEmpty
+        assertThat(responsesServerEvent.responseQueued()).isEmpty
+        assertThat(responsesServerEvent.responseCustomToolCallInputDelta()).isEmpty
+        assertThat(responsesServerEvent.responseCustomToolCallInputDone()).isEmpty
+        assertThat(responsesServerEvent.error()).isEmpty
+        assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
+        assertThat(responsesServerEvent.responseSteerPending()).isEmpty
+        assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated())
+            .contains(contentPartBufferCreated)
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
+    }
+
+    @Test
+    fun ofContentPartBufferCreatedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val responsesServerEvent =
+            ResponsesServerEvent.ofContentPartBufferCreated(
+                ResponseContentPartBufferCreatedEvent.builder()
+                    .bufferId("x")
+                    .content(
+                        ResponseContentPartBufferAudio.builder()
+                            .format(
+                                ResponseInputAudioFormat.EncodedAudioFormatParam.builder()
+                                    .type(
+                                        ResponseInputAudioFormat.EncodedAudioFormatParam.Type
+                                            .AUDIO_WAV
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .expiresAt(0L)
+                    .streamId("stream_id")
+                    .build()
+            )
+
+        val roundtrippedResponsesServerEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(responsesServerEvent),
+                jacksonTypeRef<ResponsesServerEvent>(),
+            )
+
+        assertThat(roundtrippedResponsesServerEvent).isEqualTo(responsesServerEvent)
+    }
+
+    @Test
+    fun ofContentPartBufferCreatedStreamIdMetadata() {
+        val mapper = jsonMapper()
+        val original =
+            ResponsesServerEvent.ofContentPartBufferCreated(
+                ResponseContentPartBufferCreatedEvent.builder()
+                    .bufferId("x")
+                    .content(
+                        ResponseContentPartBufferAudio.builder()
+                            .format(
+                                ResponseInputAudioFormat.EncodedAudioFormatParam.builder()
+                                    .type(
+                                        ResponseInputAudioFormat.EncodedAudioFormatParam.Type
+                                            .AUDIO_WAV
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .expiresAt(0L)
+                    .streamId("stream_id")
+                    .build()
+            )
+        val originalIsValid = original.isValid()
+        val seed = mapper.readTree(mapper.writeValueAsString(original))
+        for (value in listOf(null, "null", "\"route\"", "42", "[]", "{}")) {
+            val node = seed.deepCopy<com.fasterxml.jackson.databind.node.ObjectNode>()
+            node.put("x_castiron_unknown", "preserved")
+            if (value == null) {
+                node.remove("stream_id")
+            } else {
+                node.set<com.fasterxml.jackson.databind.JsonNode>(
+                    "stream_id",
+                    mapper.readTree(value),
+                )
+            }
+            val json = mapper.writeValueAsString(node)
+            val deserialized = mapper.readValue(json, jacksonTypeRef<ResponsesServerEvent>())
+            val wrapped =
+                ResponsesServerEvent.ofContentPartBufferCreated(
+                    mapper.readValue(json, original.asContentPartBufferCreated().javaClass)
+                )
+            for (event in listOf(deserialized, wrapped)) {
+                assertThat(event.isContentPartBufferCreated()).isTrue()
+                assertThat(mapper.readTree(mapper.writeValueAsString(event))).isEqualTo(node)
+                when (value) {
+                    null,
+                    "null" -> assertThat(event.streamId()).isEmpty
+                    "\"route\"" -> assertThat(event.streamId()).contains("route")
+                    else -> {
+                        assertThrows<OpenAIInvalidDataException> { event.streamId() }
+                        assertThrows<OpenAIInvalidDataException> { event.validate() }
+                        assertThat(event.isValid()).isFalse()
+                        continue
+                    }
+                }
+                assertThat(event.isValid()).isEqualTo(originalIsValid)
+                if (originalIsValid) {
+                    assertThat(event.validate()).isSameAs(event)
+                    assertThat(event.validate()).isSameAs(event)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun ofContentPartBufferAppended() {
+        val contentPartBufferAppended =
+            ResponseContentPartBufferAppendedEvent.builder()
+                .bufferId("x")
+                .expiresAt(0L)
+                .streamId("stream_id")
+                .build()
+
+        val responsesServerEvent =
+            ResponsesServerEvent.ofContentPartBufferAppended(contentPartBufferAppended)
+
+        assertThat(responsesServerEvent.responseAudioDelta()).isEmpty
+        assertThat(responsesServerEvent.responseAudioDone()).isEmpty
+        assertThat(responsesServerEvent.responseAudioTranscriptDelta()).isEmpty
+        assertThat(responsesServerEvent.responseAudioTranscriptDone()).isEmpty
+        assertThat(responsesServerEvent.responseCodeInterpreterCallCodeDelta()).isEmpty
+        assertThat(responsesServerEvent.responseCodeInterpreterCallCodeDone()).isEmpty
+        assertThat(responsesServerEvent.responseCodeInterpreterCallCompleted()).isEmpty
+        assertThat(responsesServerEvent.responseCodeInterpreterCallInProgress()).isEmpty
+        assertThat(responsesServerEvent.responseCodeInterpreterCallInterpreting()).isEmpty
+        assertThat(responsesServerEvent.responseCompactionCompacting()).isEmpty
+        assertThat(responsesServerEvent.responseCompleted()).isEmpty
+        assertThat(responsesServerEvent.responseContentPartAdded()).isEmpty
+        assertThat(responsesServerEvent.responseContentPartDone()).isEmpty
+        assertThat(responsesServerEvent.responseCreated()).isEmpty
+        assertThat(responsesServerEvent.responseFileSearchCallCompleted()).isEmpty
+        assertThat(responsesServerEvent.responseFileSearchCallInProgress()).isEmpty
+        assertThat(responsesServerEvent.responseFileSearchCallSearching()).isEmpty
+        assertThat(responsesServerEvent.responseFunctionCallArgumentsDelta()).isEmpty
+        assertThat(responsesServerEvent.responseFunctionCallArgumentsDone()).isEmpty
+        assertThat(responsesServerEvent.responseShellCallCommandAdded()).isEmpty
+        assertThat(responsesServerEvent.responseShellCallCommandDelta()).isEmpty
+        assertThat(responsesServerEvent.responseShellCallCommandDone()).isEmpty
+        assertThat(responsesServerEvent.responseShellCallOutputContentDelta()).isEmpty
+        assertThat(responsesServerEvent.responseShellCallOutputContentDone()).isEmpty
+        assertThat(responsesServerEvent.responseInProgress()).isEmpty
+        assertThat(responsesServerEvent.responseFailed()).isEmpty
+        assertThat(responsesServerEvent.responseIncomplete()).isEmpty
+        assertThat(responsesServerEvent.responseOutputItemAdded()).isEmpty
+        assertThat(responsesServerEvent.responseOutputItemDone()).isEmpty
+        assertThat(responsesServerEvent.responseReasoningSummaryPartAdded()).isEmpty
+        assertThat(responsesServerEvent.responseReasoningSummaryPartDone()).isEmpty
+        assertThat(responsesServerEvent.responseReasoningSummaryTextDelta()).isEmpty
+        assertThat(responsesServerEvent.responseReasoningSummaryTextDone()).isEmpty
+        assertThat(responsesServerEvent.responseReasoningTextDelta()).isEmpty
+        assertThat(responsesServerEvent.responseReasoningTextDone()).isEmpty
+        assertThat(responsesServerEvent.responseRefusalDelta()).isEmpty
+        assertThat(responsesServerEvent.responseRefusalDone()).isEmpty
+        assertThat(responsesServerEvent.responseOutputTextDelta()).isEmpty
+        assertThat(responsesServerEvent.responseOutputTextDone()).isEmpty
+        assertThat(responsesServerEvent.responseWebSearchCallCompleted()).isEmpty
+        assertThat(responsesServerEvent.responseWebSearchCallInProgress()).isEmpty
+        assertThat(responsesServerEvent.responseWebSearchCallSearching()).isEmpty
+        assertThat(responsesServerEvent.responseImageGenerationCallCompleted()).isEmpty
+        assertThat(responsesServerEvent.responseImageGenerationCallGenerating()).isEmpty
+        assertThat(responsesServerEvent.responseImageGenerationCallInProgress()).isEmpty
+        assertThat(responsesServerEvent.responseImageGenerationCallPartialImage()).isEmpty
+        assertThat(responsesServerEvent.responseMcpCallArgumentsDelta()).isEmpty
+        assertThat(responsesServerEvent.responseMcpCallArgumentsDone()).isEmpty
+        assertThat(responsesServerEvent.responseMcpCallCompleted()).isEmpty
+        assertThat(responsesServerEvent.responseMcpCallFailed()).isEmpty
+        assertThat(responsesServerEvent.responseMcpCallInProgress()).isEmpty
+        assertThat(responsesServerEvent.responseMcpListToolsCompleted()).isEmpty
+        assertThat(responsesServerEvent.responseMcpListToolsFailed()).isEmpty
+        assertThat(responsesServerEvent.responseMcpListToolsInProgress()).isEmpty
+        assertThat(responsesServerEvent.responseOutputTextAnnotationAdded()).isEmpty
+        assertThat(responsesServerEvent.responseQueued()).isEmpty
+        assertThat(responsesServerEvent.responseCustomToolCallInputDelta()).isEmpty
+        assertThat(responsesServerEvent.responseCustomToolCallInputDone()).isEmpty
+        assertThat(responsesServerEvent.error()).isEmpty
+        assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
+        assertThat(responsesServerEvent.responseSteerPending()).isEmpty
+        assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended())
+            .contains(contentPartBufferAppended)
+        assertThat(responsesServerEvent.contentPartBufferDeleted()).isEmpty
+    }
+
+    @Test
+    fun ofContentPartBufferAppendedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val responsesServerEvent =
+            ResponsesServerEvent.ofContentPartBufferAppended(
+                ResponseContentPartBufferAppendedEvent.builder()
+                    .bufferId("x")
+                    .expiresAt(0L)
+                    .streamId("stream_id")
+                    .build()
+            )
+
+        val roundtrippedResponsesServerEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(responsesServerEvent),
+                jacksonTypeRef<ResponsesServerEvent>(),
+            )
+
+        assertThat(roundtrippedResponsesServerEvent).isEqualTo(responsesServerEvent)
+    }
+
+    @Test
+    fun ofContentPartBufferAppendedStreamIdMetadata() {
+        val mapper = jsonMapper()
+        val original =
+            ResponsesServerEvent.ofContentPartBufferAppended(
+                ResponseContentPartBufferAppendedEvent.builder()
+                    .bufferId("x")
+                    .expiresAt(0L)
+                    .streamId("stream_id")
+                    .build()
+            )
+        val originalIsValid = original.isValid()
+        val seed = mapper.readTree(mapper.writeValueAsString(original))
+        for (value in listOf(null, "null", "\"route\"", "42", "[]", "{}")) {
+            val node = seed.deepCopy<com.fasterxml.jackson.databind.node.ObjectNode>()
+            node.put("x_castiron_unknown", "preserved")
+            if (value == null) {
+                node.remove("stream_id")
+            } else {
+                node.set<com.fasterxml.jackson.databind.JsonNode>(
+                    "stream_id",
+                    mapper.readTree(value),
+                )
+            }
+            val json = mapper.writeValueAsString(node)
+            val deserialized = mapper.readValue(json, jacksonTypeRef<ResponsesServerEvent>())
+            val wrapped =
+                ResponsesServerEvent.ofContentPartBufferAppended(
+                    mapper.readValue(json, original.asContentPartBufferAppended().javaClass)
+                )
+            for (event in listOf(deserialized, wrapped)) {
+                assertThat(event.isContentPartBufferAppended()).isTrue()
+                assertThat(mapper.readTree(mapper.writeValueAsString(event))).isEqualTo(node)
+                when (value) {
+                    null,
+                    "null" -> assertThat(event.streamId()).isEmpty
+                    "\"route\"" -> assertThat(event.streamId()).contains("route")
+                    else -> {
+                        assertThrows<OpenAIInvalidDataException> { event.streamId() }
+                        assertThrows<OpenAIInvalidDataException> { event.validate() }
+                        assertThat(event.isValid()).isFalse()
+                        continue
+                    }
+                }
+                assertThat(event.isValid()).isEqualTo(originalIsValid)
+                if (originalIsValid) {
+                    assertThat(event.validate()).isSameAs(event)
+                    assertThat(event.validate()).isSameAs(event)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun ofContentPartBufferDeleted() {
+        val contentPartBufferDeleted =
+            ResponseContentPartBufferDeletedEvent.builder()
+                .bufferId("x")
+                .streamId("stream_id")
+                .build()
+
+        val responsesServerEvent =
+            ResponsesServerEvent.ofContentPartBufferDeleted(contentPartBufferDeleted)
+
+        assertThat(responsesServerEvent.responseAudioDelta()).isEmpty
+        assertThat(responsesServerEvent.responseAudioDone()).isEmpty
+        assertThat(responsesServerEvent.responseAudioTranscriptDelta()).isEmpty
+        assertThat(responsesServerEvent.responseAudioTranscriptDone()).isEmpty
+        assertThat(responsesServerEvent.responseCodeInterpreterCallCodeDelta()).isEmpty
+        assertThat(responsesServerEvent.responseCodeInterpreterCallCodeDone()).isEmpty
+        assertThat(responsesServerEvent.responseCodeInterpreterCallCompleted()).isEmpty
+        assertThat(responsesServerEvent.responseCodeInterpreterCallInProgress()).isEmpty
+        assertThat(responsesServerEvent.responseCodeInterpreterCallInterpreting()).isEmpty
+        assertThat(responsesServerEvent.responseCompactionCompacting()).isEmpty
+        assertThat(responsesServerEvent.responseCompleted()).isEmpty
+        assertThat(responsesServerEvent.responseContentPartAdded()).isEmpty
+        assertThat(responsesServerEvent.responseContentPartDone()).isEmpty
+        assertThat(responsesServerEvent.responseCreated()).isEmpty
+        assertThat(responsesServerEvent.responseFileSearchCallCompleted()).isEmpty
+        assertThat(responsesServerEvent.responseFileSearchCallInProgress()).isEmpty
+        assertThat(responsesServerEvent.responseFileSearchCallSearching()).isEmpty
+        assertThat(responsesServerEvent.responseFunctionCallArgumentsDelta()).isEmpty
+        assertThat(responsesServerEvent.responseFunctionCallArgumentsDone()).isEmpty
+        assertThat(responsesServerEvent.responseShellCallCommandAdded()).isEmpty
+        assertThat(responsesServerEvent.responseShellCallCommandDelta()).isEmpty
+        assertThat(responsesServerEvent.responseShellCallCommandDone()).isEmpty
+        assertThat(responsesServerEvent.responseShellCallOutputContentDelta()).isEmpty
+        assertThat(responsesServerEvent.responseShellCallOutputContentDone()).isEmpty
+        assertThat(responsesServerEvent.responseInProgress()).isEmpty
+        assertThat(responsesServerEvent.responseFailed()).isEmpty
+        assertThat(responsesServerEvent.responseIncomplete()).isEmpty
+        assertThat(responsesServerEvent.responseOutputItemAdded()).isEmpty
+        assertThat(responsesServerEvent.responseOutputItemDone()).isEmpty
+        assertThat(responsesServerEvent.responseReasoningSummaryPartAdded()).isEmpty
+        assertThat(responsesServerEvent.responseReasoningSummaryPartDone()).isEmpty
+        assertThat(responsesServerEvent.responseReasoningSummaryTextDelta()).isEmpty
+        assertThat(responsesServerEvent.responseReasoningSummaryTextDone()).isEmpty
+        assertThat(responsesServerEvent.responseReasoningTextDelta()).isEmpty
+        assertThat(responsesServerEvent.responseReasoningTextDone()).isEmpty
+        assertThat(responsesServerEvent.responseRefusalDelta()).isEmpty
+        assertThat(responsesServerEvent.responseRefusalDone()).isEmpty
+        assertThat(responsesServerEvent.responseOutputTextDelta()).isEmpty
+        assertThat(responsesServerEvent.responseOutputTextDone()).isEmpty
+        assertThat(responsesServerEvent.responseWebSearchCallCompleted()).isEmpty
+        assertThat(responsesServerEvent.responseWebSearchCallInProgress()).isEmpty
+        assertThat(responsesServerEvent.responseWebSearchCallSearching()).isEmpty
+        assertThat(responsesServerEvent.responseImageGenerationCallCompleted()).isEmpty
+        assertThat(responsesServerEvent.responseImageGenerationCallGenerating()).isEmpty
+        assertThat(responsesServerEvent.responseImageGenerationCallInProgress()).isEmpty
+        assertThat(responsesServerEvent.responseImageGenerationCallPartialImage()).isEmpty
+        assertThat(responsesServerEvent.responseMcpCallArgumentsDelta()).isEmpty
+        assertThat(responsesServerEvent.responseMcpCallArgumentsDone()).isEmpty
+        assertThat(responsesServerEvent.responseMcpCallCompleted()).isEmpty
+        assertThat(responsesServerEvent.responseMcpCallFailed()).isEmpty
+        assertThat(responsesServerEvent.responseMcpCallInProgress()).isEmpty
+        assertThat(responsesServerEvent.responseMcpListToolsCompleted()).isEmpty
+        assertThat(responsesServerEvent.responseMcpListToolsFailed()).isEmpty
+        assertThat(responsesServerEvent.responseMcpListToolsInProgress()).isEmpty
+        assertThat(responsesServerEvent.responseOutputTextAnnotationAdded()).isEmpty
+        assertThat(responsesServerEvent.responseQueued()).isEmpty
+        assertThat(responsesServerEvent.responseCustomToolCallInputDelta()).isEmpty
+        assertThat(responsesServerEvent.responseCustomToolCallInputDone()).isEmpty
+        assertThat(responsesServerEvent.error()).isEmpty
+        assertThat(responsesServerEvent.responseSteerAccepted()).isEmpty
+        assertThat(responsesServerEvent.responseSteerPending()).isEmpty
+        assertThat(responsesServerEvent.responseSteerFailed()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferCreated()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferAppended()).isEmpty
+        assertThat(responsesServerEvent.contentPartBufferDeleted())
+            .contains(contentPartBufferDeleted)
+    }
+
+    @Test
+    fun ofContentPartBufferDeletedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val responsesServerEvent =
+            ResponsesServerEvent.ofContentPartBufferDeleted(
+                ResponseContentPartBufferDeletedEvent.builder()
+                    .bufferId("x")
+                    .streamId("stream_id")
+                    .build()
+            )
+
+        val roundtrippedResponsesServerEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(responsesServerEvent),
+                jacksonTypeRef<ResponsesServerEvent>(),
+            )
+
+        assertThat(roundtrippedResponsesServerEvent).isEqualTo(responsesServerEvent)
+    }
+
+    @Test
+    fun ofContentPartBufferDeletedStreamIdMetadata() {
+        val mapper = jsonMapper()
+        val original =
+            ResponsesServerEvent.ofContentPartBufferDeleted(
+                ResponseContentPartBufferDeletedEvent.builder()
+                    .bufferId("x")
+                    .streamId("stream_id")
+                    .build()
+            )
+        val originalIsValid = original.isValid()
+        val seed = mapper.readTree(mapper.writeValueAsString(original))
+        for (value in listOf(null, "null", "\"route\"", "42", "[]", "{}")) {
+            val node = seed.deepCopy<com.fasterxml.jackson.databind.node.ObjectNode>()
+            node.put("x_castiron_unknown", "preserved")
+            if (value == null) {
+                node.remove("stream_id")
+            } else {
+                node.set<com.fasterxml.jackson.databind.JsonNode>(
+                    "stream_id",
+                    mapper.readTree(value),
+                )
+            }
+            val json = mapper.writeValueAsString(node)
+            val deserialized = mapper.readValue(json, jacksonTypeRef<ResponsesServerEvent>())
+            val wrapped =
+                ResponsesServerEvent.ofContentPartBufferDeleted(
+                    mapper.readValue(json, original.asContentPartBufferDeleted().javaClass)
+                )
+            for (event in listOf(deserialized, wrapped)) {
+                assertThat(event.isContentPartBufferDeleted()).isTrue()
                 assertThat(mapper.readTree(mapper.writeValueAsString(event))).isEqualTo(node)
                 when (value) {
                     null,

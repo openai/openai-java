@@ -10,8 +10,10 @@ import com.openai.core.Enum
 import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
+import com.openai.core.JsonNull
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
 import java.util.Objects
@@ -44,52 +46,83 @@ private constructor(
     ) : this(id, email, isServiceAccount, name, picture, userType, mutableMapOf())
 
     /**
-     * Identifier for the user.
+     * Identifier for the user. The schema requires this property. Returns empty if the JSON
+     * property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun id(): String = id.getRequired("id")
+    fun id(): java.util.Optional<String> = id.getOptional("id")
 
     /**
-     * Email address of the user, or `null` for users without an email.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun email(): Optional<String> = email.getOptional("email")
+    fun idOrThrow(): String = id.getRequired("id")
 
     /**
-     * Whether the user is a service account.
+     * Email address of the user, or `null` for users without an email. The schema requires this
+     * property. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun isServiceAccount(): Optional<Boolean> = isServiceAccount.getOptional("is_service_account")
+    fun email(): java.util.Optional<String> = email.getOptional("email")
 
     /**
-     * Display name of the user.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun name(): String = name.getRequired("name")
+    fun emailOrThrow(): String = email.getRequired("email")
 
     /**
-     * URL of the user's profile picture, if available.
+     * Whether the user is a service account. The schema requires this property. Returns empty if
+     * the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun picture(): Optional<String> = picture.getOptional("picture")
+    fun isServiceAccount(): java.util.Optional<Boolean> =
+        isServiceAccount.getOptional("is_service_account")
 
     /**
-     * The type of user.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun userType(): UserType = userType.getRequired("user_type")
+    fun isServiceAccountOrThrow(): Boolean = isServiceAccount.getRequired("is_service_account")
+
+    /**
+     * Display name of the user. The schema requires this property. Returns empty if the JSON
+     * property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun name(): java.util.Optional<String> = name.getOptional("name")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun nameOrThrow(): String = name.getRequired("name")
+
+    /**
+     * URL of the user's profile picture, if available. The schema requires this property. Returns
+     * empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun picture(): java.util.Optional<String> = picture.getOptional("picture")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun pictureOrThrow(): String = picture.getRequired("picture")
+
+    /**
+     * The type of user. The schema requires this property. Returns empty if the JSON property is
+     * missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun userType(): java.util.Optional<UserType> = userType.getOptional("user_type")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun userTypeOrThrow(): UserType = userType.getRequired("user_type")
 
     /**
      * Returns the raw JSON value of [id].
@@ -141,10 +174,32 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "id" to this.id,
+            "email" to this.email,
+            "is_service_account" to this.isServiceAccount,
+            "name" to this.name,
+            "picture" to this.picture,
+            "user_type" to this.userType,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -156,10 +211,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
-         * .email()
-         * .isServiceAccount()
          * .name()
-         * .picture()
          * .userType()
          * ```
          */
@@ -170,10 +222,10 @@ private constructor(
     class Builder internal constructor() {
 
         private var id: JsonField<String>? = null
-        private var email: JsonField<String>? = null
-        private var isServiceAccount: JsonField<Boolean>? = null
+        private var email: JsonField<String>? = JsonNull.of()
+        private var isServiceAccount: JsonField<Boolean>? = JsonNull.of()
         private var name: JsonField<String>? = null
-        private var picture: JsonField<String>? = null
+        private var picture: JsonField<String>? = JsonNull.of()
         private var userType: JsonField<UserType>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -304,10 +356,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
-         * .email()
-         * .isServiceAccount()
          * .name()
-         * .picture()
          * .userType()
          * ```
          *
@@ -340,12 +389,12 @@ private constructor(
             return@apply
         }
 
-        id()
+        idOrThrow()
         email()
         isServiceAccount()
-        name()
+        nameOrThrow()
         picture()
-        userType().validate()
+        userTypeOrThrow().validate()
         validated = true
     }
 

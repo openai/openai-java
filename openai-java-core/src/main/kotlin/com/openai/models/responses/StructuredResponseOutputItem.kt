@@ -60,6 +60,19 @@ class StructuredResponseOutputItem<T : Any>(
     /** @see ResponseOutputItem.reasoning */
     fun reasoning(): Optional<ResponseReasoningItem> = rawOutputItem.reasoning()
 
+    /** @see ResponseOutputItem.reasoningDeadline */
+    fun reasoningDeadline(): Optional<ResponseReasoningDeadline> = rawOutputItem.reasoningDeadline()
+
+    /** @see ResponseOutputItem.currentTimeReminder */
+    fun currentTimeReminder(): Optional<ResponseCurrentTimeReminder> =
+        rawOutputItem.currentTimeReminder()
+
+    /** @see ResponseOutputItem.clockCall */
+    fun clockCall(): Optional<ResponseClockCall> = rawOutputItem.clockCall()
+
+    /** @see ResponseOutputItem.clockCallOutput */
+    fun clockCallOutput(): Optional<ResponseClockCallOutput> = rawOutputItem.clockCallOutput()
+
     /** @see ResponseOutputItem.program */
     fun program(): Optional<ResponseOutputItem.Program> = rawOutputItem.program()
 
@@ -68,6 +81,10 @@ class StructuredResponseOutputItem<T : Any>(
 
     /** @see ResponseOutputItem.compaction */
     fun compaction(): Optional<ResponseCompactionItem> = rawOutputItem.compaction()
+
+    /** @see ResponseOutputItem.configurationUpdate */
+    fun configurationUpdate(): Optional<ResponseConfigurationUpdateItem> =
+        rawOutputItem.configurationUpdate()
 
     /** @see ResponseOutputItem.codeInterpreterCall */
     fun codeInterpreterCall(): Optional<ResponseCodeInterpreterToolCall> =
@@ -120,6 +137,20 @@ class StructuredResponseOutputItem<T : Any>(
     fun customToolCallOutput(): Optional<ResponseCustomToolCallOutputItem> =
         rawOutputItem.customToolCallOutput()
 
+    /** @see ResponseOutputItem.videoMetadataCall */
+    fun videoMetadataCall(): Optional<ResponseVideoMetadataCall> = rawOutputItem.videoMetadataCall()
+
+    /** @see ResponseOutputItem.videoMetadataCallOutput */
+    fun videoMetadataCallOutput(): Optional<ResponseVideoMetadataCallOutput> =
+        rawOutputItem.videoMetadataCallOutput()
+
+    /** @see ResponseOutputItem.videoReadCall */
+    fun videoReadCall(): Optional<ResponseVideoReadCall> = rawOutputItem.videoReadCall()
+
+    /** @see ResponseOutputItem.videoReadCallOutput */
+    fun videoReadCallOutput(): Optional<ResponseVideoReadCallOutput> =
+        rawOutputItem.videoReadCallOutput()
+
     /** @see ResponseOutputItem.isMessage */
     fun isMessage(): Boolean = message().isPresent
 
@@ -153,6 +184,18 @@ class StructuredResponseOutputItem<T : Any>(
     /** @see ResponseOutputItem.isReasoning */
     fun isReasoning(): Boolean = rawOutputItem.isReasoning()
 
+    /** @see ResponseOutputItem.isReasoningDeadline */
+    fun isReasoningDeadline(): Boolean = rawOutputItem.isReasoningDeadline()
+
+    /** @see ResponseOutputItem.isCurrentTimeReminder */
+    fun isCurrentTimeReminder(): Boolean = rawOutputItem.isCurrentTimeReminder()
+
+    /** @see ResponseOutputItem.isClockCall */
+    fun isClockCall(): Boolean = rawOutputItem.isClockCall()
+
+    /** @see ResponseOutputItem.isClockCallOutput */
+    fun isClockCallOutput(): Boolean = rawOutputItem.isClockCallOutput()
+
     /** @see ResponseOutputItem.isProgram */
     fun isProgram(): Boolean = rawOutputItem.isProgram()
 
@@ -161,6 +204,9 @@ class StructuredResponseOutputItem<T : Any>(
 
     /** @see ResponseOutputItem.isCompaction */
     fun isCompaction(): Boolean = rawOutputItem.isCompaction()
+
+    /** @see ResponseOutputItem.isConfigurationUpdate */
+    fun isConfigurationUpdate(): Boolean = rawOutputItem.isConfigurationUpdate()
 
     /** @see ResponseOutputItem.isCodeInterpreterCall */
     fun isCodeInterpreterCall(): Boolean = rawOutputItem.isCodeInterpreterCall()
@@ -204,6 +250,18 @@ class StructuredResponseOutputItem<T : Any>(
     /** @see ResponseOutputItem.isCustomToolCallOutput */
     fun isCustomToolCallOutput(): Boolean = rawOutputItem.isCustomToolCallOutput()
 
+    /** @see ResponseOutputItem.isVideoMetadataCall */
+    fun isVideoMetadataCall(): Boolean = rawOutputItem.isVideoMetadataCall()
+
+    /** @see ResponseOutputItem.isVideoMetadataCallOutput */
+    fun isVideoMetadataCallOutput(): Boolean = rawOutputItem.isVideoMetadataCallOutput()
+
+    /** @see ResponseOutputItem.isVideoReadCall */
+    fun isVideoReadCall(): Boolean = rawOutputItem.isVideoReadCall()
+
+    /** @see ResponseOutputItem.isVideoReadCallOutput */
+    fun isVideoReadCallOutput(): Boolean = rawOutputItem.isVideoReadCallOutput()
+
     /** @see ResponseOutputItem.asMessage */
     fun asMessage(): StructuredResponseOutputMessage<T> =
         message.getOrElse {
@@ -243,6 +301,18 @@ class StructuredResponseOutputItem<T : Any>(
     /** @see ResponseOutputItem.asReasoning */
     fun asReasoning(): ResponseReasoningItem = rawOutputItem.asReasoning()
 
+    /** @see ResponseOutputItem.asReasoningDeadline */
+    fun asReasoningDeadline(): ResponseReasoningDeadline = rawOutputItem.asReasoningDeadline()
+
+    /** @see ResponseOutputItem.asCurrentTimeReminder */
+    fun asCurrentTimeReminder(): ResponseCurrentTimeReminder = rawOutputItem.asCurrentTimeReminder()
+
+    /** @see ResponseOutputItem.asClockCall */
+    fun asClockCall(): ResponseClockCall = rawOutputItem.asClockCall()
+
+    /** @see ResponseOutputItem.asClockCallOutput */
+    fun asClockCallOutput(): ResponseClockCallOutput = rawOutputItem.asClockCallOutput()
+
     /** @see ResponseOutputItem.asProgram */
     fun asProgram(): ResponseOutputItem.Program = rawOutputItem.asProgram()
 
@@ -251,6 +321,10 @@ class StructuredResponseOutputItem<T : Any>(
 
     /** @see ResponseOutputItem.asCompaction */
     fun asCompaction(): ResponseCompactionItem = rawOutputItem.asCompaction()
+
+    /** @see ResponseOutputItem.asConfigurationUpdate */
+    fun asConfigurationUpdate(): ResponseConfigurationUpdateItem =
+        rawOutputItem.asConfigurationUpdate()
 
     /** @see ResponseOutputItem.asCodeInterpreterCall */
     fun asCodeInterpreterCall(): ResponseCodeInterpreterToolCall =
@@ -301,6 +375,19 @@ class StructuredResponseOutputItem<T : Any>(
     fun asCustomToolCallOutput(): ResponseCustomToolCallOutputItem =
         rawOutputItem.asCustomToolCallOutput()
 
+    /** @see ResponseOutputItem.asVideoMetadataCall */
+    fun asVideoMetadataCall(): ResponseVideoMetadataCall = rawOutputItem.asVideoMetadataCall()
+
+    /** @see ResponseOutputItem.asVideoMetadataCallOutput */
+    fun asVideoMetadataCallOutput(): ResponseVideoMetadataCallOutput =
+        rawOutputItem.asVideoMetadataCallOutput()
+
+    /** @see ResponseOutputItem.asVideoReadCall */
+    fun asVideoReadCall(): ResponseVideoReadCall = rawOutputItem.asVideoReadCall()
+
+    /** @see ResponseOutputItem.asVideoReadCallOutput */
+    fun asVideoReadCallOutput(): ResponseVideoReadCallOutput = rawOutputItem.asVideoReadCallOutput()
+
     /** @see ResponseOutputItem._json */
     fun _json(): Optional<JsonValue> = rawOutputItem._json()
 
@@ -318,9 +405,14 @@ class StructuredResponseOutputItem<T : Any>(
             isComputerCall() -> visitor.visitComputerCall(asComputerCall())
             isComputerCallOutput() -> visitor.visitComputerCallOutput(asComputerCallOutput())
             isReasoning() -> visitor.visitReasoning(asReasoning())
+            isReasoningDeadline() -> visitor.visitReasoningDeadline(asReasoningDeadline())
+            isCurrentTimeReminder() -> visitor.visitCurrentTimeReminder(asCurrentTimeReminder())
+            isClockCall() -> visitor.visitClockCall(asClockCall())
+            isClockCallOutput() -> visitor.visitClockCallOutput(asClockCallOutput())
             isProgram() -> visitor.visitProgram(asProgram())
             isProgramOutput() -> visitor.visitProgramOutput(asProgramOutput())
             isCompaction() -> visitor.visitCompaction(asCompaction())
+            isConfigurationUpdate() -> visitor.visitConfigurationUpdate(asConfigurationUpdate())
             isCodeInterpreterCall() -> visitor.visitCodeInterpreterCall(asCodeInterpreterCall())
             isImageGenerationCall() -> visitor.visitImageGenerationCall(asImageGenerationCall())
             isLocalShellCall() -> visitor.visitLocalShellCall(asLocalShellCall())
@@ -335,6 +427,11 @@ class StructuredResponseOutputItem<T : Any>(
             isMcpListTools() -> visitor.visitMcpListTools(asMcpListTools())
             isCustomToolCall() -> visitor.visitCustomToolCall(asCustomToolCall())
             isCustomToolCallOutput() -> visitor.visitCustomToolCallOutput(asCustomToolCallOutput())
+            isVideoMetadataCall() -> visitor.visitVideoMetadataCall(asVideoMetadataCall())
+            isVideoMetadataCallOutput() ->
+                visitor.visitVideoMetadataCallOutput(asVideoMetadataCallOutput())
+            isVideoReadCall() -> visitor.visitVideoReadCall(asVideoReadCall())
+            isVideoReadCallOutput() -> visitor.visitVideoReadCallOutput(asVideoReadCallOutput())
             else -> visitor.unknown(_json().getOrNull())
         }
 
@@ -348,6 +445,26 @@ class StructuredResponseOutputItem<T : Any>(
 
         accept(
             object : Visitor<T, Unit> {
+                override fun visitVideoMetadataCall(videoMetadataCall: ResponseVideoMetadataCall) {
+                    videoMetadataCall.validate()
+                }
+
+                override fun visitVideoMetadataCallOutput(
+                    videoMetadataCallOutput: ResponseVideoMetadataCallOutput
+                ) {
+                    videoMetadataCallOutput.validate()
+                }
+
+                override fun visitVideoReadCall(videoReadCall: ResponseVideoReadCall) {
+                    videoReadCall.validate()
+                }
+
+                override fun visitVideoReadCallOutput(
+                    videoReadCallOutput: ResponseVideoReadCallOutput
+                ) {
+                    videoReadCallOutput.validate()
+                }
+
                 override fun visitMessage(message: StructuredResponseOutputMessage<T>) {
                     message.validate()
                 }
@@ -398,6 +515,24 @@ class StructuredResponseOutputItem<T : Any>(
                     reasoning.validate()
                 }
 
+                override fun visitReasoningDeadline(reasoningDeadline: ResponseReasoningDeadline) {
+                    reasoningDeadline.validate()
+                }
+
+                override fun visitCurrentTimeReminder(
+                    currentTimeReminder: ResponseCurrentTimeReminder
+                ) {
+                    currentTimeReminder.validate()
+                }
+
+                override fun visitClockCall(clockCall: ResponseClockCall) {
+                    clockCall.validate()
+                }
+
+                override fun visitClockCallOutput(clockCallOutput: ResponseClockCallOutput) {
+                    clockCallOutput.validate()
+                }
+
                 override fun visitProgram(program: ResponseOutputItem.Program) {
                     program.validate()
                 }
@@ -408,6 +543,12 @@ class StructuredResponseOutputItem<T : Any>(
 
                 override fun visitCompaction(compaction: ResponseCompactionItem) {
                     compaction.validate()
+                }
+
+                override fun visitConfigurationUpdate(
+                    configurationUpdate: ResponseConfigurationUpdateItem
+                ) {
+                    configurationUpdate.validate()
                 }
 
                 override fun visitCodeInterpreterCall(
@@ -550,6 +691,21 @@ class StructuredResponseOutputItem<T : Any>(
         /** @see ResponseOutputItem.Visitor.visitReasoning */
         fun visitReasoning(reasoning: ResponseReasoningItem): T
 
+        /** @see ResponseOutputItem.Visitor.visitReasoningDeadline */
+        fun visitReasoningDeadline(reasoningDeadline: ResponseReasoningDeadline): T =
+            unknown(JsonValue.from(reasoningDeadline))
+
+        /** @see ResponseOutputItem.Visitor.visitCurrentTimeReminder */
+        fun visitCurrentTimeReminder(currentTimeReminder: ResponseCurrentTimeReminder): T =
+            unknown(JsonValue.from(currentTimeReminder))
+
+        /** @see ResponseOutputItem.Visitor.visitClockCall */
+        fun visitClockCall(clockCall: ResponseClockCall): T = unknown(JsonValue.from(clockCall))
+
+        /** @see ResponseOutputItem.Visitor.visitClockCallOutput */
+        fun visitClockCallOutput(clockCallOutput: ResponseClockCallOutput): T =
+            unknown(JsonValue.from(clockCallOutput))
+
         /** @see ResponseOutputItem.Visitor.visitProgram */
         fun visitProgram(program: ResponseOutputItem.Program): T
 
@@ -558,6 +714,10 @@ class StructuredResponseOutputItem<T : Any>(
 
         /** @see ResponseOutputItem.Visitor.visitCompaction */
         fun visitCompaction(compaction: ResponseCompactionItem): T
+
+        /** @see ResponseOutputItem.Visitor.visitConfigurationUpdate */
+        fun visitConfigurationUpdate(configurationUpdate: ResponseConfigurationUpdateItem): T =
+            unknown(JsonValue.from(configurationUpdate))
 
         /** @see ResponseOutputItem.Visitor.visitCodeInterpreterCall */
         fun visitCodeInterpreterCall(codeInterpreterCall: ResponseCodeInterpreterToolCall): T
@@ -603,9 +763,26 @@ class StructuredResponseOutputItem<T : Any>(
         /** @see ResponseOutputItem.Visitor.visitCustomToolCallOutput */
         fun visitCustomToolCallOutput(customToolCallOutput: ResponseCustomToolCallOutputItem): T
 
+        /** @see ResponseOutputItem.Visitor.visitVideoMetadataCall */
+        fun visitVideoMetadataCall(videoMetadataCall: ResponseVideoMetadataCall): T =
+            unknown(JsonValue.from(videoMetadataCall))
+
+        /** @see ResponseOutputItem.Visitor.visitVideoMetadataCallOutput */
+        fun visitVideoMetadataCallOutput(
+            videoMetadataCallOutput: ResponseVideoMetadataCallOutput
+        ): T = unknown(JsonValue.from(videoMetadataCallOutput))
+
+        /** @see ResponseOutputItem.Visitor.visitVideoReadCall */
+        fun visitVideoReadCall(videoReadCall: ResponseVideoReadCall): T =
+            unknown(JsonValue.from(videoReadCall))
+
+        /** @see ResponseOutputItem.Visitor.visitVideoReadCallOutput */
+        fun visitVideoReadCallOutput(videoReadCallOutput: ResponseVideoReadCallOutput): T =
+            unknown(JsonValue.from(videoReadCallOutput))
+
         /** @see ResponseOutputItem.Visitor.unknown */
         fun unknown(json: JsonValue?): T {
-            throw OpenAIInvalidDataException("Unknown ResponseOutputItem: $json")
+            throw OpenAIInvalidDataException("Unknown ResponseOutputItem")
         }
     }
 }

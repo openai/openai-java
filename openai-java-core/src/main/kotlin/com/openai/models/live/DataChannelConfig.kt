@@ -20,6 +20,7 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.allMaxBy
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
@@ -53,23 +54,35 @@ private constructor(
     /**
      * Client event types that the frontend data channel may send. Use 'all' to allow every client
      * event; an empty array allows none. Omission preserves the existing allow-all behavior.
+     * Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun allowedClientEvents(): Optional<AllowedClientEvents> =
+    fun allowedClientEvents(): java.util.Optional<AllowedClientEvents> =
         allowedClientEvents.getOptional("allowed_client_events")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun allowedClientEventsOrThrow(): AllowedClientEvents =
+        allowedClientEvents.getRequired("allowed_client_events")
 
     /**
      * Server events that may be sent to the frontend data channel. Use 'all' to allow every server
      * event; an empty array allows none. Omission preserves the existing allow-all behavior.
      * Responses events use an object with type 'response.event' and a response_event selector.
+     * Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun allowedServerEvents(): Optional<AllowedServerEvents> =
+    fun allowedServerEvents(): java.util.Optional<AllowedServerEvents> =
         allowedServerEvents.getOptional("allowed_server_events")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun allowedServerEventsOrThrow(): AllowedServerEvents =
+        allowedServerEvents.getRequired("allowed_server_events")
 
     /**
      * Returns the raw JSON value of [allowedClientEvents].
@@ -96,10 +109,28 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "allowed_client_events" to this.allowedClientEvents,
+            "allowed_server_events" to this.allowedServerEvents,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -378,10 +409,14 @@ private constructor(
                 return true
             }
 
-            return other is AllowedClientEvents && all == other.all && strings == other.strings
+            return other is AllowedClientEvents &&
+                all == other.all &&
+                strings == other.strings &&
+                (all != null || strings != null || _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(all, strings)
+        override fun hashCode(): Int =
+            if (all == null && strings == null) Objects.hash(_json) else Objects.hash(all, strings)
 
         override fun toString(): String =
             when {
@@ -406,9 +441,9 @@ private constructor(
          */
         interface Visitor<out T> {
 
-            fun visitAll(all: JsonValue): T
+            fun visitAll(all: JsonValue): T = unknown(JsonValue.from(all))
 
-            fun visitStrings(strings: List<String>): T
+            fun visitStrings(strings: List<String>): T = unknown(JsonValue.from(strings))
 
             /**
              * Maps an unknown variant of [AllowedClientEvents] to a value of type [T].
@@ -417,6 +452,8 @@ private constructor(
              * deserialized from data that doesn't match any known variant. For example, if the SDK
              * is on an older version than the API, then the API may respond with new variants that
              * the SDK is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -433,7 +470,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { AllowedClientEvents(all = it, _json = json) }
                                 ?.takeIf { it.isValid() },
                             tryDeserialize(node, jacksonTypeRef<List<String>>())?.let {
@@ -609,10 +646,13 @@ private constructor(
 
             return other is AllowedServerEvents &&
                 all == other.all &&
-                eventSelectors == other.eventSelectors
+                eventSelectors == other.eventSelectors &&
+                (all != null || eventSelectors != null || _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(all, eventSelectors)
+        override fun hashCode(): Int =
+            if (all == null && eventSelectors == null) Objects.hash(_json)
+            else Objects.hash(all, eventSelectors)
 
         override fun toString(): String =
             when {
@@ -637,9 +677,10 @@ private constructor(
          */
         interface Visitor<out T> {
 
-            fun visitAll(all: JsonValue): T
+            fun visitAll(all: JsonValue): T = unknown(JsonValue.from(all))
 
-            fun visitEventSelectors(eventSelectors: List<ServerEventSelector>): T
+            fun visitEventSelectors(eventSelectors: List<ServerEventSelector>): T =
+                unknown(JsonValue.from(eventSelectors))
 
             /**
              * Maps an unknown variant of [AllowedServerEvents] to a value of type [T].
@@ -648,6 +689,8 @@ private constructor(
              * deserialized from data that doesn't match any known variant. For example, if the SDK
              * is on an older version than the API, then the API may respond with new variants that
              * the SDK is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -664,7 +707,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let { AllowedServerEvents(all = it, _json = json) }
                                 ?.takeIf { it.isValid() },
                             tryDeserialize(node, jacksonTypeRef<List<ServerEventSelector>>())?.let {

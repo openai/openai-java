@@ -37,7 +37,7 @@ internal class SpeechServiceAsyncTest {
             speechServiceAsync.create(
                 SpeechCreateParams.builder()
                     .input("input")
-                    .model(SpeechModel.TTS_1)
+                    .model(SpeechModel.GPT_4O_MINI_TTS)
                     .voice(SpeechCreateParams.Voice.UnionMember1.ASH)
                     .instructions("instructions")
                     .responseFormat(SpeechCreateParams.ResponseFormat.MP3)

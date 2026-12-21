@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -20,6 +19,7 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.errors.OpenAIInvalidDataException
 import com.openai.models.live.CommentaryAppendedEvent
@@ -58,6 +58,8 @@ class SidebandServerEvent
 private constructor(
     private val sessionStarted: SessionStartedEvent? = null,
     private val sessionUpdated: SessionUpdatedEvent? = null,
+    private val sessionResumed: SessionResumed? = null,
+    private val sessionPaused: SessionPaused? = null,
     private val sessionInputAudioMuted: InputAudioMutedEvent? = null,
     private val sessionInputAudioUnmuted: InputAudioUnmutedEvent? = null,
     private val sessionOutputAudioFixturePlaying: OutputAudioFixturePlayingEvent? = null,
@@ -80,6 +82,7 @@ private constructor(
     private val sessionOutputAudioDelta: OutputAudioDeltaEvent? = null,
     private val transportDtmfReceived: TransportDtmfReceived? = null,
     private val transportDtmfSend: TransportDtmfSend? = null,
+    private val transportDtmfSent: TransportDtmfSent? = null,
     private val transportRinging: TransportRinging? = null,
     private val transportAnswered: TransportAnswered? = null,
     private val transportFailed: TransportFailed? = null,
@@ -97,6 +100,20 @@ private constructor(
      * after the update.
      */
     fun sessionUpdated(): Optional<SessionUpdatedEvent> = Optional.ofNullable(sessionUpdated)
+
+    /**
+     * Sent when speech wakes inference and it is ready for audio in a Live WebRTC session. This
+     * occurs on the first wake and after each later wake. Delivered to the sideband and, when
+     * permitted by its event settings, the data channel.
+     */
+    fun sessionResumed(): Optional<SessionResumed> = Optional.ofNullable(sessionResumed)
+
+    /**
+     * Sent when the idle timeout pauses inference in a Live WebRTC session. The WebRTC connection,
+     * sideband, and session ID persist. Delivered to the sideband and, when permitted by its event
+     * settings, the data channel.
+     */
+    fun sessionPaused(): Optional<SessionPaused> = Optional.ofNullable(sessionPaused)
 
     /**
      * Acknowledges a session.input_audio.mute command. An independent input mute sends silence to
@@ -241,10 +258,17 @@ private constructor(
         Optional.ofNullable(transportDtmfReceived)
 
     /**
+     * Legacy SIP DTMF delivery notification retained for SDK compatibility and saved events.
+     * Current servers confirm delivery with transport.dtmf.sent; transport.dtmf.send is now the
+     * client command.
+     */
+    fun transportDtmfSend(): Optional<TransportDtmfSend> = Optional.ofNullable(transportDtmfSend)
+
+    /**
      * A SIP DTMF keypress successfully sent to the SIP trunk. Delivered only to sideband observers;
      * this is not a client command.
      */
-    fun transportDtmfSend(): Optional<TransportDtmfSend> = Optional.ofNullable(transportDtmfSend)
+    fun transportDtmfSent(): Optional<TransportDtmfSent> = Optional.ofNullable(transportDtmfSent)
 
     /**
      * The outbound SIP provider leg is ringing or providing early media. Delivered only to sideband
@@ -264,6 +288,10 @@ private constructor(
     fun isSessionStarted(): Boolean = sessionStarted != null
 
     fun isSessionUpdated(): Boolean = sessionUpdated != null
+
+    fun isSessionResumed(): Boolean = sessionResumed != null
+
+    fun isSessionPaused(): Boolean = sessionPaused != null
 
     fun isSessionInputAudioMuted(): Boolean = sessionInputAudioMuted != null
 
@@ -309,6 +337,8 @@ private constructor(
 
     fun isTransportDtmfSend(): Boolean = transportDtmfSend != null
 
+    fun isTransportDtmfSent(): Boolean = transportDtmfSent != null
+
     fun isTransportRinging(): Boolean = transportRinging != null
 
     fun isTransportAnswered(): Boolean = transportAnswered != null
@@ -326,6 +356,20 @@ private constructor(
      * after the update.
      */
     fun asSessionUpdated(): SessionUpdatedEvent = sessionUpdated.getOrThrow("sessionUpdated")
+
+    /**
+     * Sent when speech wakes inference and it is ready for audio in a Live WebRTC session. This
+     * occurs on the first wake and after each later wake. Delivered to the sideband and, when
+     * permitted by its event settings, the data channel.
+     */
+    fun asSessionResumed(): SessionResumed = sessionResumed.getOrThrow("sessionResumed")
+
+    /**
+     * Sent when the idle timeout pauses inference in a Live WebRTC session. The WebRTC connection,
+     * sideband, and session ID persist. Delivered to the sideband and, when permitted by its event
+     * settings, the data channel.
+     */
+    fun asSessionPaused(): SessionPaused = sessionPaused.getOrThrow("sessionPaused")
 
     /**
      * Acknowledges a session.input_audio.mute command. An independent input mute sends silence to
@@ -470,10 +514,17 @@ private constructor(
         transportDtmfReceived.getOrThrow("transportDtmfReceived")
 
     /**
+     * Legacy SIP DTMF delivery notification retained for SDK compatibility and saved events.
+     * Current servers confirm delivery with transport.dtmf.sent; transport.dtmf.send is now the
+     * client command.
+     */
+    fun asTransportDtmfSend(): TransportDtmfSend = transportDtmfSend.getOrThrow("transportDtmfSend")
+
+    /**
      * A SIP DTMF keypress successfully sent to the SIP trunk. Delivered only to sideband observers;
      * this is not a client command.
      */
-    fun asTransportDtmfSend(): TransportDtmfSend = transportDtmfSend.getOrThrow("transportDtmfSend")
+    fun asTransportDtmfSent(): TransportDtmfSent = transportDtmfSent.getOrThrow("transportDtmfSent")
 
     /**
      * The outbound SIP provider leg is ringing or providing early media. Delivered only to sideband
@@ -525,6 +576,8 @@ private constructor(
         when {
             sessionStarted != null -> visitor.visitSessionStarted(sessionStarted)
             sessionUpdated != null -> visitor.visitSessionUpdated(sessionUpdated)
+            sessionResumed != null -> visitor.visitSessionResumed(sessionResumed)
+            sessionPaused != null -> visitor.visitSessionPaused(sessionPaused)
             sessionInputAudioMuted != null ->
                 visitor.visitSessionInputAudioMuted(sessionInputAudioMuted)
             sessionInputAudioUnmuted != null ->
@@ -560,6 +613,7 @@ private constructor(
             transportDtmfReceived != null ->
                 visitor.visitTransportDtmfReceived(transportDtmfReceived)
             transportDtmfSend != null -> visitor.visitTransportDtmfSend(transportDtmfSend)
+            transportDtmfSent != null -> visitor.visitTransportDtmfSent(transportDtmfSent)
             transportRinging != null -> visitor.visitTransportRinging(transportRinging)
             transportAnswered != null -> visitor.visitTransportAnswered(transportAnswered)
             transportFailed != null -> visitor.visitTransportFailed(transportFailed)
@@ -581,149 +635,39 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitSessionStarted(sessionStarted: SessionStartedEvent) {
-                    sessionStarted.validate()
-                }
-
-                override fun visitSessionUpdated(sessionUpdated: SessionUpdatedEvent) {
-                    sessionUpdated.validate()
-                }
-
-                override fun visitSessionInputAudioMuted(
-                    sessionInputAudioMuted: InputAudioMutedEvent
-                ) {
-                    sessionInputAudioMuted.validate()
-                }
-
-                override fun visitSessionInputAudioUnmuted(
-                    sessionInputAudioUnmuted: InputAudioUnmutedEvent
-                ) {
-                    sessionInputAudioUnmuted.validate()
-                }
-
-                override fun visitSessionOutputAudioFixturePlaying(
-                    sessionOutputAudioFixturePlaying: OutputAudioFixturePlayingEvent
-                ) {
-                    sessionOutputAudioFixturePlaying.validate()
-                }
-
-                override fun visitSessionOutputAudioFixturePlayed(
-                    sessionOutputAudioFixturePlayed: OutputAudioFixturePlayedEvent
-                ) {
-                    sessionOutputAudioFixturePlayed.validate()
-                }
-
-                override fun visitSessionInstructionsAppended(
-                    sessionInstructionsAppended: InstructionsAppendedEvent
-                ) {
-                    sessionInstructionsAppended.validate()
-                }
-
-                override fun visitSessionThinkingAppended(
-                    sessionThinkingAppended: ThinkingAppendedEvent
-                ) {
-                    sessionThinkingAppended.validate()
-                }
-
-                override fun visitSessionCommentaryAppended(
-                    sessionCommentaryAppended: CommentaryAppendedEvent
-                ) {
-                    sessionCommentaryAppended.validate()
-                }
-
-                override fun visitSessionInputTranscriptDelta(
-                    sessionInputTranscriptDelta: InputTranscriptDeltaEvent
-                ) {
-                    sessionInputTranscriptDelta.validate()
-                }
-
-                override fun visitSessionOutputTranscriptDelta(
-                    sessionOutputTranscriptDelta: OutputTranscriptDeltaEvent
-                ) {
-                    sessionOutputTranscriptDelta.validate()
-                }
-
-                override fun visitSessionDelegationCreated(
-                    sessionDelegationCreated: DelegationCreatedEvent
-                ) {
-                    sessionDelegationCreated.validate()
-                }
-
-                override fun visitDecisionEvent(decisionEvent: DecisionEvent) {
-                    decisionEvent.validate()
-                }
-
-                override fun visitDecisionItemCreated(
-                    decisionItemCreated: DecisionItemCreatedEvent
-                ) {
-                    decisionItemCreated.validate()
-                }
-
-                override fun visitDecisionItemDeleted(
-                    decisionItemDeleted: DecisionItemDeletedEvent
-                ) {
-                    decisionItemDeleted.validate()
-                }
-
-                override fun visitResponseEvent(responseEvent: ResponseEvent) {
-                    responseEvent.validate()
-                }
-
-                override fun visitSessionUsageUpdated(
-                    sessionUsageUpdated: SessionUsageUpdatedEvent
-                ) {
-                    sessionUsageUpdated.validate()
-                }
-
-                override fun visitSessionClosed(sessionClosed: SessionClosedEvent) {
-                    sessionClosed.validate()
-                }
-
-                override fun visitErrorEvent(errorEvent: ErrorEvent) {
-                    errorEvent.validate()
-                }
-
-                override fun visitInfoEvent(infoEvent: InfoEvent) {
-                    infoEvent.validate()
-                }
-
-                override fun visitSessionInputAudioAppend(
-                    sessionInputAudioAppend: SessionInputAudioAppend
-                ) {
-                    sessionInputAudioAppend.validate()
-                }
-
-                override fun visitSessionOutputAudioDelta(
-                    sessionOutputAudioDelta: OutputAudioDeltaEvent
-                ) {
-                    sessionOutputAudioDelta.validate()
-                }
-
-                override fun visitTransportDtmfReceived(
-                    transportDtmfReceived: TransportDtmfReceived
-                ) {
-                    transportDtmfReceived.validate()
-                }
-
-                override fun visitTransportDtmfSend(transportDtmfSend: TransportDtmfSend) {
-                    transportDtmfSend.validate()
-                }
-
-                override fun visitTransportRinging(transportRinging: TransportRinging) {
-                    transportRinging.validate()
-                }
-
-                override fun visitTransportAnswered(transportAnswered: TransportAnswered) {
-                    transportAnswered.validate()
-                }
-
-                override fun visitTransportFailed(transportFailed: TransportFailed) {
-                    transportFailed.validate()
-                }
-            }
-        )
+        when {
+            sessionStarted != null -> sessionStarted.validate()
+            sessionUpdated != null -> sessionUpdated.validate()
+            sessionResumed != null -> sessionResumed.validate()
+            sessionPaused != null -> sessionPaused.validate()
+            sessionInputAudioMuted != null -> sessionInputAudioMuted.validate()
+            sessionInputAudioUnmuted != null -> sessionInputAudioUnmuted.validate()
+            sessionOutputAudioFixturePlaying != null -> sessionOutputAudioFixturePlaying.validate()
+            sessionOutputAudioFixturePlayed != null -> sessionOutputAudioFixturePlayed.validate()
+            sessionInstructionsAppended != null -> sessionInstructionsAppended.validate()
+            sessionThinkingAppended != null -> sessionThinkingAppended.validate()
+            sessionCommentaryAppended != null -> sessionCommentaryAppended.validate()
+            sessionInputTranscriptDelta != null -> sessionInputTranscriptDelta.validate()
+            sessionOutputTranscriptDelta != null -> sessionOutputTranscriptDelta.validate()
+            sessionDelegationCreated != null -> sessionDelegationCreated.validate()
+            decisionEvent != null -> decisionEvent.validate()
+            decisionItemCreated != null -> decisionItemCreated.validate()
+            decisionItemDeleted != null -> decisionItemDeleted.validate()
+            responseEvent != null -> responseEvent.validate()
+            sessionUsageUpdated != null -> sessionUsageUpdated.validate()
+            sessionClosed != null -> sessionClosed.validate()
+            errorEvent != null -> errorEvent.validate()
+            infoEvent != null -> infoEvent.validate()
+            sessionInputAudioAppend != null -> sessionInputAudioAppend.validate()
+            sessionOutputAudioDelta != null -> sessionOutputAudioDelta.validate()
+            transportDtmfReceived != null -> transportDtmfReceived.validate()
+            transportDtmfSend != null -> transportDtmfSend.validate()
+            transportDtmfSent != null -> transportDtmfSent.validate()
+            transportRinging != null -> transportRinging.validate()
+            transportAnswered != null -> transportAnswered.validate()
+            transportFailed != null -> transportFailed.validate()
+            else -> throw OpenAIInvalidDataException("Unknown SidebandServerEvent")
+        }
         validated = true
     }
 
@@ -742,106 +686,39 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitSessionStarted(sessionStarted: SessionStartedEvent) =
-                    sessionStarted.validity()
-
-                override fun visitSessionUpdated(sessionUpdated: SessionUpdatedEvent) =
-                    sessionUpdated.validity()
-
-                override fun visitSessionInputAudioMuted(
-                    sessionInputAudioMuted: InputAudioMutedEvent
-                ) = sessionInputAudioMuted.validity()
-
-                override fun visitSessionInputAudioUnmuted(
-                    sessionInputAudioUnmuted: InputAudioUnmutedEvent
-                ) = sessionInputAudioUnmuted.validity()
-
-                override fun visitSessionOutputAudioFixturePlaying(
-                    sessionOutputAudioFixturePlaying: OutputAudioFixturePlayingEvent
-                ) = sessionOutputAudioFixturePlaying.validity()
-
-                override fun visitSessionOutputAudioFixturePlayed(
-                    sessionOutputAudioFixturePlayed: OutputAudioFixturePlayedEvent
-                ) = sessionOutputAudioFixturePlayed.validity()
-
-                override fun visitSessionInstructionsAppended(
-                    sessionInstructionsAppended: InstructionsAppendedEvent
-                ) = sessionInstructionsAppended.validity()
-
-                override fun visitSessionThinkingAppended(
-                    sessionThinkingAppended: ThinkingAppendedEvent
-                ) = sessionThinkingAppended.validity()
-
-                override fun visitSessionCommentaryAppended(
-                    sessionCommentaryAppended: CommentaryAppendedEvent
-                ) = sessionCommentaryAppended.validity()
-
-                override fun visitSessionInputTranscriptDelta(
-                    sessionInputTranscriptDelta: InputTranscriptDeltaEvent
-                ) = sessionInputTranscriptDelta.validity()
-
-                override fun visitSessionOutputTranscriptDelta(
-                    sessionOutputTranscriptDelta: OutputTranscriptDeltaEvent
-                ) = sessionOutputTranscriptDelta.validity()
-
-                override fun visitSessionDelegationCreated(
-                    sessionDelegationCreated: DelegationCreatedEvent
-                ) = sessionDelegationCreated.validity()
-
-                override fun visitDecisionEvent(decisionEvent: DecisionEvent) =
-                    decisionEvent.validity()
-
-                override fun visitDecisionItemCreated(
-                    decisionItemCreated: DecisionItemCreatedEvent
-                ) = decisionItemCreated.validity()
-
-                override fun visitDecisionItemDeleted(
-                    decisionItemDeleted: DecisionItemDeletedEvent
-                ) = decisionItemDeleted.validity()
-
-                override fun visitResponseEvent(responseEvent: ResponseEvent) =
-                    responseEvent.validity()
-
-                override fun visitSessionUsageUpdated(
-                    sessionUsageUpdated: SessionUsageUpdatedEvent
-                ) = sessionUsageUpdated.validity()
-
-                override fun visitSessionClosed(sessionClosed: SessionClosedEvent) =
-                    sessionClosed.validity()
-
-                override fun visitErrorEvent(errorEvent: ErrorEvent) = errorEvent.validity()
-
-                override fun visitInfoEvent(infoEvent: InfoEvent) = infoEvent.validity()
-
-                override fun visitSessionInputAudioAppend(
-                    sessionInputAudioAppend: SessionInputAudioAppend
-                ) = sessionInputAudioAppend.validity()
-
-                override fun visitSessionOutputAudioDelta(
-                    sessionOutputAudioDelta: OutputAudioDeltaEvent
-                ) = sessionOutputAudioDelta.validity()
-
-                override fun visitTransportDtmfReceived(
-                    transportDtmfReceived: TransportDtmfReceived
-                ) = transportDtmfReceived.validity()
-
-                override fun visitTransportDtmfSend(transportDtmfSend: TransportDtmfSend) =
-                    transportDtmfSend.validity()
-
-                override fun visitTransportRinging(transportRinging: TransportRinging) =
-                    transportRinging.validity()
-
-                override fun visitTransportAnswered(transportAnswered: TransportAnswered) =
-                    transportAnswered.validity()
-
-                override fun visitTransportFailed(transportFailed: TransportFailed) =
-                    transportFailed.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            sessionStarted != null -> sessionStarted.validity()
+            sessionUpdated != null -> sessionUpdated.validity()
+            sessionResumed != null -> sessionResumed.validity()
+            sessionPaused != null -> sessionPaused.validity()
+            sessionInputAudioMuted != null -> sessionInputAudioMuted.validity()
+            sessionInputAudioUnmuted != null -> sessionInputAudioUnmuted.validity()
+            sessionOutputAudioFixturePlaying != null -> sessionOutputAudioFixturePlaying.validity()
+            sessionOutputAudioFixturePlayed != null -> sessionOutputAudioFixturePlayed.validity()
+            sessionInstructionsAppended != null -> sessionInstructionsAppended.validity()
+            sessionThinkingAppended != null -> sessionThinkingAppended.validity()
+            sessionCommentaryAppended != null -> sessionCommentaryAppended.validity()
+            sessionInputTranscriptDelta != null -> sessionInputTranscriptDelta.validity()
+            sessionOutputTranscriptDelta != null -> sessionOutputTranscriptDelta.validity()
+            sessionDelegationCreated != null -> sessionDelegationCreated.validity()
+            decisionEvent != null -> decisionEvent.validity()
+            decisionItemCreated != null -> decisionItemCreated.validity()
+            decisionItemDeleted != null -> decisionItemDeleted.validity()
+            responseEvent != null -> responseEvent.validity()
+            sessionUsageUpdated != null -> sessionUsageUpdated.validity()
+            sessionClosed != null -> sessionClosed.validity()
+            errorEvent != null -> errorEvent.validity()
+            infoEvent != null -> infoEvent.validity()
+            sessionInputAudioAppend != null -> sessionInputAudioAppend.validity()
+            sessionOutputAudioDelta != null -> sessionOutputAudioDelta.validity()
+            transportDtmfReceived != null -> transportDtmfReceived.validity()
+            transportDtmfSend != null -> transportDtmfSend.validity()
+            transportDtmfSent != null -> transportDtmfSent.validity()
+            transportRinging != null -> transportRinging.validity()
+            transportAnswered != null -> transportAnswered.validity()
+            transportFailed != null -> transportFailed.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -851,6 +728,8 @@ private constructor(
         return other is SidebandServerEvent &&
             sessionStarted == other.sessionStarted &&
             sessionUpdated == other.sessionUpdated &&
+            sessionResumed == other.sessionResumed &&
+            sessionPaused == other.sessionPaused &&
             sessionInputAudioMuted == other.sessionInputAudioMuted &&
             sessionInputAudioUnmuted == other.sessionInputAudioUnmuted &&
             sessionOutputAudioFixturePlaying == other.sessionOutputAudioFixturePlaying &&
@@ -873,46 +752,117 @@ private constructor(
             sessionOutputAudioDelta == other.sessionOutputAudioDelta &&
             transportDtmfReceived == other.transportDtmfReceived &&
             transportDtmfSend == other.transportDtmfSend &&
+            transportDtmfSent == other.transportDtmfSent &&
             transportRinging == other.transportRinging &&
             transportAnswered == other.transportAnswered &&
-            transportFailed == other.transportFailed
+            transportFailed == other.transportFailed &&
+            (sessionStarted != null ||
+                sessionUpdated != null ||
+                sessionResumed != null ||
+                sessionPaused != null ||
+                sessionInputAudioMuted != null ||
+                sessionInputAudioUnmuted != null ||
+                sessionOutputAudioFixturePlaying != null ||
+                sessionOutputAudioFixturePlayed != null ||
+                sessionInstructionsAppended != null ||
+                sessionThinkingAppended != null ||
+                sessionCommentaryAppended != null ||
+                sessionInputTranscriptDelta != null ||
+                sessionOutputTranscriptDelta != null ||
+                sessionDelegationCreated != null ||
+                decisionEvent != null ||
+                decisionItemCreated != null ||
+                decisionItemDeleted != null ||
+                responseEvent != null ||
+                sessionUsageUpdated != null ||
+                sessionClosed != null ||
+                errorEvent != null ||
+                infoEvent != null ||
+                sessionInputAudioAppend != null ||
+                sessionOutputAudioDelta != null ||
+                transportDtmfReceived != null ||
+                transportDtmfSend != null ||
+                transportDtmfSent != null ||
+                transportRinging != null ||
+                transportAnswered != null ||
+                transportFailed != null ||
+                _json == other._json)
     }
 
     override fun hashCode(): Int =
-        Objects.hash(
-            sessionStarted,
-            sessionUpdated,
-            sessionInputAudioMuted,
-            sessionInputAudioUnmuted,
-            sessionOutputAudioFixturePlaying,
-            sessionOutputAudioFixturePlayed,
-            sessionInstructionsAppended,
-            sessionThinkingAppended,
-            sessionCommentaryAppended,
-            sessionInputTranscriptDelta,
-            sessionOutputTranscriptDelta,
-            sessionDelegationCreated,
-            decisionEvent,
-            decisionItemCreated,
-            decisionItemDeleted,
-            responseEvent,
-            sessionUsageUpdated,
-            sessionClosed,
-            errorEvent,
-            infoEvent,
-            sessionInputAudioAppend,
-            sessionOutputAudioDelta,
-            transportDtmfReceived,
-            transportDtmfSend,
-            transportRinging,
-            transportAnswered,
-            transportFailed,
+        if (
+            sessionStarted == null &&
+                sessionUpdated == null &&
+                sessionResumed == null &&
+                sessionPaused == null &&
+                sessionInputAudioMuted == null &&
+                sessionInputAudioUnmuted == null &&
+                sessionOutputAudioFixturePlaying == null &&
+                sessionOutputAudioFixturePlayed == null &&
+                sessionInstructionsAppended == null &&
+                sessionThinkingAppended == null &&
+                sessionCommentaryAppended == null &&
+                sessionInputTranscriptDelta == null &&
+                sessionOutputTranscriptDelta == null &&
+                sessionDelegationCreated == null &&
+                decisionEvent == null &&
+                decisionItemCreated == null &&
+                decisionItemDeleted == null &&
+                responseEvent == null &&
+                sessionUsageUpdated == null &&
+                sessionClosed == null &&
+                errorEvent == null &&
+                infoEvent == null &&
+                sessionInputAudioAppend == null &&
+                sessionOutputAudioDelta == null &&
+                transportDtmfReceived == null &&
+                transportDtmfSend == null &&
+                transportDtmfSent == null &&
+                transportRinging == null &&
+                transportAnswered == null &&
+                transportFailed == null
         )
+            Objects.hash(_json)
+        else
+            Objects.hash(
+                sessionStarted,
+                sessionUpdated,
+                sessionResumed,
+                sessionPaused,
+                sessionInputAudioMuted,
+                sessionInputAudioUnmuted,
+                sessionOutputAudioFixturePlaying,
+                sessionOutputAudioFixturePlayed,
+                sessionInstructionsAppended,
+                sessionThinkingAppended,
+                sessionCommentaryAppended,
+                sessionInputTranscriptDelta,
+                sessionOutputTranscriptDelta,
+                sessionDelegationCreated,
+                decisionEvent,
+                decisionItemCreated,
+                decisionItemDeleted,
+                responseEvent,
+                sessionUsageUpdated,
+                sessionClosed,
+                errorEvent,
+                infoEvent,
+                sessionInputAudioAppend,
+                sessionOutputAudioDelta,
+                transportDtmfReceived,
+                transportDtmfSend,
+                transportDtmfSent,
+                transportRinging,
+                transportAnswered,
+                transportFailed,
+            )
 
     override fun toString(): String =
         when {
             sessionStarted != null -> "SidebandServerEvent{sessionStarted=$sessionStarted}"
             sessionUpdated != null -> "SidebandServerEvent{sessionUpdated=$sessionUpdated}"
+            sessionResumed != null -> "SidebandServerEvent{sessionResumed=$sessionResumed}"
+            sessionPaused != null -> "SidebandServerEvent{sessionPaused=$sessionPaused}"
             sessionInputAudioMuted != null ->
                 "SidebandServerEvent{sessionInputAudioMuted=$sessionInputAudioMuted}"
             sessionInputAudioUnmuted != null ->
@@ -951,6 +901,7 @@ private constructor(
             transportDtmfReceived != null ->
                 "SidebandServerEvent{transportDtmfReceived=$transportDtmfReceived}"
             transportDtmfSend != null -> "SidebandServerEvent{transportDtmfSend=$transportDtmfSend}"
+            transportDtmfSent != null -> "SidebandServerEvent{transportDtmfSent=$transportDtmfSent}"
             transportRinging != null -> "SidebandServerEvent{transportRinging=$transportRinging}"
             transportAnswered != null -> "SidebandServerEvent{transportAnswered=$transportAnswered}"
             transportFailed != null -> "SidebandServerEvent{transportFailed=$transportFailed}"
@@ -975,6 +926,24 @@ private constructor(
         @JvmStatic
         fun ofSessionUpdated(sessionUpdated: SessionUpdatedEvent) =
             SidebandServerEvent(sessionUpdated = sessionUpdated)
+
+        /**
+         * Sent when speech wakes inference and it is ready for audio in a Live WebRTC session. This
+         * occurs on the first wake and after each later wake. Delivered to the sideband and, when
+         * permitted by its event settings, the data channel.
+         */
+        @JvmStatic
+        fun ofSessionResumed(sessionResumed: SessionResumed) =
+            SidebandServerEvent(sessionResumed = sessionResumed)
+
+        /**
+         * Sent when the idle timeout pauses inference in a Live WebRTC session. The WebRTC
+         * connection, sideband, and session ID persist. Delivered to the sideband and, when
+         * permitted by its event settings, the data channel.
+         */
+        @JvmStatic
+        fun ofSessionPaused(sessionPaused: SessionPaused) =
+            SidebandServerEvent(sessionPaused = sessionPaused)
 
         /**
          * Acknowledges a session.input_audio.mute command. An independent input mute sends silence
@@ -1150,12 +1119,21 @@ private constructor(
             SidebandServerEvent(transportDtmfReceived = transportDtmfReceived)
 
         /**
-         * A SIP DTMF keypress successfully sent to the SIP trunk. Delivered only to sideband
-         * observers; this is not a client command.
+         * Legacy SIP DTMF delivery notification retained for SDK compatibility and saved events.
+         * Current servers confirm delivery with transport.dtmf.sent; transport.dtmf.send is now the
+         * client command.
          */
         @JvmStatic
         fun ofTransportDtmfSend(transportDtmfSend: TransportDtmfSend) =
             SidebandServerEvent(transportDtmfSend = transportDtmfSend)
+
+        /**
+         * A SIP DTMF keypress successfully sent to the SIP trunk. Delivered only to sideband
+         * observers; this is not a client command.
+         */
+        @JvmStatic
+        fun ofTransportDtmfSent(transportDtmfSent: TransportDtmfSent) =
+            SidebandServerEvent(transportDtmfSent = transportDtmfSent)
 
         /**
          * The outbound SIP provider leg is ringing or providing early media. Delivered only to
@@ -1198,6 +1176,22 @@ private constructor(
          */
         fun visitSessionUpdated(sessionUpdated: SessionUpdatedEvent): T =
             unknown(JsonValue.from(sessionUpdated))
+
+        /**
+         * Sent when speech wakes inference and it is ready for audio in a Live WebRTC session. This
+         * occurs on the first wake and after each later wake. Delivered to the sideband and, when
+         * permitted by its event settings, the data channel.
+         */
+        fun visitSessionResumed(sessionResumed: SessionResumed): T =
+            unknown(JsonValue.from(sessionResumed))
+
+        /**
+         * Sent when the idle timeout pauses inference in a Live WebRTC session. The WebRTC
+         * connection, sideband, and session ID persist. Delivered to the sideband and, when
+         * permitted by its event settings, the data channel.
+         */
+        fun visitSessionPaused(sessionPaused: SessionPaused): T =
+            unknown(JsonValue.from(sessionPaused))
 
         /**
          * Acknowledges a session.input_audio.mute command. An independent input mute sends silence
@@ -1354,11 +1348,19 @@ private constructor(
             unknown(JsonValue.from(transportDtmfReceived))
 
         /**
-         * A SIP DTMF keypress successfully sent to the SIP trunk. Delivered only to sideband
-         * observers; this is not a client command.
+         * Legacy SIP DTMF delivery notification retained for SDK compatibility and saved events.
+         * Current servers confirm delivery with transport.dtmf.sent; transport.dtmf.send is now the
+         * client command.
          */
         fun visitTransportDtmfSend(transportDtmfSend: TransportDtmfSend): T =
             unknown(JsonValue.from(transportDtmfSend))
+
+        /**
+         * A SIP DTMF keypress successfully sent to the SIP trunk. Delivered only to sideband
+         * observers; this is not a client command.
+         */
+        fun visitTransportDtmfSent(transportDtmfSent: TransportDtmfSent): T =
+            unknown(JsonValue.from(transportDtmfSent))
 
         /**
          * The outbound SIP provider leg is ringing or providing early media. Delivered only to
@@ -1386,8 +1388,7 @@ private constructor(
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
          *
-         * Recognized variants also reach this method when their visit method is not overridden.
-         * This allows existing visitors to handle variants added by newer SDK versions.
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -1405,139 +1406,160 @@ private constructor(
 
             when (type) {
                 "session.started" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SessionStartedEvent>())?.let {
+                    return tryDeserialize(node, SessionStartedEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(sessionStarted = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "session.updated" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SessionUpdatedEvent>())?.let {
+                    return tryDeserialize(node, SessionUpdatedEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(sessionUpdated = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
+                "session.resumed" -> {
+                    return tryDeserialize(node, SessionResumed::class.javaObjectType)?.let {
+                        SidebandServerEvent(sessionResumed = it, _json = json)
+                    } ?: SidebandServerEvent(_json = json)
+                }
+                "session.paused" -> {
+                    return tryDeserialize(node, SessionPaused::class.javaObjectType)?.let {
+                        SidebandServerEvent(sessionPaused = it, _json = json)
+                    } ?: SidebandServerEvent(_json = json)
+                }
                 "session.input_audio.muted" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InputAudioMutedEvent>())?.let {
+                    return tryDeserialize(node, InputAudioMutedEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(sessionInputAudioMuted = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "session.input_audio.unmuted" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InputAudioUnmutedEvent>())?.let {
+                    return tryDeserialize(node, InputAudioUnmutedEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(sessionInputAudioUnmuted = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "session.output_audio.fixture.playing" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OutputAudioFixturePlayingEvent>())
+                    return tryDeserialize(
+                            node,
+                            OutputAudioFixturePlayingEvent::class.javaObjectType,
+                        )
                         ?.let {
                             SidebandServerEvent(sessionOutputAudioFixturePlaying = it, _json = json)
                         } ?: SidebandServerEvent(_json = json)
                 }
                 "session.output_audio.fixture.played" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OutputAudioFixturePlayedEvent>())
+                    return tryDeserialize(node, OutputAudioFixturePlayedEvent::class.javaObjectType)
                         ?.let {
                             SidebandServerEvent(sessionOutputAudioFixturePlayed = it, _json = json)
                         } ?: SidebandServerEvent(_json = json)
                 }
                 "session.instructions.appended" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InstructionsAppendedEvent>())?.let {
-                        SidebandServerEvent(sessionInstructionsAppended = it, _json = json)
-                    } ?: SidebandServerEvent(_json = json)
+                    return tryDeserialize(node, InstructionsAppendedEvent::class.javaObjectType)
+                        ?.let {
+                            SidebandServerEvent(sessionInstructionsAppended = it, _json = json)
+                        } ?: SidebandServerEvent(_json = json)
                 }
                 "session.thinking.appended" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ThinkingAppendedEvent>())?.let {
+                    return tryDeserialize(node, ThinkingAppendedEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(sessionThinkingAppended = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "session.commentary.appended" -> {
-                    return tryDeserialize(node, jacksonTypeRef<CommentaryAppendedEvent>())?.let {
-                        SidebandServerEvent(sessionCommentaryAppended = it, _json = json)
-                    } ?: SidebandServerEvent(_json = json)
+                    return tryDeserialize(node, CommentaryAppendedEvent::class.javaObjectType)
+                        ?.let { SidebandServerEvent(sessionCommentaryAppended = it, _json = json) }
+                        ?: SidebandServerEvent(_json = json)
                 }
                 "session.input_transcript.delta" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InputTranscriptDeltaEvent>())?.let {
-                        SidebandServerEvent(sessionInputTranscriptDelta = it, _json = json)
-                    } ?: SidebandServerEvent(_json = json)
+                    return tryDeserialize(node, InputTranscriptDeltaEvent::class.javaObjectType)
+                        ?.let {
+                            SidebandServerEvent(sessionInputTranscriptDelta = it, _json = json)
+                        } ?: SidebandServerEvent(_json = json)
                 }
                 "session.output_transcript.delta" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OutputTranscriptDeltaEvent>())?.let {
-                        SidebandServerEvent(sessionOutputTranscriptDelta = it, _json = json)
-                    } ?: SidebandServerEvent(_json = json)
+                    return tryDeserialize(node, OutputTranscriptDeltaEvent::class.javaObjectType)
+                        ?.let {
+                            SidebandServerEvent(sessionOutputTranscriptDelta = it, _json = json)
+                        } ?: SidebandServerEvent(_json = json)
                 }
                 "session.delegation.created" -> {
-                    return tryDeserialize(node, jacksonTypeRef<DelegationCreatedEvent>())?.let {
+                    return tryDeserialize(node, DelegationCreatedEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(sessionDelegationCreated = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "decision.event" -> {
-                    return tryDeserialize(node, jacksonTypeRef<DecisionEvent>())?.let {
+                    return tryDeserialize(node, DecisionEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(decisionEvent = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "decision.item.created" -> {
-                    return tryDeserialize(node, jacksonTypeRef<DecisionItemCreatedEvent>())?.let {
-                        SidebandServerEvent(decisionItemCreated = it, _json = json)
-                    } ?: SidebandServerEvent(_json = json)
+                    return tryDeserialize(node, DecisionItemCreatedEvent::class.javaObjectType)
+                        ?.let { SidebandServerEvent(decisionItemCreated = it, _json = json) }
+                        ?: SidebandServerEvent(_json = json)
                 }
                 "decision.item.deleted" -> {
-                    return tryDeserialize(node, jacksonTypeRef<DecisionItemDeletedEvent>())?.let {
-                        SidebandServerEvent(decisionItemDeleted = it, _json = json)
-                    } ?: SidebandServerEvent(_json = json)
+                    return tryDeserialize(node, DecisionItemDeletedEvent::class.javaObjectType)
+                        ?.let { SidebandServerEvent(decisionItemDeleted = it, _json = json) }
+                        ?: SidebandServerEvent(_json = json)
                 }
                 "response.event" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseEvent>())?.let {
+                    return tryDeserialize(node, ResponseEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(responseEvent = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "session.usage.updated" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SessionUsageUpdatedEvent>())?.let {
-                        SidebandServerEvent(sessionUsageUpdated = it, _json = json)
-                    } ?: SidebandServerEvent(_json = json)
+                    return tryDeserialize(node, SessionUsageUpdatedEvent::class.javaObjectType)
+                        ?.let { SidebandServerEvent(sessionUsageUpdated = it, _json = json) }
+                        ?: SidebandServerEvent(_json = json)
                 }
                 "session.closed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SessionClosedEvent>())?.let {
+                    return tryDeserialize(node, SessionClosedEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(sessionClosed = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "error" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ErrorEvent>())?.let {
+                    return tryDeserialize(node, ErrorEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(errorEvent = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "info" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InfoEvent>())?.let {
+                    return tryDeserialize(node, InfoEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(infoEvent = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "session.input_audio.append" -> {
-                    return tryDeserialize(node, jacksonTypeRef<SessionInputAudioAppend>())?.let {
-                        SidebandServerEvent(sessionInputAudioAppend = it, _json = json)
-                    } ?: SidebandServerEvent(_json = json)
+                    return tryDeserialize(node, SessionInputAudioAppend::class.javaObjectType)
+                        ?.let { SidebandServerEvent(sessionInputAudioAppend = it, _json = json) }
+                        ?: SidebandServerEvent(_json = json)
                 }
                 "session.output_audio.delta" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OutputAudioDeltaEvent>())?.let {
+                    return tryDeserialize(node, OutputAudioDeltaEvent::class.javaObjectType)?.let {
                         SidebandServerEvent(sessionOutputAudioDelta = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "transport.dtmf.received" -> {
-                    return tryDeserialize(node, jacksonTypeRef<TransportDtmfReceived>())?.let {
+                    return tryDeserialize(node, TransportDtmfReceived::class.javaObjectType)?.let {
                         SidebandServerEvent(transportDtmfReceived = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "transport.dtmf.send" -> {
-                    return tryDeserialize(node, jacksonTypeRef<TransportDtmfSend>())?.let {
+                    return tryDeserialize(node, TransportDtmfSend::class.javaObjectType)?.let {
                         SidebandServerEvent(transportDtmfSend = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
+                "transport.dtmf.sent" -> {
+                    return tryDeserialize(node, TransportDtmfSent::class.javaObjectType)?.let {
+                        SidebandServerEvent(transportDtmfSent = it, _json = json)
+                    } ?: SidebandServerEvent(_json = json)
+                }
                 "transport.ringing" -> {
-                    return tryDeserialize(node, jacksonTypeRef<TransportRinging>())?.let {
+                    return tryDeserialize(node, TransportRinging::class.javaObjectType)?.let {
                         SidebandServerEvent(transportRinging = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "transport.answered" -> {
-                    return tryDeserialize(node, jacksonTypeRef<TransportAnswered>())?.let {
+                    return tryDeserialize(node, TransportAnswered::class.javaObjectType)?.let {
                         SidebandServerEvent(transportAnswered = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
                 "transport.failed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<TransportFailed>())?.let {
+                    return tryDeserialize(node, TransportFailed::class.javaObjectType)?.let {
                         SidebandServerEvent(transportFailed = it, _json = json)
                     } ?: SidebandServerEvent(_json = json)
                 }
@@ -1557,6 +1579,8 @@ private constructor(
             when {
                 value.sessionStarted != null -> generator.writeObject(value.sessionStarted)
                 value.sessionUpdated != null -> generator.writeObject(value.sessionUpdated)
+                value.sessionResumed != null -> generator.writeObject(value.sessionResumed)
+                value.sessionPaused != null -> generator.writeObject(value.sessionPaused)
                 value.sessionInputAudioMuted != null ->
                     generator.writeObject(value.sessionInputAudioMuted)
                 value.sessionInputAudioUnmuted != null ->
@@ -1595,6 +1619,7 @@ private constructor(
                 value.transportDtmfReceived != null ->
                     generator.writeObject(value.transportDtmfReceived)
                 value.transportDtmfSend != null -> generator.writeObject(value.transportDtmfSend)
+                value.transportDtmfSent != null -> generator.writeObject(value.transportDtmfSent)
                 value.transportRinging != null -> generator.writeObject(value.transportRinging)
                 value.transportAnswered != null -> generator.writeObject(value.transportAnswered)
                 value.transportFailed != null -> generator.writeObject(value.transportFailed)
@@ -1602,6 +1627,602 @@ private constructor(
                 else -> throw IllegalStateException("Invalid SidebandServerEvent")
             }
         }
+    }
+
+    /**
+     * Sent when speech wakes inference and it is ready for audio in a Live WebRTC session. This
+     * occurs on the first wake and after each later wake. Delivered to the sideband and, when
+     * permitted by its event settings, the data channel.
+     */
+    class SessionResumed
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val eventId: JsonField<String>,
+        private val type: JsonValue,
+        private val clientEventId: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("event_id") @ExcludeMissing eventId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+            @JsonProperty("client_event_id")
+            @ExcludeMissing
+            clientEventId: JsonField<String> = JsonMissing.of(),
+        ) : this(eventId, type, clientEventId, mutableMapOf())
+
+        /**
+         * The unique ID of the Live server event. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun eventId(): java.util.Optional<String> = eventId.getOptional("event_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun eventIdOrThrow(): String = eventId.getRequired("event_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("session.resumed")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * The event_id of the client command associated with this server event, when supplied.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun clientEventId(): java.util.Optional<String> =
+            clientEventId.getOptional("client_event_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun clientEventIdOrThrow(): String = clientEventId.getRequired("client_event_id")
+
+        /**
+         * Returns the raw JSON value of [eventId].
+         *
+         * Unlike [eventId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("event_id") @ExcludeMissing fun _eventId(): JsonField<String> = eventId
+
+        /**
+         * Returns the raw JSON value of [clientEventId].
+         *
+         * Unlike [clientEventId], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("client_event_id")
+        @ExcludeMissing
+        fun _clientEventId(): JsonField<String> = clientEventId
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "event_id" to this.eventId,
+                "type" to this.type,
+                "client_event_id" to this.clientEventId,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of [SessionResumed].
+             *
+             * The following fields are required:
+             * ```java
+             * .eventId()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [SessionResumed]. */
+        class Builder internal constructor() {
+
+            private var eventId: JsonField<String>? = null
+            private var type: JsonValue = JsonValue.from("session.resumed")
+            private var clientEventId: JsonField<String> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(sessionResumed: SessionResumed) = apply {
+                eventId = sessionResumed.eventId
+                type = sessionResumed.type
+                clientEventId = sessionResumed.clientEventId
+                additionalProperties = sessionResumed.additionalProperties.toMutableMap()
+            }
+
+            /** The unique ID of the Live server event. */
+            fun eventId(eventId: String) = eventId(JsonField.of(eventId))
+
+            /**
+             * Sets [Builder.eventId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.eventId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun eventId(eventId: JsonField<String>) = apply { this.eventId = eventId }
+
+            /**
+             * Sets the field to an arbitrary JSON value.
+             *
+             * It is usually unnecessary to call this method because the field defaults to the
+             * following:
+             * ```java
+             * JsonValue.from("session.resumed")
+             * ```
+             *
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun type(type: JsonValue) = apply { this.type = type }
+
+            /**
+             * The event_id of the client command associated with this server event, when supplied.
+             */
+            fun clientEventId(clientEventId: String) = clientEventId(JsonField.of(clientEventId))
+
+            /**
+             * Sets [Builder.clientEventId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.clientEventId] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun clientEventId(clientEventId: JsonField<String>) = apply {
+                this.clientEventId = clientEventId
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [SessionResumed].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .eventId()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): SessionResumed =
+                SessionResumed(
+                    checkRequired("eventId", eventId),
+                    type,
+                    clientEventId,
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): SessionResumed = apply {
+            if (validated) {
+                return@apply
+            }
+
+            eventIdOrThrow()
+            typeOrThrow()
+            clientEventId()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (eventId.asKnown().isPresent) 1 else 0) +
+                type.let { if (it == JsonValue.from("session.resumed")) 1 else 0 } +
+                (if (clientEventId.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is SessionResumed &&
+                eventId == other.eventId &&
+                type == other.type &&
+                clientEventId == other.clientEventId &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(eventId, type, clientEventId, additionalProperties)
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "SessionResumed{eventId=$eventId, type=$type, clientEventId=$clientEventId, additionalProperties=$additionalProperties}"
+    }
+
+    /**
+     * Sent when the idle timeout pauses inference in a Live WebRTC session. The WebRTC connection,
+     * sideband, and session ID persist. Delivered to the sideband and, when permitted by its event
+     * settings, the data channel.
+     */
+    class SessionPaused
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val eventId: JsonField<String>,
+        private val type: JsonValue,
+        private val clientEventId: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("event_id") @ExcludeMissing eventId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+            @JsonProperty("client_event_id")
+            @ExcludeMissing
+            clientEventId: JsonField<String> = JsonMissing.of(),
+        ) : this(eventId, type, clientEventId, mutableMapOf())
+
+        /**
+         * The unique ID of the Live server event. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun eventId(): java.util.Optional<String> = eventId.getOptional("event_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun eventIdOrThrow(): String = eventId.getRequired("event_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("session.paused")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * The event_id of the client command associated with this server event, when supplied.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun clientEventId(): java.util.Optional<String> =
+            clientEventId.getOptional("client_event_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun clientEventIdOrThrow(): String = clientEventId.getRequired("client_event_id")
+
+        /**
+         * Returns the raw JSON value of [eventId].
+         *
+         * Unlike [eventId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("event_id") @ExcludeMissing fun _eventId(): JsonField<String> = eventId
+
+        /**
+         * Returns the raw JSON value of [clientEventId].
+         *
+         * Unlike [clientEventId], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("client_event_id")
+        @ExcludeMissing
+        fun _clientEventId(): JsonField<String> = clientEventId
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "event_id" to this.eventId,
+                "type" to this.type,
+                "client_event_id" to this.clientEventId,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of [SessionPaused].
+             *
+             * The following fields are required:
+             * ```java
+             * .eventId()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [SessionPaused]. */
+        class Builder internal constructor() {
+
+            private var eventId: JsonField<String>? = null
+            private var type: JsonValue = JsonValue.from("session.paused")
+            private var clientEventId: JsonField<String> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(sessionPaused: SessionPaused) = apply {
+                eventId = sessionPaused.eventId
+                type = sessionPaused.type
+                clientEventId = sessionPaused.clientEventId
+                additionalProperties = sessionPaused.additionalProperties.toMutableMap()
+            }
+
+            /** The unique ID of the Live server event. */
+            fun eventId(eventId: String) = eventId(JsonField.of(eventId))
+
+            /**
+             * Sets [Builder.eventId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.eventId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun eventId(eventId: JsonField<String>) = apply { this.eventId = eventId }
+
+            /**
+             * Sets the field to an arbitrary JSON value.
+             *
+             * It is usually unnecessary to call this method because the field defaults to the
+             * following:
+             * ```java
+             * JsonValue.from("session.paused")
+             * ```
+             *
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun type(type: JsonValue) = apply { this.type = type }
+
+            /**
+             * The event_id of the client command associated with this server event, when supplied.
+             */
+            fun clientEventId(clientEventId: String) = clientEventId(JsonField.of(clientEventId))
+
+            /**
+             * Sets [Builder.clientEventId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.clientEventId] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun clientEventId(clientEventId: JsonField<String>) = apply {
+                this.clientEventId = clientEventId
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [SessionPaused].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .eventId()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): SessionPaused =
+                SessionPaused(
+                    checkRequired("eventId", eventId),
+                    type,
+                    clientEventId,
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): SessionPaused = apply {
+            if (validated) {
+                return@apply
+            }
+
+            eventIdOrThrow()
+            typeOrThrow()
+            clientEventId()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (eventId.asKnown().isPresent) 1 else 0) +
+                type.let { if (it == JsonValue.from("session.paused")) 1 else 0 } +
+                (if (clientEventId.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is SessionPaused &&
+                eventId == other.eventId &&
+                type == other.type &&
+                clientEventId == other.clientEventId &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(eventId, type, clientEventId, additionalProperties)
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "SessionPaused{eventId=$eventId, type=$type, clientEventId=$clientEventId, additionalProperties=$additionalProperties}"
     }
 
     /**
@@ -1625,25 +2246,42 @@ private constructor(
         /**
          * Base64-encoded raw mono PCM16LE at 24 kHz received from the primary transport, reflected
          * to the sideband before model-input muting. This server event uses the same audio key as
-         * the client command, but is not an acknowledgment of it.
+         * the client command, but is not an acknowledgment of it. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun audio(): String = audio.getRequired("audio")
+        fun audio(): java.util.Optional<String> = audio.getOptional("audio")
 
         /**
-         * The event type, always `session.input_audio.append`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("session.input_audio.append")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun audioOrThrow(): String = audio.getRequired("audio")
+
+        /**
+         * The event type, always `session.input_audio.append`. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("session.input_audio.append")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [audio].
@@ -1657,10 +2295,24 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "audio" to this.audio, "type" to this.type)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -1776,12 +2428,8 @@ private constructor(
                 return@apply
             }
 
-            audio()
-            _type().let {
-                if (it != JsonValue.from("session.input_audio.append")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            audioOrThrow()
+            typeOrThrow()
             validated = true
         }
 
@@ -1841,27 +2489,53 @@ private constructor(
         ) : this(event, eventId, type, mutableMapOf())
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-         */
-        fun event(): String = event.getRequired("event")
-
-        /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-         */
-        fun eventId(): String = eventId.getRequired("event_id")
-
-        /**
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("transport.dtmf.received")
-         * ```
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
          *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun event(): java.util.Optional<String> = event.getOptional("event")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun eventOrThrow(): String = event.getRequired("event")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun eventId(): java.util.Optional<String> = eventId.getOptional("event_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun eventIdOrThrow(): String = eventId.getRequired("event_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("transport.dtmf.received")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [event].
@@ -1882,10 +2556,29 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "event" to this.event,
+                "event_id" to this.eventId,
+                "type" to this.type,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -2012,13 +2705,9 @@ private constructor(
                 return@apply
             }
 
-            event()
-            eventId()
-            _type().let {
-                if (it != JsonValue.from("transport.dtmf.received")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            eventOrThrow()
+            eventIdOrThrow()
+            typeOrThrow()
             validated = true
         }
 
@@ -2065,8 +2754,9 @@ private constructor(
     }
 
     /**
-     * A SIP DTMF keypress successfully sent to the SIP trunk. Delivered only to sideband observers;
-     * this is not a client command.
+     * Legacy SIP DTMF delivery notification retained for SDK compatibility and saved events.
+     * Current servers confirm delivery with transport.dtmf.sent; transport.dtmf.send is now the
+     * client command.
      */
     class TransportDtmfSend
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -2089,35 +2779,68 @@ private constructor(
         ) : this(event, eventId, type, clientEventId, mutableMapOf())
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-         */
-        fun event(): String = event.getRequired("event")
-
-        /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-         */
-        fun eventId(): String = eventId.getRequired("event_id")
-
-        /**
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("transport.dtmf.send")
-         * ```
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
          *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun event(): java.util.Optional<String> = event.getOptional("event")
 
         /**
-         * The event_id of the client command, when supplied.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun clientEventId(): Optional<String> = clientEventId.getOptional("client_event_id")
+        fun eventOrThrow(): String = event.getRequired("event")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun eventId(): java.util.Optional<String> = eventId.getOptional("event_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun eventIdOrThrow(): String = eventId.getRequired("event_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("transport.dtmf.send")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * The event_id of the client command, when supplied. Returns empty if the JSON property is
+         * missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun clientEventId(): java.util.Optional<String> =
+            clientEventId.getOptional("client_event_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun clientEventIdOrThrow(): String = clientEventId.getRequired("client_event_id")
 
         /**
          * Returns the raw JSON value of [event].
@@ -2148,10 +2871,30 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "event" to this.event,
+                "event_id" to this.eventId,
+                "type" to this.type,
+                "client_event_id" to this.clientEventId,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -2295,13 +3038,9 @@ private constructor(
                 return@apply
             }
 
-            event()
-            eventId()
-            _type().let {
-                if (it != JsonValue.from("transport.dtmf.send")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            eventOrThrow()
+            eventIdOrThrow()
+            typeOrThrow()
             clientEventId()
             validated = true
         }
@@ -2351,6 +3090,341 @@ private constructor(
     }
 
     /**
+     * A SIP DTMF keypress successfully sent to the SIP trunk. Delivered only to sideband observers;
+     * this is not a client command.
+     */
+    class TransportDtmfSent
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val event: JsonField<String>,
+        private val eventId: JsonField<String>,
+        private val type: JsonValue,
+        private val clientEventId: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("event") @ExcludeMissing event: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("event_id") @ExcludeMissing eventId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+            @JsonProperty("client_event_id")
+            @ExcludeMissing
+            clientEventId: JsonField<String> = JsonMissing.of(),
+        ) : this(event, eventId, type, clientEventId, mutableMapOf())
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun event(): java.util.Optional<String> = event.getOptional("event")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun eventOrThrow(): String = event.getRequired("event")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun eventId(): java.util.Optional<String> = eventId.getOptional("event_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun eventIdOrThrow(): String = eventId.getRequired("event_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("transport.dtmf.sent")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * The event_id of the client command, when supplied. Returns empty if the JSON property is
+         * missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun clientEventId(): java.util.Optional<String> =
+            clientEventId.getOptional("client_event_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun clientEventIdOrThrow(): String = clientEventId.getRequired("client_event_id")
+
+        /**
+         * Returns the raw JSON value of [event].
+         *
+         * Unlike [event], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("event") @ExcludeMissing fun _event(): JsonField<String> = event
+
+        /**
+         * Returns the raw JSON value of [eventId].
+         *
+         * Unlike [eventId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("event_id") @ExcludeMissing fun _eventId(): JsonField<String> = eventId
+
+        /**
+         * Returns the raw JSON value of [clientEventId].
+         *
+         * Unlike [clientEventId], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("client_event_id")
+        @ExcludeMissing
+        fun _clientEventId(): JsonField<String> = clientEventId
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "event" to this.event,
+                "event_id" to this.eventId,
+                "type" to this.type,
+                "client_event_id" to this.clientEventId,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of [TransportDtmfSent].
+             *
+             * The following fields are required:
+             * ```java
+             * .event()
+             * .eventId()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [TransportDtmfSent]. */
+        class Builder internal constructor() {
+
+            private var event: JsonField<String>? = null
+            private var eventId: JsonField<String>? = null
+            private var type: JsonValue = JsonValue.from("transport.dtmf.sent")
+            private var clientEventId: JsonField<String> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(transportDtmfSent: TransportDtmfSent) = apply {
+                event = transportDtmfSent.event
+                eventId = transportDtmfSent.eventId
+                type = transportDtmfSent.type
+                clientEventId = transportDtmfSent.clientEventId
+                additionalProperties = transportDtmfSent.additionalProperties.toMutableMap()
+            }
+
+            fun event(event: String) = event(JsonField.of(event))
+
+            /**
+             * Sets [Builder.event] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.event] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun event(event: JsonField<String>) = apply { this.event = event }
+
+            fun eventId(eventId: String) = eventId(JsonField.of(eventId))
+
+            /**
+             * Sets [Builder.eventId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.eventId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun eventId(eventId: JsonField<String>) = apply { this.eventId = eventId }
+
+            /**
+             * Sets the field to an arbitrary JSON value.
+             *
+             * It is usually unnecessary to call this method because the field defaults to the
+             * following:
+             * ```java
+             * JsonValue.from("transport.dtmf.sent")
+             * ```
+             *
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun type(type: JsonValue) = apply { this.type = type }
+
+            /** The event_id of the client command, when supplied. */
+            fun clientEventId(clientEventId: String) = clientEventId(JsonField.of(clientEventId))
+
+            /**
+             * Sets [Builder.clientEventId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.clientEventId] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun clientEventId(clientEventId: JsonField<String>) = apply {
+                this.clientEventId = clientEventId
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [TransportDtmfSent].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .event()
+             * .eventId()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): TransportDtmfSent =
+                TransportDtmfSent(
+                    checkRequired("event", event),
+                    checkRequired("eventId", eventId),
+                    type,
+                    clientEventId,
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): TransportDtmfSent = apply {
+            if (validated) {
+                return@apply
+            }
+
+            eventOrThrow()
+            eventIdOrThrow()
+            typeOrThrow()
+            clientEventId()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (event.asKnown().isPresent) 1 else 0) +
+                (if (eventId.asKnown().isPresent) 1 else 0) +
+                type.let { if (it == JsonValue.from("transport.dtmf.sent")) 1 else 0 } +
+                (if (clientEventId.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is TransportDtmfSent &&
+                event == other.event &&
+                eventId == other.eventId &&
+                type == other.type &&
+                clientEventId == other.clientEventId &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(event, eventId, type, clientEventId, additionalProperties)
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "TransportDtmfSent{event=$event, eventId=$eventId, type=$type, clientEventId=$clientEventId, additionalProperties=$additionalProperties}"
+    }
+
+    /**
      * The outbound SIP provider leg is ringing or providing early media. Delivered only to sideband
      * observers.
      */
@@ -2373,29 +3447,54 @@ private constructor(
         ) : this(eventId, sessionId, type, mutableMapOf())
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun eventId(): String = eventId.getRequired("event_id")
+        fun eventId(): java.util.Optional<String> = eventId.getOptional("event_id")
 
         /**
-         * The canonical Live session ID.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun sessionId(): String = sessionId.getRequired("session_id")
+        fun eventIdOrThrow(): String = eventId.getRequired("event_id")
 
         /**
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("transport.ringing")
-         * ```
+         * The canonical Live session ID. The schema requires this property. Returns empty if the
+         * JSON property is missing or null.
          *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun sessionId(): java.util.Optional<String> = sessionId.getOptional("session_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun sessionIdOrThrow(): String = sessionId.getRequired("session_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("transport.ringing")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [eventId].
@@ -2416,10 +3515,29 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "event_id" to this.eventId,
+                "session_id" to this.sessionId,
+                "type" to this.type,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -2547,13 +3665,9 @@ private constructor(
                 return@apply
             }
 
-            eventId()
-            sessionId()
-            _type().let {
-                if (it != JsonValue.from("transport.ringing")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            eventIdOrThrow()
+            sessionIdOrThrow()
+            typeOrThrow()
             validated = true
         }
 
@@ -2622,29 +3736,54 @@ private constructor(
         ) : this(eventId, sessionId, type, mutableMapOf())
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun eventId(): String = eventId.getRequired("event_id")
+        fun eventId(): java.util.Optional<String> = eventId.getOptional("event_id")
 
         /**
-         * The canonical Live session ID.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun sessionId(): String = sessionId.getRequired("session_id")
+        fun eventIdOrThrow(): String = eventId.getRequired("event_id")
 
         /**
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("transport.answered")
-         * ```
+         * The canonical Live session ID. The schema requires this property. Returns empty if the
+         * JSON property is missing or null.
          *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun sessionId(): java.util.Optional<String> = sessionId.getOptional("session_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun sessionIdOrThrow(): String = sessionId.getRequired("session_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("transport.answered")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [eventId].
@@ -2665,10 +3804,29 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "event_id" to this.eventId,
+                "session_id" to this.sessionId,
+                "type" to this.type,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -2796,13 +3954,9 @@ private constructor(
                 return@apply
             }
 
-            eventId()
-            sessionId()
-            _type().let {
-                if (it != JsonValue.from("transport.answered")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            eventIdOrThrow()
+            sessionIdOrThrow()
+            typeOrThrow()
             validated = true
         }
 
@@ -2870,35 +4024,67 @@ private constructor(
         ) : this(error, eventId, sessionId, type, mutableMapOf())
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-         */
-        fun error(): Error = error.getRequired("error")
-
-        /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-         */
-        fun eventId(): String = eventId.getRequired("event_id")
-
-        /**
-         * The canonical Live session ID.
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun sessionId(): String = sessionId.getRequired("session_id")
+        fun error(): java.util.Optional<Error> = error.getOptional("error")
 
         /**
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("transport.failed")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun errorOrThrow(): Error = error.getRequired("error")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun eventId(): java.util.Optional<String> = eventId.getOptional("event_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun eventIdOrThrow(): String = eventId.getRequired("event_id")
+
+        /**
+         * The canonical Live session ID. The schema requires this property. Returns empty if the
+         * JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun sessionId(): java.util.Optional<String> = sessionId.getOptional("session_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun sessionIdOrThrow(): String = sessionId.getRequired("session_id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("transport.failed")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [error].
@@ -2926,10 +4112,30 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "error" to this.error,
+                "event_id" to this.eventId,
+                "session_id" to this.sessionId,
+                "type" to this.type,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -3073,14 +4279,10 @@ private constructor(
                 return@apply
             }
 
-            error().validate()
-            eventId()
-            sessionId()
-            _type().let {
-                if (it != JsonValue.from("transport.failed")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            errorOrThrow().validate()
+            eventIdOrThrow()
+            sessionIdOrThrow()
+            typeOrThrow()
             validated = true
         }
 
@@ -3126,39 +4328,70 @@ private constructor(
             ) : this(code, message, type, param, mutableMapOf())
 
             /**
-             * The call setup failure code.
+             * The call setup failure code. The schema requires this property. Returns empty if the
+             * JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun code(): String = code.getRequired("code")
+            fun code(): java.util.Optional<String> = code.getOptional("code")
 
             /**
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun message(): String = message.getRequired("message")
+            fun codeOrThrow(): String = code.getRequired("code")
 
             /**
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("call_error")
-             * ```
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
              *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun message(): java.util.Optional<String> = message.getOptional("message")
 
             /**
-             * The parameter related to the error, if any. Empty when no parameter applies.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun param(): Optional<String> = param.getOptional("param")
+            fun messageOrThrow(): String = message.getRequired("message")
+
+            /**
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("call_error")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+            /**
+             * The parameter related to the error, if any. Empty when no parameter applies. Returns
+             * empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun param(): java.util.Optional<String> = param.getOptional("param")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun paramOrThrow(): String = param.getRequired("param")
 
             /**
              * Returns the raw JSON value of [code].
@@ -3186,10 +4419,30 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "code" to this.code,
+                    "message" to this.message,
+                    "type" to this.type,
+                    "param" to this.param,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -3336,13 +4589,9 @@ private constructor(
                     return@apply
                 }
 
-                code()
-                message()
-                _type().let {
-                    if (it != JsonValue.from("call_error")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
+                codeOrThrow()
+                messageOrThrow()
+                typeOrThrow()
                 param()
                 validated = true
             }

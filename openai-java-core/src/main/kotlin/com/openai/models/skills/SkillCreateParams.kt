@@ -531,10 +531,13 @@ private constructor(
 
             return other is Files &&
                 inputStreams == other.inputStreams &&
-                inputStream == other.inputStream
+                inputStream == other.inputStream &&
+                (inputStreams != null || inputStream != null || _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(inputStreams, inputStream)
+        override fun hashCode(): Int =
+            if (inputStreams == null && inputStream == null) Objects.hash(_json)
+            else Objects.hash(inputStreams, inputStream)
 
         override fun toString(): String =
             when {
@@ -557,13 +560,13 @@ private constructor(
         }
 
         /** An interface that defines how to map each variant of [Files] to a value of type [T]. */
-        interface Visitor<out T> {
+        interface Visitor<out T> : com.openai.core.BinaryUnionVisitor<T> {
 
             /** Skill files to upload (directory upload) or a single zip file. */
-            fun visitInputStreams(inputStreams: List<InputStream>): T
+            fun visitInputStreams(inputStreams: List<InputStream>): T = unknown(inputStreams)
 
             /** Skill zip file to upload. */
-            fun visitInputStream(inputStream: InputStream): T
+            fun visitInputStream(inputStream: InputStream): T = unknown(inputStream)
 
             /**
              * Maps an unknown variant of [Files] to a value of type [T].
@@ -572,6 +575,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */

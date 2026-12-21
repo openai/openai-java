@@ -33,6 +33,8 @@ import com.openai.services.async.admin.organization.projects.DataRetentionServic
 import com.openai.services.async.admin.organization.projects.DataRetentionServiceAsyncImpl
 import com.openai.services.async.admin.organization.projects.GroupServiceAsync
 import com.openai.services.async.admin.organization.projects.GroupServiceAsyncImpl
+import com.openai.services.async.admin.organization.projects.HealthServiceAsync
+import com.openai.services.async.admin.organization.projects.HealthServiceAsyncImpl
 import com.openai.services.async.admin.organization.projects.HostedToolPermissionServiceAsync
 import com.openai.services.async.admin.organization.projects.HostedToolPermissionServiceAsyncImpl
 import com.openai.services.async.admin.organization.projects.ModelPermissionServiceAsync
@@ -43,10 +45,14 @@ import com.openai.services.async.admin.organization.projects.RoleServiceAsync
 import com.openai.services.async.admin.organization.projects.RoleServiceAsyncImpl
 import com.openai.services.async.admin.organization.projects.ServiceAccountServiceAsync
 import com.openai.services.async.admin.organization.projects.ServiceAccountServiceAsyncImpl
+import com.openai.services.async.admin.organization.projects.ServiceTierSettingServiceAsync
+import com.openai.services.async.admin.organization.projects.ServiceTierSettingServiceAsyncImpl
 import com.openai.services.async.admin.organization.projects.SpendAlertServiceAsync
 import com.openai.services.async.admin.organization.projects.SpendAlertServiceAsyncImpl
 import com.openai.services.async.admin.organization.projects.SpendLimitServiceAsync
 import com.openai.services.async.admin.organization.projects.SpendLimitServiceAsyncImpl
+import com.openai.services.async.admin.organization.projects.TextWatermarkingServiceAsync
+import com.openai.services.async.admin.organization.projects.TextWatermarkingServiceAsyncImpl
 import com.openai.services.async.admin.organization.projects.UserServiceAsync
 import com.openai.services.async.admin.organization.projects.UserServiceAsyncImpl
 import java.util.concurrent.CompletableFuture
@@ -76,6 +82,10 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
         ModelPermissionServiceAsyncImpl(clientOptions)
     }
 
+    private val serviceTierSettings: ServiceTierSettingServiceAsync by lazy {
+        ServiceTierSettingServiceAsyncImpl(clientOptions)
+    }
+
     private val hostedToolPermissions: HostedToolPermissionServiceAsync by lazy {
         HostedToolPermissionServiceAsyncImpl(clientOptions)
     }
@@ -100,6 +110,12 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
         CertificateServiceAsyncImpl(clientOptions)
     }
 
+    private val health: HealthServiceAsync by lazy { HealthServiceAsyncImpl(clientOptions) }
+
+    private val textWatermarking: TextWatermarkingServiceAsync by lazy {
+        TextWatermarkingServiceAsyncImpl(clientOptions)
+    }
+
     override fun withRawResponse(): ProjectServiceAsync.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): ProjectServiceAsync =
@@ -115,6 +131,8 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
 
     override fun modelPermissions(): ModelPermissionServiceAsync = modelPermissions
 
+    override fun serviceTierSettings(): ServiceTierSettingServiceAsync = serviceTierSettings
+
     override fun hostedToolPermissions(): HostedToolPermissionServiceAsync = hostedToolPermissions
 
     override fun groups(): GroupServiceAsync = groups
@@ -129,40 +147,54 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
 
     override fun certificates(): CertificateServiceAsync = certificates
 
+    override fun health(): HealthServiceAsync = health
+
+    override fun textWatermarking(): TextWatermarkingServiceAsync = textWatermarking
+
     override fun create(
         params: ProjectCreateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Project> =
         // post /organization/projects
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: ProjectRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Project> =
         // get /organization/projects/{project_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: ProjectUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Project> =
         // post /organization/projects/{project_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: ProjectListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ProjectListPageAsync> =
         // get /organization/projects
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun archive(
         params: ProjectArchiveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Project> =
         // post /organization/projects/{project_id}/archive
-        withRawResponse().archive(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().archive(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ProjectServiceAsync.WithRawResponse {
@@ -188,6 +220,10 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
 
         private val modelPermissions: ModelPermissionServiceAsync.WithRawResponse by lazy {
             ModelPermissionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val serviceTierSettings: ServiceTierSettingServiceAsync.WithRawResponse by lazy {
+            ServiceTierSettingServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
         private val hostedToolPermissions:
@@ -219,6 +255,14 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
             CertificateServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val health: HealthServiceAsync.WithRawResponse by lazy {
+            HealthServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val textWatermarking: TextWatermarkingServiceAsync.WithRawResponse by lazy {
+            TextWatermarkingServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): ProjectServiceAsync.WithRawResponse =
@@ -237,6 +281,9 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun modelPermissions(): ModelPermissionServiceAsync.WithRawResponse =
             modelPermissions
 
+        override fun serviceTierSettings(): ServiceTierSettingServiceAsync.WithRawResponse =
+            serviceTierSettings
+
         override fun hostedToolPermissions(): HostedToolPermissionServiceAsync.WithRawResponse =
             hostedToolPermissions
 
@@ -252,9 +299,21 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
 
         override fun certificates(): CertificateServiceAsync.WithRawResponse = certificates
 
-        private val createHandler: Handler<Project> = jsonHandler<Project>(clientOptions.jsonMapper)
+        override fun health(): HealthServiceAsync.WithRawResponse = health
+
+        override fun textWatermarking(): TextWatermarkingServiceAsync.WithRawResponse =
+            textWatermarking
+
+        private val createHandler: Handler<Project> =
+            jsonHandler(clientOptions.jsonMapper, Project::class.javaObjectType)
 
         override fun create(
+            params: ProjectCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Project>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ProjectCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Project>> {
@@ -287,9 +346,15 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
         }
 
         private val retrieveHandler: Handler<Project> =
-            jsonHandler<Project>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Project::class.javaObjectType)
 
         override fun retrieve(
+            params: ProjectRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Project>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ProjectRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Project>> {
@@ -323,9 +388,16 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
                 }
         }
 
-        private val updateHandler: Handler<Project> = jsonHandler<Project>(clientOptions.jsonMapper)
+        private val updateHandler: Handler<Project> =
+            jsonHandler(clientOptions.jsonMapper, Project::class.javaObjectType)
 
         override fun update(
+            params: ProjectUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Project>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: ProjectUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Project>> {
@@ -361,9 +433,15 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
         }
 
         private val listHandler: Handler<ProjectListPageResponse> =
-            jsonHandler<ProjectListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: ProjectListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ProjectListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ProjectListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ProjectListPageAsync>> {
@@ -403,9 +481,15 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
         }
 
         private val archiveHandler: Handler<Project> =
-            jsonHandler<Project>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Project::class.javaObjectType)
 
         override fun archive(
+            params: ProjectArchiveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Project>> =
+            requestOptions.observeCallAsync(clientOptions) { archiveRaw(params, it) }
+
+        private fun archiveRaw(
             params: ProjectArchiveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Project>> {

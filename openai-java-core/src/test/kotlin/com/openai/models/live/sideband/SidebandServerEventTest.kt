@@ -7,6 +7,7 @@ import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import com.openai.errors.OpenAIInvalidDataException
 import com.openai.models.decisions.Decision
+import com.openai.models.decisions.DecisionChoiceOption
 import com.openai.models.live.AudioFormat
 import com.openai.models.live.BuiltInVoice
 import com.openai.models.live.ClientConfig
@@ -16,6 +17,8 @@ import com.openai.models.live.DataChannelConfig
 import com.openai.models.live.DecisionEvent
 import com.openai.models.live.DecisionItemCreatedEvent
 import com.openai.models.live.DecisionItemDeletedEvent
+import com.openai.models.live.DecisionQuestion
+import com.openai.models.live.DecisionStoredUserMessage
 import com.openai.models.live.DecisionTrigger
 import com.openai.models.live.DelegationCreatedEvent
 import com.openai.models.live.Error
@@ -37,6 +40,7 @@ import com.openai.models.live.SessionStartedEvent
 import com.openai.models.live.SessionUpdatedEvent
 import com.openai.models.live.SessionUsage
 import com.openai.models.live.SessionUsageUpdatedEvent
+import com.openai.models.live.SpeechEagerness
 import com.openai.models.live.ThinkingAppendedEvent
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -76,19 +80,27 @@ internal class SidebandServerEventTest {
                                 )
                                 .build()
                         )
-                        .delegation(ClientDelegation.builder().build())
+                        .delegation(ClientDelegation.builder().acknowledgementDelayMs(0L).build())
                         .input(listOf())
                         .instructions(
                             "Help the caller plan a restaurant reservation. Confirm details before booking."
                         )
+                        .safetyIdentifier("safety_identifier")
+                        .speechEagerness(SpeechEagerness.MEDIUM)
                         .store(true)
                         .addTrigger(
                             DecisionTrigger.builder()
                                 .decisions(
                                     DecisionTrigger.Decisions.builder()
                                         .addQuestion(
-                                            DecisionTrigger.Decisions.Question.Predicate.builder()
-                                                .instructions("instructions")
+                                            DecisionQuestion.Choice.builder()
+                                                .addChoice(
+                                                    DecisionChoiceOption.builder()
+                                                        .value("string")
+                                                        .description("description")
+                                                        .build()
+                                                )
+                                                .instructions("string")
                                                 .name("name")
                                                 .build()
                                         )
@@ -106,6 +118,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).contains(sessionStarted)
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -128,6 +142,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -165,20 +180,29 @@ internal class SidebandServerEventTest {
                                     )
                                     .build()
                             )
-                            .delegation(ClientDelegation.builder().build())
+                            .delegation(
+                                ClientDelegation.builder().acknowledgementDelayMs(0L).build()
+                            )
                             .input(listOf())
                             .instructions(
                                 "Help the caller plan a restaurant reservation. Confirm details before booking."
                             )
+                            .safetyIdentifier("safety_identifier")
+                            .speechEagerness(SpeechEagerness.MEDIUM)
                             .store(true)
                             .addTrigger(
                                 DecisionTrigger.builder()
                                     .decisions(
                                         DecisionTrigger.Decisions.builder()
                                             .addQuestion(
-                                                DecisionTrigger.Decisions.Question.Predicate
-                                                    .builder()
-                                                    .instructions("instructions")
+                                                DecisionQuestion.Choice.builder()
+                                                    .addChoice(
+                                                        DecisionChoiceOption.builder()
+                                                            .value("string")
+                                                            .description("description")
+                                                            .build()
+                                                    )
+                                                    .instructions("string")
                                                     .name("name")
                                                     .build()
                                             )
@@ -234,46 +258,66 @@ internal class SidebandServerEventTest {
                                 )
                                 .build()
                         )
-                        .responsesDelegation(
-                            ResponsesDelegationConfig.builder()
-                                .model("gpt-6-astra")
-                                .instructions(
-                                    "Check restaurant availability. Ask before confirming a booking."
-                                )
-                                .maxOutputTokens(1024L)
-                                .parallelToolCalls(true)
-                                .reasoning(
-                                    ResponsesDelegationConfig.Reasoning.builder()
-                                        .effort(ResponsesDelegationConfig.Reasoning.Effort.NONE)
-                                        .summary(
-                                            ResponsesDelegationConfig.Reasoning.Summary.CONCISE
+                        .delegation(
+                            SessionResource.Delegation.Responses.builder()
+                                .responses(
+                                    ResponsesDelegationConfig.builder()
+                                        .model("gpt-6.3-astra")
+                                        .includeInputAudio(true)
+                                        .instructions(
+                                            "Check restaurant availability. Ask before confirming a booking."
                                         )
+                                        .maxOutputTokens(1024L)
+                                        .parallelToolCalls(true)
+                                        .reasoning(
+                                            ResponsesDelegationConfig.Reasoning.builder()
+                                                .effort(
+                                                    ResponsesDelegationConfig.Reasoning.Effort.NONE
+                                                )
+                                                .summary(
+                                                    ResponsesDelegationConfig.Reasoning.Summary
+                                                        .CONCISE
+                                                )
+                                                .build()
+                                        )
+                                        .serviceTier(ResponsesDelegationConfig.ServiceTier.AUTO)
+                                        .text(
+                                            ResponsesDelegationConfig.Text.builder()
+                                                .verbosity(
+                                                    ResponsesDelegationConfig.Text.Verbosity.LOW
+                                                )
+                                                .build()
+                                        )
+                                        .toolChoice(
+                                            ResponsesDelegationConfig.ToolChoice.LiveToolChoiceEnum
+                                                .AUTO
+                                        )
+                                        .tools(listOf())
                                         .build()
                                 )
-                                .serviceTier(ResponsesDelegationConfig.ServiceTier.AUTO)
-                                .text(
-                                    ResponsesDelegationConfig.Text.builder()
-                                        .verbosity(ResponsesDelegationConfig.Text.Verbosity.LOW)
-                                        .build()
-                                )
-                                .toolChoice(
-                                    ResponsesDelegationConfig.ToolChoice.LiveToolChoiceEnum.AUTO
-                                )
-                                .tools(listOf())
+                                .acknowledgementDelayMs(0L)
                                 .build()
                         )
                         .input(listOf())
                         .instructions(
                             "Help the caller plan a restaurant reservation. Confirm details before booking."
                         )
+                        .safetyIdentifier("safety_identifier")
+                        .speechEagerness(SpeechEagerness.MEDIUM)
                         .store(true)
                         .addTrigger(
                             DecisionTrigger.builder()
                                 .decisions(
                                     DecisionTrigger.Decisions.builder()
                                         .addQuestion(
-                                            DecisionTrigger.Decisions.Question.Predicate.builder()
-                                                .instructions("instructions")
+                                            DecisionQuestion.Choice.builder()
+                                                .addChoice(
+                                                    DecisionChoiceOption.builder()
+                                                        .value("string")
+                                                        .description("description")
+                                                        .build()
+                                                )
+                                                .instructions("string")
                                                 .name("name")
                                                 .build()
                                         )
@@ -291,6 +335,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).contains(sessionUpdated)
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -313,6 +359,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -350,47 +397,68 @@ internal class SidebandServerEventTest {
                                     )
                                     .build()
                             )
-                            .responsesDelegation(
-                                ResponsesDelegationConfig.builder()
-                                    .model("gpt-6-astra")
-                                    .instructions(
-                                        "Check restaurant availability. Ask before confirming a booking."
-                                    )
-                                    .maxOutputTokens(1024L)
-                                    .parallelToolCalls(true)
-                                    .reasoning(
-                                        ResponsesDelegationConfig.Reasoning.builder()
-                                            .effort(ResponsesDelegationConfig.Reasoning.Effort.NONE)
-                                            .summary(
-                                                ResponsesDelegationConfig.Reasoning.Summary.CONCISE
+                            .delegation(
+                                SessionResource.Delegation.Responses.builder()
+                                    .responses(
+                                        ResponsesDelegationConfig.builder()
+                                            .model("gpt-6.3-astra")
+                                            .includeInputAudio(true)
+                                            .instructions(
+                                                "Check restaurant availability. Ask before confirming a booking."
                                             )
+                                            .maxOutputTokens(1024L)
+                                            .parallelToolCalls(true)
+                                            .reasoning(
+                                                ResponsesDelegationConfig.Reasoning.builder()
+                                                    .effort(
+                                                        ResponsesDelegationConfig.Reasoning.Effort
+                                                            .NONE
+                                                    )
+                                                    .summary(
+                                                        ResponsesDelegationConfig.Reasoning.Summary
+                                                            .CONCISE
+                                                    )
+                                                    .build()
+                                            )
+                                            .serviceTier(ResponsesDelegationConfig.ServiceTier.AUTO)
+                                            .text(
+                                                ResponsesDelegationConfig.Text.builder()
+                                                    .verbosity(
+                                                        ResponsesDelegationConfig.Text.Verbosity.LOW
+                                                    )
+                                                    .build()
+                                            )
+                                            .toolChoice(
+                                                ResponsesDelegationConfig.ToolChoice
+                                                    .LiveToolChoiceEnum
+                                                    .AUTO
+                                            )
+                                            .tools(listOf())
                                             .build()
                                     )
-                                    .serviceTier(ResponsesDelegationConfig.ServiceTier.AUTO)
-                                    .text(
-                                        ResponsesDelegationConfig.Text.builder()
-                                            .verbosity(ResponsesDelegationConfig.Text.Verbosity.LOW)
-                                            .build()
-                                    )
-                                    .toolChoice(
-                                        ResponsesDelegationConfig.ToolChoice.LiveToolChoiceEnum.AUTO
-                                    )
-                                    .tools(listOf())
+                                    .acknowledgementDelayMs(0L)
                                     .build()
                             )
                             .input(listOf())
                             .instructions(
                                 "Help the caller plan a restaurant reservation. Confirm details before booking."
                             )
+                            .safetyIdentifier("safety_identifier")
+                            .speechEagerness(SpeechEagerness.MEDIUM)
                             .store(true)
                             .addTrigger(
                                 DecisionTrigger.builder()
                                     .decisions(
                                         DecisionTrigger.Decisions.builder()
                                             .addQuestion(
-                                                DecisionTrigger.Decisions.Question.Predicate
-                                                    .builder()
-                                                    .instructions("instructions")
+                                                DecisionQuestion.Choice.builder()
+                                                    .addChoice(
+                                                        DecisionChoiceOption.builder()
+                                                            .value("string")
+                                                            .description("description")
+                                                            .build()
+                                                    )
+                                                    .instructions("string")
                                                     .name("name")
                                                     .build()
                                             )
@@ -417,6 +485,130 @@ internal class SidebandServerEventTest {
     }
 
     @Test
+    fun ofSessionResumed() {
+        val sessionResumed =
+            SidebandServerEvent.SessionResumed.builder()
+                .eventId("event_id")
+                .clientEventId("client_event_id")
+                .build()
+
+        val sidebandServerEvent = SidebandServerEvent.ofSessionResumed(sessionResumed)
+
+        assertThat(sidebandServerEvent.sessionStarted()).isEmpty
+        assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).contains(sessionResumed)
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
+        assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
+        assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
+        assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
+        assertThat(sidebandServerEvent.sessionOutputAudioFixturePlayed()).isEmpty
+        assertThat(sidebandServerEvent.sessionInstructionsAppended()).isEmpty
+        assertThat(sidebandServerEvent.sessionThinkingAppended()).isEmpty
+        assertThat(sidebandServerEvent.sessionCommentaryAppended()).isEmpty
+        assertThat(sidebandServerEvent.sessionInputTranscriptDelta()).isEmpty
+        assertThat(sidebandServerEvent.sessionOutputTranscriptDelta()).isEmpty
+        assertThat(sidebandServerEvent.sessionDelegationCreated()).isEmpty
+        assertThat(sidebandServerEvent.decisionEvent()).isEmpty
+        assertThat(sidebandServerEvent.decisionItemCreated()).isEmpty
+        assertThat(sidebandServerEvent.decisionItemDeleted()).isEmpty
+        assertThat(sidebandServerEvent.responseEvent()).isEmpty
+        assertThat(sidebandServerEvent.sessionUsageUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionClosed()).isEmpty
+        assertThat(sidebandServerEvent.errorEvent()).isEmpty
+        assertThat(sidebandServerEvent.infoEvent()).isEmpty
+        assertThat(sidebandServerEvent.sessionInputAudioAppend()).isEmpty
+        assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
+        assertThat(sidebandServerEvent.transportRinging()).isEmpty
+        assertThat(sidebandServerEvent.transportAnswered()).isEmpty
+        assertThat(sidebandServerEvent.transportFailed()).isEmpty
+    }
+
+    @Test
+    fun ofSessionResumedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val sidebandServerEvent =
+            SidebandServerEvent.ofSessionResumed(
+                SidebandServerEvent.SessionResumed.builder()
+                    .eventId("event_id")
+                    .clientEventId("client_event_id")
+                    .build()
+            )
+
+        val roundtrippedSidebandServerEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(sidebandServerEvent),
+                jacksonTypeRef<SidebandServerEvent>(),
+            )
+
+        assertThat(roundtrippedSidebandServerEvent).isEqualTo(sidebandServerEvent)
+    }
+
+    @Test
+    fun ofSessionPaused() {
+        val sessionPaused =
+            SidebandServerEvent.SessionPaused.builder()
+                .eventId("event_id")
+                .clientEventId("client_event_id")
+                .build()
+
+        val sidebandServerEvent = SidebandServerEvent.ofSessionPaused(sessionPaused)
+
+        assertThat(sidebandServerEvent.sessionStarted()).isEmpty
+        assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).contains(sessionPaused)
+        assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
+        assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
+        assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
+        assertThat(sidebandServerEvent.sessionOutputAudioFixturePlayed()).isEmpty
+        assertThat(sidebandServerEvent.sessionInstructionsAppended()).isEmpty
+        assertThat(sidebandServerEvent.sessionThinkingAppended()).isEmpty
+        assertThat(sidebandServerEvent.sessionCommentaryAppended()).isEmpty
+        assertThat(sidebandServerEvent.sessionInputTranscriptDelta()).isEmpty
+        assertThat(sidebandServerEvent.sessionOutputTranscriptDelta()).isEmpty
+        assertThat(sidebandServerEvent.sessionDelegationCreated()).isEmpty
+        assertThat(sidebandServerEvent.decisionEvent()).isEmpty
+        assertThat(sidebandServerEvent.decisionItemCreated()).isEmpty
+        assertThat(sidebandServerEvent.decisionItemDeleted()).isEmpty
+        assertThat(sidebandServerEvent.responseEvent()).isEmpty
+        assertThat(sidebandServerEvent.sessionUsageUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionClosed()).isEmpty
+        assertThat(sidebandServerEvent.errorEvent()).isEmpty
+        assertThat(sidebandServerEvent.infoEvent()).isEmpty
+        assertThat(sidebandServerEvent.sessionInputAudioAppend()).isEmpty
+        assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
+        assertThat(sidebandServerEvent.transportRinging()).isEmpty
+        assertThat(sidebandServerEvent.transportAnswered()).isEmpty
+        assertThat(sidebandServerEvent.transportFailed()).isEmpty
+    }
+
+    @Test
+    fun ofSessionPausedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val sidebandServerEvent =
+            SidebandServerEvent.ofSessionPaused(
+                SidebandServerEvent.SessionPaused.builder()
+                    .eventId("event_id")
+                    .clientEventId("client_event_id")
+                    .build()
+            )
+
+        val roundtrippedSidebandServerEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(sidebandServerEvent),
+                jacksonTypeRef<SidebandServerEvent>(),
+            )
+
+        assertThat(roundtrippedSidebandServerEvent).isEqualTo(sidebandServerEvent)
+    }
+
+    @Test
     fun ofSessionInputAudioMuted() {
         val sessionInputAudioMuted =
             InputAudioMutedEvent.builder()
@@ -429,6 +621,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).contains(sessionInputAudioMuted)
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -451,6 +645,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -489,6 +684,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted())
             .contains(sessionInputAudioUnmuted)
@@ -512,6 +709,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -550,6 +748,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying())
@@ -573,6 +773,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -611,6 +812,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -634,6 +837,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -674,6 +878,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -697,6 +903,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -739,6 +946,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -761,6 +970,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -803,6 +1013,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -826,6 +1038,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -869,6 +1082,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -892,6 +1107,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -936,6 +1152,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -959,6 +1177,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -1008,6 +1227,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1031,6 +1252,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -1112,6 +1334,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1134,6 +1358,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -1201,10 +1426,10 @@ internal class SidebandServerEventTest {
             DecisionItemCreatedEvent.builder()
                 .eventId("evt_item_1")
                 .item(
-                    DecisionItemCreatedEvent.Item.builder()
+                    DecisionStoredUserMessage.builder()
                         .id("msg_browser_1")
                         .content("string")
-                        .type(DecisionItemCreatedEvent.Item.Type.MESSAGE)
+                        .type(DecisionStoredUserMessage.Type.MESSAGE)
                         .build()
                 )
                 .clientEventId("browser_1")
@@ -1214,6 +1439,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1236,6 +1463,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -1249,10 +1477,10 @@ internal class SidebandServerEventTest {
                 DecisionItemCreatedEvent.builder()
                     .eventId("evt_item_1")
                     .item(
-                        DecisionItemCreatedEvent.Item.builder()
+                        DecisionStoredUserMessage.builder()
                             .id("msg_browser_1")
                             .content("string")
-                            .type(DecisionItemCreatedEvent.Item.Type.MESSAGE)
+                            .type(DecisionStoredUserMessage.Type.MESSAGE)
                             .build()
                     )
                     .clientEventId("browser_1")
@@ -1281,6 +1509,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1303,6 +1533,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -1356,6 +1587,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1378,6 +1611,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -1426,7 +1660,9 @@ internal class SidebandServerEventTest {
         val sessionUsageUpdated =
             SessionUsageUpdatedEvent.builder()
                 .eventId("evt_usage_001")
-                .usage(SessionUsage.builder().seconds(32.5).build())
+                .usage(
+                    SessionUsage.builder().seconds(32.0).activeSeconds(0L).pausedSeconds(0L).build()
+                )
                 .clientEventId("client_event_id")
                 .contextWindow(
                     SessionUsageUpdatedEvent.ContextWindow.builder().usageRatio(0.12).build()
@@ -1437,6 +1673,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1459,6 +1697,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -1471,7 +1710,13 @@ internal class SidebandServerEventTest {
             SidebandServerEvent.ofSessionUsageUpdated(
                 SessionUsageUpdatedEvent.builder()
                     .eventId("evt_usage_001")
-                    .usage(SessionUsage.builder().seconds(32.5).build())
+                    .usage(
+                        SessionUsage.builder()
+                            .seconds(32.0)
+                            .activeSeconds(0L)
+                            .pausedSeconds(0L)
+                            .build()
+                    )
                     .clientEventId("client_event_id")
                     .contextWindow(
                         SessionUsageUpdatedEvent.ContextWindow.builder().usageRatio(0.12).build()
@@ -1519,19 +1764,27 @@ internal class SidebandServerEventTest {
                                 )
                                 .build()
                         )
-                        .delegation(ClientDelegation.builder().build())
+                        .delegation(ClientDelegation.builder().acknowledgementDelayMs(0L).build())
                         .input(listOf())
                         .instructions(
                             "Help the caller plan a restaurant reservation. Confirm details before booking."
                         )
+                        .safetyIdentifier("safety_identifier")
+                        .speechEagerness(SpeechEagerness.MEDIUM)
                         .store(true)
                         .addTrigger(
                             DecisionTrigger.builder()
                                 .decisions(
                                     DecisionTrigger.Decisions.builder()
                                         .addQuestion(
-                                            DecisionTrigger.Decisions.Question.Predicate.builder()
-                                                .instructions("instructions")
+                                            DecisionQuestion.Choice.builder()
+                                                .addChoice(
+                                                    DecisionChoiceOption.builder()
+                                                        .value("string")
+                                                        .description("description")
+                                                        .build()
+                                                )
+                                                .instructions("string")
                                                 .name("name")
                                                 .build()
                                         )
@@ -1542,7 +1795,9 @@ internal class SidebandServerEventTest {
                         )
                         .build()
                 )
-                .usage(SessionUsage.builder().seconds(45.8).build())
+                .usage(
+                    SessionUsage.builder().seconds(45.0).activeSeconds(0L).pausedSeconds(0L).build()
+                )
                 .clientEventId("evt_close_001")
                 .build()
 
@@ -1550,6 +1805,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1572,6 +1829,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -1610,20 +1868,29 @@ internal class SidebandServerEventTest {
                                     )
                                     .build()
                             )
-                            .delegation(ClientDelegation.builder().build())
+                            .delegation(
+                                ClientDelegation.builder().acknowledgementDelayMs(0L).build()
+                            )
                             .input(listOf())
                             .instructions(
                                 "Help the caller plan a restaurant reservation. Confirm details before booking."
                             )
+                            .safetyIdentifier("safety_identifier")
+                            .speechEagerness(SpeechEagerness.MEDIUM)
                             .store(true)
                             .addTrigger(
                                 DecisionTrigger.builder()
                                     .decisions(
                                         DecisionTrigger.Decisions.builder()
                                             .addQuestion(
-                                                DecisionTrigger.Decisions.Question.Predicate
-                                                    .builder()
-                                                    .instructions("instructions")
+                                                DecisionQuestion.Choice.builder()
+                                                    .addChoice(
+                                                        DecisionChoiceOption.builder()
+                                                            .value("string")
+                                                            .description("description")
+                                                            .build()
+                                                    )
+                                                    .instructions("string")
                                                     .name("name")
                                                     .build()
                                             )
@@ -1636,7 +1903,13 @@ internal class SidebandServerEventTest {
                             )
                             .build()
                     )
-                    .usage(SessionUsage.builder().seconds(45.8).build())
+                    .usage(
+                        SessionUsage.builder()
+                            .seconds(45.0)
+                            .activeSeconds(0L)
+                            .pausedSeconds(0L)
+                            .build()
+                    )
                     .clientEventId("evt_close_001")
                     .build()
             )
@@ -1671,6 +1944,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1693,6 +1968,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -1743,6 +2019,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1765,6 +2043,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -1804,6 +2083,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1826,6 +2107,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -1862,6 +2144,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1884,6 +2168,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).contains(sessionOutputAudioDelta)
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -1922,6 +2207,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -1944,6 +2231,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).contains(transportDtmfReceived)
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -1982,6 +2270,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -2004,6 +2294,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).contains(transportDtmfSend)
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -2031,17 +2322,20 @@ internal class SidebandServerEventTest {
     }
 
     @Test
-    fun ofTransportRinging() {
-        val transportRinging =
-            SidebandServerEvent.TransportRinging.builder()
+    fun ofTransportDtmfSent() {
+        val transportDtmfSent =
+            SidebandServerEvent.TransportDtmfSent.builder()
+                .event("#")
                 .eventId("event_id")
-                .sessionId("session_id")
+                .clientEventId("client_event_id")
                 .build()
 
-        val sidebandServerEvent = SidebandServerEvent.ofTransportRinging(transportRinging)
+        val sidebandServerEvent = SidebandServerEvent.ofTransportDtmfSent(transportDtmfSent)
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -2064,6 +2358,70 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).contains(transportDtmfSent)
+        assertThat(sidebandServerEvent.transportRinging()).isEmpty
+        assertThat(sidebandServerEvent.transportAnswered()).isEmpty
+        assertThat(sidebandServerEvent.transportFailed()).isEmpty
+    }
+
+    @Test
+    fun ofTransportDtmfSentRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val sidebandServerEvent =
+            SidebandServerEvent.ofTransportDtmfSent(
+                SidebandServerEvent.TransportDtmfSent.builder()
+                    .event("#")
+                    .eventId("event_id")
+                    .clientEventId("client_event_id")
+                    .build()
+            )
+
+        val roundtrippedSidebandServerEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(sidebandServerEvent),
+                jacksonTypeRef<SidebandServerEvent>(),
+            )
+
+        assertThat(roundtrippedSidebandServerEvent).isEqualTo(sidebandServerEvent)
+    }
+
+    @Test
+    fun ofTransportRinging() {
+        val transportRinging =
+            SidebandServerEvent.TransportRinging.builder()
+                .eventId("event_id")
+                .sessionId("session_id")
+                .build()
+
+        val sidebandServerEvent = SidebandServerEvent.ofTransportRinging(transportRinging)
+
+        assertThat(sidebandServerEvent.sessionStarted()).isEmpty
+        assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
+        assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
+        assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
+        assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
+        assertThat(sidebandServerEvent.sessionOutputAudioFixturePlayed()).isEmpty
+        assertThat(sidebandServerEvent.sessionInstructionsAppended()).isEmpty
+        assertThat(sidebandServerEvent.sessionThinkingAppended()).isEmpty
+        assertThat(sidebandServerEvent.sessionCommentaryAppended()).isEmpty
+        assertThat(sidebandServerEvent.sessionInputTranscriptDelta()).isEmpty
+        assertThat(sidebandServerEvent.sessionOutputTranscriptDelta()).isEmpty
+        assertThat(sidebandServerEvent.sessionDelegationCreated()).isEmpty
+        assertThat(sidebandServerEvent.decisionEvent()).isEmpty
+        assertThat(sidebandServerEvent.decisionItemCreated()).isEmpty
+        assertThat(sidebandServerEvent.decisionItemDeleted()).isEmpty
+        assertThat(sidebandServerEvent.responseEvent()).isEmpty
+        assertThat(sidebandServerEvent.sessionUsageUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionClosed()).isEmpty
+        assertThat(sidebandServerEvent.errorEvent()).isEmpty
+        assertThat(sidebandServerEvent.infoEvent()).isEmpty
+        assertThat(sidebandServerEvent.sessionInputAudioAppend()).isEmpty
+        assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).contains(transportRinging)
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -2101,6 +2459,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -2123,6 +2483,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).contains(transportAnswered)
         assertThat(sidebandServerEvent.transportFailed()).isEmpty
@@ -2167,6 +2528,8 @@ internal class SidebandServerEventTest {
 
         assertThat(sidebandServerEvent.sessionStarted()).isEmpty
         assertThat(sidebandServerEvent.sessionUpdated()).isEmpty
+        assertThat(sidebandServerEvent.sessionResumed()).isEmpty
+        assertThat(sidebandServerEvent.sessionPaused()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioMuted()).isEmpty
         assertThat(sidebandServerEvent.sessionInputAudioUnmuted()).isEmpty
         assertThat(sidebandServerEvent.sessionOutputAudioFixturePlaying()).isEmpty
@@ -2189,6 +2552,7 @@ internal class SidebandServerEventTest {
         assertThat(sidebandServerEvent.sessionOutputAudioDelta()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfReceived()).isEmpty
         assertThat(sidebandServerEvent.transportDtmfSend()).isEmpty
+        assertThat(sidebandServerEvent.transportDtmfSent()).isEmpty
         assertThat(sidebandServerEvent.transportRinging()).isEmpty
         assertThat(sidebandServerEvent.transportAnswered()).isEmpty
         assertThat(sidebandServerEvent.transportFailed()).contains(transportFailed)

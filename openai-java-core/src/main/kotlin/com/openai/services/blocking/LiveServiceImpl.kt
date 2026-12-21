@@ -54,7 +54,9 @@ class LiveServiceImpl internal constructor(private val clientOptions: ClientOpti
         requestOptions: RequestOptions,
     ): LiveCreateResponse =
         // post /live/sessions
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         LiveService.WithRawResponse {
@@ -88,9 +90,15 @@ class LiveServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun sessions(): SessionService.WithRawResponse = sessions
 
         private val createHandler: Handler<LiveCreateResponse> =
-            jsonHandler<LiveCreateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, LiveCreateResponse::class.javaObjectType)
 
         override fun create(
+            params: LiveCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<LiveCreateResponse> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: LiveCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<LiveCreateResponse> {

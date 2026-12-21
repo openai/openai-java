@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseMcpCallArgumentsDeltaEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseMcpCallArgumentsDeltaEvent =
             ResponseMcpCallArgumentsDeltaEvent.builder()
                 .delta("delta")
@@ -19,22 +19,12 @@ internal class ResponseMcpCallArgumentsDeltaEventTest {
                 .sequenceNumber(0L)
                 .build()
 
-        assertThat(responseMcpCallArgumentsDeltaEvent.delta()).isEqualTo("delta")
-        assertThat(responseMcpCallArgumentsDeltaEvent.itemId()).isEqualTo("item_id")
-        assertThat(responseMcpCallArgumentsDeltaEvent.outputIndex()).isEqualTo(0L)
-        assertThat(responseMcpCallArgumentsDeltaEvent.sequenceNumber()).isEqualTo(0L)
-    }
+        assertThat(responseMcpCallArgumentsDeltaEvent.delta()).contains("delta")
+        assertThat(responseMcpCallArgumentsDeltaEvent.itemId()).contains("item_id")
+        assertThat(responseMcpCallArgumentsDeltaEvent.outputIndex()).contains(0L)
+        assertThat(responseMcpCallArgumentsDeltaEvent.sequenceNumber()).contains(0L)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseMcpCallArgumentsDeltaEvent =
-            ResponseMcpCallArgumentsDeltaEvent.builder()
-                .delta("delta")
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .build()
 
         val roundtrippedResponseMcpCallArgumentsDeltaEvent =
             jsonMapper.readValue(

@@ -10,9 +10,12 @@ import com.openai.core.Enum
 import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
+import com.openai.core.JsonNull
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.errors.OpenAIInvalidDataException
+import com.openai.models.admin.organization.projects.ProjectApiKeySpendLimit
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
@@ -41,48 +44,88 @@ private constructor(
     ) : this(id, apiKey, createdAt, name, object_, role, mutableMapOf())
 
     /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun id(): String = id.getRequired("id")
-
-    /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun apiKey(): Optional<ApiKey> = apiKey.getOptional("api_key")
-
-    /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun createdAt(): Long = createdAt.getRequired("created_at")
-
-    /**
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun name(): String = name.getRequired("name")
-
-    /**
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("organization.project.service_account")
-     * ```
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
      *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    @JsonProperty("object") @ExcludeMissing fun _object_(): JsonValue = object_
+    fun id(): java.util.Optional<String> = id.getOptional("id")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun idOrThrow(): String = id.getRequired("id")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun apiKey(): java.util.Optional<ApiKey> = apiKey.getOptional("api_key")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun apiKeyOrThrow(): ApiKey = apiKey.getRequired("api_key")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun createdAt(): java.util.Optional<Long> = createdAt.getOptional("created_at")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun createdAtOrThrow(): Long = createdAt.getRequired("created_at")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun name(): java.util.Optional<String> = name.getOptional("name")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun nameOrThrow(): String = name.getRequired("name")
+
+    /**
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun object_(): java.util.Optional<JsonValue> {
+        val raw = object_
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("organization.project.service_account")) ->
+                throw OpenAIInvalidDataException("`object` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun object_OrThrow(): JsonValue = object_().orElseGet { object_.getRequired("object") }
+
+    @JsonProperty("object") @ExcludeMissing fun _object_(): JsonField<JsonValue> = object_
 
     /**
      * Service accounts created with default project membership have role `member`. Accounts created
-     * with `create_service_account_only` have role `none`.
+     * with `create_service_account_only` have role `none`. The schema requires this property.
+     * Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun role(): Role = role.getRequired("role")
+    fun role(): java.util.Optional<Role> = role.getOptional("role")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun roleOrThrow(): Role = role.getRequired("role")
 
     /**
      * Returns the raw JSON value of [id].
@@ -124,10 +167,32 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "id" to this.id,
+            "api_key" to this.apiKey,
+            "created_at" to this.createdAt,
+            "name" to this.name,
+            "object" to this.object_,
+            "role" to this.role,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -139,7 +204,6 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
-         * .apiKey()
          * .createdAt()
          * .name()
          * .role()
@@ -152,7 +216,7 @@ private constructor(
     class Builder internal constructor() {
 
         private var id: JsonField<String>? = null
-        private var apiKey: JsonField<ApiKey>? = null
+        private var apiKey: JsonField<ApiKey>? = JsonNull.of()
         private var createdAt: JsonField<Long>? = null
         private var name: JsonField<String>? = null
         private var object_: JsonValue = JsonValue.from("organization.project.service_account")
@@ -268,7 +332,6 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
-         * .apiKey()
          * .createdAt()
          * .name()
          * .role()
@@ -303,16 +366,12 @@ private constructor(
             return@apply
         }
 
-        id()
+        idOrThrow()
         apiKey().ifPresent { it.validate() }
-        createdAt()
-        name()
-        _object_().let {
-            if (it != JsonValue.from("organization.project.service_account")) {
-                throw OpenAIInvalidDataException("'object_' is invalid, received $it")
-            }
-        }
-        role().validate()
+        createdAtOrThrow()
+        nameOrThrow()
+        object_OrThrow()
+        roleOrThrow().validate()
         validated = true
     }
 
@@ -349,6 +408,7 @@ private constructor(
         private val object_: JsonValue,
         private val value: JsonField<String>,
         private val expiresAt: JsonField<Long>,
+        private val spendLimit: JsonField<ProjectApiKeySpendLimit>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -364,52 +424,115 @@ private constructor(
             @JsonProperty("expires_at")
             @ExcludeMissing
             expiresAt: JsonField<Long> = JsonMissing.of(),
-        ) : this(id, createdAt, name, object_, value, expiresAt, mutableMapOf())
+            @JsonProperty("spend_limit")
+            @ExcludeMissing
+            spendLimit: JsonField<ProjectApiKeySpendLimit> = JsonMissing.of(),
+        ) : this(id, createdAt, name, object_, value, expiresAt, spendLimit, mutableMapOf())
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-         */
-        fun id(): String = id.getRequired("id")
-
-        /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-         */
-        fun createdAt(): Long = createdAt.getRequired("created_at")
-
-        /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-         */
-        fun name(): String = name.getRequired("name")
-
-        /**
-         * The object type, which is always `organization.project.service_account.api_key`
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("organization.project.service_account.api_key")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("object") @ExcludeMissing fun _object_(): JsonValue = object_
+        fun id(): java.util.Optional<String> = id.getOptional("id")
 
         /**
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun value(): String = value.getRequired("value")
+        fun idOrThrow(): String = id.getRequired("id")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun createdAt(): java.util.Optional<Long> = createdAt.getOptional("created_at")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun createdAtOrThrow(): Long = createdAt.getRequired("created_at")
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun name(): java.util.Optional<String> = name.getOptional("name")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun nameOrThrow(): String = name.getRequired("name")
+
+        /**
+         * The object type, which is always `organization.project.service_account.api_key` The
+         * schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun object_(): java.util.Optional<JsonValue> {
+            val raw = object_
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("organization.project.service_account.api_key")) ->
+                    throw OpenAIInvalidDataException("`object` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun object_OrThrow(): JsonValue = object_().orElseGet { object_.getRequired("object") }
+
+        @JsonProperty("object") @ExcludeMissing fun _object_(): JsonField<JsonValue> = object_
+
+        /**
+         * The schema requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun value(): java.util.Optional<String> = value.getOptional("value")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun valueOrThrow(): String = value.getRequired("value")
 
         /**
          * The Unix timestamp (in seconds) when the API key expires, or null if it does not expire.
+         * Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun expiresAt(): Optional<Long> = expiresAt.getOptional("expires_at")
+        fun expiresAt(): java.util.Optional<Long> = expiresAt.getOptional("expires_at")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun expiresAtOrThrow(): Long = expiresAt.getRequired("expires_at")
+
+        /**
+         * Represents a hard spend limit configured for a project API key. Returns empty if the JSON
+         * property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun spendLimit(): java.util.Optional<ProjectApiKeySpendLimit> =
+            spendLimit.getOptional("spend_limit")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun spendLimitOrThrow(): ProjectApiKeySpendLimit = spendLimit.getRequired("spend_limit")
 
         /**
          * Returns the raw JSON value of [id].
@@ -446,15 +569,47 @@ private constructor(
          */
         @JsonProperty("expires_at") @ExcludeMissing fun _expiresAt(): JsonField<Long> = expiresAt
 
+        /**
+         * Returns the raw JSON value of [spendLimit].
+         *
+         * Unlike [spendLimit], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("spend_limit")
+        @ExcludeMissing
+        fun _spendLimit(): JsonField<ProjectApiKeySpendLimit> = spendLimit
+
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "id" to this.id,
+                "created_at" to this.createdAt,
+                "name" to this.name,
+                "object" to this.object_,
+                "value" to this.value,
+                "expires_at" to this.expiresAt,
+                "spend_limit" to this.spendLimit,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -484,6 +639,7 @@ private constructor(
                 JsonValue.from("organization.project.service_account.api_key")
             private var value: JsonField<String>? = null
             private var expiresAt: JsonField<Long> = JsonMissing.of()
+            private var spendLimit: JsonField<ProjectApiKeySpendLimit> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
@@ -494,6 +650,7 @@ private constructor(
                 object_ = apiKey.object_
                 value = apiKey.value
                 expiresAt = apiKey.expiresAt
+                spendLimit = apiKey.spendLimit
                 additionalProperties = apiKey.additionalProperties.toMutableMap()
             }
 
@@ -580,6 +737,25 @@ private constructor(
              */
             fun expiresAt(expiresAt: JsonField<Long>) = apply { this.expiresAt = expiresAt }
 
+            /** Represents a hard spend limit configured for a project API key. */
+            fun spendLimit(spendLimit: ProjectApiKeySpendLimit?) =
+                spendLimit(JsonField.ofNullable(spendLimit))
+
+            /** Alias for calling [Builder.spendLimit] with `spendLimit.orElse(null)`. */
+            fun spendLimit(spendLimit: Optional<ProjectApiKeySpendLimit>) =
+                spendLimit(spendLimit.getOrNull())
+
+            /**
+             * Sets [Builder.spendLimit] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.spendLimit] with a well-typed
+             * [ProjectApiKeySpendLimit] value instead. This method is primarily for setting the
+             * field to an undocumented or not yet supported value.
+             */
+            fun spendLimit(spendLimit: JsonField<ProjectApiKeySpendLimit>) = apply {
+                this.spendLimit = spendLimit
+            }
+
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
                 putAllAdditionalProperties(additionalProperties)
@@ -622,6 +798,7 @@ private constructor(
                     object_,
                     checkRequired("value", value),
                     expiresAt,
+                    spendLimit,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -642,16 +819,13 @@ private constructor(
                 return@apply
             }
 
-            id()
-            createdAt()
-            name()
-            _object_().let {
-                if (it != JsonValue.from("organization.project.service_account.api_key")) {
-                    throw OpenAIInvalidDataException("'object_' is invalid, received $it")
-                }
-            }
-            value()
+            idOrThrow()
+            createdAtOrThrow()
+            nameOrThrow()
+            object_OrThrow()
+            valueOrThrow()
             expiresAt()
+            spendLimit().ifPresent { it.validate() }
             validated = true
         }
 
@@ -679,7 +853,8 @@ private constructor(
                     else 0
                 } +
                 (if (value.asKnown().isPresent) 1 else 0) +
-                (if (expiresAt.asKnown().isPresent) 1 else 0)
+                (if (expiresAt.asKnown().isPresent) 1 else 0) +
+                (spendLimit.asKnown().getOrNull()?.validity() ?: 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -693,17 +868,27 @@ private constructor(
                 object_ == other.object_ &&
                 value == other.value &&
                 expiresAt == other.expiresAt &&
+                spendLimit == other.spendLimit &&
                 additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy {
-            Objects.hash(id, createdAt, name, object_, value, expiresAt, additionalProperties)
+            Objects.hash(
+                id,
+                createdAt,
+                name,
+                object_,
+                value,
+                expiresAt,
+                spendLimit,
+                additionalProperties,
+            )
         }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "ApiKey{id=$id, createdAt=$createdAt, name=$name, object_=$object_, value=$value, expiresAt=$expiresAt, additionalProperties=$additionalProperties}"
+            "ApiKey{id=$id, createdAt=$createdAt, name=$name, object_=$object_, value=$value, expiresAt=$expiresAt, spendLimit=$spendLimit, additionalProperties=$additionalProperties}"
     }
 
     /**

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseReasoningTextDoneEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseReasoningTextDoneEvent =
             ResponseReasoningTextDoneEvent.builder()
                 .contentIndex(0L)
@@ -20,24 +20,13 @@ internal class ResponseReasoningTextDoneEventTest {
                 .text("text")
                 .build()
 
-        assertThat(responseReasoningTextDoneEvent.contentIndex()).isEqualTo(0L)
-        assertThat(responseReasoningTextDoneEvent.itemId()).isEqualTo("item_id")
-        assertThat(responseReasoningTextDoneEvent.outputIndex()).isEqualTo(0L)
-        assertThat(responseReasoningTextDoneEvent.sequenceNumber()).isEqualTo(0L)
-        assertThat(responseReasoningTextDoneEvent.text()).isEqualTo("text")
-    }
+        assertThat(responseReasoningTextDoneEvent.contentIndex()).contains(0L)
+        assertThat(responseReasoningTextDoneEvent.itemId()).contains("item_id")
+        assertThat(responseReasoningTextDoneEvent.outputIndex()).contains(0L)
+        assertThat(responseReasoningTextDoneEvent.sequenceNumber()).contains(0L)
+        assertThat(responseReasoningTextDoneEvent.text()).contains("text")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseReasoningTextDoneEvent =
-            ResponseReasoningTextDoneEvent.builder()
-                .contentIndex(0L)
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .text("text")
-                .build()
 
         val roundtrippedResponseReasoningTextDoneEvent =
             jsonMapper.readValue(

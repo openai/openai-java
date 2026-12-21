@@ -53,16 +53,20 @@ class EventServiceAsyncImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): CompletableFuture<Void?> =
         // post /agents/sessions/{session_id}/events
-        withRawResponse().create(params, requestOptions).thenAccept {}
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            // Keep cleanup upstream of the returned future so cancellation cannot skip it.
+            withRawResponse().create(params, requestOptions).thenApply { it.close() }.thenAccept {}
+        }
 
     override fun streamStreaming(
         params: EventStreamParams,
         requestOptions: RequestOptions,
     ): AsyncStreamResponse<AgentSessionEvent> =
         // get /agents/sessions/{session_id}/events
-        withRawResponse()
-            .streamStreaming(params, requestOptions)
-            .thenApply { it.parse() }
+        requestOptions
+            .observeCallAsync(clientOptions) { requestOptions ->
+                withRawResponse().streamStreaming(params, requestOptions).thenApply { it.parse() }
+            }
             .toAsync(clientOptions.streamHandlerExecutor)
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -81,6 +85,12 @@ class EventServiceAsyncImpl internal constructor(private val clientOptions: Clie
         private val createHandler: Handler<Void?> = emptyHandler()
 
         override fun create(
+            params: EventCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponse> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: EventCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponse> {
@@ -111,9 +121,19 @@ class EventServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val streamStreamingHandler: Handler<StreamResponse<AgentSessionEvent>> =
-            sseHandler(clientOptions.jsonMapper).mapJson<AgentSessionEvent>()
+            sseHandler(
+                    clientOptions.jsonMapper,
+                    com.openai.core.handlers.SseErrorDeliveryMode.EVENTS,
+                )
+                .mapJson<AgentSessionEvent>()
 
         override fun streamStreaming(
+            params: EventStreamParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<StreamResponse<AgentSessionEvent>>> =
+            requestOptions.observeCallAsync(clientOptions) { streamStreamingRaw(params, it) }
+
+        private fun streamStreamingRaw(
             params: EventStreamParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<StreamResponse<AgentSessionEvent>>> {
@@ -142,7 +162,14 @@ class EventServiceAsyncImpl internal constructor(private val clientOptions: Clie
                             .let { streamStreamingHandler.handle(it) }
                             .let { streamResponse ->
                                 if (requestOptions.responseValidation!!) {
-                                    streamResponse.map { it.validate() }
+                                    val headers = response.headers()
+                                    streamResponse.map {
+                                        try {
+                                            it.validate()
+                                        } catch (e: com.openai.errors.OpenAIInvalidDataException) {
+                                            throw e.withHeaders(headers)
+                                        }
+                                    }
                                 } else {
                                     streamResponse
                                 }

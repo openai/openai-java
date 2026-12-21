@@ -4,16 +4,18 @@ package com.openai.models.responses
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class ResponseFunctionWebSearchTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseFunctionWebSearch =
             ResponseFunctionWebSearch.builder()
                 .id("id")
+                .status(ResponseFunctionWebSearch.Status.IN_PROGRESS)
                 .action(
                     ResponseFunctionWebSearch.Action.Search.builder()
                         .addQuery("string")
@@ -25,12 +27,20 @@ internal class ResponseFunctionWebSearchTest {
                         )
                         .build()
                 )
-                .status(ResponseFunctionWebSearch.Status.IN_PROGRESS)
+                .addResult(
+                    ResponseFunctionWebSearch.Result.TextResult.builder()
+                        .snippet("snippet")
+                        .title("title")
+                        .url("https://example.com")
+                        .build()
+                )
                 .build()
 
-        assertThat(responseFunctionWebSearch.id()).isEqualTo("id")
+        assertThat(responseFunctionWebSearch.id()).contains("id")
+        assertThat(responseFunctionWebSearch.status())
+            .contains(ResponseFunctionWebSearch.Status.IN_PROGRESS)
         assertThat(responseFunctionWebSearch.action())
-            .isEqualTo(
+            .contains(
                 ResponseFunctionWebSearch.Action.ofSearch(
                     ResponseFunctionWebSearch.Action.Search.builder()
                         .addQuery("string")
@@ -43,29 +53,18 @@ internal class ResponseFunctionWebSearchTest {
                         .build()
                 )
             )
-        assertThat(responseFunctionWebSearch.status())
-            .isEqualTo(ResponseFunctionWebSearch.Status.IN_PROGRESS)
-    }
-
-    @Test
-    fun roundtrip() {
-        val jsonMapper = jsonMapper()
-        val responseFunctionWebSearch =
-            ResponseFunctionWebSearch.builder()
-                .id("id")
-                .action(
-                    ResponseFunctionWebSearch.Action.Search.builder()
-                        .addQuery("string")
-                        .query("query")
-                        .addSource(
-                            ResponseFunctionWebSearch.Action.Search.Source.builder()
-                                .url("https://example.com")
-                                .build()
-                        )
+        assertThat(responseFunctionWebSearch.results().getOrNull())
+            .containsExactly(
+                ResponseFunctionWebSearch.Result.ofText(
+                    ResponseFunctionWebSearch.Result.TextResult.builder()
+                        .snippet("snippet")
+                        .title("title")
+                        .url("https://example.com")
                         .build()
                 )
-                .status(ResponseFunctionWebSearch.Status.IN_PROGRESS)
-                .build()
+            )
+
+        val jsonMapper = jsonMapper()
 
         val roundtrippedResponseFunctionWebSearch =
             jsonMapper.readValue(

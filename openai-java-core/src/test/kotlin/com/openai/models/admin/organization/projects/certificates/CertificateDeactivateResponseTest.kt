@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class CertificateDeactivateResponseTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val certificateDeactivateResponse =
             CertificateDeactivateResponse.builder()
                 .id("id")
@@ -25,35 +25,19 @@ internal class CertificateDeactivateResponseTest {
                 .name("name")
                 .build()
 
-        assertThat(certificateDeactivateResponse.id()).isEqualTo("id")
-        assertThat(certificateDeactivateResponse.active()).isEqualTo(true)
+        assertThat(certificateDeactivateResponse.id()).contains("id")
+        assertThat(certificateDeactivateResponse.active()).contains(true)
         assertThat(certificateDeactivateResponse.certificateDetails())
-            .isEqualTo(
+            .contains(
                 CertificateDeactivateResponse.CertificateDetails.builder()
                     .expiresAt(0L)
                     .validAt(0L)
                     .build()
             )
-        assertThat(certificateDeactivateResponse.createdAt()).isEqualTo(0L)
+        assertThat(certificateDeactivateResponse.createdAt()).contains(0L)
         assertThat(certificateDeactivateResponse.name()).contains("name")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val certificateDeactivateResponse =
-            CertificateDeactivateResponse.builder()
-                .id("id")
-                .active(true)
-                .certificateDetails(
-                    CertificateDeactivateResponse.CertificateDetails.builder()
-                        .expiresAt(0L)
-                        .validAt(0L)
-                        .build()
-                )
-                .createdAt(0L)
-                .name("name")
-                .build()
 
         val roundtrippedCertificateDeactivateResponse =
             jsonMapper.readValue(

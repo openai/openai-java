@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseReasoningItemTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseReasoningItem =
             ResponseReasoningItem.builder()
                 .id("id")
@@ -21,27 +21,16 @@ internal class ResponseReasoningItemTest {
                 .status(ResponseReasoningItem.Status.IN_PROGRESS)
                 .build()
 
-        assertThat(responseReasoningItem.id()).isEqualTo("id")
-        assertThat(responseReasoningItem.summary())
+        assertThat(responseReasoningItem.id()).contains("id")
+        assertThat(responseReasoningItem.summary().getOrNull())
             .containsExactly(ResponseReasoningItem.Summary.builder().text("text").build())
         assertThat(responseReasoningItem.content().getOrNull())
             .containsExactly(ResponseReasoningItem.Content.builder().text("text").build())
         assertThat(responseReasoningItem.encryptedContent()).contains("encrypted_content")
         assertThat(responseReasoningItem.status())
             .contains(ResponseReasoningItem.Status.IN_PROGRESS)
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseReasoningItem =
-            ResponseReasoningItem.builder()
-                .id("id")
-                .addSummary(ResponseReasoningItem.Summary.builder().text("text").build())
-                .addContent(ResponseReasoningItem.Content.builder().text("text").build())
-                .encryptedContent("encrypted_content")
-                .status(ResponseReasoningItem.Status.IN_PROGRESS)
-                .build()
 
         val roundtrippedResponseReasoningItem =
             jsonMapper.readValue(

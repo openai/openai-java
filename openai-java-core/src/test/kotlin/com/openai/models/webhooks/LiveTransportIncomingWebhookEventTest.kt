@@ -3,6 +3,7 @@
 package com.openai.models.webhooks
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -10,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class LiveTransportIncomingWebhookEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val liveTransportIncomingWebhookEvent =
             LiveTransportIncomingWebhookEvent.builder()
                 .id("id")
@@ -32,10 +33,10 @@ internal class LiveTransportIncomingWebhookEventTest {
                 .object_(LiveTransportIncomingWebhookEvent.Object.EVENT)
                 .build()
 
-        assertThat(liveTransportIncomingWebhookEvent.id()).isEqualTo("id")
-        assertThat(liveTransportIncomingWebhookEvent.createdAt()).isEqualTo(0L)
+        assertThat(liveTransportIncomingWebhookEvent.id()).contains("id")
+        assertThat(liveTransportIncomingWebhookEvent.createdAt()).contains(0L)
         assertThat(liveTransportIncomingWebhookEvent.data())
-            .isEqualTo(
+            .contains(
                 LiveTransportIncomingWebhookEvent.Data.builder()
                     .sessionId("session_id")
                     .addSipHeader(
@@ -47,33 +48,9 @@ internal class LiveTransportIncomingWebhookEventTest {
                     .sipMediaSecurity(LiveTransportIncomingWebhookEvent.Data.SipMediaSecurity.RTP)
                     .build()
             )
-        assertThat(liveTransportIncomingWebhookEvent.object_())
-            .contains(LiveTransportIncomingWebhookEvent.Object.EVENT)
-    }
+        assertThat(liveTransportIncomingWebhookEvent.object_()).contains(JsonValue.from("event"))
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val liveTransportIncomingWebhookEvent =
-            LiveTransportIncomingWebhookEvent.builder()
-                .id("id")
-                .createdAt(0L)
-                .data(
-                    LiveTransportIncomingWebhookEvent.Data.builder()
-                        .sessionId("session_id")
-                        .addSipHeader(
-                            LiveTransportIncomingWebhookEvent.Data.SipHeader.builder()
-                                .name("name")
-                                .value("value")
-                                .build()
-                        )
-                        .sipMediaSecurity(
-                            LiveTransportIncomingWebhookEvent.Data.SipMediaSecurity.RTP
-                        )
-                        .build()
-                )
-                .object_(LiveTransportIncomingWebhookEvent.Object.EVENT)
-                .build()
 
         val roundtrippedLiveTransportIncomingWebhookEvent =
             jsonMapper.readValue(

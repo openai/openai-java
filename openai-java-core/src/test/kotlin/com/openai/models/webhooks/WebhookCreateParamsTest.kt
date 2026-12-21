@@ -10,7 +10,7 @@ internal class WebhookCreateParamsTest {
     @Test
     fun create() {
         WebhookCreateParams.builder()
-            .addEventType(WebhookCreateParams.EventType.BATCH_COMPLETED)
+            .addEventType(WebhookCreateParams.EventType.HEALTH_ALERT_TRIGGERED)
             .name("x")
             .url("https://")
             .build()
@@ -20,15 +20,16 @@ internal class WebhookCreateParamsTest {
     fun body() {
         val params =
             WebhookCreateParams.builder()
-                .addEventType(WebhookCreateParams.EventType.BATCH_COMPLETED)
+                .addEventType(WebhookCreateParams.EventType.HEALTH_ALERT_TRIGGERED)
                 .name("x")
                 .url("https://")
                 .build()
 
         val body = params._body()
 
-        assertThat(body.eventTypes()).containsExactly(WebhookCreateParams.EventType.BATCH_COMPLETED)
-        assertThat(body.name()).isEqualTo("x")
-        assertThat(body.url()).isEqualTo("https://")
+        assertThat(body.eventTypesOrThrow())
+            .containsExactly(WebhookCreateParams.EventType.HEALTH_ALERT_TRIGGERED)
+        assertThat(body.nameOrThrow()).isEqualTo("x")
+        assertThat(body.urlOrThrow()).isEqualTo("https://")
     }
 }

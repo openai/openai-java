@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseCustomToolCallInputDoneEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseCustomToolCallInputDoneEvent =
             BetaResponseCustomToolCallInputDoneEvent.builder()
                 .input("input")
@@ -24,33 +24,18 @@ internal class BetaResponseCustomToolCallInputDoneEventTest {
                 )
                 .build()
 
-        assertThat(betaResponseCustomToolCallInputDoneEvent.input()).isEqualTo("input")
-        assertThat(betaResponseCustomToolCallInputDoneEvent.itemId()).isEqualTo("item_id")
-        assertThat(betaResponseCustomToolCallInputDoneEvent.outputIndex()).isEqualTo(0L)
-        assertThat(betaResponseCustomToolCallInputDoneEvent.sequenceNumber()).isEqualTo(0L)
+        assertThat(betaResponseCustomToolCallInputDoneEvent.input()).contains("input")
+        assertThat(betaResponseCustomToolCallInputDoneEvent.itemId()).contains("item_id")
+        assertThat(betaResponseCustomToolCallInputDoneEvent.outputIndex()).contains(0L)
+        assertThat(betaResponseCustomToolCallInputDoneEvent.sequenceNumber()).contains(0L)
         assertThat(betaResponseCustomToolCallInputDoneEvent.agent())
             .contains(
                 BetaResponseCustomToolCallInputDoneEvent.Agent.builder()
                     .agentName("agent_name")
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseCustomToolCallInputDoneEvent =
-            BetaResponseCustomToolCallInputDoneEvent.builder()
-                .input("input")
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .agent(
-                    BetaResponseCustomToolCallInputDoneEvent.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .build()
 
         val roundtrippedBetaResponseCustomToolCallInputDoneEvent =
             jsonMapper.readValue(

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class GcpExternalStorageProviderTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val gcpExternalStorageProvider =
             GcpExternalStorageProvider.builder()
                 .audience("audience")
@@ -21,29 +21,17 @@ internal class GcpExternalStorageProviderTest {
                 .workloadIdentityProviderId("workload_identity_provider_id")
                 .build()
 
-        assertThat(gcpExternalStorageProvider.audience()).isEqualTo("audience")
-        assertThat(gcpExternalStorageProvider.bucket()).isEqualTo("bucket")
-        assertThat(gcpExternalStorageProvider.region()).isEqualTo("region")
+        assertThat(gcpExternalStorageProvider.audience()).contains("audience")
+        assertThat(gcpExternalStorageProvider.bucket()).contains("bucket")
+        assertThat(gcpExternalStorageProvider.region()).contains("region")
         assertThat(gcpExternalStorageProvider.workloadIdentityPoolId())
-            .isEqualTo("workload_identity_pool_id")
+            .contains("workload_identity_pool_id")
         assertThat(gcpExternalStorageProvider.workloadIdentityProjectNumber())
-            .isEqualTo("workload_identity_project_number")
+            .contains("workload_identity_project_number")
         assertThat(gcpExternalStorageProvider.workloadIdentityProviderId())
-            .isEqualTo("workload_identity_provider_id")
-    }
+            .contains("workload_identity_provider_id")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val gcpExternalStorageProvider =
-            GcpExternalStorageProvider.builder()
-                .audience("audience")
-                .bucket("bucket")
-                .region("region")
-                .workloadIdentityPoolId("workload_identity_pool_id")
-                .workloadIdentityProjectNumber("workload_identity_project_number")
-                .workloadIdentityProviderId("workload_identity_provider_id")
-                .build()
 
         val roundtrippedGcpExternalStorageProvider =
             jsonMapper.readValue(

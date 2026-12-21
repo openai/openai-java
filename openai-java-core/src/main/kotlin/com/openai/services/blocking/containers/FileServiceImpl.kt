@@ -6,7 +6,6 @@ import com.openai.core.ClientOptions
 import com.openai.core.RequestOptions
 import com.openai.core.SecurityOptions
 import com.openai.core.checkRequired
-import com.openai.core.handlers.emptyHandler
 import com.openai.core.handlers.errorBodyHandler
 import com.openai.core.handlers.errorHandler
 import com.openai.core.handlers.jsonHandler
@@ -22,6 +21,7 @@ import com.openai.core.prepare
 import com.openai.models.containers.files.FileCreateParams
 import com.openai.models.containers.files.FileCreateResponse
 import com.openai.models.containers.files.FileDeleteParams
+import com.openai.models.containers.files.FileDeleteResponse
 import com.openai.models.containers.files.FileListPage
 import com.openai.models.containers.files.FileListPageResponse
 import com.openai.models.containers.files.FileListParams
@@ -52,23 +52,33 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
         requestOptions: RequestOptions,
     ): FileCreateResponse =
         // post /containers/{container_id}/files
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: FileRetrieveParams,
         requestOptions: RequestOptions,
     ): FileRetrieveResponse =
         // get /containers/{container_id}/files/{file_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun list(params: FileListParams, requestOptions: RequestOptions): FileListPage =
         // get /containers/{container_id}/files
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
-    override fun delete(params: FileDeleteParams, requestOptions: RequestOptions) {
+    override fun delete(
+        params: FileDeleteParams,
+        requestOptions: RequestOptions,
+    ): FileDeleteResponse =
         // delete /containers/{container_id}/files/{file_id}
-        withRawResponse().delete(params, requestOptions)
-    }
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         FileService.WithRawResponse {
@@ -90,9 +100,15 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun content(): ContentService.WithRawResponse = content
 
         private val createHandler: Handler<FileCreateResponse> =
-            jsonHandler<FileCreateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FileCreateResponse::class.javaObjectType)
 
         override fun create(
+            params: FileCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FileCreateResponse> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: FileCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FileCreateResponse> {
@@ -125,9 +141,15 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val retrieveHandler: Handler<FileRetrieveResponse> =
-            jsonHandler<FileRetrieveResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FileRetrieveResponse::class.javaObjectType)
 
         override fun retrieve(
+            params: FileRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FileRetrieveResponse> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: FileRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FileRetrieveResponse> {
@@ -164,9 +186,15 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val listHandler: Handler<FileListPageResponse> =
-            jsonHandler<FileListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FileListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: FileListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FileListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: FileListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FileListPage> {
@@ -204,12 +232,19 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
             }
         }
 
-        private val deleteHandler: Handler<Void?> = emptyHandler()
+        private val deleteHandler: Handler<FileDeleteResponse> =
+            jsonHandler(clientOptions.jsonMapper, FileDeleteResponse::class.javaObjectType)
 
         override fun delete(
             params: FileDeleteParams,
             requestOptions: RequestOptions,
-        ): HttpResponse {
+        ): HttpResponseFor<FileDeleteResponse> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
+            params: FileDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FileDeleteResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("fileId", params.fileId().getOrNull())
@@ -233,7 +268,13 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val response = clientOptions.httpClient.execute(request, requestOptions)
             return errorHandler.handle(response).parseable {
-                response.use { deleteHandler.handle(it) }
+                response
+                    .use { deleteHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
             }
         }
     }

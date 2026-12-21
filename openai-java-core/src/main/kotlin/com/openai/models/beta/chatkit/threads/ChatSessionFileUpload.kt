@@ -9,8 +9,10 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
+import com.openai.core.JsonNull
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
 import java.util.Objects
@@ -37,28 +39,43 @@ private constructor(
     ) : this(enabled, maxFileSize, maxFiles, mutableMapOf())
 
     /**
-     * Indicates if uploads are enabled for the session.
+     * Indicates if uploads are enabled for the session. The schema requires this property. Returns
+     * empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun enabled(): Boolean = enabled.getRequired("enabled")
+    fun enabled(): java.util.Optional<Boolean> = enabled.getOptional("enabled")
 
     /**
-     * Maximum upload size in megabytes.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun maxFileSize(): Optional<Long> = maxFileSize.getOptional("max_file_size")
+    fun enabledOrThrow(): Boolean = enabled.getRequired("enabled")
 
     /**
-     * Maximum number of uploads allowed during the session.
+     * Maximum upload size in megabytes. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun maxFiles(): Optional<Long> = maxFiles.getOptional("max_files")
+    fun maxFileSize(): java.util.Optional<Long> = maxFileSize.getOptional("max_file_size")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun maxFileSizeOrThrow(): Long = maxFileSize.getRequired("max_file_size")
+
+    /**
+     * Maximum number of uploads allowed during the session. The schema requires this property.
+     * Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun maxFiles(): java.util.Optional<Long> = maxFiles.getOptional("max_files")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun maxFilesOrThrow(): Long = maxFiles.getRequired("max_files")
 
     /**
      * Returns the raw JSON value of [enabled].
@@ -86,10 +103,29 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "enabled" to this.enabled,
+            "max_file_size" to this.maxFileSize,
+            "max_files" to this.maxFiles,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -101,8 +137,6 @@ private constructor(
          * The following fields are required:
          * ```java
          * .enabled()
-         * .maxFileSize()
-         * .maxFiles()
          * ```
          */
         @JvmStatic fun builder() = Builder()
@@ -112,8 +146,8 @@ private constructor(
     class Builder internal constructor() {
 
         private var enabled: JsonField<Boolean>? = null
-        private var maxFileSize: JsonField<Long>? = null
-        private var maxFiles: JsonField<Long>? = null
+        private var maxFileSize: JsonField<Long>? = JsonNull.of()
+        private var maxFiles: JsonField<Long>? = JsonNull.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -205,8 +239,6 @@ private constructor(
          * The following fields are required:
          * ```java
          * .enabled()
-         * .maxFileSize()
-         * .maxFiles()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -235,7 +267,7 @@ private constructor(
             return@apply
         }
 
-        enabled()
+        enabledOrThrow()
         maxFileSize()
         maxFiles()
         validated = true

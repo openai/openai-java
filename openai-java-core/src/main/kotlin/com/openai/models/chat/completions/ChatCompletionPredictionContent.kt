@@ -21,6 +21,7 @@ import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.allMaxBy
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
@@ -48,26 +49,41 @@ private constructor(
 
     /**
      * The content that should be matched when generating a model response. If generated tokens
-     * would match this content, the entire model response can be returned much more quickly.
+     * would match this content, the entire model response can be returned much more quickly. The
+     * schema requires this property. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun content(): Content = content.getRequired("content")
+    fun content(): java.util.Optional<Content> = content.getOptional("content")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun contentOrThrow(): Content = content.getRequired("content")
 
     /**
      * The type of the predicted content you want to provide. This type is currently always
-     * `content`.
+     * `content`. The schema requires this property. Returns empty if the JSON property is missing
+     * or null.
      *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("content")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("content")) ->
+                throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
     /**
      * Returns the raw JSON value of [content].
@@ -81,10 +97,24 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(additionalProperties, "content" to this.content, "type" to this.type)
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -209,12 +239,8 @@ private constructor(
             return@apply
         }
 
-        content().validate()
-        _type().let {
-            if (it != JsonValue.from("content")) {
-                throw OpenAIInvalidDataException("'type' is invalid, received $it")
-            }
-        }
+        contentOrThrow().validate()
+        typeOrThrow()
         validated = true
     }
 
@@ -384,10 +410,13 @@ private constructor(
 
             return other is Content &&
                 text == other.text &&
-                arrayOfContentParts == other.arrayOfContentParts
+                arrayOfContentParts == other.arrayOfContentParts &&
+                (text != null || arrayOfContentParts != null || _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(text, arrayOfContentParts)
+        override fun hashCode(): Int =
+            if (text == null && arrayOfContentParts == null) Objects.hash(_json)
+            else Objects.hash(text, arrayOfContentParts)
 
         override fun toString(): String =
             when {
@@ -424,7 +453,7 @@ private constructor(
              * The content used for a Predicted Output. This is often the text of a file you are
              * regenerating with minor changes.
              */
-            fun visitText(text: String): T
+            fun visitText(text: String): T = unknown(JsonValue.from(text))
 
             /**
              * An array of content parts with a defined type. Supported options differ based on the
@@ -433,7 +462,7 @@ private constructor(
              */
             fun visitArrayOfContentParts(
                 arrayOfContentParts: List<ChatCompletionContentPartText>
-            ): T
+            ): T = unknown(JsonValue.from(arrayOfContentParts))
 
             /**
              * Maps an unknown variant of [Content] to a value of type [T].
@@ -442,6 +471,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -457,7 +488,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                            tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Content(text = it, _json = json)
                             },
                             tryDeserialize(

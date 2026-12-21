@@ -23,6 +23,7 @@ import com.openai.core.JsonValue
 import com.openai.core.Params
 import com.openai.core.allMaxBy
 import com.openai.core.checkKnown
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.core.http.Headers
 import com.openai.core.http.QueryParams
@@ -32,6 +33,7 @@ import com.openai.models.Reasoning
 import com.openai.models.ResponseFormatJsonObject
 import com.openai.models.ResponseFormatText
 import com.openai.models.responses.ApplyPatchTool
+import com.openai.models.responses.ClockTool
 import com.openai.models.responses.ComputerTool
 import com.openai.models.responses.ComputerUsePreviewTool
 import com.openai.models.responses.CustomTool
@@ -43,6 +45,7 @@ import com.openai.models.responses.ResponseConversationParam
 import com.openai.models.responses.ResponseFormatTextConfig
 import com.openai.models.responses.ResponseFormatTextJsonSchemaConfig
 import com.openai.models.responses.ResponseInputItem
+import com.openai.models.responses.ResponseReplayInputItem
 import com.openai.models.responses.Tool
 import com.openai.models.responses.ToolChoiceAllowed
 import com.openai.models.responses.ToolChoiceApplyPatch
@@ -72,122 +75,77 @@ private constructor(
     private val additionalQueryParams: QueryParams,
 ) : Params {
 
-    /**
-     * The conversation that this response belongs to. Items from this conversation are prepended to
-     * `input_items` for this response request. Input items and output items from this response are
-     * automatically added to this conversation after this response completes.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun conversation(): Optional<Conversation> = body.conversation()
+    /** @see Body.conversation */
+    fun conversation(): java.util.Optional<Conversation> = body.conversation()
 
-    /**
-     * Text, image, or file inputs to the model, used to generate a response
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun input(): Optional<Input> = body.input()
+    /** @see Body.conversationOrThrow */
+    fun conversationOrThrow(): Conversation = body.conversationOrThrow()
 
-    /**
-     * A system (or developer) message inserted into the model's context. When used along with
-     * `previous_response_id`, the instructions from a previous response will not be carried over to
-     * the next response. This makes it simple to swap out system (or developer) messages in new
-     * responses.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun instructions(): Optional<String> = body.instructions()
+    /** @see Body.input */
+    fun input(): java.util.Optional<Input> = body.input()
 
-    /**
-     * Model ID used to generate the response, like `gpt-4o` or `o3`. OpenAI offers a wide range of
-     * models with different capabilities, performance characteristics, and price points. Refer to
-     * the [model guide](https://developers.openai.com/api/docs/models) to browse and compare
-     * available models.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun model(): Optional<String> = body.model()
+    /** @see Body.inputOrThrow */
+    fun inputOrThrow(): Input = body.inputOrThrow()
 
-    /**
-     * Whether to allow the model to run tool calls in parallel.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun parallelToolCalls(): Optional<Boolean> = body.parallelToolCalls()
+    /** @see Body.instructions */
+    fun instructions(): java.util.Optional<String> = body.instructions()
 
-    /**
-     * A model-owned style preset to apply to this request. Omit this parameter to use the model's
-     * default style. Supported values may expand over time. Values must be at most 64 characters.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun personality(): Optional<Personality> = body.personality()
+    /** @see Body.instructionsOrThrow */
+    fun instructionsOrThrow(): String = body.instructionsOrThrow()
 
-    /**
-     * The unique ID of the previous response to the model. Use this to create multi-turn
-     * conversations. Learn more about
-     * [conversation state](https://developers.openai.com/api/docs/guides/conversation-state).
-     * Cannot be used in conjunction with `conversation`.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun previousResponseId(): Optional<String> = body.previousResponseId()
+    /** @see Body.model */
+    fun model(): java.util.Optional<String> = body.model()
 
-    /**
-     * **gpt-5 and o-series models only** Configuration options for
-     * [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun reasoning(): Optional<Reasoning> = body.reasoning()
+    /** @see Body.modelOrThrow */
+    fun modelOrThrow(): String = body.modelOrThrow()
 
-    /**
-     * Configuration options for a text response from the model. Can be plain text or structured
-     * JSON data. Learn more:
-     * - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-     * - [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun text(): Optional<Text> = body.text()
+    /** @see Body.parallelToolCalls */
+    fun parallelToolCalls(): java.util.Optional<Boolean> = body.parallelToolCalls()
 
-    /**
-     * Controls which tool the model should use, if any.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun toolChoice(): Optional<ToolChoice> = body.toolChoice()
+    /** @see Body.parallelToolCallsOrThrow */
+    fun parallelToolCallsOrThrow(): Boolean = body.parallelToolCallsOrThrow()
 
-    /**
-     * An array of tools the model may call while generating a response. You can specify which tool
-     * to use by setting the `tool_choice` parameter.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun tools(): Optional<List<Tool>> = body.tools()
+    /** @see Body.personality */
+    fun personality(): java.util.Optional<Personality> = body.personality()
 
-    /**
-     * The truncation strategy to use for the model response. - `auto`: If the input to this
-     * Response exceeds the model's context window size, the model will truncate the response to fit
-     * the context window by dropping items from the beginning of the conversation. - `disabled`
-     * (default): If the input size will exceed the context window size for a model, the request
-     * will fail with a 400 error.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    @Deprecated("deprecated") fun truncation(): Optional<Truncation> = body.truncation()
+    /** @see Body.personalityOrThrow */
+    fun personalityOrThrow(): Personality = body.personalityOrThrow()
+
+    /** @see Body.previousResponseId */
+    fun previousResponseId(): java.util.Optional<String> = body.previousResponseId()
+
+    /** @see Body.previousResponseIdOrThrow */
+    fun previousResponseIdOrThrow(): String = body.previousResponseIdOrThrow()
+
+    /** @see Body.reasoning */
+    fun reasoning(): java.util.Optional<Reasoning> = body.reasoning()
+
+    /** @see Body.reasoningOrThrow */
+    fun reasoningOrThrow(): Reasoning = body.reasoningOrThrow()
+
+    /** @see Body.text */
+    fun text(): java.util.Optional<Text> = body.text()
+
+    /** @see Body.textOrThrow */
+    fun textOrThrow(): Text = body.textOrThrow()
+
+    /** @see Body.toolChoice */
+    fun toolChoice(): java.util.Optional<ToolChoice> = body.toolChoice()
+
+    /** @see Body.toolChoiceOrThrow */
+    fun toolChoiceOrThrow(): ToolChoice = body.toolChoiceOrThrow()
+
+    /** @see Body.tools */
+    fun tools(): java.util.Optional<List<Tool>> = body.tools()
+
+    /** @see Body.toolsOrThrow */
+    fun toolsOrThrow(): List<Tool> = body.toolsOrThrow()
+
+    /** @see Body.truncation */
+    @Deprecated("deprecated") fun truncation(): java.util.Optional<Truncation> = body.truncation()
+
+    /** @see Body.truncationOrThrow */
+    @Deprecated("deprecated") fun truncationOrThrow(): Truncation = body.truncationOrThrow()
 
     /**
      * Returns the raw JSON value of [conversation].
@@ -354,7 +312,7 @@ private constructor(
             body.conversation(responseConversationParam)
         }
 
-        /** Text, image, or file inputs to the model, used to generate a response */
+        /** The input items to count. */
         fun input(input: Input?) = apply { body.input(input) }
 
         /** Alias for calling [Builder.input] with `input.orElse(null)`. */
@@ -374,6 +332,11 @@ private constructor(
         /** Alias for calling [input] with `Input.ofResponseInputItems(responseInputItems)`. */
         fun inputOfResponseInputItems(responseInputItems: List<ResponseInputItem>) = apply {
             body.inputOfResponseInputItems(responseInputItems)
+        }
+
+        /** Alias for calling [input] with `Input.ofReplayItemList(replayItemList)`. */
+        fun inputOfReplayItemList(replayItemList: List<ResponseReplayInputItem>) = apply {
+            body.inputOfReplayItemList(replayItemList)
         }
 
         /**
@@ -399,10 +362,10 @@ private constructor(
         }
 
         /**
-         * Model ID used to generate the response, like `gpt-4o` or `o3`. OpenAI offers a wide range
-         * of models with different capabilities, performance characteristics, and price points.
-         * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
-         * compare available models.
+         * Use the same model ID as in your Responses request. OpenAI offers a wide range of models
+         * with different capabilities, performance characteristics, and price points. Refer to the
+         * [model guide](https://developers.openai.com/api/docs/models) to browse and compare
+         * available models.
          */
         fun model(model: String?) = apply { body.model(model) }
 
@@ -500,7 +463,7 @@ private constructor(
         }
 
         /**
-         * **gpt-5 and o-series models only** Configuration options for
+         * Configuration options for
          * [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
          */
         fun reasoning(reasoning: Reasoning?) = apply { body.reasoning(reasoning) }
@@ -679,6 +642,9 @@ private constructor(
             codeInterpreterToolAuto: Tool.CodeInterpreter.Container.CodeInterpreterToolAuto
         ) = apply { body.addCodeInterpreterTool(codeInterpreterToolAuto) }
 
+        /** Alias for calling [addTool] with `Tool.ofClock(clock)`. */
+        fun addTool(clock: ClockTool) = apply { body.addTool(clock) }
+
         /** Alias for calling [addTool] with `Tool.ofProgrammaticToolCalling()`. */
         fun addToolProgrammaticToolCalling() = apply { body.addToolProgrammaticToolCalling() }
 
@@ -719,11 +685,14 @@ private constructor(
         fun addTool(applyPatch: ApplyPatchTool) = apply { body.addTool(applyPatch) }
 
         /**
-         * The truncation strategy to use for the model response. - `auto`: If the input to this
-         * Response exceeds the model's context window size, the model will truncate the response to
-         * fit the context window by dropping items from the beginning of the conversation. -
-         * `disabled` (default): If the input size will exceed the context window size for a model,
-         * the request will fail with a 400 error.
+         * The truncation strategy to use for the model response.
+         * - `auto`: If the input to this Response exceeds the model's context window size, the
+         *   model will truncate the response to fit the context window by dropping items from the
+         *   beginning of the conversation. On some models, trimming can begin earlier because the
+         *   API subtracts the model's maximum output allowance from its input limit before counting
+         *   tokens.
+         * - `disabled` (default): If the input size will exceed the context window size for a
+         *   model, the request will fail with a 400 error.
          */
         @Deprecated("deprecated")
         fun truncation(truncation: Truncation) = apply { body.truncation(truncation) }
@@ -942,122 +911,197 @@ private constructor(
          * The conversation that this response belongs to. Items from this conversation are
          * prepended to `input_items` for this response request. Input items and output items from
          * this response are automatically added to this conversation after this response completes.
+         * Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun conversation(): Optional<Conversation> = conversation.getOptional("conversation")
+        fun conversation(): java.util.Optional<Conversation> =
+            conversation.getOptional("conversation")
 
         /**
-         * Text, image, or file inputs to the model, used to generate a response
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun input(): Optional<Input> = input.getOptional("input")
+        fun conversationOrThrow(): Conversation = conversation.getRequired("conversation")
+
+        /**
+         * The input items to count. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun input(): java.util.Optional<Input> = input.getOptional("input")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun inputOrThrow(): Input = input.getRequired("input")
 
         /**
          * A system (or developer) message inserted into the model's context. When used along with
          * `previous_response_id`, the instructions from a previous response will not be carried
          * over to the next response. This makes it simple to swap out system (or developer)
-         * messages in new responses.
+         * messages in new responses. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun instructions(): Optional<String> = instructions.getOptional("instructions")
+        fun instructions(): java.util.Optional<String> = instructions.getOptional("instructions")
 
         /**
-         * Model ID used to generate the response, like `gpt-4o` or `o3`. OpenAI offers a wide range
-         * of models with different capabilities, performance characteristics, and price points.
-         * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
-         * compare available models.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun model(): Optional<String> = model.getOptional("model")
+        fun instructionsOrThrow(): String = instructions.getRequired("instructions")
 
         /**
-         * Whether to allow the model to run tool calls in parallel.
+         * Use the same model ID as in your Responses request. OpenAI offers a wide range of models
+         * with different capabilities, performance characteristics, and price points. Refer to the
+         * [model guide](https://developers.openai.com/api/docs/models) to browse and compare
+         * available models. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun parallelToolCalls(): Optional<Boolean> =
+        fun model(): java.util.Optional<String> = model.getOptional("model")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun modelOrThrow(): String = model.getRequired("model")
+
+        /**
+         * Whether to allow the model to run tool calls in parallel. Returns empty if the JSON
+         * property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun parallelToolCalls(): java.util.Optional<Boolean> =
             parallelToolCalls.getOptional("parallel_tool_calls")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun parallelToolCallsOrThrow(): Boolean =
+            parallelToolCalls.getRequired("parallel_tool_calls")
 
         /**
          * A model-owned style preset to apply to this request. Omit this parameter to use the
          * model's default style. Supported values may expand over time. Values must be at most 64
-         * characters.
+         * characters. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun personality(): Optional<Personality> = personality.getOptional("personality")
+        fun personality(): java.util.Optional<Personality> = personality.getOptional("personality")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun personalityOrThrow(): Personality = personality.getRequired("personality")
 
         /**
          * The unique ID of the previous response to the model. Use this to create multi-turn
          * conversations. Learn more about
          * [conversation state](https://developers.openai.com/api/docs/guides/conversation-state).
-         * Cannot be used in conjunction with `conversation`.
+         * Cannot be used in conjunction with `conversation`. Returns empty if the JSON property is
+         * missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun previousResponseId(): Optional<String> =
+        fun previousResponseId(): java.util.Optional<String> =
             previousResponseId.getOptional("previous_response_id")
 
         /**
-         * **gpt-5 and o-series models only** Configuration options for
-         * [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun reasoning(): Optional<Reasoning> = reasoning.getOptional("reasoning")
+        fun previousResponseIdOrThrow(): String =
+            previousResponseId.getRequired("previous_response_id")
+
+        /**
+         * Configuration options for
+         * [reasoning models](https://developers.openai.com/api/docs/guides/reasoning). Returns
+         * empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun reasoning(): java.util.Optional<Reasoning> = reasoning.getOptional("reasoning")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun reasoningOrThrow(): Reasoning = reasoning.getRequired("reasoning")
 
         /**
          * Configuration options for a text response from the model. Can be plain text or structured
          * JSON data. Learn more:
          * - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
          * - [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
+         *   Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun text(): Optional<Text> = text.getOptional("text")
+        fun text(): java.util.Optional<Text> = text.getOptional("text")
 
         /**
-         * Controls which tool the model should use, if any.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun toolChoice(): Optional<ToolChoice> = toolChoice.getOptional("tool_choice")
+        fun textOrThrow(): Text = text.getRequired("text")
+
+        /**
+         * Controls which tool the model should use, if any. Returns empty if the JSON property is
+         * missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun toolChoice(): java.util.Optional<ToolChoice> = toolChoice.getOptional("tool_choice")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun toolChoiceOrThrow(): ToolChoice = toolChoice.getRequired("tool_choice")
 
         /**
          * An array of tools the model may call while generating a response. You can specify which
-         * tool to use by setting the `tool_choice` parameter.
+         * tool to use by setting the `tool_choice` parameter. Returns empty if the JSON property is
+         * missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun tools(): Optional<List<Tool>> = tools.getOptional("tools")
+        fun tools(): java.util.Optional<List<Tool>> = tools.getOptional("tools")
 
         /**
-         * The truncation strategy to use for the model response. - `auto`: If the input to this
-         * Response exceeds the model's context window size, the model will truncate the response to
-         * fit the context window by dropping items from the beginning of the conversation. -
-         * `disabled` (default): If the input size will exceed the context window size for a model,
-         * the request will fail with a 400 error.
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun toolsOrThrow(): List<Tool> = tools.getRequired("tools")
+
+        /**
+         * The truncation strategy to use for the model response.
+         * - `auto`: If the input to this Response exceeds the model's context window size, the
+         *   model will truncate the response to fit the context window by dropping items from the
+         *   beginning of the conversation. On some models, trimming can begin earlier because the
+         *   API subtracts the model's maximum output allowance from its input limit before counting
+         *   tokens.
+         * - `disabled` (default): If the input size will exceed the context window size for a
+         *   model, the request will fail with a 400 error. Returns empty if the JSON property is
+         *   missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
         @Deprecated("deprecated")
-        fun truncation(): Optional<Truncation> = truncation.getOptional("truncation")
+        fun truncation(): java.util.Optional<Truncation> = truncation.getOptional("truncation")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        @Deprecated("deprecated")
+        fun truncationOrThrow(): Truncation = truncation.getRequired("truncation")
 
         /**
          * Returns the raw JSON value of [conversation].
@@ -1169,10 +1213,38 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "conversation" to this.conversation,
+                "input" to this.input,
+                "instructions" to this.instructions,
+                "model" to this.model,
+                "parallel_tool_calls" to this.parallelToolCalls,
+                "personality" to this.personality,
+                "previous_response_id" to this.previousResponseId,
+                "reasoning" to this.reasoning,
+                "text" to this.text,
+                "tool_choice" to this.toolChoice,
+                "tools" to this.tools,
+                "truncation" to this.truncation,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -1250,7 +1322,34 @@ private constructor(
             fun conversation(responseConversationParam: ResponseConversationParam) =
                 conversation(Conversation.ofResponseConversationParam(responseConversationParam))
 
-            /** Text, image, or file inputs to the model, used to generate a response */
+            // Replay helpers preserve some response items as raw JSON in the published list type.
+            private fun supportsRawHistoryItem(raw: JsonValue?): Boolean {
+                val fields = raw?.asObject()?.getOrNull() ?: return true
+                return when (fields["type"]?.asString()?.getOrNull()) {
+                    "video_metadata_call",
+                    "video_metadata_call_output",
+                    "video_read_call",
+                    "video_read_call_output" -> false
+                    "message",
+                    null ->
+                        fields["content"]?.asArray()?.getOrNull()?.none {
+                            it.asObject().getOrNull()?.get("type")?.asString()?.getOrNull() ==
+                                "input_video_reference"
+                        } != false
+                    else -> true
+                }
+            }
+
+            private fun supportsHistoryItem(item: ResponseInputItem): Boolean =
+                supportsRawHistoryItem(
+                    item._json().getOrNull()
+                        ?: when {
+                            item.isMessage() || item.isEasyInputMessage() -> JsonValue.from(item)
+                            else -> null
+                        }
+                )
+
+            /** The input items to count. */
             fun input(input: Input?) = input(JsonField.ofNullable(input))
 
             /** Alias for calling [Builder.input] with `input.orElse(null)`. */
@@ -1263,7 +1362,25 @@ private constructor(
              * method is primarily for setting the field to an undocumented or not yet supported
              * value.
              */
-            fun input(input: JsonField<Input>) = apply { this.input = input }
+            fun input(input: JsonField<Input>) = apply {
+                input.asKnown().getOrNull()?.let { value ->
+                    require(
+                        value.responseInputItems().getOrNull()?.all(::supportsHistoryItem) != false
+                    ) {
+                        "Video history is unavailable for input token counting"
+                    }
+
+                    require(
+                        value.replayItemList().getOrNull()?.all {
+                            it.input().getOrNull()?.let(::supportsHistoryItem)
+                                ?: supportsRawHistoryItem(it._json().getOrNull())
+                        } != false
+                    ) {
+                        "Video history is unavailable for input token counting"
+                    }
+                }
+                this.input = input
+            }
 
             /** Alias for calling [input] with `Input.ofString(string)`. */
             fun input(string: String) = input(Input.ofString(string))
@@ -1271,6 +1388,10 @@ private constructor(
             /** Alias for calling [input] with `Input.ofResponseInputItems(responseInputItems)`. */
             fun inputOfResponseInputItems(responseInputItems: List<ResponseInputItem>) =
                 input(Input.ofResponseInputItems(responseInputItems))
+
+            /** Alias for calling [input] with `Input.ofReplayItemList(replayItemList)`. */
+            fun inputOfReplayItemList(replayItemList: List<ResponseReplayInputItem>) =
+                input(Input.ofReplayItemList(replayItemList))
 
             /**
              * A system (or developer) message inserted into the model's context. When used along
@@ -1297,10 +1418,10 @@ private constructor(
             }
 
             /**
-             * Model ID used to generate the response, like `gpt-4o` or `o3`. OpenAI offers a wide
-             * range of models with different capabilities, performance characteristics, and price
-             * points. Refer to the [model guide](https://developers.openai.com/api/docs/models) to
-             * browse and compare available models.
+             * Use the same model ID as in your Responses request. OpenAI offers a wide range of
+             * models with different capabilities, performance characteristics, and price points.
+             * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse
+             * and compare available models.
              */
             fun model(model: String?) = model(JsonField.ofNullable(model))
 
@@ -1400,7 +1521,7 @@ private constructor(
             }
 
             /**
-             * **gpt-5 and o-series models only** Configuration options for
+             * Configuration options for
              * [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
              */
             fun reasoning(reasoning: Reasoning?) = reasoning(JsonField.ofNullable(reasoning))
@@ -1505,6 +1626,10 @@ private constructor(
              * supported value.
              */
             fun tools(tools: JsonField<List<Tool>>) = apply {
+                require(tools.asKnown().getOrNull()?.none { it.isVideoRead() } != false) {
+                    "VideoRead is not supported in tools here"
+                }
+
                 this.tools = tools.map { it.toMutableList() }
             }
 
@@ -1514,6 +1639,8 @@ private constructor(
              * @throws IllegalStateException if the field was previously set to a non-list.
              */
             fun addTool(tool: Tool) = apply {
+                require(!tool.isVideoRead()) { "VideoRead is not supported in tools here" }
+
                 tools =
                     (tools?.takeUnless { it.isMissing() } ?: JsonField.of(mutableListOf())).also {
                         checkKnown("tools", it).add(tool)
@@ -1596,6 +1723,9 @@ private constructor(
                     )
                 )
 
+            /** Alias for calling [addTool] with `Tool.ofClock(clock)`. */
+            fun addTool(clock: ClockTool) = addTool(Tool.ofClock(clock))
+
             /** Alias for calling [addTool] with `Tool.ofProgrammaticToolCalling()`. */
             fun addToolProgrammaticToolCalling() = addTool(Tool.ofProgrammaticToolCalling())
 
@@ -1636,11 +1766,14 @@ private constructor(
             fun addTool(applyPatch: ApplyPatchTool) = addTool(Tool.ofApplyPatch(applyPatch))
 
             /**
-             * The truncation strategy to use for the model response. - `auto`: If the input to this
-             * Response exceeds the model's context window size, the model will truncate the
-             * response to fit the context window by dropping items from the beginning of the
-             * conversation. - `disabled` (default): If the input size will exceed the context
-             * window size for a model, the request will fail with a 400 error.
+             * The truncation strategy to use for the model response.
+             * - `auto`: If the input to this Response exceeds the model's context window size, the
+             *   model will truncate the response to fit the context window by dropping items from
+             *   the beginning of the conversation. On some models, trimming can begin earlier
+             *   because the API subtracts the model's maximum output allowance from its input limit
+             *   before counting tokens.
+             * - `disabled` (default): If the input size will exceed the context window size for a
+             *   model, the request will fail with a 400 error.
              */
             @Deprecated("deprecated")
             fun truncation(truncation: Truncation) = truncation(JsonField.of(truncation))
@@ -1891,17 +2024,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitId(id: String) {}
-
-                    override fun visitResponseConversationParam(
-                        responseConversationParam: ResponseConversationParam
-                    ) {
-                        responseConversationParam.validate()
-                    }
-                }
-            )
+            when {
+                id != null -> {}
+                responseConversationParam != null -> responseConversationParam.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Conversation")
+            }
             validated = true
         }
 
@@ -1921,17 +2048,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitId(id: String) = 1
-
-                    override fun visitResponseConversationParam(
-                        responseConversationParam: ResponseConversationParam
-                    ) = responseConversationParam.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                id != null -> 1
+                responseConversationParam != null -> responseConversationParam.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -1940,10 +2061,13 @@ private constructor(
 
             return other is Conversation &&
                 id == other.id &&
-                responseConversationParam == other.responseConversationParam
+                responseConversationParam == other.responseConversationParam &&
+                (id != null || responseConversationParam != null || _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(id, responseConversationParam)
+        override fun hashCode(): Int =
+            if (id == null && responseConversationParam == null) Objects.hash(_json)
+            else Objects.hash(id, responseConversationParam)
 
         override fun toString(): String =
             when {
@@ -1972,12 +2096,12 @@ private constructor(
         interface Visitor<out T> {
 
             /** The unique ID of the conversation. */
-            fun visitId(id: String): T
+            fun visitId(id: String): T = unknown(JsonValue.from(id))
 
             /** The conversation that this response belongs to. */
             fun visitResponseConversationParam(
                 responseConversationParam: ResponseConversationParam
-            ): T
+            ): T = unknown(JsonValue.from(responseConversationParam))
 
             /**
              * Maps an unknown variant of [Conversation] to a value of type [T].
@@ -1986,6 +2110,8 @@ private constructor(
              * from data that doesn't match any known variant. For example, if the SDK is on an
              * older version than the API, then the API may respond with new variants that the SDK
              * is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -2001,10 +2127,11 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<ResponseConversationParam>())?.let {
-                                Conversation(responseConversationParam = it, _json = json)
-                            },
-                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                            tryDeserialize(node, ResponseConversationParam::class.javaObjectType)
+                                ?.let {
+                                    Conversation(responseConversationParam = it, _json = json)
+                                },
+                            tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Conversation(id = it, _json = json)
                             },
                         )
@@ -2042,13 +2169,14 @@ private constructor(
         }
     }
 
-    /** Text, image, or file inputs to the model, used to generate a response */
+    /** The input items to count. */
     @JsonDeserialize(using = Input.Deserializer::class)
     @JsonSerialize(using = Input.Serializer::class)
     class Input
     private constructor(
         private val string: String? = null,
         private val responseInputItems: List<ResponseInputItem>? = null,
+        private val replayItemList: List<ResponseReplayInputItem>? = null,
         private val _json: JsonValue? = null,
     ) {
 
@@ -2059,9 +2187,14 @@ private constructor(
         fun responseInputItems(): Optional<List<ResponseInputItem>> =
             Optional.ofNullable(responseInputItems)
 
+        fun replayItemList(): Optional<List<ResponseReplayInputItem>> =
+            Optional.ofNullable(replayItemList)
+
         fun isString(): Boolean = string != null
 
         fun isResponseInputItems(): Boolean = responseInputItems != null
+
+        fun isReplayItemList(): Boolean = replayItemList != null
 
         /** A text input to the model, equivalent to a text input with the `user` role. */
         fun asString(): String = string.getOrThrow("string")
@@ -2069,6 +2202,9 @@ private constructor(
         /** A list of one or many input items to the model, containing different content types. */
         fun asResponseInputItems(): List<ResponseInputItem> =
             responseInputItems.getOrThrow("responseInputItems")
+
+        fun asReplayItemList(): List<ResponseReplayInputItem> =
+            replayItemList.getOrThrow("replayItemList")
 
         fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -2105,6 +2241,7 @@ private constructor(
             when {
                 string != null -> visitor.visitString(string)
                 responseInputItems != null -> visitor.visitResponseInputItems(responseInputItems)
+                replayItemList != null -> visitor.visitReplayItemList(replayItemList)
                 else -> visitor.unknown(_json)
             }
 
@@ -2132,6 +2269,12 @@ private constructor(
                         responseInputItems: List<ResponseInputItem>
                     ) {
                         responseInputItems.forEach { it.validate() }
+                    }
+
+                    override fun visitReplayItemList(
+                        replayItemList: List<ResponseReplayInputItem>
+                    ) {
+                        replayItemList.forEach { it.validate() }
                     }
                 }
             )
@@ -2162,6 +2305,10 @@ private constructor(
                         responseInputItems: List<ResponseInputItem>
                     ) = responseInputItems.sumOf { it.validity().toInt() }
 
+                    override fun visitReplayItemList(
+                        replayItemList: List<ResponseReplayInputItem>
+                    ) = replayItemList.sumOf { it.validity().toInt() }
+
                     override fun unknown(json: JsonValue?) = 0
                 }
             )
@@ -2173,15 +2320,24 @@ private constructor(
 
             return other is Input &&
                 string == other.string &&
-                responseInputItems == other.responseInputItems
+                responseInputItems == other.responseInputItems &&
+                replayItemList == other.replayItemList &&
+                (string != null ||
+                    responseInputItems != null ||
+                    replayItemList != null ||
+                    _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(string, responseInputItems)
+        override fun hashCode(): Int =
+            if (string == null && responseInputItems == null && replayItemList == null)
+                Objects.hash(_json)
+            else Objects.hash(string, responseInputItems, replayItemList)
 
         override fun toString(): String =
             when {
                 string != null -> "Input{string=$string}"
                 responseInputItems != null -> "Input{responseInputItems=$responseInputItems}"
+                replayItemList != null -> "Input{replayItemList=$replayItemList}"
                 _json != null -> "Input{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid Input")
             }
@@ -2197,18 +2353,26 @@ private constructor(
             @JvmStatic
             fun ofResponseInputItems(responseInputItems: List<ResponseInputItem>) =
                 Input(responseInputItems = responseInputItems.toImmutable())
+
+            @JvmStatic
+            fun ofReplayItemList(replayItemList: List<ResponseReplayInputItem>) =
+                Input(replayItemList = replayItemList.toImmutable())
         }
 
         /** An interface that defines how to map each variant of [Input] to a value of type [T]. */
         interface Visitor<out T> {
 
             /** A text input to the model, equivalent to a text input with the `user` role. */
-            fun visitString(string: String): T
+            fun visitString(string: String): T = unknown(JsonValue.from(string))
 
             /**
              * A list of one or many input items to the model, containing different content types.
              */
-            fun visitResponseInputItems(responseInputItems: List<ResponseInputItem>): T
+            fun visitResponseInputItems(responseInputItems: List<ResponseInputItem>): T =
+                unknown(JsonValue.from(responseInputItems))
+
+            fun visitReplayItemList(replayItemList: List<ResponseReplayInputItem>): T =
+                unknown(JsonValue.from(replayItemList))
 
             /**
              * Maps an unknown variant of [Input] to a value of type [T].
@@ -2217,6 +2381,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -2230,14 +2396,30 @@ private constructor(
             override fun ObjectCodec.deserialize(node: JsonNode): Input {
                 val json = JsonValue.fromJsonNode(node)
 
+                if (node.isArray) {
+
+                    val items =
+                        tryDeserialize(node, jacksonTypeRef<List<ResponseReplayInputItem>>())
+                    if (items != null && items.all { it.isValid() }) {
+
+                        return if (items.all { it.isInput() }) {
+                            Input(responseInputItems = items.map { it.asInput() }, _json = json)
+                        } else {
+                            Input(replayItemList = items, _json = json)
+                        }
+                    }
+                }
+
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                            tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Input(string = it, _json = json)
                             },
                             tryDeserialize(node, jacksonTypeRef<List<ResponseInputItem>>())?.let {
                                 Input(responseInputItems = it, _json = json)
                             },
+                            tryDeserialize(node, jacksonTypeRef<List<ResponseReplayInputItem>>())
+                                ?.let { Input(replayItemList = it, _json = json) },
                         )
                         .filterNotNull()
                         .allMaxBy { it.validity() }
@@ -2266,6 +2448,7 @@ private constructor(
                     value.string != null -> generator.writeObject(value.string)
                     value.responseInputItems != null ->
                         generator.writeObject(value.responseInputItems)
+                    value.replayItemList != null -> generator.writeObject(value.replayItemList)
                     value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid Input")
                 }
@@ -2447,26 +2630,35 @@ private constructor(
          *
          * The default format is `{ "type": "text" }` with no additional options.
          *
-         * **Not recommended for gpt-4o and newer models:**
-         *
          * Setting to `{ "type": "json_object" }` enables the older JSON mode, which ensures the
          * message the model generates is valid JSON. Using `json_schema` is preferred for models
-         * that support it.
+         * that support it. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun format(): Optional<ResponseFormatTextConfig> = format.getOptional("format")
+        fun format(): java.util.Optional<ResponseFormatTextConfig> = format.getOptional("format")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun formatOrThrow(): ResponseFormatTextConfig = format.getRequired("format")
 
         /**
          * Constrains the verbosity of the model's response. Lower values will result in more
          * concise responses, while higher values will result in more verbose responses. Currently
-         * supported values are `low`, `medium`, and `high`. The default is `medium`.
+         * supported values are `low`, `medium`, and `high`. The default is `medium`. Returns empty
+         * if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun verbosity(): Optional<Verbosity> = verbosity.getOptional("verbosity")
+        fun verbosity(): java.util.Optional<Verbosity> = verbosity.getOptional("verbosity")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun verbosityOrThrow(): Verbosity = verbosity.getRequired("verbosity")
 
         /**
          * Returns the raw JSON value of [format].
@@ -2491,10 +2683,28 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "format" to this.format,
+                "verbosity" to this.verbosity,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -2526,8 +2736,6 @@ private constructor(
              * [Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs).
              *
              * The default format is `{ "type": "text" }` with no additional options.
-             *
-             * **Not recommended for gpt-4o and newer models:**
              *
              * Setting to `{ "type": "json_object" }` enables the older JSON mode, which ensures the
              * message the model generates is valid JSON. Using `json_schema` is preferred for
@@ -3109,21 +3317,44 @@ private constructor(
                 specificProgrammaticToolCallingParam ==
                     other.specificProgrammaticToolCallingParam &&
                 applyPatch == other.applyPatch &&
-                shell == other.shell
+                shell == other.shell &&
+                (options != null ||
+                    allowed != null ||
+                    types != null ||
+                    function != null ||
+                    mcp != null ||
+                    custom != null ||
+                    specificProgrammaticToolCallingParam != null ||
+                    applyPatch != null ||
+                    shell != null ||
+                    _json == other._json)
         }
 
         override fun hashCode(): Int =
-            Objects.hash(
-                options,
-                allowed,
-                types,
-                function,
-                mcp,
-                custom,
-                specificProgrammaticToolCallingParam,
-                applyPatch,
-                shell,
+            if (
+                options == null &&
+                    allowed == null &&
+                    types == null &&
+                    function == null &&
+                    mcp == null &&
+                    custom == null &&
+                    specificProgrammaticToolCallingParam == null &&
+                    applyPatch == null &&
+                    shell == null
             )
+                Objects.hash(_json)
+            else
+                Objects.hash(
+                    options,
+                    allowed,
+                    types,
+                    function,
+                    mcp,
+                    custom,
+                    specificProgrammaticToolCallingParam,
+                    applyPatch,
+                    shell,
+                )
 
         override fun toString(): String =
             when {
@@ -3206,37 +3437,38 @@ private constructor(
              *
              * `required` means the model must call one or more tools.
              */
-            fun visitOptions(options: ToolChoiceOptions): T
+            fun visitOptions(options: ToolChoiceOptions): T = unknown(JsonValue.from(options))
 
             /** Constrains the tools available to the model to a pre-defined set. */
-            fun visitAllowed(allowed: ToolChoiceAllowed): T
+            fun visitAllowed(allowed: ToolChoiceAllowed): T = unknown(JsonValue.from(allowed))
 
             /**
              * Indicates that the model should use a built-in tool to generate a response.
              * [Learn more about built-in tools](https://developers.openai.com/api/docs/guides/tools).
              */
-            fun visitTypes(types: ToolChoiceTypes): T
+            fun visitTypes(types: ToolChoiceTypes): T = unknown(JsonValue.from(types))
 
             /** Use this option to force the model to call a specific function. */
-            fun visitFunction(function: ToolChoiceFunction): T
+            fun visitFunction(function: ToolChoiceFunction): T = unknown(JsonValue.from(function))
 
             /**
              * Use this option to force the model to call a specific tool on a remote MCP server.
              */
-            fun visitMcp(mcp: ToolChoiceMcp): T
+            fun visitMcp(mcp: ToolChoiceMcp): T = unknown(JsonValue.from(mcp))
 
             /** Use this option to force the model to call a specific custom tool. */
-            fun visitCustom(custom: ToolChoiceCustom): T
+            fun visitCustom(custom: ToolChoiceCustom): T = unknown(JsonValue.from(custom))
 
             fun visitSpecificProgrammaticToolCallingParam(
                 specificProgrammaticToolCallingParam: JsonValue
-            ): T
+            ): T = unknown(JsonValue.from(specificProgrammaticToolCallingParam))
 
             /** Forces the model to call the apply_patch tool when executing a tool call. */
-            fun visitApplyPatch(applyPatch: ToolChoiceApplyPatch): T
+            fun visitApplyPatch(applyPatch: ToolChoiceApplyPatch): T =
+                unknown(JsonValue.from(applyPatch))
 
             /** Forces the model to call the shell tool when a tool call is required. */
-            fun visitShell(shell: ToolChoiceShell): T
+            fun visitShell(shell: ToolChoiceShell): T = unknown(JsonValue.from(shell))
 
             /**
              * Maps an unknown variant of [ToolChoice] to a value of type [T].
@@ -3245,6 +3477,8 @@ private constructor(
              * from data that doesn't match any known variant. For example, if the SDK is on an
              * older version than the API, then the API may respond with new variants that the SDK
              * is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -3260,7 +3494,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                            tryDeserialize(node, JsonValue::class.javaObjectType)
                                 ?.let {
                                     ToolChoice(
                                         specificProgrammaticToolCallingParam = it,
@@ -3268,28 +3502,28 @@ private constructor(
                                     )
                                 }
                                 ?.takeIf { it.isValid() },
-                            tryDeserialize(node, jacksonTypeRef<ToolChoiceOptions>())?.let {
+                            tryDeserialize(node, ToolChoiceOptions::class.javaObjectType)?.let {
                                 ToolChoice(options = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<ToolChoiceAllowed>())?.let {
+                            tryDeserialize(node, ToolChoiceAllowed::class.javaObjectType)?.let {
                                 ToolChoice(allowed = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<ToolChoiceTypes>())?.let {
+                            tryDeserialize(node, ToolChoiceTypes::class.javaObjectType)?.let {
                                 ToolChoice(types = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<ToolChoiceFunction>())?.let {
+                            tryDeserialize(node, ToolChoiceFunction::class.javaObjectType)?.let {
                                 ToolChoice(function = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<ToolChoiceMcp>())?.let {
+                            tryDeserialize(node, ToolChoiceMcp::class.javaObjectType)?.let {
                                 ToolChoice(mcp = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<ToolChoiceCustom>())?.let {
+                            tryDeserialize(node, ToolChoiceCustom::class.javaObjectType)?.let {
                                 ToolChoice(custom = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<ToolChoiceApplyPatch>())?.let {
+                            tryDeserialize(node, ToolChoiceApplyPatch::class.javaObjectType)?.let {
                                 ToolChoice(applyPatch = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<ToolChoiceShell>())?.let {
+                            tryDeserialize(node, ToolChoiceShell::class.javaObjectType)?.let {
                                 ToolChoice(shell = it, _json = json)
                             },
                         )
@@ -3335,11 +3569,13 @@ private constructor(
     }
 
     /**
-     * The truncation strategy to use for the model response. - `auto`: If the input to this
-     * Response exceeds the model's context window size, the model will truncate the response to fit
-     * the context window by dropping items from the beginning of the conversation. - `disabled`
-     * (default): If the input size will exceed the context window size for a model, the request
-     * will fail with a 400 error.
+     * The truncation strategy to use for the model response.
+     * - `auto`: If the input to this Response exceeds the model's context window size, the model
+     *   will truncate the response to fit the context window by dropping items from the beginning
+     *   of the conversation. On some models, trimming can begin earlier because the API subtracts
+     *   the model's maximum output allowance from its input limit before counting tokens.
+     * - `disabled` (default): If the input size will exceed the context window size for a model,
+     *   the request will fail with a 400 error.
      */
     @Deprecated("deprecated")
     class Truncation @JsonCreator private constructor(private val value: JsonField<String>) : Enum {

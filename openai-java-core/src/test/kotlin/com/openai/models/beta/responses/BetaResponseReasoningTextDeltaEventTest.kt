@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseReasoningTextDeltaEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseReasoningTextDeltaEvent =
             BetaResponseReasoningTextDeltaEvent.builder()
                 .contentIndex(0L)
@@ -25,33 +25,17 @@ internal class BetaResponseReasoningTextDeltaEventTest {
                 )
                 .build()
 
-        assertThat(betaResponseReasoningTextDeltaEvent.contentIndex()).isEqualTo(0L)
-        assertThat(betaResponseReasoningTextDeltaEvent.delta()).isEqualTo("delta")
-        assertThat(betaResponseReasoningTextDeltaEvent.itemId()).isEqualTo("item_id")
-        assertThat(betaResponseReasoningTextDeltaEvent.outputIndex()).isEqualTo(0L)
-        assertThat(betaResponseReasoningTextDeltaEvent.sequenceNumber()).isEqualTo(0L)
+        assertThat(betaResponseReasoningTextDeltaEvent.contentIndex()).contains(0L)
+        assertThat(betaResponseReasoningTextDeltaEvent.delta()).contains("delta")
+        assertThat(betaResponseReasoningTextDeltaEvent.itemId()).contains("item_id")
+        assertThat(betaResponseReasoningTextDeltaEvent.outputIndex()).contains(0L)
+        assertThat(betaResponseReasoningTextDeltaEvent.sequenceNumber()).contains(0L)
         assertThat(betaResponseReasoningTextDeltaEvent.agent())
             .contains(
                 BetaResponseReasoningTextDeltaEvent.Agent.builder().agentName("agent_name").build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseReasoningTextDeltaEvent =
-            BetaResponseReasoningTextDeltaEvent.builder()
-                .contentIndex(0L)
-                .delta("delta")
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .agent(
-                    BetaResponseReasoningTextDeltaEvent.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .build()
 
         val roundtrippedBetaResponseReasoningTextDeltaEvent =
             jsonMapper.readValue(

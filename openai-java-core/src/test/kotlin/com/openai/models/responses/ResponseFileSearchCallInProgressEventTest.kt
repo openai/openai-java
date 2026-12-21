@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseFileSearchCallInProgressEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseFileSearchCallInProgressEvent =
             ResponseFileSearchCallInProgressEvent.builder()
                 .itemId("item_id")
@@ -18,20 +18,11 @@ internal class ResponseFileSearchCallInProgressEventTest {
                 .sequenceNumber(0L)
                 .build()
 
-        assertThat(responseFileSearchCallInProgressEvent.itemId()).isEqualTo("item_id")
-        assertThat(responseFileSearchCallInProgressEvent.outputIndex()).isEqualTo(0L)
-        assertThat(responseFileSearchCallInProgressEvent.sequenceNumber()).isEqualTo(0L)
-    }
+        assertThat(responseFileSearchCallInProgressEvent.itemId()).contains("item_id")
+        assertThat(responseFileSearchCallInProgressEvent.outputIndex()).contains(0L)
+        assertThat(responseFileSearchCallInProgressEvent.sequenceNumber()).contains(0L)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseFileSearchCallInProgressEvent =
-            ResponseFileSearchCallInProgressEvent.builder()
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .build()
 
         val roundtrippedResponseFileSearchCallInProgressEvent =
             jsonMapper.readValue(

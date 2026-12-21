@@ -15,6 +15,7 @@ import com.openai.core.http.HttpResponse
 import com.openai.core.http.HttpResponse.Handler
 import com.openai.core.http.encodeMultipartFields
 import com.openai.core.http.json
+import com.openai.core.http.mapMultipartResponse
 import com.openai.core.http.multipartFormData
 import com.openai.core.http.parseable
 import com.openai.core.prepareAsync
@@ -44,35 +45,49 @@ class CallServiceAsyncImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): CompletableFuture<HttpResponse> =
         // post /realtime/calls
-        withRawResponse().create(params, requestOptions)
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions)
+        }
 
     override fun accept(
         params: CallAcceptParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Void?> =
         // post /realtime/calls/{call_id}/accept
-        withRawResponse().accept(params, requestOptions).thenAccept {}
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            // Keep cleanup upstream of the returned future so cancellation cannot skip it.
+            withRawResponse().accept(params, requestOptions).thenApply { it.close() }.thenAccept {}
+        }
 
     override fun hangup(
         params: CallHangupParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Void?> =
         // post /realtime/calls/{call_id}/hangup
-        withRawResponse().hangup(params, requestOptions).thenAccept {}
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            // Keep cleanup upstream of the returned future so cancellation cannot skip it.
+            withRawResponse().hangup(params, requestOptions).thenApply { it.close() }.thenAccept {}
+        }
 
     override fun refer(
         params: CallReferParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Void?> =
         // post /realtime/calls/{call_id}/refer
-        withRawResponse().refer(params, requestOptions).thenAccept {}
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            // Keep cleanup upstream of the returned future so cancellation cannot skip it.
+            withRawResponse().refer(params, requestOptions).thenApply { it.close() }.thenAccept {}
+        }
 
     override fun reject(
         params: CallRejectParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Void?> =
         // post /realtime/calls/{call_id}/reject
-        withRawResponse().reject(params, requestOptions).thenAccept {}
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            // Keep cleanup upstream of the returned future so cancellation cannot skip it.
+            withRawResponse().reject(params, requestOptions).thenApply { it.close() }.thenAccept {}
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         CallServiceAsync.WithRawResponse {
@@ -88,6 +103,12 @@ class CallServiceAsyncImpl internal constructor(private val clientOptions: Clien
             )
 
         override fun create(
+            params: CallCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponse> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: CallCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponse> {
@@ -118,12 +139,18 @@ class CallServiceAsyncImpl internal constructor(private val clientOptions: Clien
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             return request
                 .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
-                .thenApply { response -> errorHandler.handle(response) }
+                .mapMultipartResponse(request) { response -> errorHandler.handle(response) }
         }
 
         private val acceptHandler: Handler<Void?> = emptyHandler()
 
         override fun accept(
+            params: CallAcceptParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponse> =
+            requestOptions.observeCallAsync(clientOptions) { acceptRaw(params, it) }
+
+        private fun acceptRaw(
             params: CallAcceptParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponse> {
@@ -157,6 +184,12 @@ class CallServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun hangup(
             params: CallHangupParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponse> =
+            requestOptions.observeCallAsync(clientOptions) { hangupRaw(params, it) }
+
+        private fun hangupRaw(
+            params: CallHangupParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -188,6 +221,12 @@ class CallServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun refer(
             params: CallReferParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponse> =
+            requestOptions.observeCallAsync(clientOptions) { referRaw(params, it) }
+
+        private fun referRaw(
+            params: CallReferParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -217,6 +256,12 @@ class CallServiceAsyncImpl internal constructor(private val clientOptions: Clien
         private val rejectHandler: Handler<Void?> = emptyHandler()
 
         override fun reject(
+            params: CallRejectParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponse> =
+            requestOptions.observeCallAsync(clientOptions) { rejectRaw(params, it) }
+
+        private fun rejectRaw(
             params: CallRejectParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponse> {

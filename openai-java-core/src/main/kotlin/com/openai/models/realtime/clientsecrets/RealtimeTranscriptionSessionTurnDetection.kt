@@ -10,15 +10,15 @@ import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
+import com.openai.core.collectAllProperties
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 
 /**
- * Configuration for turn detection. Can be set to `null` to turn off. Server VAD means that the
- * model will detect the start and end of speech based on audio volume and respond at the end of
- * user speech. For `gpt-realtime-whisper`, this must be `null`; VAD is not supported.
+ * On supported models, server VAD detects the start and end of speech based on audio volume and
+ * responds at the end of a turn.
  */
 class RealtimeTranscriptionSessionTurnDetection
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -44,39 +44,59 @@ private constructor(
 
     /**
      * Amount of audio to include before the VAD detected speech (in milliseconds). Defaults to
-     * 300ms.
+     * 300ms. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun prefixPaddingMs(): Optional<Long> = prefixPaddingMs.getOptional("prefix_padding_ms")
+    fun prefixPaddingMs(): java.util.Optional<Long> =
+        prefixPaddingMs.getOptional("prefix_padding_ms")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun prefixPaddingMsOrThrow(): Long = prefixPaddingMs.getRequired("prefix_padding_ms")
 
     /**
      * Duration of silence to detect speech stop (in milliseconds). Defaults to 500ms. With shorter
      * values the model will respond more quickly, but may jump in on short pauses from the user.
+     * Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun silenceDurationMs(): Optional<Long> = silenceDurationMs.getOptional("silence_duration_ms")
+    fun silenceDurationMs(): java.util.Optional<Long> =
+        silenceDurationMs.getOptional("silence_duration_ms")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun silenceDurationMsOrThrow(): Long = silenceDurationMs.getRequired("silence_duration_ms")
 
     /**
      * Activation threshold for VAD (0.0 to 1.0), this defaults to 0.5. A higher threshold will
      * require louder audio to activate the model, and thus might perform better in noisy
-     * environments.
+     * environments. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun threshold(): Optional<Double> = threshold.getOptional("threshold")
+    fun threshold(): java.util.Optional<Double> = threshold.getOptional("threshold")
 
     /**
-     * Type of turn detection, only `server_vad` is currently supported.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun type(): Optional<String> = type.getOptional("type")
+    fun thresholdOrThrow(): Double = threshold.getRequired("threshold")
+
+    /**
+     * Type of turn detection, only `server_vad` is currently supported. Returns empty if the JSON
+     * property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun type(): java.util.Optional<String> = type.getOptional("type")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun typeOrThrow(): String = type.getRequired("type")
 
     /**
      * Returns the raw JSON value of [prefixPaddingMs].
@@ -116,10 +136,30 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "prefix_padding_ms" to this.prefixPaddingMs,
+            "silence_duration_ms" to this.silenceDurationMs,
+            "threshold" to this.threshold,
+            "type" to this.type,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 

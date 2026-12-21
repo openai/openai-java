@@ -4,13 +4,14 @@ package com.openai.models.beta.agents
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class AgentBrowserAuthenticationSubmitParamTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val agentBrowserAuthenticationSubmitParam =
             AgentBrowserAuthenticationSubmitParam.builder()
                 .addField(
@@ -22,7 +23,7 @@ internal class AgentBrowserAuthenticationSubmitParamTest {
                 .selectedOption("selected_option")
                 .build()
 
-        assertThat(agentBrowserAuthenticationSubmitParam.fields())
+        assertThat(agentBrowserAuthenticationSubmitParam.fields().getOrNull())
             .containsExactly(
                 AgentBrowserAuthenticationSubmitParam.Field.builder()
                     .fieldId("field_id")
@@ -31,21 +32,8 @@ internal class AgentBrowserAuthenticationSubmitParamTest {
             )
         assertThat(agentBrowserAuthenticationSubmitParam.selectedOption())
             .contains("selected_option")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val agentBrowserAuthenticationSubmitParam =
-            AgentBrowserAuthenticationSubmitParam.builder()
-                .addField(
-                    AgentBrowserAuthenticationSubmitParam.Field.builder()
-                        .fieldId("field_id")
-                        .value("value")
-                        .build()
-                )
-                .selectedOption("selected_option")
-                .build()
 
         val roundtrippedAgentBrowserAuthenticationSubmitParam =
             jsonMapper.readValue(

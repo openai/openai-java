@@ -96,7 +96,7 @@ class ResponsesWebSocketLifecycleTest {
                             collecting.countDown()
                             (if (stream == null) connection.finalResponse()
                                 else stream.finalResponse())
-                                .id()
+                                .idOrThrow()
                         }
                     assertThat(collecting.await(3, TimeUnit.SECONDS)).isTrue()
                     val finalDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3)
@@ -163,6 +163,9 @@ class ResponsesWebSocketLifecycleTest {
 
     @Test
     fun `failed send returns and fences reuse while its transport cleanup is held`() {
+        // Build the model before starting the timed transport-cleanup scenario.
+        val event = command()
+        val sendEntered = CountDownLatch(1)
         val cleanupEntered = CountDownLatch(1)
         val sendReturned = CountDownLatch(1)
         val cleanupDone = CountDownLatch(1)
@@ -170,7 +173,10 @@ class ResponsesWebSocketLifecycleTest {
         val failure = IOException("write attempted")
         val transport =
             CallbackTransport(
-                onSend = { throw failure },
+                onSend = {
+                    sendEntered.countDown()
+                    throw failure
+                },
                 onClose = {
                     cleanupEntered.countDown()
                     try {
@@ -183,12 +189,15 @@ class ResponsesWebSocketLifecycleTest {
         try {
             connection(transport).use { connection ->
                 val pending = connection.receive()
-                val sent = writer.submit { connection.send(command()) }
+                val sent = writer.submit { connection.send(event) }
                 try {
+                    assertThat(sendEntered.await(10, TimeUnit.SECONDS))
+                        .describedAs("send reached the transport")
+                        .isTrue()
                     assertThat(cleanupEntered.await(3, TimeUnit.SECONDS)).isTrue()
                     assertThatThrownBy { sent.get(2, TimeUnit.SECONDS) }.hasCause(failure)
                     assertThatThrownBy { pending.get(2, TimeUnit.SECONDS) }.hasCause(failure)
-                    assertThatThrownBy { connection.send(command()) }
+                    assertThatThrownBy { connection.send(event) }
                         .isInstanceOf(IllegalStateException::class.java)
                 } finally {
                     sendReturned.countDown()
@@ -418,28 +427,27 @@ class ResponsesWebSocketLifecycleTest {
 
     @Test
     fun `close can interrupt a transport send`() {
-        val entered = CountDownLatch(1)
+        val entered = CompletableFuture<Void>()
         val released = CountDownLatch(1)
-        val writer = Executors.newSingleThreadExecutor()
+        val closer = Executors.newSingleThreadExecutor()
         try {
             val transport =
                 CallbackTransport(
                     onSend = {
-                        entered.countDown()
+                        entered.complete(null)
                         check(released.await(5, TimeUnit.SECONDS))
                     },
                     onClose = { released.countDown() },
                 )
             connection(transport).use { connection ->
-                val sent = writer.submit { connection.send(command()) }
-                assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue()
-                connection.close()
-                sent.get(5, TimeUnit.SECONDS)
+                val closed = entered.thenRunAsync({ connection.close() }, closer)
+                connection.send(command())
+                closed.get(5, TimeUnit.SECONDS)
             }
         } finally {
             released.countDown()
-            writer.shutdownNow()
-            assertThat(writer.awaitTermination(5, TimeUnit.SECONDS)).isTrue()
+            closer.shutdownNow()
+            assertThat(closer.awaitTermination(5, TimeUnit.SECONDS)).isTrue()
         }
     }
 
@@ -545,7 +553,7 @@ class ResponsesWebSocketLifecycleTest {
                     }
                     val result = received.get(5, TimeUnit.SECONDS)
                     if (terminal) {
-                        assertThat((result as com.openai.models.responses.Response).id())
+                        assertThat((result as com.openai.models.responses.Response).idOrThrow())
                             .isEqualTo("resp_claimed")
                     } else {
                         assertThat(result)

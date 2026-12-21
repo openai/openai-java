@@ -47,23 +47,33 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
 
     override fun create(params: FileCreateParams, requestOptions: RequestOptions): FileObject =
         // post /files
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(params: FileRetrieveParams, requestOptions: RequestOptions): FileObject =
         // get /files/{file_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun list(params: FileListParams, requestOptions: RequestOptions): FileListPage =
         // get /files
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(params: FileDeleteParams, requestOptions: RequestOptions): FileDeleted =
         // delete /files/{file_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     override fun content(params: FileContentParams, requestOptions: RequestOptions): HttpResponse =
         // get /files/{file_id}/content
-        withRawResponse().content(params, requestOptions)
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().content(params, requestOptions)
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         FileService.WithRawResponse {
@@ -79,9 +89,15 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
             )
 
         private val createHandler: Handler<FileObject> =
-            jsonHandler<FileObject>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FileObject::class.javaObjectType)
 
         override fun create(
+            params: FileCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FileObject> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: FileCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FileObject> {
@@ -111,9 +127,15 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val retrieveHandler: Handler<FileObject> =
-            jsonHandler<FileObject>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FileObject::class.javaObjectType)
 
         override fun retrieve(
+            params: FileRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FileObject> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: FileRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FileObject> {
@@ -145,9 +167,15 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val listHandler: Handler<FileListPageResponse> =
-            jsonHandler<FileListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FileListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: FileListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FileListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: FileListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FileListPage> {
@@ -183,9 +211,15 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         private val deleteHandler: Handler<FileDeleted> =
-            jsonHandler<FileDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FileDeleted::class.javaObjectType)
 
         override fun delete(
+            params: FileDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FileDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: FileDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FileDeleted> {
@@ -218,6 +252,11 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
         }
 
         override fun content(
+            params: FileContentParams,
+            requestOptions: RequestOptions,
+        ): HttpResponse = requestOptions.observeCall(clientOptions) { contentRaw(params, it) }
+
+        private fun contentRaw(
             params: FileContentParams,
             requestOptions: RequestOptions,
         ): HttpResponse {

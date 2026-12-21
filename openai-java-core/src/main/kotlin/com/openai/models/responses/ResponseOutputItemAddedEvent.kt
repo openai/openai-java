@@ -11,6 +11,7 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
 import java.util.Objects
@@ -44,41 +45,66 @@ private constructor(
     /**
      * The output item that was added. For reasoning items, `encrypted_content` may be incomplete
      * while the item is in progress. Use the reasoning item from the corresponding
-     * `response.output_item.done` event when passing it as input to a subsequent request.
+     * `response.output_item.done` event when passing it as input to a subsequent request. The
+     * schema requires this property. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun item(): ResponseOutputItem = item.getRequired("item")
+    fun item(): java.util.Optional<ResponseOutputItem> = item.getOptional("item")
 
     /**
-     * The index of the output item that was added.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun outputIndex(): Long = outputIndex.getRequired("output_index")
+    fun itemOrThrow(): ResponseOutputItem = item.getRequired("item")
 
     /**
-     * The sequence number of this event.
+     * The index of the output item that was added. The schema requires this property. Returns empty
+     * if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun sequenceNumber(): Long = sequenceNumber.getRequired("sequence_number")
+    fun outputIndex(): java.util.Optional<Long> = outputIndex.getOptional("output_index")
 
     /**
-     * The type of the event. Always `response.output_item.added`.
-     *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("response.output_item.added")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+    fun outputIndexOrThrow(): Long = outputIndex.getRequired("output_index")
+
+    /**
+     * The sequence number of this event. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun sequenceNumber(): java.util.Optional<Long> = sequenceNumber.getOptional("sequence_number")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun sequenceNumberOrThrow(): Long = sequenceNumber.getRequired("sequence_number")
+
+    /**
+     * The type of the event. Always `response.output_item.added`. The schema requires this
+     * property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("response.output_item.added")) ->
+                throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
     /**
      * Returns the raw JSON value of [item].
@@ -108,10 +134,30 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "item" to this.item,
+            "output_index" to this.outputIndex,
+            "sequence_number" to this.sequenceNumber,
+            "type" to this.type,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -199,6 +245,29 @@ private constructor(
 
         /** Alias for calling [item] with `ResponseOutputItem.ofReasoning(reasoning)`. */
         fun item(reasoning: ResponseReasoningItem) = item(ResponseOutputItem.ofReasoning(reasoning))
+
+        /**
+         * Alias for calling [item] with
+         * `ResponseOutputItem.ofReasoningDeadline(reasoningDeadline)`.
+         */
+        fun item(reasoningDeadline: ResponseReasoningDeadline) =
+            item(ResponseOutputItem.ofReasoningDeadline(reasoningDeadline))
+
+        /**
+         * Alias for calling [item] with
+         * `ResponseOutputItem.ofCurrentTimeReminder(currentTimeReminder)`.
+         */
+        fun item(currentTimeReminder: ResponseCurrentTimeReminder) =
+            item(ResponseOutputItem.ofCurrentTimeReminder(currentTimeReminder))
+
+        /** Alias for calling [item] with `ResponseOutputItem.ofClockCall(clockCall)`. */
+        fun item(clockCall: ResponseClockCall) = item(ResponseOutputItem.ofClockCall(clockCall))
+
+        /**
+         * Alias for calling [item] with `ResponseOutputItem.ofClockCallOutput(clockCallOutput)`.
+         */
+        fun item(clockCallOutput: ResponseClockCallOutput) =
+            item(ResponseOutputItem.ofClockCallOutput(clockCallOutput))
 
         /** Alias for calling [item] with `ResponseOutputItem.ofProgram(program)`. */
         fun item(program: ResponseOutputItem.Program) = item(ResponseOutputItem.ofProgram(program))
@@ -305,6 +374,49 @@ private constructor(
         fun item(customToolCallOutput: ResponseCustomToolCallOutputItem) =
             item(ResponseOutputItem.ofCustomToolCallOutput(customToolCallOutput))
 
+        /**
+         * Alias for calling [item] with
+         * `ResponseOutputItem.ofVideoMetadataCall(videoMetadataCall)`.
+         */
+        fun item(videoMetadataCall: ResponseVideoMetadataCall) =
+            item(ResponseOutputItem.ofVideoMetadataCall(videoMetadataCall))
+
+        /**
+         * Alias for calling [item] with
+         * `ResponseOutputItem.ofVideoMetadataCallOutput(videoMetadataCallOutput)`.
+         */
+        fun item(videoMetadataCallOutput: ResponseVideoMetadataCallOutput) =
+            item(ResponseOutputItem.ofVideoMetadataCallOutput(videoMetadataCallOutput))
+
+        /** Alias for calling [item] with `ResponseOutputItem.ofVideoReadCall(videoReadCall)`. */
+        fun item(videoReadCall: ResponseVideoReadCall) =
+            item(ResponseOutputItem.ofVideoReadCall(videoReadCall))
+
+        /**
+         * Alias for calling [item] with
+         * `ResponseOutputItem.ofVideoReadCallOutput(videoReadCallOutput)`.
+         */
+        fun item(videoReadCallOutput: ResponseVideoReadCallOutput) =
+            item(ResponseOutputItem.ofVideoReadCallOutput(videoReadCallOutput))
+
+        /**
+         * Alias for calling [item] with
+         * `ResponseOutputItem.ofConfigurationUpdate(configurationUpdate)`.
+         */
+        fun item(configurationUpdate: ResponseConfigurationUpdateItem) =
+            item(ResponseOutputItem.ofConfigurationUpdate(configurationUpdate))
+
+        /**
+         * Alias for calling [item] with the following:
+         * ```java
+         * ResponseConfigurationUpdateItem.builder()
+         *     .id(id)
+         *     .build()
+         * ```
+         */
+        fun configurationUpdateItem(id: String) =
+            item(ResponseConfigurationUpdateItem.builder().id(id).build())
+
         /** The index of the output item that was added. */
         fun outputIndex(outputIndex: Long) = outputIndex(JsonField.of(outputIndex))
 
@@ -403,14 +515,10 @@ private constructor(
             return@apply
         }
 
-        item().validate()
-        outputIndex()
-        sequenceNumber()
-        _type().let {
-            if (it != JsonValue.from("response.output_item.added")) {
-                throw OpenAIInvalidDataException("'type' is invalid, received $it")
-            }
-        }
+        itemOrThrow().validate()
+        outputIndexOrThrow()
+        sequenceNumberOrThrow()
+        typeOrThrow()
         validated = true
     }
 

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseFunctionCallArgumentsDeltaEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseFunctionCallArgumentsDeltaEvent =
             BetaResponseFunctionCallArgumentsDeltaEvent.builder()
                 .delta("delta")
@@ -24,33 +24,18 @@ internal class BetaResponseFunctionCallArgumentsDeltaEventTest {
                 )
                 .build()
 
-        assertThat(betaResponseFunctionCallArgumentsDeltaEvent.delta()).isEqualTo("delta")
-        assertThat(betaResponseFunctionCallArgumentsDeltaEvent.itemId()).isEqualTo("item_id")
-        assertThat(betaResponseFunctionCallArgumentsDeltaEvent.outputIndex()).isEqualTo(0L)
-        assertThat(betaResponseFunctionCallArgumentsDeltaEvent.sequenceNumber()).isEqualTo(0L)
+        assertThat(betaResponseFunctionCallArgumentsDeltaEvent.delta()).contains("delta")
+        assertThat(betaResponseFunctionCallArgumentsDeltaEvent.itemId()).contains("item_id")
+        assertThat(betaResponseFunctionCallArgumentsDeltaEvent.outputIndex()).contains(0L)
+        assertThat(betaResponseFunctionCallArgumentsDeltaEvent.sequenceNumber()).contains(0L)
         assertThat(betaResponseFunctionCallArgumentsDeltaEvent.agent())
             .contains(
                 BetaResponseFunctionCallArgumentsDeltaEvent.Agent.builder()
                     .agentName("agent_name")
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseFunctionCallArgumentsDeltaEvent =
-            BetaResponseFunctionCallArgumentsDeltaEvent.builder()
-                .delta("delta")
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .agent(
-                    BetaResponseFunctionCallArgumentsDeltaEvent.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .build()
 
         val roundtrippedBetaResponseFunctionCallArgumentsDeltaEvent =
             jsonMapper.readValue(

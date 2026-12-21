@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseApplyPatchToolCallTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseApplyPatchToolCall =
             ResponseApplyPatchToolCall.builder()
                 .id("id")
@@ -26,10 +26,10 @@ internal class ResponseApplyPatchToolCallTest {
                 .createdBy("created_by")
                 .build()
 
-        assertThat(responseApplyPatchToolCall.id()).isEqualTo("id")
-        assertThat(responseApplyPatchToolCall.callId()).isEqualTo("call_id")
+        assertThat(responseApplyPatchToolCall.id()).contains("id")
+        assertThat(responseApplyPatchToolCall.callId()).contains("call_id")
         assertThat(responseApplyPatchToolCall.operation())
-            .isEqualTo(
+            .contains(
                 ResponseApplyPatchToolCall.Operation.ofCreateFile(
                     ResponseApplyPatchToolCall.Operation.CreateFile.builder()
                         .diff("diff")
@@ -38,29 +38,12 @@ internal class ResponseApplyPatchToolCallTest {
                 )
             )
         assertThat(responseApplyPatchToolCall.status())
-            .isEqualTo(ResponseApplyPatchToolCall.Status.IN_PROGRESS)
+            .contains(ResponseApplyPatchToolCall.Status.IN_PROGRESS)
         assertThat(responseApplyPatchToolCall.caller())
             .contains(ResponseApplyPatchToolCall.Caller.ofDirect())
         assertThat(responseApplyPatchToolCall.createdBy()).contains("created_by")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseApplyPatchToolCall =
-            ResponseApplyPatchToolCall.builder()
-                .id("id")
-                .callId("call_id")
-                .operation(
-                    ResponseApplyPatchToolCall.Operation.CreateFile.builder()
-                        .diff("diff")
-                        .path("path")
-                        .build()
-                )
-                .status(ResponseApplyPatchToolCall.Status.IN_PROGRESS)
-                .callerDirect()
-                .createdBy("created_by")
-                .build()
 
         val roundtrippedResponseApplyPatchToolCall =
             jsonMapper.readValue(

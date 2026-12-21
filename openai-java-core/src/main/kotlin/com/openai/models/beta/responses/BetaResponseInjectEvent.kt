@@ -12,6 +12,7 @@ import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -21,7 +22,7 @@ import kotlin.jvm.optionals.getOrNull
 /**
  * Injects input items into an active response over a WebSocket connection. The items are validated
  * and committed atomically. Currently, the server accepts client-owned tool outputs that resume a
- * waiting agent.
+ * waiting agent. Function and custom tool outputs can include audio.
  */
 class BetaResponseInjectEvent
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -41,36 +42,56 @@ private constructor(
         @ExcludeMissing
         responseId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(input, responseId, type, mutableMapOf())
+    ) : this(input.map { it.toImmutable() }, responseId, type, mutableMapOf())
 
     /**
-     * Input items to inject into the active response.
+     * Input items to inject into the active response. The schema requires this property. Returns
+     * empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun input(): List<BetaResponseInputItem> = input.getRequired("input")
+    fun input(): java.util.Optional<List<BetaResponseInputItem>> = input.getOptional("input")
 
     /**
-     * The ID of the active response that should receive the input.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun responseId(): String = responseId.getRequired("response_id")
+    fun inputOrThrow(): List<BetaResponseInputItem> = input.getRequired("input")
 
     /**
-     * The event discriminator. Always `response.inject`.
+     * The ID of the active response that should receive the input. The schema requires this
+     * property. Returns empty if the JSON property is missing or null.
      *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("response.inject")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+    fun responseId(): java.util.Optional<String> = responseId.getOptional("response_id")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun responseIdOrThrow(): String = responseId.getRequired("response_id")
+
+    /**
+     * The event discriminator. Always `response.inject`. The schema requires this property. Returns
+     * empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("response.inject")) ->
+                throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
     /**
      * Returns the raw JSON value of [input].
@@ -93,10 +114,29 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "input" to this.input,
+            "response_id" to this.responseId,
+            "type" to this.type,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -332,6 +372,31 @@ private constructor(
         fun addInput(reasoning: BetaResponseReasoningItem) =
             addInput(BetaResponseInputItem.ofReasoning(reasoning))
 
+        /**
+         * Alias for calling [addInput] with
+         * `BetaResponseInputItem.ofReasoningDeadline(reasoningDeadline)`.
+         */
+        fun addInput(reasoningDeadline: BetaResponseReasoningDeadlineParam) =
+            addInput(BetaResponseInputItem.ofReasoningDeadline(reasoningDeadline))
+
+        /**
+         * Alias for calling [addInput] with
+         * `BetaResponseInputItem.ofCurrentTimeReminder(currentTimeReminder)`.
+         */
+        fun addInput(currentTimeReminder: BetaResponseCurrentTimeReminderParam) =
+            addInput(BetaResponseInputItem.ofCurrentTimeReminder(currentTimeReminder))
+
+        /** Alias for calling [addInput] with `BetaResponseInputItem.ofClockCall(clockCall)`. */
+        fun addInput(clockCall: BetaResponseClockCallParam) =
+            addInput(BetaResponseInputItem.ofClockCall(clockCall))
+
+        /**
+         * Alias for calling [addInput] with
+         * `BetaResponseInputItem.ofClockCallOutput(clockCallOutput)`.
+         */
+        fun addInput(clockCallOutput: BetaResponseClockCallOutputParam) =
+            addInput(BetaResponseInputItem.ofClockCallOutput(clockCallOutput))
+
         /** Alias for calling [addInput] with `BetaResponseInputItem.ofCompaction(compaction)`. */
         fun addInput(compaction: BetaResponseCompactionItemParam) =
             addInput(BetaResponseInputItem.ofCompaction(compaction))
@@ -562,13 +627,9 @@ private constructor(
             return@apply
         }
 
-        input().forEach { it.validate() }
-        responseId()
-        _type().let {
-            if (it != JsonValue.from("response.inject")) {
-                throw OpenAIInvalidDataException("'type' is invalid, received $it")
-            }
-        }
+        inputOrThrow().forEach { it.validate() }
+        responseIdOrThrow()
+        typeOrThrow()
         validated = true
     }
 

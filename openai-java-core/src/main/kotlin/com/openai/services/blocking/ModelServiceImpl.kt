@@ -42,15 +42,21 @@ class ModelServiceImpl internal constructor(private val clientOptions: ClientOpt
 
     override fun retrieve(params: ModelRetrieveParams, requestOptions: RequestOptions): Model =
         // get /models/{model}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun list(params: ModelListParams, requestOptions: RequestOptions): ModelListPage =
         // get /models
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(params: ModelDeleteParams, requestOptions: RequestOptions): ModelDeleted =
         // delete /models/{model}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ModelService.WithRawResponse {
@@ -65,9 +71,16 @@ class ModelServiceImpl internal constructor(private val clientOptions: ClientOpt
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
 
-        private val retrieveHandler: Handler<Model> = jsonHandler<Model>(clientOptions.jsonMapper)
+        private val retrieveHandler: Handler<Model> =
+            jsonHandler(clientOptions.jsonMapper, Model::class.javaObjectType)
 
         override fun retrieve(
+            params: ModelRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Model> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ModelRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Model> {
@@ -99,9 +112,15 @@ class ModelServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val listHandler: Handler<ModelListPageResponse> =
-            jsonHandler<ModelListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ModelListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: ModelListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ModelListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ModelListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ModelListPage> {
@@ -137,9 +156,15 @@ class ModelServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val deleteHandler: Handler<ModelDeleted> =
-            jsonHandler<ModelDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ModelDeleted::class.javaObjectType)
 
         override fun delete(
+            params: ModelDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ModelDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: ModelDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ModelDeleted> {

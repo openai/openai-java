@@ -51,39 +51,60 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
     /** Manage fine-tuning jobs to tailor a model to your specific training data. */
     override fun checkpoints(): CheckpointService = checkpoints
 
+    @Deprecated("deprecated")
     override fun create(params: JobCreateParams, requestOptions: RequestOptions): FineTuningJob =
         // post /fine_tuning/jobs
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
+    @Deprecated("deprecated")
     override fun retrieve(
         params: JobRetrieveParams,
         requestOptions: RequestOptions,
     ): FineTuningJob =
         // get /fine_tuning/jobs/{fine_tuning_job_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
+    @Deprecated("deprecated")
     override fun list(params: JobListParams, requestOptions: RequestOptions): JobListPage =
         // get /fine_tuning/jobs
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
+    @Deprecated("deprecated")
     override fun cancel(params: JobCancelParams, requestOptions: RequestOptions): FineTuningJob =
         // post /fine_tuning/jobs/{fine_tuning_job_id}/cancel
-        withRawResponse().cancel(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().cancel(params, requestOptions).parse()
+        }
 
+    @Deprecated("deprecated")
     override fun listEvents(
         params: JobListEventsParams,
         requestOptions: RequestOptions,
     ): JobListEventsPage =
         // get /fine_tuning/jobs/{fine_tuning_job_id}/events
-        withRawResponse().listEvents(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().listEvents(params, requestOptions).parse()
+        }
 
+    @Deprecated("deprecated")
     override fun pause(params: JobPauseParams, requestOptions: RequestOptions): FineTuningJob =
         // post /fine_tuning/jobs/{fine_tuning_job_id}/pause
-        withRawResponse().pause(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().pause(params, requestOptions).parse()
+        }
 
+    @Deprecated("deprecated")
     override fun resume(params: JobResumeParams, requestOptions: RequestOptions): FineTuningJob =
         // post /fine_tuning/jobs/{fine_tuning_job_id}/resume
-        withRawResponse().resume(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().resume(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         JobService.WithRawResponse {
@@ -106,9 +127,16 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
         override fun checkpoints(): CheckpointService.WithRawResponse = checkpoints
 
         private val createHandler: Handler<FineTuningJob> =
-            jsonHandler<FineTuningJob>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FineTuningJob::class.javaObjectType)
 
+        @Deprecated("deprecated")
         override fun create(
+            params: JobCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FineTuningJob> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: JobCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FineTuningJob> {
@@ -138,9 +166,16 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
         }
 
         private val retrieveHandler: Handler<FineTuningJob> =
-            jsonHandler<FineTuningJob>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FineTuningJob::class.javaObjectType)
 
+        @Deprecated("deprecated")
         override fun retrieve(
+            params: JobRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FineTuningJob> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: JobRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FineTuningJob> {
@@ -172,9 +207,16 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
         }
 
         private val listHandler: Handler<JobListPageResponse> =
-            jsonHandler<JobListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, JobListPageResponse::class.javaObjectType)
 
+        @Deprecated("deprecated")
         override fun list(
+            params: JobListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<JobListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: JobListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<JobListPage> {
@@ -210,9 +252,16 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
         }
 
         private val cancelHandler: Handler<FineTuningJob> =
-            jsonHandler<FineTuningJob>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FineTuningJob::class.javaObjectType)
 
+        @Deprecated("deprecated")
         override fun cancel(
+            params: JobCancelParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FineTuningJob> =
+            requestOptions.observeCall(clientOptions) { cancelRaw(params, it) }
+
+        private fun cancelRaw(
             params: JobCancelParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FineTuningJob> {
@@ -245,9 +294,16 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
         }
 
         private val listEventsHandler: Handler<JobListEventsPageResponse> =
-            jsonHandler<JobListEventsPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, JobListEventsPageResponse::class.javaObjectType)
 
+        @Deprecated("deprecated")
         override fun listEvents(
+            params: JobListEventsParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<JobListEventsPage> =
+            requestOptions.observeCall(clientOptions) { listEventsRaw(params, it) }
+
+        private fun listEventsRaw(
             params: JobListEventsParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<JobListEventsPage> {
@@ -286,9 +342,16 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
         }
 
         private val pauseHandler: Handler<FineTuningJob> =
-            jsonHandler<FineTuningJob>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FineTuningJob::class.javaObjectType)
 
+        @Deprecated("deprecated")
         override fun pause(
+            params: JobPauseParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FineTuningJob> =
+            requestOptions.observeCall(clientOptions) { pauseRaw(params, it) }
+
+        private fun pauseRaw(
             params: JobPauseParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FineTuningJob> {
@@ -321,9 +384,16 @@ class JobServiceImpl internal constructor(private val clientOptions: ClientOptio
         }
 
         private val resumeHandler: Handler<FineTuningJob> =
-            jsonHandler<FineTuningJob>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, FineTuningJob::class.javaObjectType)
 
+        @Deprecated("deprecated")
         override fun resume(
+            params: JobResumeParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<FineTuningJob> =
+            requestOptions.observeCall(clientOptions) { resumeRaw(params, it) }
+
+        private fun resumeRaw(
             params: JobResumeParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<FineTuningJob> {

@@ -3,6 +3,7 @@ package com.openai.services.beta.agents
 import com.fasterxml.jackson.databind.JsonNode
 import com.openai.client.OpenAIClientImpl
 import com.openai.core.ClientOptions
+import com.openai.core.JsonValue
 import com.openai.core.RequestOptions
 import com.openai.core.http.*
 import com.openai.core.jsonMapper
@@ -20,6 +21,7 @@ import org.assertj.core.api.Assertions.*
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
 
 internal class AgentSessionStreamTest {
@@ -349,14 +351,68 @@ internal class AgentSessionStreamTest {
         assertThat(t.streamClosed).isTrue()
     }
 
+    private fun outcome() =
+        AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+            .input("Verify the result")
+            .maxIterations(2L)
+            .model("model")
+            .build()
+
+    private fun SessionCreateParams.withRawEvents() =
+        toBuilder().events(JsonValue.from(eventsOrThrow())).build()
+
     @ParameterizedTest
-    @ValueSource(booleans = [false, true])
-    fun `inputless self hosted creation ends at idle without fabricating a turn`(async: Boolean) {
-        val params =
+    @CsvSource("false,false", "false,true", "true,false", "true,true")
+    fun `initial message event waits through early idle for the root turn`(
+        async: Boolean,
+        raw: Boolean,
+    ) {
+        val typed =
+            SessionCreateParams.builder()
+                .agentId("agent")
+                .environmentNone()
+                .addAgentSessionInputSetOutcomeEvent(outcome())
+                .addAgentSessionInputMessageEvent(
+                    listOf(
+                        AgentSessionInputMessageParam.builder()
+                            .addInputTextContent("Question")
+                            .build()
+                    )
+                )
+                .build()
+        val params = if (raw) typed.withRawEvents() else typed
+        val t = Transport(creationEvents().toMutableList().apply { add(1, idle("initial-idle")) })
+        val handlers = AgentToolHandlers.builder().toolHandler("tool") { "Result" }.build()
+        val client = t.client()
+        val result =
+            if (async) {
+                val stream =
+                    client.async().beta().agents().sessions().createStreaming(params, handlers)
+                AgentTurnResults.getFinalResult(stream).get(ASYNC_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            } else {
+                client.beta().agents().sessions().createStreaming(params, handlers).use {
+                    AgentTurnResults.getFinalResult(it)
+                }
+            }
+        assertThat(result.outputText()).isEqualTo("Answer")
+        assertThat(result.turnId()).isEqualTo("root")
+        assertThat(t.posts).hasSize(1)
+        assertThat(t.streamClosed).isTrue()
+    }
+
+    @ParameterizedTest
+    @CsvSource("false,none", "true,none", "false,typed", "true,typed", "false,raw", "true,raw")
+    fun `creation without a message ends at idle without fabricating a turn`(
+        async: Boolean,
+        events: String,
+    ) {
+        val typed =
             SessionCreateParams.builder()
                 .agentId("agent")
                 .selfHostedEnvironment("/workspace")
+                .apply { if (events != "none") addAgentSessionInputSetOutcomeEvent(outcome()) }
                 .build()
+        val params = if (events == "raw") typed.withRawEvents() else typed
         val handlers =
             AgentToolHandlers.builder()
                 .toolHandler("tool") { error("No function call was received") }
@@ -540,6 +596,48 @@ internal class AgentSessionStreamTest {
         } finally {
             closeClient(client)
         }
+    }
+
+    private fun expired(id: String) =
+        """{"type":"agent.session.expired","event_id":"expired-$id","session":{"id":"$id","expires_after":{"anchor":"last_active_at","minutes":37}}}"""
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `only the matching session expiration ends the stream`(async: Boolean) {
+        val t = Transport(listOf(turn("created"), expired("other"), expired("s")))
+        val events = consume(t, async)
+
+        assertThat(events).hasSize(3)
+        val snapshot = events.last().asExpired().sessionOrThrow()
+        assertThat(snapshot.idOrThrow()).isEqualTo("s")
+        assertThat(snapshot.expiresAfter().get().minutesOrThrow()).isEqualTo(37L)
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `creation stream completes after session expiration`(async: Boolean) {
+        val t = Transport(listOf(creationEvents().first(), expired("s")))
+        val client = t.client()
+        val handlers = AgentToolHandlers.builder().build()
+        val events = mutableListOf<AgentSessionEvent>()
+        if (async)
+            client
+                .async()
+                .beta()
+                .agents()
+                .sessions()
+                .createStreaming(creationParams(), handlers)
+                .subscribe { events.add(it) }
+                .onCompleteFuture()
+                .get(ASYNC_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        else
+            client.beta().agents().sessions().createStreaming(creationParams(), handlers).use {
+                it.stream().forEach { event -> events.add(event) }
+            }
+
+        assertThat(events).hasSize(2)
+        assertThat(events.last().asExpired().sessionOrThrow().idOrThrow()).isEqualTo("s")
+        assertThat(t.liveResponses.get()).isZero()
     }
 
     @ParameterizedTest
@@ -782,6 +880,21 @@ internal class AgentSessionStreamTest {
             )
         assertThat(consume(failed, async).single().isFailed()).isTrue()
         assertThat(failed.streamClosed).isTrue()
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun domainErrorDoesNotHideLaterLifecycleEvents(async: Boolean) {
+        val domainError =
+            """{"type":"error","event_id":"error","session_id":"s","error":{"type":"server_error","message":"Session error."}}"""
+        val transport = Transport(listOf(turn("created"), turn("completed"), domainError, idle()))
+        val events = consume(transport, async)
+
+        assertThat(events).hasSize(4)
+        assertThat(events[2].isError()).isTrue()
+        assertThat(events[2].asError().errorOrThrow().messageOrThrow()).isEqualTo("Session error.")
+        assertThat(events[3].isIdle()).isTrue()
+        assertThat(transport.streamClosed).isTrue()
     }
 
     @Test
@@ -1219,7 +1332,7 @@ internal class AgentSessionStreamTest {
                 .build(),
         ) { event ->
             if (event.isTurnItemAdded()) {
-                val call = event.asTurnItemAdded().item().asFunctionCall()
+                val call = event.asTurnItemAdded().itemOrThrow().asFunctionCall()
                 @Suppress("UNCHECKED_CAST")
                 val args =
                     call._arguments().asObject().get()

@@ -4,6 +4,7 @@ package com.openai.models.live
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import com.openai.models.decisions.DecisionChoiceOption
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -11,13 +12,19 @@ import org.junit.jupiter.api.Test
 internal class DecisionsDelegationUpdateConfigTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val decisionsDelegationUpdateConfig =
             DecisionsDelegationUpdateConfig.builder()
                 .model("x")
                 .addQuestion(
-                    DecisionsDelegationUpdateConfig.Question.Predicate.builder()
-                        .instructions("instructions")
+                    DecisionQuestion.Choice.builder()
+                        .addChoice(
+                            DecisionChoiceOption.builder()
+                                .value("string")
+                                .description("description")
+                                .build()
+                        )
+                        .instructions("string")
                         .name("name")
                         .build()
                 )
@@ -26,28 +33,21 @@ internal class DecisionsDelegationUpdateConfigTest {
         assertThat(decisionsDelegationUpdateConfig.model()).contains("x")
         assertThat(decisionsDelegationUpdateConfig.questions().getOrNull())
             .containsExactly(
-                DecisionsDelegationUpdateConfig.Question.ofPredicate(
-                    DecisionsDelegationUpdateConfig.Question.Predicate.builder()
-                        .instructions("instructions")
+                DecisionQuestion.ofChoice(
+                    DecisionQuestion.Choice.builder()
+                        .addChoice(
+                            DecisionChoiceOption.builder()
+                                .value("string")
+                                .description("description")
+                                .build()
+                        )
+                        .instructions("string")
                         .name("name")
                         .build()
                 )
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val decisionsDelegationUpdateConfig =
-            DecisionsDelegationUpdateConfig.builder()
-                .model("x")
-                .addQuestion(
-                    DecisionsDelegationUpdateConfig.Question.Predicate.builder()
-                        .instructions("instructions")
-                        .name("name")
-                        .build()
-                )
-                .build()
 
         val roundtrippedDecisionsDelegationUpdateConfig =
             jsonMapper.readValue(

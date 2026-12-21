@@ -13,6 +13,7 @@ import com.openai.core.JsonValue
 import com.openai.core.Params
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.http.Headers
 import com.openai.core.http.QueryParams
 import com.openai.core.toImmutable
@@ -58,13 +59,11 @@ private constructor(
      */
     fun include(): Optional<List<ResponseIncludable>> = Optional.ofNullable(include)
 
-    /**
-     * The items to add to the conversation. You may add up to 20 items at a time.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun items(): List<ResponseInputItem> = body.items()
+    /** @see Body.items */
+    fun items(): java.util.Optional<List<ResponseInputItem>> = body.items()
+
+    /** @see Body.itemsOrThrow */
+    fun itemsOrThrow(): List<ResponseInputItem> = body.itemsOrThrow()
 
     /**
      * Returns the raw JSON value of [items].
@@ -150,7 +149,11 @@ private constructor(
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
-        /** The items to add to the conversation. You may add up to 20 items at a time. */
+        /**
+         * The items to add to the conversation. You may add up to 20 items at a time. Function and
+         * custom tool outputs cannot include audio here. To save a tool result with audio, pass the
+         * conversation ID to `POST /v1/responses`.
+         */
         fun items(items: List<ResponseInputItem>) = apply { body.items(items) }
 
         /**
@@ -427,8 +430,13 @@ private constructor(
          */
         fun addItem(customToolCall: ResponseCustomToolCall) = apply { body.addItem(customToolCall) }
 
-        /** Alias for calling [addItem] with `ResponseInputItem.ofCompactionTrigger()`. */
-        fun addItemCompactionTrigger() = apply { body.addItemCompactionTrigger() }
+        /**
+         * Alias for calling [addItem] with
+         * `ResponseInputItem.ofCompactionTrigger(compactionTrigger)`.
+         */
+        fun addItem(compactionTrigger: ResponseInputItem.CompactionTrigger) = apply {
+            body.addItem(compactionTrigger)
+        }
 
         /** Alias for calling [addItem] with `ResponseInputItem.ofItemReference(itemReference)`. */
         fun addItem(itemReference: ResponseInputItem.ItemReference) = apply {
@@ -626,12 +634,20 @@ private constructor(
         ) : this(items, mutableMapOf())
 
         /**
-         * The items to add to the conversation. You may add up to 20 items at a time.
+         * The items to add to the conversation. You may add up to 20 items at a time. Function and
+         * custom tool outputs cannot include audio here. To save a tool result with audio, pass the
+         * conversation ID to `POST /v1/responses`. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun items(): List<ResponseInputItem> = items.getRequired("items")
+        fun items(): java.util.Optional<List<ResponseInputItem>> = items.getOptional("items")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun itemsOrThrow(): List<ResponseInputItem> = items.getRequired("items")
 
         /**
          * Returns the raw JSON value of [items].
@@ -647,10 +663,24 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "items" to this.items)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -679,7 +709,48 @@ private constructor(
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
-            /** The items to add to the conversation. You may add up to 20 items at a time. */
+            // Replay helpers preserve some response items as raw JSON in the published list type.
+            private fun supportsRawHistoryItem(raw: JsonValue?): Boolean {
+                val fields = raw?.asObject()?.getOrNull() ?: return true
+                return when (fields["type"]?.asString()?.getOrNull()) {
+                    "configuration_update",
+                    "reasoning_deadline",
+                    "current_time_reminder",
+                    "clock_call",
+                    "clock_call_output",
+                    "video_metadata_call",
+                    "video_metadata_call_output",
+                    "video_read_call",
+                    "video_read_call_output" -> false
+                    "message",
+                    null ->
+                        fields["content"]?.asArray()?.getOrNull()?.none {
+                            it.asObject().getOrNull()?.get("type")?.asString()?.getOrNull() ==
+                                "input_audio" ||
+                                it.asObject().getOrNull()?.get("type")?.asString()?.getOrNull() ==
+                                    "input_video_reference"
+                        } != false
+                    else -> true
+                }
+            }
+
+            private fun supportsHistoryItem(item: ResponseInputItem): Boolean =
+                supportsRawHistoryItem(
+                    item._json().getOrNull()
+                        ?: when {
+                            item.isEasyInputMessage() -> JsonValue.from(item)
+
+                            item.isMessage() -> JsonValue.from(item)
+
+                            else -> null
+                        }
+                )
+
+            /**
+             * The items to add to the conversation. You may add up to 20 items at a time. Function
+             * and custom tool outputs cannot include audio here. To save a tool result with audio,
+             * pass the conversation ID to `POST /v1/responses`.
+             */
             fun items(items: List<ResponseInputItem>) = items(JsonField.of(items))
 
             /**
@@ -690,6 +761,14 @@ private constructor(
              * not yet supported value.
              */
             fun items(items: JsonField<List<ResponseInputItem>>) = apply {
+                require(items.asKnown().getOrNull()?.none { it.isConfigurationUpdate() } != false) {
+                    "ConfigurationUpdate is not supported in items here"
+                }
+
+                require(items.asKnown().getOrNull()?.all(::supportsHistoryItem) != false) {
+                    "Unsupported conversation history item"
+                }
+
                 this.items = items.map { it.toMutableList() }
             }
 
@@ -699,6 +778,12 @@ private constructor(
              * @throws IllegalStateException if the field was previously set to a non-list.
              */
             fun addItem(item: ResponseInputItem) = apply {
+                require(!item.isConfigurationUpdate()) {
+                    "ConfigurationUpdate is not supported in items here"
+                }
+
+                require(supportsHistoryItem(item)) { "Unsupported conversation history item" }
+
                 items =
                     (items?.takeUnless { it.isMissing() } ?: JsonField.of(mutableListOf())).also {
                         checkKnown("items", it).add(item)
@@ -967,8 +1052,12 @@ private constructor(
             fun addItem(customToolCall: ResponseCustomToolCall) =
                 addItem(ResponseInputItem.ofCustomToolCall(customToolCall))
 
-            /** Alias for calling [addItem] with `ResponseInputItem.ofCompactionTrigger()`. */
-            fun addItemCompactionTrigger() = addItem(ResponseInputItem.ofCompactionTrigger())
+            /**
+             * Alias for calling [addItem] with
+             * `ResponseInputItem.ofCompactionTrigger(compactionTrigger)`.
+             */
+            fun addItem(compactionTrigger: ResponseInputItem.CompactionTrigger) =
+                addItem(ResponseInputItem.ofCompactionTrigger(compactionTrigger))
 
             /**
              * Alias for calling [addItem] with `ResponseInputItem.ofItemReference(itemReference)`.
@@ -1057,7 +1146,7 @@ private constructor(
                 return@apply
             }
 
-            items().forEach { it.validate() }
+            itemsOrThrow().forEach { it.validate() }
             validated = true
         }
 

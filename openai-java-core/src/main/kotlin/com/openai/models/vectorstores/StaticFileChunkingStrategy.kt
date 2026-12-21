@@ -11,6 +11,7 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
 import java.util.Objects
@@ -36,21 +37,33 @@ private constructor(
     /**
      * The number of tokens that overlap between chunks. The default value is `400`.
      *
-     * Note that the overlap must not exceed half of `max_chunk_size_tokens`.
+     * Note that the overlap must not exceed half of `max_chunk_size_tokens`. The schema requires
+     * this property. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun chunkOverlapTokens(): Long = chunkOverlapTokens.getRequired("chunk_overlap_tokens")
+    fun chunkOverlapTokens(): java.util.Optional<Long> =
+        chunkOverlapTokens.getOptional("chunk_overlap_tokens")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun chunkOverlapTokensOrThrow(): Long = chunkOverlapTokens.getRequired("chunk_overlap_tokens")
 
     /**
      * The maximum number of tokens in each chunk. The default value is `800`. The minimum value is
-     * `100` and the maximum value is `4096`.
+     * `100` and the maximum value is `4096`. The schema requires this property. Returns empty if
+     * the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun maxChunkSizeTokens(): Long = maxChunkSizeTokens.getRequired("max_chunk_size_tokens")
+    fun maxChunkSizeTokens(): java.util.Optional<Long> =
+        maxChunkSizeTokens.getOptional("max_chunk_size_tokens")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun maxChunkSizeTokensOrThrow(): Long = maxChunkSizeTokens.getRequired("max_chunk_size_tokens")
 
     /**
      * Returns the raw JSON value of [chunkOverlapTokens].
@@ -77,10 +90,28 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "chunk_overlap_tokens" to this.chunkOverlapTokens,
+            "max_chunk_size_tokens" to this.maxChunkSizeTokens,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -204,8 +235,8 @@ private constructor(
             return@apply
         }
 
-        chunkOverlapTokens()
-        maxChunkSizeTokens()
+        chunkOverlapTokensOrThrow()
+        maxChunkSizeTokensOrThrow()
         validated = true
     }
 

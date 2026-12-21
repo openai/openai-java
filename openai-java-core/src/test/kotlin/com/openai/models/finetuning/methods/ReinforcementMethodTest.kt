@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class ReinforcementMethodTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val reinforcementMethod =
             ReinforcementMethod.builder()
                 .grader(
@@ -36,7 +36,7 @@ internal class ReinforcementMethodTest {
                 .build()
 
         assertThat(reinforcementMethod.grader())
-            .isEqualTo(
+            .contains(
                 ReinforcementMethod.Grader.ofStringCheck(
                     StringCheckGrader.builder()
                         .input("input")
@@ -58,33 +58,8 @@ internal class ReinforcementMethodTest {
                     .reasoningEffort(ReinforcementHyperparameters.ReasoningEffort.DEFAULT)
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val reinforcementMethod =
-            ReinforcementMethod.builder()
-                .grader(
-                    StringCheckGrader.builder()
-                        .input("input")
-                        .name("name")
-                        .operation(StringCheckGrader.Operation.EQ)
-                        .reference("reference")
-                        .build()
-                )
-                .hyperparameters(
-                    ReinforcementHyperparameters.builder()
-                        .batchSizeAuto()
-                        .computeMultiplierAuto()
-                        .evalIntervalAuto()
-                        .evalSamplesAuto()
-                        .learningRateMultiplierAuto()
-                        .nEpochsAuto()
-                        .reasoningEffort(ReinforcementHyperparameters.ReasoningEffort.DEFAULT)
-                        .build()
-                )
-                .build()
 
         val roundtrippedReinforcementMethod =
             jsonMapper.readValue(

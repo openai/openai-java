@@ -6,11 +6,14 @@ import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import com.openai.errors.OpenAIInvalidDataException
+import com.openai.models.PromptCacheBreakpointTtl
 import com.openai.models.ReasoningEffort
+import com.openai.models.ResponseFormatText
 import com.openai.models.conversations.Message
 import com.openai.models.responses.ComputerAction
 import com.openai.models.responses.FunctionTool
 import com.openai.models.responses.McpToolCallError
+import com.openai.models.responses.ReplaceToolUpdate
 import com.openai.models.responses.ResponseApplyPatchToolCall
 import com.openai.models.responses.ResponseApplyPatchToolCallOutput
 import com.openai.models.responses.ResponseCodeInterpreterToolCall
@@ -33,6 +36,8 @@ import com.openai.models.responses.ResponseLocalEnvironment
 import com.openai.models.responses.ResponseReasoningItem
 import com.openai.models.responses.ResponseToolSearchCall
 import com.openai.models.responses.ResponseToolSearchOutputItem
+import com.openai.models.responses.ToolDefinition
+import com.openai.models.responses.ToolDefinitionEntry
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -50,7 +55,9 @@ internal class ConversationItemTest {
                     ResponseInputText.builder()
                         .text("text")
                         .promptCacheBreakpoint(
-                            ResponseInputText.PromptCacheBreakpoint.builder().build()
+                            ResponseInputText.PromptCacheBreakpoint.builder()
+                                .ttl(PromptCacheBreakpointTtl._30M)
+                                .build()
                         )
                         .build()
                 )
@@ -103,7 +110,9 @@ internal class ConversationItemTest {
                         ResponseInputText.builder()
                             .text("text")
                             .promptCacheBreakpoint(
-                                ResponseInputText.PromptCacheBreakpoint.builder().build()
+                                ResponseInputText.PromptCacheBreakpoint.builder()
+                                    .ttl(PromptCacheBreakpointTtl._30M)
+                                    .build()
                             )
                             .build()
                     )
@@ -364,6 +373,7 @@ internal class ConversationItemTest {
         val webSearchCall =
             ResponseFunctionWebSearch.builder()
                 .id("id")
+                .status(ResponseFunctionWebSearch.Status.IN_PROGRESS)
                 .action(
                     ResponseFunctionWebSearch.Action.Search.builder()
                         .addQuery("string")
@@ -375,7 +385,13 @@ internal class ConversationItemTest {
                         )
                         .build()
                 )
-                .status(ResponseFunctionWebSearch.Status.IN_PROGRESS)
+                .addResult(
+                    ResponseFunctionWebSearch.Result.TextResult.builder()
+                        .snippet("snippet")
+                        .title("title")
+                        .url("https://example.com")
+                        .build()
+                )
                 .build()
 
         val conversationItem = ConversationItem.ofWebSearchCall(webSearchCall)
@@ -418,6 +434,7 @@ internal class ConversationItemTest {
             ConversationItem.ofWebSearchCall(
                 ResponseFunctionWebSearch.builder()
                     .id("id")
+                    .status(ResponseFunctionWebSearch.Status.IN_PROGRESS)
                     .action(
                         ResponseFunctionWebSearch.Action.Search.builder()
                             .addQuery("string")
@@ -429,7 +446,13 @@ internal class ConversationItemTest {
                             )
                             .build()
                     )
-                    .status(ResponseFunctionWebSearch.Status.IN_PROGRESS)
+                    .addResult(
+                        ResponseFunctionWebSearch.Result.TextResult.builder()
+                            .snippet("snippet")
+                            .title("title")
+                            .url("https://example.com")
+                            .build()
+                    )
                     .build()
             )
 
@@ -473,6 +496,15 @@ internal class ConversationItemTest {
                 .quality(ConversationItem.ImageGenerationCall.Quality.LOW)
                 .revisedPrompt("revised_prompt")
                 .size(ConversationItem.ImageGenerationCall.Size._1024X1024)
+                .svgUsage(
+                    ConversationItem.ImageGenerationCall.SvgUsage.builder()
+                        .inputTokens(0L)
+                        .model("model")
+                        .outputTokens(0L)
+                        .reasoningTokens(0L)
+                        .totalTokens(0L)
+                        .build()
+                )
                 .build()
 
         val conversationItem = ConversationItem.ofImageGenerationCall(imageGenerationCall)
@@ -542,6 +574,15 @@ internal class ConversationItemTest {
                     .quality(ConversationItem.ImageGenerationCall.Quality.LOW)
                     .revisedPrompt("revised_prompt")
                     .size(ConversationItem.ImageGenerationCall.Size._1024X1024)
+                    .svgUsage(
+                        ConversationItem.ImageGenerationCall.SvgUsage.builder()
+                            .inputTokens(0L)
+                            .model("model")
+                            .outputTokens(0L)
+                            .reasoningTokens(0L)
+                            .totalTokens(0L)
+                            .build()
+                    )
                     .build()
             )
 
@@ -1041,6 +1082,53 @@ internal class ConversationItemTest {
                 .reasoning(
                     ResponseConfigurationUpdateItem.Reasoning.builder()
                         .effort(ReasoningEffort.NONE)
+                        .experimental(
+                            ResponseConfigurationUpdateItem.Reasoning.Experimental.builder()
+                                .persistent(
+                                    ResponseConfigurationUpdateItem.Reasoning.Experimental
+                                        .Persistent
+                                        .builder()
+                                        .deadline(
+                                            ResponseConfigurationUpdateItem.Reasoning.Experimental
+                                                .Persistent
+                                                .Deadline
+                                                ._24H
+                                        )
+                                        .build()
+                                )
+                                .build()
+                        )
+                        .build()
+                )
+                .text(
+                    ResponseConfigurationUpdateItem.Text.builder()
+                        .format(ResponseFormatText.builder().build())
+                        .build()
+                )
+                .tools(
+                    ReplaceToolUpdate.builder()
+                        .addReplace(
+                            ToolDefinitionEntry.builder()
+                                .definition(
+                                    ToolDefinition.Function.builder()
+                                        .name("name")
+                                        .addAllowedCaller(
+                                            ToolDefinition.Function.AllowedCaller.DIRECT
+                                        )
+                                        .async(true)
+                                        .deferLoading(true)
+                                        .description("description")
+                                        .outputSchema(
+                                            ToolDefinition.Function.OutputSchema.builder()
+                                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                                .build()
+                                        )
+                                        .parameters(JsonValue.from(mapOf<String, Any>()))
+                                        .strict(true)
+                                        .build()
+                                )
+                                .build()
+                        )
                         .build()
                 )
                 .build()
@@ -1088,6 +1176,57 @@ internal class ConversationItemTest {
                     .reasoning(
                         ResponseConfigurationUpdateItem.Reasoning.builder()
                             .effort(ReasoningEffort.NONE)
+                            .experimental(
+                                ResponseConfigurationUpdateItem.Reasoning.Experimental.builder()
+                                    .persistent(
+                                        ResponseConfigurationUpdateItem.Reasoning.Experimental
+                                            .Persistent
+                                            .builder()
+                                            .deadline(
+                                                ResponseConfigurationUpdateItem.Reasoning
+                                                    .Experimental
+                                                    .Persistent
+                                                    .Deadline
+                                                    ._24H
+                                            )
+                                            .build()
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .text(
+                        ResponseConfigurationUpdateItem.Text.builder()
+                            .format(ResponseFormatText.builder().build())
+                            .build()
+                    )
+                    .tools(
+                        ReplaceToolUpdate.builder()
+                            .addReplace(
+                                ToolDefinitionEntry.builder()
+                                    .definition(
+                                        ToolDefinition.Function.builder()
+                                            .name("name")
+                                            .addAllowedCaller(
+                                                ToolDefinition.Function.AllowedCaller.DIRECT
+                                            )
+                                            .async(true)
+                                            .deferLoading(true)
+                                            .description("description")
+                                            .outputSchema(
+                                                ToolDefinition.Function.OutputSchema.builder()
+                                                    .putAdditionalProperty(
+                                                        "foo",
+                                                        JsonValue.from("bar"),
+                                                    )
+                                                    .build()
+                                            )
+                                            .parameters(JsonValue.from(mapOf<String, Any>()))
+                                            .strict(true)
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .build()
                     )
                     .build()
@@ -1523,6 +1662,7 @@ internal class ConversationItemTest {
         val localShellCallOutput =
             ConversationItem.LocalShellCallOutput.builder()
                 .id("id")
+                .callId("call_id")
                 .output("output")
                 .status(ConversationItem.LocalShellCallOutput.Status.IN_PROGRESS)
                 .build()
@@ -1567,6 +1707,7 @@ internal class ConversationItemTest {
             ConversationItem.ofLocalShellCallOutput(
                 ConversationItem.LocalShellCallOutput.builder()
                     .id("id")
+                    .callId("call_id")
                     .output("output")
                     .status(ConversationItem.LocalShellCallOutput.Status.IN_PROGRESS)
                     .build()

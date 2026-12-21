@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseCustomToolCallOutputItemTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseCustomToolCallOutputItem =
             ResponseCustomToolCallOutputItem.builder()
                 .callId("call_id")
@@ -21,29 +21,17 @@ internal class ResponseCustomToolCallOutputItemTest {
                 .createdBy("created_by")
                 .build()
 
-        assertThat(responseCustomToolCallOutputItem.callId()).isEqualTo("call_id")
+        assertThat(responseCustomToolCallOutputItem.callId()).contains("call_id")
         assertThat(responseCustomToolCallOutputItem.output())
-            .isEqualTo(ResponseCustomToolCallOutput.Output.ofString("string"))
+            .contains(ResponseCustomToolCallOutput.Output.ofString("string"))
         assertThat(responseCustomToolCallOutputItem.id()).contains("id")
         assertThat(responseCustomToolCallOutputItem.caller())
             .contains(ResponseCustomToolCallOutput.Caller.ofDirect())
         assertThat(responseCustomToolCallOutputItem.status())
-            .isEqualTo(ResponseCustomToolCallOutputItem.Status.IN_PROGRESS)
+            .contains(ResponseCustomToolCallOutputItem.Status.IN_PROGRESS)
         assertThat(responseCustomToolCallOutputItem.createdBy()).contains("created_by")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseCustomToolCallOutputItem =
-            ResponseCustomToolCallOutputItem.builder()
-                .callId("call_id")
-                .output("string")
-                .id("id")
-                .callerDirect()
-                .status(ResponseCustomToolCallOutputItem.Status.IN_PROGRESS)
-                .createdBy("created_by")
-                .build()
 
         val roundtrippedResponseCustomToolCallOutputItem =
             jsonMapper.readValue(

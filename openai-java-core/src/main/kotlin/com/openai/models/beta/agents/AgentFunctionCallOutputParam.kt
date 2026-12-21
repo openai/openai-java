@@ -141,10 +141,13 @@ private constructor(
 
         return other is AgentFunctionCallOutputParam &&
             string == other.string &&
-            inputContentParams == other.inputContentParams
+            inputContentParams == other.inputContentParams &&
+            (string != null || inputContentParams != null || _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(string, inputContentParams)
+    override fun hashCode(): Int =
+        if (string == null && inputContentParams == null) Objects.hash(_json)
+        else Objects.hash(string, inputContentParams)
 
     override fun toString(): String =
         when {
@@ -170,9 +173,10 @@ private constructor(
      */
     interface Visitor<out T> {
 
-        fun visitString(string: String): T
+        fun visitString(string: String): T = unknown(JsonValue.from(string))
 
-        fun visitInputContentParams(inputContentParams: List<InputContentParam>): T
+        fun visitInputContentParams(inputContentParams: List<InputContentParam>): T =
+            unknown(JsonValue.from(inputContentParams))
 
         /**
          * Maps an unknown variant of [AgentFunctionCallOutputParam] to a value of type [T].
@@ -181,6 +185,8 @@ private constructor(
          * deserialized from data that doesn't match any known variant. For example, if the SDK is
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -197,7 +203,7 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                        tryDeserialize(node, String::class.javaObjectType)?.let {
                             AgentFunctionCallOutputParam(string = it, _json = json)
                         },
                         tryDeserialize(node, jacksonTypeRef<List<InputContentParam>>())?.let {

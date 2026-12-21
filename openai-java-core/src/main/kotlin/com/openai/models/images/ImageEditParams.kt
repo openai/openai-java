@@ -43,13 +43,7 @@ private constructor(
 ) : Params {
 
     /**
-     * The image(s) to edit. Must be a supported image file or an array of images.
-     *
-     * For the GPT image models (`gpt-image-1`, `gpt-image-1-mini`, `gpt-image-1.5`, `gpt-image-2`,
-     * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-     * `gpt-image-2.5-flare`, `gpt-image-2.5-flare-2026-09-08`, and `chatgpt-image-latest`), each
-     * image should be a `png`, `webp`, or `jpg` file less than 50MB. You can provide up to 16
-     * images.
+     * Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller than 50 MB.
      *
      * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -81,15 +75,54 @@ private constructor(
     fun background(): Optional<Background> = body.background()
 
     /**
-     * Control how much effort the model will exert to match the style and features, especially
-     * facial features, of input images. Supports `high` and `low` on `gpt-image-1` and
-     * `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit this
-     * parameter. Defaults to `low` on supported models.
+     * Computation spent planning the image, independently of rendering quality. Uses the image
+     * model's configured default when omitted. For SVG output, controls the reference image,
+     * independently of the SVG author's reasoning.
+     *
+     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun complexity(): Optional<Complexity> = body.complexity()
+
+    /**
+     * Number of frames for GIF output. Accepts integers from 2 through 16. Defaults to 9 when
+     * omitted. Only supported with output_format=gif. The requested size must satisfy the selected
+     * model's GIF size limits. GIF output does not support streaming, partial images, masks, or
+     * custom output compression. Requires access to the GIF preview for the selected model.
+     *
+     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun frameCount(): Optional<Long> = body.frameCount()
+
+    /**
+     * Requested delay per GIF frame, in milliseconds. Defaults to 200 when omitted. GIF output
+     * rounds to the nearest 10 ms and caps the encoded delay at 655,350 ms per frame. Only
+     * supported with output_format=gif.
+     *
+     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun frameDurationMs(): Optional<Long> = body.frameDurationMs()
+
+    /**
+     * Legacy control for matching the style and features of input images. Omit this parameter for
+     * GPT Image 2 and later.
      *
      * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun inputFidelity(): Optional<InputFidelity> = body.inputFidelity()
+
+    /**
+     * A transparent PNG overlaid on the first image to guide the edit. Must match that image's
+     * dimensions after orientation and contain transparent pixels. Supported by GPT Image 2.5 and
+     * 2.6. Cannot be combined with `mask`.
+     *
+     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun markup(): Optional<InputStream> = body.markup()
 
     /**
      * An additional image whose fully transparent areas (e.g. where alpha is zero) indicate where
@@ -103,15 +136,22 @@ private constructor(
     fun mask(): Optional<InputStream> = body.mask()
 
     /**
-     * The GPT image model to use for image editing (`gpt-image-1`, `gpt-image-1-mini`,
-     * `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-     * `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`, `gpt-image-2.5-flare-2026-09-08`,
-     * or `chatgpt-image-latest`).
+     * Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for fine detail.
+     * Specify the model explicitly.
      *
      * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun model(): Optional<ImageModel> = body.model()
+
+    /**
+     * Controls content filtering for GPT Image edits. Use `auto` for standard filtering or `low`
+     * for less restrictive filtering.
+     *
+     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun moderation(): Optional<Moderation> = body.moderation()
 
     /**
      * The number of images to generate. Must be between 1 and 10.
@@ -132,7 +172,8 @@ private constructor(
 
     /**
      * The format in which the generated images are returned. This parameter is only supported for
-     * the GPT image models. Must be one of `png`, `jpeg`, or `webp`. The default value is `png`.
+     * the GPT image models. The default value is `png`. SVG output requires a supported image model
+     * and project access.
      *
      * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -153,9 +194,8 @@ private constructor(
     fun partialImages(): Optional<Long> = body.partialImages()
 
     /**
-     * The quality of the image that will be generated for GPT image models. The GPT image models
-     * support `low`, `medium`, and `high`. `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`,
-     * including their `2026-09-08` snapshots, also support `xhigh` and `max`. Defaults to `auto`.
+     * Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image 2.6 and 2.5
+     * Sunburst and Flare also support `xhigh` and `max`.
      *
      * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -184,20 +224,28 @@ private constructor(
     fun safetyIdentifier(): Optional<String> = body.safetyIdentifier()
 
     /**
-     * The size of the generated images. Defaults to `auto`. For `gpt-image-2`,
-     * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-     * `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`, arbitrary resolutions are
-     * supported as `WIDTHxHEIGHT` strings, for example `1536x864`. Width and height must both be
-     * divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1. Resolutions above
-     * `2560x1440` are experimental, and the maximum supported resolution is `3840x2160`. The
-     * requested size must also satisfy the model's current pixel and edge limits. The standard
-     * sizes `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models; `auto`
-     * is supported for models that allow automatic sizing.
+     * Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or `1024x1536`.
+     * Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as `1536x864`. The
+     * deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models support custom sizes until their
+     * scheduled shutdown on February 10, 2027. Both edges must be multiples of 16 and at most 3840
+     * pixels. The aspect ratio must be between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in
+     * total. For GPT Image 2.5, resolutions above `2560x1440` are experimental.
      *
      * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun size(): Optional<Size> = body.size()
+
+    /**
+     * Selects the author model and reasoning effort for `output_format=svg`. Supply `svg.model`
+     * when SVG model selection is enabled. Otherwise, omit this object. SVG output requires `n=1`
+     * and cannot use streaming, partial images, or output compression. Use multipart fields such as
+     * `svg[model]`.
+     *
+     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun svg(): Optional<Svg> = body.svg()
 
     /**
      * Deprecated: use `safety_identifier` instead. This parameter remains accepted for backward
@@ -231,12 +279,41 @@ private constructor(
     fun _background(): MultipartField<Background> = body._background()
 
     /**
+     * Returns the raw multipart value of [complexity].
+     *
+     * Unlike [complexity], this method doesn't throw if the multipart field has an unexpected type.
+     */
+    fun _complexity(): MultipartField<Complexity> = body._complexity()
+
+    /**
+     * Returns the raw multipart value of [frameCount].
+     *
+     * Unlike [frameCount], this method doesn't throw if the multipart field has an unexpected type.
+     */
+    fun _frameCount(): MultipartField<Long> = body._frameCount()
+
+    /**
+     * Returns the raw multipart value of [frameDurationMs].
+     *
+     * Unlike [frameDurationMs], this method doesn't throw if the multipart field has an unexpected
+     * type.
+     */
+    fun _frameDurationMs(): MultipartField<Long> = body._frameDurationMs()
+
+    /**
      * Returns the raw multipart value of [inputFidelity].
      *
      * Unlike [inputFidelity], this method doesn't throw if the multipart field has an unexpected
      * type.
      */
     fun _inputFidelity(): MultipartField<InputFidelity> = body._inputFidelity()
+
+    /**
+     * Returns the raw multipart value of [markup].
+     *
+     * Unlike [markup], this method doesn't throw if the multipart field has an unexpected type.
+     */
+    fun _markup(): MultipartField<InputStream> = body._markup()
 
     /**
      * Returns the raw multipart value of [mask].
@@ -251,6 +328,13 @@ private constructor(
      * Unlike [model], this method doesn't throw if the multipart field has an unexpected type.
      */
     fun _model(): MultipartField<ImageModel> = body._model()
+
+    /**
+     * Returns the raw multipart value of [moderation].
+     *
+     * Unlike [moderation], this method doesn't throw if the multipart field has an unexpected type.
+     */
+    fun _moderation(): MultipartField<Moderation> = body._moderation()
 
     /**
      * Returns the raw multipart value of [n].
@@ -315,6 +399,13 @@ private constructor(
     fun _size(): MultipartField<Size> = body._size()
 
     /**
+     * Returns the raw multipart value of [svg].
+     *
+     * Unlike [svg], this method doesn't throw if the multipart field has an unexpected type.
+     */
+    fun _svg(): MultipartField<Svg> = body._svg()
+
+    /**
      * Returns the raw multipart value of [user].
      *
      * Unlike [user], this method doesn't throw if the multipart field has an unexpected type.
@@ -367,20 +458,14 @@ private constructor(
          * - [image]
          * - [prompt]
          * - [background]
-         * - [inputFidelity]
-         * - [mask]
+         * - [complexity]
+         * - [frameCount]
          * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * The image(s) to edit. Must be a supported image file or an array of images.
-         *
-         * For the GPT image models (`gpt-image-1`, `gpt-image-1-mini`, `gpt-image-1.5`,
-         * `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-         * `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-         * `gpt-image-2.5-flare-2026-09-08`, and `chatgpt-image-latest`), each image should be a
-         * `png`, `webp`, or `jpg` file less than 50MB. You can provide up to 16 images.
+         * Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller than 50 MB.
          */
         fun image(image: Image) = apply { body.image(image) }
 
@@ -396,24 +481,12 @@ private constructor(
         fun image(inputStream: InputStream) = apply { body.image(inputStream) }
 
         /**
-         * The image(s) to edit. Must be a supported image file or an array of images.
-         *
-         * For the GPT image models (`gpt-image-1`, `gpt-image-1-mini`, `gpt-image-1.5`,
-         * `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-         * `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-         * `gpt-image-2.5-flare-2026-09-08`, and `chatgpt-image-latest`), each image should be a
-         * `png`, `webp`, or `jpg` file less than 50MB. You can provide up to 16 images.
+         * Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller than 50 MB.
          */
         fun image(inputStream: ByteArray) = apply { body.image(inputStream) }
 
         /**
-         * The image(s) to edit. Must be a supported image file or an array of images.
-         *
-         * For the GPT image models (`gpt-image-1`, `gpt-image-1-mini`, `gpt-image-1.5`,
-         * `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-         * `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-         * `gpt-image-2.5-flare-2026-09-08`, and `chatgpt-image-latest`), each image should be a
-         * `png`, `webp`, or `jpg` file less than 50MB. You can provide up to 16 images.
+         * Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller than 50 MB.
          */
         fun image(path: Path) = apply { body.image(path) }
 
@@ -464,10 +537,87 @@ private constructor(
         }
 
         /**
-         * Control how much effort the model will exert to match the style and features, especially
-         * facial features, of input images. Supports `high` and `low` on `gpt-image-1` and
-         * `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit this
-         * parameter. Defaults to `low` on supported models.
+         * Computation spent planning the image, independently of rendering quality. Uses the image
+         * model's configured default when omitted. For SVG output, controls the reference image,
+         * independently of the SVG author's reasoning.
+         */
+        fun complexity(complexity: Complexity?) = apply { body.complexity(complexity) }
+
+        /** Alias for calling [Builder.complexity] with `complexity.orElse(null)`. */
+        fun complexity(complexity: Optional<Complexity>) = complexity(complexity.getOrNull())
+
+        /**
+         * Sets [Builder.complexity] to an arbitrary multipart value.
+         *
+         * You should usually call [Builder.complexity] with a well-typed [Complexity] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun complexity(complexity: MultipartField<Complexity>) = apply {
+            body.complexity(complexity)
+        }
+
+        /**
+         * Number of frames for GIF output. Accepts integers from 2 through 16. Defaults to 9 when
+         * omitted. Only supported with output_format=gif. The requested size must satisfy the
+         * selected model's GIF size limits. GIF output does not support streaming, partial images,
+         * masks, or custom output compression. Requires access to the GIF preview for the selected
+         * model.
+         */
+        fun frameCount(frameCount: Long?) = apply { body.frameCount(frameCount) }
+
+        /**
+         * Alias for [Builder.frameCount].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun frameCount(frameCount: Long) = frameCount(frameCount as Long?)
+
+        /** Alias for calling [Builder.frameCount] with `frameCount.orElse(null)`. */
+        fun frameCount(frameCount: Optional<Long>) = frameCount(frameCount.getOrNull())
+
+        /**
+         * Sets [Builder.frameCount] to an arbitrary multipart value.
+         *
+         * You should usually call [Builder.frameCount] with a well-typed [Long] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun frameCount(frameCount: MultipartField<Long>) = apply { body.frameCount(frameCount) }
+
+        /**
+         * Requested delay per GIF frame, in milliseconds. Defaults to 200 when omitted. GIF output
+         * rounds to the nearest 10 ms and caps the encoded delay at 655,350 ms per frame. Only
+         * supported with output_format=gif.
+         */
+        fun frameDurationMs(frameDurationMs: Long?) = apply {
+            body.frameDurationMs(frameDurationMs)
+        }
+
+        /**
+         * Alias for [Builder.frameDurationMs].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun frameDurationMs(frameDurationMs: Long) = frameDurationMs(frameDurationMs as Long?)
+
+        /** Alias for calling [Builder.frameDurationMs] with `frameDurationMs.orElse(null)`. */
+        fun frameDurationMs(frameDurationMs: Optional<Long>) =
+            frameDurationMs(frameDurationMs.getOrNull())
+
+        /**
+         * Sets [Builder.frameDurationMs] to an arbitrary multipart value.
+         *
+         * You should usually call [Builder.frameDurationMs] with a well-typed [Long] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun frameDurationMs(frameDurationMs: MultipartField<Long>) = apply {
+            body.frameDurationMs(frameDurationMs)
+        }
+
+        /**
+         * Legacy control for matching the style and features of input images. Omit this parameter
+         * for GPT Image 2 and later.
          */
         fun inputFidelity(inputFidelity: InputFidelity?) = apply {
             body.inputFidelity(inputFidelity)
@@ -487,6 +637,36 @@ private constructor(
         fun inputFidelity(inputFidelity: MultipartField<InputFidelity>) = apply {
             body.inputFidelity(inputFidelity)
         }
+
+        /**
+         * A transparent PNG overlaid on the first image to guide the edit. Must match that image's
+         * dimensions after orientation and contain transparent pixels. Supported by GPT Image 2.5
+         * and 2.6. Cannot be combined with `mask`.
+         */
+        fun markup(markup: InputStream) = apply { body.markup(markup) }
+
+        /**
+         * Sets [Builder.markup] to an arbitrary multipart value.
+         *
+         * You should usually call [Builder.markup] with a well-typed [InputStream] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun markup(markup: MultipartField<InputStream>) = apply { body.markup(markup) }
+
+        /**
+         * A transparent PNG overlaid on the first image to guide the edit. Must match that image's
+         * dimensions after orientation and contain transparent pixels. Supported by GPT Image 2.5
+         * and 2.6. Cannot be combined with `mask`.
+         */
+        fun markup(markup: ByteArray) = apply { body.markup(markup) }
+
+        /**
+         * A transparent PNG overlaid on the first image to guide the edit. Must match that image's
+         * dimensions after orientation and contain transparent pixels. Supported by GPT Image 2.5
+         * and 2.6. Cannot be combined with `mask`.
+         */
+        fun markup(path: Path) = apply { body.markup(path) }
 
         /**
          * An additional image whose fully transparent areas (e.g. where alpha is zero) indicate
@@ -522,10 +702,8 @@ private constructor(
         fun mask(path: Path) = apply { body.mask(path) }
 
         /**
-         * The GPT image model to use for image editing (`gpt-image-1`, `gpt-image-1-mini`,
-         * `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-         * `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-         * `gpt-image-2.5-flare-2026-09-08`, or `chatgpt-image-latest`).
+         * Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for fine
+         * detail. Specify the model explicitly.
          */
         fun model(model: ImageModel?) = apply { body.model(model) }
 
@@ -548,6 +726,23 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun model(value: String) = apply { body.model(value) }
+
+        /**
+         * Controls content filtering for GPT Image edits. Use `auto` for standard filtering or
+         * `low` for less restrictive filtering.
+         */
+        fun moderation(moderation: Moderation) = apply { body.moderation(moderation) }
+
+        /**
+         * Sets [Builder.moderation] to an arbitrary multipart value.
+         *
+         * You should usually call [Builder.moderation] with a well-typed [Moderation] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun moderation(moderation: MultipartField<Moderation>) = apply {
+            body.moderation(moderation)
+        }
 
         /** The number of images to generate. Must be between 1 and 10. */
         fun n(n: Long?) = apply { body.n(n) }
@@ -603,8 +798,8 @@ private constructor(
 
         /**
          * The format in which the generated images are returned. This parameter is only supported
-         * for the GPT image models. Must be one of `png`, `jpeg`, or `webp`. The default value is
-         * `png`.
+         * for the GPT image models. The default value is `png`. SVG output requires a supported
+         * image model and project access.
          */
         fun outputFormat(outputFormat: OutputFormat?) = apply { body.outputFormat(outputFormat) }
 
@@ -655,10 +850,8 @@ private constructor(
         }
 
         /**
-         * The quality of the image that will be generated for GPT image models. The GPT image
-         * models support `low`, `medium`, and `high`. `gpt-image-2.5-sunburst` and
-         * `gpt-image-2.5-flare`, including their `2026-09-08` snapshots, also support `xhigh` and
-         * `max`. Defaults to `auto`.
+         * Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image 2.6 and
+         * 2.5 Sunburst and Flare also support `xhigh` and `max`.
          */
         fun quality(quality: Quality?) = apply { body.quality(quality) }
 
@@ -726,15 +919,12 @@ private constructor(
         }
 
         /**
-         * The size of the generated images. Defaults to `auto`. For `gpt-image-2`,
-         * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-         * `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`, arbitrary resolutions are
-         * supported as `WIDTHxHEIGHT` strings, for example `1536x864`. Width and height must both
-         * be divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1.
-         * Resolutions above `2560x1440` are experimental, and the maximum supported resolution is
-         * `3840x2160`. The requested size must also satisfy the model's current pixel and edge
-         * limits. The standard sizes `1024x1024`, `1536x1024`, and `1024x1536` are supported by the
-         * GPT image models; `auto` is supported for models that allow automatic sizing.
+         * Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or `1024x1536`.
+         * Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as `1536x864`. The
+         * deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models support custom sizes until
+         * their scheduled shutdown on February 10, 2027. Both edges must be multiples of 16 and at
+         * most 3840 pixels. The aspect ratio must be between 1:3 and 3:1, with 655,360 to 8,294,400
+         * pixels in total. For GPT Image 2.5, resolutions above `2560x1440` are experimental.
          */
         fun size(size: Size?) = apply { body.size(size) }
 
@@ -756,6 +946,25 @@ private constructor(
          * primarily for setting the field to an undocumented or not yet supported value.
          */
         fun size(value: String) = apply { body.size(value) }
+
+        /**
+         * Selects the author model and reasoning effort for `output_format=svg`. Supply `svg.model`
+         * when SVG model selection is enabled. Otherwise, omit this object. SVG output requires
+         * `n=1` and cannot use streaming, partial images, or output compression. Use multipart
+         * fields such as `svg[model]`.
+         */
+        fun svg(svg: Svg?) = apply { body.svg(svg) }
+
+        /** Alias for calling [Builder.svg] with `svg.orElse(null)`. */
+        fun svg(svg: Optional<Svg>) = svg(svg.getOrNull())
+
+        /**
+         * Sets [Builder.svg] to an arbitrary multipart value.
+         *
+         * You should usually call [Builder.svg] with a well-typed [Svg] value instead. This method
+         * is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun svg(svg: MultipartField<Svg>) = apply { body.svg(svg) }
 
         /**
          * Deprecated: use `safety_identifier` instead. This parameter remains accepted for backward
@@ -911,9 +1120,14 @@ private constructor(
                 "image" to _image(),
                 "prompt" to _prompt(),
                 "background" to _background(),
+                "complexity" to _complexity(),
+                "frame_count" to _frameCount(),
+                "frame_duration_ms" to _frameDurationMs(),
                 "input_fidelity" to _inputFidelity(),
+                "markup" to _markup(),
                 "mask" to _mask(),
                 "model" to _model(),
+                "moderation" to _moderation(),
                 "n" to _n(),
                 "output_compression" to _outputCompression(),
                 "output_format" to _outputFormat(),
@@ -922,6 +1136,7 @@ private constructor(
                 "response_format" to _responseFormat(),
                 "safety_identifier" to _safetyIdentifier(),
                 "size" to _size(),
+                "svg" to _svg(),
                 "user" to _user(),
             ) + _additionalBodyProperties().mapValues { (_, value) -> MultipartField.of(value) })
             .toImmutable()
@@ -935,9 +1150,14 @@ private constructor(
         private val image: MultipartField<Image>,
         private val prompt: MultipartField<String>,
         private val background: MultipartField<Background>,
+        private val complexity: MultipartField<Complexity>,
+        private val frameCount: MultipartField<Long>,
+        private val frameDurationMs: MultipartField<Long>,
         private val inputFidelity: MultipartField<InputFidelity>,
+        private val markup: MultipartField<InputStream>,
         private val mask: MultipartField<InputStream>,
         private val model: MultipartField<ImageModel>,
+        private val moderation: MultipartField<Moderation>,
         private val n: MultipartField<Long>,
         private val outputCompression: MultipartField<Long>,
         private val outputFormat: MultipartField<OutputFormat>,
@@ -946,18 +1166,13 @@ private constructor(
         private val responseFormat: MultipartField<ResponseFormat>,
         private val safetyIdentifier: MultipartField<String>,
         private val size: MultipartField<Size>,
+        private val svg: MultipartField<Svg>,
         private val user: MultipartField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
         /**
-         * The image(s) to edit. Must be a supported image file or an array of images.
-         *
-         * For the GPT image models (`gpt-image-1`, `gpt-image-1-mini`, `gpt-image-1.5`,
-         * `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-         * `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-         * `gpt-image-2.5-flare-2026-09-08`, and `chatgpt-image-latest`), each image should be a
-         * `png`, `webp`, or `jpg` file less than 50MB. You can provide up to 16 images.
+         * Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller than 50 MB.
          *
          * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -990,16 +1205,57 @@ private constructor(
         fun background(): Optional<Background> = background.value.getOptional("background")
 
         /**
-         * Control how much effort the model will exert to match the style and features, especially
-         * facial features, of input images. Supports `high` and `low` on `gpt-image-1` and
-         * `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit this
-         * parameter. Defaults to `low` on supported models.
+         * Computation spent planning the image, independently of rendering quality. Uses the image
+         * model's configured default when omitted. For SVG output, controls the reference image,
+         * independently of the SVG author's reasoning.
+         *
+         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun complexity(): Optional<Complexity> = complexity.value.getOptional("complexity")
+
+        /**
+         * Number of frames for GIF output. Accepts integers from 2 through 16. Defaults to 9 when
+         * omitted. Only supported with output_format=gif. The requested size must satisfy the
+         * selected model's GIF size limits. GIF output does not support streaming, partial images,
+         * masks, or custom output compression. Requires access to the GIF preview for the selected
+         * model.
+         *
+         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun frameCount(): Optional<Long> = frameCount.value.getOptional("frame_count")
+
+        /**
+         * Requested delay per GIF frame, in milliseconds. Defaults to 200 when omitted. GIF output
+         * rounds to the nearest 10 ms and caps the encoded delay at 655,350 ms per frame. Only
+         * supported with output_format=gif.
+         *
+         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun frameDurationMs(): Optional<Long> =
+            frameDurationMs.value.getOptional("frame_duration_ms")
+
+        /**
+         * Legacy control for matching the style and features of input images. Omit this parameter
+         * for GPT Image 2 and later.
          *
          * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
         fun inputFidelity(): Optional<InputFidelity> =
             inputFidelity.value.getOptional("input_fidelity")
+
+        /**
+         * A transparent PNG overlaid on the first image to guide the edit. Must match that image's
+         * dimensions after orientation and contain transparent pixels. Supported by GPT Image 2.5
+         * and 2.6. Cannot be combined with `mask`.
+         *
+         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun markup(): Optional<InputStream> = markup.value.getOptional("markup")
 
         /**
          * An additional image whose fully transparent areas (e.g. where alpha is zero) indicate
@@ -1013,15 +1269,22 @@ private constructor(
         fun mask(): Optional<InputStream> = mask.value.getOptional("mask")
 
         /**
-         * The GPT image model to use for image editing (`gpt-image-1`, `gpt-image-1-mini`,
-         * `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-         * `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-         * `gpt-image-2.5-flare-2026-09-08`, or `chatgpt-image-latest`).
+         * Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for fine
+         * detail. Specify the model explicitly.
          *
          * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
         fun model(): Optional<ImageModel> = model.value.getOptional("model")
+
+        /**
+         * Controls content filtering for GPT Image edits. Use `auto` for standard filtering or
+         * `low` for less restrictive filtering.
+         *
+         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun moderation(): Optional<Moderation> = moderation.value.getOptional("moderation")
 
         /**
          * The number of images to generate. Must be between 1 and 10.
@@ -1043,8 +1306,8 @@ private constructor(
 
         /**
          * The format in which the generated images are returned. This parameter is only supported
-         * for the GPT image models. Must be one of `png`, `jpeg`, or `webp`. The default value is
-         * `png`.
+         * for the GPT image models. The default value is `png`. SVG output requires a supported
+         * image model and project access.
          *
          * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1065,10 +1328,8 @@ private constructor(
         fun partialImages(): Optional<Long> = partialImages.value.getOptional("partial_images")
 
         /**
-         * The quality of the image that will be generated for GPT image models. The GPT image
-         * models support `low`, `medium`, and `high`. `gpt-image-2.5-sunburst` and
-         * `gpt-image-2.5-flare`, including their `2026-09-08` snapshots, also support `xhigh` and
-         * `max`. Defaults to `auto`.
+         * Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image 2.6 and
+         * 2.5 Sunburst and Flare also support `xhigh` and `max`.
          *
          * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1100,20 +1361,28 @@ private constructor(
             safetyIdentifier.value.getOptional("safety_identifier")
 
         /**
-         * The size of the generated images. Defaults to `auto`. For `gpt-image-2`,
-         * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-         * `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`, arbitrary resolutions are
-         * supported as `WIDTHxHEIGHT` strings, for example `1536x864`. Width and height must both
-         * be divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1.
-         * Resolutions above `2560x1440` are experimental, and the maximum supported resolution is
-         * `3840x2160`. The requested size must also satisfy the model's current pixel and edge
-         * limits. The standard sizes `1024x1024`, `1536x1024`, and `1024x1536` are supported by the
-         * GPT image models; `auto` is supported for models that allow automatic sizing.
+         * Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or `1024x1536`.
+         * Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as `1536x864`. The
+         * deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models support custom sizes until
+         * their scheduled shutdown on February 10, 2027. Both edges must be multiples of 16 and at
+         * most 3840 pixels. The aspect ratio must be between 1:3 and 3:1, with 655,360 to 8,294,400
+         * pixels in total. For GPT Image 2.5, resolutions above `2560x1440` are experimental.
          *
          * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
         fun size(): Optional<Size> = size.value.getOptional("size")
+
+        /**
+         * Selects the author model and reasoning effort for `output_format=svg`. Supply `svg.model`
+         * when SVG model selection is enabled. Otherwise, omit this object. SVG output requires
+         * `n=1` and cannot use streaming, partial images, or output compression. Use multipart
+         * fields such as `svg[model]`.
+         *
+         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun svg(): Optional<Svg> = svg.value.getOptional("svg")
 
         /**
          * Deprecated: use `safety_identifier` instead. This parameter remains accepted for backward
@@ -1150,6 +1419,36 @@ private constructor(
         fun _background(): MultipartField<Background> = background
 
         /**
+         * Returns the raw multipart value of [complexity].
+         *
+         * Unlike [complexity], this method doesn't throw if the multipart field has an unexpected
+         * type.
+         */
+        @JsonProperty("complexity")
+        @ExcludeMissing
+        fun _complexity(): MultipartField<Complexity> = complexity
+
+        /**
+         * Returns the raw multipart value of [frameCount].
+         *
+         * Unlike [frameCount], this method doesn't throw if the multipart field has an unexpected
+         * type.
+         */
+        @JsonProperty("frame_count")
+        @ExcludeMissing
+        fun _frameCount(): MultipartField<Long> = frameCount
+
+        /**
+         * Returns the raw multipart value of [frameDurationMs].
+         *
+         * Unlike [frameDurationMs], this method doesn't throw if the multipart field has an
+         * unexpected type.
+         */
+        @JsonProperty("frame_duration_ms")
+        @ExcludeMissing
+        fun _frameDurationMs(): MultipartField<Long> = frameDurationMs
+
+        /**
          * Returns the raw multipart value of [inputFidelity].
          *
          * Unlike [inputFidelity], this method doesn't throw if the multipart field has an
@@ -1158,6 +1457,13 @@ private constructor(
         @JsonProperty("input_fidelity")
         @ExcludeMissing
         fun _inputFidelity(): MultipartField<InputFidelity> = inputFidelity
+
+        /**
+         * Returns the raw multipart value of [markup].
+         *
+         * Unlike [markup], this method doesn't throw if the multipart field has an unexpected type.
+         */
+        @JsonProperty("markup") @ExcludeMissing fun _markup(): MultipartField<InputStream> = markup
 
         /**
          * Returns the raw multipart value of [mask].
@@ -1172,6 +1478,16 @@ private constructor(
          * Unlike [model], this method doesn't throw if the multipart field has an unexpected type.
          */
         @JsonProperty("model") @ExcludeMissing fun _model(): MultipartField<ImageModel> = model
+
+        /**
+         * Returns the raw multipart value of [moderation].
+         *
+         * Unlike [moderation], this method doesn't throw if the multipart field has an unexpected
+         * type.
+         */
+        @JsonProperty("moderation")
+        @ExcludeMissing
+        fun _moderation(): MultipartField<Moderation> = moderation
 
         /**
          * Returns the raw multipart value of [n].
@@ -1247,6 +1563,13 @@ private constructor(
         @JsonProperty("size") @ExcludeMissing fun _size(): MultipartField<Size> = size
 
         /**
+         * Returns the raw multipart value of [svg].
+         *
+         * Unlike [svg], this method doesn't throw if the multipart field has an unexpected type.
+         */
+        @JsonProperty("svg") @ExcludeMissing fun _svg(): MultipartField<Svg> = svg
+
+        /**
          * Returns the raw multipart value of [user].
          *
          * Unlike [user], this method doesn't throw if the multipart field has an unexpected type.
@@ -1288,9 +1611,14 @@ private constructor(
             private var image: MultipartField<Image>? = null
             private var prompt: MultipartField<String>? = null
             private var background: MultipartField<Background> = MultipartField.of(null)
+            private var complexity: MultipartField<Complexity> = MultipartField.of(null)
+            private var frameCount: MultipartField<Long> = MultipartField.of(null)
+            private var frameDurationMs: MultipartField<Long> = MultipartField.of(null)
             private var inputFidelity: MultipartField<InputFidelity> = MultipartField.of(null)
+            private var markup: MultipartField<InputStream> = MultipartField.of(null)
             private var mask: MultipartField<InputStream> = MultipartField.of(null)
             private var model: MultipartField<ImageModel> = MultipartField.of(null)
+            private var moderation: MultipartField<Moderation> = MultipartField.of(null)
             private var n: MultipartField<Long> = MultipartField.of(null)
             private var outputCompression: MultipartField<Long> = MultipartField.of(null)
             private var outputFormat: MultipartField<OutputFormat> = MultipartField.of(null)
@@ -1299,6 +1627,7 @@ private constructor(
             private var responseFormat: MultipartField<ResponseFormat> = MultipartField.of(null)
             private var safetyIdentifier: MultipartField<String> = MultipartField.of(null)
             private var size: MultipartField<Size> = MultipartField.of(null)
+            private var svg: MultipartField<Svg> = MultipartField.of(null)
             private var user: MultipartField<String> = MultipartField.of(null)
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -1307,9 +1636,14 @@ private constructor(
                 image = body.image
                 prompt = body.prompt
                 background = body.background
+                complexity = body.complexity
+                frameCount = body.frameCount
+                frameDurationMs = body.frameDurationMs
                 inputFidelity = body.inputFidelity
+                markup = body.markup
                 mask = body.mask
                 model = body.model
+                moderation = body.moderation
                 n = body.n
                 outputCompression = body.outputCompression
                 outputFormat = body.outputFormat
@@ -1318,18 +1652,14 @@ private constructor(
                 responseFormat = body.responseFormat
                 safetyIdentifier = body.safetyIdentifier
                 size = body.size
+                svg = body.svg
                 user = body.user
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
             /**
-             * The image(s) to edit. Must be a supported image file or an array of images.
-             *
-             * For the GPT image models (`gpt-image-1`, `gpt-image-1-mini`, `gpt-image-1.5`,
-             * `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-             * `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-             * `gpt-image-2.5-flare-2026-09-08`, and `chatgpt-image-latest`), each image should be a
-             * `png`, `webp`, or `jpg` file less than 50MB. You can provide up to 16 images.
+             * Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller than 50
+             * MB.
              */
             fun image(image: Image) =
                 image(
@@ -1352,24 +1682,14 @@ private constructor(
             fun image(inputStream: InputStream) = image(Image.ofInputStream(inputStream))
 
             /**
-             * The image(s) to edit. Must be a supported image file or an array of images.
-             *
-             * For the GPT image models (`gpt-image-1`, `gpt-image-1-mini`, `gpt-image-1.5`,
-             * `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-             * `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-             * `gpt-image-2.5-flare-2026-09-08`, and `chatgpt-image-latest`), each image should be a
-             * `png`, `webp`, or `jpg` file less than 50MB. You can provide up to 16 images.
+             * Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller than 50
+             * MB.
              */
             fun image(inputStream: ByteArray) = image(inputStream.inputStream())
 
             /**
-             * The image(s) to edit. Must be a supported image file or an array of images.
-             *
-             * For the GPT image models (`gpt-image-1`, `gpt-image-1-mini`, `gpt-image-1.5`,
-             * `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-             * `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-             * `gpt-image-2.5-flare-2026-09-08`, and `chatgpt-image-latest`), each image should be a
-             * `png`, `webp`, or `jpg` file less than 50MB. You can provide up to 16 images.
+             * Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller than 50
+             * MB.
              */
             fun image(path: Path) =
                 image(
@@ -1427,10 +1747,89 @@ private constructor(
             }
 
             /**
-             * Control how much effort the model will exert to match the style and features,
-             * especially facial features, of input images. Supports `high` and `low` on
-             * `gpt-image-1` and `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For
-             * `gpt-image-2`, omit this parameter. Defaults to `low` on supported models.
+             * Computation spent planning the image, independently of rendering quality. Uses the
+             * image model's configured default when omitted. For SVG output, controls the reference
+             * image, independently of the SVG author's reasoning.
+             */
+            fun complexity(complexity: Complexity?) = complexity(MultipartField.of(complexity))
+
+            /** Alias for calling [Builder.complexity] with `complexity.orElse(null)`. */
+            fun complexity(complexity: Optional<Complexity>) = complexity(complexity.getOrNull())
+
+            /**
+             * Sets [Builder.complexity] to an arbitrary multipart value.
+             *
+             * You should usually call [Builder.complexity] with a well-typed [Complexity] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun complexity(complexity: MultipartField<Complexity>) = apply {
+                this.complexity = complexity
+            }
+
+            /**
+             * Number of frames for GIF output. Accepts integers from 2 through 16. Defaults to 9
+             * when omitted. Only supported with output_format=gif. The requested size must satisfy
+             * the selected model's GIF size limits. GIF output does not support streaming, partial
+             * images, masks, or custom output compression. Requires access to the GIF preview for
+             * the selected model.
+             */
+            fun frameCount(frameCount: Long?) = frameCount(MultipartField.of(frameCount))
+
+            /**
+             * Alias for [Builder.frameCount].
+             *
+             * This unboxed primitive overload exists for backwards compatibility.
+             */
+            fun frameCount(frameCount: Long) = frameCount(frameCount as Long?)
+
+            /** Alias for calling [Builder.frameCount] with `frameCount.orElse(null)`. */
+            fun frameCount(frameCount: Optional<Long>) = frameCount(frameCount.getOrNull())
+
+            /**
+             * Sets [Builder.frameCount] to an arbitrary multipart value.
+             *
+             * You should usually call [Builder.frameCount] with a well-typed [Long] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun frameCount(frameCount: MultipartField<Long>) = apply {
+                this.frameCount = frameCount
+            }
+
+            /**
+             * Requested delay per GIF frame, in milliseconds. Defaults to 200 when omitted. GIF
+             * output rounds to the nearest 10 ms and caps the encoded delay at 655,350 ms per
+             * frame. Only supported with output_format=gif.
+             */
+            fun frameDurationMs(frameDurationMs: Long?) =
+                frameDurationMs(MultipartField.of(frameDurationMs))
+
+            /**
+             * Alias for [Builder.frameDurationMs].
+             *
+             * This unboxed primitive overload exists for backwards compatibility.
+             */
+            fun frameDurationMs(frameDurationMs: Long) = frameDurationMs(frameDurationMs as Long?)
+
+            /** Alias for calling [Builder.frameDurationMs] with `frameDurationMs.orElse(null)`. */
+            fun frameDurationMs(frameDurationMs: Optional<Long>) =
+                frameDurationMs(frameDurationMs.getOrNull())
+
+            /**
+             * Sets [Builder.frameDurationMs] to an arbitrary multipart value.
+             *
+             * You should usually call [Builder.frameDurationMs] with a well-typed [Long] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun frameDurationMs(frameDurationMs: MultipartField<Long>) = apply {
+                this.frameDurationMs = frameDurationMs
+            }
+
+            /**
+             * Legacy control for matching the style and features of input images. Omit this
+             * parameter for GPT Image 2 and later.
              */
             fun inputFidelity(inputFidelity: InputFidelity?) =
                 inputFidelity(MultipartField.of(inputFidelity))
@@ -1449,6 +1848,42 @@ private constructor(
             fun inputFidelity(inputFidelity: MultipartField<InputFidelity>) = apply {
                 this.inputFidelity = inputFidelity
             }
+
+            /**
+             * A transparent PNG overlaid on the first image to guide the edit. Must match that
+             * image's dimensions after orientation and contain transparent pixels. Supported by GPT
+             * Image 2.5 and 2.6. Cannot be combined with `mask`.
+             */
+            fun markup(markup: InputStream) = markup(MultipartField.of(markup))
+
+            /**
+             * Sets [Builder.markup] to an arbitrary multipart value.
+             *
+             * You should usually call [Builder.markup] with a well-typed [InputStream] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun markup(markup: MultipartField<InputStream>) = apply { this.markup = markup }
+
+            /**
+             * A transparent PNG overlaid on the first image to guide the edit. Must match that
+             * image's dimensions after orientation and contain transparent pixels. Supported by GPT
+             * Image 2.5 and 2.6. Cannot be combined with `mask`.
+             */
+            fun markup(markup: ByteArray) = markup(markup.inputStream())
+
+            /**
+             * A transparent PNG overlaid on the first image to guide the edit. Must match that
+             * image's dimensions after orientation and contain transparent pixels. Supported by GPT
+             * Image 2.5 and 2.6. Cannot be combined with `mask`.
+             */
+            fun markup(path: Path) =
+                markup(
+                    MultipartField.builder<InputStream>()
+                        .value(path.inputStream())
+                        .filename(path.name)
+                        .build()
+                )
 
             /**
              * An additional image whose fully transparent areas (e.g. where alpha is zero) indicate
@@ -1490,10 +1925,8 @@ private constructor(
                 )
 
             /**
-             * The GPT image model to use for image editing (`gpt-image-1`, `gpt-image-1-mini`,
-             * `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-             * `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-             * `gpt-image-2.5-flare-2026-09-08`, or `chatgpt-image-latest`).
+             * Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for fine
+             * detail. Specify the model explicitly.
              */
             fun model(model: ImageModel?) = model(MultipartField.of(model))
 
@@ -1517,6 +1950,23 @@ private constructor(
              * value.
              */
             fun model(value: String) = model(ImageModel.of(value))
+
+            /**
+             * Controls content filtering for GPT Image edits. Use `auto` for standard filtering or
+             * `low` for less restrictive filtering.
+             */
+            fun moderation(moderation: Moderation) = moderation(MultipartField.of(moderation))
+
+            /**
+             * Sets [Builder.moderation] to an arbitrary multipart value.
+             *
+             * You should usually call [Builder.moderation] with a well-typed [Moderation] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun moderation(moderation: MultipartField<Moderation>) = apply {
+                this.moderation = moderation
+            }
 
             /** The number of images to generate. Must be between 1 and 10. */
             fun n(n: Long?) = n(MultipartField.of(n))
@@ -1575,8 +2025,8 @@ private constructor(
 
             /**
              * The format in which the generated images are returned. This parameter is only
-             * supported for the GPT image models. Must be one of `png`, `jpeg`, or `webp`. The
-             * default value is `png`.
+             * supported for the GPT image models. The default value is `png`. SVG output requires a
+             * supported image model and project access.
              */
             fun outputFormat(outputFormat: OutputFormat?) =
                 outputFormat(MultipartField.of(outputFormat))
@@ -1630,10 +2080,8 @@ private constructor(
             }
 
             /**
-             * The quality of the image that will be generated for GPT image models. The GPT image
-             * models support `low`, `medium`, and `high`. `gpt-image-2.5-sunburst` and
-             * `gpt-image-2.5-flare`, including their `2026-09-08` snapshots, also support `xhigh`
-             * and `max`. Defaults to `auto`.
+             * Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image 2.6
+             * and 2.5 Sunburst and Flare also support `xhigh` and `max`.
              */
             fun quality(quality: Quality?) = quality(MultipartField.of(quality))
 
@@ -1702,17 +2150,13 @@ private constructor(
             }
 
             /**
-             * The size of the generated images. Defaults to `auto`. For `gpt-image-2`,
-             * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-             * `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`, and
-             * `gpt-image-2.5-flare-2026-09-08`, arbitrary resolutions are supported as
-             * `WIDTHxHEIGHT` strings, for example `1536x864`. Width and height must both be
-             * divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1.
-             * Resolutions above `2560x1440` are experimental, and the maximum supported resolution
-             * is `3840x2160`. The requested size must also satisfy the model's current pixel and
-             * edge limits. The standard sizes `1024x1024`, `1536x1024`, and `1024x1536` are
-             * supported by the GPT image models; `auto` is supported for models that allow
-             * automatic sizing.
+             * Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+             * `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+             * `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models support
+             * custom sizes until their scheduled shutdown on February 10, 2027. Both edges must be
+             * multiples of 16 and at most 3840 pixels. The aspect ratio must be between 1:3 and
+             * 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image 2.5, resolutions above
+             * `2560x1440` are experimental.
              */
             fun size(size: Size?) = size(MultipartField.of(size))
 
@@ -1735,6 +2179,26 @@ private constructor(
              * is primarily for setting the field to an undocumented or not yet supported value.
              */
             fun size(value: String) = size(Size.of(value))
+
+            /**
+             * Selects the author model and reasoning effort for `output_format=svg`. Supply
+             * `svg.model` when SVG model selection is enabled. Otherwise, omit this object. SVG
+             * output requires `n=1` and cannot use streaming, partial images, or output
+             * compression. Use multipart fields such as `svg[model]`.
+             */
+            fun svg(svg: Svg?) = svg(MultipartField.of(svg))
+
+            /** Alias for calling [Builder.svg] with `svg.orElse(null)`. */
+            fun svg(svg: Optional<Svg>) = svg(svg.getOrNull())
+
+            /**
+             * Sets [Builder.svg] to an arbitrary multipart value.
+             *
+             * You should usually call [Builder.svg] with a well-typed [Svg] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun svg(svg: MultipartField<Svg>) = apply { this.svg = svg }
 
             /**
              * Deprecated: use `safety_identifier` instead. This parameter remains accepted for
@@ -1791,9 +2255,14 @@ private constructor(
                     checkRequired("image", image),
                     checkRequired("prompt", prompt),
                     background,
+                    complexity,
+                    frameCount,
+                    frameDurationMs,
                     inputFidelity,
+                    markup,
                     mask,
                     model,
+                    moderation,
                     n,
                     outputCompression,
                     outputFormat,
@@ -1802,6 +2271,7 @@ private constructor(
                     responseFormat,
                     safetyIdentifier,
                     size,
+                    svg,
                     user,
                     additionalProperties.toMutableMap(),
                 )
@@ -1826,9 +2296,14 @@ private constructor(
             image().validate()
             prompt()
             background().ifPresent { it.validate() }
+            complexity().ifPresent { it.validate() }
+            frameCount()
+            frameDurationMs()
             inputFidelity().ifPresent { it.validate() }
+            markup()
             mask()
             model().ifPresent { it.validate() }
+            moderation().ifPresent { it.validate() }
             n()
             outputCompression()
             outputFormat().ifPresent { it.validate() }
@@ -1837,6 +2312,7 @@ private constructor(
             responseFormat().ifPresent { it.validate() }
             safetyIdentifier()
             size()
+            svg().ifPresent { it.validate() }
             user()
             validated = true
         }
@@ -1858,9 +2334,14 @@ private constructor(
                 image == other.image &&
                 prompt == other.prompt &&
                 background == other.background &&
+                complexity == other.complexity &&
+                frameCount == other.frameCount &&
+                frameDurationMs == other.frameDurationMs &&
                 inputFidelity == other.inputFidelity &&
+                markup == other.markup &&
                 mask == other.mask &&
                 model == other.model &&
+                moderation == other.moderation &&
                 n == other.n &&
                 outputCompression == other.outputCompression &&
                 outputFormat == other.outputFormat &&
@@ -1869,6 +2350,7 @@ private constructor(
                 responseFormat == other.responseFormat &&
                 safetyIdentifier == other.safetyIdentifier &&
                 size == other.size &&
+                svg == other.svg &&
                 user == other.user &&
                 additionalProperties == other.additionalProperties
         }
@@ -1878,9 +2360,14 @@ private constructor(
                 image,
                 prompt,
                 background,
+                complexity,
+                frameCount,
+                frameDurationMs,
                 inputFidelity,
+                markup,
                 mask,
                 model,
+                moderation,
                 n,
                 outputCompression,
                 outputFormat,
@@ -1889,6 +2376,7 @@ private constructor(
                 responseFormat,
                 safetyIdentifier,
                 size,
+                svg,
                 user,
                 additionalProperties,
             )
@@ -1897,18 +2385,10 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{image=$image, prompt=$prompt, background=$background, inputFidelity=$inputFidelity, mask=$mask, model=$model, n=$n, outputCompression=$outputCompression, outputFormat=$outputFormat, partialImages=$partialImages, quality=$quality, responseFormat=$responseFormat, safetyIdentifier=$safetyIdentifier, size=$size, user=$user, additionalProperties=$additionalProperties}"
+            "Body{image=$image, prompt=$prompt, background=$background, complexity=$complexity, frameCount=$frameCount, frameDurationMs=$frameDurationMs, inputFidelity=$inputFidelity, markup=$markup, mask=$mask, model=$model, moderation=$moderation, n=$n, outputCompression=$outputCompression, outputFormat=$outputFormat, partialImages=$partialImages, quality=$quality, responseFormat=$responseFormat, safetyIdentifier=$safetyIdentifier, size=$size, svg=$svg, user=$user, additionalProperties=$additionalProperties}"
     }
 
-    /**
-     * The image(s) to edit. Must be a supported image file or an array of images.
-     *
-     * For the GPT image models (`gpt-image-1`, `gpt-image-1-mini`, `gpt-image-1.5`, `gpt-image-2`,
-     * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-     * `gpt-image-2.5-flare`, `gpt-image-2.5-flare-2026-09-08`, and `chatgpt-image-latest`), each
-     * image should be a `png`, `webp`, or `jpg` file less than 50MB. You can provide up to 16
-     * images.
-     */
+    /** Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller than 50 MB. */
     @JsonSerialize(using = Image.Serializer::class)
     class Image
     private constructor(
@@ -2019,10 +2499,13 @@ private constructor(
 
             return other is Image &&
                 inputStream == other.inputStream &&
-                inputStreams == other.inputStreams
+                inputStreams == other.inputStreams &&
+                (inputStream != null || inputStreams != null || _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(inputStream, inputStreams)
+        override fun hashCode(): Int =
+            if (inputStream == null && inputStreams == null) Objects.hash(_json)
+            else Objects.hash(inputStream, inputStreams)
 
         override fun toString(): String =
             when {
@@ -2043,11 +2526,11 @@ private constructor(
         }
 
         /** An interface that defines how to map each variant of [Image] to a value of type [T]. */
-        interface Visitor<out T> {
+        interface Visitor<out T> : com.openai.core.BinaryUnionVisitor<T> {
 
-            fun visitInputStream(inputStream: InputStream): T
+            fun visitInputStream(inputStream: InputStream): T = unknown(inputStream)
 
-            fun visitInputStreams(inputStreams: List<InputStream>): T
+            fun visitInputStreams(inputStreams: List<InputStream>): T = unknown(inputStreams)
 
             /**
              * Maps an unknown variant of [Image] to a value of type [T].
@@ -2056,6 +2539,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -2234,10 +2719,155 @@ private constructor(
     }
 
     /**
-     * Control how much effort the model will exert to match the style and features, especially
-     * facial features, of input images. Supports `high` and `low` on `gpt-image-1` and
-     * `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit this
-     * parameter. Defaults to `low` on supported models.
+     * Computation spent planning the image, independently of rendering quality. Uses the image
+     * model's configured default when omitted. For SVG output, controls the reference image,
+     * independently of the SVG author's reasoning.
+     */
+    class Complexity @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val LOW = of("low")
+
+            @JvmField val MEDIUM = of("medium")
+
+            @JvmField val HIGH = of("high")
+
+            @JvmStatic fun of(value: String) = Complexity(JsonField.of(value))
+        }
+
+        /** An enum containing [Complexity]'s known values. */
+        enum class Known {
+            LOW,
+            MEDIUM,
+            HIGH,
+        }
+
+        /**
+         * An enum containing [Complexity]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [Complexity] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            LOW,
+            MEDIUM,
+            HIGH,
+            /**
+             * An enum member indicating that [Complexity] was instantiated with an unknown value.
+             */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                LOW -> Value.LOW
+                MEDIUM -> Value.MEDIUM
+                HIGH -> Value.HIGH
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws OpenAIInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                LOW -> Known.LOW
+                MEDIUM -> Known.MEDIUM
+                HIGH -> Known.HIGH
+                else -> throw OpenAIInvalidDataException("Unknown Complexity: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws OpenAIInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow { OpenAIInvalidDataException("Value is not a String") }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Complexity = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Complexity && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
+
+    /**
+     * Legacy control for matching the style and features of input images. Omit this parameter for
+     * GPT Image 2 and later.
      */
     class InputFidelity @JsonCreator private constructor(private val value: JsonField<String>) :
         Enum {
@@ -2378,8 +3008,149 @@ private constructor(
     }
 
     /**
+     * Controls content filtering for GPT Image edits. Use `auto` for standard filtering or `low`
+     * for less restrictive filtering.
+     */
+    class Moderation @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val AUTO = of("auto")
+
+            @JvmField val LOW = of("low")
+
+            @JvmStatic fun of(value: String) = Moderation(JsonField.of(value))
+        }
+
+        /** An enum containing [Moderation]'s known values. */
+        enum class Known {
+            AUTO,
+            LOW,
+        }
+
+        /**
+         * An enum containing [Moderation]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [Moderation] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            AUTO,
+            LOW,
+            /**
+             * An enum member indicating that [Moderation] was instantiated with an unknown value.
+             */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                AUTO -> Value.AUTO
+                LOW -> Value.LOW
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws OpenAIInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                AUTO -> Known.AUTO
+                LOW -> Known.LOW
+                else -> throw OpenAIInvalidDataException("Unknown Moderation: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws OpenAIInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow { OpenAIInvalidDataException("Value is not a String") }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Moderation = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Moderation && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
+
+    /**
      * The format in which the generated images are returned. This parameter is only supported for
-     * the GPT image models. Must be one of `png`, `jpeg`, or `webp`. The default value is `png`.
+     * the GPT image models. The default value is `png`. SVG output requires a supported image model
+     * and project access.
      */
     class OutputFormat @JsonCreator private constructor(private val value: JsonField<String>) :
         Enum {
@@ -2398,9 +3169,13 @@ private constructor(
 
             @JvmField val PNG = of("png")
 
+            @JvmField val WEBP = of("webp")
+
             @JvmField val JPEG = of("jpeg")
 
-            @JvmField val WEBP = of("webp")
+            @JvmField val GIF = of("gif")
+
+            @JvmField val SVG = of("svg")
 
             @JvmStatic fun of(value: String) = OutputFormat(JsonField.of(value))
         }
@@ -2408,8 +3183,10 @@ private constructor(
         /** An enum containing [OutputFormat]'s known values. */
         enum class Known {
             PNG,
-            JPEG,
             WEBP,
+            JPEG,
+            GIF,
+            SVG,
         }
 
         /**
@@ -2423,8 +3200,10 @@ private constructor(
          */
         enum class Value {
             PNG,
-            JPEG,
             WEBP,
+            JPEG,
+            GIF,
+            SVG,
             /**
              * An enum member indicating that [OutputFormat] was instantiated with an unknown value.
              */
@@ -2441,8 +3220,10 @@ private constructor(
         fun value(): Value =
             when (this) {
                 PNG -> Value.PNG
-                JPEG -> Value.JPEG
                 WEBP -> Value.WEBP
+                JPEG -> Value.JPEG
+                GIF -> Value.GIF
+                SVG -> Value.SVG
                 else -> Value._UNKNOWN
             }
 
@@ -2458,8 +3239,10 @@ private constructor(
         fun known(): Known =
             when (this) {
                 PNG -> Known.PNG
-                JPEG -> Known.JPEG
                 WEBP -> Known.WEBP
+                JPEG -> Known.JPEG
+                GIF -> Known.GIF
+                SVG -> Known.SVG
                 else -> throw OpenAIInvalidDataException("Unknown OutputFormat: $value")
             }
 
@@ -2525,9 +3308,8 @@ private constructor(
     }
 
     /**
-     * The quality of the image that will be generated for GPT image models. The GPT image models
-     * support `low`, `medium`, and `high`. `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`,
-     * including their `2026-09-08` snapshots, also support `xhigh` and `max`. Defaults to `auto`.
+     * Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image 2.6 and 2.5
+     * Sunburst and Flare also support `xhigh` and `max`.
      */
     class Quality @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
@@ -2847,15 +3629,12 @@ private constructor(
     }
 
     /**
-     * The size of the generated images. Defaults to `auto`. For `gpt-image-2`,
-     * `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-     * `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`, arbitrary resolutions are
-     * supported as `WIDTHxHEIGHT` strings, for example `1536x864`. Width and height must both be
-     * divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1. Resolutions above
-     * `2560x1440` are experimental, and the maximum supported resolution is `3840x2160`. The
-     * requested size must also satisfy the model's current pixel and edge limits. The standard
-     * sizes `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models; `auto`
-     * is supported for models that allow automatic sizing.
+     * Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or `1024x1536`.
+     * Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as `1536x864`. The
+     * deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models support custom sizes until their
+     * scheduled shutdown on February 10, 2027. Both edges must be multiples of 16 and at most 3840
+     * pixels. The aspect ratio must be between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in
+     * total. For GPT Image 2.5, resolutions above `2560x1440` are experimental.
      */
     class Size @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
@@ -3033,6 +3812,516 @@ private constructor(
         override fun hashCode() = value.hashCode()
 
         override fun toString() = value.toString()
+    }
+
+    /**
+     * Selects the author model and reasoning effort for `output_format=svg`. Supply `svg.model`
+     * when SVG model selection is enabled. Otherwise, omit this object. SVG output requires `n=1`
+     * and cannot use streaming, partial images, or output compression. Use multipart fields such as
+     * `svg[model]`.
+     */
+    class Svg
+    private constructor(
+        private val model: MultipartField<String>,
+        private val reasoning: MultipartField<Reasoning>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        /**
+         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun model(): Optional<String> = model.value.getOptional("model")
+
+        /**
+         * Reasoning effort for SVG authoring. When omitted, uses the author model's default in both
+         * Images and Responses.
+         *
+         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun reasoning(): Optional<Reasoning> = reasoning.value.getOptional("reasoning")
+
+        /**
+         * Returns the raw multipart value of [model].
+         *
+         * Unlike [model], this method doesn't throw if the multipart field has an unexpected type.
+         */
+        @JsonProperty("model") @ExcludeMissing fun _model(): MultipartField<String> = model
+
+        /**
+         * Returns the raw multipart value of [reasoning].
+         *
+         * Unlike [reasoning], this method doesn't throw if the multipart field has an unexpected
+         * type.
+         */
+        @JsonProperty("reasoning")
+        @ExcludeMissing
+        fun _reasoning(): MultipartField<Reasoning> = reasoning
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /** Returns a mutable builder for constructing an instance of [Svg]. */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [Svg]. */
+        class Builder internal constructor() {
+
+            private var model: MultipartField<String> = MultipartField.of(null)
+            private var reasoning: MultipartField<Reasoning> = MultipartField.of(null)
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(svg: Svg) = apply {
+                model = svg.model
+                reasoning = svg.reasoning
+                additionalProperties = svg.additionalProperties.toMutableMap()
+            }
+
+            fun model(model: String) = model(MultipartField.of(model))
+
+            /**
+             * Sets [Builder.model] to an arbitrary multipart value.
+             *
+             * You should usually call [Builder.model] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun model(model: MultipartField<String>) = apply { this.model = model }
+
+            /**
+             * Reasoning effort for SVG authoring. When omitted, uses the author model's default in
+             * both Images and Responses.
+             */
+            fun reasoning(reasoning: Reasoning?) = reasoning(MultipartField.of(reasoning))
+
+            /** Alias for calling [Builder.reasoning] with `reasoning.orElse(null)`. */
+            fun reasoning(reasoning: Optional<Reasoning>) = reasoning(reasoning.getOrNull())
+
+            /**
+             * Sets [Builder.reasoning] to an arbitrary multipart value.
+             *
+             * You should usually call [Builder.reasoning] with a well-typed [Reasoning] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun reasoning(reasoning: MultipartField<Reasoning>) = apply {
+                this.reasoning = reasoning
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [Svg].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             */
+            fun build(): Svg = Svg(model, reasoning, additionalProperties.toMutableMap())
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Svg = apply {
+            if (validated) {
+                return@apply
+            }
+
+            model()
+            reasoning().ifPresent { it.validate() }
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Reasoning effort for SVG authoring. When omitted, uses the author model's default in both
+         * Images and Responses.
+         */
+        class Reasoning
+        private constructor(
+            private val effort: MultipartField<ReasoningEffortEnum>,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+
+            /**
+             * Controls how much effort the model should spend on reasoning for this request.
+             *
+             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun effort(): Optional<ReasoningEffortEnum> = effort.value.getOptional("effort")
+
+            /**
+             * Returns the raw multipart value of [effort].
+             *
+             * Unlike [effort], this method doesn't throw if the multipart field has an unexpected
+             * type.
+             */
+            @JsonProperty("effort")
+            @ExcludeMissing
+            fun _effort(): MultipartField<ReasoningEffortEnum> = effort
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+
+                /** Returns a mutable builder for constructing an instance of [Reasoning]. */
+                @JvmStatic fun builder() = Builder()
+            }
+
+            /** A builder for [Reasoning]. */
+            class Builder internal constructor() {
+
+                private var effort: MultipartField<ReasoningEffortEnum> = MultipartField.of(null)
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                @JvmSynthetic
+                internal fun from(reasoning: Reasoning) = apply {
+                    effort = reasoning.effort
+                    additionalProperties = reasoning.additionalProperties.toMutableMap()
+                }
+
+                /**
+                 * Controls how much effort the model should spend on reasoning for this request.
+                 */
+                fun effort(effort: ReasoningEffortEnum) = effort(MultipartField.of(effort))
+
+                /**
+                 * Sets [Builder.effort] to an arbitrary multipart value.
+                 *
+                 * You should usually call [Builder.effort] with a well-typed [ReasoningEffortEnum]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun effort(effort: MultipartField<ReasoningEffortEnum>) = apply {
+                    this.effort = effort
+                }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                /**
+                 * Returns an immutable instance of [Reasoning].
+                 *
+                 * Further updates to this [Builder] will not mutate the returned instance.
+                 */
+                fun build(): Reasoning = Reasoning(effort, additionalProperties.toMutableMap())
+            }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): Reasoning = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                effort().ifPresent { it.validate() }
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: OpenAIInvalidDataException) {
+                    false
+                }
+
+            /** Controls how much effort the model should spend on reasoning for this request. */
+            class ReasoningEffortEnum
+            @JsonCreator
+            private constructor(private val value: JsonField<String>) : Enum {
+
+                /**
+                 * Returns this class instance's raw value.
+                 *
+                 * This is usually only useful if this instance was deserialized from data that
+                 * doesn't match any known member, and you want to know that value. For example, if
+                 * the SDK is on an older version than the API, then the API may respond with new
+                 * members that the SDK is unaware of.
+                 */
+                @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+                companion object {
+
+                    @JvmField val NONE = of("none")
+
+                    @JvmField val MINIMAL = of("minimal")
+
+                    @JvmField val LOW = of("low")
+
+                    @JvmField val MEDIUM = of("medium")
+
+                    @JvmField val HIGH = of("high")
+
+                    @JvmField val XHIGH = of("xhigh")
+
+                    @JvmField val MAX = of("max")
+
+                    @JvmStatic fun of(value: String) = ReasoningEffortEnum(JsonField.of(value))
+                }
+
+                /** An enum containing [ReasoningEffortEnum]'s known values. */
+                enum class Known {
+                    NONE,
+                    MINIMAL,
+                    LOW,
+                    MEDIUM,
+                    HIGH,
+                    XHIGH,
+                    MAX,
+                }
+
+                /**
+                 * An enum containing [ReasoningEffortEnum]'s known values, as well as an [_UNKNOWN]
+                 * member.
+                 *
+                 * An instance of [ReasoningEffortEnum] can contain an unknown value in a couple of
+                 * cases:
+                 * - It was deserialized from data that doesn't match any known member. For example,
+                 *   if the SDK is on an older version than the API, then the API may respond with
+                 *   new members that the SDK is unaware of.
+                 * - It was constructed with an arbitrary value using the [of] method.
+                 */
+                enum class Value {
+                    NONE,
+                    MINIMAL,
+                    LOW,
+                    MEDIUM,
+                    HIGH,
+                    XHIGH,
+                    MAX,
+                    /**
+                     * An enum member indicating that [ReasoningEffortEnum] was instantiated with an
+                     * unknown value.
+                     */
+                    _UNKNOWN,
+                }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value, or
+                 * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                 *
+                 * Use the [known] method instead if you're certain the value is always known or if
+                 * you want to throw for the unknown case.
+                 */
+                fun value(): Value =
+                    when (this) {
+                        NONE -> Value.NONE
+                        MINIMAL -> Value.MINIMAL
+                        LOW -> Value.LOW
+                        MEDIUM -> Value.MEDIUM
+                        HIGH -> Value.HIGH
+                        XHIGH -> Value.XHIGH
+                        MAX -> Value.MAX
+                        else -> Value._UNKNOWN
+                    }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value.
+                 *
+                 * Use the [value] method instead if you're uncertain the value is always known and
+                 * don't want to throw for the unknown case.
+                 *
+                 * @throws OpenAIInvalidDataException if this class instance's value is a not a
+                 *   known member.
+                 */
+                fun known(): Known =
+                    when (this) {
+                        NONE -> Known.NONE
+                        MINIMAL -> Known.MINIMAL
+                        LOW -> Known.LOW
+                        MEDIUM -> Known.MEDIUM
+                        HIGH -> Known.HIGH
+                        XHIGH -> Known.XHIGH
+                        MAX -> Known.MAX
+                        else ->
+                            throw OpenAIInvalidDataException("Unknown ReasoningEffortEnum: $value")
+                    }
+
+                /**
+                 * Returns this class instance's primitive wire representation.
+                 *
+                 * This differs from the [toString] method because that method is primarily for
+                 * debugging and generally doesn't throw.
+                 *
+                 * @throws OpenAIInvalidDataException if this class instance's value does not have
+                 *   the expected primitive type.
+                 */
+                fun asString(): String =
+                    _value().asString().orElseThrow {
+                        OpenAIInvalidDataException("Value is not a String")
+                    }
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws OpenAIInvalidDataException if any value type in this object doesn't match
+                 *   its expected type.
+                 */
+                fun validate(): ReasoningEffortEnum = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    known()
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: OpenAIInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is ReasoningEffortEnum && value == other.value
+                }
+
+                override fun hashCode() = value.hashCode()
+
+                override fun toString() = value.toString()
+            }
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is Reasoning &&
+                    effort == other.effort &&
+                    additionalProperties == other.additionalProperties
+            }
+
+            private val hashCode: Int by lazy { Objects.hash(effort, additionalProperties) }
+
+            override fun hashCode(): Int = hashCode
+
+            override fun toString() =
+                "Reasoning{effort=$effort, additionalProperties=$additionalProperties}"
+        }
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Svg &&
+                model == other.model &&
+                reasoning == other.reasoning &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy { Objects.hash(model, reasoning, additionalProperties) }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "Svg{model=$model, reasoning=$reasoning, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

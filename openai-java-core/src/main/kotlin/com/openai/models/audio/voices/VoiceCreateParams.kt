@@ -344,17 +344,11 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitAudioSample(audioSample: AudioSample) {
-                        audioSample.validate()
-                    }
-
-                    override fun visitPrompt(prompt: Prompt) {
-                        prompt.validate()
-                    }
-                }
-            )
+            when {
+                audioSample != null -> audioSample.validate()
+                prompt != null -> prompt.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Body")
+            }
             validated = true
         }
 
@@ -371,10 +365,15 @@ private constructor(
                 return true
             }
 
-            return other is Body && audioSample == other.audioSample && prompt == other.prompt
+            return other is Body &&
+                audioSample == other.audioSample &&
+                prompt == other.prompt &&
+                (audioSample != null || prompt != null || _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(audioSample, prompt)
+        override fun hashCode(): Int =
+            if (audioSample == null && prompt == null) Objects.hash(_json)
+            else Objects.hash(audioSample, prompt)
 
         override fun toString(): String =
             when {
@@ -400,19 +399,19 @@ private constructor(
         }
 
         /** An interface that defines how to map each variant of [Body] to a value of type [T]. */
-        interface Visitor<out T> {
+        interface Visitor<out T> : com.openai.core.BinaryUnionVisitor<T> {
 
             /**
              * Creates a voice from a consent recording and an audio sample. Requires
              * multipart/form-data.
              */
-            fun visitAudioSample(audioSample: AudioSample): T
+            fun visitAudioSample(audioSample: AudioSample): T = unknown(audioSample)
 
             /**
              * Creates a synthetic voice from a text description. Supports application/json or
              * multipart/form-data.
              */
-            fun visitPrompt(prompt: Prompt): T
+            fun visitPrompt(prompt: Prompt): T = unknown(JsonValue.from(prompt))
 
             /**
              * Maps an unknown variant of [Body] to a value of type [T].
@@ -420,6 +419,8 @@ private constructor(
              * An instance of [Body] can contain an unknown variant if it was deserialized from data
              * that doesn't match any known variant. For example, if the SDK is on an older version
              * than the API, then the API may respond with new variants that the SDK is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */

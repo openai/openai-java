@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class SafetyOrgAlertCreatedWebhookEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val safetyOrgAlertCreatedWebhookEvent =
             SafetyOrgAlertCreatedWebhookEvent.builder()
                 .id("id")
@@ -22,29 +22,16 @@ internal class SafetyOrgAlertCreatedWebhookEventTest {
                 )
                 .build()
 
-        assertThat(safetyOrgAlertCreatedWebhookEvent.id()).isEqualTo("id")
-        assertThat(safetyOrgAlertCreatedWebhookEvent.createdAt()).isEqualTo(0L)
+        assertThat(safetyOrgAlertCreatedWebhookEvent.id()).contains("id")
+        assertThat(safetyOrgAlertCreatedWebhookEvent.createdAt()).contains(0L)
         assertThat(safetyOrgAlertCreatedWebhookEvent.data())
-            .isEqualTo(
+            .contains(
                 SafetyOrgAlertCreatedWebhookEvent.Data.builder()
                     .id("alert_ecc2efdd09bd231a9ad9bd2aada37aa7")
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val safetyOrgAlertCreatedWebhookEvent =
-            SafetyOrgAlertCreatedWebhookEvent.builder()
-                .id("id")
-                .createdAt(0L)
-                .data(
-                    SafetyOrgAlertCreatedWebhookEvent.Data.builder()
-                        .id("alert_ecc2efdd09bd231a9ad9bd2aada37aa7")
-                        .build()
-                )
-                .build()
 
         val roundtrippedSafetyOrgAlertCreatedWebhookEvent =
             jsonMapper.readValue(

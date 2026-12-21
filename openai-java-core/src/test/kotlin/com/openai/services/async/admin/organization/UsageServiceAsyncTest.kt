@@ -124,6 +124,7 @@ internal class UsageServiceAsyncTest {
                 UsageCompletionsParams.builder()
                     .startTime(0L)
                     .addApiKeyId("string")
+                    .apiSource(UsageCompletionsParams.ApiSource.AGENTS_API)
                     .batch(true)
                     .bucketWidth(UsageCompletionsParams.BucketWidth._1M)
                     .endTime(0L)
@@ -153,10 +154,11 @@ internal class UsageServiceAsyncTest {
         val responseFuture =
             usageServiceAsync.costs(
                 UsageCostsParams.builder()
-                    .startTime(0L)
+                    .startTime(1796256000L)
                     .addApiKeyId("string")
+                    .apiSource(UsageCostsParams.ApiSource.AGENTS_API)
                     .bucketWidth(UsageCostsParams.BucketWidth._1D)
-                    .endTime(0L)
+                    .endTime(1796342400L)
                     .addGroupBy(UsageCostsParams.GroupBy.PROJECT_ID)
                     .limit(0L)
                     .addLineItem("string")

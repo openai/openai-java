@@ -22,15 +22,15 @@ public final class CompletionsConversationExample {
         // Use a builder so that we can append more messages to it below.
         // Each time we call .build()` we get an immutable object that's unaffected by future mutations of the builder.
         ChatCompletionCreateParams.Builder createParamsBuilder = ChatCompletionCreateParams.builder()
-                .model(ChatModel.GPT_3_5_TURBO)
+                .model(ChatModel.GPT_6_2_SOL)
                 .maxCompletionTokens(2048)
                 .addDeveloperMessage("You are a helpful assistant.")
                 .addUserMessage("Tell me a story about building the best SDK!");
 
         for (int i = 0; i < 4; i++) {
             List<ChatCompletionMessage> messages =
-                    client.chat().completions().create(createParamsBuilder.build()).choices().stream()
-                            .map(ChatCompletion.Choice::message)
+                    client.chat().completions().create(createParamsBuilder.build()).choicesOrThrow().stream()
+                            .map(ChatCompletion.Choice::messageOrThrow)
                             .collect(toList());
 
             messages.stream().flatMap(message -> message.content().stream()).forEach(System.out::println);

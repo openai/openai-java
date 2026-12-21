@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseOutputItemAddedEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseOutputItemAddedEvent =
             ResponseOutputItemAddedEvent.builder()
                 .eventId("event_id")
@@ -31,9 +31,9 @@ internal class ResponseOutputItemAddedEventTest {
                 .responseId("response_id")
                 .build()
 
-        assertThat(responseOutputItemAddedEvent.eventId()).isEqualTo("event_id")
+        assertThat(responseOutputItemAddedEvent.eventId()).contains("event_id")
         assertThat(responseOutputItemAddedEvent.item())
-            .isEqualTo(
+            .contains(
                 ConversationItem.ofRealtimeConversationItemSystemMessage(
                     RealtimeConversationItemSystemMessage.builder()
                         .addContent(
@@ -48,32 +48,10 @@ internal class ResponseOutputItemAddedEventTest {
                         .build()
                 )
             )
-        assertThat(responseOutputItemAddedEvent.outputIndex()).isEqualTo(0L)
-        assertThat(responseOutputItemAddedEvent.responseId()).isEqualTo("response_id")
-    }
+        assertThat(responseOutputItemAddedEvent.outputIndex()).contains(0L)
+        assertThat(responseOutputItemAddedEvent.responseId()).contains("response_id")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseOutputItemAddedEvent =
-            ResponseOutputItemAddedEvent.builder()
-                .eventId("event_id")
-                .item(
-                    RealtimeConversationItemSystemMessage.builder()
-                        .addContent(
-                            RealtimeConversationItemSystemMessage.Content.builder()
-                                .text("text")
-                                .type(RealtimeConversationItemSystemMessage.Content.Type.INPUT_TEXT)
-                                .build()
-                        )
-                        .id("id")
-                        .object_(RealtimeConversationItemSystemMessage.Object.REALTIME_ITEM)
-                        .status(RealtimeConversationItemSystemMessage.Status.COMPLETED)
-                        .build()
-                )
-                .outputIndex(0L)
-                .responseId("response_id")
-                .build()
 
         val roundtrippedResponseOutputItemAddedEvent =
             jsonMapper.readValue(

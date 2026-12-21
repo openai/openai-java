@@ -59,84 +59,110 @@ class UsageServiceAsyncImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): CompletableFuture<UsageAudioSpeechesResponse> =
         // get /organization/usage/audio_speeches
-        withRawResponse().audioSpeeches(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().audioSpeeches(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun audioTranscriptions(
         params: UsageAudioTranscriptionsParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<UsageAudioTranscriptionsResponse> =
         // get /organization/usage/audio_transcriptions
-        withRawResponse().audioTranscriptions(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().audioTranscriptions(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun codeInterpreterSessions(
         params: UsageCodeInterpreterSessionsParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<UsageCodeInterpreterSessionsResponse> =
         // get /organization/usage/code_interpreter_sessions
-        withRawResponse().codeInterpreterSessions(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().codeInterpreterSessions(params, requestOptions).thenApply {
+                it.parse()
+            }
+        }
 
     override fun completions(
         params: UsageCompletionsParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<UsageCompletionsResponse> =
         // get /organization/usage/completions
-        withRawResponse().completions(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().completions(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun costs(
         params: UsageCostsParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<UsageCostsResponse> =
         // get /organization/costs
-        withRawResponse().costs(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().costs(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun decisions(
         params: UsageDecisionsParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<UsageDecisionsResponse> =
         // get /organization/usage/decisions
-        withRawResponse().decisions(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().decisions(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun embeddings(
         params: UsageEmbeddingsParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<UsageEmbeddingsResponse> =
         // get /organization/usage/embeddings
-        withRawResponse().embeddings(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().embeddings(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun fileSearchCalls(
         params: UsageFileSearchCallsParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<UsageFileSearchCallsResponse> =
         // get /organization/usage/file_search_calls
-        withRawResponse().fileSearchCalls(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().fileSearchCalls(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun images(
         params: UsageImagesParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<UsageImagesResponse> =
         // get /organization/usage/images
-        withRawResponse().images(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().images(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun moderations(
         params: UsageModerationsParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<UsageModerationsResponse> =
         // get /organization/usage/moderations
-        withRawResponse().moderations(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().moderations(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun vectorStores(
         params: UsageVectorStoresParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<UsageVectorStoresResponse> =
         // get /organization/usage/vector_stores
-        withRawResponse().vectorStores(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().vectorStores(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun webSearchCalls(
         params: UsageWebSearchCallsParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<UsageWebSearchCallsResponse> =
         // get /organization/usage/web_search_calls
-        withRawResponse().webSearchCalls(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().webSearchCalls(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         UsageServiceAsync.WithRawResponse {
@@ -152,9 +178,15 @@ class UsageServiceAsyncImpl internal constructor(private val clientOptions: Clie
             )
 
         private val audioSpeechesHandler: Handler<UsageAudioSpeechesResponse> =
-            jsonHandler<UsageAudioSpeechesResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageAudioSpeechesResponse::class.javaObjectType)
 
         override fun audioSpeeches(
+            params: UsageAudioSpeechesParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<UsageAudioSpeechesResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { audioSpeechesRaw(params, it) }
+
+        private fun audioSpeechesRaw(
             params: UsageAudioSpeechesParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<UsageAudioSpeechesResponse>> {
@@ -186,9 +218,18 @@ class UsageServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val audioTranscriptionsHandler: Handler<UsageAudioTranscriptionsResponse> =
-            jsonHandler<UsageAudioTranscriptionsResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                UsageAudioTranscriptionsResponse::class.javaObjectType,
+            )
 
         override fun audioTranscriptions(
+            params: UsageAudioTranscriptionsParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<UsageAudioTranscriptionsResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { audioTranscriptionsRaw(params, it) }
+
+        private fun audioTranscriptionsRaw(
             params: UsageAudioTranscriptionsParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<UsageAudioTranscriptionsResponse>> {
@@ -220,9 +261,20 @@ class UsageServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val codeInterpreterSessionsHandler: Handler<UsageCodeInterpreterSessionsResponse> =
-            jsonHandler<UsageCodeInterpreterSessionsResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                UsageCodeInterpreterSessionsResponse::class.javaObjectType,
+            )
 
         override fun codeInterpreterSessions(
+            params: UsageCodeInterpreterSessionsParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<UsageCodeInterpreterSessionsResponse>> =
+            requestOptions.observeCallAsync(clientOptions) {
+                codeInterpreterSessionsRaw(params, it)
+            }
+
+        private fun codeInterpreterSessionsRaw(
             params: UsageCodeInterpreterSessionsParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<UsageCodeInterpreterSessionsResponse>> {
@@ -254,9 +306,15 @@ class UsageServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val completionsHandler: Handler<UsageCompletionsResponse> =
-            jsonHandler<UsageCompletionsResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageCompletionsResponse::class.javaObjectType)
 
         override fun completions(
+            params: UsageCompletionsParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<UsageCompletionsResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { completionsRaw(params, it) }
+
+        private fun completionsRaw(
             params: UsageCompletionsParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<UsageCompletionsResponse>> {
@@ -288,9 +346,15 @@ class UsageServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val costsHandler: Handler<UsageCostsResponse> =
-            jsonHandler<UsageCostsResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageCostsResponse::class.javaObjectType)
 
         override fun costs(
+            params: UsageCostsParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<UsageCostsResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { costsRaw(params, it) }
+
+        private fun costsRaw(
             params: UsageCostsParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<UsageCostsResponse>> {
@@ -322,9 +386,15 @@ class UsageServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val decisionsHandler: Handler<UsageDecisionsResponse> =
-            jsonHandler<UsageDecisionsResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageDecisionsResponse::class.javaObjectType)
 
         override fun decisions(
+            params: UsageDecisionsParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<UsageDecisionsResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { decisionsRaw(params, it) }
+
+        private fun decisionsRaw(
             params: UsageDecisionsParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<UsageDecisionsResponse>> {
@@ -356,9 +426,15 @@ class UsageServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val embeddingsHandler: Handler<UsageEmbeddingsResponse> =
-            jsonHandler<UsageEmbeddingsResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageEmbeddingsResponse::class.javaObjectType)
 
         override fun embeddings(
+            params: UsageEmbeddingsParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<UsageEmbeddingsResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { embeddingsRaw(params, it) }
+
+        private fun embeddingsRaw(
             params: UsageEmbeddingsParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<UsageEmbeddingsResponse>> {
@@ -390,9 +466,18 @@ class UsageServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val fileSearchCallsHandler: Handler<UsageFileSearchCallsResponse> =
-            jsonHandler<UsageFileSearchCallsResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                UsageFileSearchCallsResponse::class.javaObjectType,
+            )
 
         override fun fileSearchCalls(
+            params: UsageFileSearchCallsParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<UsageFileSearchCallsResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { fileSearchCallsRaw(params, it) }
+
+        private fun fileSearchCallsRaw(
             params: UsageFileSearchCallsParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<UsageFileSearchCallsResponse>> {
@@ -424,9 +509,15 @@ class UsageServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val imagesHandler: Handler<UsageImagesResponse> =
-            jsonHandler<UsageImagesResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageImagesResponse::class.javaObjectType)
 
         override fun images(
+            params: UsageImagesParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<UsageImagesResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { imagesRaw(params, it) }
+
+        private fun imagesRaw(
             params: UsageImagesParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<UsageImagesResponse>> {
@@ -458,9 +549,15 @@ class UsageServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val moderationsHandler: Handler<UsageModerationsResponse> =
-            jsonHandler<UsageModerationsResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageModerationsResponse::class.javaObjectType)
 
         override fun moderations(
+            params: UsageModerationsParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<UsageModerationsResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { moderationsRaw(params, it) }
+
+        private fun moderationsRaw(
             params: UsageModerationsParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<UsageModerationsResponse>> {
@@ -492,9 +589,15 @@ class UsageServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val vectorStoresHandler: Handler<UsageVectorStoresResponse> =
-            jsonHandler<UsageVectorStoresResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageVectorStoresResponse::class.javaObjectType)
 
         override fun vectorStores(
+            params: UsageVectorStoresParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<UsageVectorStoresResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { vectorStoresRaw(params, it) }
+
+        private fun vectorStoresRaw(
             params: UsageVectorStoresParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<UsageVectorStoresResponse>> {
@@ -526,9 +629,15 @@ class UsageServiceAsyncImpl internal constructor(private val clientOptions: Clie
         }
 
         private val webSearchCallsHandler: Handler<UsageWebSearchCallsResponse> =
-            jsonHandler<UsageWebSearchCallsResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageWebSearchCallsResponse::class.javaObjectType)
 
         override fun webSearchCalls(
+            params: UsageWebSearchCallsParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<UsageWebSearchCallsResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { webSearchCallsRaw(params, it) }
+
+        private fun webSearchCallsRaw(
             params: UsageWebSearchCallsParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<UsageWebSearchCallsResponse>> {

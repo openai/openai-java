@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -157,25 +156,12 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitSessionUpdate(
-                    sessionUpdate: RealtimeTranslationSessionUpdateEvent
-                ) {
-                    sessionUpdate.validate()
-                }
-
-                override fun visitSessionInputAudioBufferAppend(
-                    sessionInputAudioBufferAppend: RealtimeTranslationInputAudioBufferAppendEvent
-                ) {
-                    sessionInputAudioBufferAppend.validate()
-                }
-
-                override fun visitSessionClose(sessionClose: RealtimeTranslationSessionCloseEvent) {
-                    sessionClose.validate()
-                }
-            }
-        )
+        when {
+            sessionUpdate != null -> sessionUpdate.validate()
+            sessionInputAudioBufferAppend != null -> sessionInputAudioBufferAppend.validate()
+            sessionClose != null -> sessionClose.validate()
+            else -> throw OpenAIInvalidDataException("Unknown RealtimeTranslationClientEvent")
+        }
         validated = true
     }
 
@@ -194,22 +180,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitSessionUpdate(
-                    sessionUpdate: RealtimeTranslationSessionUpdateEvent
-                ) = sessionUpdate.validity()
-
-                override fun visitSessionInputAudioBufferAppend(
-                    sessionInputAudioBufferAppend: RealtimeTranslationInputAudioBufferAppendEvent
-                ) = sessionInputAudioBufferAppend.validity()
-
-                override fun visitSessionClose(sessionClose: RealtimeTranslationSessionCloseEvent) =
-                    sessionClose.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            sessionUpdate != null -> sessionUpdate.validity()
+            sessionInputAudioBufferAppend != null -> sessionInputAudioBufferAppend.validity()
+            sessionClose != null -> sessionClose.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -219,11 +195,17 @@ private constructor(
         return other is RealtimeTranslationClientEvent &&
             sessionUpdate == other.sessionUpdate &&
             sessionInputAudioBufferAppend == other.sessionInputAudioBufferAppend &&
-            sessionClose == other.sessionClose
+            sessionClose == other.sessionClose &&
+            (sessionUpdate != null ||
+                sessionInputAudioBufferAppend != null ||
+                sessionClose != null ||
+                _json == other._json)
     }
 
     override fun hashCode(): Int =
-        Objects.hash(sessionUpdate, sessionInputAudioBufferAppend, sessionClose)
+        if (sessionUpdate == null && sessionInputAudioBufferAppend == null && sessionClose == null)
+            Objects.hash(_json)
+        else Objects.hash(sessionUpdate, sessionInputAudioBufferAppend, sessionClose)
 
     override fun toString(): String =
         when {
@@ -290,7 +272,8 @@ private constructor(
          * support updates to `audio.output.language`, `audio.input.transcription`, and
          * `audio.input.noise_reduction`.
          */
-        fun visitSessionUpdate(sessionUpdate: RealtimeTranslationSessionUpdateEvent): T
+        fun visitSessionUpdate(sessionUpdate: RealtimeTranslationSessionUpdateEvent): T =
+            unknown(JsonValue.from(sessionUpdate))
 
         /**
          * Send this event to append audio bytes to the translation session input audio buffer.
@@ -310,13 +293,14 @@ private constructor(
          */
         fun visitSessionInputAudioBufferAppend(
             sessionInputAudioBufferAppend: RealtimeTranslationInputAudioBufferAppendEvent
-        ): T
+        ): T = unknown(JsonValue.from(sessionInputAudioBufferAppend))
 
         /**
          * Gracefully close the realtime translation session. The server flushes pending input audio
          * and emits any remaining translated output before closing the session.
          */
-        fun visitSessionClose(sessionClose: RealtimeTranslationSessionCloseEvent): T
+        fun visitSessionClose(sessionClose: RealtimeTranslationSessionCloseEvent): T =
+            unknown(JsonValue.from(sessionClose))
 
         /**
          * Maps an unknown variant of [RealtimeTranslationClientEvent] to a value of type [T].
@@ -325,6 +309,8 @@ private constructor(
          * deserialized from data that doesn't match any known variant. For example, if the SDK is
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -344,7 +330,7 @@ private constructor(
                 "session.update" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<RealtimeTranslationSessionUpdateEvent>(),
+                            RealtimeTranslationSessionUpdateEvent::class.javaObjectType,
                         )
                         ?.let { RealtimeTranslationClientEvent(sessionUpdate = it, _json = json) }
                         ?: RealtimeTranslationClientEvent(_json = json)
@@ -352,7 +338,7 @@ private constructor(
                 "session.input_audio_buffer.append" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<RealtimeTranslationInputAudioBufferAppendEvent>(),
+                            RealtimeTranslationInputAudioBufferAppendEvent::class.javaObjectType,
                         )
                         ?.let {
                             RealtimeTranslationClientEvent(
@@ -364,7 +350,7 @@ private constructor(
                 "session.close" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<RealtimeTranslationSessionCloseEvent>(),
+                            RealtimeTranslationSessionCloseEvent::class.javaObjectType,
                         )
                         ?.let { RealtimeTranslationClientEvent(sessionClose = it, _json = json) }
                         ?: RealtimeTranslationClientEvent(_json = json)

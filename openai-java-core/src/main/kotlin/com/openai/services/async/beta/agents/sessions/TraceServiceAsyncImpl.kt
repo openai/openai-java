@@ -46,7 +46,9 @@ class TraceServiceAsyncImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): CompletableFuture<TraceListPageAsync> =
         // get /agents/sessions/{session_id}/traces
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         TraceServiceAsync.WithRawResponse {
@@ -62,9 +64,15 @@ class TraceServiceAsyncImpl internal constructor(private val clientOptions: Clie
             )
 
         private val listHandler: Handler<TraceListPageResponse> =
-            jsonHandler<TraceListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, TraceListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: TraceListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<TraceListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: TraceListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<TraceListPageAsync>> {

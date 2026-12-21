@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -92,17 +91,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitTranslation(translation: Translation) {
-                    translation.validate()
-                }
-
-                override fun visitVerbose(verbose: TranslationVerbose) {
-                    verbose.validate()
-                }
-            }
-        )
+        when {
+            translation != null -> translation.validate()
+            verbose != null -> verbose.validate()
+            else -> throw OpenAIInvalidDataException("Unknown TranslationCreateResponse")
+        }
         validated = true
     }
 
@@ -121,15 +114,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitTranslation(translation: Translation) = translation.validity()
-
-                override fun visitVerbose(verbose: TranslationVerbose) = verbose.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            translation != null -> translation.validity()
+            verbose != null -> verbose.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -138,10 +127,13 @@ private constructor(
 
         return other is TranslationCreateResponse &&
             translation == other.translation &&
-            verbose == other.verbose
+            verbose == other.verbose &&
+            (translation != null || verbose != null || _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(translation, verbose)
+    override fun hashCode(): Int =
+        if (translation == null && verbose == null) Objects.hash(_json)
+        else Objects.hash(translation, verbose)
 
     override fun toString(): String =
         when {
@@ -167,9 +159,9 @@ private constructor(
      */
     interface Visitor<out T> {
 
-        fun visitTranslation(translation: Translation): T
+        fun visitTranslation(translation: Translation): T = unknown(JsonValue.from(translation))
 
-        fun visitVerbose(verbose: TranslationVerbose): T
+        fun visitVerbose(verbose: TranslationVerbose): T = unknown(JsonValue.from(verbose))
 
         /**
          * Maps an unknown variant of [TranslationCreateResponse] to a value of type [T].
@@ -178,6 +170,8 @@ private constructor(
          * deserialized from data that doesn't match any known variant. For example, if the SDK is
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -194,10 +188,10 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<Translation>())?.let {
+                        tryDeserialize(node, Translation::class.javaObjectType)?.let {
                             TranslationCreateResponse(translation = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<TranslationVerbose>())?.let {
+                        tryDeserialize(node, TranslationVerbose::class.javaObjectType)?.let {
                             TranslationCreateResponse(verbose = it, _json = json)
                         },
                     )

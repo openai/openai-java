@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class InstructionsAppendedEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val instructionsAppendedEvent =
             InstructionsAppendedEvent.builder()
                 .endMs(1400L)
@@ -19,22 +19,12 @@ internal class InstructionsAppendedEventTest {
                 .clientEventId("evt_instructions_001")
                 .build()
 
-        assertThat(instructionsAppendedEvent.endMs()).isEqualTo(1400L)
-        assertThat(instructionsAppendedEvent.eventId()).isEqualTo("evt_instructions_002")
-        assertThat(instructionsAppendedEvent.startMs()).isEqualTo(1200L)
+        assertThat(instructionsAppendedEvent.endMs()).contains(1400L)
+        assertThat(instructionsAppendedEvent.eventId()).contains("evt_instructions_002")
+        assertThat(instructionsAppendedEvent.startMs()).contains(1200L)
         assertThat(instructionsAppendedEvent.clientEventId()).contains("evt_instructions_001")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val instructionsAppendedEvent =
-            InstructionsAppendedEvent.builder()
-                .endMs(1400L)
-                .eventId("evt_instructions_002")
-                .startMs(1200L)
-                .clientEventId("evt_instructions_001")
-                .build()
 
         val roundtrippedInstructionsAppendedEvent =
             jsonMapper.readValue(

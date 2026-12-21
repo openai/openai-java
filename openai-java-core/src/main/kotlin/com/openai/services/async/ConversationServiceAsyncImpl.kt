@@ -52,28 +52,36 @@ class ConversationServiceAsyncImpl internal constructor(private val clientOption
         requestOptions: RequestOptions,
     ): CompletableFuture<Conversation> =
         // post /conversations
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: ConversationRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Conversation> =
         // get /conversations/{conversation_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: ConversationUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Conversation> =
         // post /conversations/{conversation_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: ConversationDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ConversationDeletedResource> =
         // delete /conversations/{conversation_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ConversationServiceAsync.WithRawResponse {
@@ -96,9 +104,15 @@ class ConversationServiceAsyncImpl internal constructor(private val clientOption
         override fun items(): ItemServiceAsync.WithRawResponse = items
 
         private val createHandler: Handler<Conversation> =
-            jsonHandler<Conversation>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Conversation::class.javaObjectType)
 
         override fun create(
+            params: ConversationCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Conversation>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ConversationCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Conversation>> {
@@ -131,9 +145,15 @@ class ConversationServiceAsyncImpl internal constructor(private val clientOption
         }
 
         private val retrieveHandler: Handler<Conversation> =
-            jsonHandler<Conversation>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Conversation::class.javaObjectType)
 
         override fun retrieve(
+            params: ConversationRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Conversation>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ConversationRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Conversation>> {
@@ -168,9 +188,15 @@ class ConversationServiceAsyncImpl internal constructor(private val clientOption
         }
 
         private val updateHandler: Handler<Conversation> =
-            jsonHandler<Conversation>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, Conversation::class.javaObjectType)
 
         override fun update(
+            params: ConversationUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Conversation>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: ConversationUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Conversation>> {
@@ -206,9 +232,15 @@ class ConversationServiceAsyncImpl internal constructor(private val clientOption
         }
 
         private val deleteHandler: Handler<ConversationDeletedResource> =
-            jsonHandler<ConversationDeletedResource>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ConversationDeletedResource::class.javaObjectType)
 
         override fun delete(
+            params: ConversationDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ConversationDeletedResource>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: ConversationDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ConversationDeletedResource>> {

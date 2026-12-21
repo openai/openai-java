@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaComputerUsePreviewToolTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaComputerUsePreviewTool =
             BetaComputerUsePreviewTool.builder()
                 .displayHeight(0L)
@@ -18,21 +18,12 @@ internal class BetaComputerUsePreviewToolTest {
                 .environment(BetaComputerUsePreviewTool.Environment.WINDOWS)
                 .build()
 
-        assertThat(betaComputerUsePreviewTool.displayHeight()).isEqualTo(0L)
-        assertThat(betaComputerUsePreviewTool.displayWidth()).isEqualTo(0L)
+        assertThat(betaComputerUsePreviewTool.displayHeight()).contains(0L)
+        assertThat(betaComputerUsePreviewTool.displayWidth()).contains(0L)
         assertThat(betaComputerUsePreviewTool.environment())
-            .isEqualTo(BetaComputerUsePreviewTool.Environment.WINDOWS)
-    }
+            .contains(BetaComputerUsePreviewTool.Environment.WINDOWS)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaComputerUsePreviewTool =
-            BetaComputerUsePreviewTool.builder()
-                .displayHeight(0L)
-                .displayWidth(0L)
-                .environment(BetaComputerUsePreviewTool.Environment.WINDOWS)
-                .build()
 
         val roundtrippedBetaComputerUsePreviewTool =
             jsonMapper.readValue(

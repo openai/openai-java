@@ -43,12 +43,15 @@ class PermissionServiceImpl internal constructor(private val clientOptions: Clie
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): PermissionService =
         PermissionServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
+    @Deprecated("deprecated")
     override fun create(
         params: PermissionCreateParams,
         requestOptions: RequestOptions,
     ): PermissionCreatePage =
         // post /fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     @Deprecated("Retrieve is deprecated. Please swap to the paginated list method instead.")
     override fun retrieve(
@@ -56,21 +59,29 @@ class PermissionServiceImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): PermissionRetrieveResponse =
         // get /fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
+    @Deprecated("deprecated")
     override fun list(
         params: PermissionListParams,
         requestOptions: RequestOptions,
     ): PermissionListPage =
         // get /fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
+    @Deprecated("deprecated")
     override fun delete(
         params: PermissionDeleteParams,
         requestOptions: RequestOptions,
     ): PermissionDeleteResponse =
         // delete /fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions/{permission_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         PermissionService.WithRawResponse {
@@ -86,9 +97,19 @@ class PermissionServiceImpl internal constructor(private val clientOptions: Clie
             )
 
         private val createHandler: Handler<PermissionCreatePageResponse> =
-            jsonHandler<PermissionCreatePageResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                PermissionCreatePageResponse::class.javaObjectType,
+            )
 
+        @Deprecated("deprecated")
         override fun create(
+            params: PermissionCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<PermissionCreatePage> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: PermissionCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<PermissionCreatePage> {
@@ -133,10 +154,16 @@ class PermissionServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val retrieveHandler: Handler<PermissionRetrieveResponse> =
-            jsonHandler<PermissionRetrieveResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, PermissionRetrieveResponse::class.javaObjectType)
 
         @Deprecated("Retrieve is deprecated. Please swap to the paginated list method instead.")
         override fun retrieve(
+            params: PermissionRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<PermissionRetrieveResponse> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: PermissionRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<PermissionRetrieveResponse> {
@@ -173,9 +200,16 @@ class PermissionServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val listHandler: Handler<PermissionListPageResponse> =
-            jsonHandler<PermissionListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, PermissionListPageResponse::class.javaObjectType)
 
+        @Deprecated("deprecated")
         override fun list(
+            params: PermissionListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<PermissionListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: PermissionListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<PermissionListPage> {
@@ -219,9 +253,16 @@ class PermissionServiceImpl internal constructor(private val clientOptions: Clie
         }
 
         private val deleteHandler: Handler<PermissionDeleteResponse> =
-            jsonHandler<PermissionDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, PermissionDeleteResponse::class.javaObjectType)
 
+        @Deprecated("deprecated")
         override fun delete(
+            params: PermissionDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<PermissionDeleteResponse> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: PermissionDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<PermissionDeleteResponse> {

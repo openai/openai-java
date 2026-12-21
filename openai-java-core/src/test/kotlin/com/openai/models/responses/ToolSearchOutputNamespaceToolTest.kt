@@ -5,13 +5,14 @@ package com.openai.models.responses
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class ToolSearchOutputNamespaceToolTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val toolSearchOutputNamespaceTool =
             ToolSearchOutputNamespaceTool.builder()
                 .description("description")
@@ -36,9 +37,9 @@ internal class ToolSearchOutputNamespaceToolTest {
                 )
                 .build()
 
-        assertThat(toolSearchOutputNamespaceTool.description()).isEqualTo("description")
-        assertThat(toolSearchOutputNamespaceTool.name()).isEqualTo("x")
-        assertThat(toolSearchOutputNamespaceTool.tools())
+        assertThat(toolSearchOutputNamespaceTool.description()).contains("description")
+        assertThat(toolSearchOutputNamespaceTool.name()).contains("x")
+        assertThat(toolSearchOutputNamespaceTool.tools().getOrNull())
             .containsExactly(
                 ToolSearchOutputNamespaceTool.Tool.ofFunction(
                     ToolSearchOutputNamespaceTool.Tool.Function.builder()
@@ -59,34 +60,8 @@ internal class ToolSearchOutputNamespaceToolTest {
                         .build()
                 )
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val toolSearchOutputNamespaceTool =
-            ToolSearchOutputNamespaceTool.builder()
-                .description("description")
-                .name("x")
-                .addTool(
-                    ToolSearchOutputNamespaceTool.Tool.Function.builder()
-                        .name("x")
-                        .addAllowedCaller(
-                            ToolSearchOutputNamespaceTool.Tool.Function.AllowedCaller.DIRECT
-                        )
-                        .async(true)
-                        .deferLoading(true)
-                        .description("description")
-                        .outputSchema(
-                            ToolSearchOutputNamespaceTool.Tool.Function.OutputSchema.builder()
-                                .putAdditionalProperty("foo", JsonValue.from("bar"))
-                                .build()
-                        )
-                        .parameters(JsonValue.from(mapOf<String, Any>()))
-                        .strict(true)
-                        .build()
-                )
-                .build()
 
         val roundtrippedToolSearchOutputNamespaceTool =
             jsonMapper.readValue(

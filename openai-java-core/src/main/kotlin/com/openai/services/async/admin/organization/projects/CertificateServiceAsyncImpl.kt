@@ -47,21 +47,27 @@ class CertificateServiceAsyncImpl internal constructor(private val clientOptions
         requestOptions: RequestOptions,
     ): CompletableFuture<CertificateListPageAsync> =
         // get /organization/projects/{project_id}/certificates
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun activate(
         params: CertificateActivateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<CertificateActivatePageAsync> =
         // post /organization/projects/{project_id}/certificates/activate
-        withRawResponse().activate(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().activate(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun deactivate(
         params: CertificateDeactivateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<CertificateDeactivatePageAsync> =
         // post /organization/projects/{project_id}/certificates/deactivate
-        withRawResponse().deactivate(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().deactivate(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         CertificateServiceAsync.WithRawResponse {
@@ -77,9 +83,15 @@ class CertificateServiceAsyncImpl internal constructor(private val clientOptions
             )
 
         private val listHandler: Handler<CertificateListPageResponse> =
-            jsonHandler<CertificateListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, CertificateListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: CertificateListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<CertificateListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: CertificateListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<CertificateListPageAsync>> {
@@ -127,9 +139,18 @@ class CertificateServiceAsyncImpl internal constructor(private val clientOptions
         }
 
         private val activateHandler: Handler<CertificateActivatePageResponse> =
-            jsonHandler<CertificateActivatePageResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                CertificateActivatePageResponse::class.javaObjectType,
+            )
 
         override fun activate(
+            params: CertificateActivateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<CertificateActivatePageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { activateRaw(params, it) }
+
+        private fun activateRaw(
             params: CertificateActivateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<CertificateActivatePageAsync>> {
@@ -179,9 +200,18 @@ class CertificateServiceAsyncImpl internal constructor(private val clientOptions
         }
 
         private val deactivateHandler: Handler<CertificateDeactivatePageResponse> =
-            jsonHandler<CertificateDeactivatePageResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                CertificateDeactivatePageResponse::class.javaObjectType,
+            )
 
         override fun deactivate(
+            params: CertificateDeactivateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<CertificateDeactivatePageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { deactivateRaw(params, it) }
+
+        private fun deactivateRaw(
             params: CertificateDeactivateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<CertificateDeactivatePageAsync>> {

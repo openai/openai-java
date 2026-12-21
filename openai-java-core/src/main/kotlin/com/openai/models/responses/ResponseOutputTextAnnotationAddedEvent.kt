@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -20,6 +19,7 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -72,65 +72,106 @@ private constructor(
     )
 
     /**
-     * The annotation object being added. (See annotation schema for details.)
+     * The annotation object being added. (See annotation schema for details.) The schema requires
+     * this property. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun annotation(): Optional<Annotation> = annotation.getOptional("annotation")
+    fun annotation(): java.util.Optional<Annotation> = annotation.getOptional("annotation")
 
     /**
-     * The index of the annotation within the content part.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun annotationIndex(): Long = annotationIndex.getRequired("annotation_index")
+    fun annotationOrThrow(): Annotation = annotation.getRequired("annotation")
 
     /**
-     * The index of the content part within the output item.
+     * The index of the annotation within the content part. The schema requires this property.
+     * Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun contentIndex(): Long = contentIndex.getRequired("content_index")
+    fun annotationIndex(): java.util.Optional<Long> =
+        annotationIndex.getOptional("annotation_index")
 
     /**
-     * The unique identifier of the item to which the annotation is being added.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun itemId(): String = itemId.getRequired("item_id")
+    fun annotationIndexOrThrow(): Long = annotationIndex.getRequired("annotation_index")
 
     /**
-     * The index of the output item in the response's output array.
+     * The index of the content part within the output item. The schema requires this property.
+     * Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun outputIndex(): Long = outputIndex.getRequired("output_index")
+    fun contentIndex(): java.util.Optional<Long> = contentIndex.getOptional("content_index")
 
     /**
-     * The sequence number of this event.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun sequenceNumber(): Long = sequenceNumber.getRequired("sequence_number")
+    fun contentIndexOrThrow(): Long = contentIndex.getRequired("content_index")
 
     /**
-     * The type of the event. Always 'response.output_text.annotation.added'.
+     * The unique identifier of the item to which the annotation is being added. The schema requires
+     * this property. Returns empty if the JSON property is missing or null.
      *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("response.output_text.annotation.added")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+    fun itemId(): java.util.Optional<String> = itemId.getOptional("item_id")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun itemIdOrThrow(): String = itemId.getRequired("item_id")
+
+    /**
+     * The index of the output item in the response's output array. The schema requires this
+     * property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun outputIndex(): java.util.Optional<Long> = outputIndex.getOptional("output_index")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun outputIndexOrThrow(): Long = outputIndex.getRequired("output_index")
+
+    /**
+     * The sequence number of this event. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun sequenceNumber(): java.util.Optional<Long> = sequenceNumber.getOptional("sequence_number")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun sequenceNumberOrThrow(): Long = sequenceNumber.getRequired("sequence_number")
+
+    /**
+     * The type of the event. Always 'response.output_text.annotation.added'. The schema requires
+     * this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("response.output_text.annotation.added")) ->
+                throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
     /**
      * Returns the raw JSON value of [annotation].
@@ -187,10 +228,33 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "annotation" to this.annotation,
+            "annotation_index" to this.annotationIndex,
+            "content_index" to this.contentIndex,
+            "item_id" to this.itemId,
+            "output_index" to this.outputIndex,
+            "sequence_number" to this.sequenceNumber,
+            "type" to this.type,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -415,16 +479,12 @@ private constructor(
         }
 
         annotation().ifPresent { it.validate() }
-        annotationIndex()
-        contentIndex()
-        itemId()
-        outputIndex()
-        sequenceNumber()
-        _type().let {
-            if (it != JsonValue.from("response.output_text.annotation.added")) {
-                throw OpenAIInvalidDataException("'type' is invalid, received $it")
-            }
-        }
+        annotationIndexOrThrow()
+        contentIndexOrThrow()
+        itemIdOrThrow()
+        outputIndexOrThrow()
+        sequenceNumberOrThrow()
+        typeOrThrow()
         validated = true
     }
 
@@ -554,27 +614,13 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitFileCitation(fileCitation: FileCitation) {
-                        fileCitation.validate()
-                    }
-
-                    override fun visitUrlCitation(urlCitation: UrlCitation) {
-                        urlCitation.validate()
-                    }
-
-                    override fun visitContainerFileCitation(
-                        containerFileCitation: ContainerFileCitation
-                    ) {
-                        containerFileCitation.validate()
-                    }
-
-                    override fun visitFilePath(filePath: FilePath) {
-                        filePath.validate()
-                    }
-                }
-            )
+            when {
+                fileCitation != null -> fileCitation.validate()
+                urlCitation != null -> urlCitation.validate()
+                containerFileCitation != null -> containerFileCitation.validate()
+                filePath != null -> filePath.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Annotation")
+            }
             validated = true
         }
 
@@ -594,22 +640,13 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitFileCitation(fileCitation: FileCitation) =
-                        fileCitation.validity()
-
-                    override fun visitUrlCitation(urlCitation: UrlCitation) = urlCitation.validity()
-
-                    override fun visitContainerFileCitation(
-                        containerFileCitation: ContainerFileCitation
-                    ) = containerFileCitation.validity()
-
-                    override fun visitFilePath(filePath: FilePath) = filePath.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                fileCitation != null -> fileCitation.validity()
+                urlCitation != null -> urlCitation.validity()
+                containerFileCitation != null -> containerFileCitation.validity()
+                filePath != null -> filePath.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -620,11 +657,23 @@ private constructor(
                 fileCitation == other.fileCitation &&
                 urlCitation == other.urlCitation &&
                 containerFileCitation == other.containerFileCitation &&
-                filePath == other.filePath
+                filePath == other.filePath &&
+                (fileCitation != null ||
+                    urlCitation != null ||
+                    containerFileCitation != null ||
+                    filePath != null ||
+                    _json == other._json)
         }
 
         override fun hashCode(): Int =
-            Objects.hash(fileCitation, urlCitation, containerFileCitation, filePath)
+            if (
+                fileCitation == null &&
+                    urlCitation == null &&
+                    containerFileCitation == null &&
+                    filePath == null
+            )
+                Objects.hash(_json)
+            else Objects.hash(fileCitation, urlCitation, containerFileCitation, filePath)
 
         override fun toString(): String =
             when {
@@ -662,16 +711,18 @@ private constructor(
         interface Visitor<out T> {
 
             /** A citation to a file. */
-            fun visitFileCitation(fileCitation: FileCitation): T
+            fun visitFileCitation(fileCitation: FileCitation): T =
+                unknown(JsonValue.from(fileCitation))
 
             /** A citation for a web resource used to generate a model response. */
-            fun visitUrlCitation(urlCitation: UrlCitation): T
+            fun visitUrlCitation(urlCitation: UrlCitation): T = unknown(JsonValue.from(urlCitation))
 
             /** A citation for a container file used to generate a model response. */
-            fun visitContainerFileCitation(containerFileCitation: ContainerFileCitation): T
+            fun visitContainerFileCitation(containerFileCitation: ContainerFileCitation): T =
+                unknown(JsonValue.from(containerFileCitation))
 
             /** A path to a file. */
-            fun visitFilePath(filePath: FilePath): T
+            fun visitFilePath(filePath: FilePath): T = unknown(JsonValue.from(filePath))
 
             /**
              * Maps an unknown variant of [Annotation] to a value of type [T].
@@ -680,6 +731,8 @@ private constructor(
              * from data that doesn't match any known variant. For example, if the SDK is on an
              * older version than the API, then the API may respond with new variants that the SDK
              * is unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -696,22 +749,22 @@ private constructor(
 
                 when (type) {
                     "file_citation" -> {
-                        return tryDeserialize(node, jacksonTypeRef<FileCitation>())?.let {
+                        return tryDeserialize(node, FileCitation::class.javaObjectType)?.let {
                             Annotation(fileCitation = it, _json = json)
                         } ?: Annotation(_json = json)
                     }
                     "url_citation" -> {
-                        return tryDeserialize(node, jacksonTypeRef<UrlCitation>())?.let {
+                        return tryDeserialize(node, UrlCitation::class.javaObjectType)?.let {
                             Annotation(urlCitation = it, _json = json)
                         } ?: Annotation(_json = json)
                     }
                     "container_file_citation" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ContainerFileCitation>())?.let {
-                            Annotation(containerFileCitation = it, _json = json)
-                        } ?: Annotation(_json = json)
+                        return tryDeserialize(node, ContainerFileCitation::class.javaObjectType)
+                            ?.let { Annotation(containerFileCitation = it, _json = json) }
+                            ?: Annotation(_json = json)
                     }
                     "file_path" -> {
-                        return tryDeserialize(node, jacksonTypeRef<FilePath>())?.let {
+                        return tryDeserialize(node, FilePath::class.javaObjectType)?.let {
                             Annotation(filePath = it, _json = json)
                         } ?: Annotation(_json = json)
                     }
@@ -764,44 +817,70 @@ private constructor(
             ) : this(fileId, filename, index, type, mutableMapOf())
 
             /**
-             * The ID of the file.
+             * The ID of the file. The schema requires this property. Returns empty if the JSON
+             * property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun fileId(): String = fileId.getRequired("file_id")
+            fun fileId(): java.util.Optional<String> = fileId.getOptional("file_id")
 
             /**
-             * The filename of the file cited.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun filename(): String = filename.getRequired("filename")
+            fun fileIdOrThrow(): String = fileId.getRequired("file_id")
 
             /**
-             * The index in the output text at which to insert the file citation.
+             * The filename of the file cited. The schema requires this property. Returns empty if
+             * the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun index(): Long = index.getRequired("index")
+            fun filename(): java.util.Optional<String> = filename.getOptional("filename")
 
             /**
-             * The type of the file citation. Always `file_citation`.
-             *
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("file_citation")
-             * ```
-             *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun filenameOrThrow(): String = filename.getRequired("filename")
+
+            /**
+             * The index in the output text at which to insert the file citation. The schema
+             * requires this property. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun index(): java.util.Optional<Long> = index.getOptional("index")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun indexOrThrow(): Long = index.getRequired("index")
+
+            /**
+             * The type of the file citation. Always `file_citation`. The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("file_citation")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
             /**
              * Returns the raw JSON value of [fileId].
@@ -830,10 +909,30 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "file_id" to this.fileId,
+                    "filename" to this.filename,
+                    "index" to this.index,
+                    "type" to this.type,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -983,14 +1082,10 @@ private constructor(
                     return@apply
                 }
 
-                fileId()
-                filename()
-                index()
-                _type().let {
-                    if (it != JsonValue.from("file_citation")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
+                fileIdOrThrow()
+                filenameOrThrow()
+                indexOrThrow()
+                typeOrThrow()
                 validated = true
             }
 
@@ -1064,53 +1159,84 @@ private constructor(
             ) : this(endIndex, startIndex, title, type, url, mutableMapOf())
 
             /**
-             * The index of the last character of the URL citation in the message.
+             * The index of the last character of the URL citation in the message. The schema
+             * requires this property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun endIndex(): Long = endIndex.getRequired("end_index")
+            fun endIndex(): java.util.Optional<Long> = endIndex.getOptional("end_index")
 
             /**
-             * The index of the first character of the URL citation in the message.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun startIndex(): Long = startIndex.getRequired("start_index")
+            fun endIndexOrThrow(): Long = endIndex.getRequired("end_index")
 
             /**
-             * The title of the web resource.
+             * The index of the first character of the URL citation in the message. The schema
+             * requires this property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun title(): String = title.getRequired("title")
+            fun startIndex(): java.util.Optional<Long> = startIndex.getOptional("start_index")
 
             /**
-             * The type of the URL citation. Always `url_citation`.
-             *
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("url_citation")
-             * ```
-             *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun startIndexOrThrow(): Long = startIndex.getRequired("start_index")
 
             /**
-             * The URL of the web resource.
+             * The title of the web resource. The schema requires this property. Returns empty if
+             * the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun url(): String = url.getRequired("url")
+            fun title(): java.util.Optional<String> = title.getOptional("title")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun titleOrThrow(): String = title.getRequired("title")
+
+            /**
+             * The type of the URL citation. Always `url_citation`. The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("url_citation")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+            /**
+             * The URL of the web resource. The schema requires this property. Returns empty if the
+             * JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun url(): java.util.Optional<String> = url.getOptional("url")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun urlOrThrow(): String = url.getRequired("url")
 
             /**
              * Returns the raw JSON value of [endIndex].
@@ -1149,10 +1275,31 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "end_index" to this.endIndex,
+                    "start_index" to this.startIndex,
+                    "title" to this.title,
+                    "type" to this.type,
+                    "url" to this.url,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -1319,15 +1466,11 @@ private constructor(
                     return@apply
                 }
 
-                endIndex()
-                startIndex()
-                title()
-                _type().let {
-                    if (it != JsonValue.from("url_citation")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
-                url()
+                endIndexOrThrow()
+                startIndexOrThrow()
+                titleOrThrow()
+                typeOrThrow()
+                urlOrThrow()
                 validated = true
             }
 
@@ -1411,62 +1554,98 @@ private constructor(
             ) : this(containerId, endIndex, fileId, filename, startIndex, type, mutableMapOf())
 
             /**
-             * The ID of the container file.
+             * The ID of the container file. The schema requires this property. Returns empty if the
+             * JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun containerId(): String = containerId.getRequired("container_id")
+            fun containerId(): java.util.Optional<String> = containerId.getOptional("container_id")
 
             /**
-             * The index of the last character of the container file citation in the message.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun endIndex(): Long = endIndex.getRequired("end_index")
+            fun containerIdOrThrow(): String = containerId.getRequired("container_id")
 
             /**
-             * The ID of the file.
+             * The index of the last character of the container file citation in the message. The
+             * schema requires this property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun fileId(): String = fileId.getRequired("file_id")
+            fun endIndex(): java.util.Optional<Long> = endIndex.getOptional("end_index")
 
             /**
-             * The filename of the container file cited.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun filename(): String = filename.getRequired("filename")
+            fun endIndexOrThrow(): Long = endIndex.getRequired("end_index")
 
             /**
-             * The index of the first character of the container file citation in the message.
+             * The ID of the file. The schema requires this property. Returns empty if the JSON
+             * property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun startIndex(): Long = startIndex.getRequired("start_index")
+            fun fileId(): java.util.Optional<String> = fileId.getOptional("file_id")
 
             /**
-             * The type of the container file citation. Always `container_file_citation`.
-             *
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("container_file_citation")
-             * ```
-             *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun fileIdOrThrow(): String = fileId.getRequired("file_id")
+
+            /**
+             * The filename of the container file cited. The schema requires this property. Returns
+             * empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun filename(): java.util.Optional<String> = filename.getOptional("filename")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun filenameOrThrow(): String = filename.getRequired("filename")
+
+            /**
+             * The index of the first character of the container file citation in the message. The
+             * schema requires this property. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun startIndex(): java.util.Optional<Long> = startIndex.getOptional("start_index")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun startIndexOrThrow(): Long = startIndex.getRequired("start_index")
+
+            /**
+             * The type of the container file citation. Always `container_file_citation`. The schema
+             * requires this property. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("container_file_citation")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
             /**
              * Returns the raw JSON value of [containerId].
@@ -1516,10 +1695,32 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "container_id" to this.containerId,
+                    "end_index" to this.endIndex,
+                    "file_id" to this.fileId,
+                    "filename" to this.filename,
+                    "start_index" to this.startIndex,
+                    "type" to this.type,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -1710,16 +1911,12 @@ private constructor(
                     return@apply
                 }
 
-                containerId()
-                endIndex()
-                fileId()
-                filename()
-                startIndex()
-                _type().let {
-                    if (it != JsonValue.from("container_file_citation")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
+                containerIdOrThrow()
+                endIndexOrThrow()
+                fileIdOrThrow()
+                filenameOrThrow()
+                startIndexOrThrow()
+                typeOrThrow()
                 validated = true
             }
 
@@ -1799,35 +1996,56 @@ private constructor(
             ) : this(fileId, index, type, mutableMapOf())
 
             /**
-             * The ID of the file.
+             * The ID of the file. The schema requires this property. Returns empty if the JSON
+             * property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun fileId(): String = fileId.getRequired("file_id")
+            fun fileId(): java.util.Optional<String> = fileId.getOptional("file_id")
 
             /**
-             * The index of the file in the list of files.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun index(): Long = index.getRequired("index")
+            fun fileIdOrThrow(): String = fileId.getRequired("file_id")
 
             /**
-             * The type of the file path. Always `file_path`.
+             * The index of the file in the list of files. The schema requires this property.
+             * Returns empty if the JSON property is missing or null.
              *
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("file_path")
-             * ```
-             *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun index(): java.util.Optional<Long> = index.getOptional("index")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun indexOrThrow(): Long = index.getRequired("index")
+
+            /**
+             * The type of the file path. Always `file_path`. The schema requires this property.
+             * Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("file_path")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
             /**
              * Returns the raw JSON value of [fileId].
@@ -1848,10 +2066,29 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "file_id" to this.fileId,
+                    "index" to this.index,
+                    "type" to this.type,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -1984,13 +2221,9 @@ private constructor(
                     return@apply
                 }
 
-                fileId()
-                index()
-                _type().let {
-                    if (it != JsonValue.from("file_path")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
+                fileIdOrThrow()
+                indexOrThrow()
+                typeOrThrow()
                 validated = true
             }
 

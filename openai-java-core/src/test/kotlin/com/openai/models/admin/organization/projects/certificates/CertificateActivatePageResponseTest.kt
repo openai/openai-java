@@ -4,13 +4,14 @@ package com.openai.models.admin.organization.projects.certificates
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class CertificateActivatePageResponseTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val certificateActivatePageResponse =
             CertificateActivatePageResponse.builder()
                 .addData(
@@ -29,7 +30,7 @@ internal class CertificateActivatePageResponseTest {
                 )
                 .build()
 
-        assertThat(certificateActivatePageResponse.data())
+        assertThat(certificateActivatePageResponse.data().getOrNull())
             .containsExactly(
                 CertificateActivateResponse.builder()
                     .id("id")
@@ -44,28 +45,8 @@ internal class CertificateActivatePageResponseTest {
                     .name("name")
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val certificateActivatePageResponse =
-            CertificateActivatePageResponse.builder()
-                .addData(
-                    CertificateActivateResponse.builder()
-                        .id("id")
-                        .active(true)
-                        .certificateDetails(
-                            CertificateActivateResponse.CertificateDetails.builder()
-                                .expiresAt(0L)
-                                .validAt(0L)
-                                .build()
-                        )
-                        .createdAt(0L)
-                        .name("name")
-                        .build()
-                )
-                .build()
 
         val roundtrippedCertificateActivatePageResponse =
             jsonMapper.readValue(

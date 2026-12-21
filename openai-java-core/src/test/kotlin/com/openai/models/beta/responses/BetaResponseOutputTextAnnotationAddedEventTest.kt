@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseOutputTextAnnotationAddedEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseOutputTextAnnotationAddedEvent =
             BetaResponseOutputTextAnnotationAddedEvent.builder()
                 .annotation(
@@ -42,42 +42,19 @@ internal class BetaResponseOutputTextAnnotationAddedEventTest {
                         .build()
                 )
             )
-        assertThat(betaResponseOutputTextAnnotationAddedEvent.annotationIndex()).isEqualTo(0L)
-        assertThat(betaResponseOutputTextAnnotationAddedEvent.contentIndex()).isEqualTo(0L)
-        assertThat(betaResponseOutputTextAnnotationAddedEvent.itemId()).isEqualTo("item_id")
-        assertThat(betaResponseOutputTextAnnotationAddedEvent.outputIndex()).isEqualTo(0L)
-        assertThat(betaResponseOutputTextAnnotationAddedEvent.sequenceNumber()).isEqualTo(0L)
+        assertThat(betaResponseOutputTextAnnotationAddedEvent.annotationIndex()).contains(0L)
+        assertThat(betaResponseOutputTextAnnotationAddedEvent.contentIndex()).contains(0L)
+        assertThat(betaResponseOutputTextAnnotationAddedEvent.itemId()).contains("item_id")
+        assertThat(betaResponseOutputTextAnnotationAddedEvent.outputIndex()).contains(0L)
+        assertThat(betaResponseOutputTextAnnotationAddedEvent.sequenceNumber()).contains(0L)
         assertThat(betaResponseOutputTextAnnotationAddedEvent.agent())
             .contains(
                 BetaResponseOutputTextAnnotationAddedEvent.Agent.builder()
                     .agentName("agent_name")
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseOutputTextAnnotationAddedEvent =
-            BetaResponseOutputTextAnnotationAddedEvent.builder()
-                .annotation(
-                    BetaResponseOutputTextAnnotationAddedEvent.Annotation.FileCitation.builder()
-                        .fileId("file_id")
-                        .filename("filename")
-                        .index(0L)
-                        .build()
-                )
-                .annotationIndex(0L)
-                .contentIndex(0L)
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .agent(
-                    BetaResponseOutputTextAnnotationAddedEvent.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .build()
 
         val roundtrippedBetaResponseOutputTextAnnotationAddedEvent =
             jsonMapper.readValue(

@@ -39,7 +39,9 @@ class ApiKeyServiceImpl internal constructor(private val clientOptions: ClientOp
         requestOptions: RequestOptions,
     ): ApiKeyCreateResponse =
         // post /organization/projects/{project_id}/service_accounts/{service_account_id}/api_keys
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ApiKeyService.WithRawResponse {
@@ -55,9 +57,15 @@ class ApiKeyServiceImpl internal constructor(private val clientOptions: ClientOp
             )
 
         private val createHandler: Handler<ApiKeyCreateResponse> =
-            jsonHandler<ApiKeyCreateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ApiKeyCreateResponse::class.javaObjectType)
 
         override fun create(
+            params: ApiKeyCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ApiKeyCreateResponse> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ApiKeyCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ApiKeyCreateResponse> {

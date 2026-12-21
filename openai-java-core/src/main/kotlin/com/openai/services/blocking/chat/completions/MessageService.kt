@@ -25,10 +25,7 @@ interface MessageService {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): MessageService
 
-    /**
-     * Get the messages in a stored chat completion. Only Chat Completions that have been created
-     * with the `store` parameter set to `true` will be returned.
-     */
+    /** Get the messages in a stored chat completion. */
     fun list(completionId: String): MessageListPage = list(completionId, MessageListParams.none())
 
     /** @see list */

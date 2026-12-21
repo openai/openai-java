@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class GroupUpdateResponseTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val groupUpdateResponse =
             GroupUpdateResponse.builder()
                 .id("id")
@@ -19,22 +19,12 @@ internal class GroupUpdateResponseTest {
                 .name("name")
                 .build()
 
-        assertThat(groupUpdateResponse.id()).isEqualTo("id")
-        assertThat(groupUpdateResponse.createdAt()).isEqualTo(0L)
-        assertThat(groupUpdateResponse.isScimManaged()).isEqualTo(true)
-        assertThat(groupUpdateResponse.name()).isEqualTo("name")
-    }
+        assertThat(groupUpdateResponse.id()).contains("id")
+        assertThat(groupUpdateResponse.createdAt()).contains(0L)
+        assertThat(groupUpdateResponse.isScimManaged()).contains(true)
+        assertThat(groupUpdateResponse.name()).contains("name")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val groupUpdateResponse =
-            GroupUpdateResponse.builder()
-                .id("id")
-                .createdAt(0L)
-                .isScimManaged(true)
-                .name("name")
-                .build()
 
         val roundtrippedGroupUpdateResponse =
             jsonMapper.readValue(

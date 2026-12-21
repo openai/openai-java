@@ -73,7 +73,7 @@ class CoreCompilationShardsTest {
     }
 
     @Test
-    fun `independent model domains do not depend on Responses or Chat models`() {
+    fun `admin and beta model domains do not depend on the common model shard`() {
         val interactiveModelSources =
             listOf(
                 "com/openai/models/AllModels.kt",
@@ -96,6 +96,38 @@ class CoreCompilationShardsTest {
                     )
                 }
             }
+    }
+
+    @Test
+    fun `all core shards inherit the shared runtime distribution`() {
+        for (shard in CoreCompilationShard.values()) {
+            val distributions =
+                (shard.transitiveDependencies() + shard)
+                    .mapNotNull { it.distributionDependency }
+                    .toSet()
+            assertEquals(setOf(CoreDistribution.RUNTIME), distributions, shard.id)
+        }
+    }
+
+    @Test
+    fun `authenticator lifecycle changes do not invalidate model domains`() {
+        val authenticatorSources =
+            listOf(
+                "com/openai/core/http/PhantomReachableClosingHttpRequestAuthenticator.kt",
+                "com/openai/core/http/TimeoutAwareHttpRequestAuthenticator.kt",
+            )
+        authenticatorSources.forEach { source ->
+            val owner = assertNotNull(CoreCompilationShards.shardFor(source), source)
+            assertEquals(CoreCompilationShard.CLIENT_BASE, owner)
+            CoreCompilationShard.values()
+                .filter { it.id.startsWith("models-") }
+                .forEach { modelShard ->
+                    assertTrue(
+                        owner !in modelShard.transitiveDependencies() + modelShard,
+                        "${modelShard.id} must not be invalidated by changes to $source",
+                    )
+                }
+        }
     }
 
     @Test

@@ -39,6 +39,21 @@ internal class InputTokenServiceTest {
                         InputTokenCountParams.Reasoning.builder()
                             .context(InputTokenCountParams.Reasoning.Context.AUTO)
                             .effort(InputTokenCountParams.Reasoning.Effort.NONE)
+                            .experimental(
+                                InputTokenCountParams.Reasoning.Experimental.builder()
+                                    .persistent(
+                                        InputTokenCountParams.Reasoning.Experimental.Persistent
+                                            .builder()
+                                            .deadline(
+                                                InputTokenCountParams.Reasoning.Experimental
+                                                    .Persistent
+                                                    .Deadline
+                                                    ._24H
+                                            )
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .generateSummary(InputTokenCountParams.Reasoning.GenerateSummary.AUTO)
                             .mode(InputTokenCountParams.Reasoning.Mode.STANDARD)
                             .summary(InputTokenCountParams.Reasoning.Summary.AUTO)

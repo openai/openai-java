@@ -43,6 +43,10 @@ enum class CoreCompilationShard(val id: String) {
                 SERVICES_GENERAL -> listOf(CLIENT_BASE, MODELS_GENERAL, MODELS_EVALS)
             }
 
+    /** Published dependency added at this shard and inherited by downstream shards. */
+    val distributionDependency: CoreDistribution?
+        get() = if (this == RUNTIME) CoreDistribution.RUNTIME else null
+
     fun transitiveDependencies(): List<CoreCompilationShard> {
         val transitiveDependencies = linkedSetOf<CoreCompilationShard>()
 
@@ -94,6 +98,7 @@ object CoreCompilationShards {
             "com/openai/core/Utils.kt",
             "com/openai/core/Values.kt",
             "com/openai/core/http/AsyncStreamResponse.kt",
+            "com/openai/core/http/Headers.kt",
             "com/openai/core/http/HttpMethod.kt",
             "com/openai/core/http/HttpRequestBody.kt",
             "com/openai/core/http/MultipartInputStreams.kt",
@@ -114,6 +119,9 @@ object CoreCompilationShards {
     private val clientBaseSources =
         setOf(
             "com/openai/core/ClientOptions.kt",
+            "com/openai/core/CallObservation.kt",
+            "com/openai/core/CallFinishedEvent.kt",
+            "com/openai/core/RetryEvent.kt",
             "com/openai/core/PrepareRequest.kt",
             "com/openai/core/Properties.kt",
             "com/openai/core/RequestOptions.kt",
@@ -128,6 +136,8 @@ object CoreCompilationShards {
             "com/openai/core/http/HttpClient.kt",
             "com/openai/core/http/LoggingHttpClient.kt",
             "com/openai/core/http/PhantomReachableClosingHttpClient.kt",
+            "com/openai/core/http/PhantomReachableClosingHttpRequestAuthenticator.kt",
+            "com/openai/core/http/TimeoutAwareHttpRequestAuthenticator.kt",
             "com/openai/core/http/RetryingHttpClient.kt",
             "com/openai/core/http/WorkloadIdentityHttpClient.kt",
         )
@@ -183,6 +193,9 @@ object CoreCompilationShards {
             }
         }
 
+        if (path == "com/openai/responses/internal/ResponseStreamEventValidation.kt") {
+            return CoreCompilationShard.SERVICES_RESPONSES
+        }
         if (path.startsWith("com/openai/services/")) return serviceShardFor(path)
         if (path in clientBaseSources) return CoreCompilationShard.CLIENT_BASE
         if (path.startsWith("com/openai/auth/")) return CoreCompilationShard.CLIENT_BASE
@@ -193,7 +206,10 @@ object CoreCompilationShards {
             return CoreCompilationShard.CLIENT_BASE
         }
         // These helpers depend on both Responses and Chat models.
-        if (path == "com/openai/core/StructuredOutputs.kt") {
+        if (
+            path == "com/openai/core/StructuredOutputs.kt" ||
+                path == "com/openai/core/ChatStructuredOutputs.kt"
+        ) {
             return CoreCompilationShard.MODELS_COMMON
         }
 

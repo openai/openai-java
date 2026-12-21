@@ -42,22 +42,30 @@ class InviteServiceImpl internal constructor(private val clientOptions: ClientOp
 
     override fun create(params: InviteCreateParams, requestOptions: RequestOptions): Invite =
         // post /organization/invites
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(params: InviteRetrieveParams, requestOptions: RequestOptions): Invite =
         // get /organization/invites/{invite_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun list(params: InviteListParams, requestOptions: RequestOptions): InviteListPage =
         // get /organization/invites
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: InviteDeleteParams,
         requestOptions: RequestOptions,
     ): InviteDeleteResponse =
         // delete /organization/invites/{invite_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         InviteService.WithRawResponse {
@@ -72,9 +80,16 @@ class InviteServiceImpl internal constructor(private val clientOptions: ClientOp
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
 
-        private val createHandler: Handler<Invite> = jsonHandler<Invite>(clientOptions.jsonMapper)
+        private val createHandler: Handler<Invite> =
+            jsonHandler(clientOptions.jsonMapper, Invite::class.javaObjectType)
 
         override fun create(
+            params: InviteCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Invite> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: InviteCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Invite> {
@@ -103,9 +118,16 @@ class InviteServiceImpl internal constructor(private val clientOptions: ClientOp
             }
         }
 
-        private val retrieveHandler: Handler<Invite> = jsonHandler<Invite>(clientOptions.jsonMapper)
+        private val retrieveHandler: Handler<Invite> =
+            jsonHandler(clientOptions.jsonMapper, Invite::class.javaObjectType)
 
         override fun retrieve(
+            params: InviteRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Invite> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: InviteRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Invite> {
@@ -137,9 +159,15 @@ class InviteServiceImpl internal constructor(private val clientOptions: ClientOp
         }
 
         private val listHandler: Handler<InviteListPageResponse> =
-            jsonHandler<InviteListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, InviteListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: InviteListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<InviteListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: InviteListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<InviteListPage> {
@@ -175,9 +203,15 @@ class InviteServiceImpl internal constructor(private val clientOptions: ClientOp
         }
 
         private val deleteHandler: Handler<InviteDeleteResponse> =
-            jsonHandler<InviteDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, InviteDeleteResponse::class.javaObjectType)
 
         override fun delete(
+            params: InviteDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<InviteDeleteResponse> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: InviteDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<InviteDeleteResponse> {

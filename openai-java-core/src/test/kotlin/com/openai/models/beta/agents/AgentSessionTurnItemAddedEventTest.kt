@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class AgentSessionTurnItemAddedEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val agentSessionTurnItemAddedEvent =
             AgentSessionTurnItemAddedEvent.builder()
                 .eventId("event_id")
@@ -27,11 +27,12 @@ internal class AgentSessionTurnItemAddedEventTest {
                 .outputIndex(0L)
                 .sessionId("session_id")
                 .turnId("turn_id")
+                .obfuscation("obfuscation")
                 .build()
 
-        assertThat(agentSessionTurnItemAddedEvent.eventId()).isEqualTo("event_id")
+        assertThat(agentSessionTurnItemAddedEvent.eventId()).contains("event_id")
         assertThat(agentSessionTurnItemAddedEvent.item())
-            .isEqualTo(
+            .contains(
                 AgentSessionItem.ofMessage(
                     AgentSessionMessage.builder()
                         .id("id")
@@ -44,30 +45,11 @@ internal class AgentSessionTurnItemAddedEventTest {
                 )
             )
         assertThat(agentSessionTurnItemAddedEvent.outputIndex()).contains(0L)
-        assertThat(agentSessionTurnItemAddedEvent.sessionId()).isEqualTo("session_id")
+        assertThat(agentSessionTurnItemAddedEvent.sessionId()).contains("session_id")
         assertThat(agentSessionTurnItemAddedEvent.turnId()).contains("turn_id")
-    }
+        assertThat(agentSessionTurnItemAddedEvent.obfuscation()).contains("obfuscation")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val agentSessionTurnItemAddedEvent =
-            AgentSessionTurnItemAddedEvent.builder()
-                .eventId("event_id")
-                .item(
-                    AgentSessionMessage.builder()
-                        .id("id")
-                        .addInputTextContent("text")
-                        .phase(AgentSessionMessage.Phase.COMMENTARY)
-                        .role(AgentSessionMessage.Role.USER)
-                        .status(AgentOutputItemStatus.IN_PROGRESS)
-                        .turnId("turn_id")
-                        .build()
-                )
-                .outputIndex(0L)
-                .sessionId("session_id")
-                .turnId("turn_id")
-                .build()
 
         val roundtrippedAgentSessionTurnItemAddedEvent =
             jsonMapper.readValue(

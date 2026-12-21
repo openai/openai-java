@@ -12,6 +12,7 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
 import java.util.Objects
@@ -30,6 +31,7 @@ private constructor(
     private val size: JsonField<Size>,
     private val type: JsonValue,
     private val usage: JsonField<Usage>,
+    private val model: JsonField<String>,
     private val safetyIdentifier: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -48,6 +50,7 @@ private constructor(
         @JsonProperty("size") @ExcludeMissing size: JsonField<Size> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
         @JsonProperty("usage") @ExcludeMissing usage: JsonField<Usage> = JsonMissing.of(),
+        @JsonProperty("model") @ExcludeMissing model: JsonField<String> = JsonMissing.of(),
         @JsonProperty("safety_identifier")
         @ExcludeMissing
         safetyIdentifier: JsonField<String> = JsonMissing.of(),
@@ -60,88 +63,154 @@ private constructor(
         size,
         type,
         usage,
+        model,
         safetyIdentifier,
         mutableMapOf(),
     )
 
     /**
-     * Base64-encoded final edited image data, suitable for rendering as an image.
+     * Base64-encoded final edited image data, suitable for rendering as an image. The schema
+     * requires this property. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun b64Json(): String = b64Json.getRequired("b64_json")
+    fun b64Json(): java.util.Optional<String> = b64Json.getOptional("b64_json")
 
     /**
-     * The background setting for the edited image.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun background(): Background = background.getRequired("background")
+    fun b64JsonOrThrow(): String = b64Json.getRequired("b64_json")
 
     /**
-     * The Unix timestamp when the event was created.
+     * The background setting for the edited image. The schema requires this property. Returns empty
+     * if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun createdAt(): Long = createdAt.getRequired("created_at")
+    fun background(): java.util.Optional<Background> = background.getOptional("background")
 
     /**
-     * The output format for the edited image.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun outputFormat(): OutputFormat = outputFormat.getRequired("output_format")
+    fun backgroundOrThrow(): Background = background.getRequired("background")
 
     /**
-     * The quality setting for the edited image.
+     * The Unix timestamp when the event was created. The schema requires this property. Returns
+     * empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun quality(): Quality = quality.getRequired("quality")
+    fun createdAt(): java.util.Optional<Long> = createdAt.getOptional("created_at")
 
     /**
-     * The image dimensions as a `WIDTHxHEIGHT` string, for example `1536x864`.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun size(): Size = size.getRequired("size")
+    fun createdAtOrThrow(): Long = createdAt.getRequired("created_at")
 
     /**
-     * The type of the event. Always `image_edit.completed`.
+     * The output format for the edited image. The schema requires this property. Returns empty if
+     * the JSON property is missing or null.
      *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("image_edit.completed")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+    fun outputFormat(): java.util.Optional<OutputFormat> = outputFormat.getOptional("output_format")
 
     /**
-     * For the GPT image models only, the token usage information for the image generation.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun usage(): Usage = usage.getRequired("usage")
+    fun outputFormatOrThrow(): OutputFormat = outputFormat.getRequired("output_format")
+
+    /**
+     * The quality setting for the edited image. The schema requires this property. Returns empty if
+     * the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun quality(): java.util.Optional<Quality> = quality.getOptional("quality")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun qualityOrThrow(): Quality = quality.getRequired("quality")
+
+    /**
+     * The image dimensions as a `WIDTHxHEIGHT` string, for example `1536x864`. The schema requires
+     * this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun size(): java.util.Optional<Size> = size.getOptional("size")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun sizeOrThrow(): Size = size.getRequired("size")
+
+    /**
+     * The type of the event. Always `image_edit.completed`. The schema requires this property.
+     * Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("image_edit.completed")) ->
+                throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+    /**
+     * For the GPT image models only, the token usage information for the image generation. The
+     * schema requires this property. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun usage(): java.util.Optional<Usage> = usage.getOptional("usage")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun usageOrThrow(): Usage = usage.getRequired("usage")
+
+    /**
+     * The model used to generate the image. The API may return a dated snapshot in place of the
+     * requested alias or the endpoint’s default model ID. Returns empty if the JSON property is
+     * missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun model(): java.util.Optional<String> = model.getOptional("model")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun modelOrThrow(): String = model.getRequired("model")
 
     /**
      * The effective safety identifier used for safety monitoring and abuse detection. This is the
      * non-empty `safety_identifier` from the request, or the deprecated `user` value when
-     * `safety_identifier` is omitted, null, or empty.
+     * `safety_identifier` is omitted, null, or empty. Returns empty if the JSON property is missing
+     * or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun safetyIdentifier(): Optional<String> = safetyIdentifier.getOptional("safety_identifier")
+    fun safetyIdentifier(): java.util.Optional<String> =
+        safetyIdentifier.getOptional("safety_identifier")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun safetyIdentifierOrThrow(): String = safetyIdentifier.getRequired("safety_identifier")
 
     /**
      * Returns the raw JSON value of [b64Json].
@@ -197,6 +266,13 @@ private constructor(
     @JsonProperty("usage") @ExcludeMissing fun _usage(): JsonField<Usage> = usage
 
     /**
+     * Returns the raw JSON value of [model].
+     *
+     * Unlike [model], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("model") @ExcludeMissing fun _model(): JsonField<String> = model
+
+    /**
      * Returns the raw JSON value of [safetyIdentifier].
      *
      * Unlike [safetyIdentifier], this method doesn't throw if the JSON field has an unexpected
@@ -211,10 +287,36 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "b64_json" to this.b64Json,
+            "background" to this.background,
+            "created_at" to this.createdAt,
+            "output_format" to this.outputFormat,
+            "quality" to this.quality,
+            "size" to this.size,
+            "type" to this.type,
+            "usage" to this.usage,
+            "model" to this.model,
+            "safety_identifier" to this.safetyIdentifier,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -248,6 +350,7 @@ private constructor(
         private var size: JsonField<Size>? = null
         private var type: JsonValue = JsonValue.from("image_edit.completed")
         private var usage: JsonField<Usage>? = null
+        private var model: JsonField<String> = JsonMissing.of()
         private var safetyIdentifier: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -261,6 +364,7 @@ private constructor(
             size = imageEditCompletedEvent.size
             type = imageEditCompletedEvent.type
             usage = imageEditCompletedEvent.usage
+            model = imageEditCompletedEvent.model
             safetyIdentifier = imageEditCompletedEvent.safetyIdentifier
             additionalProperties = imageEditCompletedEvent.additionalProperties.toMutableMap()
         }
@@ -369,6 +473,20 @@ private constructor(
         fun usage(usage: JsonField<Usage>) = apply { this.usage = usage }
 
         /**
+         * The model used to generate the image. The API may return a dated snapshot in place of the
+         * requested alias or the endpoint’s default model ID.
+         */
+        fun model(model: String) = model(JsonField.of(model))
+
+        /**
+         * Sets [Builder.model] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.model] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun model(model: JsonField<String>) = apply { this.model = model }
+
+        /**
          * The effective safety identifier used for safety monitoring and abuse detection. This is
          * the non-empty `safety_identifier` from the request, or the deprecated `user` value when
          * `safety_identifier` is omitted, null, or empty.
@@ -438,6 +556,7 @@ private constructor(
                 checkRequired("size", size),
                 type,
                 checkRequired("usage", usage),
+                model,
                 safetyIdentifier,
                 additionalProperties.toMutableMap(),
             )
@@ -458,18 +577,15 @@ private constructor(
             return@apply
         }
 
-        b64Json()
-        background().validate()
-        createdAt()
-        outputFormat().validate()
-        quality().validate()
-        size()
-        _type().let {
-            if (it != JsonValue.from("image_edit.completed")) {
-                throw OpenAIInvalidDataException("'type' is invalid, received $it")
-            }
-        }
-        usage().validate()
+        b64JsonOrThrow()
+        backgroundOrThrow().validate()
+        createdAtOrThrow()
+        outputFormatOrThrow().validate()
+        qualityOrThrow().validate()
+        sizeOrThrow()
+        typeOrThrow()
+        usageOrThrow().validate()
+        model()
         safetyIdentifier()
         validated = true
     }
@@ -497,6 +613,7 @@ private constructor(
             (if (size.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("image_edit.completed")) 1 else 0 } +
             (usage.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (model.asKnown().isPresent) 1 else 0) +
             (if (safetyIdentifier.asKnown().isPresent) 1 else 0)
 
     /** The background setting for the edited image. */
@@ -1120,37 +1237,62 @@ private constructor(
         ) : this(inputTokens, inputTokensDetails, outputTokens, totalTokens, mutableMapOf())
 
         /**
-         * The number of tokens (images and text) in the input prompt.
+         * The number of tokens (images and text) in the input prompt. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun inputTokens(): Long = inputTokens.getRequired("input_tokens")
+        fun inputTokens(): java.util.Optional<Long> = inputTokens.getOptional("input_tokens")
 
         /**
-         * The input tokens detailed information for the image generation.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun inputTokensDetails(): InputTokensDetails =
+        fun inputTokensOrThrow(): Long = inputTokens.getRequired("input_tokens")
+
+        /**
+         * The input tokens detailed information for the image generation. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun inputTokensDetails(): java.util.Optional<InputTokensDetails> =
+            inputTokensDetails.getOptional("input_tokens_details")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun inputTokensDetailsOrThrow(): InputTokensDetails =
             inputTokensDetails.getRequired("input_tokens_details")
 
         /**
-         * The number of image tokens in the output image.
+         * The number of image tokens in the output image. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun outputTokens(): Long = outputTokens.getRequired("output_tokens")
+        fun outputTokens(): java.util.Optional<Long> = outputTokens.getOptional("output_tokens")
 
         /**
-         * The total number of tokens (images and text) used for the image generation.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun totalTokens(): Long = totalTokens.getRequired("total_tokens")
+        fun outputTokensOrThrow(): Long = outputTokens.getRequired("output_tokens")
+
+        /**
+         * The total number of tokens (images and text) used for the image generation. The schema
+         * requires this property. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun totalTokens(): java.util.Optional<Long> = totalTokens.getOptional("total_tokens")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun totalTokensOrThrow(): Long = totalTokens.getRequired("total_tokens")
 
         /**
          * Returns the raw JSON value of [inputTokens].
@@ -1195,10 +1337,30 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "input_tokens" to this.inputTokens,
+                "input_tokens_details" to this.inputTokensDetails,
+                "output_tokens" to this.outputTokens,
+                "total_tokens" to this.totalTokens,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -1349,10 +1511,10 @@ private constructor(
                 return@apply
             }
 
-            inputTokens()
-            inputTokensDetails().validate()
-            outputTokens()
-            totalTokens()
+            inputTokensOrThrow()
+            inputTokensDetailsOrThrow().validate()
+            outputTokensOrThrow()
+            totalTokensOrThrow()
             validated = true
         }
 
@@ -1397,22 +1559,32 @@ private constructor(
             ) : this(imageTokens, textTokens, mutableMapOf())
 
             /**
-             * The number of image tokens in the input prompt.
+             * The number of image tokens in the input prompt. The schema requires this property.
+             * Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun imageTokens(): Long = imageTokens.getRequired("image_tokens")
+            fun imageTokens(): java.util.Optional<Long> = imageTokens.getOptional("image_tokens")
 
             /**
-             * The number of text tokens in the input prompt.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun textTokens(): Long = textTokens.getRequired("text_tokens")
+            fun imageTokensOrThrow(): Long = imageTokens.getRequired("image_tokens")
+
+            /**
+             * The number of text tokens in the input prompt. The schema requires this property.
+             * Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun textTokens(): java.util.Optional<Long> = textTokens.getOptional("text_tokens")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun textTokensOrThrow(): Long = textTokens.getRequired("text_tokens")
 
             /**
              * Returns the raw JSON value of [imageTokens].
@@ -1439,10 +1611,28 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "image_tokens" to this.imageTokens,
+                    "text_tokens" to this.textTokens,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -1560,8 +1750,8 @@ private constructor(
                     return@apply
                 }
 
-                imageTokens()
-                textTokens()
+                imageTokensOrThrow()
+                textTokensOrThrow()
                 validated = true
             }
 
@@ -1648,6 +1838,7 @@ private constructor(
             size == other.size &&
             type == other.type &&
             usage == other.usage &&
+            model == other.model &&
             safetyIdentifier == other.safetyIdentifier &&
             additionalProperties == other.additionalProperties
     }
@@ -1662,6 +1853,7 @@ private constructor(
             size,
             type,
             usage,
+            model,
             safetyIdentifier,
             additionalProperties,
         )
@@ -1670,5 +1862,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ImageEditCompletedEvent{b64Json=$b64Json, background=$background, createdAt=$createdAt, outputFormat=$outputFormat, quality=$quality, size=$size, type=$type, usage=$usage, safetyIdentifier=$safetyIdentifier, additionalProperties=$additionalProperties}"
+        "ImageEditCompletedEvent{b64Json=$b64Json, background=$background, createdAt=$createdAt, outputFormat=$outputFormat, quality=$quality, size=$size, type=$type, usage=$usage, model=$model, safetyIdentifier=$safetyIdentifier, additionalProperties=$additionalProperties}"
 }

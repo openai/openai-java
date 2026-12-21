@@ -61,6 +61,7 @@ internal class ClientSecretServiceAsyncTest {
                                             )
                                             .noiseReduction(
                                                 RealtimeAudioConfigInput.NoiseReduction.builder()
+                                                    .strength(0.0)
                                                     .type(NoiseReductionType.NEAR_FIELD)
                                                     .build()
                                             )
@@ -69,8 +70,10 @@ internal class ClientSecretServiceAsyncTest {
                                                     .delay(AudioTranscription.Delay.MINIMAL)
                                                     .addKeyword("string")
                                                     .language("language")
-                                                    .addLanguage("string")
-                                                    .model(AudioTranscription.Model.WHISPER_1)
+                                                    .addLanguage("en")
+                                                    .model(
+                                                        AudioTranscription.Model.GPT_LIVE_TRANSCRIBE
+                                                    )
                                                     .prompt("prompt")
                                                     .build()
                                             )
@@ -110,7 +113,7 @@ internal class ClientSecretServiceAsyncTest {
                             )
                             .instructions("instructions")
                             .maxOutputTokensInf()
-                            .model(RealtimeSessionCreateRequest.Model.GPT_REALTIME)
+                            .model(RealtimeSessionCreateRequest.Model.GPT_REALTIME_2_1)
                             .addOutputModality(RealtimeSessionCreateRequest.OutputModality.TEXT)
                             .parallelToolCalls(true)
                             .prompt(

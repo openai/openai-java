@@ -11,6 +11,7 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkKnown
+import com.openai.core.collectAllProperties
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -32,28 +33,45 @@ private constructor(
         @JsonProperty("skills")
         @ExcludeMissing
         skills: JsonField<List<LocalSkill>> = JsonMissing.of(),
-    ) : this(type, skills, mutableMapOf())
+    ) : this(type, skills.map { it.toImmutable() }, mutableMapOf())
 
     /**
-     * Use a local computer environment.
+     * Use a local computer environment. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
      *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("local")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("local")) ->
+                throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
 
     /**
-     * An optional list of skills.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun skills(): Optional<List<LocalSkill>> = skills.getOptional("skills")
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+    /**
+     * An optional list of skills. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun skills(): java.util.Optional<List<LocalSkill>> =
+        if (skills.asUnknown().isPresent && !skills.isMissing() && !skills.isNull())
+            throw OpenAIInvalidDataException("`skills` is invalid, received [REDACTED]")
+        else skills.getOptional("skills")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun skillsOrThrow(): List<LocalSkill> = skills().orElseGet { skills.getRequired("skills") }
 
     /**
      * Returns the raw JSON value of [skills].
@@ -67,10 +85,24 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(additionalProperties, "type" to this.type, "skills" to this.skills)
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -181,12 +213,17 @@ private constructor(
             return@apply
         }
 
-        _type().let {
-            if (it != JsonValue.from("local")) {
-                throw OpenAIInvalidDataException("'type' is invalid, received $it")
+        typeOrThrow()
+        skills().ifPresent {
+            it.forEachIndexed { index, item: LocalSkill? ->
+                if (item == null)
+                    throw OpenAIInvalidDataException("'skills' contains a null element")
+                if (!item.isValid())
+                    throw OpenAIInvalidDataException(
+                        "'skills' contains an invalid element at index $index"
+                    )
             }
         }
-        skills().ifPresent { it.forEach { it.validate() } }
         validated = true
     }
 
@@ -206,7 +243,9 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         type.let { if (it == JsonValue.from("local")) 1 else 0 } +
-            (skills.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
+            (skills.asKnown().getOrNull()?.sumOf { item: LocalSkill? ->
+                (item?.validity() ?: 0).toInt()
+            } ?: 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -223,6 +262,12 @@ private constructor(
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "LocalEnvironment{type=$type, skills=$skills, additionalProperties=$additionalProperties}"
+    override fun toString(): String {
+        val diagnosticProperties =
+            additionalProperties.mapValues { (key, value) ->
+                if (key == "network_policy" || key == "skills") JsonValue.from("[REDACTED]")
+                else value
+            }
+        return "LocalEnvironment{type=$type, skills=[REDACTED], additionalProperties=$diagnosticProperties}"
+    }
 }

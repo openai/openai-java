@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -113,21 +112,12 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitInputText(inputText: ResponseInputTextContent) {
-                    inputText.validate()
-                }
-
-                override fun visitInputImage(inputImage: ResponseInputImageContent) {
-                    inputImage.validate()
-                }
-
-                override fun visitInputFile(inputFile: ResponseInputFileContent) {
-                    inputFile.validate()
-                }
-            }
-        )
+        when {
+            inputText != null -> inputText.validate()
+            inputImage != null -> inputImage.validate()
+            inputFile != null -> inputFile.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ResponseSteerInputContent")
+        }
         validated = true
     }
 
@@ -146,20 +136,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitInputText(inputText: ResponseInputTextContent) =
-                    inputText.validity()
-
-                override fun visitInputImage(inputImage: ResponseInputImageContent) =
-                    inputImage.validity()
-
-                override fun visitInputFile(inputFile: ResponseInputFileContent) =
-                    inputFile.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            inputText != null -> inputText.validity()
+            inputImage != null -> inputImage.validity()
+            inputFile != null -> inputFile.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -169,10 +151,13 @@ private constructor(
         return other is ResponseSteerInputContent &&
             inputText == other.inputText &&
             inputImage == other.inputImage &&
-            inputFile == other.inputFile
+            inputFile == other.inputFile &&
+            (inputText != null || inputImage != null || inputFile != null || _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(inputText, inputImage, inputFile)
+    override fun hashCode(): Int =
+        if (inputText == null && inputImage == null && inputFile == null) Objects.hash(_json)
+        else Objects.hash(inputText, inputImage, inputFile)
 
     override fun toString(): String =
         when {
@@ -211,16 +196,19 @@ private constructor(
     interface Visitor<out T> {
 
         /** A text input to the model. */
-        fun visitInputText(inputText: ResponseInputTextContent): T
+        fun visitInputText(inputText: ResponseInputTextContent): T =
+            unknown(JsonValue.from(inputText))
 
         /**
          * An image input to the model. Learn about
          * [image inputs](https://developers.openai.com/api/docs/guides/images-vision)
          */
-        fun visitInputImage(inputImage: ResponseInputImageContent): T
+        fun visitInputImage(inputImage: ResponseInputImageContent): T =
+            unknown(JsonValue.from(inputImage))
 
         /** A file input to the model. */
-        fun visitInputFile(inputFile: ResponseInputFileContent): T
+        fun visitInputFile(inputFile: ResponseInputFileContent): T =
+            unknown(JsonValue.from(inputFile))
 
         /**
          * Maps an unknown variant of [ResponseSteerInputContent] to a value of type [T].
@@ -229,6 +217,8 @@ private constructor(
          * deserialized from data that doesn't match any known variant. For example, if the SDK is
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -246,19 +236,19 @@ private constructor(
 
             when (type) {
                 "input_text" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseInputTextContent>())?.let {
-                        ResponseSteerInputContent(inputText = it, _json = json)
-                    } ?: ResponseSteerInputContent(_json = json)
+                    return tryDeserialize(node, ResponseInputTextContent::class.javaObjectType)
+                        ?.let { ResponseSteerInputContent(inputText = it, _json = json) }
+                        ?: ResponseSteerInputContent(_json = json)
                 }
                 "input_image" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseInputImageContent>())?.let {
-                        ResponseSteerInputContent(inputImage = it, _json = json)
-                    } ?: ResponseSteerInputContent(_json = json)
+                    return tryDeserialize(node, ResponseInputImageContent::class.javaObjectType)
+                        ?.let { ResponseSteerInputContent(inputImage = it, _json = json) }
+                        ?: ResponseSteerInputContent(_json = json)
                 }
                 "input_file" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseInputFileContent>())?.let {
-                        ResponseSteerInputContent(inputFile = it, _json = json)
-                    } ?: ResponseSteerInputContent(_json = json)
+                    return tryDeserialize(node, ResponseInputFileContent::class.javaObjectType)
+                        ?.let { ResponseSteerInputContent(inputFile = it, _json = json) }
+                        ?: ResponseSteerInputContent(_json = json)
                 }
             }
 

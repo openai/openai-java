@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class PermissionCreateResponseTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val permissionCreateResponse =
             PermissionCreateResponse.builder()
                 .id("id")
@@ -18,20 +18,11 @@ internal class PermissionCreateResponseTest {
                 .projectId("project_id")
                 .build()
 
-        assertThat(permissionCreateResponse.id()).isEqualTo("id")
-        assertThat(permissionCreateResponse.createdAt()).isEqualTo(0L)
-        assertThat(permissionCreateResponse.projectId()).isEqualTo("project_id")
-    }
+        assertThat(permissionCreateResponse.id()).contains("id")
+        assertThat(permissionCreateResponse.createdAt()).contains(0L)
+        assertThat(permissionCreateResponse.projectId()).contains("project_id")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val permissionCreateResponse =
-            PermissionCreateResponse.builder()
-                .id("id")
-                .createdAt(0L)
-                .projectId("project_id")
-                .build()
 
         val roundtrippedPermissionCreateResponse =
             jsonMapper.readValue(

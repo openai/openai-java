@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseMcpCallArgumentsDoneEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseMcpCallArgumentsDoneEvent =
             BetaResponseMcpCallArgumentsDoneEvent.builder()
                 .arguments("arguments")
@@ -24,33 +24,18 @@ internal class BetaResponseMcpCallArgumentsDoneEventTest {
                 )
                 .build()
 
-        assertThat(betaResponseMcpCallArgumentsDoneEvent.arguments()).isEqualTo("arguments")
-        assertThat(betaResponseMcpCallArgumentsDoneEvent.itemId()).isEqualTo("item_id")
-        assertThat(betaResponseMcpCallArgumentsDoneEvent.outputIndex()).isEqualTo(0L)
-        assertThat(betaResponseMcpCallArgumentsDoneEvent.sequenceNumber()).isEqualTo(0L)
+        assertThat(betaResponseMcpCallArgumentsDoneEvent.arguments()).contains("arguments")
+        assertThat(betaResponseMcpCallArgumentsDoneEvent.itemId()).contains("item_id")
+        assertThat(betaResponseMcpCallArgumentsDoneEvent.outputIndex()).contains(0L)
+        assertThat(betaResponseMcpCallArgumentsDoneEvent.sequenceNumber()).contains(0L)
         assertThat(betaResponseMcpCallArgumentsDoneEvent.agent())
             .contains(
                 BetaResponseMcpCallArgumentsDoneEvent.Agent.builder()
                     .agentName("agent_name")
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseMcpCallArgumentsDoneEvent =
-            BetaResponseMcpCallArgumentsDoneEvent.builder()
-                .arguments("arguments")
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .agent(
-                    BetaResponseMcpCallArgumentsDoneEvent.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .build()
 
         val roundtrippedBetaResponseMcpCallArgumentsDoneEvent =
             jsonMapper.readValue(

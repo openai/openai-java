@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class RealtimeTranslationSessionTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val realtimeTranslationSession =
             RealtimeTranslationSession.builder()
                 .id("id")
@@ -21,6 +21,7 @@ internal class RealtimeTranslationSessionTest {
                                 .noiseReduction(
                                     RealtimeTranslationSession.Audio.Input.NoiseReduction.builder()
                                         .type(NoiseReductionType.NEAR_FIELD)
+                                        .strength(0.0)
                                         .build()
                                 )
                                 .transcription(
@@ -41,15 +42,16 @@ internal class RealtimeTranslationSessionTest {
                 .model("model")
                 .build()
 
-        assertThat(realtimeTranslationSession.id()).isEqualTo("id")
+        assertThat(realtimeTranslationSession.id()).contains("id")
         assertThat(realtimeTranslationSession.audio())
-            .isEqualTo(
+            .contains(
                 RealtimeTranslationSession.Audio.builder()
                     .input(
                         RealtimeTranslationSession.Audio.Input.builder()
                             .noiseReduction(
                                 RealtimeTranslationSession.Audio.Input.NoiseReduction.builder()
                                     .type(NoiseReductionType.NEAR_FIELD)
+                                    .strength(0.0)
                                     .build()
                             )
                             .transcription(
@@ -66,42 +68,10 @@ internal class RealtimeTranslationSessionTest {
                     )
                     .build()
             )
-        assertThat(realtimeTranslationSession.expiresAt()).isEqualTo(0L)
-        assertThat(realtimeTranslationSession.model()).isEqualTo("model")
-    }
+        assertThat(realtimeTranslationSession.expiresAt()).contains(0L)
+        assertThat(realtimeTranslationSession.model()).contains("model")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val realtimeTranslationSession =
-            RealtimeTranslationSession.builder()
-                .id("id")
-                .audio(
-                    RealtimeTranslationSession.Audio.builder()
-                        .input(
-                            RealtimeTranslationSession.Audio.Input.builder()
-                                .noiseReduction(
-                                    RealtimeTranslationSession.Audio.Input.NoiseReduction.builder()
-                                        .type(NoiseReductionType.NEAR_FIELD)
-                                        .build()
-                                )
-                                .transcription(
-                                    RealtimeTranslationSession.Audio.Input.Transcription.builder()
-                                        .model("model")
-                                        .build()
-                                )
-                                .build()
-                        )
-                        .output(
-                            RealtimeTranslationSession.Audio.Output.builder()
-                                .language("language")
-                                .build()
-                        )
-                        .build()
-                )
-                .expiresAt(0L)
-                .model("model")
-                .build()
 
         val roundtrippedRealtimeTranslationSession =
             jsonMapper.readValue(

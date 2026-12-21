@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -22,6 +21,7 @@ import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
@@ -58,65 +58,99 @@ private constructor(
         @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
         @JsonProperty("phase") @ExcludeMissing phase: JsonField<Phase> = JsonMissing.of(),
-    ) : this(id, content, role, status, type, phase, mutableMapOf())
+    ) : this(id, content.map { it.toImmutable() }, role, status, type, phase, mutableMapOf())
 
     /**
-     * The unique ID of the message.
+     * The unique ID of the message. The schema requires this property. Returns empty if the JSON
+     * property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun id(): String = id.getRequired("id")
+    fun id(): java.util.Optional<String> = id.getOptional("id")
 
     /**
-     * The content of the message
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun content(): List<Content> = content.getRequired("content")
+    fun idOrThrow(): String = id.getRequired("id")
+
+    /**
+     * The content of the message The schema requires this property. Returns empty if the JSON
+     * property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun content(): java.util.Optional<List<Content>> = content.getOptional("content")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun contentOrThrow(): List<Content> = content.getRequired("content")
 
     /**
      * The role of the message. One of `unknown`, `user`, `assistant`, `system`, `critic`,
-     * `discriminator`, `developer`, or `tool`.
+     * `discriminator`, `developer`, or `tool`. The schema requires this property. Returns empty if
+     * the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun role(): Role = role.getRequired("role")
+    fun role(): java.util.Optional<Role> = role.getOptional("role")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun roleOrThrow(): Role = role.getRequired("role")
 
     /**
      * The status of item. One of `in_progress`, `completed`, or `incomplete`. Populated when items
-     * are returned via API.
+     * are returned via API. The schema requires this property. Returns empty if the JSON property
+     * is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun status(): Status = status.getRequired("status")
+    fun status(): java.util.Optional<Status> = status.getOptional("status")
 
     /**
-     * The type of the message. Always set to `message`.
-     *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("message")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+    fun statusOrThrow(): Status = status.getRequired("status")
+
+    /**
+     * The type of the message. Always set to `message`. The schema requires this property. Returns
+     * empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun type(): java.util.Optional<JsonValue> {
+        val raw = type
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("message")) ->
+                throw OpenAIInvalidDataException("`type` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
     /**
      * Labels an `assistant` message as intermediate commentary (`commentary`) or the final answer
-     * (`final_answer`). For models like `gpt-5.3-codex` and beyond, when sending follow-up
-     * requests, preserve and resend phase on all assistant messages — dropping it can degrade
-     * performance. Not used for user messages.
+     * (`final_answer`). When sending follow-up requests, preserve the phase of each assistant
+     * message that includes one. Omit it for user messages. Returns empty if the JSON property is
+     * missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun phase(): Optional<Phase> = phase.getOptional("phase")
+    fun phase(): java.util.Optional<Phase> = phase.getOptional("phase")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun phaseOrThrow(): Phase = phase.getRequired("phase")
 
     /**
      * Returns the raw JSON value of [id].
@@ -158,10 +192,32 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "id" to this.id,
+            "content" to this.content,
+            "role" to this.role,
+            "status" to this.status,
+            "type" to this.type,
+            "phase" to this.phase,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -383,9 +439,8 @@ private constructor(
 
         /**
          * Labels an `assistant` message as intermediate commentary (`commentary`) or the final
-         * answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when sending
-         * follow-up requests, preserve and resend phase on all assistant messages — dropping it can
-         * degrade performance. Not used for user messages.
+         * answer (`final_answer`). When sending follow-up requests, preserve the phase of each
+         * assistant message that includes one. Omit it for user messages.
          */
         fun phase(phase: Phase?) = phase(JsonField.ofNullable(phase))
 
@@ -461,15 +516,11 @@ private constructor(
             return@apply
         }
 
-        id()
-        content().forEach { it.validate() }
-        role().validate()
-        status().validate()
-        _type().let {
-            if (it != JsonValue.from("message")) {
-                throw OpenAIInvalidDataException("'type' is invalid, received $it")
-            }
-        }
+        idOrThrow()
+        contentOrThrow().forEach { it.validate() }
+        roleOrThrow().validate()
+        statusOrThrow().validate()
+        typeOrThrow()
         phase().ifPresent { it.validate() }
         validated = true
     }
@@ -654,47 +705,18 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitInputText(inputText: ResponseInputText) {
-                        inputText.validate()
-                    }
-
-                    override fun visitOutputText(outputText: ResponseOutputText) {
-                        outputText.validate()
-                    }
-
-                    override fun visitText(text: TextContent) {
-                        text.validate()
-                    }
-
-                    override fun visitSummaryText(summaryText: SummaryTextContent) {
-                        summaryText.validate()
-                    }
-
-                    override fun visitReasoningText(reasoningText: ReasoningText) {
-                        reasoningText.validate()
-                    }
-
-                    override fun visitRefusal(refusal: ResponseOutputRefusal) {
-                        refusal.validate()
-                    }
-
-                    override fun visitInputImage(inputImage: ResponseInputImage) {
-                        inputImage.validate()
-                    }
-
-                    override fun visitComputerScreenshot(
-                        computerScreenshot: ComputerScreenshotContent
-                    ) {
-                        computerScreenshot.validate()
-                    }
-
-                    override fun visitInputFile(inputFile: ResponseInputFile) {
-                        inputFile.validate()
-                    }
-                }
-            )
+            when {
+                inputText != null -> inputText.validate()
+                outputText != null -> outputText.validate()
+                text != null -> text.validate()
+                summaryText != null -> summaryText.validate()
+                reasoningText != null -> reasoningText.validate()
+                refusal != null -> refusal.validate()
+                inputImage != null -> inputImage.validate()
+                computerScreenshot != null -> computerScreenshot.validate()
+                inputFile != null -> inputFile.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Content")
+            }
             validated = true
         }
 
@@ -714,35 +736,18 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitInputText(inputText: ResponseInputText) = inputText.validity()
-
-                    override fun visitOutputText(outputText: ResponseOutputText) =
-                        outputText.validity()
-
-                    override fun visitText(text: TextContent) = text.validity()
-
-                    override fun visitSummaryText(summaryText: SummaryTextContent) =
-                        summaryText.validity()
-
-                    override fun visitReasoningText(reasoningText: ReasoningText) =
-                        reasoningText.validity()
-
-                    override fun visitRefusal(refusal: ResponseOutputRefusal) = refusal.validity()
-
-                    override fun visitInputImage(inputImage: ResponseInputImage) =
-                        inputImage.validity()
-
-                    override fun visitComputerScreenshot(
-                        computerScreenshot: ComputerScreenshotContent
-                    ) = computerScreenshot.validity()
-
-                    override fun visitInputFile(inputFile: ResponseInputFile) = inputFile.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                inputText != null -> inputText.validity()
+                outputText != null -> outputText.validity()
+                text != null -> text.validity()
+                summaryText != null -> summaryText.validity()
+                reasoningText != null -> reasoningText.validity()
+                refusal != null -> refusal.validity()
+                inputImage != null -> inputImage.validity()
+                computerScreenshot != null -> computerScreenshot.validity()
+                inputFile != null -> inputFile.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -758,21 +763,44 @@ private constructor(
                 refusal == other.refusal &&
                 inputImage == other.inputImage &&
                 computerScreenshot == other.computerScreenshot &&
-                inputFile == other.inputFile
+                inputFile == other.inputFile &&
+                (inputText != null ||
+                    outputText != null ||
+                    text != null ||
+                    summaryText != null ||
+                    reasoningText != null ||
+                    refusal != null ||
+                    inputImage != null ||
+                    computerScreenshot != null ||
+                    inputFile != null ||
+                    _json == other._json)
         }
 
         override fun hashCode(): Int =
-            Objects.hash(
-                inputText,
-                outputText,
-                text,
-                summaryText,
-                reasoningText,
-                refusal,
-                inputImage,
-                computerScreenshot,
-                inputFile,
+            if (
+                inputText == null &&
+                    outputText == null &&
+                    text == null &&
+                    summaryText == null &&
+                    reasoningText == null &&
+                    refusal == null &&
+                    inputImage == null &&
+                    computerScreenshot == null &&
+                    inputFile == null
             )
+                Objects.hash(_json)
+            else
+                Objects.hash(
+                    inputText,
+                    outputText,
+                    text,
+                    summaryText,
+                    reasoningText,
+                    refusal,
+                    inputImage,
+                    computerScreenshot,
+                    inputFile,
+                )
 
         override fun toString(): String =
             when {
@@ -837,34 +865,39 @@ private constructor(
         interface Visitor<out T> {
 
             /** A text input to the model. */
-            fun visitInputText(inputText: ResponseInputText): T
+            fun visitInputText(inputText: ResponseInputText): T = unknown(JsonValue.from(inputText))
 
             /** A text output from the model. */
-            fun visitOutputText(outputText: ResponseOutputText): T
+            fun visitOutputText(outputText: ResponseOutputText): T =
+                unknown(JsonValue.from(outputText))
 
             /** A text content. */
-            fun visitText(text: TextContent): T
+            fun visitText(text: TextContent): T = unknown(JsonValue.from(text))
 
             /** A summary text from the model. */
-            fun visitSummaryText(summaryText: SummaryTextContent): T
+            fun visitSummaryText(summaryText: SummaryTextContent): T =
+                unknown(JsonValue.from(summaryText))
 
             /** Reasoning text from the model. */
-            fun visitReasoningText(reasoningText: ReasoningText): T
+            fun visitReasoningText(reasoningText: ReasoningText): T =
+                unknown(JsonValue.from(reasoningText))
 
             /** A refusal from the model. */
-            fun visitRefusal(refusal: ResponseOutputRefusal): T
+            fun visitRefusal(refusal: ResponseOutputRefusal): T = unknown(JsonValue.from(refusal))
 
             /**
              * An image input to the model. Learn about
              * [image inputs](https://developers.openai.com/api/docs/guides/images-vision).
              */
-            fun visitInputImage(inputImage: ResponseInputImage): T
+            fun visitInputImage(inputImage: ResponseInputImage): T =
+                unknown(JsonValue.from(inputImage))
 
             /** A screenshot of a computer. */
-            fun visitComputerScreenshot(computerScreenshot: ComputerScreenshotContent): T
+            fun visitComputerScreenshot(computerScreenshot: ComputerScreenshotContent): T =
+                unknown(JsonValue.from(computerScreenshot))
 
             /** A file input to the model. */
-            fun visitInputFile(inputFile: ResponseInputFile): T
+            fun visitInputFile(inputFile: ResponseInputFile): T = unknown(JsonValue.from(inputFile))
 
             /**
              * Maps an unknown variant of [Content] to a value of type [T].
@@ -873,6 +906,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -889,47 +924,46 @@ private constructor(
 
                 when (type) {
                     "input_text" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ResponseInputText>())?.let {
+                        return tryDeserialize(node, ResponseInputText::class.javaObjectType)?.let {
                             Content(inputText = it, _json = json)
                         } ?: Content(_json = json)
                     }
                     "output_text" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ResponseOutputText>())?.let {
+                        return tryDeserialize(node, ResponseOutputText::class.javaObjectType)?.let {
                             Content(outputText = it, _json = json)
                         } ?: Content(_json = json)
                     }
                     "text" -> {
-                        return tryDeserialize(node, jacksonTypeRef<TextContent>())?.let {
+                        return tryDeserialize(node, TextContent::class.javaObjectType)?.let {
                             Content(text = it, _json = json)
                         } ?: Content(_json = json)
                     }
                     "summary_text" -> {
-                        return tryDeserialize(node, jacksonTypeRef<SummaryTextContent>())?.let {
+                        return tryDeserialize(node, SummaryTextContent::class.javaObjectType)?.let {
                             Content(summaryText = it, _json = json)
                         } ?: Content(_json = json)
                     }
                     "reasoning_text" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ReasoningText>())?.let {
+                        return tryDeserialize(node, ReasoningText::class.javaObjectType)?.let {
                             Content(reasoningText = it, _json = json)
                         } ?: Content(_json = json)
                     }
                     "refusal" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ResponseOutputRefusal>())?.let {
-                            Content(refusal = it, _json = json)
-                        } ?: Content(_json = json)
+                        return tryDeserialize(node, ResponseOutputRefusal::class.javaObjectType)
+                            ?.let { Content(refusal = it, _json = json) } ?: Content(_json = json)
                     }
                     "input_image" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ResponseInputImage>())?.let {
+                        return tryDeserialize(node, ResponseInputImage::class.javaObjectType)?.let {
                             Content(inputImage = it, _json = json)
                         } ?: Content(_json = json)
                     }
                     "computer_screenshot" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ComputerScreenshotContent>())
+                        return tryDeserialize(node, ComputerScreenshotContent::class.javaObjectType)
                             ?.let { Content(computerScreenshot = it, _json = json) }
                             ?: Content(_json = json)
                     }
                     "input_file" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ResponseInputFile>())?.let {
+                        return tryDeserialize(node, ResponseInputFile::class.javaObjectType)?.let {
                             Content(inputFile = it, _json = json)
                         } ?: Content(_json = json)
                     }
@@ -979,26 +1013,42 @@ private constructor(
             ) : this(text, type, mutableMapOf())
 
             /**
-             * The reasoning text from the model.
+             * The reasoning text from the model. The schema requires this property. Returns empty
+             * if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun text(): String = text.getRequired("text")
+            fun text(): java.util.Optional<String> = text.getOptional("text")
 
             /**
-             * The type of the reasoning text. Always `reasoning_text`.
-             *
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("reasoning_text")
-             * ```
-             *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun textOrThrow(): String = text.getRequired("text")
+
+            /**
+             * The type of the reasoning text. Always `reasoning_text`. The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("reasoning_text")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
             /**
              * Returns the raw JSON value of [text].
@@ -1012,10 +1062,24 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(additionalProperties, "text" to this.text, "type" to this.type)
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -1131,12 +1195,8 @@ private constructor(
                     return@apply
                 }
 
-                text()
-                _type().let {
-                    if (it != JsonValue.from("reasoning_text")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
+                textOrThrow()
+                typeOrThrow()
                 validated = true
             }
 
@@ -1499,9 +1559,8 @@ private constructor(
 
     /**
      * Labels an `assistant` message as intermediate commentary (`commentary`) or the final answer
-     * (`final_answer`). For models like `gpt-5.3-codex` and beyond, when sending follow-up
-     * requests, preserve and resend phase on all assistant messages — dropping it can degrade
-     * performance. Not used for user messages.
+     * (`final_answer`). When sending follow-up requests, preserve the phase of each assistant
+     * message that includes one. Omit it for user messages.
      */
     class Phase @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 

@@ -25,11 +25,19 @@ interface CheckpointServiceAsync {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): CheckpointServiceAsync
 
-    /** List checkpoints for a fine-tuning job. */
+    /**
+     * This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned
+     * models can serve requests until their base model shuts down. See the
+     * [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+     *
+     * List checkpoints for a fine-tuning job.
+     */
+    @Deprecated("deprecated")
     fun list(fineTuningJobId: String): CompletableFuture<CheckpointListPageAsync> =
         list(fineTuningJobId, CheckpointListParams.none())
 
     /** @see list */
+    @Deprecated("deprecated")
     fun list(
         fineTuningJobId: String,
         params: CheckpointListParams = CheckpointListParams.none(),
@@ -38,6 +46,7 @@ interface CheckpointServiceAsync {
         list(params.toBuilder().fineTuningJobId(fineTuningJobId).build(), requestOptions)
 
     /** @see list */
+    @Deprecated("deprecated")
     fun list(
         fineTuningJobId: String,
         params: CheckpointListParams = CheckpointListParams.none(),
@@ -45,16 +54,19 @@ interface CheckpointServiceAsync {
         list(fineTuningJobId, params, RequestOptions.none())
 
     /** @see list */
+    @Deprecated("deprecated")
     fun list(
         params: CheckpointListParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<CheckpointListPageAsync>
 
     /** @see list */
+    @Deprecated("deprecated")
     fun list(params: CheckpointListParams): CompletableFuture<CheckpointListPageAsync> =
         list(params, RequestOptions.none())
 
     /** @see list */
+    @Deprecated("deprecated")
     fun list(
         fineTuningJobId: String,
         requestOptions: RequestOptions,
@@ -80,12 +92,14 @@ interface CheckpointServiceAsync {
          * Returns a raw HTTP response for `get /fine_tuning/jobs/{fine_tuning_job_id}/checkpoints`,
          * but is otherwise the same as [CheckpointServiceAsync.list].
          */
+        @Deprecated("deprecated")
         fun list(
             fineTuningJobId: String
         ): CompletableFuture<HttpResponseFor<CheckpointListPageAsync>> =
             list(fineTuningJobId, CheckpointListParams.none())
 
         /** @see list */
+        @Deprecated("deprecated")
         fun list(
             fineTuningJobId: String,
             params: CheckpointListParams = CheckpointListParams.none(),
@@ -94,6 +108,7 @@ interface CheckpointServiceAsync {
             list(params.toBuilder().fineTuningJobId(fineTuningJobId).build(), requestOptions)
 
         /** @see list */
+        @Deprecated("deprecated")
         fun list(
             fineTuningJobId: String,
             params: CheckpointListParams = CheckpointListParams.none(),
@@ -101,18 +116,21 @@ interface CheckpointServiceAsync {
             list(fineTuningJobId, params, RequestOptions.none())
 
         /** @see list */
+        @Deprecated("deprecated")
         fun list(
             params: CheckpointListParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponseFor<CheckpointListPageAsync>>
 
         /** @see list */
+        @Deprecated("deprecated")
         fun list(
             params: CheckpointListParams
         ): CompletableFuture<HttpResponseFor<CheckpointListPageAsync>> =
             list(params, RequestOptions.none())
 
         /** @see list */
+        @Deprecated("deprecated")
         fun list(
             fineTuningJobId: String,
             requestOptions: RequestOptions,

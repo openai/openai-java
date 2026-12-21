@@ -46,6 +46,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -56,6 +57,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -110,6 +113,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -120,6 +124,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -174,6 +180,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -184,6 +191,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -240,6 +249,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -250,6 +260,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -318,6 +330,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -328,6 +341,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -406,6 +421,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -416,6 +432,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -487,6 +505,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -497,6 +516,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -563,6 +584,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -573,6 +595,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -639,6 +663,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -649,6 +674,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -710,6 +737,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -720,6 +748,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -776,6 +806,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -786,6 +817,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -842,6 +875,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -852,6 +886,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -908,6 +944,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -918,6 +955,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -974,6 +1013,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -984,6 +1024,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -1040,6 +1082,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -1050,6 +1093,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -1106,6 +1151,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -1116,6 +1162,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -1172,6 +1220,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -1182,6 +1231,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -1238,6 +1289,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).contains(fineTuningJobFailed)
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -1248,6 +1300,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -1304,6 +1358,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).contains(fineTuningJobSucceeded)
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -1314,6 +1369,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -1381,6 +1438,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).contains(liveCallIncoming)
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -1391,6 +1449,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -1416,6 +1476,83 @@ internal class UnwrapWebhookEventTest {
                             .build()
                     )
                     .object_(LiveCallIncomingWebhookEvent.Object.EVENT)
+                    .build()
+            )
+
+        val roundtrippedUnwrapWebhookEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(unwrapWebhookEvent),
+                jacksonTypeRef<UnwrapWebhookEvent>(),
+            )
+
+        assertThat(roundtrippedUnwrapWebhookEvent).isEqualTo(unwrapWebhookEvent)
+    }
+
+    @Test
+    fun ofLiveTransportConnected() {
+        val liveTransportConnected =
+            LiveTransportConnectedWebhookEvent.builder()
+                .id("id")
+                .createdAt(0L)
+                .data(
+                    LiveTransportConnectedWebhookEvent.Data.builder()
+                        .sessionId("session_id")
+                        .type(LiveTransportConnectedWebhookEvent.Data.Type.WEBRTC)
+                        .build()
+                )
+                .build()
+
+        val unwrapWebhookEvent = UnwrapWebhookEvent.ofLiveTransportConnected(liveTransportConnected)
+
+        assertThat(unwrapWebhookEvent.agentEnvironmentExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.agentEnvironmentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.agentEnvironmentReady()).isEmpty
+        assertThat(unwrapWebhookEvent.agentEnvironmentSuspended()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionActionRequired()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionIdle()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionInProgress()).isEmpty
+        assertThat(unwrapWebhookEvent.batchCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.batchCompleted()).isEmpty
+        assertThat(unwrapWebhookEvent.batchExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.batchFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.evalRunCanceled()).isEmpty
+        assertThat(unwrapWebhookEvent.evalRunFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.evalRunSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.fineTuningJobCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).contains(liveTransportConnected)
+        assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.responseCompleted()).isEmpty
+        assertThat(unwrapWebhookEvent.responseFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.responseIncomplete()).isEmpty
+        assertThat(unwrapWebhookEvent.safetyAlertCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+    }
+
+    @Test
+    fun ofLiveTransportConnectedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val unwrapWebhookEvent =
+            UnwrapWebhookEvent.ofLiveTransportConnected(
+                LiveTransportConnectedWebhookEvent.builder()
+                    .id("id")
+                    .createdAt(0L)
+                    .data(
+                        LiveTransportConnectedWebhookEvent.Data.builder()
+                            .sessionId("session_id")
+                            .type(LiveTransportConnectedWebhookEvent.Data.Type.WEBRTC)
+                            .build()
+                    )
                     .build()
             )
 
@@ -1473,6 +1610,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).contains(liveTransportIncoming)
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -1483,6 +1621,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -1565,6 +1705,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).contains(realtimeCallIncoming)
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -1575,6 +1716,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -1644,6 +1787,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).contains(responseCancelled)
@@ -1654,6 +1798,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -1710,6 +1856,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -1720,6 +1867,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -1776,6 +1925,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -1786,6 +1936,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -1842,6 +1994,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -1852,6 +2005,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -1911,6 +2066,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -1921,6 +2077,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -1980,6 +2138,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -1990,6 +2149,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).contains(safetyDeactivationIssued)
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -2048,6 +2209,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -2058,6 +2220,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).contains(safetyOrgAlertCreated)
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -2116,6 +2280,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
         assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
         assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
         assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
         assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
@@ -2126,6 +2291,8 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
         assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).contains(safetyWarningIssued)
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
     }
 
     @Test
@@ -2137,6 +2304,140 @@ internal class UnwrapWebhookEventTest {
                     .id("id")
                     .createdAt(0L)
                     .data(SafetyWarningIssuedWebhookEvent.Data.builder().id("id").build())
+                    .build()
+            )
+
+        val roundtrippedUnwrapWebhookEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(unwrapWebhookEvent),
+                jacksonTypeRef<UnwrapWebhookEvent>(),
+            )
+
+        assertThat(roundtrippedUnwrapWebhookEvent).isEqualTo(unwrapWebhookEvent)
+    }
+
+    @Test
+    fun ofHealthAlertResolved() {
+        val healthAlertResolved =
+            HealthAlertResolvedWebhookEvent.builder()
+                .id("id")
+                .createdAt(0L)
+                .data(HealthAlertResolvedWebhookEvent.Data.builder().id("id").build())
+                .build()
+
+        val unwrapWebhookEvent = UnwrapWebhookEvent.ofHealthAlertResolved(healthAlertResolved)
+
+        assertThat(unwrapWebhookEvent.agentEnvironmentExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.agentEnvironmentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.agentEnvironmentReady()).isEmpty
+        assertThat(unwrapWebhookEvent.agentEnvironmentSuspended()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionActionRequired()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionIdle()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionInProgress()).isEmpty
+        assertThat(unwrapWebhookEvent.batchCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.batchCompleted()).isEmpty
+        assertThat(unwrapWebhookEvent.batchExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.batchFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.evalRunCanceled()).isEmpty
+        assertThat(unwrapWebhookEvent.evalRunFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.evalRunSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.fineTuningJobCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.responseCompleted()).isEmpty
+        assertThat(unwrapWebhookEvent.responseFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.responseIncomplete()).isEmpty
+        assertThat(unwrapWebhookEvent.safetyAlertCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).contains(healthAlertResolved)
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+    }
+
+    @Test
+    fun ofHealthAlertResolvedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val unwrapWebhookEvent =
+            UnwrapWebhookEvent.ofHealthAlertResolved(
+                HealthAlertResolvedWebhookEvent.builder()
+                    .id("id")
+                    .createdAt(0L)
+                    .data(HealthAlertResolvedWebhookEvent.Data.builder().id("id").build())
+                    .build()
+            )
+
+        val roundtrippedUnwrapWebhookEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(unwrapWebhookEvent),
+                jacksonTypeRef<UnwrapWebhookEvent>(),
+            )
+
+        assertThat(roundtrippedUnwrapWebhookEvent).isEqualTo(unwrapWebhookEvent)
+    }
+
+    @Test
+    fun ofHealthAlertTriggered() {
+        val healthAlertTriggered =
+            HealthAlertTriggeredWebhookEvent.builder()
+                .id("id")
+                .createdAt(0L)
+                .data(HealthAlertTriggeredWebhookEvent.Data.builder().id("id").build())
+                .build()
+
+        val unwrapWebhookEvent = UnwrapWebhookEvent.ofHealthAlertTriggered(healthAlertTriggered)
+
+        assertThat(unwrapWebhookEvent.agentEnvironmentExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.agentEnvironmentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.agentEnvironmentReady()).isEmpty
+        assertThat(unwrapWebhookEvent.agentEnvironmentSuspended()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionActionRequired()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionIdle()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionInProgress()).isEmpty
+        assertThat(unwrapWebhookEvent.batchCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.batchCompleted()).isEmpty
+        assertThat(unwrapWebhookEvent.batchExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.batchFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.evalRunCanceled()).isEmpty
+        assertThat(unwrapWebhookEvent.evalRunFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.evalRunSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.fineTuningJobCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.responseCompleted()).isEmpty
+        assertThat(unwrapWebhookEvent.responseFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.responseIncomplete()).isEmpty
+        assertThat(unwrapWebhookEvent.safetyAlertCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).contains(healthAlertTriggered)
+    }
+
+    @Test
+    fun ofHealthAlertTriggeredRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val unwrapWebhookEvent =
+            UnwrapWebhookEvent.ofHealthAlertTriggered(
+                HealthAlertTriggeredWebhookEvent.builder()
+                    .id("id")
+                    .createdAt(0L)
+                    .data(HealthAlertTriggeredWebhookEvent.Data.builder().id("id").build())
                     .build()
             )
 

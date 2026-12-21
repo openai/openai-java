@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseCompactionCompactingEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseCompactionCompactingEvent =
             BetaResponseCompactionCompactingEvent.builder()
                 .itemId("item_id")
@@ -23,31 +23,17 @@ internal class BetaResponseCompactionCompactingEventTest {
                 )
                 .build()
 
-        assertThat(betaResponseCompactionCompactingEvent.itemId()).isEqualTo("item_id")
-        assertThat(betaResponseCompactionCompactingEvent.outputIndex()).isEqualTo(0L)
-        assertThat(betaResponseCompactionCompactingEvent.sequenceNumber()).isEqualTo(0L)
+        assertThat(betaResponseCompactionCompactingEvent.itemId()).contains("item_id")
+        assertThat(betaResponseCompactionCompactingEvent.outputIndex()).contains(0L)
+        assertThat(betaResponseCompactionCompactingEvent.sequenceNumber()).contains(0L)
         assertThat(betaResponseCompactionCompactingEvent.agent())
             .contains(
                 BetaResponseCompactionCompactingEvent.Agent.builder()
                     .agentName("agent_name")
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseCompactionCompactingEvent =
-            BetaResponseCompactionCompactingEvent.builder()
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .agent(
-                    BetaResponseCompactionCompactingEvent.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .build()
 
         val roundtrippedBetaResponseCompactionCompactingEvent =
             jsonMapper.readValue(

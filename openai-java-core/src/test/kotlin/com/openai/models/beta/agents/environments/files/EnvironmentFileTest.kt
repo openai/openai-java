@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class EnvironmentFileTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val environmentFile =
             EnvironmentFile.builder()
                 .environmentId("environment_id")
@@ -18,20 +18,11 @@ internal class EnvironmentFileTest {
                 .sizeBytes(0L)
                 .build()
 
-        assertThat(environmentFile.environmentId()).isEqualTo("environment_id")
-        assertThat(environmentFile.path()).isEqualTo("path")
-        assertThat(environmentFile.sizeBytes()).isEqualTo(0L)
-    }
+        assertThat(environmentFile.environmentId()).contains("environment_id")
+        assertThat(environmentFile.path()).contains("path")
+        assertThat(environmentFile.sizeBytes()).contains(0L)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val environmentFile =
-            EnvironmentFile.builder()
-                .environmentId("environment_id")
-                .path("path")
-                .sizeBytes(0L)
-                .build()
 
         val roundtrippedEnvironmentFile =
             jsonMapper.readValue(

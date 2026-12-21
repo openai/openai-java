@@ -5,13 +5,14 @@ package com.openai.models.beta.agents
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class AgentSessionTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val agentSession =
             AgentSession.builder()
                 .id("id")
@@ -50,7 +51,12 @@ internal class AgentSessionTest {
                                         .putAdditionalProperty("foo", JsonValue.from("bar"))
                                         .build()
                                 )
+                                .async(true)
                                 .build()
+                        )
+                        .compaction(AgentSession.Agent.Compaction.builder().async(true).build())
+                        .experimental(
+                            AgentSession.Agent.Experimental.builder().timeAwareness(true).build()
                         )
                         .build()
                 )
@@ -64,40 +70,20 @@ internal class AgentSessionTest {
                         .build()
                 )
                 .addRequiredAction(
-                    AgentSession.RequiredAction.ComputerUseApprovalRequest.builder()
+                    AgentSession.RequiredAction.McpApprovalRequest.builder()
                         .request(
-                            AgentSession.RequiredAction.ComputerUseApprovalRequest.Request
-                                .BrowserAuthentication
-                                .builder()
-                                .credentialOrigin("credential_origin")
-                                .addField(
-                                    AgentSession.RequiredAction.ComputerUseApprovalRequest.Request
-                                        .BrowserAuthentication
-                                        .Field
-                                        .builder()
-                                        .id("id")
-                                        .label("label")
-                                        .required(true)
-                                        .type("type")
-                                        .build()
-                                )
-                                .addOption(
-                                    AgentSession.RequiredAction.ComputerUseApprovalRequest.Request
-                                        .BrowserAuthentication
-                                        .Option
-                                        .builder()
-                                        .id("id")
-                                        .addFieldId("string")
-                                        .label("label")
-                                        .build()
-                                )
-                                .reason("reason")
+                            AgentSession.RequiredAction.McpApprovalRequest.Request.builder()
+                                .arguments(JsonValue.from(mapOf<String, Any>()))
+                                .message("message")
+                                .name("name")
+                                .serverLabel("server_label")
                                 .build()
                         )
                         .requestId("request_id")
                         .turnId("turn_id")
                         .build()
                 )
+                .spendControl(AgentSession.SpendControl.builder().consumed(0L).limit(1L).build())
                 .status(AgentSession.Status.IDLE)
                 .usage(
                     TokenUsage.builder()
@@ -113,12 +99,32 @@ internal class AgentSessionTest {
                         .build()
                 )
                 .addVaultId("string")
-                .spendControl(AgentSession.SpendControl.builder().consumed(0L).limit(1L).build())
+                .accessPrograms(
+                    AgentSession.AccessPrograms.builder()
+                        .cyber(AgentSession.AccessPrograms.Cyber.STANDARD)
+                        .build()
+                )
+                .expiresAfter(AgentSessionExpiration.builder().minutes(1L).build())
+                .outcome(
+                    AgentSession.Outcome.builder()
+                        .id("id")
+                        .input("string")
+                        .maxIterations(0L)
+                        .model("model")
+                        .remainingIterations(0L)
+                        .build()
+                )
+                .promptCacheOptions(
+                    AgentSession.PromptCacheOptions.builder()
+                        .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
+                        .build()
+                )
+                .review(AgentSession.Review.NONE)
                 .build()
 
-        assertThat(agentSession.id()).isEqualTo("id")
+        assertThat(agentSession.id()).contains("id")
         assertThat(agentSession.agent())
-            .isEqualTo(
+            .contains(
                 AgentSession.Agent.builder()
                     .id("id")
                     .instructions("instructions")
@@ -147,51 +153,35 @@ internal class AgentSessionTest {
                                     .putAdditionalProperty("foo", JsonValue.from("bar"))
                                     .build()
                             )
+                            .async(true)
                             .build()
+                    )
+                    .compaction(AgentSession.Agent.Compaction.builder().async(true).build())
+                    .experimental(
+                        AgentSession.Agent.Experimental.builder().timeAwareness(true).build()
                     )
                     .build()
             )
-        assertThat(agentSession.createdAt()).isEqualTo(0L)
-        assertThat(agentSession.environment()).isEqualTo(Environment.ofNone())
+        assertThat(agentSession.createdAt()).contains(0L)
+        assertThat(agentSession.environment()).contains(Environment.ofNone())
         assertThat(agentSession.error()).contains("error")
-        assertThat(agentSession.lastActiveAt()).isEqualTo(0L)
+        assertThat(agentSession.lastActiveAt()).contains(0L)
         assertThat(agentSession.metadata())
-            .isEqualTo(
+            .contains(
                 AgentSession.Metadata.builder()
                     .putAdditionalProperty("foo", JsonValue.from("string"))
                     .build()
             )
-        assertThat(agentSession.requiredActions())
+        assertThat(agentSession.requiredActions().getOrNull())
             .containsExactly(
-                AgentSession.RequiredAction.ofComputerUseApprovalRequest(
-                    AgentSession.RequiredAction.ComputerUseApprovalRequest.builder()
+                AgentSession.RequiredAction.ofMcpApprovalRequest(
+                    AgentSession.RequiredAction.McpApprovalRequest.builder()
                         .request(
-                            AgentSession.RequiredAction.ComputerUseApprovalRequest.Request
-                                .BrowserAuthentication
-                                .builder()
-                                .credentialOrigin("credential_origin")
-                                .addField(
-                                    AgentSession.RequiredAction.ComputerUseApprovalRequest.Request
-                                        .BrowserAuthentication
-                                        .Field
-                                        .builder()
-                                        .id("id")
-                                        .label("label")
-                                        .required(true)
-                                        .type("type")
-                                        .build()
-                                )
-                                .addOption(
-                                    AgentSession.RequiredAction.ComputerUseApprovalRequest.Request
-                                        .BrowserAuthentication
-                                        .Option
-                                        .builder()
-                                        .id("id")
-                                        .addFieldId("string")
-                                        .label("label")
-                                        .build()
-                                )
-                                .reason("reason")
+                            AgentSession.RequiredAction.McpApprovalRequest.Request.builder()
+                                .arguments(JsonValue.from(mapOf<String, Any>()))
+                                .message("message")
+                                .name("name")
+                                .serverLabel("server_label")
                                 .build()
                         )
                         .requestId("request_id")
@@ -199,7 +189,9 @@ internal class AgentSessionTest {
                         .build()
                 )
             )
-        assertThat(agentSession.status()).isEqualTo(AgentSession.Status.IDLE)
+        assertThat(agentSession.spendControl())
+            .contains(AgentSession.SpendControl.builder().consumed(0L).limit(1L).build())
+        assertThat(agentSession.status()).contains(AgentSession.Status.IDLE)
         assertThat(agentSession.usage())
             .contains(
                 TokenUsage.builder()
@@ -214,117 +206,34 @@ internal class AgentSessionTest {
                     .totalTokens(0L)
                     .build()
             )
-        assertThat(agentSession.vaultIds()).containsExactly("string")
-        assertThat(agentSession.spendControl())
-            .contains(AgentSession.SpendControl.builder().consumed(0L).limit(1L).build())
-    }
+        assertThat(agentSession.vaultIds().getOrNull()).containsExactly("string")
+        assertThat(agentSession.accessPrograms())
+            .contains(
+                AgentSession.AccessPrograms.builder()
+                    .cyber(AgentSession.AccessPrograms.Cyber.STANDARD)
+                    .build()
+            )
+        assertThat(agentSession.expiresAfter())
+            .contains(AgentSessionExpiration.builder().minutes(1L).build())
+        assertThat(agentSession.outcome())
+            .contains(
+                AgentSession.Outcome.builder()
+                    .id("id")
+                    .input("string")
+                    .maxIterations(0L)
+                    .model("model")
+                    .remainingIterations(0L)
+                    .build()
+            )
+        assertThat(agentSession.promptCacheOptions())
+            .contains(
+                AgentSession.PromptCacheOptions.builder()
+                    .ttl(AgentSession.PromptCacheOptions.Ttl._30M)
+                    .build()
+            )
+        assertThat(agentSession.review()).contains(AgentSession.Review.NONE)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val agentSession =
-            AgentSession.builder()
-                .id("id")
-                .agent(
-                    AgentSession.Agent.builder()
-                        .id("id")
-                        .instructions("instructions")
-                        .model("model")
-                        .multiAgent(
-                            MultiAgentConfig.builder()
-                                .enabled(true)
-                                .maxConcurrentSubagents(1L)
-                                .build()
-                        )
-                        .name("name")
-                        .reasoning(
-                            AgentReasoning.builder()
-                                .effort(AgentReasoning.Effort.NONE)
-                                .summary(AgentReasoning.Summary.CONCISE)
-                                .build()
-                        )
-                        .serviceTier(AgentSession.Agent.ServiceTier.AUTO)
-                        .text(
-                            AgentText.builder()
-                                .formatText()
-                                .verbosity(AgentText.Verbosity.LOW)
-                                .build()
-                        )
-                        .addTool(
-                            AgentTool.Function.builder()
-                                .deferLoading(true)
-                                .description("description")
-                                .name("name")
-                                .parameters(
-                                    AgentTool.Function.Parameters.builder()
-                                        .putAdditionalProperty("foo", JsonValue.from("bar"))
-                                        .build()
-                                )
-                                .build()
-                        )
-                        .build()
-                )
-                .createdAt(0L)
-                .environmentNone()
-                .error("error")
-                .lastActiveAt(0L)
-                .metadata(
-                    AgentSession.Metadata.builder()
-                        .putAdditionalProperty("foo", JsonValue.from("string"))
-                        .build()
-                )
-                .addRequiredAction(
-                    AgentSession.RequiredAction.ComputerUseApprovalRequest.builder()
-                        .request(
-                            AgentSession.RequiredAction.ComputerUseApprovalRequest.Request
-                                .BrowserAuthentication
-                                .builder()
-                                .credentialOrigin("credential_origin")
-                                .addField(
-                                    AgentSession.RequiredAction.ComputerUseApprovalRequest.Request
-                                        .BrowserAuthentication
-                                        .Field
-                                        .builder()
-                                        .id("id")
-                                        .label("label")
-                                        .required(true)
-                                        .type("type")
-                                        .build()
-                                )
-                                .addOption(
-                                    AgentSession.RequiredAction.ComputerUseApprovalRequest.Request
-                                        .BrowserAuthentication
-                                        .Option
-                                        .builder()
-                                        .id("id")
-                                        .addFieldId("string")
-                                        .label("label")
-                                        .build()
-                                )
-                                .reason("reason")
-                                .build()
-                        )
-                        .requestId("request_id")
-                        .turnId("turn_id")
-                        .build()
-                )
-                .status(AgentSession.Status.IDLE)
-                .usage(
-                    TokenUsage.builder()
-                        .inputTokens(0L)
-                        .inputTokensDetails(
-                            TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
-                        )
-                        .outputTokens(0L)
-                        .outputTokensDetails(
-                            TokenUsage.OutputTokensDetails.builder().reasoningTokens(0L).build()
-                        )
-                        .totalTokens(0L)
-                        .build()
-                )
-                .addVaultId("string")
-                .spendControl(AgentSession.SpendControl.builder().consumed(0L).limit(1L).build())
-                .build()
 
         val roundtrippedAgentSession =
             jsonMapper.readValue(

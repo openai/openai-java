@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class WebhookEndpointTestResultTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val webhookEndpointTestResult =
             WebhookEndpointTestResult.builder()
                 .eventType("event_type")
@@ -18,20 +18,11 @@ internal class WebhookEndpointTestResultTest {
                 .webhookEndpointId("webhook_endpoint_id")
                 .build()
 
-        assertThat(webhookEndpointTestResult.eventType()).isEqualTo("event_type")
-        assertThat(webhookEndpointTestResult.statusCode()).isEqualTo(0L)
-        assertThat(webhookEndpointTestResult.webhookEndpointId()).isEqualTo("webhook_endpoint_id")
-    }
+        assertThat(webhookEndpointTestResult.eventType()).contains("event_type")
+        assertThat(webhookEndpointTestResult.statusCode()).contains(0L)
+        assertThat(webhookEndpointTestResult.webhookEndpointId()).contains("webhook_endpoint_id")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val webhookEndpointTestResult =
-            WebhookEndpointTestResult.builder()
-                .eventType("event_type")
-                .statusCode(0L)
-                .webhookEndpointId("webhook_endpoint_id")
-                .build()
 
         val roundtrippedWebhookEndpointTestResult =
             jsonMapper.readValue(

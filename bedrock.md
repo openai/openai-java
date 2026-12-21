@@ -12,14 +12,14 @@ Use this artifact instead of adding AWS dependencies to the base OpenAI package 
 <!-- x-release-please-start-version -->
 
 ```kotlin
-implementation("com.openai:openai-java-bedrock:4.86.0")
+implementation("com.openai:openai-java-bedrock:5.10.0")
 ```
 
 ```xml
 <dependency>
   <groupId>com.openai</groupId>
   <artifactId>openai-java-bedrock</artifactId>
-  <version>4.86.0</version>
+  <version>5.10.0</version>
 </dependency>
 ```
 
@@ -47,9 +47,8 @@ ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
         .addUserMessage("Say hello from Amazon Bedrock Runtime")
         .build();
 
-client.chat().completions().create(params).choices().stream()
-        .flatMap(choice -> choice.message().content().stream())
-        .forEach(System.out::println);
+client.chat().completions().create(params).choicesOrThrow().forEach(choice ->
+        choice.messageOrThrow().content().ifPresent(System.out::println));
 ```
 
 Use the cross-region inference-profile identifier configured for your AWS account and region.

@@ -13,6 +13,7 @@ import com.openai.core.JsonValue
 import com.openai.core.Params
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.http.Headers
 import com.openai.core.http.QueryParams
 import com.openai.core.toImmutable
@@ -44,13 +45,11 @@ private constructor(
 
     fun idempotencyKey(): Optional<String> = Optional.ofNullable(idempotencyKey)
 
-    /**
-     * The input events to submit to the session.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun events(): List<AgentSessionInputParam> = body.events()
+    /** @see Body.events */
+    fun events(): java.util.Optional<List<AgentSessionInputParam>> = body.events()
+
+    /** @see Body.eventsOrThrow */
+    fun eventsOrThrow(): List<AgentSessionInputParam> = body.eventsOrThrow()
 
     /**
      * Returns the raw JSON value of [events].
@@ -138,6 +137,38 @@ private constructor(
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
         fun addEvent(event: AgentSessionInputParam) = apply { body.addEvent(event) }
+
+        /**
+         * Alias for calling [addEvent] with
+         * `AgentSessionInputParam.ofAgentSessionInputSetOutcome(agentSessionInputSetOutcome)`.
+         */
+        fun addEvent(
+            agentSessionInputSetOutcome: AgentSessionInputParam.AgentSessionInputSetOutcome
+        ) = apply { body.addEvent(agentSessionInputSetOutcome) }
+
+        /**
+         * Alias for calling [addEvent] with the following:
+         * ```java
+         * AgentSessionInputParam.AgentSessionInputSetOutcome.builder()
+         *     .outcome(outcome)
+         *     .build()
+         * ```
+         */
+        fun addAgentSessionInputSetOutcomeEvent(
+            outcome: AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome
+        ) = apply { body.addAgentSessionInputSetOutcomeEvent(outcome) }
+
+        /** Alias for calling [addEvent] with `AgentSessionInputParam.ofClearOutcome()`. */
+        fun addEventClearOutcome() = apply { body.addEventClearOutcome() }
+
+        /**
+         * Alias for calling [addEvent] with
+         * `AgentSessionInputParam.ofAgentSessionInputMcpApprovalRequestResult(agentSessionInputMcpApprovalRequestResult)`.
+         */
+        fun addEvent(
+            agentSessionInputMcpApprovalRequestResult:
+                AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult
+        ) = apply { body.addEvent(agentSessionInputMcpApprovalRequestResult) }
 
         /**
          * Alias for calling [addEvent] with
@@ -355,12 +386,19 @@ private constructor(
         ) : this(events, mutableMapOf())
 
         /**
-         * The input events to submit to the session.
+         * The input events to submit to the session. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun events(): List<AgentSessionInputParam> = events.getRequired("events")
+        fun events(): java.util.Optional<List<AgentSessionInputParam>> =
+            events.getOptional("events")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun eventsOrThrow(): List<AgentSessionInputParam> = events.getRequired("events")
 
         /**
          * Returns the raw JSON value of [events].
@@ -376,10 +414,24 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "events" to this.events)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -433,6 +485,53 @@ private constructor(
                         checkKnown("events", it).add(event)
                     }
             }
+
+            /**
+             * Alias for calling [addEvent] with
+             * `AgentSessionInputParam.ofAgentSessionInputSetOutcome(agentSessionInputSetOutcome)`.
+             */
+            fun addEvent(
+                agentSessionInputSetOutcome: AgentSessionInputParam.AgentSessionInputSetOutcome
+            ) =
+                addEvent(
+                    AgentSessionInputParam.ofAgentSessionInputSetOutcome(
+                        agentSessionInputSetOutcome
+                    )
+                )
+
+            /**
+             * Alias for calling [addEvent] with the following:
+             * ```java
+             * AgentSessionInputParam.AgentSessionInputSetOutcome.builder()
+             *     .outcome(outcome)
+             *     .build()
+             * ```
+             */
+            fun addAgentSessionInputSetOutcomeEvent(
+                outcome: AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome
+            ) =
+                addEvent(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.builder()
+                        .outcome(outcome)
+                        .build()
+                )
+
+            /** Alias for calling [addEvent] with `AgentSessionInputParam.ofClearOutcome()`. */
+            fun addEventClearOutcome() = addEvent(AgentSessionInputParam.ofClearOutcome())
+
+            /**
+             * Alias for calling [addEvent] with
+             * `AgentSessionInputParam.ofAgentSessionInputMcpApprovalRequestResult(agentSessionInputMcpApprovalRequestResult)`.
+             */
+            fun addEvent(
+                agentSessionInputMcpApprovalRequestResult:
+                    AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult
+            ) =
+                addEvent(
+                    AgentSessionInputParam.ofAgentSessionInputMcpApprovalRequestResult(
+                        agentSessionInputMcpApprovalRequestResult
+                    )
+                )
 
             /**
              * Alias for calling [addEvent] with
@@ -546,7 +645,7 @@ private constructor(
                 return@apply
             }
 
-            events().forEach { it.validate() }
+            eventsOrThrow().forEach { it.validate() }
             validated = true
         }
 

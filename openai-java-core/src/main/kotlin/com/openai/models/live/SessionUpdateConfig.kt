@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -20,6 +19,7 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkKnown
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
@@ -45,26 +45,35 @@ private constructor(
         @JsonProperty("triggers")
         @ExcludeMissing
         triggers: JsonField<List<DecisionTrigger>> = JsonMissing.of(),
-    ) : this(delegation, triggers, mutableMapOf())
+    ) : this(delegation, triggers.map { it.toImmutable() }, mutableMapOf())
 
     /**
      * Delegation settings to update. The delegation type must match the current session; omitted
-     * settings retain their values.
+     * settings retain their values. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun delegation(): Optional<Delegation> = delegation.getOptional("delegation")
+    fun delegation(): java.util.Optional<Delegation> = delegation.getOptional("delegation")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun delegationOrThrow(): Delegation = delegation.getRequired("delegation")
 
     /**
      * At most one Decisions trigger per transcript event type. Triggers run independently of
      * delegation. On update, omit triggers to keep the current configuration, send a list to
-     * replace it, or send an empty list to disable triggers.
+     * replace it, or send an empty list to disable triggers. Returns empty if the JSON property is
+     * missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun triggers(): Optional<List<DecisionTrigger>> = triggers.getOptional("triggers")
+    fun triggers(): java.util.Optional<List<DecisionTrigger>> = triggers.getOptional("triggers")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun triggersOrThrow(): List<DecisionTrigger> = triggers.getRequired("triggers")
 
     /**
      * Returns the raw JSON value of [delegation].
@@ -89,10 +98,28 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "delegation" to this.delegation,
+            "triggers" to this.triggers,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -348,21 +375,12 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitClient(client: ClientDelegation) {
-                        client.validate()
-                    }
-
-                    override fun visitResponses(responses: Responses) {
-                        responses.validate()
-                    }
-
-                    override fun visitDecisions(decisions: Decisions) {
-                        decisions.validate()
-                    }
-                }
-            )
+            when {
+                client != null -> client.validate()
+                responses != null -> responses.validate()
+                decisions != null -> decisions.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Delegation")
+            }
             validated = true
         }
 
@@ -382,17 +400,12 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitClient(client: ClientDelegation) = client.validity()
-
-                    override fun visitResponses(responses: Responses) = responses.validity()
-
-                    override fun visitDecisions(decisions: Decisions) = decisions.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                client != null -> client.validity()
+                responses != null -> responses.validity()
+                decisions != null -> decisions.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -402,10 +415,13 @@ private constructor(
             return other is Delegation &&
                 client == other.client &&
                 responses == other.responses &&
-                decisions == other.decisions
+                decisions == other.decisions &&
+                (client != null || responses != null || decisions != null || _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(client, responses, decisions)
+        override fun hashCode(): Int =
+            if (client == null && responses == null && decisions == null) Objects.hash(_json)
+            else Objects.hash(client, responses, decisions)
 
         override fun toString(): String =
             when {
@@ -460,6 +476,8 @@ private constructor(
              * older version than the API, then the API may respond with new variants that the SDK
              * is unaware of.
              *
+             * Unhandled known JSON variants reach this method as JSON values.
+             *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
             fun unknown(json: JsonValue?): T {
@@ -475,17 +493,17 @@ private constructor(
 
                 when (type) {
                     "client" -> {
-                        return tryDeserialize(node, jacksonTypeRef<ClientDelegation>())?.let {
+                        return tryDeserialize(node, ClientDelegation::class.javaObjectType)?.let {
                             Delegation(client = it, _json = json)
                         } ?: Delegation(_json = json)
                     }
                     "responses" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Responses>())?.let {
+                        return tryDeserialize(node, Responses::class.javaObjectType)?.let {
                             Delegation(responses = it, _json = json)
                         } ?: Delegation(_json = json)
                     }
                     "decisions" -> {
-                        return tryDeserialize(node, jacksonTypeRef<Decisions>())?.let {
+                        return tryDeserialize(node, Decisions::class.javaObjectType)?.let {
                             Delegation(decisions = it, _json = json)
                         } ?: Delegation(_json = json)
                     }
@@ -520,6 +538,7 @@ private constructor(
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
             private val type: JsonValue,
+            private val acknowledgementDelayMs: JsonField<Long>,
             private val responses: JsonField<ResponsesDelegationUpdateConfig>,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
@@ -527,32 +546,84 @@ private constructor(
             @JsonCreator
             private constructor(
                 @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+                @JsonProperty("acknowledgement_delay_ms")
+                @ExcludeMissing
+                acknowledgementDelayMs: JsonField<Long> = JsonMissing.of(),
                 @JsonProperty("responses")
                 @ExcludeMissing
                 responses: JsonField<ResponsesDelegationUpdateConfig> = JsonMissing.of(),
-            ) : this(type, responses, mutableMapOf())
+            ) : this(type, acknowledgementDelayMs, responses, mutableMapOf())
 
             /**
-             * The delegation owner. Always `responses` for tasks handled by the Responses API.
+             * The delegation owner. Always `responses` for tasks handled by the Responses API. The
+             * schema requires this property. Returns empty if the JSON property is missing or null.
              *
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("responses")
-             * ```
-             *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("responses")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+            /**
+             * Milliseconds to wait before requesting an automatic spoken acknowledgement for a
+             * delegation. The model may still speak before this delay. Any commentary or thinking
+             * appended to the session cancels all pending acknowledgements, including those for
+             * other delegations. Defaults to 400 for Decisions sessions and 0 (request immediately)
+             * for other sessions. Omission in a session update preserves the current value. Updates
+             * apply to subsequent delegations. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun acknowledgementDelayMs(): java.util.Optional<Long> =
+                acknowledgementDelayMs.getOptional("acknowledgement_delay_ms")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun acknowledgementDelayMsOrThrow(): Long =
+                acknowledgementDelayMs.getRequired("acknowledgement_delay_ms")
 
             /**
              * Responses backend settings to update. Omitted settings keep their existing values.
+             * Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun responses(): Optional<ResponsesDelegationUpdateConfig> =
+            fun responses(): java.util.Optional<ResponsesDelegationUpdateConfig> =
                 responses.getOptional("responses")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun responsesOrThrow(): ResponsesDelegationUpdateConfig =
+                responses.getRequired("responses")
+
+            /**
+             * Returns the raw JSON value of [acknowledgementDelayMs].
+             *
+             * Unlike [acknowledgementDelayMs], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("acknowledgement_delay_ms")
+            @ExcludeMissing
+            fun _acknowledgementDelayMs(): JsonField<Long> = acknowledgementDelayMs
 
             /**
              * Returns the raw JSON value of [responses].
@@ -569,10 +640,29 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "type" to this.type,
+                    "acknowledgement_delay_ms" to this.acknowledgementDelayMs,
+                    "responses" to this.responses,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -586,12 +676,14 @@ private constructor(
             class Builder internal constructor() {
 
                 private var type: JsonValue = JsonValue.from("responses")
+                private var acknowledgementDelayMs: JsonField<Long> = JsonMissing.of()
                 private var responses: JsonField<ResponsesDelegationUpdateConfig> = JsonMissing.of()
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
                 internal fun from(responses: Responses) = apply {
                     type = responses.type
+                    acknowledgementDelayMs = responses.acknowledgementDelayMs
                     this.responses = responses.responses
                     additionalProperties = responses.additionalProperties.toMutableMap()
                 }
@@ -609,6 +701,28 @@ private constructor(
                  * supported value.
                  */
                 fun type(type: JsonValue) = apply { this.type = type }
+
+                /**
+                 * Milliseconds to wait before requesting an automatic spoken acknowledgement for a
+                 * delegation. The model may still speak before this delay. Any commentary or
+                 * thinking appended to the session cancels all pending acknowledgements, including
+                 * those for other delegations. Defaults to 400 for Decisions sessions and 0
+                 * (request immediately) for other sessions. Omission in a session update preserves
+                 * the current value. Updates apply to subsequent delegations.
+                 */
+                fun acknowledgementDelayMs(acknowledgementDelayMs: Long) =
+                    acknowledgementDelayMs(JsonField.of(acknowledgementDelayMs))
+
+                /**
+                 * Sets [Builder.acknowledgementDelayMs] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.acknowledgementDelayMs] with a well-typed [Long]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun acknowledgementDelayMs(acknowledgementDelayMs: JsonField<Long>) = apply {
+                    this.acknowledgementDelayMs = acknowledgementDelayMs
+                }
 
                 /**
                  * Responses backend settings to update. Omitted settings keep their existing
@@ -656,7 +770,12 @@ private constructor(
                  * Further updates to this [Builder] will not mutate the returned instance.
                  */
                 fun build(): Responses =
-                    Responses(type, responses, additionalProperties.toMutableMap())
+                    Responses(
+                        type,
+                        acknowledgementDelayMs,
+                        responses,
+                        additionalProperties.toMutableMap(),
+                    )
             }
 
             private var validated: Boolean = false
@@ -676,11 +795,8 @@ private constructor(
                     return@apply
                 }
 
-                _type().let {
-                    if (it != JsonValue.from("responses")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
+                typeOrThrow()
+                acknowledgementDelayMs()
                 responses().ifPresent { it.validate() }
                 validated = true
             }
@@ -702,6 +818,7 @@ private constructor(
             @JvmSynthetic
             internal fun validity(): Int =
                 type.let { if (it == JsonValue.from("responses")) 1 else 0 } +
+                    (if (acknowledgementDelayMs.asKnown().isPresent) 1 else 0) +
                     (responses.asKnown().getOrNull()?.validity() ?: 0)
 
             override fun equals(other: Any?): Boolean {
@@ -711,24 +828,26 @@ private constructor(
 
                 return other is Responses &&
                     type == other.type &&
+                    acknowledgementDelayMs == other.acknowledgementDelayMs &&
                     responses == other.responses &&
                     additionalProperties == other.additionalProperties
             }
 
             private val hashCode: Int by lazy {
-                Objects.hash(type, responses, additionalProperties)
+                Objects.hash(type, acknowledgementDelayMs, responses, additionalProperties)
             }
 
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Responses{type=$type, responses=$responses, additionalProperties=$additionalProperties}"
+                "Responses{type=$type, acknowledgementDelayMs=$acknowledgementDelayMs, responses=$responses, additionalProperties=$additionalProperties}"
         }
 
         class Decisions
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
             private val type: JsonValue,
+            private val acknowledgementDelayMs: JsonField<Long>,
             private val decisions: JsonField<DecisionsDelegationUpdateConfig>,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
@@ -736,28 +855,83 @@ private constructor(
             @JsonCreator
             private constructor(
                 @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+                @JsonProperty("acknowledgement_delay_ms")
+                @ExcludeMissing
+                acknowledgementDelayMs: JsonField<Long> = JsonMissing.of(),
                 @JsonProperty("decisions")
                 @ExcludeMissing
                 decisions: JsonField<DecisionsDelegationUpdateConfig> = JsonMissing.of(),
-            ) : this(type, decisions, mutableMapOf())
+            ) : this(type, acknowledgementDelayMs, decisions, mutableMapOf())
 
             /**
-             * Expected to always return the following:
-             * ```java
-             * JsonValue.from("decisions")
-             * ```
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
              *
-             * However, this method can be useful for debugging and logging (e.g. if the server
-             * responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+            fun type(): java.util.Optional<JsonValue> {
+                val raw = type
+                return when {
+                    raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                    !(raw == JsonValue.from("decisions")) ->
+                        throw OpenAIInvalidDataException("`type` is invalid")
+                    else -> java.util.Optional.of(raw)
+                }
+            }
 
             /**
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun decisions(): Optional<DecisionsDelegationUpdateConfig> =
+            fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+            /**
+             * Milliseconds to wait before requesting an automatic spoken acknowledgement for a
+             * delegation. The model may still speak before this delay. Any commentary or thinking
+             * appended to the session cancels all pending acknowledgements, including those for
+             * other delegations. Defaults to 400 for Decisions sessions and 0 (request immediately)
+             * for other sessions. Omission in a session update preserves the current value. Updates
+             * apply to subsequent delegations. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun acknowledgementDelayMs(): java.util.Optional<Long> =
+                acknowledgementDelayMs.getOptional("acknowledgement_delay_ms")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun acknowledgementDelayMsOrThrow(): Long =
+                acknowledgementDelayMs.getRequired("acknowledgement_delay_ms")
+
+            /**
+             * Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun decisions(): java.util.Optional<DecisionsDelegationUpdateConfig> =
                 decisions.getOptional("decisions")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun decisionsOrThrow(): DecisionsDelegationUpdateConfig =
+                decisions.getRequired("decisions")
+
+            /**
+             * Returns the raw JSON value of [acknowledgementDelayMs].
+             *
+             * Unlike [acknowledgementDelayMs], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("acknowledgement_delay_ms")
+            @ExcludeMissing
+            fun _acknowledgementDelayMs(): JsonField<Long> = acknowledgementDelayMs
 
             /**
              * Returns the raw JSON value of [decisions].
@@ -774,10 +948,29 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "type" to this.type,
+                    "acknowledgement_delay_ms" to this.acknowledgementDelayMs,
+                    "decisions" to this.decisions,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -791,12 +984,14 @@ private constructor(
             class Builder internal constructor() {
 
                 private var type: JsonValue = JsonValue.from("decisions")
+                private var acknowledgementDelayMs: JsonField<Long> = JsonMissing.of()
                 private var decisions: JsonField<DecisionsDelegationUpdateConfig> = JsonMissing.of()
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
                 internal fun from(decisions: Decisions) = apply {
                     type = decisions.type
+                    acknowledgementDelayMs = decisions.acknowledgementDelayMs
                     this.decisions = decisions.decisions
                     additionalProperties = decisions.additionalProperties.toMutableMap()
                 }
@@ -814,6 +1009,28 @@ private constructor(
                  * supported value.
                  */
                 fun type(type: JsonValue) = apply { this.type = type }
+
+                /**
+                 * Milliseconds to wait before requesting an automatic spoken acknowledgement for a
+                 * delegation. The model may still speak before this delay. Any commentary or
+                 * thinking appended to the session cancels all pending acknowledgements, including
+                 * those for other delegations. Defaults to 400 for Decisions sessions and 0
+                 * (request immediately) for other sessions. Omission in a session update preserves
+                 * the current value. Updates apply to subsequent delegations.
+                 */
+                fun acknowledgementDelayMs(acknowledgementDelayMs: Long) =
+                    acknowledgementDelayMs(JsonField.of(acknowledgementDelayMs))
+
+                /**
+                 * Sets [Builder.acknowledgementDelayMs] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.acknowledgementDelayMs] with a well-typed [Long]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun acknowledgementDelayMs(acknowledgementDelayMs: JsonField<Long>) = apply {
+                    this.acknowledgementDelayMs = acknowledgementDelayMs
+                }
 
                 fun decisions(decisions: DecisionsDelegationUpdateConfig) =
                     decisions(JsonField.of(decisions))
@@ -857,7 +1074,12 @@ private constructor(
                  * Further updates to this [Builder] will not mutate the returned instance.
                  */
                 fun build(): Decisions =
-                    Decisions(type, decisions, additionalProperties.toMutableMap())
+                    Decisions(
+                        type,
+                        acknowledgementDelayMs,
+                        decisions,
+                        additionalProperties.toMutableMap(),
+                    )
             }
 
             private var validated: Boolean = false
@@ -877,11 +1099,8 @@ private constructor(
                     return@apply
                 }
 
-                _type().let {
-                    if (it != JsonValue.from("decisions")) {
-                        throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                    }
-                }
+                typeOrThrow()
+                acknowledgementDelayMs()
                 decisions().ifPresent { it.validate() }
                 validated = true
             }
@@ -903,6 +1122,7 @@ private constructor(
             @JvmSynthetic
             internal fun validity(): Int =
                 type.let { if (it == JsonValue.from("decisions")) 1 else 0 } +
+                    (if (acknowledgementDelayMs.asKnown().isPresent) 1 else 0) +
                     (decisions.asKnown().getOrNull()?.validity() ?: 0)
 
             override fun equals(other: Any?): Boolean {
@@ -912,18 +1132,19 @@ private constructor(
 
                 return other is Decisions &&
                     type == other.type &&
+                    acknowledgementDelayMs == other.acknowledgementDelayMs &&
                     decisions == other.decisions &&
                     additionalProperties == other.additionalProperties
             }
 
             private val hashCode: Int by lazy {
-                Objects.hash(type, decisions, additionalProperties)
+                Objects.hash(type, acknowledgementDelayMs, decisions, additionalProperties)
             }
 
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Decisions{type=$type, decisions=$decisions, additionalProperties=$additionalProperties}"
+                "Decisions{type=$type, acknowledgementDelayMs=$acknowledgementDelayMs, decisions=$decisions, additionalProperties=$additionalProperties}"
         }
     }
 

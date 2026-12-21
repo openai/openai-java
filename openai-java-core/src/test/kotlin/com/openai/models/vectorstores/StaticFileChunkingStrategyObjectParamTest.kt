@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class StaticFileChunkingStrategyObjectParamTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val staticFileChunkingStrategyObjectParam =
             StaticFileChunkingStrategyObjectParam.builder()
                 .static_(
@@ -22,26 +22,14 @@ internal class StaticFileChunkingStrategyObjectParamTest {
                 .build()
 
         assertThat(staticFileChunkingStrategyObjectParam.static_())
-            .isEqualTo(
+            .contains(
                 StaticFileChunkingStrategy.builder()
                     .chunkOverlapTokens(0L)
                     .maxChunkSizeTokens(100L)
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val staticFileChunkingStrategyObjectParam =
-            StaticFileChunkingStrategyObjectParam.builder()
-                .static_(
-                    StaticFileChunkingStrategy.builder()
-                        .chunkOverlapTokens(0L)
-                        .maxChunkSizeTokens(100L)
-                        .build()
-                )
-                .build()
 
         val roundtrippedStaticFileChunkingStrategyObjectParam =
             jsonMapper.readValue(

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class OrganizationSpendAlertTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val organizationSpendAlert =
             OrganizationSpendAlert.builder()
                 .id("id")
@@ -25,36 +25,20 @@ internal class OrganizationSpendAlertTest {
                 .thresholdAmount(0L)
                 .build()
 
-        assertThat(organizationSpendAlert.id()).isEqualTo("id")
-        assertThat(organizationSpendAlert.currency()).isEqualTo(OrganizationSpendAlert.Currency.USD)
+        assertThat(organizationSpendAlert.id()).contains("id")
+        assertThat(organizationSpendAlert.currency()).contains(OrganizationSpendAlert.Currency.USD)
         assertThat(organizationSpendAlert.interval())
-            .isEqualTo(OrganizationSpendAlert.Interval.MONTH)
+            .contains(OrganizationSpendAlert.Interval.MONTH)
         assertThat(organizationSpendAlert.notificationChannel())
-            .isEqualTo(
+            .contains(
                 OrganizationSpendAlert.NotificationChannel.builder()
                     .addRecipient("string")
                     .subjectPrefix("subject_prefix")
                     .build()
             )
-        assertThat(organizationSpendAlert.thresholdAmount()).isEqualTo(0L)
-    }
+        assertThat(organizationSpendAlert.thresholdAmount()).contains(0L)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val organizationSpendAlert =
-            OrganizationSpendAlert.builder()
-                .id("id")
-                .currency(OrganizationSpendAlert.Currency.USD)
-                .interval(OrganizationSpendAlert.Interval.MONTH)
-                .notificationChannel(
-                    OrganizationSpendAlert.NotificationChannel.builder()
-                        .addRecipient("string")
-                        .subjectPrefix("subject_prefix")
-                        .build()
-                )
-                .thresholdAmount(0L)
-                .build()
 
         val roundtrippedOrganizationSpendAlert =
             jsonMapper.readValue(

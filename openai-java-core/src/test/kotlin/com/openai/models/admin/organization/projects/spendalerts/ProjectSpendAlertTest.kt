@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ProjectSpendAlertTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val projectSpendAlert =
             ProjectSpendAlert.builder()
                 .id("id")
@@ -25,35 +25,19 @@ internal class ProjectSpendAlertTest {
                 .thresholdAmount(0L)
                 .build()
 
-        assertThat(projectSpendAlert.id()).isEqualTo("id")
-        assertThat(projectSpendAlert.currency()).isEqualTo(ProjectSpendAlert.Currency.USD)
-        assertThat(projectSpendAlert.interval()).isEqualTo(ProjectSpendAlert.Interval.MONTH)
+        assertThat(projectSpendAlert.id()).contains("id")
+        assertThat(projectSpendAlert.currency()).contains(ProjectSpendAlert.Currency.USD)
+        assertThat(projectSpendAlert.interval()).contains(ProjectSpendAlert.Interval.MONTH)
         assertThat(projectSpendAlert.notificationChannel())
-            .isEqualTo(
+            .contains(
                 ProjectSpendAlert.NotificationChannel.builder()
                     .addRecipient("string")
                     .subjectPrefix("subject_prefix")
                     .build()
             )
-        assertThat(projectSpendAlert.thresholdAmount()).isEqualTo(0L)
-    }
+        assertThat(projectSpendAlert.thresholdAmount()).contains(0L)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val projectSpendAlert =
-            ProjectSpendAlert.builder()
-                .id("id")
-                .currency(ProjectSpendAlert.Currency.USD)
-                .interval(ProjectSpendAlert.Interval.MONTH)
-                .notificationChannel(
-                    ProjectSpendAlert.NotificationChannel.builder()
-                        .addRecipient("string")
-                        .subjectPrefix("subject_prefix")
-                        .build()
-                )
-                .thresholdAmount(0L)
-                .build()
 
         val roundtrippedProjectSpendAlert =
             jsonMapper.readValue(

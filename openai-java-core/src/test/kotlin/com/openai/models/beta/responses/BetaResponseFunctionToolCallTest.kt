@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseFunctionToolCallTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseFunctionToolCall =
             BetaResponseFunctionToolCall.builder()
                 .arguments("arguments")
@@ -24,9 +24,9 @@ internal class BetaResponseFunctionToolCallTest {
                 .status(BetaResponseFunctionToolCall.Status.IN_PROGRESS)
                 .build()
 
-        assertThat(betaResponseFunctionToolCall.arguments()).isEqualTo("arguments")
-        assertThat(betaResponseFunctionToolCall.callId()).isEqualTo("call_id")
-        assertThat(betaResponseFunctionToolCall.name()).isEqualTo("name")
+        assertThat(betaResponseFunctionToolCall.arguments()).contains("arguments")
+        assertThat(betaResponseFunctionToolCall.callId()).contains("call_id")
+        assertThat(betaResponseFunctionToolCall.name()).contains("name")
         assertThat(betaResponseFunctionToolCall.id()).contains("id")
         assertThat(betaResponseFunctionToolCall.agent())
             .contains(BetaResponseFunctionToolCall.Agent.builder().agentName("agent_name").build())
@@ -36,23 +36,8 @@ internal class BetaResponseFunctionToolCallTest {
         assertThat(betaResponseFunctionToolCall.namespace()).contains("namespace")
         assertThat(betaResponseFunctionToolCall.status())
             .contains(BetaResponseFunctionToolCall.Status.IN_PROGRESS)
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseFunctionToolCall =
-            BetaResponseFunctionToolCall.builder()
-                .arguments("arguments")
-                .callId("call_id")
-                .name("name")
-                .id("id")
-                .agent(BetaResponseFunctionToolCall.Agent.builder().agentName("agent_name").build())
-                .async(true)
-                .callerDirect()
-                .namespace("namespace")
-                .status(BetaResponseFunctionToolCall.Status.IN_PROGRESS)
-                .build()
 
         val roundtrippedBetaResponseFunctionToolCall =
             jsonMapper.readValue(

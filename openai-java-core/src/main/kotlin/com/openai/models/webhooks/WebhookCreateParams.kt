@@ -14,6 +14,7 @@ import com.openai.core.JsonValue
 import com.openai.core.Params
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.http.Headers
 import com.openai.core.http.QueryParams
 import com.openai.core.toImmutable
@@ -30,29 +31,23 @@ private constructor(
     private val additionalQueryParams: QueryParams,
 ) : Params {
 
-    /**
-     * The event types that trigger deliveries to this endpoint.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun eventTypes(): List<EventType> = body.eventTypes()
+    /** @see Body.eventTypes */
+    fun eventTypes(): java.util.Optional<List<EventType>> = body.eventTypes()
 
-    /**
-     * A human-readable name for the webhook endpoint.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun name(): String = body.name()
+    /** @see Body.eventTypesOrThrow */
+    fun eventTypesOrThrow(): List<EventType> = body.eventTypesOrThrow()
 
-    /**
-     * The HTTPS URL that receives webhook deliveries.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun url(): String = body.url()
+    /** @see Body.name */
+    fun name(): java.util.Optional<String> = body.name()
+
+    /** @see Body.nameOrThrow */
+    fun nameOrThrow(): String = body.nameOrThrow()
+
+    /** @see Body.url */
+    fun url(): java.util.Optional<String> = body.url()
+
+    /** @see Body.urlOrThrow */
+    fun urlOrThrow(): String = body.urlOrThrow()
 
     /**
      * Returns the raw JSON value of [eventTypes].
@@ -332,28 +327,47 @@ private constructor(
         ) : this(eventTypes, name, url, mutableMapOf())
 
         /**
-         * The event types that trigger deliveries to this endpoint.
+         * The event types that trigger deliveries to this endpoint. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun eventTypes(): List<EventType> = eventTypes.getRequired("event_types")
+        fun eventTypes(): java.util.Optional<List<EventType>> =
+            eventTypes.getOptional("event_types")
 
         /**
-         * A human-readable name for the webhook endpoint.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun name(): String = name.getRequired("name")
+        fun eventTypesOrThrow(): List<EventType> = eventTypes.getRequired("event_types")
 
         /**
-         * The HTTPS URL that receives webhook deliveries.
+         * A human-readable name for the webhook endpoint. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun url(): String = url.getRequired("url")
+        fun name(): java.util.Optional<String> = name.getOptional("name")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun nameOrThrow(): String = name.getRequired("name")
+
+        /**
+         * The HTTPS URL that receives webhook deliveries. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun url(): java.util.Optional<String> = url.getOptional("url")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun urlOrThrow(): String = url.getRequired("url")
 
         /**
          * Returns the raw JSON value of [eventTypes].
@@ -383,10 +397,29 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "event_types" to this.eventTypes,
+                "name" to this.name,
+                "url" to this.url,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -528,9 +561,9 @@ private constructor(
                 return@apply
             }
 
-            eventTypes().forEach { it.validate() }
-            name()
-            url()
+            eventTypesOrThrow().forEach { it.validate() }
+            nameOrThrow()
+            urlOrThrow()
             validated = true
         }
 
@@ -589,6 +622,10 @@ private constructor(
         @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
 
         companion object {
+
+            @JvmField val HEALTH_ALERT_TRIGGERED = of("health.alert.triggered")
+
+            @JvmField val HEALTH_ALERT_RESOLVED = of("health.alert.resolved")
 
             @JvmField val BATCH_COMPLETED = of("batch.completed")
 
@@ -649,6 +686,8 @@ private constructor(
 
         /** An enum containing [EventType]'s known values. */
         enum class Known {
+            HEALTH_ALERT_TRIGGERED,
+            HEALTH_ALERT_RESOLVED,
             BATCH_COMPLETED,
             BATCH_FAILED,
             BATCH_EXPIRED,
@@ -688,6 +727,8 @@ private constructor(
          * - It was constructed with an arbitrary value using the [of] method.
          */
         enum class Value {
+            HEALTH_ALERT_TRIGGERED,
+            HEALTH_ALERT_RESOLVED,
             BATCH_COMPLETED,
             BATCH_FAILED,
             BATCH_EXPIRED,
@@ -730,6 +771,8 @@ private constructor(
          */
         fun value(): Value =
             when (this) {
+                HEALTH_ALERT_TRIGGERED -> Value.HEALTH_ALERT_TRIGGERED
+                HEALTH_ALERT_RESOLVED -> Value.HEALTH_ALERT_RESOLVED
                 BATCH_COMPLETED -> Value.BATCH_COMPLETED
                 BATCH_FAILED -> Value.BATCH_FAILED
                 BATCH_EXPIRED -> Value.BATCH_EXPIRED
@@ -771,6 +814,8 @@ private constructor(
          */
         fun known(): Known =
             when (this) {
+                HEALTH_ALERT_TRIGGERED -> Known.HEALTH_ALERT_TRIGGERED
+                HEALTH_ALERT_RESOLVED -> Known.HEALTH_ALERT_RESOLVED
                 BATCH_COMPLETED -> Known.BATCH_COMPLETED
                 BATCH_FAILED -> Known.BATCH_FAILED
                 BATCH_EXPIRED -> Known.BATCH_EXPIRED

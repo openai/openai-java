@@ -6,7 +6,9 @@ import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import com.openai.errors.OpenAIInvalidDataException
+import com.openai.models.PromptCacheBreakpointTtl
 import com.openai.models.ReasoningEffort
+import com.openai.models.ResponseFormatText
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -92,7 +94,9 @@ internal class ResponseInputItemTest {
                     ResponseInputText.builder()
                         .text("text")
                         .promptCacheBreakpoint(
-                            ResponseInputText.PromptCacheBreakpoint.builder().build()
+                            ResponseInputText.PromptCacheBreakpoint.builder()
+                                .ttl(PromptCacheBreakpointTtl._30M)
+                                .build()
                         )
                         .build()
                 )
@@ -148,7 +152,9 @@ internal class ResponseInputItemTest {
                         ResponseInputText.builder()
                             .text("text")
                             .promptCacheBreakpoint(
-                                ResponseInputText.PromptCacheBreakpoint.builder().build()
+                                ResponseInputText.PromptCacheBreakpoint.builder()
+                                    .ttl(PromptCacheBreakpointTtl._30M)
+                                    .build()
                             )
                             .build()
                     )
@@ -592,6 +598,7 @@ internal class ResponseInputItemTest {
         val webSearchCall =
             ResponseFunctionWebSearch.builder()
                 .id("id")
+                .status(ResponseFunctionWebSearch.Status.IN_PROGRESS)
                 .action(
                     ResponseFunctionWebSearch.Action.Search.builder()
                         .addQuery("string")
@@ -603,7 +610,13 @@ internal class ResponseInputItemTest {
                         )
                         .build()
                 )
-                .status(ResponseFunctionWebSearch.Status.IN_PROGRESS)
+                .addResult(
+                    ResponseFunctionWebSearch.Result.TextResult.builder()
+                        .snippet("snippet")
+                        .title("title")
+                        .url("https://example.com")
+                        .build()
+                )
                 .build()
 
         val responseInputItem = ResponseInputItem.ofWebSearchCall(webSearchCall)
@@ -650,6 +663,7 @@ internal class ResponseInputItemTest {
             ResponseInputItem.ofWebSearchCall(
                 ResponseFunctionWebSearch.builder()
                     .id("id")
+                    .status(ResponseFunctionWebSearch.Status.IN_PROGRESS)
                     .action(
                         ResponseFunctionWebSearch.Action.Search.builder()
                             .addQuery("string")
@@ -661,7 +675,13 @@ internal class ResponseInputItemTest {
                             )
                             .build()
                     )
-                    .status(ResponseFunctionWebSearch.Status.IN_PROGRESS)
+                    .addResult(
+                        ResponseFunctionWebSearch.Result.TextResult.builder()
+                            .snippet("snippet")
+                            .title("title")
+                            .url("https://example.com")
+                            .build()
+                    )
                     .build()
             )
 
@@ -1117,6 +1137,54 @@ internal class ResponseInputItemTest {
                 .reasoning(
                     ResponseConfigurationUpdateItemParam.Reasoning.builder()
                         .effort(ReasoningEffort.NONE)
+                        .experimental(
+                            ResponseConfigurationUpdateItemParam.Reasoning.Experimental.builder()
+                                .persistent(
+                                    ResponseConfigurationUpdateItemParam.Reasoning.Experimental
+                                        .Persistent
+                                        .builder()
+                                        .deadline(
+                                            ResponseConfigurationUpdateItemParam.Reasoning
+                                                .Experimental
+                                                .Persistent
+                                                .Deadline
+                                                ._24H
+                                        )
+                                        .build()
+                                )
+                                .build()
+                        )
+                        .build()
+                )
+                .text(
+                    ResponseConfigurationUpdateItemParam.Text.builder()
+                        .format(ResponseFormatText.builder().build())
+                        .build()
+                )
+                .tools(
+                    ReplaceToolUpdate.builder()
+                        .addReplace(
+                            ToolDefinitionEntry.builder()
+                                .definition(
+                                    ToolDefinition.Function.builder()
+                                        .name("name")
+                                        .addAllowedCaller(
+                                            ToolDefinition.Function.AllowedCaller.DIRECT
+                                        )
+                                        .async(true)
+                                        .deferLoading(true)
+                                        .description("description")
+                                        .outputSchema(
+                                            ToolDefinition.Function.OutputSchema.builder()
+                                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                                .build()
+                                        )
+                                        .parameters(JsonValue.from(mapOf<String, Any>()))
+                                        .strict(true)
+                                        .build()
+                                )
+                                .build()
+                        )
                         .build()
                 )
                 .build()
@@ -1168,6 +1236,58 @@ internal class ResponseInputItemTest {
                     .reasoning(
                         ResponseConfigurationUpdateItemParam.Reasoning.builder()
                             .effort(ReasoningEffort.NONE)
+                            .experimental(
+                                ResponseConfigurationUpdateItemParam.Reasoning.Experimental
+                                    .builder()
+                                    .persistent(
+                                        ResponseConfigurationUpdateItemParam.Reasoning.Experimental
+                                            .Persistent
+                                            .builder()
+                                            .deadline(
+                                                ResponseConfigurationUpdateItemParam.Reasoning
+                                                    .Experimental
+                                                    .Persistent
+                                                    .Deadline
+                                                    ._24H
+                                            )
+                                            .build()
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .text(
+                        ResponseConfigurationUpdateItemParam.Text.builder()
+                            .format(ResponseFormatText.builder().build())
+                            .build()
+                    )
+                    .tools(
+                        ReplaceToolUpdate.builder()
+                            .addReplace(
+                                ToolDefinitionEntry.builder()
+                                    .definition(
+                                        ToolDefinition.Function.builder()
+                                            .name("name")
+                                            .addAllowedCaller(
+                                                ToolDefinition.Function.AllowedCaller.DIRECT
+                                            )
+                                            .async(true)
+                                            .deferLoading(true)
+                                            .description("description")
+                                            .outputSchema(
+                                                ToolDefinition.Function.OutputSchema.builder()
+                                                    .putAdditionalProperty(
+                                                        "foo",
+                                                        JsonValue.from("bar"),
+                                                    )
+                                                    .build()
+                                            )
+                                            .parameters(JsonValue.from(mapOf<String, Any>()))
+                                            .strict(true)
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .build()
                     )
                     .build()
@@ -1349,6 +1469,15 @@ internal class ResponseInputItemTest {
                 .quality(ResponseInputItem.ImageGenerationCall.Quality.LOW)
                 .revisedPrompt("revised_prompt")
                 .size(ResponseInputItem.ImageGenerationCall.Size._1024X1024)
+                .svgUsage(
+                    ResponseInputItem.ImageGenerationCall.SvgUsage.builder()
+                        .inputTokens(0L)
+                        .model("model")
+                        .outputTokens(0L)
+                        .reasoningTokens(0L)
+                        .totalTokens(0L)
+                        .build()
+                )
                 .build()
 
         val responseInputItem = ResponseInputItem.ofImageGenerationCall(imageGenerationCall)
@@ -1423,6 +1552,15 @@ internal class ResponseInputItemTest {
                     .quality(ResponseInputItem.ImageGenerationCall.Quality.LOW)
                     .revisedPrompt("revised_prompt")
                     .size(ResponseInputItem.ImageGenerationCall.Size._1024X1024)
+                    .svgUsage(
+                        ResponseInputItem.ImageGenerationCall.SvgUsage.builder()
+                            .inputTokens(0L)
+                            .model("model")
+                            .outputTokens(0L)
+                            .reasoningTokens(0L)
+                            .totalTokens(0L)
+                            .build()
+                    )
                     .build()
             )
 
@@ -2459,7 +2597,9 @@ internal class ResponseInputItemTest {
 
     @Test
     fun ofCompactionTrigger() {
-        val responseInputItem = ResponseInputItem.ofCompactionTrigger()
+        val compactionTrigger = ResponseInputItem.CompactionTrigger.builder().id("msg_123").build()
+
+        val responseInputItem = ResponseInputItem.ofCompactionTrigger(compactionTrigger)
 
         assertThat(responseInputItem.easyInputMessage()).isEmpty
         assertThat(responseInputItem.message()).isEmpty
@@ -2490,8 +2630,7 @@ internal class ResponseInputItemTest {
         assertThat(responseInputItem.mcpCall()).isEmpty
         assertThat(responseInputItem.customToolCallOutput()).isEmpty
         assertThat(responseInputItem.customToolCall()).isEmpty
-        assertThat(responseInputItem.compactionTrigger())
-            .contains(JsonValue.from(mapOf("type" to "compaction_trigger")))
+        assertThat(responseInputItem.compactionTrigger()).contains(compactionTrigger)
         assertThat(responseInputItem.itemReference()).isEmpty
         assertThat(responseInputItem.program()).isEmpty
         assertThat(responseInputItem.programOutput()).isEmpty
@@ -2500,7 +2639,10 @@ internal class ResponseInputItemTest {
     @Test
     fun ofCompactionTriggerRoundtrip() {
         val jsonMapper = jsonMapper()
-        val responseInputItem = ResponseInputItem.ofCompactionTrigger()
+        val responseInputItem =
+            ResponseInputItem.ofCompactionTrigger(
+                ResponseInputItem.CompactionTrigger.builder().id("msg_123").build()
+            )
 
         val roundtrippedResponseInputItem =
             jsonMapper.readValue(

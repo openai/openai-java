@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -20,6 +19,7 @@ import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -116,21 +116,12 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitAudioPcm(audioPcm: AudioPcm) {
-                    audioPcm.validate()
-                }
-
-                override fun visitAudioPcmu(audioPcmu: AudioPcmu) {
-                    audioPcmu.validate()
-                }
-
-                override fun visitAudioPcma(audioPcma: AudioPcma) {
-                    audioPcma.validate()
-                }
-            }
-        )
+        when {
+            audioPcm != null -> audioPcm.validate()
+            audioPcmu != null -> audioPcmu.validate()
+            audioPcma != null -> audioPcma.validate()
+            else -> throw OpenAIInvalidDataException("Unknown RealtimeAudioFormats")
+        }
         validated = true
     }
 
@@ -149,17 +140,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitAudioPcm(audioPcm: AudioPcm) = audioPcm.validity()
-
-                override fun visitAudioPcmu(audioPcmu: AudioPcmu) = audioPcmu.validity()
-
-                override fun visitAudioPcma(audioPcma: AudioPcma) = audioPcma.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            audioPcm != null -> audioPcm.validity()
+            audioPcmu != null -> audioPcmu.validity()
+            audioPcma != null -> audioPcma.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -169,10 +155,13 @@ private constructor(
         return other is RealtimeAudioFormats &&
             audioPcm == other.audioPcm &&
             audioPcmu == other.audioPcmu &&
-            audioPcma == other.audioPcma
+            audioPcma == other.audioPcma &&
+            (audioPcm != null || audioPcmu != null || audioPcma != null || _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(audioPcm, audioPcmu, audioPcma)
+    override fun hashCode(): Int =
+        if (audioPcm == null && audioPcmu == null && audioPcma == null) Objects.hash(_json)
+        else Objects.hash(audioPcm, audioPcmu, audioPcma)
 
     override fun toString(): String =
         when {
@@ -204,13 +193,13 @@ private constructor(
     interface Visitor<out T> {
 
         /** The PCM audio format. Only a 24kHz sample rate is supported. */
-        fun visitAudioPcm(audioPcm: AudioPcm): T
+        fun visitAudioPcm(audioPcm: AudioPcm): T = unknown(JsonValue.from(audioPcm))
 
         /** The G.711 μ-law format. */
-        fun visitAudioPcmu(audioPcmu: AudioPcmu): T
+        fun visitAudioPcmu(audioPcmu: AudioPcmu): T = unknown(JsonValue.from(audioPcmu))
 
         /** The G.711 A-law format. */
-        fun visitAudioPcma(audioPcma: AudioPcma): T
+        fun visitAudioPcma(audioPcma: AudioPcma): T = unknown(JsonValue.from(audioPcma))
 
         /**
          * Maps an unknown variant of [RealtimeAudioFormats] to a value of type [T].
@@ -219,6 +208,8 @@ private constructor(
          * deserialized from data that doesn't match any known variant. For example, if the SDK is
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -236,17 +227,17 @@ private constructor(
 
             when (type) {
                 "audio/pcm" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AudioPcm>())?.let {
+                    return tryDeserialize(node, AudioPcm::class.javaObjectType)?.let {
                         RealtimeAudioFormats(audioPcm = it, _json = json)
                     } ?: RealtimeAudioFormats(_json = json)
                 }
                 "audio/pcmu" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AudioPcmu>())?.let {
+                    return tryDeserialize(node, AudioPcmu::class.javaObjectType)?.let {
                         RealtimeAudioFormats(audioPcmu = it, _json = json)
                     } ?: RealtimeAudioFormats(_json = json)
                 }
                 "audio/pcma" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AudioPcma>())?.let {
+                    return tryDeserialize(node, AudioPcma::class.javaObjectType)?.let {
                         RealtimeAudioFormats(audioPcma = it, _json = json)
                     } ?: RealtimeAudioFormats(_json = json)
                 }
@@ -289,20 +280,32 @@ private constructor(
         ) : this(rate, type, mutableMapOf())
 
         /**
-         * The sample rate of the audio. Always `24000`.
+         * The sample rate of the audio. Always `24000`. Returns empty if the JSON property is
+         * missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun rate(): Optional<Rate> = rate.getOptional("rate")
+        fun rate(): java.util.Optional<Rate> = rate.getOptional("rate")
 
         /**
-         * The audio format. Always `audio/pcm`.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun type(): Optional<Type> = type.getOptional("type")
+        fun rateOrThrow(): Rate = rate.getRequired("rate")
+
+        /**
+         * The audio format. Always `audio/pcm`. Returns empty if the JSON property is missing or
+         * null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<Type> = type.getOptional("type")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): Type = type.getRequired("type")
 
         /**
          * Returns the raw JSON value of [rate].
@@ -323,10 +326,24 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "rate" to this.rate, "type" to this.type)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -735,12 +752,18 @@ private constructor(
         ) : this(type, mutableMapOf())
 
         /**
-         * The audio format. Always `audio/pcmu`.
+         * The audio format. Always `audio/pcmu`. Returns empty if the JSON property is missing or
+         * null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun type(): Optional<Type> = type.getOptional("type")
+        fun type(): java.util.Optional<Type> = type.getOptional("type")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): Type = type.getRequired("type")
 
         /**
          * Returns the raw JSON value of [type].
@@ -754,10 +777,24 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "type" to this.type)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -1018,12 +1055,18 @@ private constructor(
         ) : this(type, mutableMapOf())
 
         /**
-         * The audio format. Always `audio/pcma`.
+         * The audio format. Always `audio/pcma`. Returns empty if the JSON property is missing or
+         * null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun type(): Optional<Type> = type.getOptional("type")
+        fun type(): java.util.Optional<Type> = type.getOptional("type")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): Type = type.getRequired("type")
 
         /**
          * Returns the raw JSON value of [type].
@@ -1037,10 +1080,24 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "type" to this.type)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 

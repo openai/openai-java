@@ -41,21 +41,27 @@ class SpendLimitServiceAsyncImpl internal constructor(private val clientOptions:
         requestOptions: RequestOptions,
     ): CompletableFuture<OrganizationSpendLimit> =
         // get /organization/spend_limit
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: SpendLimitUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<OrganizationSpendLimit> =
         // post /organization/spend_limit
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: SpendLimitDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<OrganizationSpendLimitDeleted> =
         // delete /organization/spend_limit
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SpendLimitServiceAsync.WithRawResponse {
@@ -71,9 +77,15 @@ class SpendLimitServiceAsyncImpl internal constructor(private val clientOptions:
             )
 
         private val retrieveHandler: Handler<OrganizationSpendLimit> =
-            jsonHandler<OrganizationSpendLimit>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, OrganizationSpendLimit::class.javaObjectType)
 
         override fun retrieve(
+            params: SpendLimitRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<OrganizationSpendLimit>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: SpendLimitRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<OrganizationSpendLimit>> {
@@ -105,9 +117,15 @@ class SpendLimitServiceAsyncImpl internal constructor(private val clientOptions:
         }
 
         private val updateHandler: Handler<OrganizationSpendLimit> =
-            jsonHandler<OrganizationSpendLimit>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, OrganizationSpendLimit::class.javaObjectType)
 
         override fun update(
+            params: SpendLimitUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<OrganizationSpendLimit>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: SpendLimitUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<OrganizationSpendLimit>> {
@@ -140,9 +158,18 @@ class SpendLimitServiceAsyncImpl internal constructor(private val clientOptions:
         }
 
         private val deleteHandler: Handler<OrganizationSpendLimitDeleted> =
-            jsonHandler<OrganizationSpendLimitDeleted>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                OrganizationSpendLimitDeleted::class.javaObjectType,
+            )
 
         override fun delete(
+            params: SpendLimitDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<OrganizationSpendLimitDeleted>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: SpendLimitDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<OrganizationSpendLimitDeleted>> {

@@ -14,8 +14,8 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * List stored Chat Completions. Only Chat Completions that have been stored with the `store`
- * parameter set to `true` will be returned.
+ * List chat completions stored with `store: true` or by default through your project's
+ * [API call logging setting](https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions).
  */
 class ChatCompletionListParams
 private constructor(
@@ -269,8 +269,7 @@ private constructor(
 
     /**
      * Set of 16 key-value pairs that can be attached to an object. This can be useful for storing
-     * additional information about the object in a structured format, and querying for objects via
-     * API or the dashboard.
+     * additional information about the object in a structured format.
      *
      * Keys are strings with a maximum length of 64 characters. Values are strings with a maximum
      * length of 512 characters.

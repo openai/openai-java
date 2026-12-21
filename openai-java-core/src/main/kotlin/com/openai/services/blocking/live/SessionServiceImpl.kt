@@ -40,39 +40,47 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): SessionService =
         SessionServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
-    override fun accept(params: SessionAcceptParams, requestOptions: RequestOptions) {
+    override fun accept(params: SessionAcceptParams, requestOptions: RequestOptions) =
         // post /live/sessions/{session_id}/accept
-        withRawResponse().accept(params, requestOptions)
-    }
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().accept(params, requestOptions).close()
+        }
 
     override fun downloadRecording(
         params: SessionDownloadRecordingParams,
         requestOptions: RequestOptions,
     ): HttpResponse =
         // get /live/sessions/{session_id}/content
-        withRawResponse().downloadRecording(params, requestOptions)
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().downloadRecording(params, requestOptions)
+        }
 
     override fun fork(
         params: SessionForkParams,
         requestOptions: RequestOptions,
     ): SessionForkResponse =
         // post /live/sessions/{session_id}/fork
-        withRawResponse().fork(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().fork(params, requestOptions).parse()
+        }
 
-    override fun hangup(params: SessionHangupParams, requestOptions: RequestOptions) {
+    override fun hangup(params: SessionHangupParams, requestOptions: RequestOptions) =
         // post /live/sessions/{session_id}/hangup
-        withRawResponse().hangup(params, requestOptions)
-    }
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().hangup(params, requestOptions).close()
+        }
 
-    override fun refer(params: SessionReferParams, requestOptions: RequestOptions) {
+    override fun refer(params: SessionReferParams, requestOptions: RequestOptions) =
         // post /live/sessions/{session_id}/refer
-        withRawResponse().refer(params, requestOptions)
-    }
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().refer(params, requestOptions).close()
+        }
 
-    override fun reject(params: SessionRejectParams, requestOptions: RequestOptions) {
+    override fun reject(params: SessionRejectParams, requestOptions: RequestOptions) =
         // post /live/sessions/{session_id}/reject
-        withRawResponse().reject(params, requestOptions)
-    }
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().reject(params, requestOptions).close()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SessionService.WithRawResponse {
@@ -90,6 +98,11 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         private val acceptHandler: Handler<Void?> = emptyHandler()
 
         override fun accept(
+            params: SessionAcceptParams,
+            requestOptions: RequestOptions,
+        ): HttpResponse = requestOptions.observeCall(clientOptions) { acceptRaw(params, it) }
+
+        private fun acceptRaw(
             params: SessionAcceptParams,
             requestOptions: RequestOptions,
         ): HttpResponse {
@@ -118,6 +131,12 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         override fun downloadRecording(
             params: SessionDownloadRecordingParams,
             requestOptions: RequestOptions,
+        ): HttpResponse =
+            requestOptions.observeCall(clientOptions) { downloadRecordingRaw(params, it) }
+
+        private fun downloadRecordingRaw(
+            params: SessionDownloadRecordingParams,
+            requestOptions: RequestOptions,
         ): HttpResponse {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -140,9 +159,15 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         }
 
         private val forkHandler: Handler<SessionForkResponse> =
-            jsonHandler<SessionForkResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SessionForkResponse::class.javaObjectType)
 
         override fun fork(
+            params: SessionForkParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<SessionForkResponse> =
+            requestOptions.observeCall(clientOptions) { forkRaw(params, it) }
+
+        private fun forkRaw(
             params: SessionForkParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<SessionForkResponse> {
@@ -179,6 +204,11 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         override fun hangup(
             params: SessionHangupParams,
             requestOptions: RequestOptions,
+        ): HttpResponse = requestOptions.observeCall(clientOptions) { hangupRaw(params, it) }
+
+        private fun hangupRaw(
+            params: SessionHangupParams,
+            requestOptions: RequestOptions,
         ): HttpResponse {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -207,6 +237,11 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         override fun refer(
             params: SessionReferParams,
             requestOptions: RequestOptions,
+        ): HttpResponse = requestOptions.observeCall(clientOptions) { referRaw(params, it) }
+
+        private fun referRaw(
+            params: SessionReferParams,
+            requestOptions: RequestOptions,
         ): HttpResponse {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -233,6 +268,11 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         private val rejectHandler: Handler<Void?> = emptyHandler()
 
         override fun reject(
+            params: SessionRejectParams,
+            requestOptions: RequestOptions,
+        ): HttpResponse = requestOptions.observeCall(clientOptions) { rejectRaw(params, it) }
+
+        private fun rejectRaw(
             params: SessionRejectParams,
             requestOptions: RequestOptions,
         ): HttpResponse {

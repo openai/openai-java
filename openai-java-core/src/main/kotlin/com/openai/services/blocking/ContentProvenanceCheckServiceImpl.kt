@@ -39,7 +39,9 @@ internal constructor(private val clientOptions: ClientOptions) : ContentProvenan
         requestOptions: RequestOptions,
     ): ContentProvenanceCheck =
         // post /content_provenance_checks
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ContentProvenanceCheckService.WithRawResponse {
@@ -55,9 +57,15 @@ internal constructor(private val clientOptions: ClientOptions) : ContentProvenan
             )
 
         private val createHandler: Handler<ContentProvenanceCheck> =
-            jsonHandler<ContentProvenanceCheck>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ContentProvenanceCheck::class.javaObjectType)
 
         override fun create(
+            params: ContentProvenanceCheckCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ContentProvenanceCheck> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ContentProvenanceCheckCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ContentProvenanceCheck> {

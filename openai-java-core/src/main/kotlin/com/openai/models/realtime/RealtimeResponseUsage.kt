@@ -10,6 +10,7 @@ import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
+import com.openai.core.collectAllProperties
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
 import java.util.Objects
@@ -62,46 +63,72 @@ private constructor(
      * Details about the input tokens used in the Response. Cached tokens are tokens from previous
      * turns in the conversation that are included as context for the current response. Cached
      * tokens here are counted as a subset of input tokens, meaning input tokens will include cached
-     * and uncached tokens.
+     * and uncached tokens. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun inputTokenDetails(): Optional<RealtimeResponseUsageInputTokenDetails> =
+    fun inputTokenDetails(): java.util.Optional<RealtimeResponseUsageInputTokenDetails> =
         inputTokenDetails.getOptional("input_token_details")
 
     /**
-     * The number of input tokens used in the Response, including text and audio tokens.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun inputTokens(): Optional<Long> = inputTokens.getOptional("input_tokens")
+    fun inputTokenDetailsOrThrow(): RealtimeResponseUsageInputTokenDetails =
+        inputTokenDetails.getRequired("input_token_details")
 
     /**
-     * Details about the output tokens used in the Response.
+     * The number of input tokens used in the Response, including text and audio tokens. Returns
+     * empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun outputTokenDetails(): Optional<RealtimeResponseUsageOutputTokenDetails> =
+    fun inputTokens(): java.util.Optional<Long> = inputTokens.getOptional("input_tokens")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun inputTokensOrThrow(): Long = inputTokens.getRequired("input_tokens")
+
+    /**
+     * Details about the output tokens used in the Response. Returns empty if the JSON property is
+     * missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun outputTokenDetails(): java.util.Optional<RealtimeResponseUsageOutputTokenDetails> =
         outputTokenDetails.getOptional("output_token_details")
 
     /**
-     * The number of output tokens sent in the Response, including text and audio tokens.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun outputTokens(): Optional<Long> = outputTokens.getOptional("output_tokens")
+    fun outputTokenDetailsOrThrow(): RealtimeResponseUsageOutputTokenDetails =
+        outputTokenDetails.getRequired("output_token_details")
+
+    /**
+     * The number of output tokens sent in the Response, including text and audio tokens. Returns
+     * empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun outputTokens(): java.util.Optional<Long> = outputTokens.getOptional("output_tokens")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun outputTokensOrThrow(): Long = outputTokens.getRequired("output_tokens")
 
     /**
      * The total number of tokens in the Response including input and output text and audio tokens.
+     * Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun totalTokens(): Optional<Long> = totalTokens.getOptional("total_tokens")
+    fun totalTokens(): java.util.Optional<Long> = totalTokens.getOptional("total_tokens")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun totalTokensOrThrow(): Long = totalTokens.getRequired("total_tokens")
 
     /**
      * Returns the raw JSON value of [inputTokenDetails].
@@ -152,10 +179,31 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "input_token_details" to this.inputTokenDetails,
+            "input_tokens" to this.inputTokens,
+            "output_token_details" to this.outputTokenDetails,
+            "output_tokens" to this.outputTokens,
+            "total_tokens" to this.totalTokens,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 

@@ -2,10 +2,13 @@
 
 package com.openai.models.live.sessions
 
+import com.openai.models.decisions.DecisionChoiceOption
 import com.openai.models.live.BuiltInVoice
 import com.openai.models.live.ClientDelegation
+import com.openai.models.live.DecisionQuestion
 import com.openai.models.live.DecisionTrigger
 import com.openai.models.live.InitialItem
+import com.openai.models.live.SpeechEagerness
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -17,7 +20,7 @@ internal class SessionAcceptParamsTest {
             .sessionId("session_id")
             .session(
                 SessionAcceptParams.Session.builder()
-                    .model(SessionAcceptParams.Session.Model.GPT_LIVE_1)
+                    .model(SessionAcceptParams.Session.Model.GPT_LIVE_1_1)
                     .audio(
                         SessionAcceptParams.Session.Audio.builder()
                             .output(
@@ -27,7 +30,7 @@ internal class SessionAcceptParamsTest {
                             )
                             .build()
                     )
-                    .delegation(ClientDelegation.builder().build())
+                    .delegation(ClientDelegation.builder().acknowledgementDelayMs(0L).build())
                     .addInput(
                         InitialItem.Developer.builder()
                             .addContent(
@@ -42,14 +45,22 @@ internal class SessionAcceptParamsTest {
                             .build()
                     )
                     .instructions("instructions")
+                    .safetyIdentifier("safety_identifier")
+                    .speechEagerness(SpeechEagerness.LOW)
                     .store(true)
                     .addTrigger(
                         DecisionTrigger.builder()
                             .decisions(
                                 DecisionTrigger.Decisions.builder()
                                     .addQuestion(
-                                        DecisionTrigger.Decisions.Question.Predicate.builder()
-                                            .instructions("instructions")
+                                        DecisionQuestion.Choice.builder()
+                                            .addChoice(
+                                                DecisionChoiceOption.builder()
+                                                    .value("string")
+                                                    .description("description")
+                                                    .build()
+                                            )
+                                            .instructions("string")
                                             .name("name")
                                             .build()
                                     )
@@ -70,7 +81,7 @@ internal class SessionAcceptParamsTest {
                 .sessionId("session_id")
                 .session(
                     SessionAcceptParams.Session.builder()
-                        .model(SessionAcceptParams.Session.Model.GPT_LIVE_1)
+                        .model(SessionAcceptParams.Session.Model.GPT_LIVE_1_1)
                         .build()
                 )
                 .build()
@@ -87,7 +98,7 @@ internal class SessionAcceptParamsTest {
                 .sessionId("session_id")
                 .session(
                     SessionAcceptParams.Session.builder()
-                        .model(SessionAcceptParams.Session.Model.GPT_LIVE_1)
+                        .model(SessionAcceptParams.Session.Model.GPT_LIVE_1_1)
                         .audio(
                             SessionAcceptParams.Session.Audio.builder()
                                 .output(
@@ -97,7 +108,7 @@ internal class SessionAcceptParamsTest {
                                 )
                                 .build()
                         )
-                        .delegation(ClientDelegation.builder().build())
+                        .delegation(ClientDelegation.builder().acknowledgementDelayMs(0L).build())
                         .addInput(
                             InitialItem.Developer.builder()
                                 .addContent(
@@ -112,14 +123,22 @@ internal class SessionAcceptParamsTest {
                                 .build()
                         )
                         .instructions("instructions")
+                        .safetyIdentifier("safety_identifier")
+                        .speechEagerness(SpeechEagerness.LOW)
                         .store(true)
                         .addTrigger(
                             DecisionTrigger.builder()
                                 .decisions(
                                     DecisionTrigger.Decisions.builder()
                                         .addQuestion(
-                                            DecisionTrigger.Decisions.Question.Predicate.builder()
-                                                .instructions("instructions")
+                                            DecisionQuestion.Choice.builder()
+                                                .addChoice(
+                                                    DecisionChoiceOption.builder()
+                                                        .value("string")
+                                                        .description("description")
+                                                        .build()
+                                                )
+                                                .instructions("string")
                                                 .name("name")
                                                 .build()
                                         )
@@ -134,10 +153,10 @@ internal class SessionAcceptParamsTest {
 
         val body = params._body()
 
-        assertThat(body.session())
+        assertThat(body.sessionOrThrow())
             .isEqualTo(
                 SessionAcceptParams.Session.builder()
-                    .model(SessionAcceptParams.Session.Model.GPT_LIVE_1)
+                    .model(SessionAcceptParams.Session.Model.GPT_LIVE_1_1)
                     .audio(
                         SessionAcceptParams.Session.Audio.builder()
                             .output(
@@ -147,7 +166,7 @@ internal class SessionAcceptParamsTest {
                             )
                             .build()
                     )
-                    .delegation(ClientDelegation.builder().build())
+                    .delegation(ClientDelegation.builder().acknowledgementDelayMs(0L).build())
                     .addInput(
                         InitialItem.Developer.builder()
                             .addContent(
@@ -162,14 +181,22 @@ internal class SessionAcceptParamsTest {
                             .build()
                     )
                     .instructions("instructions")
+                    .safetyIdentifier("safety_identifier")
+                    .speechEagerness(SpeechEagerness.LOW)
                     .store(true)
                     .addTrigger(
                         DecisionTrigger.builder()
                             .decisions(
                                 DecisionTrigger.Decisions.builder()
                                     .addQuestion(
-                                        DecisionTrigger.Decisions.Question.Predicate.builder()
-                                            .instructions("instructions")
+                                        DecisionQuestion.Choice.builder()
+                                            .addChoice(
+                                                DecisionChoiceOption.builder()
+                                                    .value("string")
+                                                    .description("description")
+                                                    .build()
+                                            )
+                                            .instructions("string")
                                             .name("name")
                                             .build()
                                     )
@@ -189,17 +216,17 @@ internal class SessionAcceptParamsTest {
                 .sessionId("session_id")
                 .session(
                     SessionAcceptParams.Session.builder()
-                        .model(SessionAcceptParams.Session.Model.GPT_LIVE_1)
+                        .model(SessionAcceptParams.Session.Model.GPT_LIVE_1_1)
                         .build()
                 )
                 .build()
 
         val body = params._body()
 
-        assertThat(body.session())
+        assertThat(body.sessionOrThrow())
             .isEqualTo(
                 SessionAcceptParams.Session.builder()
-                    .model(SessionAcceptParams.Session.Model.GPT_LIVE_1)
+                    .model(SessionAcceptParams.Session.Model.GPT_LIVE_1_1)
                     .build()
             )
     }

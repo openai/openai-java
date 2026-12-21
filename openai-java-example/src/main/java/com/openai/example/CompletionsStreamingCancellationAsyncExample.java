@@ -17,7 +17,7 @@ public final class CompletionsStreamingCancellationAsyncExample {
         OpenAIClientAsync client = OpenAIOkHttpClientAsync.fromEnv();
 
         ChatCompletionCreateParams createParams = ChatCompletionCreateParams.builder()
-                .model(ChatModel.GPT_3_5_TURBO)
+                .model(ChatModel.GPT_6_2_SOL)
                 .maxCompletionTokens(2048)
                 .addDeveloperMessage("You are a helpful assistant.")
                 .addUserMessage("Tell me a story about building the best SDK!")
@@ -26,8 +26,8 @@ public final class CompletionsStreamingCancellationAsyncExample {
         AsyncStreamResponse<ChatCompletionChunk> streamResponse =
                 client.chat().completions().createStreaming(createParams);
         streamResponse
-                .subscribe(completion -> completion.choices().stream()
-                        .flatMap(choice -> choice.delta().content().stream())
+                .subscribe(completion -> completion.choicesOrThrow().stream()
+                        .flatMap(choice -> choice.deltaOrThrow().content().stream())
                         .forEach(text -> {
                             System.out.print(text);
                             if (text.contains("SDK")) {

@@ -32,6 +32,7 @@ internal class SessionForkParamsTest {
                     )
                     .delegation(
                         MediaSessionForkConfig.Delegation.builder()
+                            .acknowledgementDelayMs(0L)
                             .responses(
                                 ResponsesDelegationUpdateConfig.builder()
                                     .instructions("instructions")
@@ -121,6 +122,7 @@ internal class SessionForkParamsTest {
                         )
                         .delegation(
                             MediaSessionForkConfig.Delegation.builder()
+                                .acknowledgementDelayMs(0L)
                                 .responses(
                                     ResponsesDelegationUpdateConfig.builder()
                                         .instructions("instructions")
@@ -182,7 +184,7 @@ internal class SessionForkParamsTest {
 
         val body = params._body()
 
-        assertThat(body.transport())
+        assertThat(body.transportOrThrow())
             .isEqualTo(SessionForkParams.Transport.builder().sdp("x").build())
         assertThat(body.session())
             .contains(
@@ -199,6 +201,7 @@ internal class SessionForkParamsTest {
                     )
                     .delegation(
                         MediaSessionForkConfig.Delegation.builder()
+                            .acknowledgementDelayMs(0L)
                             .responses(
                                 ResponsesDelegationUpdateConfig.builder()
                                     .instructions("instructions")
@@ -264,7 +267,7 @@ internal class SessionForkParamsTest {
 
         val body = params._body()
 
-        assertThat(body.transport())
+        assertThat(body.transportOrThrow())
             .isEqualTo(SessionForkParams.Transport.builder().sdp("x").build())
     }
 }

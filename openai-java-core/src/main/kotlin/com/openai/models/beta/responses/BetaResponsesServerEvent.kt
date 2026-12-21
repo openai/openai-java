@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.Enum
@@ -21,6 +20,7 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
@@ -119,6 +119,9 @@ private constructor(
     private val responseSteerFailed: BetaResponseSteerFailedEvent? = null,
     private val responseInjectCreated: BetaResponseInjectCreatedEvent? = null,
     private val responseInjectFailed: BetaResponseInjectFailedEvent? = null,
+    private val contentPartBufferCreated: BetaResponseContentPartBufferCreatedEvent? = null,
+    private val contentPartBufferAppended: BetaResponseContentPartBufferAppendedEvent? = null,
+    private val contentPartBufferDeleted: BetaResponseContentPartBufferDeletedEvent? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -436,233 +439,230 @@ private constructor(
     fun responseInjectFailed(): Optional<BetaResponseInjectFailedEvent> =
         Optional.ofNullable(responseInjectFailed)
 
+    /** Acknowledges buffer creation and reports its expiration time. */
+    fun contentPartBufferCreated(): Optional<BetaResponseContentPartBufferCreatedEvent> =
+        Optional.ofNullable(contentPartBufferCreated)
+
+    /** Acknowledges an append and reports the refreshed expiration time. */
+    fun contentPartBufferAppended(): Optional<BetaResponseContentPartBufferAppendedEvent> =
+        Optional.ofNullable(contentPartBufferAppended)
+
+    /** Acknowledges deletion of an unused audio buffer. */
+    fun contentPartBufferDeleted(): Optional<BetaResponseContentPartBufferDeletedEvent> =
+        Optional.ofNullable(contentPartBufferDeleted)
+
     /**
      * The WebSocket lane that emitted this event. This field is present when the originating
      * `response.create` event supplied a `stream_id`.
      */
     fun streamId(): Optional<String> {
-        val value = streamIdField()
+        val value = _streamId()
         return if (value.isMissing() || value.isNull()) Optional.empty()
         else Optional.of(value.asStringOrThrow())
     }
 
-    private fun streamIdField(): JsonField<String> =
+    fun streamIdOrThrow(): String =
+        streamId().orElseThrow { OpenAIInvalidDataException("`stream_id` is missing or null") }
+
+    fun _streamId(): JsonField<String> =
         _json?.asObject()?.getOrNull()?.get("stream_id")
             ?: when {
                 responseAudioDelta != null ->
-                    responseAudioDelta._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseAudioDelta._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseAudioDone != null ->
-                    responseAudioDone._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseAudioDone._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseAudioTranscriptDelta != null ->
-                    responseAudioTranscriptDelta._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseAudioTranscriptDelta._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseAudioTranscriptDone != null ->
-                    responseAudioTranscriptDone._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseAudioTranscriptDone._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseCodeInterpreterCallCodeDelta != null ->
-                    responseCodeInterpreterCallCodeDelta._additionalProperties()["stream_id"]
+                    responseCodeInterpreterCallCodeDelta._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseCodeInterpreterCallCodeDone != null ->
-                    responseCodeInterpreterCallCodeDone._additionalProperties()["stream_id"]
+                    responseCodeInterpreterCallCodeDone._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseCodeInterpreterCallCompleted != null ->
-                    responseCodeInterpreterCallCompleted._additionalProperties()["stream_id"]
+                    responseCodeInterpreterCallCompleted._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseCodeInterpreterCallInProgress != null ->
-                    responseCodeInterpreterCallInProgress._additionalProperties()["stream_id"]
+                    responseCodeInterpreterCallInProgress._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseCodeInterpreterCallInterpreting != null ->
-                    responseCodeInterpreterCallInterpreting._additionalProperties()["stream_id"]
+                    responseCodeInterpreterCallInterpreting._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseCompactionCompacting != null ->
-                    responseCompactionCompacting._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseCompactionCompacting._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseCompleted != null ->
-                    responseCompleted._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseCompleted._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseContentPartAdded != null ->
-                    responseContentPartAdded._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseContentPartAdded._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseContentPartDone != null ->
-                    responseContentPartDone._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseContentPartDone._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseCreated != null ->
-                    responseCreated._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseCreated._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseFileSearchCallCompleted != null ->
-                    responseFileSearchCallCompleted._additionalProperties()["stream_id"]
+                    responseFileSearchCallCompleted._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseFileSearchCallInProgress != null ->
-                    responseFileSearchCallInProgress._additionalProperties()["stream_id"]
+                    responseFileSearchCallInProgress._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseFileSearchCallSearching != null ->
-                    responseFileSearchCallSearching._additionalProperties()["stream_id"]
+                    responseFileSearchCallSearching._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseFunctionCallArgumentsDelta != null ->
-                    responseFunctionCallArgumentsDelta._additionalProperties()["stream_id"]
+                    responseFunctionCallArgumentsDelta._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseFunctionCallArgumentsDone != null ->
-                    responseFunctionCallArgumentsDone._additionalProperties()["stream_id"]
+                    responseFunctionCallArgumentsDone._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseShellCallCommandAdded != null ->
-                    responseShellCallCommandAdded._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseShellCallCommandAdded._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseShellCallCommandDelta != null ->
-                    responseShellCallCommandDelta._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseShellCallCommandDelta._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseShellCallCommandDone != null ->
-                    responseShellCallCommandDone._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseShellCallCommandDone._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseShellCallOutputContentDelta != null ->
-                    responseShellCallOutputContentDelta._additionalProperties()["stream_id"]
+                    responseShellCallOutputContentDelta._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseShellCallOutputContentDone != null ->
-                    responseShellCallOutputContentDone._additionalProperties()["stream_id"]
+                    responseShellCallOutputContentDone._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseInProgress != null ->
-                    responseInProgress._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseInProgress._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseFailed != null ->
-                    responseFailed._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseFailed._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseIncomplete != null ->
-                    responseIncomplete._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseIncomplete._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseOutputItemAdded != null ->
-                    responseOutputItemAdded._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseOutputItemAdded._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseOutputItemDone != null ->
-                    responseOutputItemDone._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseOutputItemDone._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseReasoningSummaryPartAdded != null ->
-                    responseReasoningSummaryPartAdded._additionalProperties()["stream_id"]
+                    responseReasoningSummaryPartAdded._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseReasoningSummaryPartDone != null ->
-                    responseReasoningSummaryPartDone._additionalProperties()["stream_id"]
+                    responseReasoningSummaryPartDone._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseReasoningSummaryTextDelta != null ->
-                    responseReasoningSummaryTextDelta._additionalProperties()["stream_id"]
+                    responseReasoningSummaryTextDelta._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseReasoningSummaryTextDone != null ->
-                    responseReasoningSummaryTextDone._additionalProperties()["stream_id"]
+                    responseReasoningSummaryTextDone._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseReasoningTextDelta != null ->
-                    responseReasoningTextDelta._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseReasoningTextDelta._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseReasoningTextDone != null ->
-                    responseReasoningTextDone._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseReasoningTextDone._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseRefusalDelta != null ->
-                    responseRefusalDelta._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseRefusalDelta._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseRefusalDone != null ->
-                    responseRefusalDone._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseRefusalDone._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseOutputTextDelta != null ->
-                    responseOutputTextDelta._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseOutputTextDelta._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseOutputTextDone != null ->
-                    responseOutputTextDone._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseOutputTextDone._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseWebSearchCallCompleted != null ->
-                    responseWebSearchCallCompleted._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseWebSearchCallCompleted._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseWebSearchCallInProgress != null ->
-                    responseWebSearchCallInProgress._additionalProperties()["stream_id"]
+                    responseWebSearchCallInProgress._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseWebSearchCallSearching != null ->
-                    responseWebSearchCallSearching._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseWebSearchCallSearching._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseImageGenerationCallCompleted != null ->
-                    responseImageGenerationCallCompleted._additionalProperties()["stream_id"]
+                    responseImageGenerationCallCompleted._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseImageGenerationCallGenerating != null ->
-                    responseImageGenerationCallGenerating._additionalProperties()["stream_id"]
+                    responseImageGenerationCallGenerating._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseImageGenerationCallInProgress != null ->
-                    responseImageGenerationCallInProgress._additionalProperties()["stream_id"]
+                    responseImageGenerationCallInProgress._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseImageGenerationCallPartialImage != null ->
-                    responseImageGenerationCallPartialImage._additionalProperties()["stream_id"]
+                    responseImageGenerationCallPartialImage._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseMcpCallArgumentsDelta != null ->
-                    responseMcpCallArgumentsDelta._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseMcpCallArgumentsDelta._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseMcpCallArgumentsDone != null ->
-                    responseMcpCallArgumentsDone._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseMcpCallArgumentsDone._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseMcpCallCompleted != null ->
-                    responseMcpCallCompleted._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseMcpCallCompleted._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseMcpCallFailed != null ->
-                    responseMcpCallFailed._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseMcpCallFailed._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseMcpCallInProgress != null ->
-                    responseMcpCallInProgress._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseMcpCallInProgress._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseMcpListToolsCompleted != null ->
-                    responseMcpListToolsCompleted._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseMcpListToolsCompleted._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseMcpListToolsFailed != null ->
-                    responseMcpListToolsFailed._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseMcpListToolsFailed._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseMcpListToolsInProgress != null ->
-                    responseMcpListToolsInProgress._additionalProperties()["stream_id"]
-                        ?: JsonMissing.of()
+                    responseMcpListToolsInProgress._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseOutputTextAnnotationAdded != null ->
-                    responseOutputTextAnnotationAdded._additionalProperties()["stream_id"]
+                    responseOutputTextAnnotationAdded._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseQueued != null ->
-                    responseQueued._additionalProperties()["stream_id"] ?: JsonMissing.of()
+                    responseQueued._allProperties()["stream_id"] ?: JsonMissing.of()
 
                 responseCustomToolCallInputDelta != null ->
-                    responseCustomToolCallInputDelta._additionalProperties()["stream_id"]
+                    responseCustomToolCallInputDelta._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 responseCustomToolCallInputDone != null ->
-                    responseCustomToolCallInputDone._additionalProperties()["stream_id"]
+                    responseCustomToolCallInputDone._allProperties()["stream_id"]
                         ?: JsonMissing.of()
 
                 error != null -> error._streamId()
@@ -676,6 +676,12 @@ private constructor(
                 responseInjectCreated != null -> responseInjectCreated._streamId()
 
                 responseInjectFailed != null -> responseInjectFailed._streamId()
+
+                contentPartBufferCreated != null -> contentPartBufferCreated._streamId()
+
+                contentPartBufferAppended != null -> contentPartBufferAppended._streamId()
+
+                contentPartBufferDeleted != null -> contentPartBufferDeleted._streamId()
 
                 else -> JsonMissing.of()
             }
@@ -817,6 +823,12 @@ private constructor(
     fun isResponseInjectCreated(): Boolean = responseInjectCreated != null
 
     fun isResponseInjectFailed(): Boolean = responseInjectFailed != null
+
+    fun isContentPartBufferCreated(): Boolean = contentPartBufferCreated != null
+
+    fun isContentPartBufferAppended(): Boolean = contentPartBufferAppended != null
+
+    fun isContentPartBufferDeleted(): Boolean = contentPartBufferDeleted != null
 
     /** Emitted when there is a partial audio response. */
     fun asResponseAudioDelta(): BetaResponseAudioDeltaEvent =
@@ -1129,6 +1141,18 @@ private constructor(
     fun asResponseInjectFailed(): BetaResponseInjectFailedEvent =
         responseInjectFailed.getOrThrow("responseInjectFailed")
 
+    /** Acknowledges buffer creation and reports its expiration time. */
+    fun asContentPartBufferCreated(): BetaResponseContentPartBufferCreatedEvent =
+        contentPartBufferCreated.getOrThrow("contentPartBufferCreated")
+
+    /** Acknowledges an append and reports the refreshed expiration time. */
+    fun asContentPartBufferAppended(): BetaResponseContentPartBufferAppendedEvent =
+        contentPartBufferAppended.getOrThrow("contentPartBufferAppended")
+
+    /** Acknowledges deletion of an unused audio buffer. */
+    fun asContentPartBufferDeleted(): BetaResponseContentPartBufferDeletedEvent =
+        contentPartBufferDeleted.getOrThrow("contentPartBufferDeleted")
+
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
     /**
@@ -1296,6 +1320,12 @@ private constructor(
             responseInjectCreated != null ->
                 visitor.visitResponseInjectCreated(responseInjectCreated)
             responseInjectFailed != null -> visitor.visitResponseInjectFailed(responseInjectFailed)
+            contentPartBufferCreated != null ->
+                visitor.visitContentPartBufferCreated(contentPartBufferCreated)
+            contentPartBufferAppended != null ->
+                visitor.visitContentPartBufferAppended(contentPartBufferAppended)
+            contentPartBufferDeleted != null ->
+                visitor.visitContentPartBufferDeleted(contentPartBufferDeleted)
             else -> visitor.unknown(_json)
         }
 
@@ -1314,388 +1344,92 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitResponseAudioDelta(
-                    responseAudioDelta: BetaResponseAudioDeltaEvent
-                ) {
-                    responseAudioDelta.validate()
-                }
-
-                override fun visitResponseAudioDone(responseAudioDone: BetaResponseAudioDoneEvent) {
-                    responseAudioDone.validate()
-                }
-
-                override fun visitResponseAudioTranscriptDelta(
-                    responseAudioTranscriptDelta: BetaResponseAudioTranscriptDeltaEvent
-                ) {
-                    responseAudioTranscriptDelta.validate()
-                }
-
-                override fun visitResponseAudioTranscriptDone(
-                    responseAudioTranscriptDone: BetaResponseAudioTranscriptDoneEvent
-                ) {
-                    responseAudioTranscriptDone.validate()
-                }
-
-                override fun visitResponseCodeInterpreterCallCodeDelta(
-                    responseCodeInterpreterCallCodeDelta:
-                        BetaResponseCodeInterpreterCallCodeDeltaEvent
-                ) {
-                    responseCodeInterpreterCallCodeDelta.validate()
-                }
-
-                override fun visitResponseCodeInterpreterCallCodeDone(
-                    responseCodeInterpreterCallCodeDone:
-                        BetaResponseCodeInterpreterCallCodeDoneEvent
-                ) {
-                    responseCodeInterpreterCallCodeDone.validate()
-                }
-
-                override fun visitResponseCodeInterpreterCallCompleted(
-                    responseCodeInterpreterCallCompleted:
-                        BetaResponseCodeInterpreterCallCompletedEvent
-                ) {
-                    responseCodeInterpreterCallCompleted.validate()
-                }
-
-                override fun visitResponseCodeInterpreterCallInProgress(
-                    responseCodeInterpreterCallInProgress:
-                        BetaResponseCodeInterpreterCallInProgressEvent
-                ) {
-                    responseCodeInterpreterCallInProgress.validate()
-                }
-
-                override fun visitResponseCodeInterpreterCallInterpreting(
-                    responseCodeInterpreterCallInterpreting:
-                        BetaResponseCodeInterpreterCallInterpretingEvent
-                ) {
-                    responseCodeInterpreterCallInterpreting.validate()
-                }
-
-                override fun visitResponseCompactionCompacting(
-                    responseCompactionCompacting: BetaResponseCompactionCompactingEvent
-                ) {
-                    responseCompactionCompacting.validate()
-                }
-
-                override fun visitResponseCompleted(responseCompleted: BetaResponseCompletedEvent) {
-                    responseCompleted.validate()
-                }
-
-                override fun visitResponseContentPartAdded(
-                    responseContentPartAdded: BetaResponseContentPartAddedEvent
-                ) {
-                    responseContentPartAdded.validate()
-                }
-
-                override fun visitResponseContentPartDone(
-                    responseContentPartDone: BetaResponseContentPartDoneEvent
-                ) {
-                    responseContentPartDone.validate()
-                }
-
-                override fun visitResponseCreated(responseCreated: BetaResponseCreatedEvent) {
-                    responseCreated.validate()
-                }
-
-                override fun visitResponseFileSearchCallCompleted(
-                    responseFileSearchCallCompleted: BetaResponseFileSearchCallCompletedEvent
-                ) {
-                    responseFileSearchCallCompleted.validate()
-                }
-
-                override fun visitResponseFileSearchCallInProgress(
-                    responseFileSearchCallInProgress: BetaResponseFileSearchCallInProgressEvent
-                ) {
-                    responseFileSearchCallInProgress.validate()
-                }
-
-                override fun visitResponseFileSearchCallSearching(
-                    responseFileSearchCallSearching: BetaResponseFileSearchCallSearchingEvent
-                ) {
-                    responseFileSearchCallSearching.validate()
-                }
-
-                override fun visitResponseFunctionCallArgumentsDelta(
-                    responseFunctionCallArgumentsDelta: BetaResponseFunctionCallArgumentsDeltaEvent
-                ) {
-                    responseFunctionCallArgumentsDelta.validate()
-                }
-
-                override fun visitResponseFunctionCallArgumentsDone(
-                    responseFunctionCallArgumentsDone: BetaResponseFunctionCallArgumentsDoneEvent
-                ) {
-                    responseFunctionCallArgumentsDone.validate()
-                }
-
-                override fun visitResponseShellCallCommandAdded(
-                    responseShellCallCommandAdded: BetaResponseShellCallCommandAddedEvent
-                ) {
-                    responseShellCallCommandAdded.validate()
-                }
-
-                override fun visitResponseShellCallCommandDelta(
-                    responseShellCallCommandDelta: BetaResponseShellCallCommandDeltaEvent
-                ) {
-                    responseShellCallCommandDelta.validate()
-                }
-
-                override fun visitResponseShellCallCommandDone(
-                    responseShellCallCommandDone: BetaResponseShellCallCommandDoneEvent
-                ) {
-                    responseShellCallCommandDone.validate()
-                }
-
-                override fun visitResponseShellCallOutputContentDelta(
-                    responseShellCallOutputContentDelta:
-                        BetaResponseShellCallOutputContentDeltaEvent
-                ) {
-                    responseShellCallOutputContentDelta.validate()
-                }
-
-                override fun visitResponseShellCallOutputContentDone(
-                    responseShellCallOutputContentDone: BetaResponseShellCallOutputContentDoneEvent
-                ) {
-                    responseShellCallOutputContentDone.validate()
-                }
-
-                override fun visitResponseInProgress(
-                    responseInProgress: BetaResponseInProgressEvent
-                ) {
-                    responseInProgress.validate()
-                }
-
-                override fun visitResponseFailed(responseFailed: BetaResponseFailedEvent) {
-                    responseFailed.validate()
-                }
-
-                override fun visitResponseIncomplete(
-                    responseIncomplete: BetaResponseIncompleteEvent
-                ) {
-                    responseIncomplete.validate()
-                }
-
-                override fun visitResponseOutputItemAdded(
-                    responseOutputItemAdded: BetaResponseOutputItemAddedEvent
-                ) {
-                    responseOutputItemAdded.validate()
-                }
-
-                override fun visitResponseOutputItemDone(
-                    responseOutputItemDone: BetaResponseOutputItemDoneEvent
-                ) {
-                    responseOutputItemDone.validate()
-                }
-
-                override fun visitResponseReasoningSummaryPartAdded(
-                    responseReasoningSummaryPartAdded: BetaResponseReasoningSummaryPartAddedEvent
-                ) {
-                    responseReasoningSummaryPartAdded.validate()
-                }
-
-                override fun visitResponseReasoningSummaryPartDone(
-                    responseReasoningSummaryPartDone: BetaResponseReasoningSummaryPartDoneEvent
-                ) {
-                    responseReasoningSummaryPartDone.validate()
-                }
-
-                override fun visitResponseReasoningSummaryTextDelta(
-                    responseReasoningSummaryTextDelta: BetaResponseReasoningSummaryTextDeltaEvent
-                ) {
-                    responseReasoningSummaryTextDelta.validate()
-                }
-
-                override fun visitResponseReasoningSummaryTextDone(
-                    responseReasoningSummaryTextDone: BetaResponseReasoningSummaryTextDoneEvent
-                ) {
-                    responseReasoningSummaryTextDone.validate()
-                }
-
-                override fun visitResponseReasoningTextDelta(
-                    responseReasoningTextDelta: BetaResponseReasoningTextDeltaEvent
-                ) {
-                    responseReasoningTextDelta.validate()
-                }
-
-                override fun visitResponseReasoningTextDone(
-                    responseReasoningTextDone: BetaResponseReasoningTextDoneEvent
-                ) {
-                    responseReasoningTextDone.validate()
-                }
-
-                override fun visitResponseRefusalDelta(
-                    responseRefusalDelta: BetaResponseRefusalDeltaEvent
-                ) {
-                    responseRefusalDelta.validate()
-                }
-
-                override fun visitResponseRefusalDone(
-                    responseRefusalDone: BetaResponseRefusalDoneEvent
-                ) {
-                    responseRefusalDone.validate()
-                }
-
-                override fun visitResponseOutputTextDelta(
-                    responseOutputTextDelta: BetaResponseTextDeltaEvent
-                ) {
-                    responseOutputTextDelta.validate()
-                }
-
-                override fun visitResponseOutputTextDone(
-                    responseOutputTextDone: BetaResponseTextDoneEvent
-                ) {
-                    responseOutputTextDone.validate()
-                }
-
-                override fun visitResponseWebSearchCallCompleted(
-                    responseWebSearchCallCompleted: BetaResponseWebSearchCallCompletedEvent
-                ) {
-                    responseWebSearchCallCompleted.validate()
-                }
-
-                override fun visitResponseWebSearchCallInProgress(
-                    responseWebSearchCallInProgress: BetaResponseWebSearchCallInProgressEvent
-                ) {
-                    responseWebSearchCallInProgress.validate()
-                }
-
-                override fun visitResponseWebSearchCallSearching(
-                    responseWebSearchCallSearching: BetaResponseWebSearchCallSearchingEvent
-                ) {
-                    responseWebSearchCallSearching.validate()
-                }
-
-                override fun visitResponseImageGenerationCallCompleted(
-                    responseImageGenerationCallCompleted: BetaResponseImageGenCallCompletedEvent
-                ) {
-                    responseImageGenerationCallCompleted.validate()
-                }
-
-                override fun visitResponseImageGenerationCallGenerating(
-                    responseImageGenerationCallGenerating: BetaResponseImageGenCallGeneratingEvent
-                ) {
-                    responseImageGenerationCallGenerating.validate()
-                }
-
-                override fun visitResponseImageGenerationCallInProgress(
-                    responseImageGenerationCallInProgress: BetaResponseImageGenCallInProgressEvent
-                ) {
-                    responseImageGenerationCallInProgress.validate()
-                }
-
-                override fun visitResponseImageGenerationCallPartialImage(
-                    responseImageGenerationCallPartialImage:
-                        BetaResponseImageGenCallPartialImageEvent
-                ) {
-                    responseImageGenerationCallPartialImage.validate()
-                }
-
-                override fun visitResponseMcpCallArgumentsDelta(
-                    responseMcpCallArgumentsDelta: BetaResponseMcpCallArgumentsDeltaEvent
-                ) {
-                    responseMcpCallArgumentsDelta.validate()
-                }
-
-                override fun visitResponseMcpCallArgumentsDone(
-                    responseMcpCallArgumentsDone: BetaResponseMcpCallArgumentsDoneEvent
-                ) {
-                    responseMcpCallArgumentsDone.validate()
-                }
-
-                override fun visitResponseMcpCallCompleted(
-                    responseMcpCallCompleted: BetaResponseMcpCallCompletedEvent
-                ) {
-                    responseMcpCallCompleted.validate()
-                }
-
-                override fun visitResponseMcpCallFailed(
-                    responseMcpCallFailed: BetaResponseMcpCallFailedEvent
-                ) {
-                    responseMcpCallFailed.validate()
-                }
-
-                override fun visitResponseMcpCallInProgress(
-                    responseMcpCallInProgress: BetaResponseMcpCallInProgressEvent
-                ) {
-                    responseMcpCallInProgress.validate()
-                }
-
-                override fun visitResponseMcpListToolsCompleted(
-                    responseMcpListToolsCompleted: BetaResponseMcpListToolsCompletedEvent
-                ) {
-                    responseMcpListToolsCompleted.validate()
-                }
-
-                override fun visitResponseMcpListToolsFailed(
-                    responseMcpListToolsFailed: BetaResponseMcpListToolsFailedEvent
-                ) {
-                    responseMcpListToolsFailed.validate()
-                }
-
-                override fun visitResponseMcpListToolsInProgress(
-                    responseMcpListToolsInProgress: BetaResponseMcpListToolsInProgressEvent
-                ) {
-                    responseMcpListToolsInProgress.validate()
-                }
-
-                override fun visitResponseOutputTextAnnotationAdded(
-                    responseOutputTextAnnotationAdded: BetaResponseOutputTextAnnotationAddedEvent
-                ) {
-                    responseOutputTextAnnotationAdded.validate()
-                }
-
-                override fun visitResponseQueued(responseQueued: BetaResponseQueuedEvent) {
-                    responseQueued.validate()
-                }
-
-                override fun visitResponseCustomToolCallInputDelta(
-                    responseCustomToolCallInputDelta: BetaResponseCustomToolCallInputDeltaEvent
-                ) {
-                    responseCustomToolCallInputDelta.validate()
-                }
-
-                override fun visitResponseCustomToolCallInputDone(
-                    responseCustomToolCallInputDone: BetaResponseCustomToolCallInputDoneEvent
-                ) {
-                    responseCustomToolCallInputDone.validate()
-                }
-
-                override fun visitError(error: BetaResponseWsError) {
-                    error.validate()
-                }
-
-                override fun visitResponseSteerAccepted(
-                    responseSteerAccepted: BetaResponseSteerAcceptedEvent
-                ) {
-                    responseSteerAccepted.validate()
-                }
-
-                override fun visitResponseSteerPending(
-                    responseSteerPending: BetaResponseSteerPendingEvent
-                ) {
-                    responseSteerPending.validate()
-                }
-
-                override fun visitResponseSteerFailed(
-                    responseSteerFailed: BetaResponseSteerFailedEvent
-                ) {
-                    responseSteerFailed.validate()
-                }
-
-                override fun visitResponseInjectCreated(
-                    responseInjectCreated: BetaResponseInjectCreatedEvent
-                ) {
-                    responseInjectCreated.validate()
-                }
-
-                override fun visitResponseInjectFailed(
-                    responseInjectFailed: BetaResponseInjectFailedEvent
-                ) {
-                    responseInjectFailed.validate()
-                }
-            }
-        )
+        when {
+            responseAudioDelta != null -> responseAudioDelta.validate()
+            responseAudioDone != null -> responseAudioDone.validate()
+            responseAudioTranscriptDelta != null -> responseAudioTranscriptDelta.validate()
+            responseAudioTranscriptDone != null -> responseAudioTranscriptDone.validate()
+            responseCodeInterpreterCallCodeDelta != null ->
+                responseCodeInterpreterCallCodeDelta.validate()
+            responseCodeInterpreterCallCodeDone != null ->
+                responseCodeInterpreterCallCodeDone.validate()
+            responseCodeInterpreterCallCompleted != null ->
+                responseCodeInterpreterCallCompleted.validate()
+            responseCodeInterpreterCallInProgress != null ->
+                responseCodeInterpreterCallInProgress.validate()
+            responseCodeInterpreterCallInterpreting != null ->
+                responseCodeInterpreterCallInterpreting.validate()
+            responseCompactionCompacting != null -> responseCompactionCompacting.validate()
+            responseCompleted != null -> responseCompleted.validate()
+            responseContentPartAdded != null -> responseContentPartAdded.validate()
+            responseContentPartDone != null -> responseContentPartDone.validate()
+            responseCreated != null -> responseCreated.validate()
+            responseFileSearchCallCompleted != null -> responseFileSearchCallCompleted.validate()
+            responseFileSearchCallInProgress != null -> responseFileSearchCallInProgress.validate()
+            responseFileSearchCallSearching != null -> responseFileSearchCallSearching.validate()
+            responseFunctionCallArgumentsDelta != null ->
+                responseFunctionCallArgumentsDelta.validate()
+            responseFunctionCallArgumentsDone != null ->
+                responseFunctionCallArgumentsDone.validate()
+            responseShellCallCommandAdded != null -> responseShellCallCommandAdded.validate()
+            responseShellCallCommandDelta != null -> responseShellCallCommandDelta.validate()
+            responseShellCallCommandDone != null -> responseShellCallCommandDone.validate()
+            responseShellCallOutputContentDelta != null ->
+                responseShellCallOutputContentDelta.validate()
+            responseShellCallOutputContentDone != null ->
+                responseShellCallOutputContentDone.validate()
+            responseInProgress != null -> responseInProgress.validate()
+            responseFailed != null -> responseFailed.validate()
+            responseIncomplete != null -> responseIncomplete.validate()
+            responseOutputItemAdded != null -> responseOutputItemAdded.validate()
+            responseOutputItemDone != null -> responseOutputItemDone.validate()
+            responseReasoningSummaryPartAdded != null ->
+                responseReasoningSummaryPartAdded.validate()
+            responseReasoningSummaryPartDone != null -> responseReasoningSummaryPartDone.validate()
+            responseReasoningSummaryTextDelta != null ->
+                responseReasoningSummaryTextDelta.validate()
+            responseReasoningSummaryTextDone != null -> responseReasoningSummaryTextDone.validate()
+            responseReasoningTextDelta != null -> responseReasoningTextDelta.validate()
+            responseReasoningTextDone != null -> responseReasoningTextDone.validate()
+            responseRefusalDelta != null -> responseRefusalDelta.validate()
+            responseRefusalDone != null -> responseRefusalDone.validate()
+            responseOutputTextDelta != null -> responseOutputTextDelta.validate()
+            responseOutputTextDone != null -> responseOutputTextDone.validate()
+            responseWebSearchCallCompleted != null -> responseWebSearchCallCompleted.validate()
+            responseWebSearchCallInProgress != null -> responseWebSearchCallInProgress.validate()
+            responseWebSearchCallSearching != null -> responseWebSearchCallSearching.validate()
+            responseImageGenerationCallCompleted != null ->
+                responseImageGenerationCallCompleted.validate()
+            responseImageGenerationCallGenerating != null ->
+                responseImageGenerationCallGenerating.validate()
+            responseImageGenerationCallInProgress != null ->
+                responseImageGenerationCallInProgress.validate()
+            responseImageGenerationCallPartialImage != null ->
+                responseImageGenerationCallPartialImage.validate()
+            responseMcpCallArgumentsDelta != null -> responseMcpCallArgumentsDelta.validate()
+            responseMcpCallArgumentsDone != null -> responseMcpCallArgumentsDone.validate()
+            responseMcpCallCompleted != null -> responseMcpCallCompleted.validate()
+            responseMcpCallFailed != null -> responseMcpCallFailed.validate()
+            responseMcpCallInProgress != null -> responseMcpCallInProgress.validate()
+            responseMcpListToolsCompleted != null -> responseMcpListToolsCompleted.validate()
+            responseMcpListToolsFailed != null -> responseMcpListToolsFailed.validate()
+            responseMcpListToolsInProgress != null -> responseMcpListToolsInProgress.validate()
+            responseOutputTextAnnotationAdded != null ->
+                responseOutputTextAnnotationAdded.validate()
+            responseQueued != null -> responseQueued.validate()
+            responseCustomToolCallInputDelta != null -> responseCustomToolCallInputDelta.validate()
+            responseCustomToolCallInputDone != null -> responseCustomToolCallInputDone.validate()
+            error != null -> error.validate()
+            responseSteerAccepted != null -> responseSteerAccepted.validate()
+            responseSteerPending != null -> responseSteerPending.validate()
+            responseSteerFailed != null -> responseSteerFailed.validate()
+            responseInjectCreated != null -> responseInjectCreated.validate()
+            responseInjectFailed != null -> responseInjectFailed.validate()
+            contentPartBufferCreated != null -> contentPartBufferCreated.validate()
+            contentPartBufferAppended != null -> contentPartBufferAppended.validate()
+            contentPartBufferDeleted != null -> contentPartBufferDeleted.validate()
+            else -> throw OpenAIInvalidDataException("Unknown BetaResponsesServerEvent")
+        }
         streamId()
         validated = true
     }
@@ -1715,267 +1449,92 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitResponseAudioDelta(
-                    responseAudioDelta: BetaResponseAudioDeltaEvent
-                ) = responseAudioDelta.validity()
-
-                override fun visitResponseAudioDone(responseAudioDone: BetaResponseAudioDoneEvent) =
-                    responseAudioDone.validity()
-
-                override fun visitResponseAudioTranscriptDelta(
-                    responseAudioTranscriptDelta: BetaResponseAudioTranscriptDeltaEvent
-                ) = responseAudioTranscriptDelta.validity()
-
-                override fun visitResponseAudioTranscriptDone(
-                    responseAudioTranscriptDone: BetaResponseAudioTranscriptDoneEvent
-                ) = responseAudioTranscriptDone.validity()
-
-                override fun visitResponseCodeInterpreterCallCodeDelta(
-                    responseCodeInterpreterCallCodeDelta:
-                        BetaResponseCodeInterpreterCallCodeDeltaEvent
-                ) = responseCodeInterpreterCallCodeDelta.validity()
-
-                override fun visitResponseCodeInterpreterCallCodeDone(
-                    responseCodeInterpreterCallCodeDone:
-                        BetaResponseCodeInterpreterCallCodeDoneEvent
-                ) = responseCodeInterpreterCallCodeDone.validity()
-
-                override fun visitResponseCodeInterpreterCallCompleted(
-                    responseCodeInterpreterCallCompleted:
-                        BetaResponseCodeInterpreterCallCompletedEvent
-                ) = responseCodeInterpreterCallCompleted.validity()
-
-                override fun visitResponseCodeInterpreterCallInProgress(
-                    responseCodeInterpreterCallInProgress:
-                        BetaResponseCodeInterpreterCallInProgressEvent
-                ) = responseCodeInterpreterCallInProgress.validity()
-
-                override fun visitResponseCodeInterpreterCallInterpreting(
-                    responseCodeInterpreterCallInterpreting:
-                        BetaResponseCodeInterpreterCallInterpretingEvent
-                ) = responseCodeInterpreterCallInterpreting.validity()
-
-                override fun visitResponseCompactionCompacting(
-                    responseCompactionCompacting: BetaResponseCompactionCompactingEvent
-                ) = responseCompactionCompacting.validity()
-
-                override fun visitResponseCompleted(responseCompleted: BetaResponseCompletedEvent) =
-                    responseCompleted.validity()
-
-                override fun visitResponseContentPartAdded(
-                    responseContentPartAdded: BetaResponseContentPartAddedEvent
-                ) = responseContentPartAdded.validity()
-
-                override fun visitResponseContentPartDone(
-                    responseContentPartDone: BetaResponseContentPartDoneEvent
-                ) = responseContentPartDone.validity()
-
-                override fun visitResponseCreated(responseCreated: BetaResponseCreatedEvent) =
-                    responseCreated.validity()
-
-                override fun visitResponseFileSearchCallCompleted(
-                    responseFileSearchCallCompleted: BetaResponseFileSearchCallCompletedEvent
-                ) = responseFileSearchCallCompleted.validity()
-
-                override fun visitResponseFileSearchCallInProgress(
-                    responseFileSearchCallInProgress: BetaResponseFileSearchCallInProgressEvent
-                ) = responseFileSearchCallInProgress.validity()
-
-                override fun visitResponseFileSearchCallSearching(
-                    responseFileSearchCallSearching: BetaResponseFileSearchCallSearchingEvent
-                ) = responseFileSearchCallSearching.validity()
-
-                override fun visitResponseFunctionCallArgumentsDelta(
-                    responseFunctionCallArgumentsDelta: BetaResponseFunctionCallArgumentsDeltaEvent
-                ) = responseFunctionCallArgumentsDelta.validity()
-
-                override fun visitResponseFunctionCallArgumentsDone(
-                    responseFunctionCallArgumentsDone: BetaResponseFunctionCallArgumentsDoneEvent
-                ) = responseFunctionCallArgumentsDone.validity()
-
-                override fun visitResponseShellCallCommandAdded(
-                    responseShellCallCommandAdded: BetaResponseShellCallCommandAddedEvent
-                ) = responseShellCallCommandAdded.validity()
-
-                override fun visitResponseShellCallCommandDelta(
-                    responseShellCallCommandDelta: BetaResponseShellCallCommandDeltaEvent
-                ) = responseShellCallCommandDelta.validity()
-
-                override fun visitResponseShellCallCommandDone(
-                    responseShellCallCommandDone: BetaResponseShellCallCommandDoneEvent
-                ) = responseShellCallCommandDone.validity()
-
-                override fun visitResponseShellCallOutputContentDelta(
-                    responseShellCallOutputContentDelta:
-                        BetaResponseShellCallOutputContentDeltaEvent
-                ) = responseShellCallOutputContentDelta.validity()
-
-                override fun visitResponseShellCallOutputContentDone(
-                    responseShellCallOutputContentDone: BetaResponseShellCallOutputContentDoneEvent
-                ) = responseShellCallOutputContentDone.validity()
-
-                override fun visitResponseInProgress(
-                    responseInProgress: BetaResponseInProgressEvent
-                ) = responseInProgress.validity()
-
-                override fun visitResponseFailed(responseFailed: BetaResponseFailedEvent) =
-                    responseFailed.validity()
-
-                override fun visitResponseIncomplete(
-                    responseIncomplete: BetaResponseIncompleteEvent
-                ) = responseIncomplete.validity()
-
-                override fun visitResponseOutputItemAdded(
-                    responseOutputItemAdded: BetaResponseOutputItemAddedEvent
-                ) = responseOutputItemAdded.validity()
-
-                override fun visitResponseOutputItemDone(
-                    responseOutputItemDone: BetaResponseOutputItemDoneEvent
-                ) = responseOutputItemDone.validity()
-
-                override fun visitResponseReasoningSummaryPartAdded(
-                    responseReasoningSummaryPartAdded: BetaResponseReasoningSummaryPartAddedEvent
-                ) = responseReasoningSummaryPartAdded.validity()
-
-                override fun visitResponseReasoningSummaryPartDone(
-                    responseReasoningSummaryPartDone: BetaResponseReasoningSummaryPartDoneEvent
-                ) = responseReasoningSummaryPartDone.validity()
-
-                override fun visitResponseReasoningSummaryTextDelta(
-                    responseReasoningSummaryTextDelta: BetaResponseReasoningSummaryTextDeltaEvent
-                ) = responseReasoningSummaryTextDelta.validity()
-
-                override fun visitResponseReasoningSummaryTextDone(
-                    responseReasoningSummaryTextDone: BetaResponseReasoningSummaryTextDoneEvent
-                ) = responseReasoningSummaryTextDone.validity()
-
-                override fun visitResponseReasoningTextDelta(
-                    responseReasoningTextDelta: BetaResponseReasoningTextDeltaEvent
-                ) = responseReasoningTextDelta.validity()
-
-                override fun visitResponseReasoningTextDone(
-                    responseReasoningTextDone: BetaResponseReasoningTextDoneEvent
-                ) = responseReasoningTextDone.validity()
-
-                override fun visitResponseRefusalDelta(
-                    responseRefusalDelta: BetaResponseRefusalDeltaEvent
-                ) = responseRefusalDelta.validity()
-
-                override fun visitResponseRefusalDone(
-                    responseRefusalDone: BetaResponseRefusalDoneEvent
-                ) = responseRefusalDone.validity()
-
-                override fun visitResponseOutputTextDelta(
-                    responseOutputTextDelta: BetaResponseTextDeltaEvent
-                ) = responseOutputTextDelta.validity()
-
-                override fun visitResponseOutputTextDone(
-                    responseOutputTextDone: BetaResponseTextDoneEvent
-                ) = responseOutputTextDone.validity()
-
-                override fun visitResponseWebSearchCallCompleted(
-                    responseWebSearchCallCompleted: BetaResponseWebSearchCallCompletedEvent
-                ) = responseWebSearchCallCompleted.validity()
-
-                override fun visitResponseWebSearchCallInProgress(
-                    responseWebSearchCallInProgress: BetaResponseWebSearchCallInProgressEvent
-                ) = responseWebSearchCallInProgress.validity()
-
-                override fun visitResponseWebSearchCallSearching(
-                    responseWebSearchCallSearching: BetaResponseWebSearchCallSearchingEvent
-                ) = responseWebSearchCallSearching.validity()
-
-                override fun visitResponseImageGenerationCallCompleted(
-                    responseImageGenerationCallCompleted: BetaResponseImageGenCallCompletedEvent
-                ) = responseImageGenerationCallCompleted.validity()
-
-                override fun visitResponseImageGenerationCallGenerating(
-                    responseImageGenerationCallGenerating: BetaResponseImageGenCallGeneratingEvent
-                ) = responseImageGenerationCallGenerating.validity()
-
-                override fun visitResponseImageGenerationCallInProgress(
-                    responseImageGenerationCallInProgress: BetaResponseImageGenCallInProgressEvent
-                ) = responseImageGenerationCallInProgress.validity()
-
-                override fun visitResponseImageGenerationCallPartialImage(
-                    responseImageGenerationCallPartialImage:
-                        BetaResponseImageGenCallPartialImageEvent
-                ) = responseImageGenerationCallPartialImage.validity()
-
-                override fun visitResponseMcpCallArgumentsDelta(
-                    responseMcpCallArgumentsDelta: BetaResponseMcpCallArgumentsDeltaEvent
-                ) = responseMcpCallArgumentsDelta.validity()
-
-                override fun visitResponseMcpCallArgumentsDone(
-                    responseMcpCallArgumentsDone: BetaResponseMcpCallArgumentsDoneEvent
-                ) = responseMcpCallArgumentsDone.validity()
-
-                override fun visitResponseMcpCallCompleted(
-                    responseMcpCallCompleted: BetaResponseMcpCallCompletedEvent
-                ) = responseMcpCallCompleted.validity()
-
-                override fun visitResponseMcpCallFailed(
-                    responseMcpCallFailed: BetaResponseMcpCallFailedEvent
-                ) = responseMcpCallFailed.validity()
-
-                override fun visitResponseMcpCallInProgress(
-                    responseMcpCallInProgress: BetaResponseMcpCallInProgressEvent
-                ) = responseMcpCallInProgress.validity()
-
-                override fun visitResponseMcpListToolsCompleted(
-                    responseMcpListToolsCompleted: BetaResponseMcpListToolsCompletedEvent
-                ) = responseMcpListToolsCompleted.validity()
-
-                override fun visitResponseMcpListToolsFailed(
-                    responseMcpListToolsFailed: BetaResponseMcpListToolsFailedEvent
-                ) = responseMcpListToolsFailed.validity()
-
-                override fun visitResponseMcpListToolsInProgress(
-                    responseMcpListToolsInProgress: BetaResponseMcpListToolsInProgressEvent
-                ) = responseMcpListToolsInProgress.validity()
-
-                override fun visitResponseOutputTextAnnotationAdded(
-                    responseOutputTextAnnotationAdded: BetaResponseOutputTextAnnotationAddedEvent
-                ) = responseOutputTextAnnotationAdded.validity()
-
-                override fun visitResponseQueued(responseQueued: BetaResponseQueuedEvent) =
-                    responseQueued.validity()
-
-                override fun visitResponseCustomToolCallInputDelta(
-                    responseCustomToolCallInputDelta: BetaResponseCustomToolCallInputDeltaEvent
-                ) = responseCustomToolCallInputDelta.validity()
-
-                override fun visitResponseCustomToolCallInputDone(
-                    responseCustomToolCallInputDone: BetaResponseCustomToolCallInputDoneEvent
-                ) = responseCustomToolCallInputDone.validity()
-
-                override fun visitError(error: BetaResponseWsError) = error.validity()
-
-                override fun visitResponseSteerAccepted(
-                    responseSteerAccepted: BetaResponseSteerAcceptedEvent
-                ) = responseSteerAccepted.validity()
-
-                override fun visitResponseSteerPending(
-                    responseSteerPending: BetaResponseSteerPendingEvent
-                ) = responseSteerPending.validity()
-
-                override fun visitResponseSteerFailed(
-                    responseSteerFailed: BetaResponseSteerFailedEvent
-                ) = responseSteerFailed.validity()
-
-                override fun visitResponseInjectCreated(
-                    responseInjectCreated: BetaResponseInjectCreatedEvent
-                ) = responseInjectCreated.validity()
-
-                override fun visitResponseInjectFailed(
-                    responseInjectFailed: BetaResponseInjectFailedEvent
-                ) = responseInjectFailed.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            responseAudioDelta != null -> responseAudioDelta.validity()
+            responseAudioDone != null -> responseAudioDone.validity()
+            responseAudioTranscriptDelta != null -> responseAudioTranscriptDelta.validity()
+            responseAudioTranscriptDone != null -> responseAudioTranscriptDone.validity()
+            responseCodeInterpreterCallCodeDelta != null ->
+                responseCodeInterpreterCallCodeDelta.validity()
+            responseCodeInterpreterCallCodeDone != null ->
+                responseCodeInterpreterCallCodeDone.validity()
+            responseCodeInterpreterCallCompleted != null ->
+                responseCodeInterpreterCallCompleted.validity()
+            responseCodeInterpreterCallInProgress != null ->
+                responseCodeInterpreterCallInProgress.validity()
+            responseCodeInterpreterCallInterpreting != null ->
+                responseCodeInterpreterCallInterpreting.validity()
+            responseCompactionCompacting != null -> responseCompactionCompacting.validity()
+            responseCompleted != null -> responseCompleted.validity()
+            responseContentPartAdded != null -> responseContentPartAdded.validity()
+            responseContentPartDone != null -> responseContentPartDone.validity()
+            responseCreated != null -> responseCreated.validity()
+            responseFileSearchCallCompleted != null -> responseFileSearchCallCompleted.validity()
+            responseFileSearchCallInProgress != null -> responseFileSearchCallInProgress.validity()
+            responseFileSearchCallSearching != null -> responseFileSearchCallSearching.validity()
+            responseFunctionCallArgumentsDelta != null ->
+                responseFunctionCallArgumentsDelta.validity()
+            responseFunctionCallArgumentsDone != null ->
+                responseFunctionCallArgumentsDone.validity()
+            responseShellCallCommandAdded != null -> responseShellCallCommandAdded.validity()
+            responseShellCallCommandDelta != null -> responseShellCallCommandDelta.validity()
+            responseShellCallCommandDone != null -> responseShellCallCommandDone.validity()
+            responseShellCallOutputContentDelta != null ->
+                responseShellCallOutputContentDelta.validity()
+            responseShellCallOutputContentDone != null ->
+                responseShellCallOutputContentDone.validity()
+            responseInProgress != null -> responseInProgress.validity()
+            responseFailed != null -> responseFailed.validity()
+            responseIncomplete != null -> responseIncomplete.validity()
+            responseOutputItemAdded != null -> responseOutputItemAdded.validity()
+            responseOutputItemDone != null -> responseOutputItemDone.validity()
+            responseReasoningSummaryPartAdded != null ->
+                responseReasoningSummaryPartAdded.validity()
+            responseReasoningSummaryPartDone != null -> responseReasoningSummaryPartDone.validity()
+            responseReasoningSummaryTextDelta != null ->
+                responseReasoningSummaryTextDelta.validity()
+            responseReasoningSummaryTextDone != null -> responseReasoningSummaryTextDone.validity()
+            responseReasoningTextDelta != null -> responseReasoningTextDelta.validity()
+            responseReasoningTextDone != null -> responseReasoningTextDone.validity()
+            responseRefusalDelta != null -> responseRefusalDelta.validity()
+            responseRefusalDone != null -> responseRefusalDone.validity()
+            responseOutputTextDelta != null -> responseOutputTextDelta.validity()
+            responseOutputTextDone != null -> responseOutputTextDone.validity()
+            responseWebSearchCallCompleted != null -> responseWebSearchCallCompleted.validity()
+            responseWebSearchCallInProgress != null -> responseWebSearchCallInProgress.validity()
+            responseWebSearchCallSearching != null -> responseWebSearchCallSearching.validity()
+            responseImageGenerationCallCompleted != null ->
+                responseImageGenerationCallCompleted.validity()
+            responseImageGenerationCallGenerating != null ->
+                responseImageGenerationCallGenerating.validity()
+            responseImageGenerationCallInProgress != null ->
+                responseImageGenerationCallInProgress.validity()
+            responseImageGenerationCallPartialImage != null ->
+                responseImageGenerationCallPartialImage.validity()
+            responseMcpCallArgumentsDelta != null -> responseMcpCallArgumentsDelta.validity()
+            responseMcpCallArgumentsDone != null -> responseMcpCallArgumentsDone.validity()
+            responseMcpCallCompleted != null -> responseMcpCallCompleted.validity()
+            responseMcpCallFailed != null -> responseMcpCallFailed.validity()
+            responseMcpCallInProgress != null -> responseMcpCallInProgress.validity()
+            responseMcpListToolsCompleted != null -> responseMcpListToolsCompleted.validity()
+            responseMcpListToolsFailed != null -> responseMcpListToolsFailed.validity()
+            responseMcpListToolsInProgress != null -> responseMcpListToolsInProgress.validity()
+            responseOutputTextAnnotationAdded != null ->
+                responseOutputTextAnnotationAdded.validity()
+            responseQueued != null -> responseQueued.validity()
+            responseCustomToolCallInputDelta != null -> responseCustomToolCallInputDelta.validity()
+            responseCustomToolCallInputDone != null -> responseCustomToolCallInputDone.validity()
+            error != null -> error.validity()
+            responseSteerAccepted != null -> responseSteerAccepted.validity()
+            responseSteerPending != null -> responseSteerPending.validity()
+            responseSteerFailed != null -> responseSteerFailed.validity()
+            responseInjectCreated != null -> responseInjectCreated.validity()
+            responseInjectFailed != null -> responseInjectFailed.validity()
+            contentPartBufferCreated != null -> contentPartBufferCreated.validity()
+            contentPartBufferAppended != null -> contentPartBufferAppended.validity()
+            contentPartBufferDeleted != null -> contentPartBufferDeleted.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -2048,76 +1607,221 @@ private constructor(
             responseSteerPending == other.responseSteerPending &&
             responseSteerFailed == other.responseSteerFailed &&
             responseInjectCreated == other.responseInjectCreated &&
-            responseInjectFailed == other.responseInjectFailed
+            responseInjectFailed == other.responseInjectFailed &&
+            contentPartBufferCreated == other.contentPartBufferCreated &&
+            contentPartBufferAppended == other.contentPartBufferAppended &&
+            contentPartBufferDeleted == other.contentPartBufferDeleted &&
+            (responseAudioDelta != null ||
+                responseAudioDone != null ||
+                responseAudioTranscriptDelta != null ||
+                responseAudioTranscriptDone != null ||
+                responseCodeInterpreterCallCodeDelta != null ||
+                responseCodeInterpreterCallCodeDone != null ||
+                responseCodeInterpreterCallCompleted != null ||
+                responseCodeInterpreterCallInProgress != null ||
+                responseCodeInterpreterCallInterpreting != null ||
+                responseCompactionCompacting != null ||
+                responseCompleted != null ||
+                responseContentPartAdded != null ||
+                responseContentPartDone != null ||
+                responseCreated != null ||
+                responseFileSearchCallCompleted != null ||
+                responseFileSearchCallInProgress != null ||
+                responseFileSearchCallSearching != null ||
+                responseFunctionCallArgumentsDelta != null ||
+                responseFunctionCallArgumentsDone != null ||
+                responseShellCallCommandAdded != null ||
+                responseShellCallCommandDelta != null ||
+                responseShellCallCommandDone != null ||
+                responseShellCallOutputContentDelta != null ||
+                responseShellCallOutputContentDone != null ||
+                responseInProgress != null ||
+                responseFailed != null ||
+                responseIncomplete != null ||
+                responseOutputItemAdded != null ||
+                responseOutputItemDone != null ||
+                responseReasoningSummaryPartAdded != null ||
+                responseReasoningSummaryPartDone != null ||
+                responseReasoningSummaryTextDelta != null ||
+                responseReasoningSummaryTextDone != null ||
+                responseReasoningTextDelta != null ||
+                responseReasoningTextDone != null ||
+                responseRefusalDelta != null ||
+                responseRefusalDone != null ||
+                responseOutputTextDelta != null ||
+                responseOutputTextDone != null ||
+                responseWebSearchCallCompleted != null ||
+                responseWebSearchCallInProgress != null ||
+                responseWebSearchCallSearching != null ||
+                responseImageGenerationCallCompleted != null ||
+                responseImageGenerationCallGenerating != null ||
+                responseImageGenerationCallInProgress != null ||
+                responseImageGenerationCallPartialImage != null ||
+                responseMcpCallArgumentsDelta != null ||
+                responseMcpCallArgumentsDone != null ||
+                responseMcpCallCompleted != null ||
+                responseMcpCallFailed != null ||
+                responseMcpCallInProgress != null ||
+                responseMcpListToolsCompleted != null ||
+                responseMcpListToolsFailed != null ||
+                responseMcpListToolsInProgress != null ||
+                responseOutputTextAnnotationAdded != null ||
+                responseQueued != null ||
+                responseCustomToolCallInputDelta != null ||
+                responseCustomToolCallInputDone != null ||
+                error != null ||
+                responseSteerAccepted != null ||
+                responseSteerPending != null ||
+                responseSteerFailed != null ||
+                responseInjectCreated != null ||
+                responseInjectFailed != null ||
+                contentPartBufferCreated != null ||
+                contentPartBufferAppended != null ||
+                contentPartBufferDeleted != null ||
+                _json == other._json)
     }
 
     override fun hashCode(): Int =
-        Objects.hash(
-            responseAudioDelta,
-            responseAudioDone,
-            responseAudioTranscriptDelta,
-            responseAudioTranscriptDone,
-            responseCodeInterpreterCallCodeDelta,
-            responseCodeInterpreterCallCodeDone,
-            responseCodeInterpreterCallCompleted,
-            responseCodeInterpreterCallInProgress,
-            responseCodeInterpreterCallInterpreting,
-            responseCompactionCompacting,
-            responseCompleted,
-            responseContentPartAdded,
-            responseContentPartDone,
-            responseCreated,
-            responseFileSearchCallCompleted,
-            responseFileSearchCallInProgress,
-            responseFileSearchCallSearching,
-            responseFunctionCallArgumentsDelta,
-            responseFunctionCallArgumentsDone,
-            responseShellCallCommandAdded,
-            responseShellCallCommandDelta,
-            responseShellCallCommandDone,
-            responseShellCallOutputContentDelta,
-            responseShellCallOutputContentDone,
-            responseInProgress,
-            responseFailed,
-            responseIncomplete,
-            responseOutputItemAdded,
-            responseOutputItemDone,
-            responseReasoningSummaryPartAdded,
-            responseReasoningSummaryPartDone,
-            responseReasoningSummaryTextDelta,
-            responseReasoningSummaryTextDone,
-            responseReasoningTextDelta,
-            responseReasoningTextDone,
-            responseRefusalDelta,
-            responseRefusalDone,
-            responseOutputTextDelta,
-            responseOutputTextDone,
-            responseWebSearchCallCompleted,
-            responseWebSearchCallInProgress,
-            responseWebSearchCallSearching,
-            responseImageGenerationCallCompleted,
-            responseImageGenerationCallGenerating,
-            responseImageGenerationCallInProgress,
-            responseImageGenerationCallPartialImage,
-            responseMcpCallArgumentsDelta,
-            responseMcpCallArgumentsDone,
-            responseMcpCallCompleted,
-            responseMcpCallFailed,
-            responseMcpCallInProgress,
-            responseMcpListToolsCompleted,
-            responseMcpListToolsFailed,
-            responseMcpListToolsInProgress,
-            responseOutputTextAnnotationAdded,
-            responseQueued,
-            responseCustomToolCallInputDelta,
-            responseCustomToolCallInputDone,
-            error,
-            responseSteerAccepted,
-            responseSteerPending,
-            responseSteerFailed,
-            responseInjectCreated,
-            responseInjectFailed,
+        if (
+            responseAudioDelta == null &&
+                responseAudioDone == null &&
+                responseAudioTranscriptDelta == null &&
+                responseAudioTranscriptDone == null &&
+                responseCodeInterpreterCallCodeDelta == null &&
+                responseCodeInterpreterCallCodeDone == null &&
+                responseCodeInterpreterCallCompleted == null &&
+                responseCodeInterpreterCallInProgress == null &&
+                responseCodeInterpreterCallInterpreting == null &&
+                responseCompactionCompacting == null &&
+                responseCompleted == null &&
+                responseContentPartAdded == null &&
+                responseContentPartDone == null &&
+                responseCreated == null &&
+                responseFileSearchCallCompleted == null &&
+                responseFileSearchCallInProgress == null &&
+                responseFileSearchCallSearching == null &&
+                responseFunctionCallArgumentsDelta == null &&
+                responseFunctionCallArgumentsDone == null &&
+                responseShellCallCommandAdded == null &&
+                responseShellCallCommandDelta == null &&
+                responseShellCallCommandDone == null &&
+                responseShellCallOutputContentDelta == null &&
+                responseShellCallOutputContentDone == null &&
+                responseInProgress == null &&
+                responseFailed == null &&
+                responseIncomplete == null &&
+                responseOutputItemAdded == null &&
+                responseOutputItemDone == null &&
+                responseReasoningSummaryPartAdded == null &&
+                responseReasoningSummaryPartDone == null &&
+                responseReasoningSummaryTextDelta == null &&
+                responseReasoningSummaryTextDone == null &&
+                responseReasoningTextDelta == null &&
+                responseReasoningTextDone == null &&
+                responseRefusalDelta == null &&
+                responseRefusalDone == null &&
+                responseOutputTextDelta == null &&
+                responseOutputTextDone == null &&
+                responseWebSearchCallCompleted == null &&
+                responseWebSearchCallInProgress == null &&
+                responseWebSearchCallSearching == null &&
+                responseImageGenerationCallCompleted == null &&
+                responseImageGenerationCallGenerating == null &&
+                responseImageGenerationCallInProgress == null &&
+                responseImageGenerationCallPartialImage == null &&
+                responseMcpCallArgumentsDelta == null &&
+                responseMcpCallArgumentsDone == null &&
+                responseMcpCallCompleted == null &&
+                responseMcpCallFailed == null &&
+                responseMcpCallInProgress == null &&
+                responseMcpListToolsCompleted == null &&
+                responseMcpListToolsFailed == null &&
+                responseMcpListToolsInProgress == null &&
+                responseOutputTextAnnotationAdded == null &&
+                responseQueued == null &&
+                responseCustomToolCallInputDelta == null &&
+                responseCustomToolCallInputDone == null &&
+                error == null &&
+                responseSteerAccepted == null &&
+                responseSteerPending == null &&
+                responseSteerFailed == null &&
+                responseInjectCreated == null &&
+                responseInjectFailed == null &&
+                contentPartBufferCreated == null &&
+                contentPartBufferAppended == null &&
+                contentPartBufferDeleted == null
         )
+            Objects.hash(_json)
+        else
+            Objects.hash(
+                responseAudioDelta,
+                responseAudioDone,
+                responseAudioTranscriptDelta,
+                responseAudioTranscriptDone,
+                responseCodeInterpreterCallCodeDelta,
+                responseCodeInterpreterCallCodeDone,
+                responseCodeInterpreterCallCompleted,
+                responseCodeInterpreterCallInProgress,
+                responseCodeInterpreterCallInterpreting,
+                responseCompactionCompacting,
+                responseCompleted,
+                responseContentPartAdded,
+                responseContentPartDone,
+                responseCreated,
+                responseFileSearchCallCompleted,
+                responseFileSearchCallInProgress,
+                responseFileSearchCallSearching,
+                responseFunctionCallArgumentsDelta,
+                responseFunctionCallArgumentsDone,
+                responseShellCallCommandAdded,
+                responseShellCallCommandDelta,
+                responseShellCallCommandDone,
+                responseShellCallOutputContentDelta,
+                responseShellCallOutputContentDone,
+                responseInProgress,
+                responseFailed,
+                responseIncomplete,
+                responseOutputItemAdded,
+                responseOutputItemDone,
+                responseReasoningSummaryPartAdded,
+                responseReasoningSummaryPartDone,
+                responseReasoningSummaryTextDelta,
+                responseReasoningSummaryTextDone,
+                responseReasoningTextDelta,
+                responseReasoningTextDone,
+                responseRefusalDelta,
+                responseRefusalDone,
+                responseOutputTextDelta,
+                responseOutputTextDone,
+                responseWebSearchCallCompleted,
+                responseWebSearchCallInProgress,
+                responseWebSearchCallSearching,
+                responseImageGenerationCallCompleted,
+                responseImageGenerationCallGenerating,
+                responseImageGenerationCallInProgress,
+                responseImageGenerationCallPartialImage,
+                responseMcpCallArgumentsDelta,
+                responseMcpCallArgumentsDone,
+                responseMcpCallCompleted,
+                responseMcpCallFailed,
+                responseMcpCallInProgress,
+                responseMcpListToolsCompleted,
+                responseMcpListToolsFailed,
+                responseMcpListToolsInProgress,
+                responseOutputTextAnnotationAdded,
+                responseQueued,
+                responseCustomToolCallInputDelta,
+                responseCustomToolCallInputDone,
+                error,
+                responseSteerAccepted,
+                responseSteerPending,
+                responseSteerFailed,
+                responseInjectCreated,
+                responseInjectFailed,
+                contentPartBufferCreated,
+                contentPartBufferAppended,
+                contentPartBufferDeleted,
+            )
 
     override fun toString(): String =
         when {
@@ -2245,6 +1949,12 @@ private constructor(
                 "BetaResponsesServerEvent{responseInjectCreated=$responseInjectCreated}"
             responseInjectFailed != null ->
                 "BetaResponsesServerEvent{responseInjectFailed=$responseInjectFailed}"
+            contentPartBufferCreated != null ->
+                "BetaResponsesServerEvent{contentPartBufferCreated=$contentPartBufferCreated}"
+            contentPartBufferAppended != null ->
+                "BetaResponsesServerEvent{contentPartBufferAppended=$contentPartBufferAppended}"
+            contentPartBufferDeleted != null ->
+                "BetaResponsesServerEvent{contentPartBufferDeleted=$contentPartBufferDeleted}"
             _json != null -> "BetaResponsesServerEvent{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid BetaResponsesServerEvent")
         }
@@ -2749,6 +2459,24 @@ private constructor(
         @JvmStatic
         fun ofResponseInjectFailed(responseInjectFailed: BetaResponseInjectFailedEvent) =
             BetaResponsesServerEvent(responseInjectFailed = responseInjectFailed)
+
+        /** Acknowledges buffer creation and reports its expiration time. */
+        @JvmStatic
+        fun ofContentPartBufferCreated(
+            contentPartBufferCreated: BetaResponseContentPartBufferCreatedEvent
+        ) = BetaResponsesServerEvent(contentPartBufferCreated = contentPartBufferCreated)
+
+        /** Acknowledges an append and reports the refreshed expiration time. */
+        @JvmStatic
+        fun ofContentPartBufferAppended(
+            contentPartBufferAppended: BetaResponseContentPartBufferAppendedEvent
+        ) = BetaResponsesServerEvent(contentPartBufferAppended = contentPartBufferAppended)
+
+        /** Acknowledges deletion of an unused audio buffer. */
+        @JvmStatic
+        fun ofContentPartBufferDeleted(
+            contentPartBufferDeleted: BetaResponseContentPartBufferDeletedEvent
+        ) = BetaResponsesServerEvent(contentPartBufferDeleted = contentPartBufferDeleted)
     }
 
     /**
@@ -2804,8 +2532,6 @@ private constructor(
         /**
          * Emitted when new summary content is sampled for a compaction trigger. Contains no summary
          * content.
-         *
-         * Defaults to [unknown] so existing visitors can handle newly added progress events.
          */
         fun visitResponseCompactionCompacting(
             responseCompactionCompacting: BetaResponseCompactionCompactingEvent
@@ -3117,6 +2843,21 @@ private constructor(
         fun visitResponseInjectFailed(responseInjectFailed: BetaResponseInjectFailedEvent): T =
             unknown(JsonValue.from(responseInjectFailed))
 
+        /** Acknowledges buffer creation and reports its expiration time. */
+        fun visitContentPartBufferCreated(
+            contentPartBufferCreated: BetaResponseContentPartBufferCreatedEvent
+        ): T = unknown(JsonValue.from(contentPartBufferCreated))
+
+        /** Acknowledges an append and reports the refreshed expiration time. */
+        fun visitContentPartBufferAppended(
+            contentPartBufferAppended: BetaResponseContentPartBufferAppendedEvent
+        ): T = unknown(JsonValue.from(contentPartBufferAppended))
+
+        /** Acknowledges deletion of an unused audio buffer. */
+        fun visitContentPartBufferDeleted(
+            contentPartBufferDeleted: BetaResponseContentPartBufferDeletedEvent
+        ): T = unknown(JsonValue.from(contentPartBufferDeleted))
+
         /**
          * Maps an unknown variant of [BetaResponsesServerEvent] to a value of type [T].
          *
@@ -3125,8 +2866,7 @@ private constructor(
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
          *
-         * Recognized variants also reach this method when their visit method is not overridden.
-         * This allows existing visitors to handle variants added by newer SDK versions.
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -3144,19 +2884,19 @@ private constructor(
 
             when (type) {
                 "response.audio.delta" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseAudioDeltaEvent>())
+                    return tryDeserialize(node, BetaResponseAudioDeltaEvent::class.javaObjectType)
                         ?.let { BetaResponsesServerEvent(responseAudioDelta = it, _json = json) }
                         ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.audio.done" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseAudioDoneEvent>())?.let {
-                        BetaResponsesServerEvent(responseAudioDone = it, _json = json)
-                    } ?: BetaResponsesServerEvent(_json = json)
+                    return tryDeserialize(node, BetaResponseAudioDoneEvent::class.javaObjectType)
+                        ?.let { BetaResponsesServerEvent(responseAudioDone = it, _json = json) }
+                        ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.audio.transcript.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseAudioTranscriptDeltaEvent>(),
+                            BetaResponseAudioTranscriptDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3168,7 +2908,7 @@ private constructor(
                 "response.audio.transcript.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseAudioTranscriptDoneEvent>(),
+                            BetaResponseAudioTranscriptDoneEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(responseAudioTranscriptDone = it, _json = json)
@@ -3177,7 +2917,7 @@ private constructor(
                 "response.code_interpreter_call_code.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseCodeInterpreterCallCodeDeltaEvent>(),
+                            BetaResponseCodeInterpreterCallCodeDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3189,7 +2929,7 @@ private constructor(
                 "response.code_interpreter_call_code.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseCodeInterpreterCallCodeDoneEvent>(),
+                            BetaResponseCodeInterpreterCallCodeDoneEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3201,7 +2941,7 @@ private constructor(
                 "response.code_interpreter_call.completed" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseCodeInterpreterCallCompletedEvent>(),
+                            BetaResponseCodeInterpreterCallCompletedEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3213,7 +2953,7 @@ private constructor(
                 "response.code_interpreter_call.in_progress" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseCodeInterpreterCallInProgressEvent>(),
+                            BetaResponseCodeInterpreterCallInProgressEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3225,7 +2965,7 @@ private constructor(
                 "response.code_interpreter_call.interpreting" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseCodeInterpreterCallInterpretingEvent>(),
+                            BetaResponseCodeInterpreterCallInterpretingEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3237,7 +2977,7 @@ private constructor(
                 "response.compaction.compacting" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseCompactionCompactingEvent>(),
+                            BetaResponseCompactionCompactingEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3247,31 +2987,37 @@ private constructor(
                         } ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.completed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseCompletedEvent>())?.let {
-                        BetaResponsesServerEvent(responseCompleted = it, _json = json)
-                    } ?: BetaResponsesServerEvent(_json = json)
+                    return tryDeserialize(node, BetaResponseCompletedEvent::class.javaObjectType)
+                        ?.let { BetaResponsesServerEvent(responseCompleted = it, _json = json) }
+                        ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.content_part.added" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseContentPartAddedEvent>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseContentPartAddedEvent::class.javaObjectType,
+                        )
                         ?.let {
                             BetaResponsesServerEvent(responseContentPartAdded = it, _json = json)
                         } ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.content_part.done" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseContentPartDoneEvent>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseContentPartDoneEvent::class.javaObjectType,
+                        )
                         ?.let {
                             BetaResponsesServerEvent(responseContentPartDone = it, _json = json)
                         } ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.created" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseCreatedEvent>())?.let {
-                        BetaResponsesServerEvent(responseCreated = it, _json = json)
-                    } ?: BetaResponsesServerEvent(_json = json)
+                    return tryDeserialize(node, BetaResponseCreatedEvent::class.javaObjectType)
+                        ?.let { BetaResponsesServerEvent(responseCreated = it, _json = json) }
+                        ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.file_search_call.completed" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseFileSearchCallCompletedEvent>(),
+                            BetaResponseFileSearchCallCompletedEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3283,7 +3029,7 @@ private constructor(
                 "response.file_search_call.in_progress" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseFileSearchCallInProgressEvent>(),
+                            BetaResponseFileSearchCallInProgressEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3295,7 +3041,7 @@ private constructor(
                 "response.file_search_call.searching" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseFileSearchCallSearchingEvent>(),
+                            BetaResponseFileSearchCallSearchingEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3307,7 +3053,7 @@ private constructor(
                 "response.function_call_arguments.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseFunctionCallArgumentsDeltaEvent>(),
+                            BetaResponseFunctionCallArgumentsDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3319,7 +3065,7 @@ private constructor(
                 "response.function_call_arguments.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseFunctionCallArgumentsDoneEvent>(),
+                            BetaResponseFunctionCallArgumentsDoneEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3331,7 +3077,7 @@ private constructor(
                 "response.shell_call_command.added" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseShellCallCommandAddedEvent>(),
+                            BetaResponseShellCallCommandAddedEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3343,7 +3089,7 @@ private constructor(
                 "response.shell_call_command.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseShellCallCommandDeltaEvent>(),
+                            BetaResponseShellCallCommandDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3355,7 +3101,7 @@ private constructor(
                 "response.shell_call_command.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseShellCallCommandDoneEvent>(),
+                            BetaResponseShellCallCommandDoneEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3367,7 +3113,7 @@ private constructor(
                 "response.shell_call_output_content.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseShellCallOutputContentDeltaEvent>(),
+                            BetaResponseShellCallOutputContentDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3379,7 +3125,7 @@ private constructor(
                 "response.shell_call_output_content.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseShellCallOutputContentDoneEvent>(),
+                            BetaResponseShellCallOutputContentDoneEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3389,28 +3135,34 @@ private constructor(
                         } ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.in_progress" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseInProgressEvent>())
+                    return tryDeserialize(node, BetaResponseInProgressEvent::class.javaObjectType)
                         ?.let { BetaResponsesServerEvent(responseInProgress = it, _json = json) }
                         ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.failed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseFailedEvent>())?.let {
-                        BetaResponsesServerEvent(responseFailed = it, _json = json)
-                    } ?: BetaResponsesServerEvent(_json = json)
+                    return tryDeserialize(node, BetaResponseFailedEvent::class.javaObjectType)
+                        ?.let { BetaResponsesServerEvent(responseFailed = it, _json = json) }
+                        ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.incomplete" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseIncompleteEvent>())
+                    return tryDeserialize(node, BetaResponseIncompleteEvent::class.javaObjectType)
                         ?.let { BetaResponsesServerEvent(responseIncomplete = it, _json = json) }
                         ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.output_item.added" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseOutputItemAddedEvent>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseOutputItemAddedEvent::class.javaObjectType,
+                        )
                         ?.let {
                             BetaResponsesServerEvent(responseOutputItemAdded = it, _json = json)
                         } ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.output_item.done" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseOutputItemDoneEvent>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseOutputItemDoneEvent::class.javaObjectType,
+                        )
                         ?.let {
                             BetaResponsesServerEvent(responseOutputItemDone = it, _json = json)
                         } ?: BetaResponsesServerEvent(_json = json)
@@ -3418,7 +3170,7 @@ private constructor(
                 "response.reasoning_summary_part.added" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseReasoningSummaryPartAddedEvent>(),
+                            BetaResponseReasoningSummaryPartAddedEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3430,7 +3182,7 @@ private constructor(
                 "response.reasoning_summary_part.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseReasoningSummaryPartDoneEvent>(),
+                            BetaResponseReasoningSummaryPartDoneEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3442,7 +3194,7 @@ private constructor(
                 "response.reasoning_summary_text.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseReasoningSummaryTextDeltaEvent>(),
+                            BetaResponseReasoningSummaryTextDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3454,7 +3206,7 @@ private constructor(
                 "response.reasoning_summary_text.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseReasoningSummaryTextDoneEvent>(),
+                            BetaResponseReasoningSummaryTextDoneEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3466,7 +3218,7 @@ private constructor(
                 "response.reasoning_text.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseReasoningTextDeltaEvent>(),
+                            BetaResponseReasoningTextDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(responseReasoningTextDelta = it, _json = json)
@@ -3475,36 +3227,38 @@ private constructor(
                 "response.reasoning_text.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseReasoningTextDoneEvent>(),
+                            BetaResponseReasoningTextDoneEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(responseReasoningTextDone = it, _json = json)
                         } ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.refusal.delta" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseRefusalDeltaEvent>())
+                    return tryDeserialize(node, BetaResponseRefusalDeltaEvent::class.javaObjectType)
                         ?.let { BetaResponsesServerEvent(responseRefusalDelta = it, _json = json) }
                         ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.refusal.done" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseRefusalDoneEvent>())
+                    return tryDeserialize(node, BetaResponseRefusalDoneEvent::class.javaObjectType)
                         ?.let { BetaResponsesServerEvent(responseRefusalDone = it, _json = json) }
                         ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.output_text.delta" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseTextDeltaEvent>())?.let {
-                        BetaResponsesServerEvent(responseOutputTextDelta = it, _json = json)
-                    } ?: BetaResponsesServerEvent(_json = json)
+                    return tryDeserialize(node, BetaResponseTextDeltaEvent::class.javaObjectType)
+                        ?.let {
+                            BetaResponsesServerEvent(responseOutputTextDelta = it, _json = json)
+                        } ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.output_text.done" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseTextDoneEvent>())?.let {
-                        BetaResponsesServerEvent(responseOutputTextDone = it, _json = json)
-                    } ?: BetaResponsesServerEvent(_json = json)
+                    return tryDeserialize(node, BetaResponseTextDoneEvent::class.javaObjectType)
+                        ?.let {
+                            BetaResponsesServerEvent(responseOutputTextDone = it, _json = json)
+                        } ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.web_search_call.completed" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseWebSearchCallCompletedEvent>(),
+                            BetaResponseWebSearchCallCompletedEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3516,7 +3270,7 @@ private constructor(
                 "response.web_search_call.in_progress" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseWebSearchCallInProgressEvent>(),
+                            BetaResponseWebSearchCallInProgressEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3528,7 +3282,7 @@ private constructor(
                 "response.web_search_call.searching" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseWebSearchCallSearchingEvent>(),
+                            BetaResponseWebSearchCallSearchingEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3540,7 +3294,7 @@ private constructor(
                 "response.image_generation_call.completed" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseImageGenCallCompletedEvent>(),
+                            BetaResponseImageGenCallCompletedEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3552,7 +3306,7 @@ private constructor(
                 "response.image_generation_call.generating" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseImageGenCallGeneratingEvent>(),
+                            BetaResponseImageGenCallGeneratingEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3564,7 +3318,7 @@ private constructor(
                 "response.image_generation_call.in_progress" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseImageGenCallInProgressEvent>(),
+                            BetaResponseImageGenCallInProgressEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3576,7 +3330,7 @@ private constructor(
                 "response.image_generation_call.partial_image" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseImageGenCallPartialImageEvent>(),
+                            BetaResponseImageGenCallPartialImageEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3588,7 +3342,7 @@ private constructor(
                 "response.mcp_call_arguments.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseMcpCallArgumentsDeltaEvent>(),
+                            BetaResponseMcpCallArgumentsDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3600,7 +3354,7 @@ private constructor(
                 "response.mcp_call_arguments.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseMcpCallArgumentsDoneEvent>(),
+                            BetaResponseMcpCallArgumentsDoneEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3610,20 +3364,26 @@ private constructor(
                         } ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.mcp_call.completed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseMcpCallCompletedEvent>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseMcpCallCompletedEvent::class.javaObjectType,
+                        )
                         ?.let {
                             BetaResponsesServerEvent(responseMcpCallCompleted = it, _json = json)
                         } ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.mcp_call.failed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseMcpCallFailedEvent>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseMcpCallFailedEvent::class.javaObjectType,
+                        )
                         ?.let { BetaResponsesServerEvent(responseMcpCallFailed = it, _json = json) }
                         ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.mcp_call.in_progress" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseMcpCallInProgressEvent>(),
+                            BetaResponseMcpCallInProgressEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(responseMcpCallInProgress = it, _json = json)
@@ -3632,7 +3392,7 @@ private constructor(
                 "response.mcp_list_tools.completed" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseMcpListToolsCompletedEvent>(),
+                            BetaResponseMcpListToolsCompletedEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3644,7 +3404,7 @@ private constructor(
                 "response.mcp_list_tools.failed" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseMcpListToolsFailedEvent>(),
+                            BetaResponseMcpListToolsFailedEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(responseMcpListToolsFailed = it, _json = json)
@@ -3653,7 +3413,7 @@ private constructor(
                 "response.mcp_list_tools.in_progress" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseMcpListToolsInProgressEvent>(),
+                            BetaResponseMcpListToolsInProgressEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3665,7 +3425,7 @@ private constructor(
                 "response.output_text.annotation.added" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseOutputTextAnnotationAddedEvent>(),
+                            BetaResponseOutputTextAnnotationAddedEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3675,14 +3435,14 @@ private constructor(
                         } ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.queued" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseQueuedEvent>())?.let {
-                        BetaResponsesServerEvent(responseQueued = it, _json = json)
-                    } ?: BetaResponsesServerEvent(_json = json)
+                    return tryDeserialize(node, BetaResponseQueuedEvent::class.javaObjectType)
+                        ?.let { BetaResponsesServerEvent(responseQueued = it, _json = json) }
+                        ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.custom_tool_call_input.delta" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseCustomToolCallInputDeltaEvent>(),
+                            BetaResponseCustomToolCallInputDeltaEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3694,7 +3454,7 @@ private constructor(
                 "response.custom_tool_call_input.done" -> {
                     return tryDeserialize(
                             node,
-                            jacksonTypeRef<BetaResponseCustomToolCallInputDoneEvent>(),
+                            BetaResponseCustomToolCallInputDoneEvent::class.javaObjectType,
                         )
                         ?.let {
                             BetaResponsesServerEvent(
@@ -3704,34 +3464,67 @@ private constructor(
                         } ?: BetaResponsesServerEvent(_json = json)
                 }
                 "error" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseWsError>())?.let {
+                    return tryDeserialize(node, BetaResponseWsError::class.javaObjectType)?.let {
                         BetaResponsesServerEvent(error = it, _json = json)
                     } ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.steer.accepted" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseSteerAcceptedEvent>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseSteerAcceptedEvent::class.javaObjectType,
+                        )
                         ?.let { BetaResponsesServerEvent(responseSteerAccepted = it, _json = json) }
                         ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.steer.pending" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseSteerPendingEvent>())
+                    return tryDeserialize(node, BetaResponseSteerPendingEvent::class.javaObjectType)
                         ?.let { BetaResponsesServerEvent(responseSteerPending = it, _json = json) }
                         ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.steer.failed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseSteerFailedEvent>())
+                    return tryDeserialize(node, BetaResponseSteerFailedEvent::class.javaObjectType)
                         ?.let { BetaResponsesServerEvent(responseSteerFailed = it, _json = json) }
                         ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.inject.created" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseInjectCreatedEvent>())
+                    return tryDeserialize(
+                            node,
+                            BetaResponseInjectCreatedEvent::class.javaObjectType,
+                        )
                         ?.let { BetaResponsesServerEvent(responseInjectCreated = it, _json = json) }
                         ?: BetaResponsesServerEvent(_json = json)
                 }
                 "response.inject.failed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseInjectFailedEvent>())
+                    return tryDeserialize(node, BetaResponseInjectFailedEvent::class.javaObjectType)
                         ?.let { BetaResponsesServerEvent(responseInjectFailed = it, _json = json) }
                         ?: BetaResponsesServerEvent(_json = json)
+                }
+                "content_part_buffer.created" -> {
+                    return tryDeserialize(
+                            node,
+                            BetaResponseContentPartBufferCreatedEvent::class.javaObjectType,
+                        )
+                        ?.let {
+                            BetaResponsesServerEvent(contentPartBufferCreated = it, _json = json)
+                        } ?: BetaResponsesServerEvent(_json = json)
+                }
+                "content_part_buffer.appended" -> {
+                    return tryDeserialize(
+                            node,
+                            BetaResponseContentPartBufferAppendedEvent::class.javaObjectType,
+                        )
+                        ?.let {
+                            BetaResponsesServerEvent(contentPartBufferAppended = it, _json = json)
+                        } ?: BetaResponsesServerEvent(_json = json)
+                }
+                "content_part_buffer.deleted" -> {
+                    return tryDeserialize(
+                            node,
+                            BetaResponseContentPartBufferDeletedEvent::class.javaObjectType,
+                        )
+                        ?.let {
+                            BetaResponsesServerEvent(contentPartBufferDeleted = it, _json = json)
+                        } ?: BetaResponsesServerEvent(_json = json)
                 }
             }
 
@@ -3867,6 +3660,12 @@ private constructor(
                     generator.writeObject(value.responseInjectCreated)
                 value.responseInjectFailed != null ->
                     generator.writeObject(value.responseInjectFailed)
+                value.contentPartBufferCreated != null ->
+                    generator.writeObject(value.contentPartBufferCreated)
+                value.contentPartBufferAppended != null ->
+                    generator.writeObject(value.contentPartBufferAppended)
+                value.contentPartBufferDeleted != null ->
+                    generator.writeObject(value.contentPartBufferDeleted)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid BetaResponsesServerEvent")
             }
@@ -3901,58 +3700,100 @@ private constructor(
         ) : this(error, type, agent, sequenceNumber, status, streamId, mutableMapOf())
 
         /**
-         * Details about the error.
+         * Details about the error. The schema requires this property. Returns empty if the JSON
+         * property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun error(): Error = error.getRequired("error")
+        fun error(): java.util.Optional<Error> = error.getOptional("error")
 
         /**
-         * The type of the event. Always `error`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("error")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun errorOrThrow(): Error = error.getRequired("error")
 
         /**
-         * The agent that owns this multi-agent streaming event.
+         * The type of the event. Always `error`. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun agent(): Optional<Agent> = agent.getOptional("agent")
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("error")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
 
         /**
-         * The sequence number of an error emitted by the response stream.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun sequenceNumber(): Optional<Long> = sequenceNumber.getOptional("sequence_number")
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
-         * The HTTP status code associated with a WebSocket protocol error.
+         * The agent that owns this multi-agent streaming event. Returns empty if the JSON property
+         * is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun status(): Optional<Long> = status.getOptional("status")
+        fun agent(): java.util.Optional<Agent> = agent.getOptional("agent")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun agentOrThrow(): Agent = agent.getRequired("agent")
+
+        /**
+         * The sequence number of an error emitted by the response stream. Returns empty if the JSON
+         * property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun sequenceNumber(): java.util.Optional<Long> =
+            sequenceNumber.getOptional("sequence_number")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun sequenceNumberOrThrow(): Long = sequenceNumber.getRequired("sequence_number")
+
+        /**
+         * The HTTP status code associated with a WebSocket protocol error. Returns empty if the
+         * JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun status(): java.util.Optional<Long> = status.getOptional("status")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun statusOrThrow(): Long = status.getRequired("status")
 
         /**
          * The WebSocket lane that emitted this event. This field is present when the originating
-         * `response.create` event supplied a `stream_id`.
+         * client event supplied a `stream_id`. Returns empty if the JSON property is missing or
+         * null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun streamId(): Optional<String> = streamId.getOptional("stream_id")
+        fun streamId(): java.util.Optional<String> = streamId.getOptional("stream_id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun streamIdOrThrow(): String = streamId.getRequired("stream_id")
 
         /**
          * Returns the raw JSON value of [error].
@@ -3997,10 +3838,32 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "error" to this.error,
+                "type" to this.type,
+                "agent" to this.agent,
+                "sequence_number" to this.sequenceNumber,
+                "status" to this.status,
+                "stream_id" to this.streamId,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -4108,7 +3971,7 @@ private constructor(
 
             /**
              * The WebSocket lane that emitted this event. This field is present when the
-             * originating `response.create` event supplied a `stream_id`.
+             * originating client event supplied a `stream_id`.
              */
             fun streamId(streamId: String) = streamId(JsonField.of(streamId))
 
@@ -4180,12 +4043,8 @@ private constructor(
                 return@apply
             }
 
-            error().validate()
-            _type().let {
-                if (it != JsonValue.from("error")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            errorOrThrow().validate()
+            typeOrThrow()
             agent().ifPresent { it.validate() }
             sequenceNumber()
             status()
@@ -4224,6 +4083,7 @@ private constructor(
             private val message: JsonField<String>,
             private val param: JsonField<String>,
             private val type: JsonField<String>,
+            private val details: JsonField<Details>,
             private val headers: JsonField<Headers>,
             private val misalignment: JsonField<Misalignment>,
             private val additionalProperties: MutableMap<String, JsonValue>,
@@ -4237,61 +4097,114 @@ private constructor(
                 message: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("param") @ExcludeMissing param: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("type") @ExcludeMissing type: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("details")
+                @ExcludeMissing
+                details: JsonField<Details> = JsonMissing.of(),
                 @JsonProperty("headers")
                 @ExcludeMissing
                 headers: JsonField<Headers> = JsonMissing.of(),
                 @JsonProperty("misalignment")
                 @ExcludeMissing
                 misalignment: JsonField<Misalignment> = JsonMissing.of(),
-            ) : this(code, message, param, type, headers, misalignment, mutableMapOf())
+            ) : this(code, message, param, type, details, headers, misalignment, mutableMapOf())
 
             /**
-             * The error code that was emitted, if any.
+             * The error code that was emitted, if any. The schema requires this property. Returns
+             * empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun code(): Optional<String> = code.getOptional("code")
+            fun code(): java.util.Optional<String> = code.getOptional("code")
 
             /**
-             * The human-readable error message that was emitted.
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun codeOrThrow(): String = code.getRequired("code")
+
+            /**
+             * The human-readable error message that was emitted. The schema requires this property.
+             * Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun message(): String = message.getRequired("message")
+            fun message(): java.util.Optional<String> = message.getOptional("message")
 
             /**
-             * The parameter name that was associated with the error, if any.
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun messageOrThrow(): String = message.getRequired("message")
+
+            /**
+             * The parameter name that was associated with the error, if any. The schema requires
+             * this property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun param(): Optional<String> = param.getOptional("param")
+            fun param(): java.util.Optional<String> = param.getOptional("param")
 
             /**
-             * The error type that was emitted.
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun paramOrThrow(): String = param.getRequired("param")
+
+            /**
+             * The error type that was emitted. The schema requires this property. Returns empty if
+             * the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun type(): String = type.getRequired("type")
+            fun type(): java.util.Optional<String> = type.getOptional("type")
 
             /**
-             * The response headers that were emitted with the error, if any.
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun typeOrThrow(): String = type.getRequired("type")
+
+            /**
+             * Optional context for a content buffer error. Returns empty if the JSON property is
+             * missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun headers(): Optional<Headers> = headers.getOptional("headers")
+            fun details(): java.util.Optional<Details> = details.getOptional("details")
 
             /**
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun misalignment(): Optional<Misalignment> = misalignment.getOptional("misalignment")
+            fun detailsOrThrow(): Details = details.getRequired("details")
+
+            /**
+             * The response headers that were emitted with the error, if any. Returns empty if the
+             * JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun headers(): java.util.Optional<Headers> = headers.getOptional("headers")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun headersOrThrow(): Headers = headers.getRequired("headers")
+
+            /**
+             * Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun misalignment(): java.util.Optional<Misalignment> =
+                misalignment.getOptional("misalignment")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun misalignmentOrThrow(): Misalignment = misalignment.getRequired("misalignment")
 
             /**
              * Returns the raw JSON value of [code].
@@ -4322,6 +4235,13 @@ private constructor(
             @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<String> = type
 
             /**
+             * Returns the raw JSON value of [details].
+             *
+             * Unlike [details], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("details") @ExcludeMissing fun _details(): JsonField<Details> = details
+
+            /**
              * Returns the raw JSON value of [headers].
              *
              * Unlike [headers], this method doesn't throw if the JSON field has an unexpected type.
@@ -4343,10 +4263,33 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "code" to this.code,
+                    "message" to this.message,
+                    "param" to this.param,
+                    "type" to this.type,
+                    "details" to this.details,
+                    "headers" to this.headers,
+                    "misalignment" to this.misalignment,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -4373,6 +4316,7 @@ private constructor(
                 private var message: JsonField<String>? = null
                 private var param: JsonField<String>? = null
                 private var type: JsonField<String>? = null
+                private var details: JsonField<Details> = JsonMissing.of()
                 private var headers: JsonField<Headers> = JsonMissing.of()
                 private var misalignment: JsonField<Misalignment> = JsonMissing.of()
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -4383,6 +4327,7 @@ private constructor(
                     message = error.message
                     param = error.param
                     type = error.type
+                    details = error.details
                     headers = error.headers
                     misalignment = error.misalignment
                     additionalProperties = error.additionalProperties.toMutableMap()
@@ -4441,6 +4386,18 @@ private constructor(
                  * supported value.
                  */
                 fun type(type: JsonField<String>) = apply { this.type = type }
+
+                /** Optional context for a content buffer error. */
+                fun details(details: Details) = details(JsonField.of(details))
+
+                /**
+                 * Sets [Builder.details] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.details] with a well-typed [Details] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun details(details: JsonField<Details>) = apply { this.details = details }
 
                 /** The response headers that were emitted with the error, if any. */
                 fun headers(headers: Headers) = headers(JsonField.of(headers))
@@ -4511,6 +4468,7 @@ private constructor(
                         checkRequired("message", message),
                         checkRequired("param", param),
                         checkRequired("type", type),
+                        details,
                         headers,
                         misalignment,
                         additionalProperties.toMutableMap(),
@@ -4535,9 +4493,10 @@ private constructor(
                 }
 
                 code()
-                message()
+                messageOrThrow()
                 param()
-                type()
+                typeOrThrow()
+                details().ifPresent { it.validate() }
                 headers().ifPresent { it.validate() }
                 misalignment().ifPresent { it.validate() }
                 validated = true
@@ -4563,8 +4522,243 @@ private constructor(
                     (if (message.asKnown().isPresent) 1 else 0) +
                     (if (param.asKnown().isPresent) 1 else 0) +
                     (if (type.asKnown().isPresent) 1 else 0) +
+                    (details.asKnown().getOrNull()?.validity() ?: 0) +
                     (headers.asKnown().getOrNull()?.validity() ?: 0) +
                     (misalignment.asKnown().getOrNull()?.validity() ?: 0)
+
+            /** Optional context for a content buffer error. */
+            class Details
+            @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+            private constructor(
+                private val bufferId: JsonField<String>,
+                private val expiresAt: JsonField<Long>,
+                private val additionalProperties: MutableMap<String, JsonValue>,
+            ) {
+
+                @JsonCreator
+                private constructor(
+                    @JsonProperty("buffer_id")
+                    @ExcludeMissing
+                    bufferId: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("expires_at")
+                    @ExcludeMissing
+                    expiresAt: JsonField<Long> = JsonMissing.of(),
+                ) : this(bufferId, expiresAt, mutableMapOf())
+
+                /**
+                 * The affected buffer, when known. Returns empty if the JSON property is missing or
+                 * null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun bufferId(): java.util.Optional<String> = bufferId.getOptional("buffer_id")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun bufferIdOrThrow(): String = bufferId.getRequired("buffer_id")
+
+                /**
+                 * Unix expiration timestamp, present only if the buffer remains live. Returns empty
+                 * if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun expiresAt(): java.util.Optional<Long> = expiresAt.getOptional("expires_at")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun expiresAtOrThrow(): Long = expiresAt.getRequired("expires_at")
+
+                /**
+                 * Returns the raw JSON value of [bufferId].
+                 *
+                 * Unlike [bufferId], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("buffer_id")
+                @ExcludeMissing
+                fun _bufferId(): JsonField<String> = bufferId
+
+                /**
+                 * Returns the raw JSON value of [expiresAt].
+                 *
+                 * Unlike [expiresAt], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("expires_at")
+                @ExcludeMissing
+                fun _expiresAt(): JsonField<Long> = expiresAt
+
+                @JsonAnySetter
+                private fun putAdditionalProperty(key: String, value: JsonValue) {
+                    additionalProperties.put(key, value)
+                }
+
+                /**
+                 * Returns an immutable snapshot of all present JSON properties, including declared
+                 * and additional properties.
+                 *
+                 * Keys use their JSON names. Declared properties take precedence over additional
+                 * properties with the same name. Missing properties are omitted, while explicit
+                 * nulls and unrecognized values are preserved.
+                 */
+                fun _allProperties(): Map<String, JsonValue> =
+                    collectAllProperties(
+                        additionalProperties,
+                        "buffer_id" to this.bufferId,
+                        "expires_at" to this.expiresAt,
+                    )
+
+                @JvmSynthetic
+                internal fun _additionalProperties(): Map<String, JsonValue> =
+                    Collections.unmodifiableMap(additionalProperties)
+
+                @JsonAnyGetter
+                @ExcludeMissing
+                private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+                fun toBuilder() = Builder().from(this)
+
+                companion object {
+
+                    /** Returns a mutable builder for constructing an instance of [Details]. */
+                    @JvmStatic fun builder() = Builder()
+                }
+
+                /** A builder for [Details]. */
+                class Builder internal constructor() {
+
+                    private var bufferId: JsonField<String> = JsonMissing.of()
+                    private var expiresAt: JsonField<Long> = JsonMissing.of()
+                    private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                    @JvmSynthetic
+                    internal fun from(details: Details) = apply {
+                        bufferId = details.bufferId
+                        expiresAt = details.expiresAt
+                        additionalProperties = details.additionalProperties.toMutableMap()
+                    }
+
+                    /** The affected buffer, when known. */
+                    fun bufferId(bufferId: String) = bufferId(JsonField.of(bufferId))
+
+                    /**
+                     * Sets [Builder.bufferId] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.bufferId] with a well-typed [String] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun bufferId(bufferId: JsonField<String>) = apply { this.bufferId = bufferId }
+
+                    /** Unix expiration timestamp, present only if the buffer remains live. */
+                    fun expiresAt(expiresAt: Long) = expiresAt(JsonField.of(expiresAt))
+
+                    /**
+                     * Sets [Builder.expiresAt] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.expiresAt] with a well-typed [Long] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun expiresAt(expiresAt: JsonField<Long>) = apply { this.expiresAt = expiresAt }
+
+                    fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                        this.additionalProperties.clear()
+                        putAllAdditionalProperties(additionalProperties)
+                    }
+
+                    fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                        additionalProperties.put(key, value)
+                    }
+
+                    fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                        apply {
+                            this.additionalProperties.putAll(additionalProperties)
+                        }
+
+                    fun removeAdditionalProperty(key: String) = apply {
+                        additionalProperties.remove(key)
+                    }
+
+                    fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                        keys.forEach(::removeAdditionalProperty)
+                    }
+
+                    /**
+                     * Returns an immutable instance of [Details].
+                     *
+                     * Further updates to this [Builder] will not mutate the returned instance.
+                     */
+                    fun build(): Details =
+                        Details(bufferId, expiresAt, additionalProperties.toMutableMap())
+                }
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws OpenAIInvalidDataException if any value type in this object doesn't match
+                 *   its expected type.
+                 */
+                fun validate(): Details = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    bufferId()
+                    expiresAt()
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: OpenAIInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                @JvmSynthetic
+                internal fun validity(): Int =
+                    (if (bufferId.asKnown().isPresent) 1 else 0) +
+                        (if (expiresAt.asKnown().isPresent) 1 else 0)
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is Details &&
+                        bufferId == other.bufferId &&
+                        expiresAt == other.expiresAt &&
+                        additionalProperties == other.additionalProperties
+                }
+
+                private val hashCode: Int by lazy {
+                    Objects.hash(bufferId, expiresAt, additionalProperties)
+                }
+
+                override fun hashCode(): Int = hashCode
+
+                override fun toString() =
+                    "Details{bufferId=$bufferId, expiresAt=$expiresAt, additionalProperties=$additionalProperties}"
+            }
 
             /** The response headers that were emitted with the error, if any. */
             class Headers
@@ -4574,9 +4768,23 @@ private constructor(
                 private val additionalProperties: Map<String, JsonValue>
             ) {
 
+                /**
+                 * Returns an immutable snapshot of all present JSON properties, including declared
+                 * and additional properties.
+                 *
+                 * Keys use their JSON names. Declared properties take precedence over additional
+                 * properties with the same name. Missing properties are omitted, while explicit
+                 * nulls and unrecognized values are preserved.
+                 */
+                fun _allProperties(): Map<String, JsonValue> =
+                    collectAllProperties(additionalProperties)
+
+                @JvmSynthetic
+                internal fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+
                 @JsonAnyGetter
                 @ExcludeMissing
-                fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+                private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
                 fun toBuilder() = Builder().from(this)
 
@@ -4713,37 +4921,63 @@ private constructor(
                 ) : this(detailedExplanation, errorType, reviewTarget, steer, mutableMapOf())
 
                 /**
-                 * The public explanation for this block.
+                 * The public explanation for this block. Returns empty if the JSON property is
+                 * missing or null.
                  *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g.
-                 *   if the server responded with an unexpected value).
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
                  */
-                fun detailedExplanation(): Optional<String> =
+                fun detailedExplanation(): java.util.Optional<String> =
                     detailedExplanation.getOptional("detailed_explanation")
 
                 /**
-                 * An optional classification; clients must accept additional values.
-                 *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g.
-                 *   if the server responded with an unexpected value).
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
                  */
-                fun errorType(): Optional<ErrorType> = errorType.getOptional("error_type")
+                fun detailedExplanationOrThrow(): String =
+                    detailedExplanation.getRequired("detailed_explanation")
+
+                /**
+                 * An optional classification; clients must accept additional values. Returns empty
+                 * if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun errorType(): java.util.Optional<ErrorType> = errorType.getOptional("error_type")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun errorTypeOrThrow(): ErrorType = errorType.getRequired("error_type")
 
                 /**
                  * An opaque target for explicitly continuing this review, or null when unavailable.
+                 * Returns empty if the JSON property is missing or null.
                  *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g.
-                 *   if the server responded with an unexpected value).
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
                  */
-                fun reviewTarget(): Optional<String> = reviewTarget.getOptional("review_target")
+                fun reviewTarget(): java.util.Optional<String> =
+                    reviewTarget.getOptional("review_target")
 
                 /**
-                 * An optional public continuation instruction.
-                 *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g.
-                 *   if the server responded with an unexpected value).
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
                  */
-                fun steer(): Optional<Steer> = steer.getOptional("steer")
+                fun reviewTargetOrThrow(): String = reviewTarget.getRequired("review_target")
+
+                /**
+                 * An optional public continuation instruction. Returns empty if the JSON property
+                 * is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun steer(): java.util.Optional<Steer> = steer.getOptional("steer")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun steerOrThrow(): Steer = steer.getRequired("steer")
 
                 /**
                  * Returns the raw JSON value of [detailedExplanation].
@@ -4788,10 +5022,30 @@ private constructor(
                     additionalProperties.put(key, value)
                 }
 
+                /**
+                 * Returns an immutable snapshot of all present JSON properties, including declared
+                 * and additional properties.
+                 *
+                 * Keys use their JSON names. Declared properties take precedence over additional
+                 * properties with the same name. Missing properties are omitted, while explicit
+                 * nulls and unrecognized values are preserved.
+                 */
+                fun _allProperties(): Map<String, JsonValue> =
+                    collectAllProperties(
+                        additionalProperties,
+                        "detailed_explanation" to this.detailedExplanation,
+                        "error_type" to this.errorType,
+                        "review_target" to this.reviewTarget,
+                        "steer" to this.steer,
+                    )
+
+                @JvmSynthetic
+                internal fun _additionalProperties(): Map<String, JsonValue> =
+                    Collections.unmodifiableMap(additionalProperties)
+
                 @JsonAnyGetter
                 @ExcludeMissing
-                fun _additionalProperties(): Map<String, JsonValue> =
-                    Collections.unmodifiableMap(additionalProperties)
+                private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
                 fun toBuilder() = Builder().from(this)
 
@@ -5161,13 +5415,18 @@ private constructor(
                     ) : this(message, mutableMapOf())
 
                     /**
-                     * The public continuation instruction.
+                     * The public continuation instruction. The schema requires this property.
+                     * Returns empty if the JSON property is missing or null.
                      *
-                     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type
-                     *   or is unexpectedly missing or null (e.g. if the server responded with an
-                     *   unexpected value).
+                     * @throws OpenAIInvalidDataException if the value has an unexpected type.
                      */
-                    fun message(): String = message.getRequired("message")
+                    fun message(): java.util.Optional<String> = message.getOptional("message")
+
+                    /**
+                     * Returns the value or throws [OpenAIInvalidDataException] if it is missing,
+                     * null, or invalid.
+                     */
+                    fun messageOrThrow(): String = message.getRequired("message")
 
                     /**
                      * Returns the raw JSON value of [message].
@@ -5184,10 +5443,25 @@ private constructor(
                         additionalProperties.put(key, value)
                     }
 
+                    /**
+                     * Returns an immutable snapshot of all present JSON properties, including
+                     * declared and additional properties.
+                     *
+                     * Keys use their JSON names. Declared properties take precedence over
+                     * additional properties with the same name. Missing properties are omitted,
+                     * while explicit nulls and unrecognized values are preserved.
+                     */
+                    fun _allProperties(): Map<String, JsonValue> =
+                        collectAllProperties(additionalProperties, "message" to this.message)
+
+                    @JvmSynthetic
+                    internal fun _additionalProperties(): Map<String, JsonValue> =
+                        Collections.unmodifiableMap(additionalProperties)
+
                     @JsonAnyGetter
                     @ExcludeMissing
-                    fun _additionalProperties(): Map<String, JsonValue> =
-                        Collections.unmodifiableMap(additionalProperties)
+                    private fun additionalProperties(): Map<String, JsonValue> =
+                        additionalProperties
 
                     fun toBuilder() = Builder().from(this)
 
@@ -5287,7 +5561,7 @@ private constructor(
                             return@apply
                         }
 
-                        message()
+                        messageOrThrow()
                         validated = true
                     }
 
@@ -5367,6 +5641,7 @@ private constructor(
                     message == other.message &&
                     param == other.param &&
                     type == other.type &&
+                    details == other.details &&
                     headers == other.headers &&
                     misalignment == other.misalignment &&
                     additionalProperties == other.additionalProperties
@@ -5378,6 +5653,7 @@ private constructor(
                     message,
                     param,
                     type,
+                    details,
                     headers,
                     misalignment,
                     additionalProperties,
@@ -5387,7 +5663,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Error{code=$code, message=$message, param=$param, type=$type, headers=$headers, misalignment=$misalignment, additionalProperties=$additionalProperties}"
+                "Error{code=$code, message=$message, param=$param, type=$type, details=$details, headers=$headers, misalignment=$misalignment, additionalProperties=$additionalProperties}"
         }
 
         /** The agent that owns this multi-agent streaming event. */
@@ -5406,13 +5682,18 @@ private constructor(
             ) : this(agentName, mutableMapOf())
 
             /**
-             * The canonical name of the agent that produced this item.
+             * The canonical name of the agent that produced this item. The schema requires this
+             * property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun agentName(): String = agentName.getRequired("agent_name")
+            fun agentName(): java.util.Optional<String> = agentName.getOptional("agent_name")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun agentNameOrThrow(): String = agentName.getRequired("agent_name")
 
             /**
              * Returns the raw JSON value of [agentName].
@@ -5429,10 +5710,24 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(additionalProperties, "agent_name" to this.agentName)
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -5531,7 +5826,7 @@ private constructor(
                     return@apply
                 }
 
-                agentName()
+                agentNameOrThrow()
                 validated = true
             }
 

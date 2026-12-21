@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseCompactionItemTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseCompactionItem =
             ResponseCompactionItem.builder()
                 .id("id")
@@ -18,20 +18,11 @@ internal class ResponseCompactionItemTest {
                 .createdBy("created_by")
                 .build()
 
-        assertThat(responseCompactionItem.id()).isEqualTo("id")
-        assertThat(responseCompactionItem.encryptedContent()).isEqualTo("encrypted_content")
+        assertThat(responseCompactionItem.id()).contains("id")
+        assertThat(responseCompactionItem.encryptedContent()).contains("encrypted_content")
         assertThat(responseCompactionItem.createdBy()).contains("created_by")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseCompactionItem =
-            ResponseCompactionItem.builder()
-                .id("id")
-                .encryptedContent("encrypted_content")
-                .createdBy("created_by")
-                .build()
 
         val roundtrippedResponseCompactionItem =
             jsonMapper.readValue(

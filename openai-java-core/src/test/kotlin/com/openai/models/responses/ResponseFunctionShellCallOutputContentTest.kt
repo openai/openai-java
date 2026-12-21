@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseFunctionShellCallOutputContentTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseFunctionShellCallOutputContent =
             ResponseFunctionShellCallOutputContent.builder()
                 .outcomeTimeout()
@@ -19,20 +19,11 @@ internal class ResponseFunctionShellCallOutputContentTest {
                 .build()
 
         assertThat(responseFunctionShellCallOutputContent.outcome())
-            .isEqualTo(ResponseFunctionShellCallOutputContent.Outcome.ofTimeout())
-        assertThat(responseFunctionShellCallOutputContent.stderr()).isEqualTo("stderr")
-        assertThat(responseFunctionShellCallOutputContent.stdout()).isEqualTo("stdout")
-    }
+            .contains(ResponseFunctionShellCallOutputContent.Outcome.ofTimeout())
+        assertThat(responseFunctionShellCallOutputContent.stderr()).contains("stderr")
+        assertThat(responseFunctionShellCallOutputContent.stdout()).contains("stdout")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseFunctionShellCallOutputContent =
-            ResponseFunctionShellCallOutputContent.builder()
-                .outcomeTimeout()
-                .stderr("stderr")
-                .stdout("stdout")
-                .build()
 
         val roundtrippedResponseFunctionShellCallOutputContent =
             jsonMapper.readValue(

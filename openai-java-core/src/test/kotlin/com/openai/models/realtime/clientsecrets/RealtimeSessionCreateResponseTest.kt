@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test
 internal class RealtimeSessionCreateResponseTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val realtimeSessionCreateResponse =
             RealtimeSessionCreateResponse.builder()
                 .id("id")
@@ -38,6 +38,7 @@ internal class RealtimeSessionCreateResponseTest {
                                 .noiseReduction(
                                     RealtimeSessionCreateResponse.Audio.Input.NoiseReduction
                                         .builder()
+                                        .strength(0.0)
                                         .type(NoiseReductionType.NEAR_FIELD)
                                         .build()
                                 )
@@ -47,7 +48,7 @@ internal class RealtimeSessionCreateResponseTest {
                                         .addKeyword("string")
                                         .language("language")
                                         .addLanguage("string")
-                                        .model(AudioTranscription.Model.WHISPER_1)
+                                        .model(AudioTranscription.Model.GPT_LIVE_TRANSCRIBE)
                                         .prompt("prompt")
                                         .build()
                                 )
@@ -85,7 +86,7 @@ internal class RealtimeSessionCreateResponseTest {
                 )
                 .instructions("instructions")
                 .maxOutputTokensInf()
-                .model(RealtimeSessionCreateResponse.Model.GPT_REALTIME)
+                .model(RealtimeSessionCreateResponse.Model.GPT_REALTIME_2_1)
                 .addOutputModality(RealtimeSessionCreateResponse.OutputModality.TEXT)
                 .prompt(
                     ResponsePrompt.builder()
@@ -114,7 +115,7 @@ internal class RealtimeSessionCreateResponseTest {
                 .truncation(RealtimeTruncation.RealtimeTruncationStrategy.AUTO)
                 .build()
 
-        assertThat(realtimeSessionCreateResponse.id()).isEqualTo("id")
+        assertThat(realtimeSessionCreateResponse.id()).contains("id")
         assertThat(realtimeSessionCreateResponse.audio())
             .contains(
                 RealtimeSessionCreateResponse.Audio.builder()
@@ -128,6 +129,7 @@ internal class RealtimeSessionCreateResponseTest {
                             )
                             .noiseReduction(
                                 RealtimeSessionCreateResponse.Audio.Input.NoiseReduction.builder()
+                                    .strength(0.0)
                                     .type(NoiseReductionType.NEAR_FIELD)
                                     .build()
                             )
@@ -137,7 +139,7 @@ internal class RealtimeSessionCreateResponseTest {
                                     .addKeyword("string")
                                     .language("language")
                                     .addLanguage("string")
-                                    .model(AudioTranscription.Model.WHISPER_1)
+                                    .model(AudioTranscription.Model.GPT_LIVE_TRANSCRIBE)
                                     .prompt("prompt")
                                     .build()
                             )
@@ -177,7 +179,7 @@ internal class RealtimeSessionCreateResponseTest {
         assertThat(realtimeSessionCreateResponse.maxOutputTokens())
             .contains(RealtimeSessionCreateResponse.MaxOutputTokens.ofInf())
         assertThat(realtimeSessionCreateResponse.model())
-            .contains(RealtimeSessionCreateResponse.Model.GPT_REALTIME)
+            .contains(RealtimeSessionCreateResponse.Model.GPT_REALTIME_2_1)
         assertThat(realtimeSessionCreateResponse.outputModalities().getOrNull())
             .containsExactly(RealtimeSessionCreateResponse.OutputModality.TEXT)
         assertThat(realtimeSessionCreateResponse.prompt())
@@ -213,102 +215,8 @@ internal class RealtimeSessionCreateResponseTest {
             .contains(
                 RealtimeTruncation.ofStrategy(RealtimeTruncation.RealtimeTruncationStrategy.AUTO)
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val realtimeSessionCreateResponse =
-            RealtimeSessionCreateResponse.builder()
-                .id("id")
-                .audio(
-                    RealtimeSessionCreateResponse.Audio.builder()
-                        .input(
-                            RealtimeSessionCreateResponse.Audio.Input.builder()
-                                .format(
-                                    RealtimeAudioFormats.AudioPcm.builder()
-                                        .rate(RealtimeAudioFormats.AudioPcm.Rate._24000)
-                                        .type(RealtimeAudioFormats.AudioPcm.Type.AUDIO_PCM)
-                                        .build()
-                                )
-                                .noiseReduction(
-                                    RealtimeSessionCreateResponse.Audio.Input.NoiseReduction
-                                        .builder()
-                                        .type(NoiseReductionType.NEAR_FIELD)
-                                        .build()
-                                )
-                                .transcription(
-                                    AudioTranscription.builder()
-                                        .delay(AudioTranscription.Delay.MINIMAL)
-                                        .addKeyword("string")
-                                        .language("language")
-                                        .addLanguage("string")
-                                        .model(AudioTranscription.Model.WHISPER_1)
-                                        .prompt("prompt")
-                                        .build()
-                                )
-                                .turnDetection(
-                                    RealtimeSessionCreateResponse.Audio.Input.TurnDetection
-                                        .ServerVad
-                                        .builder()
-                                        .createResponse(true)
-                                        .idleTimeoutMs(5000L)
-                                        .interruptResponse(true)
-                                        .prefixPaddingMs(0L)
-                                        .silenceDurationMs(0L)
-                                        .threshold(0.0)
-                                        .build()
-                                )
-                                .build()
-                        )
-                        .output(
-                            RealtimeSessionCreateResponse.Audio.Output.builder()
-                                .format(
-                                    RealtimeAudioFormats.AudioPcm.builder()
-                                        .rate(RealtimeAudioFormats.AudioPcm.Rate._24000)
-                                        .type(RealtimeAudioFormats.AudioPcm.Type.AUDIO_PCM)
-                                        .build()
-                                )
-                                .speed(0.25)
-                                .voice(RealtimeSessionCreateResponse.Audio.Output.Voice.ASH)
-                                .build()
-                        )
-                        .build()
-                )
-                .expiresAt(0L)
-                .addInclude(
-                    RealtimeSessionCreateResponse.Include.ITEM_INPUT_AUDIO_TRANSCRIPTION_LOGPROBS
-                )
-                .instructions("instructions")
-                .maxOutputTokensInf()
-                .model(RealtimeSessionCreateResponse.Model.GPT_REALTIME)
-                .addOutputModality(RealtimeSessionCreateResponse.OutputModality.TEXT)
-                .prompt(
-                    ResponsePrompt.builder()
-                        .id("id")
-                        .variables(
-                            ResponsePrompt.Variables.builder()
-                                .putAdditionalProperty("foo", JsonValue.from("string"))
-                                .build()
-                        )
-                        .version("version")
-                        .build()
-                )
-                .reasoning(
-                    RealtimeReasoning.builder().effort(RealtimeReasoningEffort.MINIMAL).build()
-                )
-                .toolChoice(ToolChoiceOptions.NONE)
-                .addTool(
-                    RealtimeFunctionTool.builder()
-                        .description("description")
-                        .name("name")
-                        .parameters(JsonValue.from(mapOf<String, Any>()))
-                        .type(RealtimeFunctionTool.Type.FUNCTION)
-                        .build()
-                )
-                .tracingAuto()
-                .truncation(RealtimeTruncation.RealtimeTruncationStrategy.AUTO)
-                .build()
 
         val roundtrippedRealtimeSessionCreateResponse =
             jsonMapper.readValue(

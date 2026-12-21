@@ -10,30 +10,22 @@ import org.junit.jupiter.api.Test
 internal class ChatCompletionAudioParamTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val chatCompletionAudioParam =
             ChatCompletionAudioParam.builder()
                 .format(ChatCompletionAudioParam.Format.WAV)
                 .voice(ChatCompletionAudioParam.Voice.UnionMember1.ALLOY)
                 .build()
 
-        assertThat(chatCompletionAudioParam.format()).isEqualTo(ChatCompletionAudioParam.Format.WAV)
+        assertThat(chatCompletionAudioParam.format()).contains(ChatCompletionAudioParam.Format.WAV)
         assertThat(chatCompletionAudioParam.voice())
-            .isEqualTo(
+            .contains(
                 ChatCompletionAudioParam.Voice.ofUnionMember1(
                     ChatCompletionAudioParam.Voice.UnionMember1.ALLOY
                 )
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val chatCompletionAudioParam =
-            ChatCompletionAudioParam.builder()
-                .format(ChatCompletionAudioParam.Format.WAV)
-                .voice(ChatCompletionAudioParam.Voice.UnionMember1.ALLOY)
-                .build()
 
         val roundtrippedChatCompletionAudioParam =
             jsonMapper.readValue(

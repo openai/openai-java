@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -21,6 +20,7 @@ import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
@@ -178,10 +178,13 @@ private constructor(
 
         return other is CredentialNetworking &&
             unrestricted == other.unrestricted &&
-            limited == other.limited
+            limited == other.limited &&
+            (unrestricted != null || limited != null || _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(unrestricted, limited)
+    override fun hashCode(): Int =
+        if (unrestricted == null && limited == null) Objects.hash(_json)
+        else Objects.hash(unrestricted, limited)
 
     override fun toString(): String =
         when {
@@ -220,13 +223,13 @@ private constructor(
          * Requires `environment.network.access` to be `restricted`, with explicit
          * `allowed_domains`.
          */
-        fun visitUnrestricted(unrestricted: JsonValue): T
+        fun visitUnrestricted(unrestricted: JsonValue): T = unknown(JsonValue.from(unrestricted))
 
         /**
          * Allows substitution only for the listed hosts. The environment network policy must also
          * allow these hosts.
          */
-        fun visitLimited(limited: Limited): T
+        fun visitLimited(limited: Limited): T = unknown(JsonValue.from(limited))
 
         /**
          * Maps an unknown variant of [CredentialNetworking] to a value of type [T].
@@ -235,6 +238,8 @@ private constructor(
          * deserialized from data that doesn't match any known variant. For example, if the SDK is
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -252,12 +257,12 @@ private constructor(
 
             when (type) {
                 "unrestricted" -> {
-                    return tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                    return tryDeserialize(node, JsonValue::class.javaObjectType)
                         ?.let { CredentialNetworking(unrestricted = it, _json = json) }
                         ?.takeIf { it.isValid() } ?: CredentialNetworking(_json = json)
                 }
                 "limited" -> {
-                    return tryDeserialize(node, jacksonTypeRef<Limited>())?.let {
+                    return tryDeserialize(node, Limited::class.javaObjectType)?.let {
                         CredentialNetworking(limited = it, _json = json)
                     } ?: CredentialNetworking(_json = json)
                 }
@@ -301,29 +306,47 @@ private constructor(
             @ExcludeMissing
             allowedHosts: JsonField<List<String>> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-        ) : this(allowedHosts, type, mutableMapOf())
+        ) : this(allowedHosts.map { it.toImmutable() }, type, mutableMapOf())
 
         /**
          * The 1 to 16 distinct allowed hostnames or IPv4 addresses, normalized to lowercase.
-         * Entries contain no scheme, path, port, or wildcard. IPv6 addresses are not supported.
+         * Entries contain no scheme, path, port, or wildcard. IPv6 addresses are not supported. The
+         * schema requires this property. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun allowedHosts(): List<String> = allowedHosts.getRequired("allowed_hosts")
+        fun allowedHosts(): java.util.Optional<List<String>> =
+            allowedHosts.getOptional("allowed_hosts")
 
         /**
-         * The type of the object. Always `limited`.
-         *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("limited")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun allowedHostsOrThrow(): List<String> = allowedHosts.getRequired("allowed_hosts")
+
+        /**
+         * The type of the object. Always `limited`. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("limited")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
         /**
          * Returns the raw JSON value of [allowedHosts].
@@ -340,10 +363,28 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "allowed_hosts" to this.allowedHosts,
+                "type" to this.type,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -472,12 +513,8 @@ private constructor(
                 return@apply
             }
 
-            allowedHosts()
-            _type().let {
-                if (it != JsonValue.from("limited")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            allowedHostsOrThrow()
+            typeOrThrow()
             validated = true
         }
 

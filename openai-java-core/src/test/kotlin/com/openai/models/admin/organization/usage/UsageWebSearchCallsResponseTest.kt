@@ -4,13 +4,14 @@ package com.openai.models.admin.organization.usage
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class UsageWebSearchCallsResponseTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val usageWebSearchCallsResponse =
             UsageWebSearchCallsResponse.builder()
                 .addData(
@@ -31,8 +32,15 @@ internal class UsageWebSearchCallsResponseTest {
                                         .AGENTS_API
                                 )
                                 .batch(true)
+                                .completionWindow(
+                                    UsageWebSearchCallsResponse.Data.Result
+                                        .OrganizationUsageCompletionsResult
+                                        .CompletionWindow
+                                        ._2H
+                                )
                                 .inputAudioTokens(0L)
                                 .inputCacheWrite12hTokens(0L)
+                                .inputCacheWrite30mTokens(0L)
                                 .inputCacheWriteTokens(0L)
                                 .inputCachedAudioTokens(0L)
                                 .inputCachedImageTokens(0L)
@@ -57,7 +65,7 @@ internal class UsageWebSearchCallsResponseTest {
                 .nextPage("next_page")
                 .build()
 
-        assertThat(usageWebSearchCallsResponse.data())
+        assertThat(usageWebSearchCallsResponse.data().getOrNull())
             .containsExactly(
                 UsageWebSearchCallsResponse.Data.builder()
                     .endTime(0L)
@@ -75,8 +83,15 @@ internal class UsageWebSearchCallsResponseTest {
                                     .AGENTS_API
                             )
                             .batch(true)
+                            .completionWindow(
+                                UsageWebSearchCallsResponse.Data.Result
+                                    .OrganizationUsageCompletionsResult
+                                    .CompletionWindow
+                                    ._2H
+                            )
                             .inputAudioTokens(0L)
                             .inputCacheWrite12hTokens(0L)
+                            .inputCacheWrite30mTokens(0L)
                             .inputCacheWriteTokens(0L)
                             .inputCachedAudioTokens(0L)
                             .inputCachedImageTokens(0L)
@@ -97,58 +112,10 @@ internal class UsageWebSearchCallsResponseTest {
                     .startTime(0L)
                     .build()
             )
-        assertThat(usageWebSearchCallsResponse.hasMore()).isEqualTo(true)
+        assertThat(usageWebSearchCallsResponse.hasMore()).contains(true)
         assertThat(usageWebSearchCallsResponse.nextPage()).contains("next_page")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val usageWebSearchCallsResponse =
-            UsageWebSearchCallsResponse.builder()
-                .addData(
-                    UsageWebSearchCallsResponse.Data.builder()
-                        .endTime(0L)
-                        .addResult(
-                            UsageWebSearchCallsResponse.Data.Result
-                                .OrganizationUsageCompletionsResult
-                                .builder()
-                                .inputTokens(0L)
-                                .numModelRequests(0L)
-                                .outputTokens(0L)
-                                .apiKeyId("api_key_id")
-                                .apiSource(
-                                    UsageWebSearchCallsResponse.Data.Result
-                                        .OrganizationUsageCompletionsResult
-                                        .ApiSource
-                                        .AGENTS_API
-                                )
-                                .batch(true)
-                                .inputAudioTokens(0L)
-                                .inputCacheWrite12hTokens(0L)
-                                .inputCacheWriteTokens(0L)
-                                .inputCachedAudioTokens(0L)
-                                .inputCachedImageTokens(0L)
-                                .inputCachedTextTokens(0L)
-                                .inputCachedTokens(0L)
-                                .inputImageTokens(0L)
-                                .inputTextTokens(0L)
-                                .inputUncachedTokens(0L)
-                                .model("model")
-                                .outputAudioTokens(0L)
-                                .outputImageTokens(0L)
-                                .outputTextTokens(0L)
-                                .projectId("project_id")
-                                .serviceTier("service_tier")
-                                .userId("user_id")
-                                .build()
-                        )
-                        .startTime(0L)
-                        .build()
-                )
-                .hasMore(true)
-                .nextPage("next_page")
-                .build()
 
         val roundtrippedUsageWebSearchCallsResponse =
             jsonMapper.readValue(

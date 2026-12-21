@@ -21,6 +21,7 @@ import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.allMaxBy
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
@@ -31,7 +32,7 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * Developer-provided instructions that the model should follow, regardless of messages sent by the
- * user. With o1 models and newer, `developer` messages replace the previous `system` messages.
+ * user. On current reasoning models, `developer` messages replace `system` messages.
  */
 class ChatCompletionDeveloperMessageParam
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -50,34 +51,53 @@ private constructor(
     ) : this(content, role, name, mutableMapOf())
 
     /**
-     * The contents of the developer message.
+     * The contents of the developer message. The schema requires this property. Returns empty if
+     * the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun content(): Content = content.getRequired("content")
+    fun content(): java.util.Optional<Content> = content.getOptional("content")
 
     /**
-     * The role of the messages author, in this case `developer`.
-     *
-     * Expected to always return the following:
-     * ```java
-     * JsonValue.from("developer")
-     * ```
-     *
-     * However, this method can be useful for debugging and logging (e.g. if the server responded
-     * with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    @JsonProperty("role") @ExcludeMissing fun _role(): JsonValue = role
+    fun contentOrThrow(): Content = content.getRequired("content")
+
+    /**
+     * The role of the messages author, in this case `developer`. The schema requires this property.
+     * Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun role(): java.util.Optional<JsonValue> {
+        val raw = role
+        return when {
+            raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+            !(raw == JsonValue.from("developer")) ->
+                throw OpenAIInvalidDataException("`role` is invalid")
+            else -> java.util.Optional.of(raw)
+        }
+    }
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun roleOrThrow(): JsonValue = role().orElseGet { role.getRequired("role") }
+
+    @JsonProperty("role") @ExcludeMissing fun _role(): JsonField<JsonValue> = role
 
     /**
      * An optional name for the participant. Provides the model information to differentiate between
-     * participants of the same role.
+     * participants of the same role. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun name(): Optional<String> = name.getOptional("name")
+    fun name(): java.util.Optional<String> = name.getOptional("name")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun nameOrThrow(): String = name.getRequired("name")
 
     /**
      * Returns the raw JSON value of [content].
@@ -98,10 +118,29 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "content" to this.content,
+            "role" to this.role,
+            "name" to this.name,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -241,12 +280,8 @@ private constructor(
             return@apply
         }
 
-        content().validate()
-        _role().let {
-            if (it != JsonValue.from("developer")) {
-                throw OpenAIInvalidDataException("'role' is invalid, received $it")
-            }
-        }
+        contentOrThrow().validate()
+        roleOrThrow()
         name()
         validated = true
     }
@@ -407,10 +442,13 @@ private constructor(
 
             return other is Content &&
                 text == other.text &&
-                arrayOfContentParts == other.arrayOfContentParts
+                arrayOfContentParts == other.arrayOfContentParts &&
+                (text != null || arrayOfContentParts != null || _json == other._json)
         }
 
-        override fun hashCode(): Int = Objects.hash(text, arrayOfContentParts)
+        override fun hashCode(): Int =
+            if (text == null && arrayOfContentParts == null) Objects.hash(_json)
+            else Objects.hash(text, arrayOfContentParts)
 
         override fun toString(): String =
             when {
@@ -440,7 +478,7 @@ private constructor(
         interface Visitor<out T> {
 
             /** The contents of the developer message. */
-            fun visitText(text: String): T
+            fun visitText(text: String): T = unknown(JsonValue.from(text))
 
             /**
              * An array of content parts with a defined type. For developer messages, only type
@@ -448,7 +486,7 @@ private constructor(
              */
             fun visitArrayOfContentParts(
                 arrayOfContentParts: List<ChatCompletionContentPartText>
-            ): T
+            ): T = unknown(JsonValue.from(arrayOfContentParts))
 
             /**
              * Maps an unknown variant of [Content] to a value of type [T].
@@ -457,6 +495,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -472,7 +512,7 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                            tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Content(text = it, _json = json)
                             },
                             tryDeserialize(

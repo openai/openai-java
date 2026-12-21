@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseOutputItemDoneEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseOutputItemDoneEvent =
             ResponseOutputItemDoneEvent.builder()
                 .item(
@@ -51,7 +51,7 @@ internal class ResponseOutputItemDoneEventTest {
                 .build()
 
         assertThat(responseOutputItemDoneEvent.item())
-            .isEqualTo(
+            .contains(
                 ResponseOutputItem.ofMessage(
                     ResponseOutputMessage.builder()
                         .id("id")
@@ -86,51 +86,10 @@ internal class ResponseOutputItemDoneEventTest {
                         .build()
                 )
             )
-        assertThat(responseOutputItemDoneEvent.outputIndex()).isEqualTo(0L)
-        assertThat(responseOutputItemDoneEvent.sequenceNumber()).isEqualTo(0L)
-    }
+        assertThat(responseOutputItemDoneEvent.outputIndex()).contains(0L)
+        assertThat(responseOutputItemDoneEvent.sequenceNumber()).contains(0L)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseOutputItemDoneEvent =
-            ResponseOutputItemDoneEvent.builder()
-                .item(
-                    ResponseOutputMessage.builder()
-                        .id("id")
-                        .addContent(
-                            ResponseOutputText.builder()
-                                .addAnnotation(
-                                    ResponseOutputText.Annotation.FileCitation.builder()
-                                        .fileId("file_id")
-                                        .filename("filename")
-                                        .index(0L)
-                                        .build()
-                                )
-                                .text("text")
-                                .addLogprob(
-                                    ResponseOutputText.Logprob.builder()
-                                        .token("token")
-                                        .addByte(0L)
-                                        .logprob(0.0)
-                                        .addTopLogprob(
-                                            ResponseOutputText.Logprob.TopLogprob.builder()
-                                                .token("token")
-                                                .addByte(0L)
-                                                .logprob(0.0)
-                                                .build()
-                                        )
-                                        .build()
-                                )
-                                .build()
-                        )
-                        .status(ResponseOutputMessage.Status.IN_PROGRESS)
-                        .phase(ResponseOutputMessage.Phase.COMMENTARY)
-                        .build()
-                )
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .build()
 
         val roundtrippedResponseOutputItemDoneEvent =
             jsonMapper.readValue(

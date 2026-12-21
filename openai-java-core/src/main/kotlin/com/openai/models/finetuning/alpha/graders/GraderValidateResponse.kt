@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.ExcludeMissing
@@ -20,6 +19,7 @@ import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.allMaxBy
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.errors.OpenAIInvalidDataException
 import com.openai.models.graders.gradermodels.MultiGrader
@@ -45,12 +45,17 @@ private constructor(
     ) : this(grader, mutableMapOf())
 
     /**
-     * The grader used for the fine-tuning job.
+     * The grader used for the fine-tuning job. Returns empty if the JSON property is missing or
+     * null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun grader(): Optional<Grader> = grader.getOptional("grader")
+    fun grader(): java.util.Optional<Grader> = grader.getOptional("grader")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun graderOrThrow(): Grader = grader.getRequired("grader")
 
     /**
      * Returns the raw JSON value of [grader].
@@ -64,10 +69,24 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(additionalProperties, "grader" to this.grader)
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -298,29 +317,14 @@ private constructor(
                 return@apply
             }
 
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitStringCheck(stringCheck: StringCheckGrader) {
-                        stringCheck.validate()
-                    }
-
-                    override fun visitTextSimilarity(textSimilarity: TextSimilarityGrader) {
-                        textSimilarity.validate()
-                    }
-
-                    override fun visitPython(python: PythonGrader) {
-                        python.validate()
-                    }
-
-                    override fun visitScoreModel(scoreModel: ScoreModelGrader) {
-                        scoreModel.validate()
-                    }
-
-                    override fun visitMulti(multi: MultiGrader) {
-                        multi.validate()
-                    }
-                }
-            )
+            when {
+                stringCheck != null -> stringCheck.validate()
+                textSimilarity != null -> textSimilarity.validate()
+                python != null -> python.validate()
+                scoreModel != null -> scoreModel.validate()
+                multi != null -> multi.validate()
+                else -> throw OpenAIInvalidDataException("Unknown Grader")
+            }
             validated = true
         }
 
@@ -340,24 +344,14 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitStringCheck(stringCheck: StringCheckGrader) =
-                        stringCheck.validity()
-
-                    override fun visitTextSimilarity(textSimilarity: TextSimilarityGrader) =
-                        textSimilarity.validity()
-
-                    override fun visitPython(python: PythonGrader) = python.validity()
-
-                    override fun visitScoreModel(scoreModel: ScoreModelGrader) =
-                        scoreModel.validity()
-
-                    override fun visitMulti(multi: MultiGrader) = multi.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
+            when {
+                stringCheck != null -> stringCheck.validity()
+                textSimilarity != null -> textSimilarity.validity()
+                python != null -> python.validity()
+                scoreModel != null -> scoreModel.validity()
+                multi != null -> multi.validity()
+                else -> 0
+            }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -369,11 +363,25 @@ private constructor(
                 textSimilarity == other.textSimilarity &&
                 python == other.python &&
                 scoreModel == other.scoreModel &&
-                multi == other.multi
+                multi == other.multi &&
+                (stringCheck != null ||
+                    textSimilarity != null ||
+                    python != null ||
+                    scoreModel != null ||
+                    multi != null ||
+                    _json == other._json)
         }
 
         override fun hashCode(): Int =
-            Objects.hash(stringCheck, textSimilarity, python, scoreModel, multi)
+            if (
+                stringCheck == null &&
+                    textSimilarity == null &&
+                    python == null &&
+                    scoreModel == null &&
+                    multi == null
+            )
+                Objects.hash(_json)
+            else Objects.hash(stringCheck, textSimilarity, python, scoreModel, multi)
 
         override fun toString(): String =
             when {
@@ -421,22 +429,25 @@ private constructor(
              * A StringCheckGrader object that performs a string comparison between input and
              * reference using a specified operation.
              */
-            fun visitStringCheck(stringCheck: StringCheckGrader): T
+            fun visitStringCheck(stringCheck: StringCheckGrader): T =
+                unknown(JsonValue.from(stringCheck))
 
             /** A TextSimilarityGrader object which grades text based on similarity metrics. */
-            fun visitTextSimilarity(textSimilarity: TextSimilarityGrader): T
+            fun visitTextSimilarity(textSimilarity: TextSimilarityGrader): T =
+                unknown(JsonValue.from(textSimilarity))
 
             /** A PythonGrader object that runs a python script on the input. */
-            fun visitPython(python: PythonGrader): T
+            fun visitPython(python: PythonGrader): T = unknown(JsonValue.from(python))
 
             /** A ScoreModelGrader object that uses a model to assign a score to the input. */
-            fun visitScoreModel(scoreModel: ScoreModelGrader): T
+            fun visitScoreModel(scoreModel: ScoreModelGrader): T =
+                unknown(JsonValue.from(scoreModel))
 
             /**
              * A MultiGrader object combines the output of multiple graders to produce a single
              * score.
              */
-            fun visitMulti(multi: MultiGrader): T
+            fun visitMulti(multi: MultiGrader): T = unknown(JsonValue.from(multi))
 
             /**
              * Maps an unknown variant of [Grader] to a value of type [T].
@@ -445,6 +456,8 @@ private constructor(
              * data that doesn't match any known variant. For example, if the SDK is on an older
              * version than the API, then the API may respond with new variants that the SDK is
              * unaware of.
+             *
+             * Unhandled known JSON variants reach this method as JSON values.
              *
              * @throws OpenAIInvalidDataException in the default implementation.
              */
@@ -460,19 +473,19 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<StringCheckGrader>())?.let {
+                            tryDeserialize(node, StringCheckGrader::class.javaObjectType)?.let {
                                 Grader(stringCheck = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<TextSimilarityGrader>())?.let {
+                            tryDeserialize(node, TextSimilarityGrader::class.javaObjectType)?.let {
                                 Grader(textSimilarity = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<PythonGrader>())?.let {
+                            tryDeserialize(node, PythonGrader::class.javaObjectType)?.let {
                                 Grader(python = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<ScoreModelGrader>())?.let {
+                            tryDeserialize(node, ScoreModelGrader::class.javaObjectType)?.let {
                                 Grader(scoreModel = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<MultiGrader>())?.let {
+                            tryDeserialize(node, MultiGrader::class.javaObjectType)?.let {
                                 Grader(multi = it, _json = json)
                             },
                         )

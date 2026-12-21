@@ -38,7 +38,9 @@ class AlertServiceImpl internal constructor(private val clientOptions: ClientOpt
         requestOptions: RequestOptions,
     ): SafetyAlert =
         // get /safety/alerts/{id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         AlertService.WithRawResponse {
@@ -54,9 +56,15 @@ class AlertServiceImpl internal constructor(private val clientOptions: ClientOpt
             )
 
         private val retrieveHandler: Handler<SafetyAlert> =
-            jsonHandler<SafetyAlert>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SafetyAlert::class.javaObjectType)
 
         override fun retrieve(
+            params: AlertRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<SafetyAlert> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: AlertRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<SafetyAlert> {

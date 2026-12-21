@@ -6,6 +6,7 @@ import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import com.openai.errors.OpenAIInvalidDataException
+import com.openai.models.PromptCacheBreakpointTtl
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -20,7 +21,9 @@ internal class BetaResponseContentTest {
             BetaResponseInputText.builder()
                 .text("text")
                 .promptCacheBreakpoint(
-                    BetaResponseInputText.PromptCacheBreakpoint.builder().build()
+                    BetaResponseInputText.PromptCacheBreakpoint.builder()
+                        .ttl(PromptCacheBreakpointTtl._30M)
+                        .build()
                 )
                 .build()
 
@@ -29,6 +32,8 @@ internal class BetaResponseContentTest {
         assertThat(betaResponseContent.inputText()).contains(inputText)
         assertThat(betaResponseContent.inputImage()).isEmpty
         assertThat(betaResponseContent.inputFile()).isEmpty
+        assertThat(betaResponseContent.returnedInputAudio()).isEmpty
+        assertThat(betaResponseContent.returnedVideoReference()).isEmpty
         assertThat(betaResponseContent.outputText()).isEmpty
         assertThat(betaResponseContent.outputRefusal()).isEmpty
         assertThat(betaResponseContent.reasoningText()).isEmpty
@@ -42,7 +47,9 @@ internal class BetaResponseContentTest {
                 BetaResponseInputText.builder()
                     .text("text")
                     .promptCacheBreakpoint(
-                        BetaResponseInputText.PromptCacheBreakpoint.builder().build()
+                        BetaResponseInputText.PromptCacheBreakpoint.builder()
+                            .ttl(PromptCacheBreakpointTtl._30M)
+                            .build()
                     )
                     .build()
             )
@@ -64,7 +71,9 @@ internal class BetaResponseContentTest {
                 .fileId("file_id")
                 .imageUrl("https://example.com")
                 .promptCacheBreakpoint(
-                    BetaResponseInputImage.PromptCacheBreakpoint.builder().build()
+                    BetaResponseInputImage.PromptCacheBreakpoint.builder()
+                        .ttl(PromptCacheBreakpointTtl._30M)
+                        .build()
                 )
                 .build()
 
@@ -73,6 +82,8 @@ internal class BetaResponseContentTest {
         assertThat(betaResponseContent.inputText()).isEmpty
         assertThat(betaResponseContent.inputImage()).contains(inputImage)
         assertThat(betaResponseContent.inputFile()).isEmpty
+        assertThat(betaResponseContent.returnedInputAudio()).isEmpty
+        assertThat(betaResponseContent.returnedVideoReference()).isEmpty
         assertThat(betaResponseContent.outputText()).isEmpty
         assertThat(betaResponseContent.outputRefusal()).isEmpty
         assertThat(betaResponseContent.reasoningText()).isEmpty
@@ -88,7 +99,9 @@ internal class BetaResponseContentTest {
                     .fileId("file_id")
                     .imageUrl("https://example.com")
                     .promptCacheBreakpoint(
-                        BetaResponseInputImage.PromptCacheBreakpoint.builder().build()
+                        BetaResponseInputImage.PromptCacheBreakpoint.builder()
+                            .ttl(PromptCacheBreakpointTtl._30M)
+                            .build()
                     )
                     .build()
             )
@@ -112,7 +125,9 @@ internal class BetaResponseContentTest {
                 .fileUrl("https://example.com")
                 .filename("filename")
                 .promptCacheBreakpoint(
-                    BetaResponseInputFile.PromptCacheBreakpoint.builder().build()
+                    BetaResponseInputFile.PromptCacheBreakpoint.builder()
+                        .ttl(PromptCacheBreakpointTtl._30M)
+                        .build()
                 )
                 .build()
 
@@ -121,6 +136,8 @@ internal class BetaResponseContentTest {
         assertThat(betaResponseContent.inputText()).isEmpty
         assertThat(betaResponseContent.inputImage()).isEmpty
         assertThat(betaResponseContent.inputFile()).contains(inputFile)
+        assertThat(betaResponseContent.returnedInputAudio()).isEmpty
+        assertThat(betaResponseContent.returnedVideoReference()).isEmpty
         assertThat(betaResponseContent.outputText()).isEmpty
         assertThat(betaResponseContent.outputRefusal()).isEmpty
         assertThat(betaResponseContent.reasoningText()).isEmpty
@@ -138,8 +155,125 @@ internal class BetaResponseContentTest {
                     .fileUrl("https://example.com")
                     .filename("filename")
                     .promptCacheBreakpoint(
-                        BetaResponseInputFile.PromptCacheBreakpoint.builder().build()
+                        BetaResponseInputFile.PromptCacheBreakpoint.builder()
+                            .ttl(PromptCacheBreakpointTtl._30M)
+                            .build()
                     )
+                    .build()
+            )
+
+        val roundtrippedBetaResponseContent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaResponseContent),
+                jacksonTypeRef<BetaResponseContent>(),
+            )
+
+        assertThat(roundtrippedBetaResponseContent).isEqualTo(betaResponseContent)
+    }
+
+    @Test
+    fun ofReturnedInputAudio() {
+        val returnedInputAudio =
+            BetaResponseReturnedInputAudio.builder()
+                .audioUrl("https://example.com")
+                .fileId("file_id")
+                .format(
+                    BetaResponseReturnedInputAudio.Format.builder()
+                        .type("type")
+                        .sampleRate(0L)
+                        .build()
+                )
+                .promptCacheBreakpoint(
+                    BetaResponseReturnedInputAudio.PromptCacheBreakpoint.builder()
+                        .ttl(PromptCacheBreakpointTtl._30M)
+                        .build()
+                )
+                .build()
+
+        val betaResponseContent = BetaResponseContent.ofReturnedInputAudio(returnedInputAudio)
+
+        assertThat(betaResponseContent.inputText()).isEmpty
+        assertThat(betaResponseContent.inputImage()).isEmpty
+        assertThat(betaResponseContent.inputFile()).isEmpty
+        assertThat(betaResponseContent.returnedInputAudio()).contains(returnedInputAudio)
+        assertThat(betaResponseContent.returnedVideoReference()).isEmpty
+        assertThat(betaResponseContent.outputText()).isEmpty
+        assertThat(betaResponseContent.outputRefusal()).isEmpty
+        assertThat(betaResponseContent.reasoningText()).isEmpty
+    }
+
+    @Test
+    fun ofReturnedInputAudioRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaResponseContent =
+            BetaResponseContent.ofReturnedInputAudio(
+                BetaResponseReturnedInputAudio.builder()
+                    .audioUrl("https://example.com")
+                    .fileId("file_id")
+                    .format(
+                        BetaResponseReturnedInputAudio.Format.builder()
+                            .type("type")
+                            .sampleRate(0L)
+                            .build()
+                    )
+                    .promptCacheBreakpoint(
+                        BetaResponseReturnedInputAudio.PromptCacheBreakpoint.builder()
+                            .ttl(PromptCacheBreakpointTtl._30M)
+                            .build()
+                    )
+                    .build()
+            )
+
+        val roundtrippedBetaResponseContent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaResponseContent),
+                jacksonTypeRef<BetaResponseContent>(),
+            )
+
+        assertThat(roundtrippedBetaResponseContent).isEqualTo(betaResponseContent)
+    }
+
+    @Test
+    fun ofReturnedVideoReference() {
+        val returnedVideoReference =
+            BetaResponseReturnedVideoReference.builder()
+                .execution(BetaResponseReturnedVideoReference.Execution.CLIENT)
+                .fileId("file_id")
+                .promptCacheBreakpoint(
+                    BetaResponseReturnedVideoReference.PromptCacheBreakpoint.builder()
+                        .ttl(PromptCacheBreakpointTtl._30M)
+                        .build()
+                )
+                .videoId("video_id")
+                .build()
+
+        val betaResponseContent =
+            BetaResponseContent.ofReturnedVideoReference(returnedVideoReference)
+
+        assertThat(betaResponseContent.inputText()).isEmpty
+        assertThat(betaResponseContent.inputImage()).isEmpty
+        assertThat(betaResponseContent.inputFile()).isEmpty
+        assertThat(betaResponseContent.returnedInputAudio()).isEmpty
+        assertThat(betaResponseContent.returnedVideoReference()).contains(returnedVideoReference)
+        assertThat(betaResponseContent.outputText()).isEmpty
+        assertThat(betaResponseContent.outputRefusal()).isEmpty
+        assertThat(betaResponseContent.reasoningText()).isEmpty
+    }
+
+    @Test
+    fun ofReturnedVideoReferenceRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaResponseContent =
+            BetaResponseContent.ofReturnedVideoReference(
+                BetaResponseReturnedVideoReference.builder()
+                    .execution(BetaResponseReturnedVideoReference.Execution.CLIENT)
+                    .fileId("file_id")
+                    .promptCacheBreakpoint(
+                        BetaResponseReturnedVideoReference.PromptCacheBreakpoint.builder()
+                            .ttl(PromptCacheBreakpointTtl._30M)
+                            .build()
+                    )
+                    .videoId("video_id")
                     .build()
             )
 
@@ -185,6 +319,8 @@ internal class BetaResponseContentTest {
         assertThat(betaResponseContent.inputText()).isEmpty
         assertThat(betaResponseContent.inputImage()).isEmpty
         assertThat(betaResponseContent.inputFile()).isEmpty
+        assertThat(betaResponseContent.returnedInputAudio()).isEmpty
+        assertThat(betaResponseContent.returnedVideoReference()).isEmpty
         assertThat(betaResponseContent.outputText()).contains(outputText)
         assertThat(betaResponseContent.outputRefusal()).isEmpty
         assertThat(betaResponseContent.reasoningText()).isEmpty
@@ -239,6 +375,8 @@ internal class BetaResponseContentTest {
         assertThat(betaResponseContent.inputText()).isEmpty
         assertThat(betaResponseContent.inputImage()).isEmpty
         assertThat(betaResponseContent.inputFile()).isEmpty
+        assertThat(betaResponseContent.returnedInputAudio()).isEmpty
+        assertThat(betaResponseContent.returnedVideoReference()).isEmpty
         assertThat(betaResponseContent.outputText()).isEmpty
         assertThat(betaResponseContent.outputRefusal()).contains(outputRefusal)
         assertThat(betaResponseContent.reasoningText()).isEmpty
@@ -270,6 +408,8 @@ internal class BetaResponseContentTest {
         assertThat(betaResponseContent.inputText()).isEmpty
         assertThat(betaResponseContent.inputImage()).isEmpty
         assertThat(betaResponseContent.inputFile()).isEmpty
+        assertThat(betaResponseContent.returnedInputAudio()).isEmpty
+        assertThat(betaResponseContent.returnedVideoReference()).isEmpty
         assertThat(betaResponseContent.outputText()).isEmpty
         assertThat(betaResponseContent.outputRefusal()).isEmpty
         assertThat(betaResponseContent.reasoningText()).contains(reasoningText)

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class OutputTranscriptDeltaEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val outputTranscriptDeltaEvent =
             OutputTranscriptDeltaEvent.builder()
                 .delta("Would you like me to reserve that table?")
@@ -21,24 +21,13 @@ internal class OutputTranscriptDeltaEventTest {
                 .build()
 
         assertThat(outputTranscriptDeltaEvent.delta())
-            .isEqualTo("Would you like me to reserve that table?")
-        assertThat(outputTranscriptDeltaEvent.endMs()).isEqualTo(7200L)
-        assertThat(outputTranscriptDeltaEvent.eventId()).isEqualTo("evt_output_transcript_001")
-        assertThat(outputTranscriptDeltaEvent.startMs()).isEqualTo(5400L)
+            .contains("Would you like me to reserve that table?")
+        assertThat(outputTranscriptDeltaEvent.endMs()).contains(7200L)
+        assertThat(outputTranscriptDeltaEvent.eventId()).contains("evt_output_transcript_001")
+        assertThat(outputTranscriptDeltaEvent.startMs()).contains(5400L)
         assertThat(outputTranscriptDeltaEvent.clientEventId()).contains("client_event_id")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val outputTranscriptDeltaEvent =
-            OutputTranscriptDeltaEvent.builder()
-                .delta("Would you like me to reserve that table?")
-                .endMs(7200L)
-                .eventId("evt_output_transcript_001")
-                .startMs(5400L)
-                .clientEventId("client_event_id")
-                .build()
 
         val roundtrippedOutputTranscriptDeltaEvent =
             jsonMapper.readValue(

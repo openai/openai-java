@@ -44,12 +44,15 @@ class PermissionServiceAsyncImpl internal constructor(private val clientOptions:
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): PermissionServiceAsync =
         PermissionServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
+    @Deprecated("deprecated")
     override fun create(
         params: PermissionCreateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<PermissionCreatePageAsync> =
         // post /fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     @Deprecated("Retrieve is deprecated. Please swap to the paginated list method instead.")
     override fun retrieve(
@@ -57,21 +60,29 @@ class PermissionServiceAsyncImpl internal constructor(private val clientOptions:
         requestOptions: RequestOptions,
     ): CompletableFuture<PermissionRetrieveResponse> =
         // get /fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
+    @Deprecated("deprecated")
     override fun list(
         params: PermissionListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<PermissionListPageAsync> =
         // get /fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
+    @Deprecated("deprecated")
     override fun delete(
         params: PermissionDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<PermissionDeleteResponse> =
         // delete /fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions/{permission_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         PermissionServiceAsync.WithRawResponse {
@@ -87,9 +98,19 @@ class PermissionServiceAsyncImpl internal constructor(private val clientOptions:
             )
 
         private val createHandler: Handler<PermissionCreatePageResponse> =
-            jsonHandler<PermissionCreatePageResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                PermissionCreatePageResponse::class.javaObjectType,
+            )
 
+        @Deprecated("deprecated")
         override fun create(
+            params: PermissionCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<PermissionCreatePageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: PermissionCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<PermissionCreatePageAsync>> {
@@ -138,10 +159,16 @@ class PermissionServiceAsyncImpl internal constructor(private val clientOptions:
         }
 
         private val retrieveHandler: Handler<PermissionRetrieveResponse> =
-            jsonHandler<PermissionRetrieveResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, PermissionRetrieveResponse::class.javaObjectType)
 
         @Deprecated("Retrieve is deprecated. Please swap to the paginated list method instead.")
         override fun retrieve(
+            params: PermissionRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<PermissionRetrieveResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: PermissionRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<PermissionRetrieveResponse>> {
@@ -181,9 +208,16 @@ class PermissionServiceAsyncImpl internal constructor(private val clientOptions:
         }
 
         private val listHandler: Handler<PermissionListPageResponse> =
-            jsonHandler<PermissionListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, PermissionListPageResponse::class.javaObjectType)
 
+        @Deprecated("deprecated")
         override fun list(
+            params: PermissionListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<PermissionListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: PermissionListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<PermissionListPageAsync>> {
@@ -231,9 +265,16 @@ class PermissionServiceAsyncImpl internal constructor(private val clientOptions:
         }
 
         private val deleteHandler: Handler<PermissionDeleteResponse> =
-            jsonHandler<PermissionDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, PermissionDeleteResponse::class.javaObjectType)
 
+        @Deprecated("deprecated")
         override fun delete(
+            params: PermissionDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<PermissionDeleteResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: PermissionDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<PermissionDeleteResponse>> {

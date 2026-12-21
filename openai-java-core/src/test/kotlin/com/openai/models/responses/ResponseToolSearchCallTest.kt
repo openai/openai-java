@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseToolSearchCallTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseToolSearchCall =
             ResponseToolSearchCall.builder()
                 .id("id")
@@ -22,29 +22,17 @@ internal class ResponseToolSearchCallTest {
                 .createdBy("created_by")
                 .build()
 
-        assertThat(responseToolSearchCall.id()).isEqualTo("id")
+        assertThat(responseToolSearchCall.id()).contains("id")
         assertThat(responseToolSearchCall._arguments())
             .isEqualTo(JsonValue.from(mapOf<String, Any>()))
         assertThat(responseToolSearchCall.callId()).contains("call_id")
         assertThat(responseToolSearchCall.execution())
-            .isEqualTo(ResponseToolSearchCall.Execution.SERVER)
+            .contains(ResponseToolSearchCall.Execution.SERVER)
         assertThat(responseToolSearchCall.status())
-            .isEqualTo(ResponseToolSearchCall.Status.IN_PROGRESS)
+            .contains(ResponseToolSearchCall.Status.IN_PROGRESS)
         assertThat(responseToolSearchCall.createdBy()).contains("created_by")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseToolSearchCall =
-            ResponseToolSearchCall.builder()
-                .id("id")
-                .arguments(JsonValue.from(mapOf<String, Any>()))
-                .callId("call_id")
-                .execution(ResponseToolSearchCall.Execution.SERVER)
-                .status(ResponseToolSearchCall.Status.IN_PROGRESS)
-                .createdBy("created_by")
-                .build()
 
         val roundtrippedResponseToolSearchCall =
             jsonMapper.readValue(

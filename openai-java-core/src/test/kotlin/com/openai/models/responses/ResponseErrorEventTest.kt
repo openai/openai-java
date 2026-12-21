@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseErrorEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseErrorEvent =
             ResponseErrorEvent.builder()
                 .code("code")
@@ -20,21 +20,11 @@ internal class ResponseErrorEventTest {
                 .build()
 
         assertThat(responseErrorEvent.code()).contains("code")
-        assertThat(responseErrorEvent.message()).isEqualTo("message")
+        assertThat(responseErrorEvent.message()).contains("message")
         assertThat(responseErrorEvent.param()).contains("param")
-        assertThat(responseErrorEvent.sequenceNumber()).isEqualTo(0L)
-    }
+        assertThat(responseErrorEvent.sequenceNumber()).contains(0L)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseErrorEvent =
-            ResponseErrorEvent.builder()
-                .code("code")
-                .message("message")
-                .param("param")
-                .sequenceNumber(0L)
-                .build()
 
         val roundtrippedResponseErrorEvent =
             jsonMapper.readValue(

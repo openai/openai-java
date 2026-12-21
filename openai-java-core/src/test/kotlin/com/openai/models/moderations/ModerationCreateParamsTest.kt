@@ -11,7 +11,7 @@ internal class ModerationCreateParamsTest {
     fun create() {
         ModerationCreateParams.builder()
             .input("...text to classify goes here...")
-            .model(ModerationModel.OMNI_MODERATION_2024_09_26)
+            .model(ModerationModel.OMNI_MODERATION_LATEST)
             .build()
     }
 
@@ -20,14 +20,14 @@ internal class ModerationCreateParamsTest {
         val params =
             ModerationCreateParams.builder()
                 .input("...text to classify goes here...")
-                .model(ModerationModel.OMNI_MODERATION_2024_09_26)
+                .model(ModerationModel.OMNI_MODERATION_LATEST)
                 .build()
 
         val body = params._body()
 
-        assertThat(body.input())
+        assertThat(body.inputOrThrow())
             .isEqualTo(ModerationCreateParams.Input.ofString("...text to classify goes here..."))
-        assertThat(body.model()).contains(ModerationModel.OMNI_MODERATION_2024_09_26)
+        assertThat(body.model()).contains(ModerationModel.OMNI_MODERATION_LATEST)
     }
 
     @Test
@@ -37,7 +37,7 @@ internal class ModerationCreateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.input())
+        assertThat(body.inputOrThrow())
             .isEqualTo(ModerationCreateParams.Input.ofString("...text to classify goes here..."))
     }
 }

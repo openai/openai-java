@@ -13,10 +13,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/**
- * Get the messages in a stored chat completion. Only Chat Completions that have been created with
- * the `store` parameter set to `true` will be returned.
- */
+/** Get the messages in a stored chat completion. */
 class MessageListParams
 private constructor(
     private val completionId: String?,

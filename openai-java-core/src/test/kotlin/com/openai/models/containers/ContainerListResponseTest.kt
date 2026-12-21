@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ContainerListResponseTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val containerListResponse =
             ContainerListResponse.builder()
                 .id("id")
@@ -34,11 +34,11 @@ internal class ContainerListResponseTest {
                 )
                 .build()
 
-        assertThat(containerListResponse.id()).isEqualTo("id")
-        assertThat(containerListResponse.createdAt()).isEqualTo(0L)
-        assertThat(containerListResponse.name()).isEqualTo("name")
-        assertThat(containerListResponse.object_()).isEqualTo("object")
-        assertThat(containerListResponse.status()).isEqualTo("status")
+        assertThat(containerListResponse.id()).contains("id")
+        assertThat(containerListResponse.createdAt()).contains(0L)
+        assertThat(containerListResponse.name()).contains("name")
+        assertThat(containerListResponse.object_()).contains("object")
+        assertThat(containerListResponse.status()).contains("status")
         assertThat(containerListResponse.expiresAfter())
             .contains(
                 ContainerListResponse.ExpiresAfter.builder()
@@ -56,33 +56,8 @@ internal class ContainerListResponseTest {
                     .addAllowedDomain("string")
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val containerListResponse =
-            ContainerListResponse.builder()
-                .id("id")
-                .createdAt(0L)
-                .name("name")
-                .object_("object")
-                .status("status")
-                .expiresAfter(
-                    ContainerListResponse.ExpiresAfter.builder()
-                        .anchor(ContainerListResponse.ExpiresAfter.Anchor.LAST_ACTIVE_AT)
-                        .minutes(0L)
-                        .build()
-                )
-                .lastActiveAt(0L)
-                .memoryLimit(ContainerListResponse.MemoryLimit._1G)
-                .networkPolicy(
-                    ContainerListResponse.NetworkPolicy.builder()
-                        .type(ContainerListResponse.NetworkPolicy.Type.ALLOWLIST)
-                        .addAllowedDomain("string")
-                        .build()
-                )
-                .build()
 
         val roundtrippedContainerListResponse =
             jsonMapper.readValue(

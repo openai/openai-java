@@ -10,12 +10,18 @@ import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
+import com.openai.core.collectAllProperties
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
+/**
+ * Leave turn detection at its default for automatic replies. The example uses manual turns for live
+ * transcription. Send `input_audio_buffer.commit` after each turn, then `response.create` to
+ * trigger a reply.
+ */
 class RealtimeAudioConfigInput
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
@@ -43,41 +49,54 @@ private constructor(
     ) : this(format, noiseReduction, transcription, turnDetection, mutableMapOf())
 
     /**
-     * The format of the input audio.
+     * The format of the input audio. Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun format(): Optional<RealtimeAudioFormats> = format.getOptional("format")
+    fun format(): java.util.Optional<RealtimeAudioFormats> = format.getOptional("format")
 
     /**
-     * Configuration for input audio noise reduction. This can be set to `null` to turn off. Noise
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun formatOrThrow(): RealtimeAudioFormats = format.getRequired("format")
+
+    /**
+     * When you supply a `noise_reduction` object, you must set `type` to `near_field` or
+     * `far_field`. Set `noise_reduction` to `null` to turn off input audio noise reduction. Noise
      * reduction filters audio added to the input audio buffer before it is sent to VAD and the
      * model. Filtering the audio can improve VAD and turn detection accuracy (reducing false
-     * positives) and model performance by improving perception of the input audio.
+     * positives) and model performance by improving perception of the input audio. Returns empty if
+     * the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun noiseReduction(): Optional<NoiseReduction> = noiseReduction.getOptional("noise_reduction")
+    fun noiseReduction(): java.util.Optional<NoiseReduction> =
+        noiseReduction.getOptional("noise_reduction")
 
     /**
-     * Configuration for input audio transcription, defaults to off and can be set to `null` to turn
-     * off once on. Input audio transcription is not native to the model, since the model consumes
-     * audio directly. Transcription runs asynchronously through
-     * [the /audio/transcriptions endpoint](https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create)
-     * and should be treated as guidance of input audio content rather than precisely what the model
-     * heard. The client can optionally set the language and prompt for transcription, these offer
-     * additional guidance to the transcription service.
-     *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun transcription(): Optional<AudioTranscription> = transcription.getOptional("transcription")
+    fun noiseReductionOrThrow(): NoiseReduction = noiseReduction.getRequired("noise_reduction")
 
     /**
-     * Configuration for turn detection, ether Server VAD or Semantic VAD. This can be set to `null`
-     * to turn off, in which case the client must manually trigger model response.
+     * Optional input transcription runs separately from the voice model. The transcript may differ
+     * from what the model heard. Set this field to `null` to turn transcription off. See
+     * [Realtime transcription](https://developers.openai.com/api/docs/guides/realtime-transcription)
+     * for model and language options. Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun transcription(): java.util.Optional<AudioTranscription> =
+        transcription.getOptional("transcription")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun transcriptionOrThrow(): AudioTranscription = transcription.getRequired("transcription")
+
+    /**
+     * Configuration for turn detection, either Server VAD or Semantic VAD. This can be set to
+     * `null` to turn off, in which case the client must manually trigger model response.
      *
      * Server VAD means that the model will detect the start and end of speech based on audio volume
      * and respond at the end of user speech.
@@ -88,14 +107,20 @@ private constructor(
      * score a low probability of turn end and wait longer for the user to continue speaking. This
      * can be useful for more natural conversations, but may have a higher latency.
      *
-     * For `gpt-realtime-whisper` transcription sessions, turn detection must be set to `null`; VAD
-     * is not supported.
+     * For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn detection
+     * must be set to `null`. These models do not support VAD. Returns empty if the JSON property is
+     * missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun turnDetection(): Optional<RealtimeAudioInputTurnDetection> =
+    fun turnDetection(): java.util.Optional<RealtimeAudioInputTurnDetection> =
         turnDetection.getOptional("turn_detection")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun turnDetectionOrThrow(): RealtimeAudioInputTurnDetection =
+        turnDetection.getRequired("turn_detection")
 
     /**
      * Returns the raw JSON value of [format].
@@ -136,10 +161,30 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "format" to this.format,
+            "noise_reduction" to this.noiseReduction,
+            "transcription" to this.transcription,
+            "turn_detection" to this.turnDetection,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -192,13 +237,18 @@ private constructor(
             format(RealtimeAudioFormats.ofAudioPcma(audioPcma))
 
         /**
-         * Configuration for input audio noise reduction. This can be set to `null` to turn off.
+         * When you supply a `noise_reduction` object, you must set `type` to `near_field` or
+         * `far_field`. Set `noise_reduction` to `null` to turn off input audio noise reduction.
          * Noise reduction filters audio added to the input audio buffer before it is sent to VAD
          * and the model. Filtering the audio can improve VAD and turn detection accuracy (reducing
          * false positives) and model performance by improving perception of the input audio.
          */
-        fun noiseReduction(noiseReduction: NoiseReduction) =
-            noiseReduction(JsonField.of(noiseReduction))
+        fun noiseReduction(noiseReduction: NoiseReduction?) =
+            noiseReduction(JsonField.ofNullable(noiseReduction))
+
+        /** Alias for calling [Builder.noiseReduction] with `noiseReduction.orElse(null)`. */
+        fun noiseReduction(noiseReduction: Optional<NoiseReduction>) =
+            noiseReduction(noiseReduction.getOrNull())
 
         /**
          * Sets [Builder.noiseReduction] to an arbitrary JSON value.
@@ -212,13 +262,10 @@ private constructor(
         }
 
         /**
-         * Configuration for input audio transcription, defaults to off and can be set to `null` to
-         * turn off once on. Input audio transcription is not native to the model, since the model
-         * consumes audio directly. Transcription runs asynchronously through
-         * [the /audio/transcriptions endpoint](https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create)
-         * and should be treated as guidance of input audio content rather than precisely what the
-         * model heard. The client can optionally set the language and prompt for transcription,
-         * these offer additional guidance to the transcription service.
+         * Optional input transcription runs separately from the voice model. The transcript may
+         * differ from what the model heard. Set this field to `null` to turn transcription off. See
+         * [Realtime transcription](https://developers.openai.com/api/docs/guides/realtime-transcription)
+         * for model and language options.
          */
         fun transcription(transcription: AudioTranscription) =
             transcription(JsonField.of(transcription))
@@ -235,7 +282,7 @@ private constructor(
         }
 
         /**
-         * Configuration for turn detection, ether Server VAD or Semantic VAD. This can be set to
+         * Configuration for turn detection, either Server VAD or Semantic VAD. This can be set to
          * `null` to turn off, in which case the client must manually trigger model response.
          *
          * Server VAD means that the model will detect the start and end of speech based on audio
@@ -248,8 +295,8 @@ private constructor(
          * speaking. This can be useful for more natural conversations, but may have a higher
          * latency.
          *
-         * For `gpt-realtime-whisper` transcription sessions, turn detection must be set to `null`;
-         * VAD is not supported.
+         * For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn
+         * detection must be set to `null`. These models do not support VAD.
          */
         fun turnDetection(turnDetection: RealtimeAudioInputTurnDetection?) =
             turnDetection(JsonField.ofNullable(turnDetection))
@@ -360,7 +407,8 @@ private constructor(
             (turnDetection.asKnown().getOrNull()?.validity() ?: 0)
 
     /**
-     * Configuration for input audio noise reduction. This can be set to `null` to turn off. Noise
+     * When you supply a `noise_reduction` object, you must set `type` to `near_field` or
+     * `far_field`. Set `noise_reduction` to `null` to turn off input audio noise reduction. Noise
      * reduction filters audio added to the input audio buffer before it is sent to VAD and the
      * model. Filtering the audio can improve VAD and turn detection accuracy (reducing false
      * positives) and model performance by improving perception of the input audio.
@@ -368,26 +416,57 @@ private constructor(
     class NoiseReduction
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
+        private val strength: JsonField<Double>,
         private val type: JsonField<NoiseReductionType>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
         @JsonCreator
         private constructor(
+            @JsonProperty("strength")
+            @ExcludeMissing
+            strength: JsonField<Double> = JsonMissing.of(),
             @JsonProperty("type")
             @ExcludeMissing
-            type: JsonField<NoiseReductionType> = JsonMissing.of()
-        ) : this(type, mutableMapOf())
+            type: JsonField<NoiseReductionType> = JsonMissing.of(),
+        ) : this(strength, type, mutableMapOf())
+
+        /**
+         * Input noise suppression strength. Higher values apply more suppression. Defaults to 1
+         * when noise reduction is first enabled. Omitting strength from a session update preserves
+         * the current strength. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun strength(): java.util.Optional<Double> = strength.getOptional("strength")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun strengthOrThrow(): Double = strength.getRequired("strength")
 
         /**
          * Type of noise reduction. `near_field` is for close-talking microphones such as
          * headphones, `far_field` is for far-field microphones such as laptop or conference room
-         * microphones.
+         * microphones. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun type(): Optional<NoiseReductionType> = type.getOptional("type")
+        fun type(): java.util.Optional<NoiseReductionType> = type.getOptional("type")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun typeOrThrow(): NoiseReductionType = type.getRequired("type")
+
+        /**
+         * Returns the raw JSON value of [strength].
+         *
+         * Unlike [strength], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("strength") @ExcludeMissing fun _strength(): JsonField<Double> = strength
 
         /**
          * Returns the raw JSON value of [type].
@@ -401,10 +480,28 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "strength" to this.strength,
+                "type" to this.type,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -417,14 +514,32 @@ private constructor(
         /** A builder for [NoiseReduction]. */
         class Builder internal constructor() {
 
+            private var strength: JsonField<Double> = JsonMissing.of()
             private var type: JsonField<NoiseReductionType> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
             internal fun from(noiseReduction: NoiseReduction) = apply {
+                strength = noiseReduction.strength
                 type = noiseReduction.type
                 additionalProperties = noiseReduction.additionalProperties.toMutableMap()
             }
+
+            /**
+             * Input noise suppression strength. Higher values apply more suppression. Defaults to 1
+             * when noise reduction is first enabled. Omitting strength from a session update
+             * preserves the current strength.
+             */
+            fun strength(strength: Double) = strength(JsonField.of(strength))
+
+            /**
+             * Sets [Builder.strength] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.strength] with a well-typed [Double] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun strength(strength: JsonField<Double>) = apply { this.strength = strength }
 
             /**
              * Type of noise reduction. `near_field` is for close-talking microphones such as
@@ -466,7 +581,8 @@ private constructor(
              *
              * Further updates to this [Builder] will not mutate the returned instance.
              */
-            fun build(): NoiseReduction = NoiseReduction(type, additionalProperties.toMutableMap())
+            fun build(): NoiseReduction =
+                NoiseReduction(strength, type, additionalProperties.toMutableMap())
         }
 
         private var validated: Boolean = false
@@ -485,6 +601,7 @@ private constructor(
                 return@apply
             }
 
+            strength()
             type().ifPresent { it.validate() }
             validated = true
         }
@@ -503,7 +620,10 @@ private constructor(
          *
          * Used for best match union deserialization.
          */
-        @JvmSynthetic internal fun validity(): Int = (type.asKnown().getOrNull()?.validity() ?: 0)
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (strength.asKnown().isPresent) 1 else 0) +
+                (type.asKnown().getOrNull()?.validity() ?: 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -511,16 +631,17 @@ private constructor(
             }
 
             return other is NoiseReduction &&
+                strength == other.strength &&
                 type == other.type &&
                 additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy { Objects.hash(type, additionalProperties) }
+        private val hashCode: Int by lazy { Objects.hash(strength, type, additionalProperties) }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "NoiseReduction{type=$type, additionalProperties=$additionalProperties}"
+            "NoiseReduction{strength=$strength, type=$type, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseCodeInterpreterCallInterpretingEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseCodeInterpreterCallInterpretingEvent =
             BetaResponseCodeInterpreterCallInterpretingEvent.builder()
                 .itemId("item_id")
@@ -23,31 +23,17 @@ internal class BetaResponseCodeInterpreterCallInterpretingEventTest {
                 )
                 .build()
 
-        assertThat(betaResponseCodeInterpreterCallInterpretingEvent.itemId()).isEqualTo("item_id")
-        assertThat(betaResponseCodeInterpreterCallInterpretingEvent.outputIndex()).isEqualTo(0L)
-        assertThat(betaResponseCodeInterpreterCallInterpretingEvent.sequenceNumber()).isEqualTo(0L)
+        assertThat(betaResponseCodeInterpreterCallInterpretingEvent.itemId()).contains("item_id")
+        assertThat(betaResponseCodeInterpreterCallInterpretingEvent.outputIndex()).contains(0L)
+        assertThat(betaResponseCodeInterpreterCallInterpretingEvent.sequenceNumber()).contains(0L)
         assertThat(betaResponseCodeInterpreterCallInterpretingEvent.agent())
             .contains(
                 BetaResponseCodeInterpreterCallInterpretingEvent.Agent.builder()
                     .agentName("agent_name")
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseCodeInterpreterCallInterpretingEvent =
-            BetaResponseCodeInterpreterCallInterpretingEvent.builder()
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .agent(
-                    BetaResponseCodeInterpreterCallInterpretingEvent.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .build()
 
         val roundtrippedBetaResponseCodeInterpreterCallInterpretingEvent =
             jsonMapper.readValue(

@@ -40,14 +40,18 @@ class DataRetentionServiceImpl internal constructor(private val clientOptions: C
         requestOptions: RequestOptions,
     ): ProjectDataRetention =
         // get /organization/projects/{project_id}/data_retention
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: DataRetentionUpdateParams,
         requestOptions: RequestOptions,
     ): ProjectDataRetention =
         // post /organization/projects/{project_id}/data_retention
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         DataRetentionService.WithRawResponse {
@@ -63,9 +67,15 @@ class DataRetentionServiceImpl internal constructor(private val clientOptions: C
             )
 
         private val retrieveHandler: Handler<ProjectDataRetention> =
-            jsonHandler<ProjectDataRetention>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectDataRetention::class.javaObjectType)
 
         override fun retrieve(
+            params: DataRetentionRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ProjectDataRetention> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: DataRetentionRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ProjectDataRetention> {
@@ -102,9 +112,15 @@ class DataRetentionServiceImpl internal constructor(private val clientOptions: C
         }
 
         private val updateHandler: Handler<ProjectDataRetention> =
-            jsonHandler<ProjectDataRetention>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectDataRetention::class.javaObjectType)
 
         override fun update(
+            params: DataRetentionUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ProjectDataRetention> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: DataRetentionUpdateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ProjectDataRetention> {

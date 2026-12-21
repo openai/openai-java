@@ -43,6 +43,8 @@ import com.openai.services.async.beta.agents.sessions.EventServiceAsync
 import com.openai.services.async.beta.agents.sessions.EventServiceAsyncImpl
 import com.openai.services.async.beta.agents.sessions.ItemServiceAsync
 import com.openai.services.async.beta.agents.sessions.ItemServiceAsyncImpl
+import com.openai.services.async.beta.agents.sessions.OutcomeEvaluationServiceAsync
+import com.openai.services.async.beta.agents.sessions.OutcomeEvaluationServiceAsyncImpl
 import com.openai.services.async.beta.agents.sessions.SubagentServiceAsync
 import com.openai.services.async.beta.agents.sessions.SubagentServiceAsyncImpl
 import com.openai.services.async.beta.agents.sessions.TraceServiceAsync
@@ -79,6 +81,10 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
 
     private val turns: TurnServiceAsync by lazy { TurnServiceAsyncImpl(clientOptions) }
 
+    private val outcomeEvaluations: OutcomeEvaluationServiceAsync by lazy {
+        OutcomeEvaluationServiceAsyncImpl(clientOptions)
+    }
+
     override fun stream(
         params: AgentSessionStreamParams,
         requestOptions: RequestOptions,
@@ -112,21 +118,28 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
 
     override fun turns(): TurnServiceAsync = turns
 
+    override fun outcomeEvaluations(): OutcomeEvaluationServiceAsync = outcomeEvaluations
+
     override fun create(
         params: SessionCreateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<AgentSession> =
         // post /agents/sessions
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun createStreaming(
         params: SessionCreateParams,
         requestOptions: RequestOptions,
     ): AsyncStreamResponse<AgentSessionEvent> =
         // post /agents/sessions
-        withRawResponse()
-            .createStreaming(params, requestOptions)
-            .thenApply { AgentTurnResults.uncollected(it.parse()) }
+        requestOptions
+            .observeCallAsync(clientOptions) { requestOptions ->
+                withRawResponse().createStreaming(params, requestOptions).thenApply {
+                    AgentTurnResults.uncollected(it.parse())
+                }
+            }
             .toAsync(clientOptions.streamHandlerExecutor)
             .let { AgentTurnResults.collecting(it) }
 
@@ -153,28 +166,36 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): CompletableFuture<AgentSession> =
         // get /agents/sessions/{session_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: SessionUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<AgentSession> =
         // post /agents/sessions/{session_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: SessionListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<SessionListPageAsync> =
         // get /agents/sessions
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: SessionDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<AgentSessionDeleted> =
         // delete /agents/sessions/{session_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SessionServiceAsync.WithRawResponse {
@@ -206,6 +227,10 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
             TurnServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val outcomeEvaluations: OutcomeEvaluationServiceAsync.WithRawResponse by lazy {
+            OutcomeEvaluationServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): SessionServiceAsync.WithRawResponse =
@@ -225,10 +250,19 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
 
         override fun turns(): TurnServiceAsync.WithRawResponse = turns
 
+        override fun outcomeEvaluations(): OutcomeEvaluationServiceAsync.WithRawResponse =
+            outcomeEvaluations
+
         private val createHandler: Handler<AgentSession> =
-            jsonHandler<AgentSession>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AgentSession::class.javaObjectType)
 
         override fun create(
+            params: SessionCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<AgentSession>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: SessionCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<AgentSession>> {
@@ -262,9 +296,19 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         }
 
         private val createStreamingHandler: Handler<StreamResponse<AgentSessionEvent>> =
-            sseHandler(clientOptions.jsonMapper).mapJson<AgentSessionEvent>()
+            sseHandler(
+                    clientOptions.jsonMapper,
+                    com.openai.core.handlers.SseErrorDeliveryMode.EVENTS,
+                )
+                .mapJson<AgentSessionEvent>()
 
         override fun createStreaming(
+            params: SessionCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<StreamResponse<AgentSessionEvent>>> =
+            requestOptions.observeCallAsync(clientOptions) { createStreamingRaw(params, it) }
+
+        private fun createStreamingRaw(
             params: SessionCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<StreamResponse<AgentSessionEvent>>> {
@@ -300,7 +344,14 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
                             .let { createStreamingHandler.handle(it) }
                             .let { streamResponse ->
                                 if (requestOptions.responseValidation!!) {
-                                    streamResponse.map { it.validate() }
+                                    val headers = response.headers()
+                                    streamResponse.map {
+                                        try {
+                                            it.validate()
+                                        } catch (e: com.openai.errors.OpenAIInvalidDataException) {
+                                            throw e.withHeaders(headers)
+                                        }
+                                    }
                                 } else {
                                     streamResponse
                                 }
@@ -311,9 +362,15 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         }
 
         private val retrieveHandler: Handler<AgentSession> =
-            jsonHandler<AgentSession>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AgentSession::class.javaObjectType)
 
         override fun retrieve(
+            params: SessionRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<AgentSession>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: SessionRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<AgentSession>> {
@@ -349,9 +406,15 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         }
 
         private val updateHandler: Handler<AgentSession> =
-            jsonHandler<AgentSession>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AgentSession::class.javaObjectType)
 
         override fun update(
+            params: SessionUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<AgentSession>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: SessionUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<AgentSession>> {
@@ -388,9 +451,15 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         }
 
         private val listHandler: Handler<SessionListPageResponse> =
-            jsonHandler<SessionListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, SessionListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: SessionListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<SessionListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: SessionListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<SessionListPageAsync>> {
@@ -431,9 +500,15 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         }
 
         private val deleteHandler: Handler<AgentSessionDeleted> =
-            jsonHandler<AgentSessionDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AgentSessionDeleted::class.javaObjectType)
 
         override fun delete(
+            params: SessionDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<AgentSessionDeleted>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: SessionDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<AgentSessionDeleted>> {

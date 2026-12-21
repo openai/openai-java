@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class SafetyCaseTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val safetyCase =
             SafetyCase.builder()
                 .id("id")
@@ -20,25 +20,14 @@ internal class SafetyCaseTest {
                 .reason("reason")
                 .build()
 
-        assertThat(safetyCase.id()).isEqualTo("id")
-        assertThat(safetyCase.createdAt()).isEqualTo(0L)
-        assertThat(safetyCase.entityIdentifier()).isEqualTo("entity_identifier")
+        assertThat(safetyCase.id()).contains("id")
+        assertThat(safetyCase.createdAt()).contains(0L)
+        assertThat(safetyCase.entityIdentifier()).contains("entity_identifier")
         assertThat(safetyCase.notice())
-            .isEqualTo(SafetyCase.Notice.builder().type(SafetyCase.Notice.Type.WARNING).build())
+            .contains(SafetyCase.Notice.builder().type(SafetyCase.Notice.Type.WARNING).build())
         assertThat(safetyCase.reason()).contains("reason")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val safetyCase =
-            SafetyCase.builder()
-                .id("id")
-                .createdAt(0L)
-                .entityIdentifier("entity_identifier")
-                .notice(SafetyCase.Notice.builder().type(SafetyCase.Notice.Type.WARNING).build())
-                .reason("reason")
-                .build()
 
         val roundtrippedSafetyCase =
             jsonMapper.readValue(

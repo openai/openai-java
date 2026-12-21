@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 internal class BetaContainerNetworkPolicyAllowlistTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaContainerNetworkPolicyAllowlist =
             BetaContainerNetworkPolicyAllowlist.builder()
                 .addAllowedDomain("string")
@@ -24,7 +24,8 @@ internal class BetaContainerNetworkPolicyAllowlistTest {
                 )
                 .build()
 
-        assertThat(betaContainerNetworkPolicyAllowlist.allowedDomains()).containsExactly("string")
+        assertThat(betaContainerNetworkPolicyAllowlist.allowedDomains().getOrNull())
+            .containsExactly("string")
         assertThat(betaContainerNetworkPolicyAllowlist.domainSecrets().getOrNull())
             .containsExactly(
                 BetaContainerNetworkPolicyDomainSecret.builder()
@@ -33,22 +34,8 @@ internal class BetaContainerNetworkPolicyAllowlistTest {
                     .value("x")
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaContainerNetworkPolicyAllowlist =
-            BetaContainerNetworkPolicyAllowlist.builder()
-                .addAllowedDomain("string")
-                .addDomainSecret(
-                    BetaContainerNetworkPolicyDomainSecret.builder()
-                        .domain("x")
-                        .name("x")
-                        .value("x")
-                        .build()
-                )
-                .build()
 
         val roundtrippedBetaContainerNetworkPolicyAllowlist =
             jsonMapper.readValue(

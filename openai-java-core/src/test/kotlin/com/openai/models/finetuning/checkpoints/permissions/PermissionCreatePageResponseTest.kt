@@ -4,13 +4,14 @@ package com.openai.models.finetuning.checkpoints.permissions
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class PermissionCreatePageResponseTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val permissionCreatePageResponse =
             PermissionCreatePageResponse.builder()
                 .addData(
@@ -25,7 +26,7 @@ internal class PermissionCreatePageResponseTest {
                 .lastId("last_id")
                 .build()
 
-        assertThat(permissionCreatePageResponse.data())
+        assertThat(permissionCreatePageResponse.data().getOrNull())
             .containsExactly(
                 PermissionCreateResponse.builder()
                     .id("id")
@@ -33,27 +34,11 @@ internal class PermissionCreatePageResponseTest {
                     .projectId("project_id")
                     .build()
             )
-        assertThat(permissionCreatePageResponse.hasMore()).isEqualTo(true)
+        assertThat(permissionCreatePageResponse.hasMore()).contains(true)
         assertThat(permissionCreatePageResponse.firstId()).contains("first_id")
         assertThat(permissionCreatePageResponse.lastId()).contains("last_id")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val permissionCreatePageResponse =
-            PermissionCreatePageResponse.builder()
-                .addData(
-                    PermissionCreateResponse.builder()
-                        .id("id")
-                        .createdAt(0L)
-                        .projectId("project_id")
-                        .build()
-                )
-                .hasMore(true)
-                .firstId("first_id")
-                .lastId("last_id")
-                .build()
 
         val roundtrippedPermissionCreatePageResponse =
             jsonMapper.readValue(

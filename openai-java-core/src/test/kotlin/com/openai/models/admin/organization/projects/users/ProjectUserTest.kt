@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ProjectUserTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val projectUser =
             ProjectUser.builder()
                 .id("id")
@@ -20,24 +20,13 @@ internal class ProjectUserTest {
                 .name("name")
                 .build()
 
-        assertThat(projectUser.id()).isEqualTo("id")
-        assertThat(projectUser.addedAt()).isEqualTo(0L)
-        assertThat(projectUser.role()).isEqualTo("role")
+        assertThat(projectUser.id()).contains("id")
+        assertThat(projectUser.addedAt()).contains(0L)
+        assertThat(projectUser.role()).contains("role")
         assertThat(projectUser.email()).contains("email")
         assertThat(projectUser.name()).contains("name")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val projectUser =
-            ProjectUser.builder()
-                .id("id")
-                .addedAt(0L)
-                .role("role")
-                .email("email")
-                .name("name")
-                .build()
 
         val roundtrippedProjectUser =
             jsonMapper.readValue(

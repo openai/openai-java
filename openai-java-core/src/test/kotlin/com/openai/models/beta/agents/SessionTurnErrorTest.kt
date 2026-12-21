@@ -10,25 +10,17 @@ import org.junit.jupiter.api.Test
 internal class SessionTurnErrorTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val sessionTurnError =
             SessionTurnError.builder()
                 .code(SessionTurnError.Code.CONTEXT_LENGTH_EXCEEDED)
                 .message("message")
                 .build()
 
-        assertThat(sessionTurnError.code()).isEqualTo(SessionTurnError.Code.CONTEXT_LENGTH_EXCEEDED)
-        assertThat(sessionTurnError.message()).isEqualTo("message")
-    }
+        assertThat(sessionTurnError.code()).contains(SessionTurnError.Code.CONTEXT_LENGTH_EXCEEDED)
+        assertThat(sessionTurnError.message()).contains("message")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val sessionTurnError =
-            SessionTurnError.builder()
-                .code(SessionTurnError.Code.CONTEXT_LENGTH_EXCEEDED)
-                .message("message")
-                .build()
 
         val roundtrippedSessionTurnError =
             jsonMapper.readValue(

@@ -13,6 +13,7 @@ import com.openai.core.http.HttpRequest
 import com.openai.core.http.HttpResponse
 import com.openai.core.http.HttpResponse.Handler
 import com.openai.core.http.HttpResponseFor
+import com.openai.core.http.mapMultipartResponse
 import com.openai.core.http.multipartFormData
 import com.openai.core.http.parseable
 import com.openai.core.prepareAsync
@@ -35,12 +36,15 @@ class TranslationServiceAsyncImpl internal constructor(private val clientOptions
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): TranslationServiceAsync =
         TranslationServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
+    @Deprecated("deprecated")
     override fun create(
         params: TranslationCreateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<TranslationCreateResponse> =
         // post /audio/translations
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).mapMultipartResponse { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         TranslationServiceAsync.WithRawResponse {
@@ -57,7 +61,14 @@ class TranslationServiceAsyncImpl internal constructor(private val clientOptions
 
         private val createHandler = TranslationResponseHandler(clientOptions.jsonMapper)
 
+        @Deprecated("deprecated")
         override fun create(
+            params: TranslationCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<TranslationCreateResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: TranslationCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<TranslationCreateResponse>> {
@@ -81,7 +92,7 @@ class TranslationServiceAsyncImpl internal constructor(private val clientOptions
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             return request
                 .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
-                .thenApply { response ->
+                .mapMultipartResponse(request) { response ->
                     errorHandler.handle(response).parseable {
                         response
                             .use { createHandler.handle(it, responseFormat) }

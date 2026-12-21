@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -102,19 +101,11 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitGenerationPartialImage(
-                    generationPartialImage: ImageGenPartialImageEvent
-                ) {
-                    generationPartialImage.validate()
-                }
-
-                override fun visitGenerationCompleted(generationCompleted: ImageGenCompletedEvent) {
-                    generationCompleted.validate()
-                }
-            }
-        )
+        when {
+            generationPartialImage != null -> generationPartialImage.validate()
+            generationCompleted != null -> generationCompleted.validate()
+            else -> throw OpenAIInvalidDataException("Unknown ImageGenStreamEvent")
+        }
         validated = true
     }
 
@@ -133,18 +124,11 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitGenerationPartialImage(
-                    generationPartialImage: ImageGenPartialImageEvent
-                ) = generationPartialImage.validity()
-
-                override fun visitGenerationCompleted(generationCompleted: ImageGenCompletedEvent) =
-                    generationCompleted.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            generationPartialImage != null -> generationPartialImage.validity()
+            generationCompleted != null -> generationCompleted.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -153,10 +137,13 @@ private constructor(
 
         return other is ImageGenStreamEvent &&
             generationPartialImage == other.generationPartialImage &&
-            generationCompleted == other.generationCompleted
+            generationCompleted == other.generationCompleted &&
+            (generationPartialImage != null || generationCompleted != null || _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(generationPartialImage, generationCompleted)
+    override fun hashCode(): Int =
+        if (generationPartialImage == null && generationCompleted == null) Objects.hash(_json)
+        else Objects.hash(generationPartialImage, generationCompleted)
 
     override fun toString(): String =
         when {
@@ -203,8 +190,7 @@ private constructor(
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
          *
-         * Recognized variants also reach this method when their visit method is not overridden.
-         * This allows existing visitors to handle variants added by newer SDK versions.
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -222,12 +208,12 @@ private constructor(
 
             when (type) {
                 "image_generation.partial_image" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ImageGenPartialImageEvent>())?.let {
-                        ImageGenStreamEvent(generationPartialImage = it, _json = json)
-                    } ?: ImageGenStreamEvent(_json = json)
+                    return tryDeserialize(node, ImageGenPartialImageEvent::class.javaObjectType)
+                        ?.let { ImageGenStreamEvent(generationPartialImage = it, _json = json) }
+                        ?: ImageGenStreamEvent(_json = json)
                 }
                 "image_generation.completed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ImageGenCompletedEvent>())?.let {
+                    return tryDeserialize(node, ImageGenCompletedEvent::class.javaObjectType)?.let {
                         ImageGenStreamEvent(generationCompleted = it, _json = json)
                     } ?: ImageGenStreamEvent(_json = json)
                 }

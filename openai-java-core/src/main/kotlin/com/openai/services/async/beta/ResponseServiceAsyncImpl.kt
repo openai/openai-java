@@ -7,7 +7,6 @@ import com.openai.core.JsonValue
 import com.openai.core.RequestOptions
 import com.openai.core.SecurityOptions
 import com.openai.core.checkRequired
-import com.openai.core.handlers.emptyHandler
 import com.openai.core.handlers.errorBodyHandler
 import com.openai.core.handlers.errorHandler
 import com.openai.core.handlers.jsonHandler
@@ -27,6 +26,7 @@ import com.openai.core.http.toAsync
 import com.openai.core.prepareAsync
 import com.openai.models.beta.responses.BetaCompactedResponse
 import com.openai.models.beta.responses.BetaResponse
+import com.openai.models.beta.responses.BetaResponseDeleteResponse
 import com.openai.models.beta.responses.BetaResponseStreamEvent
 import com.openai.models.beta.responses.ResponseCancelParams
 import com.openai.models.beta.responses.ResponseCompactParams
@@ -89,16 +89,19 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaResponse> =
         // post /responses?beta=true
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun createStreaming(
         params: ResponseCreateParams,
         requestOptions: RequestOptions,
     ): AsyncStreamResponse<BetaResponseStreamEvent> =
         // post /responses?beta=true
-        withRawResponse()
-            .createStreaming(params, requestOptions)
-            .thenApply { it.parse() }
+        requestOptions
+            .observeCallAsync(clientOptions) { requestOptions ->
+                withRawResponse().createStreaming(params, requestOptions).thenApply { it.parse() }
+            }
             .toAsync(clientOptions.streamHandlerExecutor)
 
     override fun retrieve(
@@ -106,38 +109,51 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaResponse> =
         // get /responses/{response_id}?beta=true
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieveStreaming(
         params: ResponseRetrieveParams,
         requestOptions: RequestOptions,
     ): AsyncStreamResponse<BetaResponseStreamEvent> =
         // get /responses/{response_id}?beta=true
-        withRawResponse()
-            .retrieveStreaming(params, requestOptions)
-            .thenApply { it.parse() }
+        requestOptions
+            .observeCallAsync(clientOptions) { requestOptions ->
+                withRawResponse().retrieveStreaming(params, requestOptions).thenApply { it.parse() }
+            }
             .toAsync(clientOptions.streamHandlerExecutor)
 
     override fun delete(
         params: ResponseDeleteParams,
         requestOptions: RequestOptions,
-    ): CompletableFuture<Void?> =
+    ): CompletableFuture<BetaResponseDeleteResponse> =
         // delete /responses/{response_id}?beta=true
-        withRawResponse().delete(params, requestOptions).thenAccept {}
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            // Keep parse and close upstream of the caller's cancellable future.
+            withRawResponse()
+                .delete(params, requestOptions)
+                .thenApply { it.parse() }
+                .thenApply { it }
+        }
 
     override fun cancel(
         params: ResponseCancelParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaResponse> =
         // post /responses/{response_id}/cancel?beta=true
-        withRawResponse().cancel(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().cancel(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun compact(
         params: ResponseCompactParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaCompactedResponse> =
         // post /responses/compact?beta=true
-        withRawResponse().compact(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().compact(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ResponseServiceAsync.WithRawResponse {
@@ -167,9 +183,15 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
         override fun inputTokens(): InputTokenServiceAsync.WithRawResponse = inputTokens
 
         private val createHandler: Handler<BetaResponse> =
-            jsonHandler<BetaResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, BetaResponse::class.javaObjectType)
 
         override fun create(
+            params: ResponseCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<BetaResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ResponseCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<BetaResponse>> {
@@ -208,6 +230,12 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
         override fun createStreaming(
             params: ResponseCreateParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<StreamResponse<BetaResponseStreamEvent>>> =
+            requestOptions.observeCallAsync(clientOptions) { createStreamingRaw(params, it) }
+
+        private fun createStreamingRaw(
+            params: ResponseCreateParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<StreamResponse<BetaResponseStreamEvent>>> {
             val request =
                 HttpRequest.builder()
@@ -241,7 +269,14 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
                             .let { createStreamingHandler.handle(it) }
                             .let { streamResponse ->
                                 if (requestOptions.responseValidation!!) {
-                                    streamResponse.map { it.validate() }
+                                    val headers = response.headers()
+                                    streamResponse.map {
+                                        try {
+                                            it.validate()
+                                        } catch (e: com.openai.errors.OpenAIInvalidDataException) {
+                                            throw e.withHeaders(headers)
+                                        }
+                                    }
                                 } else {
                                     streamResponse
                                 }
@@ -251,9 +286,15 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
         }
 
         private val retrieveHandler: Handler<BetaResponse> =
-            jsonHandler<BetaResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, BetaResponse::class.javaObjectType)
 
         override fun retrieve(
+            params: ResponseRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<BetaResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ResponseRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<BetaResponse>> {
@@ -294,6 +335,12 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
         override fun retrieveStreaming(
             params: ResponseRetrieveParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<StreamResponse<BetaResponseStreamEvent>>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveStreamingRaw(params, it) }
+
+        private fun retrieveStreamingRaw(
+            params: ResponseRetrieveParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<StreamResponse<BetaResponseStreamEvent>>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
@@ -321,7 +368,14 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
                             .let { retrieveStreamingHandler.handle(it) }
                             .let { streamResponse ->
                                 if (requestOptions.responseValidation!!) {
-                                    streamResponse.map { it.validate() }
+                                    val headers = response.headers()
+                                    streamResponse.map {
+                                        try {
+                                            it.validate()
+                                        } catch (e: com.openai.errors.OpenAIInvalidDataException) {
+                                            throw e.withHeaders(headers)
+                                        }
+                                    }
                                 } else {
                                     streamResponse
                                 }
@@ -330,12 +384,19 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
                 }
         }
 
-        private val deleteHandler: Handler<Void?> = emptyHandler()
+        private val deleteHandler: Handler<BetaResponseDeleteResponse> =
+            jsonHandler(clientOptions.jsonMapper, BetaResponseDeleteResponse::class.javaObjectType)
 
         override fun delete(
             params: ResponseDeleteParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponse> {
+        ): CompletableFuture<HttpResponseFor<BetaResponseDeleteResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
+            params: ResponseDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<BetaResponseDeleteResponse>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("responseId", params.responseId().getOrNull())
@@ -357,15 +418,27 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
                 .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
                 .thenApply { response ->
                     errorHandler.handle(response).parseable {
-                        response.use { deleteHandler.handle(it) }
+                        response
+                            .use { deleteHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
                     }
                 }
         }
 
         private val cancelHandler: Handler<BetaResponse> =
-            jsonHandler<BetaResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, BetaResponse::class.javaObjectType)
 
         override fun cancel(
+            params: ResponseCancelParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<BetaResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { cancelRaw(params, it) }
+
+        private fun cancelRaw(
             params: ResponseCancelParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<BetaResponse>> {
@@ -402,9 +475,15 @@ class ResponseServiceAsyncImpl internal constructor(private val clientOptions: C
         }
 
         private val compactHandler: Handler<BetaCompactedResponse> =
-            jsonHandler<BetaCompactedResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, BetaCompactedResponse::class.javaObjectType)
 
         override fun compact(
+            params: ResponseCompactParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<BetaCompactedResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { compactRaw(params, it) }
+
+        private fun compactRaw(
             params: ResponseCompactParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<BetaCompactedResponse>> {

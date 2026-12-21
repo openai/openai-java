@@ -23,6 +23,7 @@ import com.openai.core.JsonValue
 import com.openai.core.allMaxBy
 import com.openai.core.checkKnown
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
@@ -39,13 +40,19 @@ private constructor(
     private val responseCreate: ResponseCreate? = null,
     private val responseSteer: BetaResponseSteerEvent? = null,
     private val responseInject: BetaResponseInjectEvent? = null,
+    private val contentPartBufferCreate: BetaResponseContentPartBufferCreateEvent? = null,
+    private val contentPartBufferAppend: BetaResponseContentPartBufferAppendEvent? = null,
+    private val contentPartBufferDelete: BetaResponseContentPartBufferDeleteEvent? = null,
     private val _json: JsonValue? = null,
 ) {
 
     /**
      * Client event for creating a response over a persistent WebSocket connection. This payload
-     * uses the same top-level fields as `POST /v1/responses`, plus WebSocket-only envelope
-     * metadata.
+     * uses the same top-level fields as `POST /v1/responses`, plus WebSocket-only envelope metadata
+     * and content buffer references in user messages. A referenced buffer must belong to this
+     * connection and lane. The server consumes it once when accepting the request; no separate
+     * commit event is needed. Do not automatically resend a request after an error or connection
+     * loss when acceptance is uncertain.
      *
      * Notes:
      * - `stream` is implicit over WebSocket and should not be sent.
@@ -86,9 +93,35 @@ private constructor(
     /**
      * Injects input items into an active response over a WebSocket connection. The items are
      * validated and committed atomically. Currently, the server accepts client-owned tool outputs
-     * that resume a waiting agent.
+     * that resume a waiting agent. Function and custom tool outputs can include audio.
      */
     fun responseInject(): Optional<BetaResponseInjectEvent> = Optional.ofNullable(responseInject)
+
+    /**
+     * Create a temporary audio buffer on this connection and lane. Declare the actual source format
+     * and wait for `content_part_buffer.created` before appending. The buffer expires five minutes
+     * after creation or the last successful append. At most 16 buffers may be live on one
+     * connection. Live buffers and accepted in-flight buffered responses share a 64 MiB audio
+     * budget. Closing the connection discards its buffers. Each control event must fit within 512
+     * KiB of JSON.
+     */
+    fun contentPartBufferCreate(): Optional<BetaResponseContentPartBufferCreateEvent> =
+        Optional.ofNullable(contentPartBufferCreate)
+
+    /**
+     * Append successive chunks of one recording in order. Encode each chunk independently as
+     * standard base64, without a data URL prefix, and wait for `content_part_buffer.appended`
+     * before appending again or creating a response. Each append is limited to 256 KiB of decoded
+     * audio and 512 KiB of control-event JSON. The complete clip must be at most 20 minutes and fit
+     * within the 50 MiB data URL limit after base64 encoding, including its prefix. Do not replay
+     * an append after an error or connection loss when acceptance is uncertain.
+     */
+    fun contentPartBufferAppend(): Optional<BetaResponseContentPartBufferAppendEvent> =
+        Optional.ofNullable(contentPartBufferAppend)
+
+    /** Discard a live, unused audio buffer on this connection and lane. */
+    fun contentPartBufferDelete(): Optional<BetaResponseContentPartBufferDeleteEvent> =
+        Optional.ofNullable(contentPartBufferDelete)
 
     fun isResponseCreate(): Boolean = responseCreate != null
 
@@ -96,10 +129,19 @@ private constructor(
 
     fun isResponseInject(): Boolean = responseInject != null
 
+    fun isContentPartBufferCreate(): Boolean = contentPartBufferCreate != null
+
+    fun isContentPartBufferAppend(): Boolean = contentPartBufferAppend != null
+
+    fun isContentPartBufferDelete(): Boolean = contentPartBufferDelete != null
+
     /**
      * Client event for creating a response over a persistent WebSocket connection. This payload
-     * uses the same top-level fields as `POST /v1/responses`, plus WebSocket-only envelope
-     * metadata.
+     * uses the same top-level fields as `POST /v1/responses`, plus WebSocket-only envelope metadata
+     * and content buffer references in user messages. A referenced buffer must belong to this
+     * connection and lane. The server consumes it once when accepting the request; no separate
+     * commit event is needed. Do not automatically resend a request after an error or connection
+     * loss when acceptance is uncertain.
      *
      * Notes:
      * - `stream` is implicit over WebSocket and should not be sent.
@@ -140,9 +182,35 @@ private constructor(
     /**
      * Injects input items into an active response over a WebSocket connection. The items are
      * validated and committed atomically. Currently, the server accepts client-owned tool outputs
-     * that resume a waiting agent.
+     * that resume a waiting agent. Function and custom tool outputs can include audio.
      */
     fun asResponseInject(): BetaResponseInjectEvent = responseInject.getOrThrow("responseInject")
+
+    /**
+     * Create a temporary audio buffer on this connection and lane. Declare the actual source format
+     * and wait for `content_part_buffer.created` before appending. The buffer expires five minutes
+     * after creation or the last successful append. At most 16 buffers may be live on one
+     * connection. Live buffers and accepted in-flight buffered responses share a 64 MiB audio
+     * budget. Closing the connection discards its buffers. Each control event must fit within 512
+     * KiB of JSON.
+     */
+    fun asContentPartBufferCreate(): BetaResponseContentPartBufferCreateEvent =
+        contentPartBufferCreate.getOrThrow("contentPartBufferCreate")
+
+    /**
+     * Append successive chunks of one recording in order. Encode each chunk independently as
+     * standard base64, without a data URL prefix, and wait for `content_part_buffer.appended`
+     * before appending again or creating a response. Each append is limited to 256 KiB of decoded
+     * audio and 512 KiB of control-event JSON. The complete clip must be at most 20 minutes and fit
+     * within the 50 MiB data URL limit after base64 encoding, including its prefix. Do not replay
+     * an append after an error or connection loss when acceptance is uncertain.
+     */
+    fun asContentPartBufferAppend(): BetaResponseContentPartBufferAppendEvent =
+        contentPartBufferAppend.getOrThrow("contentPartBufferAppend")
+
+    /** Discard a live, unused audio buffer on this connection and lane. */
+    fun asContentPartBufferDelete(): BetaResponseContentPartBufferDeleteEvent =
+        contentPartBufferDelete.getOrThrow("contentPartBufferDelete")
 
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -180,6 +248,12 @@ private constructor(
             responseCreate != null -> visitor.visitResponseCreate(responseCreate)
             responseSteer != null -> visitor.visitResponseSteer(responseSteer)
             responseInject != null -> visitor.visitResponseInject(responseInject)
+            contentPartBufferCreate != null ->
+                visitor.visitContentPartBufferCreate(contentPartBufferCreate)
+            contentPartBufferAppend != null ->
+                visitor.visitContentPartBufferAppend(contentPartBufferAppend)
+            contentPartBufferDelete != null ->
+                visitor.visitContentPartBufferDelete(contentPartBufferDelete)
             else -> visitor.unknown(_json)
         }
 
@@ -198,21 +272,15 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitResponseCreate(responseCreate: ResponseCreate) {
-                    responseCreate.validate()
-                }
-
-                override fun visitResponseSteer(responseSteer: BetaResponseSteerEvent) {
-                    responseSteer.validate()
-                }
-
-                override fun visitResponseInject(responseInject: BetaResponseInjectEvent) {
-                    responseInject.validate()
-                }
-            }
-        )
+        when {
+            responseCreate != null -> responseCreate.validate()
+            responseSteer != null -> responseSteer.validate()
+            responseInject != null -> responseInject.validate()
+            contentPartBufferCreate != null -> contentPartBufferCreate.validate()
+            contentPartBufferAppend != null -> contentPartBufferAppend.validate()
+            contentPartBufferDelete != null -> contentPartBufferDelete.validate()
+            else -> throw OpenAIInvalidDataException("Unknown BetaResponsesClientEvent")
+        }
         validated = true
     }
 
@@ -231,20 +299,15 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitResponseCreate(responseCreate: ResponseCreate) =
-                    responseCreate.validity()
-
-                override fun visitResponseSteer(responseSteer: BetaResponseSteerEvent) =
-                    responseSteer.validity()
-
-                override fun visitResponseInject(responseInject: BetaResponseInjectEvent) =
-                    responseInject.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            responseCreate != null -> responseCreate.validity()
+            responseSteer != null -> responseSteer.validity()
+            responseInject != null -> responseInject.validity()
+            contentPartBufferCreate != null -> contentPartBufferCreate.validity()
+            contentPartBufferAppend != null -> contentPartBufferAppend.validity()
+            contentPartBufferDelete != null -> contentPartBufferDelete.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -254,16 +317,50 @@ private constructor(
         return other is BetaResponsesClientEvent &&
             responseCreate == other.responseCreate &&
             responseSteer == other.responseSteer &&
-            responseInject == other.responseInject
+            responseInject == other.responseInject &&
+            contentPartBufferCreate == other.contentPartBufferCreate &&
+            contentPartBufferAppend == other.contentPartBufferAppend &&
+            contentPartBufferDelete == other.contentPartBufferDelete &&
+            (responseCreate != null ||
+                responseSteer != null ||
+                responseInject != null ||
+                contentPartBufferCreate != null ||
+                contentPartBufferAppend != null ||
+                contentPartBufferDelete != null ||
+                _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(responseCreate, responseSteer, responseInject)
+    override fun hashCode(): Int =
+        if (
+            responseCreate == null &&
+                responseSteer == null &&
+                responseInject == null &&
+                contentPartBufferCreate == null &&
+                contentPartBufferAppend == null &&
+                contentPartBufferDelete == null
+        )
+            Objects.hash(_json)
+        else
+            Objects.hash(
+                responseCreate,
+                responseSteer,
+                responseInject,
+                contentPartBufferCreate,
+                contentPartBufferAppend,
+                contentPartBufferDelete,
+            )
 
     override fun toString(): String =
         when {
             responseCreate != null -> "BetaResponsesClientEvent{responseCreate=$responseCreate}"
             responseSteer != null -> "BetaResponsesClientEvent{responseSteer=$responseSteer}"
             responseInject != null -> "BetaResponsesClientEvent{responseInject=$responseInject}"
+            contentPartBufferCreate != null ->
+                "BetaResponsesClientEvent{contentPartBufferCreate=$contentPartBufferCreate}"
+            contentPartBufferAppend != null ->
+                "BetaResponsesClientEvent{contentPartBufferAppend=$contentPartBufferAppend}"
+            contentPartBufferDelete != null ->
+                "BetaResponsesClientEvent{contentPartBufferDelete=$contentPartBufferDelete}"
             _json != null -> "BetaResponsesClientEvent{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid BetaResponsesClientEvent")
         }
@@ -273,7 +370,10 @@ private constructor(
         /**
          * Client event for creating a response over a persistent WebSocket connection. This payload
          * uses the same top-level fields as `POST /v1/responses`, plus WebSocket-only envelope
-         * metadata.
+         * metadata and content buffer references in user messages. A referenced buffer must belong
+         * to this connection and lane. The server consumes it once when accepting the request; no
+         * separate commit event is needed. Do not automatically resend a request after an error or
+         * connection loss when acceptance is uncertain.
          *
          * Notes:
          * - `stream` is implicit over WebSocket and should not be sent.
@@ -318,11 +418,44 @@ private constructor(
         /**
          * Injects input items into an active response over a WebSocket connection. The items are
          * validated and committed atomically. Currently, the server accepts client-owned tool
-         * outputs that resume a waiting agent.
+         * outputs that resume a waiting agent. Function and custom tool outputs can include audio.
          */
         @JvmStatic
         fun ofResponseInject(responseInject: BetaResponseInjectEvent) =
             BetaResponsesClientEvent(responseInject = responseInject)
+
+        /**
+         * Create a temporary audio buffer on this connection and lane. Declare the actual source
+         * format and wait for `content_part_buffer.created` before appending. The buffer expires
+         * five minutes after creation or the last successful append. At most 16 buffers may be live
+         * on one connection. Live buffers and accepted in-flight buffered responses share a 64 MiB
+         * audio budget. Closing the connection discards its buffers. Each control event must fit
+         * within 512 KiB of JSON.
+         */
+        @JvmStatic
+        fun ofContentPartBufferCreate(
+            contentPartBufferCreate: BetaResponseContentPartBufferCreateEvent
+        ) = BetaResponsesClientEvent(contentPartBufferCreate = contentPartBufferCreate)
+
+        /**
+         * Append successive chunks of one recording in order. Encode each chunk independently as
+         * standard base64, without a data URL prefix, and wait for `content_part_buffer.appended`
+         * before appending again or creating a response. Each append is limited to 256 KiB of
+         * decoded audio and 512 KiB of control-event JSON. The complete clip must be at most 20
+         * minutes and fit within the 50 MiB data URL limit after base64 encoding, including its
+         * prefix. Do not replay an append after an error or connection loss when acceptance is
+         * uncertain.
+         */
+        @JvmStatic
+        fun ofContentPartBufferAppend(
+            contentPartBufferAppend: BetaResponseContentPartBufferAppendEvent
+        ) = BetaResponsesClientEvent(contentPartBufferAppend = contentPartBufferAppend)
+
+        /** Discard a live, unused audio buffer on this connection and lane. */
+        @JvmStatic
+        fun ofContentPartBufferDelete(
+            contentPartBufferDelete: BetaResponseContentPartBufferDeleteEvent
+        ) = BetaResponsesClientEvent(contentPartBufferDelete = contentPartBufferDelete)
     }
 
     /**
@@ -334,14 +467,18 @@ private constructor(
         /**
          * Client event for creating a response over a persistent WebSocket connection. This payload
          * uses the same top-level fields as `POST /v1/responses`, plus WebSocket-only envelope
-         * metadata.
+         * metadata and content buffer references in user messages. A referenced buffer must belong
+         * to this connection and lane. The server consumes it once when accepting the request; no
+         * separate commit event is needed. Do not automatically resend a request after an error or
+         * connection loss when acceptance is uncertain.
          *
          * Notes:
          * - `stream` is implicit over WebSocket and should not be sent.
          * - `background` is not supported over WebSocket.
          * - `stream_id` is WebSocket-only and is not part of `POST /v1/responses`.
          */
-        fun visitResponseCreate(responseCreate: ResponseCreate): T
+        fun visitResponseCreate(responseCreate: ResponseCreate): T =
+            unknown(JsonValue.from(responseCreate))
 
         /**
          * Queues user input to steer a response on this WebSocket connection. Input can contain
@@ -370,14 +507,46 @@ private constructor(
          * This event accepts only `type`, `previous_response_id`, and `input`. Do not send
          * `stream_id`; the target response determines the WebSocket lane.
          */
-        fun visitResponseSteer(responseSteer: BetaResponseSteerEvent): T
+        fun visitResponseSteer(responseSteer: BetaResponseSteerEvent): T =
+            unknown(JsonValue.from(responseSteer))
 
         /**
          * Injects input items into an active response over a WebSocket connection. The items are
          * validated and committed atomically. Currently, the server accepts client-owned tool
-         * outputs that resume a waiting agent.
+         * outputs that resume a waiting agent. Function and custom tool outputs can include audio.
          */
-        fun visitResponseInject(responseInject: BetaResponseInjectEvent): T
+        fun visitResponseInject(responseInject: BetaResponseInjectEvent): T =
+            unknown(JsonValue.from(responseInject))
+
+        /**
+         * Create a temporary audio buffer on this connection and lane. Declare the actual source
+         * format and wait for `content_part_buffer.created` before appending. The buffer expires
+         * five minutes after creation or the last successful append. At most 16 buffers may be live
+         * on one connection. Live buffers and accepted in-flight buffered responses share a 64 MiB
+         * audio budget. Closing the connection discards its buffers. Each control event must fit
+         * within 512 KiB of JSON.
+         */
+        fun visitContentPartBufferCreate(
+            contentPartBufferCreate: BetaResponseContentPartBufferCreateEvent
+        ): T = unknown(JsonValue.from(contentPartBufferCreate))
+
+        /**
+         * Append successive chunks of one recording in order. Encode each chunk independently as
+         * standard base64, without a data URL prefix, and wait for `content_part_buffer.appended`
+         * before appending again or creating a response. Each append is limited to 256 KiB of
+         * decoded audio and 512 KiB of control-event JSON. The complete clip must be at most 20
+         * minutes and fit within the 50 MiB data URL limit after base64 encoding, including its
+         * prefix. Do not replay an append after an error or connection loss when acceptance is
+         * uncertain.
+         */
+        fun visitContentPartBufferAppend(
+            contentPartBufferAppend: BetaResponseContentPartBufferAppendEvent
+        ): T = unknown(JsonValue.from(contentPartBufferAppend))
+
+        /** Discard a live, unused audio buffer on this connection and lane. */
+        fun visitContentPartBufferDelete(
+            contentPartBufferDelete: BetaResponseContentPartBufferDeleteEvent
+        ): T = unknown(JsonValue.from(contentPartBufferDelete))
 
         /**
          * Maps an unknown variant of [BetaResponsesClientEvent] to a value of type [T].
@@ -386,6 +555,8 @@ private constructor(
          * deserialized from data that doesn't match any known variant. For example, if the SDK is
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -403,19 +574,46 @@ private constructor(
 
             when (type) {
                 "response.create" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ResponseCreate>())?.let {
+                    return tryDeserialize(node, ResponseCreate::class.javaObjectType)?.let {
                         BetaResponsesClientEvent(responseCreate = it, _json = json)
                     } ?: BetaResponsesClientEvent(_json = json)
                 }
                 "response.steer" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseSteerEvent>())?.let {
+                    return tryDeserialize(node, BetaResponseSteerEvent::class.javaObjectType)?.let {
                         BetaResponsesClientEvent(responseSteer = it, _json = json)
                     } ?: BetaResponsesClientEvent(_json = json)
                 }
                 "response.inject" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaResponseInjectEvent>())?.let {
-                        BetaResponsesClientEvent(responseInject = it, _json = json)
-                    } ?: BetaResponsesClientEvent(_json = json)
+                    return tryDeserialize(node, BetaResponseInjectEvent::class.javaObjectType)
+                        ?.let { BetaResponsesClientEvent(responseInject = it, _json = json) }
+                        ?: BetaResponsesClientEvent(_json = json)
+                }
+                "content_part_buffer.create" -> {
+                    return tryDeserialize(
+                            node,
+                            BetaResponseContentPartBufferCreateEvent::class.javaObjectType,
+                        )
+                        ?.let {
+                            BetaResponsesClientEvent(contentPartBufferCreate = it, _json = json)
+                        } ?: BetaResponsesClientEvent(_json = json)
+                }
+                "content_part_buffer.append" -> {
+                    return tryDeserialize(
+                            node,
+                            BetaResponseContentPartBufferAppendEvent::class.javaObjectType,
+                        )
+                        ?.let {
+                            BetaResponsesClientEvent(contentPartBufferAppend = it, _json = json)
+                        } ?: BetaResponsesClientEvent(_json = json)
+                }
+                "content_part_buffer.delete" -> {
+                    return tryDeserialize(
+                            node,
+                            BetaResponseContentPartBufferDeleteEvent::class.javaObjectType,
+                        )
+                        ?.let {
+                            BetaResponsesClientEvent(contentPartBufferDelete = it, _json = json)
+                        } ?: BetaResponsesClientEvent(_json = json)
                 }
             }
 
@@ -435,6 +633,12 @@ private constructor(
                 value.responseCreate != null -> generator.writeObject(value.responseCreate)
                 value.responseSteer != null -> generator.writeObject(value.responseSteer)
                 value.responseInject != null -> generator.writeObject(value.responseInject)
+                value.contentPartBufferCreate != null ->
+                    generator.writeObject(value.contentPartBufferCreate)
+                value.contentPartBufferAppend != null ->
+                    generator.writeObject(value.contentPartBufferAppend)
+                value.contentPartBufferDelete != null ->
+                    generator.writeObject(value.contentPartBufferDelete)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid BetaResponsesClientEvent")
             }
@@ -443,8 +647,11 @@ private constructor(
 
     /**
      * Client event for creating a response over a persistent WebSocket connection. This payload
-     * uses the same top-level fields as `POST /v1/responses`, plus WebSocket-only envelope
-     * metadata.
+     * uses the same top-level fields as `POST /v1/responses`, plus WebSocket-only envelope metadata
+     * and content buffer references in user messages. A referenced buffer must belong to this
+     * connection and lane. The server consumes it once when accepting the request; no separate
+     * commit event is needed. Do not automatically resend a request after an error or connection
+     * loss when acceptance is uncertain.
      *
      * Notes:
      * - `stream` is implicit over WebSocket and should not be sent.
@@ -457,8 +664,11 @@ private constructor(
         private val type: JsonValue,
         private val accessPrograms: JsonField<AccessPrograms>,
         private val background: JsonField<Boolean>,
+        private val backgroundOptions: JsonField<BackgroundOptions>,
         private val contextManagement: JsonField<List<ContextManagement>>,
         private val conversation: JsonField<Conversation>,
+        private val generate: JsonField<Boolean>,
+        private val image: JsonField<Image>,
         private val include: JsonField<List<BetaResponseIncludable>>,
         private val input: JsonField<Input>,
         private val instructions: JsonField<String>,
@@ -477,6 +687,7 @@ private constructor(
         private val reasoning: JsonField<Reasoning>,
         private val safetyIdentifier: JsonField<String>,
         private val serviceTier: JsonField<ServiceTier>,
+        private val storageRouting: JsonField<StorageRouting>,
         private val store: JsonField<Boolean>,
         private val stream: JsonField<Boolean>,
         private val streamId: JsonField<String>,
@@ -501,12 +712,19 @@ private constructor(
             @JsonProperty("background")
             @ExcludeMissing
             background: JsonField<Boolean> = JsonMissing.of(),
+            @JsonProperty("background_options")
+            @ExcludeMissing
+            backgroundOptions: JsonField<BackgroundOptions> = JsonMissing.of(),
             @JsonProperty("context_management")
             @ExcludeMissing
             contextManagement: JsonField<List<ContextManagement>> = JsonMissing.of(),
             @JsonProperty("conversation")
             @ExcludeMissing
             conversation: JsonField<Conversation> = JsonMissing.of(),
+            @JsonProperty("generate")
+            @ExcludeMissing
+            generate: JsonField<Boolean> = JsonMissing.of(),
+            @JsonProperty("image") @ExcludeMissing image: JsonField<Image> = JsonMissing.of(),
             @JsonProperty("include")
             @ExcludeMissing
             include: JsonField<List<BetaResponseIncludable>> = JsonMissing.of(),
@@ -557,6 +775,9 @@ private constructor(
             @JsonProperty("service_tier")
             @ExcludeMissing
             serviceTier: JsonField<ServiceTier> = JsonMissing.of(),
+            @JsonProperty("storage_routing")
+            @ExcludeMissing
+            storageRouting: JsonField<StorageRouting> = JsonMissing.of(),
             @JsonProperty("store") @ExcludeMissing store: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("stream") @ExcludeMissing stream: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("stream_id")
@@ -589,9 +810,12 @@ private constructor(
             type,
             accessPrograms,
             background,
-            contextManagement,
+            backgroundOptions,
+            contextManagement.map { it.toImmutable() },
             conversation,
-            include,
+            generate,
+            image,
+            include.map { it.toImmutable() },
             input,
             instructions,
             maxOutputTokens,
@@ -609,6 +833,7 @@ private constructor(
             reasoning,
             safetyIdentifier,
             serviceTier,
+            storageRouting,
             store,
             stream,
             streamId,
@@ -616,7 +841,7 @@ private constructor(
             temperature,
             text,
             toolChoice,
-            tools,
+            tools.map { it.toImmutable() },
             topLogprobs,
             topP,
             truncation,
@@ -625,54 +850,137 @@ private constructor(
         )
 
         /**
-         * The type of the client event. Always `response.create`.
+         * The type of the client event. Always `response.create`. The schema requires this
+         * property. Returns empty if the JSON property is missing or null.
          *
-         * Expected to always return the following:
-         * ```java
-         * JsonValue.from("response.create")
-         * ```
-         *
-         * However, this method can be useful for debugging and logging (e.g. if the server
-         * responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
+        fun type(): java.util.Optional<JsonValue> {
+            val raw = type
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("response.create")) ->
+                    throw OpenAIInvalidDataException("`type` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
 
         /**
-         * Domain-specific access programs to use for this request.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun accessPrograms(): Optional<AccessPrograms> =
+        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+        /**
+         * Domain-specific access programs to use for this request. Returns empty if the JSON
+         * property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun accessPrograms(): java.util.Optional<AccessPrograms> =
             accessPrograms.getOptional("access_programs")
 
         /**
-         * Whether to run the model response in the background.
-         * [Learn more](https://developers.openai.com/api/docs/guides/background).
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun background(): Optional<Boolean> = background.getOptional("background")
+        fun accessProgramsOrThrow(): AccessPrograms = accessPrograms.getRequired("access_programs")
 
         /**
-         * Context management configuration for this request.
+         * Whether to run the model response in the background.
+         * [Learn more](https://developers.openai.com/api/docs/guides/background). Returns empty if
+         * the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun contextManagement(): Optional<List<ContextManagement>> =
+        fun background(): java.util.Optional<Boolean> = background.getOptional("background")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun backgroundOrThrow(): Boolean = background.getRequired("background")
+
+        /**
+         * Options for background execution on HTTP requests. The `2h` and `8h` completion windows
+         * require `background: true`, Standard processing, and `stream: false` or omitted. Returns
+         * empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun backgroundOptions(): java.util.Optional<BackgroundOptions> =
+            backgroundOptions.getOptional("background_options")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun backgroundOptionsOrThrow(): BackgroundOptions =
+            backgroundOptions.getRequired("background_options")
+
+        /**
+         * Context management configuration for this request. Returns empty if the JSON property is
+         * missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun contextManagement(): java.util.Optional<List<ContextManagement>> =
             contextManagement.getOptional("context_management")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun contextManagementOrThrow(): List<ContextManagement> =
+            contextManagement.getRequired("context_management")
 
         /**
          * The conversation that this response belongs to. Items from this conversation are
          * prepended to `input_items` for this response request. Input items and output items from
          * this response are automatically added to this conversation after this response completes.
+         * Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun conversation(): Optional<Conversation> = conversation.getOptional("conversation")
+        fun conversation(): java.util.Optional<Conversation> =
+            conversation.getOptional("conversation")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun conversationOrThrow(): Conversation = conversation.getRequired("conversation")
+
+        /**
+         * Whether to generate output for this response. Defaults to true when omitted. Set to false
+         * to prepare request state without model output; the response ID can be used as
+         * previous_response_id on a later turn. Returns empty if the JSON property is missing or
+         * null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun generate(): java.util.Optional<Boolean> = generate.getOptional("generate")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun generateOrThrow(): Boolean = generate.getRequired("generate")
+
+        /**
+         * Request level image options. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun image(): java.util.Optional<Image> = image.getOptional("image")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun imageOrThrow(): Image = image.getRequired("image")
 
         /**
          * Specify additional output data to include in the model response. Currently supported
@@ -689,139 +997,221 @@ private constructor(
          *   reasoning item outputs. This enables reasoning items to be used in multi-turn
          *   conversations when using the Responses API statelessly (like when the `store` parameter
          *   is set to `false`, or when an organization is enrolled in the zero data retention
-         *   program).
+         *   program). Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun include(): Optional<List<BetaResponseIncludable>> = include.getOptional("include")
+        fun include(): java.util.Optional<List<BetaResponseIncludable>> =
+            include.getOptional("include")
 
         /**
-         * Text, image, or file inputs to the model, used to generate a response.
-         *
-         * Learn more:
-         * - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-         * - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-         * - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-         * - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-         * - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun input(): Optional<Input> = input.getOptional("input")
+        fun includeOrThrow(): List<BetaResponseIncludable> = include.getRequired("include")
+
+        /**
+         * Input for a response over WebSocket. User messages may reference temporary content
+         * buffers on this connection and lane. Returns empty if the JSON property is missing or
+         * null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun input(): java.util.Optional<Input> = input.getOptional("input")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun inputOrThrow(): Input = input.getRequired("input")
 
         /**
          * A system (or developer) message inserted into the model's context.
          *
          * When using along with `previous_response_id`, the instructions from a previous response
          * will not be carried over to the next response. This makes it simple to swap out system
-         * (or developer) messages in new responses.
+         * (or developer) messages in new responses. Returns empty if the JSON property is missing
+         * or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun instructions(): Optional<String> = instructions.getOptional("instructions")
+        fun instructions(): java.util.Optional<String> = instructions.getOptional("instructions")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun instructionsOrThrow(): String = instructions.getRequired("instructions")
 
         /**
          * An upper bound for the number of tokens that can be generated for a response, including
          * visible output tokens and
-         * [reasoning tokens](https://developers.openai.com/api/docs/guides/reasoning).
+         * [reasoning tokens](https://developers.openai.com/api/docs/guides/reasoning). Returns
+         * empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun maxOutputTokens(): Optional<Long> = maxOutputTokens.getOptional("max_output_tokens")
+        fun maxOutputTokens(): java.util.Optional<Long> =
+            maxOutputTokens.getOptional("max_output_tokens")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun maxOutputTokensOrThrow(): Long = maxOutputTokens.getRequired("max_output_tokens")
 
         /**
          * The maximum number of total calls to built-in tools that can be processed in a response.
          * This maximum number applies across all built-in tool calls, not per individual tool. Any
-         * further attempts to call a tool by the model will be ignored.
+         * further attempts to call a tool by the model will be ignored. Returns empty if the JSON
+         * property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun maxToolCalls(): Optional<Long> = maxToolCalls.getOptional("max_tool_calls")
+        fun maxToolCalls(): java.util.Optional<Long> = maxToolCalls.getOptional("max_tool_calls")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun maxToolCallsOrThrow(): Long = maxToolCalls.getRequired("max_tool_calls")
 
         /**
          * Set of 16 key-value pairs that can be attached to an object. This can be useful for
-         * storing additional information about the object in a structured format, and querying for
-         * objects via API or the dashboard.
+         * storing additional information about the object in a structured format.
          *
          * Keys are strings with a maximum length of 64 characters. Values are strings with a
-         * maximum length of 512 characters.
+         * maximum length of 512 characters. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun metadata(): Optional<Metadata> = metadata.getOptional("metadata")
+        fun metadata(): java.util.Optional<Metadata> = metadata.getOptional("metadata")
 
         /**
-         * Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide range of
-         * models with different capabilities, performance characteristics, and price points. Refer
-         * to the [model guide](https://developers.openai.com/api/docs/models) to browse and compare
-         * available models.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun model(): Optional<Model> = model.getOptional("model")
+        fun metadataOrThrow(): Metadata = metadata.getRequired("metadata")
 
         /**
-         * Configuration for running moderation on the input and output of this response.
+         * Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a wide range
+         * of models with different capabilities, performance characteristics, and price points.
+         * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
+         * compare available models.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an explicit
+         * model ID approved for your project. Set `access_programs.cyber` to match your approved
+         * access. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun moderation(): Optional<Moderation> = moderation.getOptional("moderation")
+        fun model(): java.util.Optional<Model> = model.getOptional("model")
 
         /**
-         * Configuration for server-hosted multi-agent execution.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun multiAgent(): Optional<MultiAgent> = multiAgent.getOptional("multi_agent")
+        fun modelOrThrow(): Model = model.getRequired("model")
 
         /**
-         * Whether to allow the model to run tool calls in parallel.
+         * Configuration for running moderation on the input and output of this response. Returns
+         * empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun parallelToolCalls(): Optional<Boolean> =
+        fun moderation(): java.util.Optional<Moderation> = moderation.getOptional("moderation")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun moderationOrThrow(): Moderation = moderation.getRequired("moderation")
+
+        /**
+         * Configuration for server-hosted multi-agent execution. Returns empty if the JSON property
+         * is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun multiAgent(): java.util.Optional<MultiAgent> = multiAgent.getOptional("multi_agent")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun multiAgentOrThrow(): MultiAgent = multiAgent.getRequired("multi_agent")
+
+        /**
+         * Whether to allow the model to run tool calls in parallel. Returns empty if the JSON
+         * property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun parallelToolCalls(): java.util.Optional<Boolean> =
             parallelToolCalls.getOptional("parallel_tool_calls")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun parallelToolCallsOrThrow(): Boolean =
+            parallelToolCalls.getRequired("parallel_tool_calls")
 
         /**
          * The unique ID of the previous response to the model. Use this to create multi-turn
          * conversations. Learn more about
          * [conversation state](https://developers.openai.com/api/docs/guides/conversation-state).
-         * Cannot be used in conjunction with `conversation`.
+         * Cannot be used in conjunction with `conversation`. Returns empty if the JSON property is
+         * missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun previousResponseId(): Optional<String> =
+        fun previousResponseId(): java.util.Optional<String> =
             previousResponseId.getOptional("previous_response_id")
 
         /**
-         * Reference to a prompt template and its variables.
-         * [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun prompt(): Optional<BetaResponsePrompt> = prompt.getOptional("prompt")
+        fun previousResponseIdOrThrow(): String =
+            previousResponseId.getRequired("previous_response_id")
+
+        /**
+         * Reference to a prompt template and its variables.
+         *
+         * This field is deprecated in favor of
+         * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+         * OpenAI scheduled the shutdown of saved prompts for November 30, 2026. Returns empty if
+         * the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        @Deprecated("deprecated")
+        fun prompt(): java.util.Optional<BetaResponsePrompt> = prompt.getOptional("prompt")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        @Deprecated("deprecated")
+        fun promptOrThrow(): BetaResponsePrompt = prompt.getRequired("prompt")
 
         /**
          * Used by OpenAI to cache responses for similar requests to optimize your cache hit rates.
          * Replaces the `user` field.
-         * [Learn more](https://developers.openai.com/api/docs/guides/prompt-caching).
+         * [Learn more](https://developers.openai.com/api/docs/guides/prompt-caching). Returns empty
+         * if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun promptCacheKey(): Optional<String> = promptCacheKey.getOptional("prompt_cache_key")
+        fun promptCacheKey(): java.util.Optional<String> =
+            promptCacheKey.getOptional("prompt_cache_key")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun promptCacheKeyOrThrow(): String = promptCacheKey.getRequired("prompt_cache_key")
 
         /**
          * Options for prompt caching. Supported for `gpt-5.6` and later models. By default, OpenAI
@@ -829,16 +1219,22 @@ private constructor(
          * content blocks with `prompt_cache_breakpoint`. Each request can write up to four
          * breakpoints. For cache matching, OpenAI considers up to the latest 80 breakpoints in the
          * conversation, without a content-block lookback limit. Set `mode` to `explicit` to disable
-         * the implicit breakpoint. The `ttl` defaults to `30m`, which is currently the only
-         * supported value. See the
+         * the implicit breakpoint. The `ttl` defaults to `30m`. Supported lifetimes depend on the
+         * API. See the
          * [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching) for
-         * current details.
+         * current details. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun promptCacheOptions(): Optional<PromptCacheOptions> =
+        fun promptCacheOptions(): java.util.Optional<PromptCacheOptions> =
             promptCacheOptions.getOptional("prompt_cache_options")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun promptCacheOptionsOrThrow(): PromptCacheOptions =
+            promptCacheOptions.getRequired("prompt_cache_options")
 
         /**
          * Deprecated. Use `prompt_cache_options.ttl` instead.
@@ -854,23 +1250,36 @@ private constructor(
          * organization's data retention policy:
          * - Organizations without ZDR enabled default to `24h`.
          * - Organizations with ZDR enabled default to `in_memory` when `prompt_cache_retention` is
-         *   not specified.
+         *   not specified. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
         @Deprecated("deprecated")
-        fun promptCacheRetention(): Optional<PromptCacheRetention> =
+        fun promptCacheRetention(): java.util.Optional<PromptCacheRetention> =
             promptCacheRetention.getOptional("prompt_cache_retention")
 
         /**
-         * Configuration options for
-         * [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun reasoning(): Optional<Reasoning> = reasoning.getOptional("reasoning")
+        @Deprecated("deprecated")
+        fun promptCacheRetentionOrThrow(): PromptCacheRetention =
+            promptCacheRetention.getRequired("prompt_cache_retention")
+
+        /**
+         * Configuration options for
+         * [reasoning models](https://developers.openai.com/api/docs/guides/reasoning). Returns
+         * empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun reasoning(): java.util.Optional<Reasoning> = reasoning.getOptional("reasoning")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun reasoningOrThrow(): Reasoning = reasoning.getRequired("reasoning")
 
         /**
          * A stable identifier used to help detect users of your application that may be violating
@@ -878,11 +1287,18 @@ private constructor(
          * with a maximum length of 128 characters. We recommend hashing their username or email
          * address, in order to avoid sending us any identifying information.
          * [Learn more](https://developers.openai.com/api/docs/guides/safety-best-practices#implement-safety-identifiers).
+         * Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun safetyIdentifier(): Optional<String> = safetyIdentifier.getOptional("safety_identifier")
+        fun safetyIdentifier(): java.util.Optional<String> =
+            safetyIdentifier.getOptional("safety_identifier")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun safetyIdentifierOrThrow(): String = safetyIdentifier.getRequired("safety_identifier")
 
         /**
          * Specifies the processing type used for serving the request.
@@ -897,29 +1313,58 @@ private constructor(
          *   for Responses or Chat Completions. The response will show `service_tier=priority`
          *   regardless of if you specify `service_tier=fast` or `priority` in your request.
          * - If set to 'ultrafast', then the request will be processed with the access-controlled
-         *   Ultrafast Processing service tier. This tier is currently available for `gpt-5.6-sol`;
-         *   a response served through it will show `service_tier=ultrafast`.
+         *   Ultrafast Processing service tier. Check
+         *   [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode) for
+         *   eligible models and access requirements. A response served through this tier shows
+         *   `service_tier=ultrafast`.
          * - When not set, the default behavior is 'auto'.
          *
          *   When the `service_tier` parameter is set, the response body will include the
          *   `service_tier` value based on the processing mode actually used to serve the request.
-         *   This response value may be different from the value set in the parameter.
+         *   This response value may be different from the value set in the parameter. Returns empty
+         *   if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun serviceTier(): Optional<ServiceTier> = serviceTier.getOptional("service_tier")
+        fun serviceTier(): java.util.Optional<ServiceTier> = serviceTier.getOptional("service_tier")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun serviceTierOrThrow(): ServiceTier = serviceTier.getRequired("service_tier")
+
+        /**
+         * Routing for customer-hosted PSP storage. Returns empty if the JSON property is missing or
+         * null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun storageRouting(): java.util.Optional<StorageRouting> =
+            storageRouting.getOptional("storage_routing")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun storageRoutingOrThrow(): StorageRouting = storageRouting.getRequired("storage_routing")
 
         /**
          * Whether to store the generated model response for later retrieval via API. Defaults to
          * true when omitted. If set to true, response data will be stored for at least 30 days,
          * subject to the
          * [data retention exceptions](https://developers.openai.com/api/docs/guides/your-data#v1responses).
+         * Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun store(): Optional<Boolean> = store.getOptional("store")
+        fun store(): java.util.Optional<Boolean> = store.getOptional("store")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun storeOrThrow(): Boolean = store.getRequired("store")
 
         /**
          * If set to true, the model response data will be streamed to the client as it is generated
@@ -927,62 +1372,98 @@ private constructor(
          * [server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events#Event_stream_format).
          * See the
          * [Streaming section below](https://developers.openai.com/api/reference/resources/responses/streaming-events)
-         * for more information.
+         * for more information. Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun stream(): Optional<Boolean> = stream.getOptional("stream")
+        fun stream(): java.util.Optional<Boolean> = stream.getOptional("stream")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun streamOrThrow(): Boolean = stream.getRequired("stream")
 
         /**
          * The WebSocket lane for this response. Requests with the same `stream_id` are processed
          * FIFO, and events for the response echo the same `stream_id`.
          *
          * `stream_id` controls routing; `previous_response_id` controls conversation lineage, so a
-         * new lane can fork from a response created on another lane.
+         * new lane can fork from a response created on another lane. Returns empty if the JSON
+         * property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun streamId(): Optional<String> = streamId.getOptional("stream_id")
+        fun streamId(): java.util.Optional<String> = streamId.getOptional("stream_id")
 
         /**
-         * Options for streaming responses. Only set this when you set `stream: true`.
-         *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
          */
-        fun streamOptions(): Optional<StreamOptions> = streamOptions.getOptional("stream_options")
+        fun streamIdOrThrow(): String = streamId.getRequired("stream_id")
+
+        /**
+         * Options for streaming responses. Only set this when you set `stream: true`. Returns empty
+         * if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun streamOptions(): java.util.Optional<StreamOptions> =
+            streamOptions.getOptional("stream_options")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun streamOptionsOrThrow(): StreamOptions = streamOptions.getRequired("stream_options")
 
         /**
          * What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the
          * output more random, while lower values like 0.2 will make it more focused and
-         * deterministic. We generally recommend altering this or `top_p` but not both.
+         * deterministic. We generally recommend altering this or `top_p` but not both. Returns
+         * empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun temperature(): Optional<Double> = temperature.getOptional("temperature")
+        fun temperature(): java.util.Optional<Double> = temperature.getOptional("temperature")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun temperatureOrThrow(): Double = temperature.getRequired("temperature")
 
         /**
          * Configuration options for a text response from the model. Can be plain text or structured
          * JSON data. Learn more:
          * - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
          * - [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
+         *   Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun text(): Optional<BetaResponseTextConfig> = text.getOptional("text")
+        fun text(): java.util.Optional<BetaResponseTextConfig> = text.getOptional("text")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun textOrThrow(): BetaResponseTextConfig = text.getRequired("text")
 
         /**
          * How the model should select which tool (or tools) to use when generating a response. See
-         * the `tools` parameter to see how to specify which tools the model can call.
+         * the `tools` parameter to see how to specify which tools the model can call. Returns empty
+         * if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun toolChoice(): Optional<ToolChoice> = toolChoice.getOptional("tool_choice")
+        fun toolChoice(): java.util.Optional<ToolChoice> = toolChoice.getOptional("tool_choice")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun toolChoiceOrThrow(): ToolChoice = toolChoice.getRequired("tool_choice")
 
         /**
          * An array of tools the model may call while generating a response. You can specify which
@@ -1000,48 +1481,75 @@ private constructor(
          * - **Function calls (custom tools)**: Functions that are defined by you, enabling the
          *   model to call your own code with strongly typed arguments and outputs. Learn more about
          *   [function calling](https://developers.openai.com/api/docs/guides/function-calling). You
-         *   can also use custom tools to call your own code.
+         *   can also use custom tools to call your own code. Returns empty if the JSON property is
+         *   missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun tools(): Optional<List<BetaTool>> = tools.getOptional("tools")
+        fun tools(): java.util.Optional<List<BetaTool>> = tools.getOptional("tools")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun toolsOrThrow(): List<BetaTool> = tools.getRequired("tools")
 
         /**
          * An integer between 0 and 20 specifying the maximum number of most likely tokens to return
          * at each token position, each with an associated log probability. In some cases, the
-         * number of returned tokens may be fewer than requested.
+         * number of returned tokens may be fewer than requested. Returns empty if the JSON property
+         * is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun topLogprobs(): Optional<Long> = topLogprobs.getOptional("top_logprobs")
+        fun topLogprobs(): java.util.Optional<Long> = topLogprobs.getOptional("top_logprobs")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun topLogprobsOrThrow(): Long = topLogprobs.getRequired("top_logprobs")
 
         /**
          * An alternative to sampling with temperature, called nucleus sampling, where the model
          * considers the results of the tokens with top_p probability mass. So 0.1 means only the
          * tokens comprising the top 10% probability mass are considered.
          *
-         * We generally recommend altering this or `temperature` but not both.
+         * We generally recommend altering this or `temperature` but not both. Returns empty if the
+         * JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        fun topP(): Optional<Double> = topP.getOptional("top_p")
+        fun topP(): java.util.Optional<Double> = topP.getOptional("top_p")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun topPOrThrow(): Double = topP.getRequired("top_p")
 
         /**
          * The truncation strategy to use for the model response.
          * - `auto`: If the input to this Response exceeds the model's context window size, the
          *   model will truncate the response to fit the context window by dropping items from the
-         *   beginning of the conversation.
+         *   beginning of the conversation. On some models, trimming can begin earlier because the
+         *   API subtracts the model's maximum output allowance from its input limit, even if you
+         *   set a lower `max_output_tokens`.
          * - `disabled` (default): If the input size will exceed the context window size for a
-         *   model, the request will fail with a 400 error.
+         *   model, the request will fail with a 400 error. Returns empty if the JSON property is
+         *   missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
         @Deprecated("deprecated")
-        fun truncation(): Optional<Truncation> = truncation.getOptional("truncation")
+        fun truncation(): java.util.Optional<Truncation> = truncation.getOptional("truncation")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        @Deprecated("deprecated")
+        fun truncationOrThrow(): Truncation = truncation.getRequired("truncation")
 
         /**
          * This field is being replaced by `safety_identifier` and `prompt_cache_key`. Use
@@ -1049,11 +1557,17 @@ private constructor(
          * your end-users. Used to boost cache hit rates by better bucketing similar requests and to
          * help OpenAI detect and prevent abuse.
          * [Learn more](https://developers.openai.com/api/docs/guides/safety-best-practices#implement-safety-identifiers).
+         * Returns empty if the JSON property is missing or null.
          *
-         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
-        @Deprecated("deprecated") fun user(): Optional<String> = user.getOptional("user")
+        @Deprecated("deprecated") fun user(): java.util.Optional<String> = user.getOptional("user")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        @Deprecated("deprecated") fun userOrThrow(): String = user.getRequired("user")
 
         /**
          * Returns the raw JSON value of [accessPrograms].
@@ -1075,6 +1589,16 @@ private constructor(
         fun _background(): JsonField<Boolean> = background
 
         /**
+         * Returns the raw JSON value of [backgroundOptions].
+         *
+         * Unlike [backgroundOptions], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("background_options")
+        @ExcludeMissing
+        fun _backgroundOptions(): JsonField<BackgroundOptions> = backgroundOptions
+
+        /**
          * Returns the raw JSON value of [contextManagement].
          *
          * Unlike [contextManagement], this method doesn't throw if the JSON field has an unexpected
@@ -1093,6 +1617,20 @@ private constructor(
         @JsonProperty("conversation")
         @ExcludeMissing
         fun _conversation(): JsonField<Conversation> = conversation
+
+        /**
+         * Returns the raw JSON value of [generate].
+         *
+         * Unlike [generate], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("generate") @ExcludeMissing fun _generate(): JsonField<Boolean> = generate
+
+        /**
+         * Returns the raw JSON value of [image].
+         *
+         * Unlike [image], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("image") @ExcludeMissing fun _image(): JsonField<Image> = image
 
         /**
          * Returns the raw JSON value of [include].
@@ -1197,6 +1735,7 @@ private constructor(
          *
          * Unlike [prompt], this method doesn't throw if the JSON field has an unexpected type.
          */
+        @Deprecated("deprecated")
         @JsonProperty("prompt")
         @ExcludeMissing
         fun _prompt(): JsonField<BetaResponsePrompt> = prompt
@@ -1259,6 +1798,16 @@ private constructor(
         @JsonProperty("service_tier")
         @ExcludeMissing
         fun _serviceTier(): JsonField<ServiceTier> = serviceTier
+
+        /**
+         * Returns the raw JSON value of [storageRouting].
+         *
+         * Unlike [storageRouting], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("storage_routing")
+        @ExcludeMissing
+        fun _storageRouting(): JsonField<StorageRouting> = storageRouting
 
         /**
          * Returns the raw JSON value of [store].
@@ -1364,10 +1913,65 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(
+                additionalProperties,
+                "type" to this.type,
+                "access_programs" to this.accessPrograms,
+                "background" to this.background,
+                "background_options" to this.backgroundOptions,
+                "context_management" to this.contextManagement,
+                "conversation" to this.conversation,
+                "generate" to this.generate,
+                "image" to this.image,
+                "include" to this.include,
+                "input" to this.input,
+                "instructions" to this.instructions,
+                "max_output_tokens" to this.maxOutputTokens,
+                "max_tool_calls" to this.maxToolCalls,
+                "metadata" to this.metadata,
+                "model" to this.model,
+                "moderation" to this.moderation,
+                "multi_agent" to this.multiAgent,
+                "parallel_tool_calls" to this.parallelToolCalls,
+                "previous_response_id" to this.previousResponseId,
+                "prompt" to this.prompt,
+                "prompt_cache_key" to this.promptCacheKey,
+                "prompt_cache_options" to this.promptCacheOptions,
+                "prompt_cache_retention" to this.promptCacheRetention,
+                "reasoning" to this.reasoning,
+                "safety_identifier" to this.safetyIdentifier,
+                "service_tier" to this.serviceTier,
+                "storage_routing" to this.storageRouting,
+                "store" to this.store,
+                "stream" to this.stream,
+                "stream_id" to this.streamId,
+                "stream_options" to this.streamOptions,
+                "temperature" to this.temperature,
+                "text" to this.text,
+                "tool_choice" to this.toolChoice,
+                "tools" to this.tools,
+                "top_logprobs" to this.topLogprobs,
+                "top_p" to this.topP,
+                "truncation" to this.truncation,
+                "user" to this.user,
+            )
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
         fun toBuilder() = Builder().from(this)
 
@@ -1383,8 +1987,11 @@ private constructor(
             private var type: JsonValue = JsonValue.from("response.create")
             private var accessPrograms: JsonField<AccessPrograms> = JsonMissing.of()
             private var background: JsonField<Boolean> = JsonMissing.of()
+            private var backgroundOptions: JsonField<BackgroundOptions> = JsonMissing.of()
             private var contextManagement: JsonField<MutableList<ContextManagement>>? = null
             private var conversation: JsonField<Conversation> = JsonMissing.of()
+            private var generate: JsonField<Boolean> = JsonMissing.of()
+            private var image: JsonField<Image> = JsonMissing.of()
             private var include: JsonField<MutableList<BetaResponseIncludable>>? = null
             private var input: JsonField<Input> = JsonMissing.of()
             private var instructions: JsonField<String> = JsonMissing.of()
@@ -1403,6 +2010,7 @@ private constructor(
             private var reasoning: JsonField<Reasoning> = JsonMissing.of()
             private var safetyIdentifier: JsonField<String> = JsonMissing.of()
             private var serviceTier: JsonField<ServiceTier> = JsonMissing.of()
+            private var storageRouting: JsonField<StorageRouting> = JsonMissing.of()
             private var store: JsonField<Boolean> = JsonMissing.of()
             private var stream: JsonField<Boolean> = JsonMissing.of()
             private var streamId: JsonField<String> = JsonMissing.of()
@@ -1422,8 +2030,11 @@ private constructor(
                 type = responseCreate.type
                 accessPrograms = responseCreate.accessPrograms
                 background = responseCreate.background
+                backgroundOptions = responseCreate.backgroundOptions
                 contextManagement = responseCreate.contextManagement.map { it.toMutableList() }
                 conversation = responseCreate.conversation
+                generate = responseCreate.generate
+                image = responseCreate.image
                 include = responseCreate.include.map { it.toMutableList() }
                 input = responseCreate.input
                 instructions = responseCreate.instructions
@@ -1442,6 +2053,7 @@ private constructor(
                 reasoning = responseCreate.reasoning
                 safetyIdentifier = responseCreate.safetyIdentifier
                 serviceTier = responseCreate.serviceTier
+                storageRouting = responseCreate.storageRouting
                 store = responseCreate.store
                 stream = responseCreate.stream
                 streamId = responseCreate.streamId
@@ -1510,6 +2122,25 @@ private constructor(
              * supported value.
              */
             fun background(background: JsonField<Boolean>) = apply { this.background = background }
+
+            /**
+             * Options for background execution on HTTP requests. The `2h` and `8h` completion
+             * windows require `background: true`, Standard processing, and `stream: false` or
+             * omitted.
+             */
+            fun backgroundOptions(backgroundOptions: BackgroundOptions) =
+                backgroundOptions(JsonField.of(backgroundOptions))
+
+            /**
+             * Sets [Builder.backgroundOptions] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.backgroundOptions] with a well-typed
+             * [BackgroundOptions] value instead. This method is primarily for setting the field to
+             * an undocumented or not yet supported value.
+             */
+            fun backgroundOptions(backgroundOptions: JsonField<BackgroundOptions>) = apply {
+                this.backgroundOptions = backgroundOptions
+            }
 
             /** Context management configuration for this request. */
             fun contextManagement(contextManagement: List<ContextManagement>?) =
@@ -1581,6 +2212,34 @@ private constructor(
                 )
 
             /**
+             * Whether to generate output for this response. Defaults to true when omitted. Set to
+             * false to prepare request state without model output; the response ID can be used as
+             * previous_response_id on a later turn.
+             */
+            fun generate(generate: Boolean) = generate(JsonField.of(generate))
+
+            /**
+             * Sets [Builder.generate] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.generate] with a well-typed [Boolean] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun generate(generate: JsonField<Boolean>) = apply { this.generate = generate }
+
+            /** Request level image options. */
+            fun image(image: Image) = image(JsonField.of(image))
+
+            /**
+             * Sets [Builder.image] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.image] with a well-typed [Image] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun image(image: JsonField<Image>) = apply { this.image = image }
+
+            /**
              * Specify additional output data to include in the model response. Currently supported
              * values are:
              * - `web_search_call.action.sources`: Include the sources of the web search tool call.
@@ -1628,15 +2287,8 @@ private constructor(
             }
 
             /**
-             * Text, image, or file inputs to the model, used to generate a response.
-             *
-             * Learn more:
-             * - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-             * - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-             * - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-             * - [Conversation
-             *   state](https://developers.openai.com/api/docs/guides/conversation-state)
-             * - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+             * Input for a response over WebSocket. User messages may reference temporary content
+             * buffers on this connection and lane.
              */
             fun input(input: Input) = input(JsonField.of(input))
 
@@ -1655,6 +2307,14 @@ private constructor(
             /** Alias for calling [input] with `Input.ofBetaResponse(betaResponse)`. */
             fun inputOfBetaResponse(betaResponse: List<BetaResponseInputItem>) =
                 input(Input.ofBetaResponse(betaResponse))
+
+            /**
+             * Alias for calling [input] with
+             * `Input.ofWebSocketInputItemList(webSocketInputItemList)`.
+             */
+            fun inputOfWebSocketInputItemList(
+                webSocketInputItemList: List<BetaResponseWebsocketInputItem>
+            ) = input(Input.ofWebSocketInputItemList(webSocketInputItemList))
 
             /**
              * A system (or developer) message inserted into the model's context.
@@ -1741,8 +2401,7 @@ private constructor(
 
             /**
              * Set of 16 key-value pairs that can be attached to an object. This can be useful for
-             * storing additional information about the object in a structured format, and querying
-             * for objects via API or the dashboard.
+             * storing additional information about the object in a structured format.
              *
              * Keys are strings with a maximum length of 64 characters. Values are strings with a
              * maximum length of 512 characters.
@@ -1762,10 +2421,14 @@ private constructor(
             fun metadata(metadata: JsonField<Metadata>) = apply { this.metadata = metadata }
 
             /**
-             * Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
+             * Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a wide
              * range of models with different capabilities, performance characteristics, and price
              * points. Refer to the [model guide](https://developers.openai.com/api/docs/models) to
              * browse and compare available models.
+             *
+             * For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+             * explicit model ID approved for your project. Set `access_programs.cyber` to match
+             * your approved access.
              */
             fun model(model: Model) = model(JsonField.of(model))
 
@@ -1879,11 +2542,16 @@ private constructor(
 
             /**
              * Reference to a prompt template and its variables.
-             * [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+             *
+             * This field is deprecated in favor of
+             * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+             * OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
              */
+            @Deprecated("deprecated")
             fun prompt(prompt: BetaResponsePrompt?) = prompt(JsonField.ofNullable(prompt))
 
             /** Alias for calling [Builder.prompt] with `prompt.orElse(null)`. */
+            @Deprecated("deprecated")
             fun prompt(prompt: Optional<BetaResponsePrompt>) = prompt(prompt.getOrNull())
 
             /**
@@ -1893,6 +2561,7 @@ private constructor(
              * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
+            @Deprecated("deprecated")
             fun prompt(prompt: JsonField<BetaResponsePrompt>) = apply { this.prompt = prompt }
 
             /**
@@ -1924,8 +2593,8 @@ private constructor(
              * breakpoints to content blocks with `prompt_cache_breakpoint`. Each request can write
              * up to four breakpoints. For cache matching, OpenAI considers up to the latest 80
              * breakpoints in the conversation, without a content-block lookback limit. Set `mode`
-             * to `explicit` to disable the implicit breakpoint. The `ttl` defaults to `30m`, which
-             * is currently the only supported value. See the
+             * to `explicit` to disable the implicit breakpoint. The `ttl` defaults to `30m`.
+             * Supported lifetimes depend on the API. See the
              * [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching)
              * for current details.
              */
@@ -2045,8 +2714,9 @@ private constructor(
              *   `service_tier=priority` regardless of if you specify `service_tier=fast` or
              *   `priority` in your request.
              * - If set to 'ultrafast', then the request will be processed with the
-             *   access-controlled Ultrafast Processing service tier. This tier is currently
-             *   available for `gpt-5.6-sol`; a response served through it will show
+             *   access-controlled Ultrafast Processing service tier. Check
+             *   [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode) for
+             *   eligible models and access requirements. A response served through this tier shows
              *   `service_tier=ultrafast`.
              * - When not set, the default behavior is 'auto'.
              *
@@ -2070,6 +2740,25 @@ private constructor(
              */
             fun serviceTier(serviceTier: JsonField<ServiceTier>) = apply {
                 this.serviceTier = serviceTier
+            }
+
+            /** Routing for customer-hosted PSP storage. */
+            fun storageRouting(storageRouting: StorageRouting?) =
+                storageRouting(JsonField.ofNullable(storageRouting))
+
+            /** Alias for calling [Builder.storageRouting] with `storageRouting.orElse(null)`. */
+            fun storageRouting(storageRouting: Optional<StorageRouting>) =
+                storageRouting(storageRouting.getOrNull())
+
+            /**
+             * Sets [Builder.storageRouting] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.storageRouting] with a well-typed [StorageRouting]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun storageRouting(storageRouting: JsonField<StorageRouting>) = apply {
+                this.storageRouting = storageRouting
             }
 
             /**
@@ -2414,6 +3103,9 @@ private constructor(
                     )
                 )
 
+            /** Alias for calling [addTool] with `BetaTool.ofClock(clock)`. */
+            fun addTool(clock: BetaClockTool) = addTool(BetaTool.ofClock(clock))
+
             /** Alias for calling [addTool] with `BetaTool.ofProgrammaticToolCalling()`. */
             fun addToolProgrammaticToolCalling() = addTool(BetaTool.ofProgrammaticToolCalling())
 
@@ -2452,6 +3144,21 @@ private constructor(
 
             /** Alias for calling [addTool] with `BetaTool.ofApplyPatch(applyPatch)`. */
             fun addTool(applyPatch: BetaApplyPatchTool) = addTool(BetaTool.ofApplyPatch(applyPatch))
+
+            /** Alias for calling [addTool] with `BetaTool.ofVideoRead(videoRead)`. */
+            fun addTool(videoRead: BetaResponseVideoReadTool) =
+                addTool(BetaTool.ofVideoRead(videoRead))
+
+            /**
+             * Alias for calling [addTool] with the following:
+             * ```java
+             * BetaResponseVideoReadTool.builder()
+             *     .execution(execution)
+             *     .build()
+             * ```
+             */
+            fun addVideoReadTool(execution: BetaResponseVideoReadTool.Execution) =
+                addTool(BetaResponseVideoReadTool.builder().execution(execution).build())
 
             /**
              * An integer between 0 and 20 specifying the maximum number of most likely tokens to
@@ -2511,7 +3218,9 @@ private constructor(
              * The truncation strategy to use for the model response.
              * - `auto`: If the input to this Response exceeds the model's context window size, the
              *   model will truncate the response to fit the context window by dropping items from
-             *   the beginning of the conversation.
+             *   the beginning of the conversation. On some models, trimming can begin earlier
+             *   because the API subtracts the model's maximum output allowance from its input
+             *   limit, even if you set a lower `max_output_tokens`.
              * - `disabled` (default): If the input size will exceed the context window size for a
              *   model, the request will fail with a 400 error.
              */
@@ -2581,8 +3290,11 @@ private constructor(
                     type,
                     accessPrograms,
                     background,
+                    backgroundOptions,
                     (contextManagement ?: JsonMissing.of()).map { it.toImmutable() },
                     conversation,
+                    generate,
+                    image,
                     (include ?: JsonMissing.of()).map { it.toImmutable() },
                     input,
                     instructions,
@@ -2601,6 +3313,7 @@ private constructor(
                     reasoning,
                     safetyIdentifier,
                     serviceTier,
+                    storageRouting,
                     store,
                     stream,
                     streamId,
@@ -2633,15 +3346,14 @@ private constructor(
                 return@apply
             }
 
-            _type().let {
-                if (it != JsonValue.from("response.create")) {
-                    throw OpenAIInvalidDataException("'type' is invalid, received $it")
-                }
-            }
+            typeOrThrow()
             accessPrograms().ifPresent { it.validate() }
             background()
+            backgroundOptions().ifPresent { it.validate() }
             contextManagement().ifPresent { it.forEach { it.validate() } }
             conversation().ifPresent { it.validate() }
+            generate()
+            image().ifPresent { it.validate() }
             include().ifPresent { it.forEach { it.validate() } }
             input().ifPresent { it.validate() }
             instructions()
@@ -2660,6 +3372,7 @@ private constructor(
             reasoning().ifPresent { it.validate() }
             safetyIdentifier()
             serviceTier().ifPresent { it.validate() }
+            storageRouting().ifPresent { it.validate() }
             store()
             stream()
             streamId()
@@ -2694,8 +3407,11 @@ private constructor(
             type.let { if (it == JsonValue.from("response.create")) 1 else 0 } +
                 (accessPrograms.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (background.asKnown().isPresent) 1 else 0) +
+                (backgroundOptions.asKnown().getOrNull()?.validity() ?: 0) +
                 (contextManagement.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
                 (conversation.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (generate.asKnown().isPresent) 1 else 0) +
+                (image.asKnown().getOrNull()?.validity() ?: 0) +
                 (include.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
                 (input.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (instructions.asKnown().isPresent) 1 else 0) +
@@ -2714,6 +3430,7 @@ private constructor(
                 (reasoning.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (safetyIdentifier.asKnown().isPresent) 1 else 0) +
                 (serviceTier.asKnown().getOrNull()?.validity() ?: 0) +
+                (storageRouting.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (store.asKnown().isPresent) 1 else 0) +
                 (if (stream.asKnown().isPresent) 1 else 0) +
                 (if (streamId.asKnown().isPresent) 1 else 0) +
@@ -2749,12 +3466,18 @@ private constructor(
              * back to Standard unless the model requires Daybreak access. Red-tier models use
              * Daybreak Red and require authorization. Requests that require unavailable Daybreak
              * access return 403. An implicit Standard fallback is represented by null in the
-             * response's access_programs field, rather than an explicit Standard selection.
+             * response's access_programs field, rather than an explicit Standard selection. Returns
+             * empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun cyber(): Optional<Cyber> = cyber.getOptional("cyber")
+            fun cyber(): java.util.Optional<Cyber> = cyber.getOptional("cyber")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun cyberOrThrow(): Cyber = cyber.getRequired("cyber")
 
             /**
              * Returns the raw JSON value of [cyber].
@@ -2768,10 +3491,24 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(additionalProperties, "cyber" to this.cyber)
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -3061,6 +3798,420 @@ private constructor(
                 "AccessPrograms{cyber=$cyber, additionalProperties=$additionalProperties}"
         }
 
+        /**
+         * Options for background execution on HTTP requests. The `2h` and `8h` completion windows
+         * require `background: true`, Standard processing, and `stream: false` or omitted.
+         */
+        class BackgroundOptions
+        @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+        private constructor(
+            private val completionWindow: JsonField<CompletionWindow>,
+            private val continuationId: JsonField<String>,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+
+            @JsonCreator
+            private constructor(
+                @JsonProperty("completion_window")
+                @ExcludeMissing
+                completionWindow: JsonField<CompletionWindow> = JsonMissing.of(),
+                @JsonProperty("continuation_id")
+                @ExcludeMissing
+                continuationId: JsonField<String> = JsonMissing.of(),
+            ) : this(completionWindow, continuationId, mutableMapOf())
+
+            /**
+             * The completion window for background execution. Defaults to `soonest`; `2h` and `8h`
+             * select discounted background execution. Returns empty if the JSON property is missing
+             * or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun completionWindow(): java.util.Optional<CompletionWindow> =
+                completionWindow.getOptional("completion_window")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun completionWindowOrThrow(): CompletionWindow =
+                completionWindow.getRequired("completion_window")
+
+            /**
+             * A customer-provided opaque identifier used to prioritize related background requests.
+             * It does not add prior history to the input. Returns empty if the JSON property is
+             * missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun continuationId(): java.util.Optional<String> =
+                continuationId.getOptional("continuation_id")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun continuationIdOrThrow(): String = continuationId.getRequired("continuation_id")
+
+            /**
+             * Returns the raw JSON value of [completionWindow].
+             *
+             * Unlike [completionWindow], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("completion_window")
+            @ExcludeMissing
+            fun _completionWindow(): JsonField<CompletionWindow> = completionWindow
+
+            /**
+             * Returns the raw JSON value of [continuationId].
+             *
+             * Unlike [continuationId], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("continuation_id")
+            @ExcludeMissing
+            fun _continuationId(): JsonField<String> = continuationId
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "completion_window" to this.completionWindow,
+                    "continuation_id" to this.continuationId,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+
+                /**
+                 * Returns a mutable builder for constructing an instance of [BackgroundOptions].
+                 */
+                @JvmStatic fun builder() = Builder()
+            }
+
+            /** A builder for [BackgroundOptions]. */
+            class Builder internal constructor() {
+
+                private var completionWindow: JsonField<CompletionWindow> = JsonMissing.of()
+                private var continuationId: JsonField<String> = JsonMissing.of()
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                @JvmSynthetic
+                internal fun from(backgroundOptions: BackgroundOptions) = apply {
+                    completionWindow = backgroundOptions.completionWindow
+                    continuationId = backgroundOptions.continuationId
+                    additionalProperties = backgroundOptions.additionalProperties.toMutableMap()
+                }
+
+                /**
+                 * The completion window for background execution. Defaults to `soonest`; `2h` and
+                 * `8h` select discounted background execution.
+                 */
+                fun completionWindow(completionWindow: CompletionWindow) =
+                    completionWindow(JsonField.of(completionWindow))
+
+                /**
+                 * Sets [Builder.completionWindow] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.completionWindow] with a well-typed
+                 * [CompletionWindow] value instead. This method is primarily for setting the field
+                 * to an undocumented or not yet supported value.
+                 */
+                fun completionWindow(completionWindow: JsonField<CompletionWindow>) = apply {
+                    this.completionWindow = completionWindow
+                }
+
+                /**
+                 * A customer-provided opaque identifier used to prioritize related background
+                 * requests. It does not add prior history to the input.
+                 */
+                fun continuationId(continuationId: String) =
+                    continuationId(JsonField.of(continuationId))
+
+                /**
+                 * Sets [Builder.continuationId] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.continuationId] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun continuationId(continuationId: JsonField<String>) = apply {
+                    this.continuationId = continuationId
+                }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                /**
+                 * Returns an immutable instance of [BackgroundOptions].
+                 *
+                 * Further updates to this [Builder] will not mutate the returned instance.
+                 */
+                fun build(): BackgroundOptions =
+                    BackgroundOptions(
+                        completionWindow,
+                        continuationId,
+                        additionalProperties.toMutableMap(),
+                    )
+            }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): BackgroundOptions = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                completionWindow().ifPresent { it.validate() }
+                continuationId()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: OpenAIInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic
+            internal fun validity(): Int =
+                (completionWindow.asKnown().getOrNull()?.validity() ?: 0) +
+                    (if (continuationId.asKnown().isPresent) 1 else 0)
+
+            /**
+             * The completion window for background execution. Defaults to `soonest`; `2h` and `8h`
+             * select discounted background execution.
+             */
+            class CompletionWindow
+            @JsonCreator
+            private constructor(private val value: JsonField<String>) : Enum {
+
+                /**
+                 * Returns this class instance's raw value.
+                 *
+                 * This is usually only useful if this instance was deserialized from data that
+                 * doesn't match any known member, and you want to know that value. For example, if
+                 * the SDK is on an older version than the API, then the API may respond with new
+                 * members that the SDK is unaware of.
+                 */
+                @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+                companion object {
+
+                    @JvmField val SOONEST = of("soonest")
+
+                    @JvmField val _2H = of("2h")
+
+                    @JvmField val _8H = of("8h")
+
+                    @JvmStatic fun of(value: String) = CompletionWindow(JsonField.of(value))
+                }
+
+                /** An enum containing [CompletionWindow]'s known values. */
+                enum class Known {
+                    SOONEST,
+                    _2H,
+                    _8H,
+                }
+
+                /**
+                 * An enum containing [CompletionWindow]'s known values, as well as an [_UNKNOWN]
+                 * member.
+                 *
+                 * An instance of [CompletionWindow] can contain an unknown value in a couple of
+                 * cases:
+                 * - It was deserialized from data that doesn't match any known member. For example,
+                 *   if the SDK is on an older version than the API, then the API may respond with
+                 *   new members that the SDK is unaware of.
+                 * - It was constructed with an arbitrary value using the [of] method.
+                 */
+                enum class Value {
+                    SOONEST,
+                    _2H,
+                    _8H,
+                    /**
+                     * An enum member indicating that [CompletionWindow] was instantiated with an
+                     * unknown value.
+                     */
+                    _UNKNOWN,
+                }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value, or
+                 * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                 *
+                 * Use the [known] method instead if you're certain the value is always known or if
+                 * you want to throw for the unknown case.
+                 */
+                fun value(): Value =
+                    when (this) {
+                        SOONEST -> Value.SOONEST
+                        _2H -> Value._2H
+                        _8H -> Value._8H
+                        else -> Value._UNKNOWN
+                    }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value.
+                 *
+                 * Use the [value] method instead if you're uncertain the value is always known and
+                 * don't want to throw for the unknown case.
+                 *
+                 * @throws OpenAIInvalidDataException if this class instance's value is a not a
+                 *   known member.
+                 */
+                fun known(): Known =
+                    when (this) {
+                        SOONEST -> Known.SOONEST
+                        _2H -> Known._2H
+                        _8H -> Known._8H
+                        else -> throw OpenAIInvalidDataException("Unknown CompletionWindow: $value")
+                    }
+
+                /**
+                 * Returns this class instance's primitive wire representation.
+                 *
+                 * This differs from the [toString] method because that method is primarily for
+                 * debugging and generally doesn't throw.
+                 *
+                 * @throws OpenAIInvalidDataException if this class instance's value does not have
+                 *   the expected primitive type.
+                 */
+                fun asString(): String =
+                    _value().asString().orElseThrow {
+                        OpenAIInvalidDataException("Value is not a String")
+                    }
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws OpenAIInvalidDataException if any value type in this object doesn't match
+                 *   its expected type.
+                 */
+                fun validate(): CompletionWindow = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    known()
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: OpenAIInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is CompletionWindow && value == other.value
+                }
+
+                override fun hashCode() = value.hashCode()
+
+                override fun toString() = value.toString()
+            }
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is BackgroundOptions &&
+                    completionWindow == other.completionWindow &&
+                    continuationId == other.continuationId &&
+                    additionalProperties == other.additionalProperties
+            }
+
+            private val hashCode: Int by lazy {
+                Objects.hash(completionWindow, continuationId, additionalProperties)
+            }
+
+            override fun hashCode(): Int = hashCode
+
+            override fun toString() =
+                "BackgroundOptions{completionWindow=$completionWindow, continuationId=$continuationId, additionalProperties=$additionalProperties}"
+        }
+
         class ContextManagement
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
@@ -3078,22 +4229,33 @@ private constructor(
             ) : this(type, compactThreshold, mutableMapOf())
 
             /**
-             * The context management entry type. Currently only 'compaction' is supported.
+             * The context management entry type. Currently only 'compaction' is supported. The
+             * schema requires this property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun type(): String = type.getRequired("type")
+            fun type(): java.util.Optional<String> = type.getOptional("type")
 
             /**
-             * Token threshold at which compaction should be triggered for this entry.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun compactThreshold(): Optional<Long> =
+            fun typeOrThrow(): String = type.getRequired("type")
+
+            /**
+             * Token threshold at which compaction should be triggered for this entry. Returns empty
+             * if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun compactThreshold(): java.util.Optional<Long> =
                 compactThreshold.getOptional("compact_threshold")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun compactThresholdOrThrow(): Long = compactThreshold.getRequired("compact_threshold")
 
             /**
              * Returns the raw JSON value of [type].
@@ -3117,10 +4279,28 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "type" to this.type,
+                    "compact_threshold" to this.compactThreshold,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -3252,7 +4432,7 @@ private constructor(
                     return@apply
                 }
 
-                type()
+                typeOrThrow()
                 compactThreshold()
                 validated = true
             }
@@ -3386,17 +4566,12 @@ private constructor(
                     return@apply
                 }
 
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitId(id: String) {}
-
-                        override fun visitBetaResponseConversationParam(
-                            betaResponseConversationParam: BetaResponseConversationParam
-                        ) {
-                            betaResponseConversationParam.validate()
-                        }
-                    }
-                )
+                when {
+                    id != null -> {}
+                    betaResponseConversationParam != null ->
+                        betaResponseConversationParam.validate()
+                    else -> throw OpenAIInvalidDataException("Unknown Conversation")
+                }
                 validated = true
             }
 
@@ -3416,17 +4591,12 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitId(id: String) = 1
-
-                        override fun visitBetaResponseConversationParam(
-                            betaResponseConversationParam: BetaResponseConversationParam
-                        ) = betaResponseConversationParam.validity()
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
+                when {
+                    id != null -> 1
+                    betaResponseConversationParam != null ->
+                        betaResponseConversationParam.validity()
+                    else -> 0
+                }
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -3435,10 +4605,13 @@ private constructor(
 
                 return other is Conversation &&
                     id == other.id &&
-                    betaResponseConversationParam == other.betaResponseConversationParam
+                    betaResponseConversationParam == other.betaResponseConversationParam &&
+                    (id != null || betaResponseConversationParam != null || _json == other._json)
             }
 
-            override fun hashCode(): Int = Objects.hash(id, betaResponseConversationParam)
+            override fun hashCode(): Int =
+                if (id == null && betaResponseConversationParam == null) Objects.hash(_json)
+                else Objects.hash(id, betaResponseConversationParam)
 
             override fun toString(): String =
                 when {
@@ -3468,12 +4641,12 @@ private constructor(
             interface Visitor<out T> {
 
                 /** The unique ID of the conversation. */
-                fun visitId(id: String): T
+                fun visitId(id: String): T = unknown(JsonValue.from(id))
 
                 /** The conversation that this response belongs to. */
                 fun visitBetaResponseConversationParam(
                     betaResponseConversationParam: BetaResponseConversationParam
-                ): T
+                ): T = unknown(JsonValue.from(betaResponseConversationParam))
 
                 /**
                  * Maps an unknown variant of [Conversation] to a value of type [T].
@@ -3482,6 +4655,8 @@ private constructor(
                  * deserialized from data that doesn't match any known variant. For example, if the
                  * SDK is on an older version than the API, then the API may respond with new
                  * variants that the SDK is unaware of.
+                 *
+                 * Unhandled known JSON variants reach this method as JSON values.
                  *
                  * @throws OpenAIInvalidDataException in the default implementation.
                  */
@@ -3499,7 +4674,7 @@ private constructor(
                         sequenceOf(
                                 tryDeserialize(
                                         node,
-                                        jacksonTypeRef<BetaResponseConversationParam>(),
+                                        BetaResponseConversationParam::class.javaObjectType,
                                     )
                                     ?.let {
                                         Conversation(
@@ -3507,7 +4682,7 @@ private constructor(
                                             _json = json,
                                         )
                                     },
-                                tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                tryDeserialize(node, String::class.javaObjectType)?.let {
                                     Conversation(id = it, _json = json)
                                 },
                             )
@@ -3545,15 +4720,371 @@ private constructor(
             }
         }
 
+        /** Request level image options. */
+        class Image
+        @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+        private constructor(
+            private val contextCompression: JsonField<ContextCompression>,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+
+            @JsonCreator
+            private constructor(
+                @JsonProperty("context_compression")
+                @ExcludeMissing
+                contextCompression: JsonField<ContextCompression> = JsonMissing.of()
+            ) : this(contextCompression, mutableMapOf())
+
+            /**
+             * Controls image context compression. The default, `auto`, depends on the model,
+             * transport, and input. WebSocket and HTTP requests can represent the same tool images
+             * differently, reducing prompt cache reuse. When replaying history with the same model,
+             * pass the `enabled` or `disabled` value from the earlier response's
+             * `image.context_compression` field, if present. Models that don't support compression
+             * reject `enabled`. Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun contextCompression(): java.util.Optional<ContextCompression> =
+                contextCompression.getOptional("context_compression")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun contextCompressionOrThrow(): ContextCompression =
+                contextCompression.getRequired("context_compression")
+
+            /**
+             * Returns the raw JSON value of [contextCompression].
+             *
+             * Unlike [contextCompression], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("context_compression")
+            @ExcludeMissing
+            fun _contextCompression(): JsonField<ContextCompression> = contextCompression
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "context_compression" to this.contextCompression,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+
+                /** Returns a mutable builder for constructing an instance of [Image]. */
+                @JvmStatic fun builder() = Builder()
+            }
+
+            /** A builder for [Image]. */
+            class Builder internal constructor() {
+
+                private var contextCompression: JsonField<ContextCompression> = JsonMissing.of()
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                @JvmSynthetic
+                internal fun from(image: Image) = apply {
+                    contextCompression = image.contextCompression
+                    additionalProperties = image.additionalProperties.toMutableMap()
+                }
+
+                /**
+                 * Controls image context compression. The default, `auto`, depends on the model,
+                 * transport, and input. WebSocket and HTTP requests can represent the same tool
+                 * images differently, reducing prompt cache reuse. When replaying history with the
+                 * same model, pass the `enabled` or `disabled` value from the earlier response's
+                 * `image.context_compression` field, if present. Models that don't support
+                 * compression reject `enabled`.
+                 */
+                fun contextCompression(contextCompression: ContextCompression) =
+                    contextCompression(JsonField.of(contextCompression))
+
+                /**
+                 * Sets [Builder.contextCompression] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.contextCompression] with a well-typed
+                 * [ContextCompression] value instead. This method is primarily for setting the
+                 * field to an undocumented or not yet supported value.
+                 */
+                fun contextCompression(contextCompression: JsonField<ContextCompression>) = apply {
+                    this.contextCompression = contextCompression
+                }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                /**
+                 * Returns an immutable instance of [Image].
+                 *
+                 * Further updates to this [Builder] will not mutate the returned instance.
+                 */
+                fun build(): Image = Image(contextCompression, additionalProperties.toMutableMap())
+            }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): Image = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                contextCompression().ifPresent { it.validate() }
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: OpenAIInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic
+            internal fun validity(): Int =
+                (contextCompression.asKnown().getOrNull()?.validity() ?: 0)
+
+            /**
+             * Controls image context compression. The default, `auto`, depends on the model,
+             * transport, and input. WebSocket and HTTP requests can represent the same tool images
+             * differently, reducing prompt cache reuse. When replaying history with the same model,
+             * pass the `enabled` or `disabled` value from the earlier response's
+             * `image.context_compression` field, if present. Models that don't support compression
+             * reject `enabled`.
+             */
+            class ContextCompression
+            @JsonCreator
+            private constructor(private val value: JsonField<String>) : Enum {
+
+                /**
+                 * Returns this class instance's raw value.
+                 *
+                 * This is usually only useful if this instance was deserialized from data that
+                 * doesn't match any known member, and you want to know that value. For example, if
+                 * the SDK is on an older version than the API, then the API may respond with new
+                 * members that the SDK is unaware of.
+                 */
+                @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+                companion object {
+
+                    @JvmField val AUTO = of("auto")
+
+                    @JvmField val ENABLED = of("enabled")
+
+                    @JvmField val DISABLED = of("disabled")
+
+                    @JvmStatic fun of(value: String) = ContextCompression(JsonField.of(value))
+                }
+
+                /** An enum containing [ContextCompression]'s known values. */
+                enum class Known {
+                    AUTO,
+                    ENABLED,
+                    DISABLED,
+                }
+
+                /**
+                 * An enum containing [ContextCompression]'s known values, as well as an [_UNKNOWN]
+                 * member.
+                 *
+                 * An instance of [ContextCompression] can contain an unknown value in a couple of
+                 * cases:
+                 * - It was deserialized from data that doesn't match any known member. For example,
+                 *   if the SDK is on an older version than the API, then the API may respond with
+                 *   new members that the SDK is unaware of.
+                 * - It was constructed with an arbitrary value using the [of] method.
+                 */
+                enum class Value {
+                    AUTO,
+                    ENABLED,
+                    DISABLED,
+                    /**
+                     * An enum member indicating that [ContextCompression] was instantiated with an
+                     * unknown value.
+                     */
+                    _UNKNOWN,
+                }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value, or
+                 * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                 *
+                 * Use the [known] method instead if you're certain the value is always known or if
+                 * you want to throw for the unknown case.
+                 */
+                fun value(): Value =
+                    when (this) {
+                        AUTO -> Value.AUTO
+                        ENABLED -> Value.ENABLED
+                        DISABLED -> Value.DISABLED
+                        else -> Value._UNKNOWN
+                    }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value.
+                 *
+                 * Use the [value] method instead if you're uncertain the value is always known and
+                 * don't want to throw for the unknown case.
+                 *
+                 * @throws OpenAIInvalidDataException if this class instance's value is a not a
+                 *   known member.
+                 */
+                fun known(): Known =
+                    when (this) {
+                        AUTO -> Known.AUTO
+                        ENABLED -> Known.ENABLED
+                        DISABLED -> Known.DISABLED
+                        else ->
+                            throw OpenAIInvalidDataException("Unknown ContextCompression: $value")
+                    }
+
+                /**
+                 * Returns this class instance's primitive wire representation.
+                 *
+                 * This differs from the [toString] method because that method is primarily for
+                 * debugging and generally doesn't throw.
+                 *
+                 * @throws OpenAIInvalidDataException if this class instance's value does not have
+                 *   the expected primitive type.
+                 */
+                fun asString(): String =
+                    _value().asString().orElseThrow {
+                        OpenAIInvalidDataException("Value is not a String")
+                    }
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws OpenAIInvalidDataException if any value type in this object doesn't match
+                 *   its expected type.
+                 */
+                fun validate(): ContextCompression = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    known()
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: OpenAIInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is ContextCompression && value == other.value
+                }
+
+                override fun hashCode() = value.hashCode()
+
+                override fun toString() = value.toString()
+            }
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is Image &&
+                    contextCompression == other.contextCompression &&
+                    additionalProperties == other.additionalProperties
+            }
+
+            private val hashCode: Int by lazy {
+                Objects.hash(contextCompression, additionalProperties)
+            }
+
+            override fun hashCode(): Int = hashCode
+
+            override fun toString() =
+                "Image{contextCompression=$contextCompression, additionalProperties=$additionalProperties}"
+        }
+
         /**
-         * Text, image, or file inputs to the model, used to generate a response.
-         *
-         * Learn more:
-         * - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-         * - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-         * - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-         * - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-         * - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+         * Input for a response over WebSocket. User messages may reference temporary content
+         * buffers on this connection and lane.
          */
         @JsonDeserialize(using = Input.Deserializer::class)
         @JsonSerialize(using = Input.Serializer::class)
@@ -3561,30 +5092,31 @@ private constructor(
         private constructor(
             private val text: String? = null,
             private val betaResponse: List<BetaResponseInputItem>? = null,
+            private val webSocketInputItemList: List<BetaResponseWebsocketInputItem>? = null,
             private val _json: JsonValue? = null,
         ) {
 
-            /** A text input to the model, equivalent to a text input with the `user` role. */
             fun text(): Optional<String> = Optional.ofNullable(text)
 
-            /**
-             * A list of one or many input items to the model, containing different content types.
-             */
             fun betaResponse(): Optional<List<BetaResponseInputItem>> =
                 Optional.ofNullable(betaResponse)
+
+            fun webSocketInputItemList(): Optional<List<BetaResponseWebsocketInputItem>> =
+                Optional.ofNullable(webSocketInputItemList)
 
             fun isText(): Boolean = text != null
 
             fun isBetaResponse(): Boolean = betaResponse != null
 
-            /** A text input to the model, equivalent to a text input with the `user` role. */
+            fun isWebSocketInputItemList(): Boolean = webSocketInputItemList != null
+
             fun asText(): String = text.getOrThrow("text")
 
-            /**
-             * A list of one or many input items to the model, containing different content types.
-             */
             fun asBetaResponse(): List<BetaResponseInputItem> =
                 betaResponse.getOrThrow("betaResponse")
+
+            fun asWebSocketInputItemList(): List<BetaResponseWebsocketInputItem> =
+                webSocketInputItemList.getOrThrow("webSocketInputItemList")
 
             fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -3622,6 +5154,8 @@ private constructor(
                 when {
                     text != null -> visitor.visitText(text)
                     betaResponse != null -> visitor.visitBetaResponse(betaResponse)
+                    webSocketInputItemList != null ->
+                        visitor.visitWebSocketInputItemList(webSocketInputItemList)
                     else -> visitor.unknown(_json)
                 }
 
@@ -3648,6 +5182,12 @@ private constructor(
 
                         override fun visitBetaResponse(betaResponse: List<BetaResponseInputItem>) {
                             betaResponse.forEach { it.validate() }
+                        }
+
+                        override fun visitWebSocketInputItemList(
+                            webSocketInputItemList: List<BetaResponseWebsocketInputItem>
+                        ) {
+                            webSocketInputItemList.forEach { it.validate() }
                         }
                     }
                 )
@@ -3677,6 +5217,10 @@ private constructor(
                         override fun visitBetaResponse(betaResponse: List<BetaResponseInputItem>) =
                             betaResponse.sumOf { it.validity().toInt() }
 
+                        override fun visitWebSocketInputItemList(
+                            webSocketInputItemList: List<BetaResponseWebsocketInputItem>
+                        ) = webSocketInputItemList.sumOf { it.validity().toInt() }
+
                         override fun unknown(json: JsonValue?) = 0
                     }
                 )
@@ -3686,31 +5230,43 @@ private constructor(
                     return true
                 }
 
-                return other is Input && text == other.text && betaResponse == other.betaResponse
+                return other is Input &&
+                    text == other.text &&
+                    betaResponse == other.betaResponse &&
+                    webSocketInputItemList == other.webSocketInputItemList &&
+                    (text != null ||
+                        betaResponse != null ||
+                        webSocketInputItemList != null ||
+                        _json == other._json)
             }
 
-            override fun hashCode(): Int = Objects.hash(text, betaResponse)
+            override fun hashCode(): Int =
+                if (text == null && betaResponse == null && webSocketInputItemList == null)
+                    Objects.hash(_json)
+                else Objects.hash(text, betaResponse, webSocketInputItemList)
 
             override fun toString(): String =
                 when {
                     text != null -> "Input{text=$text}"
                     betaResponse != null -> "Input{betaResponse=$betaResponse}"
+                    webSocketInputItemList != null ->
+                        "Input{webSocketInputItemList=$webSocketInputItemList}"
                     _json != null -> "Input{_unknown=$_json}"
                     else -> throw IllegalStateException("Invalid Input")
                 }
 
             companion object {
 
-                /** A text input to the model, equivalent to a text input with the `user` role. */
                 @JvmStatic fun ofText(text: String) = Input(text = text)
 
-                /**
-                 * A list of one or many input items to the model, containing different content
-                 * types.
-                 */
                 @JvmStatic
                 fun ofBetaResponse(betaResponse: List<BetaResponseInputItem>) =
                     Input(betaResponse = betaResponse.toImmutable())
+
+                @JvmStatic
+                fun ofWebSocketInputItemList(
+                    webSocketInputItemList: List<BetaResponseWebsocketInputItem>
+                ) = Input(webSocketInputItemList = webSocketInputItemList.toImmutable())
             }
 
             /**
@@ -3718,14 +5274,14 @@ private constructor(
              */
             interface Visitor<out T> {
 
-                /** A text input to the model, equivalent to a text input with the `user` role. */
-                fun visitText(text: String): T
+                fun visitText(text: String): T = unknown(JsonValue.from(text))
 
-                /**
-                 * A list of one or many input items to the model, containing different content
-                 * types.
-                 */
-                fun visitBetaResponse(betaResponse: List<BetaResponseInputItem>): T
+                fun visitBetaResponse(betaResponse: List<BetaResponseInputItem>): T =
+                    unknown(JsonValue.from(betaResponse))
+
+                fun visitWebSocketInputItemList(
+                    webSocketInputItemList: List<BetaResponseWebsocketInputItem>
+                ): T = unknown(JsonValue.from(webSocketInputItemList))
 
                 /**
                  * Maps an unknown variant of [Input] to a value of type [T].
@@ -3734,6 +5290,8 @@ private constructor(
                  * data that doesn't match any known variant. For example, if the SDK is on an older
                  * version than the API, then the API may respond with new variants that the SDK is
                  * unaware of.
+                 *
+                 * Unhandled known JSON variants reach this method as JSON values.
                  *
                  * @throws OpenAIInvalidDataException in the default implementation.
                  */
@@ -3747,13 +5305,36 @@ private constructor(
                 override fun ObjectCodec.deserialize(node: JsonNode): Input {
                     val json = JsonValue.fromJsonNode(node)
 
+                    if (node.isArray) {
+
+                        val items =
+                            BetaResponseWebsocketInputItem.Deserializer()
+                                .deserializeList(this, node)
+                        if (items.all { it.isValid() }) {
+
+                            return if (items.all { it.isResponseInput() }) {
+                                Input(
+                                    betaResponse = items.map { it.asResponseInput() },
+                                    _json = json,
+                                )
+                            } else {
+                                Input(webSocketInputItemList = items, _json = json)
+                            }
+                        }
+                    }
+
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                tryDeserialize(node, String::class.javaObjectType)?.let {
                                     Input(text = it, _json = json)
                                 },
                                 tryDeserialize(node, jacksonTypeRef<List<BetaResponseInputItem>>())
                                     ?.let { Input(betaResponse = it, _json = json) },
+                                tryDeserialize(
+                                        node,
+                                        jacksonTypeRef<List<BetaResponseWebsocketInputItem>>(),
+                                    )
+                                    ?.let { Input(webSocketInputItemList = it, _json = json) },
                             )
                             .filterNotNull()
                             .allMaxBy { it.validity() }
@@ -3781,6 +5362,8 @@ private constructor(
                     when {
                         value.text != null -> generator.writeObject(value.text)
                         value.betaResponse != null -> generator.writeObject(value.betaResponse)
+                        value.webSocketInputItemList != null ->
+                            generator.writeObject(value.webSocketInputItemList)
                         value._json != null -> generator.writeObject(value._json)
                         else -> throw IllegalStateException("Invalid Input")
                     }
@@ -3790,8 +5373,7 @@ private constructor(
 
         /**
          * Set of 16 key-value pairs that can be attached to an object. This can be useful for
-         * storing additional information about the object in a structured format, and querying for
-         * objects via API or the dashboard.
+         * storing additional information about the object in a structured format.
          *
          * Keys are strings with a maximum length of 64 characters. Values are strings with a
          * maximum length of 512 characters.
@@ -3803,9 +5385,23 @@ private constructor(
             private val additionalProperties: Map<String, JsonValue>
         ) {
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(additionalProperties)
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -3914,10 +5510,14 @@ private constructor(
         }
 
         /**
-         * Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide range of
-         * models with different capabilities, performance characteristics, and price points. Refer
-         * to the [model guide](https://developers.openai.com/api/docs/models) to browse and compare
-         * available models.
+         * Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a wide range
+         * of models with different capabilities, performance characteristics, and price points.
+         * Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and
+         * compare available models.
+         *
+         * For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an explicit
+         * model ID approved for your project. Set `access_programs.cyber` to match your approved
+         * access.
          */
         class Model @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
@@ -3935,7 +5535,15 @@ private constructor(
 
                 @JvmField val GPT_6_ASTRA = of("gpt-6-astra")
 
+                @JvmField val GPT_6_2_ASTRA = of("gpt-6.2-astra")
+
+                @JvmField val GPT_6_3_ASTRA = of("gpt-6.3-astra")
+
                 @JvmField val GPT_6_1_SOL = of("gpt-6.1-sol")
+
+                @JvmField val GPT_6_2_SOL = of("gpt-6.2-sol")
+
+                @JvmField val GPT_6_1_TERRA = of("gpt-6.1-terra")
 
                 @JvmField val GPT_6_SOL = of("gpt-6-sol")
 
@@ -3963,7 +5571,11 @@ private constructor(
 
                 @JvmField val GPT_5_4_MINI_2026_03_17 = of("gpt-5.4-mini-2026-03-17")
 
-                @JvmField val GPT_5_4_NANO_2026_03_17 = of("gpt-5.4-nano-2026-03-17")
+                @Deprecated(
+                    "Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+                )
+                @JvmField
+                val GPT_5_4_NANO_2026_03_17 = of("gpt-5.4-nano-2026-03-17")
 
                 @Deprecated(
                     "Announced shutdown date: 2026-08-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -3991,7 +5603,11 @@ private constructor(
                 @JvmField
                 val GPT_5_1 = of("gpt-5.1")
 
-                @JvmField val GPT_5_1_2025_11_13 = of("gpt-5.1-2025-11-13")
+                @Deprecated(
+                    "Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+                )
+                @JvmField
+                val GPT_5_1_2025_11_13 = of("gpt-5.1-2025-11-13")
 
                 @Deprecated(
                     "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -4312,12 +5928,6 @@ private constructor(
                 val GPT_4_1106_PREVIEW = of("gpt-4-1106-preview")
 
                 @Deprecated(
-                    "Announced shutdown date: 2024-12-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-                )
-                @JvmField
-                val GPT_4_VISION_PREVIEW = of("gpt-4-vision-preview")
-
-                @Deprecated(
                     "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
                 )
                 @JvmField
@@ -4372,12 +5982,6 @@ private constructor(
                 val GPT_3_5_TURBO_0301 = of("gpt-3.5-turbo-0301")
 
                 @Deprecated(
-                    "Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-                )
-                @JvmField
-                val GPT_3_5_TURBO_0613 = of("gpt-3.5-turbo-0613")
-
-                @Deprecated(
                     "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
                 )
                 @JvmField
@@ -4388,12 +5992,6 @@ private constructor(
                 )
                 @JvmField
                 val GPT_3_5_TURBO_0125 = of("gpt-3.5-turbo-0125")
-
-                @Deprecated(
-                    "Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-                )
-                @JvmField
-                val GPT_3_5_TURBO_16K_0613 = of("gpt-3.5-turbo-16k-0613")
 
                 @Deprecated(
                     "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -4483,13 +6081,43 @@ private constructor(
                 @JvmField
                 val GPT_5_1_CODEX_MAX = of("gpt-5.1-codex-max")
 
-                @JvmField val GPT_DAYBREAK_BLUE_LATEST = of("gpt-daybreak-blue-latest")
+                @Deprecated(
+                    "This alias retired on December 14, 2026 for organizations with an approved exception. Use an explicit model ID approved for your project. For response creation requests, choose an `access_programs.cyber` value compatible with the model and your access. See https://developers.openai.com/api/docs/guides/daybreak."
+                )
+                @JvmField
+                val GPT_DAYBREAK_BLUE_LATEST = of("gpt-daybreak-blue-latest")
 
-                @JvmField val GPT_DAYBREAK_RED_LATEST = of("gpt-daybreak-red-latest")
+                @Deprecated(
+                    "This alias retired on December 14, 2026 for organizations with an approved exception. Use an explicit model ID approved for your project. For response creation requests, choose an `access_programs.cyber` value compatible with the model and your access. See https://developers.openai.com/api/docs/guides/daybreak."
+                )
+                @JvmField
+                val GPT_DAYBREAK_RED_LATEST = of("gpt-daybreak-red-latest")
 
                 @JvmField val GPT_5_6_CYBER = of("gpt-5.6-cyber")
 
+                @JvmField val GPT_6_CYBER = of("gpt-6-cyber")
+
                 @JvmField val GPT_ROSALIND_RESEARCH = of("gpt-rosalind-research")
+
+                @JvmField val GPT_6_ROSALIND = of("gpt-6-rosalind")
+
+                @JvmField val GPT_6_2_ASTRA_LAW = of("gpt-6.2-astra-law")
+
+                @JvmField val GPT_6_3_ASTRA_LAW = of("gpt-6.3-astra-law")
+
+                @JvmField val GPT_6_ASTRA_HEALTHCARE = of("gpt-6-astra-healthcare")
+
+                @JvmField val GPT_6_1_SOL_HEALTHCARE = of("gpt-6.1-sol-healthcare")
+
+                @JvmField val GPT_6_2_ASTRA_HEALTHCARE = of("gpt-6.2-astra-healthcare")
+
+                @JvmField val GPT_6_2_SOL_HEALTHCARE = of("gpt-6.2-sol-healthcare")
+
+                @JvmField val GPT_6_3_ASTRA_HEALTHCARE = of("gpt-6.3-astra-healthcare")
+
+                @JvmField val GPT_6_1_TERRA_HEALTHCARE = of("gpt-6.1-terra-healthcare")
+
+                @JvmField val GPT_6_LUNA_HEALTHCARE = of("gpt-6-luna-healthcare")
 
                 @JvmStatic fun of(value: String) = Model(JsonField.of(value))
             }
@@ -4497,7 +6125,11 @@ private constructor(
             /** An enum containing [Model]'s known values. */
             enum class Known {
                 GPT_6_ASTRA,
+                GPT_6_2_ASTRA,
+                GPT_6_3_ASTRA,
                 GPT_6_1_SOL,
+                GPT_6_2_SOL,
+                GPT_6_1_TERRA,
                 GPT_6_SOL,
                 GPT_6_LUNA,
                 GPT_5_6_SOL,
@@ -4512,6 +6144,9 @@ private constructor(
                 )
                 GPT_5_4_NANO,
                 GPT_5_4_MINI_2026_03_17,
+                @Deprecated(
+                    "Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+                )
                 GPT_5_4_NANO_2026_03_17,
                 @Deprecated(
                     "Announced shutdown date: 2026-08-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -4529,6 +6164,9 @@ private constructor(
                     "Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
                 )
                 GPT_5_1,
+                @Deprecated(
+                    "Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+                )
                 GPT_5_1_2025_11_13,
                 @Deprecated(
                     "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -4741,10 +6379,6 @@ private constructor(
                 )
                 GPT_4_1106_PREVIEW,
                 @Deprecated(
-                    "Announced shutdown date: 2024-12-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-                )
-                GPT_4_VISION_PREVIEW,
-                @Deprecated(
                     "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
                 )
                 GPT_4,
@@ -4781,10 +6415,6 @@ private constructor(
                 )
                 GPT_3_5_TURBO_0301,
                 @Deprecated(
-                    "Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-                )
-                GPT_3_5_TURBO_0613,
-                @Deprecated(
                     "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
                 )
                 GPT_3_5_TURBO_1106,
@@ -4792,10 +6422,6 @@ private constructor(
                     "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
                 )
                 GPT_3_5_TURBO_0125,
-                @Deprecated(
-                    "Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-                )
-                GPT_3_5_TURBO_16K_0613,
                 @Deprecated(
                     "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
                 )
@@ -4854,10 +6480,27 @@ private constructor(
                     "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
                 )
                 GPT_5_1_CODEX_MAX,
+                @Deprecated(
+                    "This alias retired on December 14, 2026 for organizations with an approved exception. Use an explicit model ID approved for your project. For response creation requests, choose an `access_programs.cyber` value compatible with the model and your access. See https://developers.openai.com/api/docs/guides/daybreak."
+                )
                 GPT_DAYBREAK_BLUE_LATEST,
+                @Deprecated(
+                    "This alias retired on December 14, 2026 for organizations with an approved exception. Use an explicit model ID approved for your project. For response creation requests, choose an `access_programs.cyber` value compatible with the model and your access. See https://developers.openai.com/api/docs/guides/daybreak."
+                )
                 GPT_DAYBREAK_RED_LATEST,
                 GPT_5_6_CYBER,
+                GPT_6_CYBER,
                 GPT_ROSALIND_RESEARCH,
+                GPT_6_ROSALIND,
+                GPT_6_2_ASTRA_LAW,
+                GPT_6_3_ASTRA_LAW,
+                GPT_6_ASTRA_HEALTHCARE,
+                GPT_6_1_SOL_HEALTHCARE,
+                GPT_6_2_ASTRA_HEALTHCARE,
+                GPT_6_2_SOL_HEALTHCARE,
+                GPT_6_3_ASTRA_HEALTHCARE,
+                GPT_6_1_TERRA_HEALTHCARE,
+                GPT_6_LUNA_HEALTHCARE,
             }
 
             /**
@@ -4871,7 +6514,11 @@ private constructor(
              */
             enum class Value {
                 GPT_6_ASTRA,
+                GPT_6_2_ASTRA,
+                GPT_6_3_ASTRA,
                 GPT_6_1_SOL,
+                GPT_6_2_SOL,
+                GPT_6_1_TERRA,
                 GPT_6_SOL,
                 GPT_6_LUNA,
                 GPT_5_6_SOL,
@@ -4886,6 +6533,9 @@ private constructor(
                 )
                 GPT_5_4_NANO,
                 GPT_5_4_MINI_2026_03_17,
+                @Deprecated(
+                    "Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+                )
                 GPT_5_4_NANO_2026_03_17,
                 @Deprecated(
                     "Announced shutdown date: 2026-08-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -4903,6 +6553,9 @@ private constructor(
                     "Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
                 )
                 GPT_5_1,
+                @Deprecated(
+                    "Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+                )
                 GPT_5_1_2025_11_13,
                 @Deprecated(
                     "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
@@ -5115,10 +6768,6 @@ private constructor(
                 )
                 GPT_4_1106_PREVIEW,
                 @Deprecated(
-                    "Announced shutdown date: 2024-12-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-                )
-                GPT_4_VISION_PREVIEW,
-                @Deprecated(
                     "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
                 )
                 GPT_4,
@@ -5155,10 +6804,6 @@ private constructor(
                 )
                 GPT_3_5_TURBO_0301,
                 @Deprecated(
-                    "Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-                )
-                GPT_3_5_TURBO_0613,
-                @Deprecated(
                     "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
                 )
                 GPT_3_5_TURBO_1106,
@@ -5166,10 +6811,6 @@ private constructor(
                     "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
                 )
                 GPT_3_5_TURBO_0125,
-                @Deprecated(
-                    "Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
-                )
-                GPT_3_5_TURBO_16K_0613,
                 @Deprecated(
                     "Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
                 )
@@ -5228,10 +6869,27 @@ private constructor(
                     "Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
                 )
                 GPT_5_1_CODEX_MAX,
+                @Deprecated(
+                    "This alias retired on December 14, 2026 for organizations with an approved exception. Use an explicit model ID approved for your project. For response creation requests, choose an `access_programs.cyber` value compatible with the model and your access. See https://developers.openai.com/api/docs/guides/daybreak."
+                )
                 GPT_DAYBREAK_BLUE_LATEST,
+                @Deprecated(
+                    "This alias retired on December 14, 2026 for organizations with an approved exception. Use an explicit model ID approved for your project. For response creation requests, choose an `access_programs.cyber` value compatible with the model and your access. See https://developers.openai.com/api/docs/guides/daybreak."
+                )
                 GPT_DAYBREAK_RED_LATEST,
                 GPT_5_6_CYBER,
+                GPT_6_CYBER,
                 GPT_ROSALIND_RESEARCH,
+                GPT_6_ROSALIND,
+                GPT_6_2_ASTRA_LAW,
+                GPT_6_3_ASTRA_LAW,
+                GPT_6_ASTRA_HEALTHCARE,
+                GPT_6_1_SOL_HEALTHCARE,
+                GPT_6_2_ASTRA_HEALTHCARE,
+                GPT_6_2_SOL_HEALTHCARE,
+                GPT_6_3_ASTRA_HEALTHCARE,
+                GPT_6_1_TERRA_HEALTHCARE,
+                GPT_6_LUNA_HEALTHCARE,
                 /**
                  * An enum member indicating that [Model] was instantiated with an unknown value.
                  */
@@ -5248,7 +6906,11 @@ private constructor(
             fun value(): Value =
                 when (this) {
                     GPT_6_ASTRA -> Value.GPT_6_ASTRA
+                    GPT_6_2_ASTRA -> Value.GPT_6_2_ASTRA
+                    GPT_6_3_ASTRA -> Value.GPT_6_3_ASTRA
                     GPT_6_1_SOL -> Value.GPT_6_1_SOL
+                    GPT_6_2_SOL -> Value.GPT_6_2_SOL
+                    GPT_6_1_TERRA -> Value.GPT_6_1_TERRA
                     GPT_6_SOL -> Value.GPT_6_SOL
                     GPT_6_LUNA -> Value.GPT_6_LUNA
                     GPT_5_6_SOL -> Value.GPT_5_6_SOL
@@ -5324,7 +6986,6 @@ private constructor(
                     GPT_4_0125_PREVIEW -> Value.GPT_4_0125_PREVIEW
                     GPT_4_TURBO_PREVIEW -> Value.GPT_4_TURBO_PREVIEW
                     GPT_4_1106_PREVIEW -> Value.GPT_4_1106_PREVIEW
-                    GPT_4_VISION_PREVIEW -> Value.GPT_4_VISION_PREVIEW
                     GPT_4 -> Value.GPT_4
                     GPT_4_0314 -> Value.GPT_4_0314
                     GPT_4_0613 -> Value.GPT_4_0613
@@ -5334,10 +6995,8 @@ private constructor(
                     GPT_3_5_TURBO -> Value.GPT_3_5_TURBO
                     GPT_3_5_TURBO_16K -> Value.GPT_3_5_TURBO_16K
                     GPT_3_5_TURBO_0301 -> Value.GPT_3_5_TURBO_0301
-                    GPT_3_5_TURBO_0613 -> Value.GPT_3_5_TURBO_0613
                     GPT_3_5_TURBO_1106 -> Value.GPT_3_5_TURBO_1106
                     GPT_3_5_TURBO_0125 -> Value.GPT_3_5_TURBO_0125
-                    GPT_3_5_TURBO_16K_0613 -> Value.GPT_3_5_TURBO_16K_0613
                     O1_PRO -> Value.O1_PRO
                     O1_PRO_2025_03_19 -> Value.O1_PRO_2025_03_19
                     O3_PRO -> Value.O3_PRO
@@ -5357,7 +7016,18 @@ private constructor(
                     GPT_DAYBREAK_BLUE_LATEST -> Value.GPT_DAYBREAK_BLUE_LATEST
                     GPT_DAYBREAK_RED_LATEST -> Value.GPT_DAYBREAK_RED_LATEST
                     GPT_5_6_CYBER -> Value.GPT_5_6_CYBER
+                    GPT_6_CYBER -> Value.GPT_6_CYBER
                     GPT_ROSALIND_RESEARCH -> Value.GPT_ROSALIND_RESEARCH
+                    GPT_6_ROSALIND -> Value.GPT_6_ROSALIND
+                    GPT_6_2_ASTRA_LAW -> Value.GPT_6_2_ASTRA_LAW
+                    GPT_6_3_ASTRA_LAW -> Value.GPT_6_3_ASTRA_LAW
+                    GPT_6_ASTRA_HEALTHCARE -> Value.GPT_6_ASTRA_HEALTHCARE
+                    GPT_6_1_SOL_HEALTHCARE -> Value.GPT_6_1_SOL_HEALTHCARE
+                    GPT_6_2_ASTRA_HEALTHCARE -> Value.GPT_6_2_ASTRA_HEALTHCARE
+                    GPT_6_2_SOL_HEALTHCARE -> Value.GPT_6_2_SOL_HEALTHCARE
+                    GPT_6_3_ASTRA_HEALTHCARE -> Value.GPT_6_3_ASTRA_HEALTHCARE
+                    GPT_6_1_TERRA_HEALTHCARE -> Value.GPT_6_1_TERRA_HEALTHCARE
+                    GPT_6_LUNA_HEALTHCARE -> Value.GPT_6_LUNA_HEALTHCARE
                     else -> Value._UNKNOWN
                 }
 
@@ -5373,7 +7043,11 @@ private constructor(
             fun known(): Known =
                 when (this) {
                     GPT_6_ASTRA -> Known.GPT_6_ASTRA
+                    GPT_6_2_ASTRA -> Known.GPT_6_2_ASTRA
+                    GPT_6_3_ASTRA -> Known.GPT_6_3_ASTRA
                     GPT_6_1_SOL -> Known.GPT_6_1_SOL
+                    GPT_6_2_SOL -> Known.GPT_6_2_SOL
+                    GPT_6_1_TERRA -> Known.GPT_6_1_TERRA
                     GPT_6_SOL -> Known.GPT_6_SOL
                     GPT_6_LUNA -> Known.GPT_6_LUNA
                     GPT_5_6_SOL -> Known.GPT_5_6_SOL
@@ -5449,7 +7123,6 @@ private constructor(
                     GPT_4_0125_PREVIEW -> Known.GPT_4_0125_PREVIEW
                     GPT_4_TURBO_PREVIEW -> Known.GPT_4_TURBO_PREVIEW
                     GPT_4_1106_PREVIEW -> Known.GPT_4_1106_PREVIEW
-                    GPT_4_VISION_PREVIEW -> Known.GPT_4_VISION_PREVIEW
                     GPT_4 -> Known.GPT_4
                     GPT_4_0314 -> Known.GPT_4_0314
                     GPT_4_0613 -> Known.GPT_4_0613
@@ -5459,10 +7132,8 @@ private constructor(
                     GPT_3_5_TURBO -> Known.GPT_3_5_TURBO
                     GPT_3_5_TURBO_16K -> Known.GPT_3_5_TURBO_16K
                     GPT_3_5_TURBO_0301 -> Known.GPT_3_5_TURBO_0301
-                    GPT_3_5_TURBO_0613 -> Known.GPT_3_5_TURBO_0613
                     GPT_3_5_TURBO_1106 -> Known.GPT_3_5_TURBO_1106
                     GPT_3_5_TURBO_0125 -> Known.GPT_3_5_TURBO_0125
-                    GPT_3_5_TURBO_16K_0613 -> Known.GPT_3_5_TURBO_16K_0613
                     O1_PRO -> Known.O1_PRO
                     O1_PRO_2025_03_19 -> Known.O1_PRO_2025_03_19
                     O3_PRO -> Known.O3_PRO
@@ -5482,7 +7153,18 @@ private constructor(
                     GPT_DAYBREAK_BLUE_LATEST -> Known.GPT_DAYBREAK_BLUE_LATEST
                     GPT_DAYBREAK_RED_LATEST -> Known.GPT_DAYBREAK_RED_LATEST
                     GPT_5_6_CYBER -> Known.GPT_5_6_CYBER
+                    GPT_6_CYBER -> Known.GPT_6_CYBER
                     GPT_ROSALIND_RESEARCH -> Known.GPT_ROSALIND_RESEARCH
+                    GPT_6_ROSALIND -> Known.GPT_6_ROSALIND
+                    GPT_6_2_ASTRA_LAW -> Known.GPT_6_2_ASTRA_LAW
+                    GPT_6_3_ASTRA_LAW -> Known.GPT_6_3_ASTRA_LAW
+                    GPT_6_ASTRA_HEALTHCARE -> Known.GPT_6_ASTRA_HEALTHCARE
+                    GPT_6_1_SOL_HEALTHCARE -> Known.GPT_6_1_SOL_HEALTHCARE
+                    GPT_6_2_ASTRA_HEALTHCARE -> Known.GPT_6_2_ASTRA_HEALTHCARE
+                    GPT_6_2_SOL_HEALTHCARE -> Known.GPT_6_2_SOL_HEALTHCARE
+                    GPT_6_3_ASTRA_HEALTHCARE -> Known.GPT_6_3_ASTRA_HEALTHCARE
+                    GPT_6_1_TERRA_HEALTHCARE -> Known.GPT_6_1_TERRA_HEALTHCARE
+                    GPT_6_LUNA_HEALTHCARE -> Known.GPT_6_LUNA_HEALTHCARE
                     else -> throw OpenAIInvalidDataException("Unknown Model: $value")
                 }
 
@@ -5567,20 +7249,32 @@ private constructor(
 
             /**
              * The moderation model to use for moderated completions, e.g. 'omni-moderation-latest'.
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun model(): String = model.getRequired("model")
+            fun model(): java.util.Optional<String> = model.getOptional("model")
 
             /**
-             * The policy to apply to moderated response input and output.
-             *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
              */
-            fun policy(): Optional<Policy> = policy.getOptional("policy")
+            fun modelOrThrow(): String = model.getRequired("model")
+
+            /**
+             * The policy to apply to moderated response input and output. Returns empty if the JSON
+             * property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun policy(): java.util.Optional<Policy> = policy.getOptional("policy")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun policyOrThrow(): Policy = policy.getRequired("policy")
 
             /**
              * Returns the raw JSON value of [model].
@@ -5601,10 +7295,28 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "model" to this.model,
+                    "policy" to this.policy,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -5724,7 +7436,7 @@ private constructor(
                     return@apply
                 }
 
-                model()
+                modelOrThrow()
                 policy().ifPresent { it.validate() }
                 validated = true
             }
@@ -5768,20 +7480,32 @@ private constructor(
                 ) : this(input, output, mutableMapOf())
 
                 /**
-                 * The moderation policy for the response input.
+                 * The moderation policy for the response input. Returns empty if the JSON property
+                 * is missing or null.
                  *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g.
-                 *   if the server responded with an unexpected value).
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
                  */
-                fun input(): Optional<Input> = input.getOptional("input")
+                fun input(): java.util.Optional<Input> = input.getOptional("input")
 
                 /**
-                 * The moderation policy for the response output.
-                 *
-                 * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g.
-                 *   if the server responded with an unexpected value).
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
                  */
-                fun output(): Optional<Output> = output.getOptional("output")
+                fun inputOrThrow(): Input = input.getRequired("input")
+
+                /**
+                 * The moderation policy for the response output. Returns empty if the JSON property
+                 * is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun output(): java.util.Optional<Output> = output.getOptional("output")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun outputOrThrow(): Output = output.getRequired("output")
 
                 /**
                  * Returns the raw JSON value of [input].
@@ -5804,10 +7528,28 @@ private constructor(
                     additionalProperties.put(key, value)
                 }
 
+                /**
+                 * Returns an immutable snapshot of all present JSON properties, including declared
+                 * and additional properties.
+                 *
+                 * Keys use their JSON names. Declared properties take precedence over additional
+                 * properties with the same name. Missing properties are omitted, while explicit
+                 * nulls and unrecognized values are preserved.
+                 */
+                fun _allProperties(): Map<String, JsonValue> =
+                    collectAllProperties(
+                        additionalProperties,
+                        "input" to this.input,
+                        "output" to this.output,
+                    )
+
+                @JvmSynthetic
+                internal fun _additionalProperties(): Map<String, JsonValue> =
+                    Collections.unmodifiableMap(additionalProperties)
+
                 @JsonAnyGetter
                 @ExcludeMissing
-                fun _additionalProperties(): Map<String, JsonValue> =
-                    Collections.unmodifiableMap(additionalProperties)
+                private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
                 fun toBuilder() = Builder().from(this)
 
@@ -5948,11 +7690,18 @@ private constructor(
                     ) : this(mode, mutableMapOf())
 
                     /**
-                     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type
-                     *   or is unexpectedly missing or null (e.g. if the server responded with an
-                     *   unexpected value).
+                     * The schema requires this property. Returns empty if the JSON property is
+                     * missing or null.
+                     *
+                     * @throws OpenAIInvalidDataException if the value has an unexpected type.
                      */
-                    fun mode(): Mode = mode.getRequired("mode")
+                    fun mode(): java.util.Optional<Mode> = mode.getOptional("mode")
+
+                    /**
+                     * Returns the value or throws [OpenAIInvalidDataException] if it is missing,
+                     * null, or invalid.
+                     */
+                    fun modeOrThrow(): Mode = mode.getRequired("mode")
 
                     /**
                      * Returns the raw JSON value of [mode].
@@ -5967,10 +7716,25 @@ private constructor(
                         additionalProperties.put(key, value)
                     }
 
+                    /**
+                     * Returns an immutable snapshot of all present JSON properties, including
+                     * declared and additional properties.
+                     *
+                     * Keys use their JSON names. Declared properties take precedence over
+                     * additional properties with the same name. Missing properties are omitted,
+                     * while explicit nulls and unrecognized values are preserved.
+                     */
+                    fun _allProperties(): Map<String, JsonValue> =
+                        collectAllProperties(additionalProperties, "mode" to this.mode)
+
+                    @JvmSynthetic
+                    internal fun _additionalProperties(): Map<String, JsonValue> =
+                        Collections.unmodifiableMap(additionalProperties)
+
                     @JsonAnyGetter
                     @ExcludeMissing
-                    fun _additionalProperties(): Map<String, JsonValue> =
-                        Collections.unmodifiableMap(additionalProperties)
+                    private fun additionalProperties(): Map<String, JsonValue> =
+                        additionalProperties
 
                     fun toBuilder() = Builder().from(this)
 
@@ -6066,7 +7830,7 @@ private constructor(
                             return@apply
                         }
 
-                        mode().validate()
+                        modeOrThrow().validate()
                         validated = true
                     }
 
@@ -6266,11 +8030,18 @@ private constructor(
                     ) : this(mode, mutableMapOf())
 
                     /**
-                     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type
-                     *   or is unexpectedly missing or null (e.g. if the server responded with an
-                     *   unexpected value).
+                     * The schema requires this property. Returns empty if the JSON property is
+                     * missing or null.
+                     *
+                     * @throws OpenAIInvalidDataException if the value has an unexpected type.
                      */
-                    fun mode(): Mode = mode.getRequired("mode")
+                    fun mode(): java.util.Optional<Mode> = mode.getOptional("mode")
+
+                    /**
+                     * Returns the value or throws [OpenAIInvalidDataException] if it is missing,
+                     * null, or invalid.
+                     */
+                    fun modeOrThrow(): Mode = mode.getRequired("mode")
 
                     /**
                      * Returns the raw JSON value of [mode].
@@ -6285,10 +8056,25 @@ private constructor(
                         additionalProperties.put(key, value)
                     }
 
+                    /**
+                     * Returns an immutable snapshot of all present JSON properties, including
+                     * declared and additional properties.
+                     *
+                     * Keys use their JSON names. Declared properties take precedence over
+                     * additional properties with the same name. Missing properties are omitted,
+                     * while explicit nulls and unrecognized values are preserved.
+                     */
+                    fun _allProperties(): Map<String, JsonValue> =
+                        collectAllProperties(additionalProperties, "mode" to this.mode)
+
+                    @JvmSynthetic
+                    internal fun _additionalProperties(): Map<String, JsonValue> =
+                        Collections.unmodifiableMap(additionalProperties)
+
                     @JsonAnyGetter
                     @ExcludeMissing
-                    fun _additionalProperties(): Map<String, JsonValue> =
-                        Collections.unmodifiableMap(additionalProperties)
+                    private fun additionalProperties(): Map<String, JsonValue> =
+                        additionalProperties
 
                     fun toBuilder() = Builder().from(this)
 
@@ -6384,7 +8170,7 @@ private constructor(
                             return@apply
                         }
 
-                        mode().validate()
+                        modeOrThrow().validate()
                         validated = true
                     }
 
@@ -6628,13 +8414,18 @@ private constructor(
             ) : this(enabled, maxConcurrentSubagents, mutableMapOf())
 
             /**
-             * Whether to enable server-hosted multi-agent execution for this response.
+             * Whether to enable server-hosted multi-agent execution for this response. The schema
+             * requires this property. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
-             *   value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun enabled(): Boolean = enabled.getRequired("enabled")
+            fun enabled(): java.util.Optional<Boolean> = enabled.getOptional("enabled")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun enabledOrThrow(): Boolean = enabled.getRequired("enabled")
 
             /**
              * `max_concurrent_subagents` sets the maximum number of subagents that can be active
@@ -6642,13 +8433,20 @@ private constructor(
              * grandchildren, and deeper subagents—but excludes the root agent. The API does not
              * impose a fixed upper bound on this setting. The default is `3`, which is recommended
              * for most workloads. Multi-agent runs also have no fixed limit on tree depth or the
-             * total number of subagents created during a run.
+             * total number of subagents created during a run. Returns empty if the JSON property is
+             * missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun maxConcurrentSubagents(): Optional<Long> =
+            fun maxConcurrentSubagents(): java.util.Optional<Long> =
                 maxConcurrentSubagents.getOptional("max_concurrent_subagents")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun maxConcurrentSubagentsOrThrow(): Long =
+                maxConcurrentSubagents.getRequired("max_concurrent_subagents")
 
             /**
              * Returns the raw JSON value of [enabled].
@@ -6672,10 +8470,28 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "enabled" to this.enabled,
+                    "max_concurrent_subagents" to this.maxConcurrentSubagents,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -6799,7 +8615,7 @@ private constructor(
                     return@apply
                 }
 
-                enabled()
+                enabledOrThrow()
                 maxConcurrentSubagents()
                 validated = true
             }
@@ -6850,8 +8666,8 @@ private constructor(
          * content blocks with `prompt_cache_breakpoint`. Each request can write up to four
          * breakpoints. For cache matching, OpenAI considers up to the latest 80 breakpoints in the
          * conversation, without a content-block lookback limit. Set `mode` to `explicit` to disable
-         * the implicit breakpoint. The `ttl` defaults to `30m`, which is currently the only
-         * supported value. See the
+         * the implicit breakpoint. The `ttl` defaults to `30m`. Supported lifetimes depend on the
+         * API. See the
          * [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching) for
          * current details.
          */
@@ -6879,13 +8695,20 @@ private constructor(
 
             /**
              * The ID of a response to compare when diagnosing prompt cache reuse. Supplying this
-             * field requests prompt cache diagnostics when the feature is enabled.
+             * field requests prompt cache diagnostics when the feature is enabled. Returns empty if
+             * the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun comparisonResponseId(): Optional<String> =
+            fun comparisonResponseId(): java.util.Optional<String> =
                 comparisonResponseId.getOptional("comparison_response_id")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun comparisonResponseIdOrThrow(): String =
+                comparisonResponseId.getRequired("comparison_response_id")
 
             /**
              * Controls whether OpenAI automatically creates an implicit cache breakpoint. Defaults
@@ -6893,31 +8716,48 @@ private constructor(
              * to the latest three explicit breakpoints in the request. With `explicit`, OpenAI does
              * not create an implicit breakpoint and writes up to the latest four explicit
              * breakpoints. If there are no explicit breakpoints, the request does not use prompt
-             * caching.
+             * caching. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun mode(): Optional<Mode> = mode.getOptional("mode")
+            fun mode(): java.util.Optional<Mode> = mode.getOptional("mode")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun modeOrThrow(): Mode = mode.getRequired("mode")
 
             /**
              * Prepares the prompt cache without generating output. Defaults to `false`. When set to
-             * `true`, overrides the `generate` field to `false`.
+             * `true`, overrides the `generate` field to `false`. Returns empty if the JSON property
+             * is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun prewarm(): Optional<Boolean> = prewarm.getOptional("prewarm")
+            fun prewarm(): java.util.Optional<Boolean> = prewarm.getOptional("prewarm")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun prewarmOrThrow(): Boolean = prewarm.getRequired("prewarm")
 
             /**
              * The minimum lifetime applied to every implicit and explicit cache breakpoint written
-             * by the request. Defaults to `30m`, which is currently the only supported value. The
-             * backend may retain cache entries for longer.
+             * by the request. Supported values are `30m` (the default) and `12h`. The backend may
+             * retain cache entries for longer. Returns empty if the JSON property is missing or
+             * null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun ttl(): Optional<Ttl> = ttl.getOptional("ttl")
+            fun ttl(): java.util.Optional<Ttl> = ttl.getOptional("ttl")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun ttlOrThrow(): Ttl = ttl.getRequired("ttl")
 
             /**
              * Returns the raw JSON value of [comparisonResponseId].
@@ -6955,10 +8795,30 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "comparison_response_id" to this.comparisonResponseId,
+                    "mode" to this.mode,
+                    "prewarm" to this.prewarm,
+                    "ttl" to this.ttl,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -7049,8 +8909,8 @@ private constructor(
 
                 /**
                  * The minimum lifetime applied to every implicit and explicit cache breakpoint
-                 * written by the request. Defaults to `30m`, which is currently the only supported
-                 * value. The backend may retain cache entries for longer.
+                 * written by the request. Supported values are `30m` (the default) and `12h`. The
+                 * backend may retain cache entries for longer.
                  */
                 fun ttl(ttl: Ttl) = ttl(JsonField.of(ttl))
 
@@ -7295,8 +9155,8 @@ private constructor(
 
             /**
              * The minimum lifetime applied to every implicit and explicit cache breakpoint written
-             * by the request. Defaults to `30m`, which is currently the only supported value. The
-             * backend may retain cache entries for longer.
+             * by the request. Supported values are `30m` (the default) and `12h`. The backend may
+             * retain cache entries for longer.
              */
             class Ttl @JsonCreator private constructor(private val value: JsonField<String>) :
                 Enum {
@@ -7315,12 +9175,15 @@ private constructor(
 
                     @JvmField val _30M = of("30m")
 
+                    @JvmField val _12H = of("12h")
+
                     @JvmStatic fun of(value: String) = Ttl(JsonField.of(value))
                 }
 
                 /** An enum containing [Ttl]'s known values. */
                 enum class Known {
-                    _30M
+                    _30M,
+                    _12H,
                 }
 
                 /**
@@ -7334,6 +9197,7 @@ private constructor(
                  */
                 enum class Value {
                     _30M,
+                    _12H,
                     /**
                      * An enum member indicating that [Ttl] was instantiated with an unknown value.
                      */
@@ -7350,6 +9214,7 @@ private constructor(
                 fun value(): Value =
                     when (this) {
                         _30M -> Value._30M
+                        _12H -> Value._12H
                         else -> Value._UNKNOWN
                     }
 
@@ -7365,6 +9230,7 @@ private constructor(
                 fun known(): Known =
                     when (this) {
                         _30M -> Known._30M
+                        _12H -> Known._12H
                         else -> throw OpenAIInvalidDataException("Unknown Ttl: $value")
                     }
 
@@ -7625,6 +9491,7 @@ private constructor(
         private constructor(
             private val context: JsonField<Context>,
             private val effort: JsonField<Effort>,
+            private val experimental: JsonField<Experimental>,
             private val generateSummary: JsonField<GenerateSummary>,
             private val mode: JsonField<Mode>,
             private val summary: JsonField<Summary>,
@@ -7639,6 +9506,9 @@ private constructor(
                 @JsonProperty("effort")
                 @ExcludeMissing
                 effort: JsonField<Effort> = JsonMissing.of(),
+                @JsonProperty("experimental")
+                @ExcludeMissing
+                experimental: JsonField<Experimental> = JsonMissing.of(),
                 @JsonProperty("generate_summary")
                 @ExcludeMissing
                 generateSummary: JsonField<GenerateSummary> = JsonMissing.of(),
@@ -7646,7 +9516,7 @@ private constructor(
                 @JsonProperty("summary")
                 @ExcludeMissing
                 summary: JsonField<Summary> = JsonMissing.of(),
-            ) : this(context, effort, generateSummary, mode, summary, mutableMapOf())
+            ) : this(context, effort, experimental, generateSummary, mode, summary, mutableMapOf())
 
             /**
              * Controls which reasoning items are rendered back to the model on later turns. If
@@ -7654,12 +9524,17 @@ private constructor(
              * family defaults to `all_turns`; earlier models default to `current_turn`.
              *
              * When returned on a response, this is the effective reasoning context mode used for
-             * the response.
+             * the response. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun context(): Optional<Context> = context.getOptional("context")
+            fun context(): java.util.Optional<Context> = context.getOptional("context")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun contextOrThrow(): Context = context.getRequired("context")
 
             /**
              * Constrains effort on reasoning for reasoning models. Currently supported values are
@@ -7667,49 +9542,87 @@ private constructor(
              * effort can result in faster responses and fewer tokens used on reasoning in a
              * response. Not all reasoning models support every value. See the
              * [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
-             * model-specific support.
+             * model-specific support. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun effort(): Optional<Effort> = effort.getOptional("effort")
+            fun effort(): java.util.Optional<Effort> = effort.getOptional("effort")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun effortOrThrow(): Effort = effort.getRequired("effort")
+
+            /**
+             * Experimental reasoning capabilities. Returns empty if the JSON property is missing or
+             * null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun experimental(): java.util.Optional<Experimental> =
+                experimental.getOptional("experimental")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun experimentalOrThrow(): Experimental = experimental.getRequired("experimental")
 
             /**
              * **Deprecated:** use `summary` instead.
              *
              * A summary of the reasoning performed by the model. This can be useful for debugging
              * and understanding the model's reasoning process. One of `auto`, `concise`, or
-             * `detailed`.
+             * `detailed`. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
             @Deprecated("deprecated")
-            fun generateSummary(): Optional<GenerateSummary> =
+            fun generateSummary(): java.util.Optional<GenerateSummary> =
                 generateSummary.getOptional("generate_summary")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            @Deprecated("deprecated")
+            fun generateSummaryOrThrow(): GenerateSummary =
+                generateSummary.getRequired("generate_summary")
 
             /**
              * Controls the reasoning execution mode for the request.
              *
-             * When returned on a response, this is the effective execution mode.
+             * When returned on a response, this is the effective execution mode. Returns empty if
+             * the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun mode(): Optional<Mode> = mode.getOptional("mode")
+            fun mode(): java.util.Optional<Mode> = mode.getOptional("mode")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun modeOrThrow(): Mode = mode.getRequired("mode")
 
             /**
              * A summary of the reasoning performed by the model. This can be useful for debugging
              * and understanding the model's reasoning process. One of `auto`, `concise`, or
              * `detailed`.
              *
-             * `concise` is supported for `computer-use-preview` models and all reasoning models
-             * after `gpt-5`.
+             * Summary formats vary by model. Use `auto` to select the most detailed supported
+             * summary. Returns empty if the JSON property is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun summary(): Optional<Summary> = summary.getOptional("summary")
+            fun summary(): java.util.Optional<Summary> = summary.getOptional("summary")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun summaryOrThrow(): Summary = summary.getRequired("summary")
 
             /**
              * Returns the raw JSON value of [context].
@@ -7724,6 +9637,16 @@ private constructor(
              * Unlike [effort], this method doesn't throw if the JSON field has an unexpected type.
              */
             @JsonProperty("effort") @ExcludeMissing fun _effort(): JsonField<Effort> = effort
+
+            /**
+             * Returns the raw JSON value of [experimental].
+             *
+             * Unlike [experimental], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("experimental")
+            @ExcludeMissing
+            fun _experimental(): JsonField<Experimental> = experimental
 
             /**
              * Returns the raw JSON value of [generateSummary].
@@ -7755,10 +9678,32 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "context" to this.context,
+                    "effort" to this.effort,
+                    "experimental" to this.experimental,
+                    "generate_summary" to this.generateSummary,
+                    "mode" to this.mode,
+                    "summary" to this.summary,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -7773,6 +9718,7 @@ private constructor(
 
                 private var context: JsonField<Context> = JsonMissing.of()
                 private var effort: JsonField<Effort> = JsonMissing.of()
+                private var experimental: JsonField<Experimental> = JsonMissing.of()
                 private var generateSummary: JsonField<GenerateSummary> = JsonMissing.of()
                 private var mode: JsonField<Mode> = JsonMissing.of()
                 private var summary: JsonField<Summary> = JsonMissing.of()
@@ -7782,6 +9728,7 @@ private constructor(
                 internal fun from(reasoning: Reasoning) = apply {
                     context = reasoning.context
                     effort = reasoning.effort
+                    experimental = reasoning.experimental
                     generateSummary = reasoning.generateSummary
                     mode = reasoning.mode
                     summary = reasoning.summary
@@ -7831,6 +9778,21 @@ private constructor(
                  * yet supported value.
                  */
                 fun effort(effort: JsonField<Effort>) = apply { this.effort = effort }
+
+                /** Experimental reasoning capabilities. */
+                fun experimental(experimental: Experimental) =
+                    experimental(JsonField.of(experimental))
+
+                /**
+                 * Sets [Builder.experimental] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.experimental] with a well-typed [Experimental]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun experimental(experimental: JsonField<Experimental>) = apply {
+                    this.experimental = experimental
+                }
 
                 /**
                  * **Deprecated:** use `summary` instead.
@@ -7892,8 +9854,8 @@ private constructor(
                  * debugging and understanding the model's reasoning process. One of `auto`,
                  * `concise`, or `detailed`.
                  *
-                 * `concise` is supported for `computer-use-preview` models and all reasoning models
-                 * after `gpt-5`.
+                 * Summary formats vary by model. Use `auto` to select the most detailed supported
+                 * summary.
                  */
                 fun summary(summary: Summary?) = summary(JsonField.ofNullable(summary))
 
@@ -7940,6 +9902,7 @@ private constructor(
                     Reasoning(
                         context,
                         effort,
+                        experimental,
                         generateSummary,
                         mode,
                         summary,
@@ -7966,6 +9929,7 @@ private constructor(
 
                 context().ifPresent { it.validate() }
                 effort().ifPresent { it.validate() }
+                experimental().ifPresent { it.validate() }
                 generateSummary().ifPresent { it.validate() }
                 mode()
                 summary().ifPresent { it.validate() }
@@ -7990,6 +9954,7 @@ private constructor(
             internal fun validity(): Int =
                 (context.asKnown().getOrNull()?.validity() ?: 0) +
                     (effort.asKnown().getOrNull()?.validity() ?: 0) +
+                    (experimental.asKnown().getOrNull()?.validity() ?: 0) +
                     (generateSummary.asKnown().getOrNull()?.validity() ?: 0) +
                     (if (mode.asKnown().isPresent) 1 else 0) +
                     (summary.asKnown().getOrNull()?.validity() ?: 0)
@@ -8328,6 +10293,557 @@ private constructor(
                 override fun toString() = value.toString()
             }
 
+            /** Experimental reasoning capabilities. */
+            class Experimental
+            @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+            private constructor(
+                private val persistent: JsonField<Persistent>,
+                private val additionalProperties: MutableMap<String, JsonValue>,
+            ) {
+
+                @JsonCreator
+                private constructor(
+                    @JsonProperty("persistent")
+                    @ExcludeMissing
+                    persistent: JsonField<Persistent> = JsonMissing.of()
+                ) : this(persistent, mutableMapOf())
+
+                /**
+                 * To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+                 * tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+                 * instructions keep the existing deadline. A new user turn after a final answer
+                 * starts another 24 hours. Returns empty if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun persistent(): java.util.Optional<Persistent> =
+                    persistent.getOptional("persistent")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun persistentOrThrow(): Persistent = persistent.getRequired("persistent")
+
+                /**
+                 * Returns the raw JSON value of [persistent].
+                 *
+                 * Unlike [persistent], this method doesn't throw if the JSON field has an
+                 * unexpected type.
+                 */
+                @JsonProperty("persistent")
+                @ExcludeMissing
+                fun _persistent(): JsonField<Persistent> = persistent
+
+                @JsonAnySetter
+                private fun putAdditionalProperty(key: String, value: JsonValue) {
+                    additionalProperties.put(key, value)
+                }
+
+                /**
+                 * Returns an immutable snapshot of all present JSON properties, including declared
+                 * and additional properties.
+                 *
+                 * Keys use their JSON names. Declared properties take precedence over additional
+                 * properties with the same name. Missing properties are omitted, while explicit
+                 * nulls and unrecognized values are preserved.
+                 */
+                fun _allProperties(): Map<String, JsonValue> =
+                    collectAllProperties(additionalProperties, "persistent" to this.persistent)
+
+                @JvmSynthetic
+                internal fun _additionalProperties(): Map<String, JsonValue> =
+                    Collections.unmodifiableMap(additionalProperties)
+
+                @JsonAnyGetter
+                @ExcludeMissing
+                private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+                fun toBuilder() = Builder().from(this)
+
+                companion object {
+
+                    /** Returns a mutable builder for constructing an instance of [Experimental]. */
+                    @JvmStatic fun builder() = Builder()
+                }
+
+                /** A builder for [Experimental]. */
+                class Builder internal constructor() {
+
+                    private var persistent: JsonField<Persistent> = JsonMissing.of()
+                    private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                    @JvmSynthetic
+                    internal fun from(experimental: Experimental) = apply {
+                        persistent = experimental.persistent
+                        additionalProperties = experimental.additionalProperties.toMutableMap()
+                    }
+
+                    /**
+                     * To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+                     * tool, and omit `reasoning.effort` or set it to null. Tool results and
+                     * mid-turn instructions keep the existing deadline. A new user turn after a
+                     * final answer starts another 24 hours.
+                     */
+                    fun persistent(persistent: Persistent) = persistent(JsonField.of(persistent))
+
+                    /**
+                     * Sets [Builder.persistent] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.persistent] with a well-typed [Persistent]
+                     * value instead. This method is primarily for setting the field to an
+                     * undocumented or not yet supported value.
+                     */
+                    fun persistent(persistent: JsonField<Persistent>) = apply {
+                        this.persistent = persistent
+                    }
+
+                    fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                        this.additionalProperties.clear()
+                        putAllAdditionalProperties(additionalProperties)
+                    }
+
+                    fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                        additionalProperties.put(key, value)
+                    }
+
+                    fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                        apply {
+                            this.additionalProperties.putAll(additionalProperties)
+                        }
+
+                    fun removeAdditionalProperty(key: String) = apply {
+                        additionalProperties.remove(key)
+                    }
+
+                    fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                        keys.forEach(::removeAdditionalProperty)
+                    }
+
+                    /**
+                     * Returns an immutable instance of [Experimental].
+                     *
+                     * Further updates to this [Builder] will not mutate the returned instance.
+                     */
+                    fun build(): Experimental =
+                        Experimental(persistent, additionalProperties.toMutableMap())
+                }
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws OpenAIInvalidDataException if any value type in this object doesn't match
+                 *   its expected type.
+                 */
+                fun validate(): Experimental = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    persistent().ifPresent { it.validate() }
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: OpenAIInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                @JvmSynthetic
+                internal fun validity(): Int = (persistent.asKnown().getOrNull()?.validity() ?: 0)
+
+                /**
+                 * To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+                 * tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+                 * instructions keep the existing deadline. A new user turn after a final answer
+                 * starts another 24 hours.
+                 */
+                class Persistent
+                @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+                private constructor(
+                    private val deadline: JsonField<Deadline>,
+                    private val additionalProperties: MutableMap<String, JsonValue>,
+                ) {
+
+                    @JsonCreator
+                    private constructor(
+                        @JsonProperty("deadline")
+                        @ExcludeMissing
+                        deadline: JsonField<Deadline> = JsonMissing.of()
+                    ) : this(deadline, mutableMapOf())
+
+                    /**
+                     * Allow up to 24 hours for the turn, including time spent waiting for tools.
+                     * The `reasoning_deadline` item records the exact UTC cutoff. The schema
+                     * requires this property. Returns empty if the JSON property is missing or
+                     * null.
+                     *
+                     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                     */
+                    fun deadline(): java.util.Optional<Deadline> = deadline.getOptional("deadline")
+
+                    /**
+                     * Returns the value or throws [OpenAIInvalidDataException] if it is missing,
+                     * null, or invalid.
+                     */
+                    fun deadlineOrThrow(): Deadline = deadline.getRequired("deadline")
+
+                    /**
+                     * Returns the raw JSON value of [deadline].
+                     *
+                     * Unlike [deadline], this method doesn't throw if the JSON field has an
+                     * unexpected type.
+                     */
+                    @JsonProperty("deadline")
+                    @ExcludeMissing
+                    fun _deadline(): JsonField<Deadline> = deadline
+
+                    @JsonAnySetter
+                    private fun putAdditionalProperty(key: String, value: JsonValue) {
+                        additionalProperties.put(key, value)
+                    }
+
+                    /**
+                     * Returns an immutable snapshot of all present JSON properties, including
+                     * declared and additional properties.
+                     *
+                     * Keys use their JSON names. Declared properties take precedence over
+                     * additional properties with the same name. Missing properties are omitted,
+                     * while explicit nulls and unrecognized values are preserved.
+                     */
+                    fun _allProperties(): Map<String, JsonValue> =
+                        collectAllProperties(additionalProperties, "deadline" to this.deadline)
+
+                    @JvmSynthetic
+                    internal fun _additionalProperties(): Map<String, JsonValue> =
+                        Collections.unmodifiableMap(additionalProperties)
+
+                    @JsonAnyGetter
+                    @ExcludeMissing
+                    private fun additionalProperties(): Map<String, JsonValue> =
+                        additionalProperties
+
+                    fun toBuilder() = Builder().from(this)
+
+                    companion object {
+
+                        /**
+                         * Returns a mutable builder for constructing an instance of [Persistent].
+                         *
+                         * The following fields are required:
+                         * ```java
+                         * .deadline()
+                         * ```
+                         */
+                        @JvmStatic fun builder() = Builder()
+                    }
+
+                    /** A builder for [Persistent]. */
+                    class Builder internal constructor() {
+
+                        private var deadline: JsonField<Deadline>? = null
+                        private var additionalProperties: MutableMap<String, JsonValue> =
+                            mutableMapOf()
+
+                        @JvmSynthetic
+                        internal fun from(persistent: Persistent) = apply {
+                            deadline = persistent.deadline
+                            additionalProperties = persistent.additionalProperties.toMutableMap()
+                        }
+
+                        /**
+                         * Allow up to 24 hours for the turn, including time spent waiting for
+                         * tools. The `reasoning_deadline` item records the exact UTC cutoff.
+                         */
+                        fun deadline(deadline: Deadline) = deadline(JsonField.of(deadline))
+
+                        /**
+                         * Sets [Builder.deadline] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.deadline] with a well-typed [Deadline]
+                         * value instead. This method is primarily for setting the field to an
+                         * undocumented or not yet supported value.
+                         */
+                        fun deadline(deadline: JsonField<Deadline>) = apply {
+                            this.deadline = deadline
+                        }
+
+                        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+                            apply {
+                                this.additionalProperties.clear()
+                                putAllAdditionalProperties(additionalProperties)
+                            }
+
+                        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                            additionalProperties.put(key, value)
+                        }
+
+                        fun putAllAdditionalProperties(
+                            additionalProperties: Map<String, JsonValue>
+                        ) = apply { this.additionalProperties.putAll(additionalProperties) }
+
+                        fun removeAdditionalProperty(key: String) = apply {
+                            additionalProperties.remove(key)
+                        }
+
+                        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                            keys.forEach(::removeAdditionalProperty)
+                        }
+
+                        /**
+                         * Returns an immutable instance of [Persistent].
+                         *
+                         * Further updates to this [Builder] will not mutate the returned instance.
+                         *
+                         * The following fields are required:
+                         * ```java
+                         * .deadline()
+                         * ```
+                         *
+                         * @throws IllegalStateException if any required field is unset.
+                         */
+                        fun build(): Persistent =
+                            Persistent(
+                                checkRequired("deadline", deadline),
+                                additionalProperties.toMutableMap(),
+                            )
+                    }
+
+                    private var validated: Boolean = false
+
+                    /**
+                     * Validates that the types of all values in this object match their expected
+                     * types recursively.
+                     *
+                     * This method is _not_ forwards compatible with new types from the API for
+                     * existing fields.
+                     *
+                     * @throws OpenAIInvalidDataException if any value type in this object doesn't
+                     *   match its expected type.
+                     */
+                    fun validate(): Persistent = apply {
+                        if (validated) {
+                            return@apply
+                        }
+
+                        deadlineOrThrow().validate()
+                        validated = true
+                    }
+
+                    fun isValid(): Boolean =
+                        try {
+                            validate()
+                            true
+                        } catch (e: OpenAIInvalidDataException) {
+                            false
+                        }
+
+                    /**
+                     * Returns a score indicating how many valid values are contained in this object
+                     * recursively.
+                     *
+                     * Used for best match union deserialization.
+                     */
+                    @JvmSynthetic
+                    internal fun validity(): Int = (deadline.asKnown().getOrNull()?.validity() ?: 0)
+
+                    /**
+                     * Allow up to 24 hours for the turn, including time spent waiting for tools.
+                     * The `reasoning_deadline` item records the exact UTC cutoff.
+                     */
+                    class Deadline
+                    @JsonCreator
+                    private constructor(private val value: JsonField<String>) : Enum {
+
+                        /**
+                         * Returns this class instance's raw value.
+                         *
+                         * This is usually only useful if this instance was deserialized from data
+                         * that doesn't match any known member, and you want to know that value. For
+                         * example, if the SDK is on an older version than the API, then the API may
+                         * respond with new members that the SDK is unaware of.
+                         */
+                        @com.fasterxml.jackson.annotation.JsonValue
+                        fun _value(): JsonField<String> = value
+
+                        companion object {
+
+                            @JvmField val _24H = of("24h")
+
+                            @JvmStatic fun of(value: String) = Deadline(JsonField.of(value))
+                        }
+
+                        /** An enum containing [Deadline]'s known values. */
+                        enum class Known {
+                            _24H
+                        }
+
+                        /**
+                         * An enum containing [Deadline]'s known values, as well as an [_UNKNOWN]
+                         * member.
+                         *
+                         * An instance of [Deadline] can contain an unknown value in a couple of
+                         * cases:
+                         * - It was deserialized from data that doesn't match any known member. For
+                         *   example, if the SDK is on an older version than the API, then the API
+                         *   may respond with new members that the SDK is unaware of.
+                         * - It was constructed with an arbitrary value using the [of] method.
+                         */
+                        enum class Value {
+                            _24H,
+                            /**
+                             * An enum member indicating that [Deadline] was instantiated with an
+                             * unknown value.
+                             */
+                            _UNKNOWN,
+                        }
+
+                        /**
+                         * Returns an enum member corresponding to this class instance's value, or
+                         * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                         *
+                         * Use the [known] method instead if you're certain the value is always
+                         * known or if you want to throw for the unknown case.
+                         */
+                        fun value(): Value =
+                            when (this) {
+                                _24H -> Value._24H
+                                else -> Value._UNKNOWN
+                            }
+
+                        /**
+                         * Returns an enum member corresponding to this class instance's value.
+                         *
+                         * Use the [value] method instead if you're uncertain the value is always
+                         * known and don't want to throw for the unknown case.
+                         *
+                         * @throws OpenAIInvalidDataException if this class instance's value is a
+                         *   not a known member.
+                         */
+                        fun known(): Known =
+                            when (this) {
+                                _24H -> Known._24H
+                                else -> throw OpenAIInvalidDataException("Unknown Deadline: $value")
+                            }
+
+                        /**
+                         * Returns this class instance's primitive wire representation.
+                         *
+                         * This differs from the [toString] method because that method is primarily
+                         * for debugging and generally doesn't throw.
+                         *
+                         * @throws OpenAIInvalidDataException if this class instance's value does
+                         *   not have the expected primitive type.
+                         */
+                        fun asString(): String =
+                            _value().asString().orElseThrow {
+                                OpenAIInvalidDataException("Value is not a String")
+                            }
+
+                        private var validated: Boolean = false
+
+                        /**
+                         * Validates that the types of all values in this object match their
+                         * expected types recursively.
+                         *
+                         * This method is _not_ forwards compatible with new types from the API for
+                         * existing fields.
+                         *
+                         * @throws OpenAIInvalidDataException if any value type in this object
+                         *   doesn't match its expected type.
+                         */
+                        fun validate(): Deadline = apply {
+                            if (validated) {
+                                return@apply
+                            }
+
+                            known()
+                            validated = true
+                        }
+
+                        fun isValid(): Boolean =
+                            try {
+                                validate()
+                                true
+                            } catch (e: OpenAIInvalidDataException) {
+                                false
+                            }
+
+                        /**
+                         * Returns a score indicating how many valid values are contained in this
+                         * object recursively.
+                         *
+                         * Used for best match union deserialization.
+                         */
+                        @JvmSynthetic
+                        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+                        override fun equals(other: Any?): Boolean {
+                            if (this === other) {
+                                return true
+                            }
+
+                            return other is Deadline && value == other.value
+                        }
+
+                        override fun hashCode() = value.hashCode()
+
+                        override fun toString() = value.toString()
+                    }
+
+                    override fun equals(other: Any?): Boolean {
+                        if (this === other) {
+                            return true
+                        }
+
+                        return other is Persistent &&
+                            deadline == other.deadline &&
+                            additionalProperties == other.additionalProperties
+                    }
+
+                    private val hashCode: Int by lazy {
+                        Objects.hash(deadline, additionalProperties)
+                    }
+
+                    override fun hashCode(): Int = hashCode
+
+                    override fun toString() =
+                        "Persistent{deadline=$deadline, additionalProperties=$additionalProperties}"
+                }
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is Experimental &&
+                        persistent == other.persistent &&
+                        additionalProperties == other.additionalProperties
+                }
+
+                private val hashCode: Int by lazy { Objects.hash(persistent, additionalProperties) }
+
+                override fun hashCode(): Int = hashCode
+
+                override fun toString() =
+                    "Experimental{persistent=$persistent, additionalProperties=$additionalProperties}"
+            }
+
             /**
              * **Deprecated:** use `summary` instead.
              *
@@ -8636,8 +11152,8 @@ private constructor(
              * and understanding the model's reasoning process. One of `auto`, `concise`, or
              * `detailed`.
              *
-             * `concise` is supported for `computer-use-preview` models and all reasoning models
-             * after `gpt-5`.
+             * Summary formats vary by model. Use `auto` to select the most detailed supported
+             * summary.
              */
             class Summary @JsonCreator private constructor(private val value: JsonField<String>) :
                 Enum {
@@ -8794,6 +11310,7 @@ private constructor(
                 return other is Reasoning &&
                     context == other.context &&
                     effort == other.effort &&
+                    experimental == other.experimental &&
                     generateSummary == other.generateSummary &&
                     mode == other.mode &&
                     summary == other.summary &&
@@ -8801,13 +11318,21 @@ private constructor(
             }
 
             private val hashCode: Int by lazy {
-                Objects.hash(context, effort, generateSummary, mode, summary, additionalProperties)
+                Objects.hash(
+                    context,
+                    effort,
+                    experimental,
+                    generateSummary,
+                    mode,
+                    summary,
+                    additionalProperties,
+                )
             }
 
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Reasoning{context=$context, effort=$effort, generateSummary=$generateSummary, mode=$mode, summary=$summary, additionalProperties=$additionalProperties}"
+                "Reasoning{context=$context, effort=$effort, experimental=$experimental, generateSummary=$generateSummary, mode=$mode, summary=$summary, additionalProperties=$additionalProperties}"
         }
 
         /**
@@ -8823,8 +11348,10 @@ private constructor(
          *   for Responses or Chat Completions. The response will show `service_tier=priority`
          *   regardless of if you specify `service_tier=fast` or `priority` in your request.
          * - If set to 'ultrafast', then the request will be processed with the access-controlled
-         *   Ultrafast Processing service tier. This tier is currently available for `gpt-5.6-sol`;
-         *   a response served through it will show `service_tier=ultrafast`.
+         *   Ultrafast Processing service tier. Check
+         *   [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode) for
+         *   eligible models and access requirements. A response served through this tier shows
+         *   `service_tier=ultrafast`.
          * - When not set, the default behavior is 'auto'.
          *
          *   When the `service_tier` parameter is set, the response body will include the
@@ -9002,6 +11529,193 @@ private constructor(
             override fun toString() = value.toString()
         }
 
+        /** Routing for customer-hosted PSP storage. */
+        class StorageRouting
+        @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+        private constructor(
+            private val routingKey: JsonField<String>,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+
+            @JsonCreator
+            private constructor(
+                @JsonProperty("routing_key")
+                @ExcludeMissing
+                routingKey: JsonField<String> = JsonMissing.of()
+            ) : this(routingKey, mutableMapOf())
+
+            /**
+             * Customer-provided routing key for PSP storage. Returns empty if the JSON property is
+             * missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun routingKey(): java.util.Optional<String> = routingKey.getOptional("routing_key")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun routingKeyOrThrow(): String = routingKey.getRequired("routing_key")
+
+            /**
+             * Returns the raw JSON value of [routingKey].
+             *
+             * Unlike [routingKey], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("routing_key")
+            @ExcludeMissing
+            fun _routingKey(): JsonField<String> = routingKey
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(additionalProperties, "routing_key" to this.routingKey)
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+
+                /** Returns a mutable builder for constructing an instance of [StorageRouting]. */
+                @JvmStatic fun builder() = Builder()
+            }
+
+            /** A builder for [StorageRouting]. */
+            class Builder internal constructor() {
+
+                private var routingKey: JsonField<String> = JsonMissing.of()
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                @JvmSynthetic
+                internal fun from(storageRouting: StorageRouting) = apply {
+                    routingKey = storageRouting.routingKey
+                    additionalProperties = storageRouting.additionalProperties.toMutableMap()
+                }
+
+                /** Customer-provided routing key for PSP storage. */
+                fun routingKey(routingKey: String?) = routingKey(JsonField.ofNullable(routingKey))
+
+                /** Alias for calling [Builder.routingKey] with `routingKey.orElse(null)`. */
+                fun routingKey(routingKey: Optional<String>) = routingKey(routingKey.getOrNull())
+
+                /**
+                 * Sets [Builder.routingKey] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.routingKey] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun routingKey(routingKey: JsonField<String>) = apply {
+                    this.routingKey = routingKey
+                }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                /**
+                 * Returns an immutable instance of [StorageRouting].
+                 *
+                 * Further updates to this [Builder] will not mutate the returned instance.
+                 */
+                fun build(): StorageRouting =
+                    StorageRouting(routingKey, additionalProperties.toMutableMap())
+            }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): StorageRouting = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                routingKey()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: OpenAIInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic
+            internal fun validity(): Int = (if (routingKey.asKnown().isPresent) 1 else 0)
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is StorageRouting &&
+                    routingKey == other.routingKey &&
+                    additionalProperties == other.additionalProperties
+            }
+
+            private val hashCode: Int by lazy { Objects.hash(routingKey, additionalProperties) }
+
+            override fun hashCode(): Int = hashCode
+
+            override fun toString() =
+                "StorageRouting{routingKey=$routingKey, additionalProperties=$additionalProperties}"
+        }
+
         /** Options for streaming responses. Only set this when you set `stream: true`. */
         class StreamOptions
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -9023,13 +11737,20 @@ private constructor(
              * sizes as a mitigation to certain side-channel attacks. These obfuscation fields are
              * included by default, but add a small amount of overhead to the data stream. You can
              * set `include_obfuscation` to false to optimize for bandwidth if you trust the network
-             * links between your application and the OpenAI API.
+             * links between your application and the OpenAI API. Returns empty if the JSON property
+             * is missing or null.
              *
-             * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if
-             *   the server responded with an unexpected value).
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
-            fun includeObfuscation(): Optional<Boolean> =
+            fun includeObfuscation(): java.util.Optional<Boolean> =
                 includeObfuscation.getOptional("include_obfuscation")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun includeObfuscationOrThrow(): Boolean =
+                includeObfuscation.getRequired("include_obfuscation")
 
             /**
              * Returns the raw JSON value of [includeObfuscation].
@@ -9046,10 +11767,27 @@ private constructor(
                 additionalProperties.put(key, value)
             }
 
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "include_obfuscation" to this.includeObfuscation,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
             @JsonAnyGetter
             @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
             fun toBuilder() = Builder().from(this)
 
@@ -9541,21 +12279,44 @@ private constructor(
                     betaSpecificProgrammaticToolCallingParam ==
                         other.betaSpecificProgrammaticToolCallingParam &&
                     betaToolChoiceApplyPatch == other.betaToolChoiceApplyPatch &&
-                    betaToolChoiceShell == other.betaToolChoiceShell
+                    betaToolChoiceShell == other.betaToolChoiceShell &&
+                    (betaToolChoiceOptions != null ||
+                        betaToolChoiceAllowed != null ||
+                        betaToolChoiceTypes != null ||
+                        betaToolChoiceFunction != null ||
+                        betaToolChoiceMcp != null ||
+                        betaToolChoiceCustom != null ||
+                        betaSpecificProgrammaticToolCallingParam != null ||
+                        betaToolChoiceApplyPatch != null ||
+                        betaToolChoiceShell != null ||
+                        _json == other._json)
             }
 
             override fun hashCode(): Int =
-                Objects.hash(
-                    betaToolChoiceOptions,
-                    betaToolChoiceAllowed,
-                    betaToolChoiceTypes,
-                    betaToolChoiceFunction,
-                    betaToolChoiceMcp,
-                    betaToolChoiceCustom,
-                    betaSpecificProgrammaticToolCallingParam,
-                    betaToolChoiceApplyPatch,
-                    betaToolChoiceShell,
+                if (
+                    betaToolChoiceOptions == null &&
+                        betaToolChoiceAllowed == null &&
+                        betaToolChoiceTypes == null &&
+                        betaToolChoiceFunction == null &&
+                        betaToolChoiceMcp == null &&
+                        betaToolChoiceCustom == null &&
+                        betaSpecificProgrammaticToolCallingParam == null &&
+                        betaToolChoiceApplyPatch == null &&
+                        betaToolChoiceShell == null
                 )
+                    Objects.hash(_json)
+                else
+                    Objects.hash(
+                        betaToolChoiceOptions,
+                        betaToolChoiceAllowed,
+                        betaToolChoiceTypes,
+                        betaToolChoiceFunction,
+                        betaToolChoiceMcp,
+                        betaToolChoiceCustom,
+                        betaSpecificProgrammaticToolCallingParam,
+                        betaToolChoiceApplyPatch,
+                        betaToolChoiceShell,
+                    )
 
             override fun toString(): String =
                 when {
@@ -9661,40 +12422,47 @@ private constructor(
                  *
                  * `required` means the model must call one or more tools.
                  */
-                fun visitBetaToolChoiceOptions(betaToolChoiceOptions: BetaToolChoiceOptions): T
+                fun visitBetaToolChoiceOptions(betaToolChoiceOptions: BetaToolChoiceOptions): T =
+                    unknown(JsonValue.from(betaToolChoiceOptions))
 
                 /** Constrains the tools available to the model to a pre-defined set. */
-                fun visitBetaToolChoiceAllowed(betaToolChoiceAllowed: BetaToolChoiceAllowed): T
+                fun visitBetaToolChoiceAllowed(betaToolChoiceAllowed: BetaToolChoiceAllowed): T =
+                    unknown(JsonValue.from(betaToolChoiceAllowed))
 
                 /**
                  * Indicates that the model should use a built-in tool to generate a response.
                  * [Learn more about built-in tools](https://developers.openai.com/api/docs/guides/tools).
                  */
-                fun visitBetaToolChoiceTypes(betaToolChoiceTypes: BetaToolChoiceTypes): T
+                fun visitBetaToolChoiceTypes(betaToolChoiceTypes: BetaToolChoiceTypes): T =
+                    unknown(JsonValue.from(betaToolChoiceTypes))
 
                 /** Use this option to force the model to call a specific function. */
-                fun visitBetaToolChoiceFunction(betaToolChoiceFunction: BetaToolChoiceFunction): T
+                fun visitBetaToolChoiceFunction(betaToolChoiceFunction: BetaToolChoiceFunction): T =
+                    unknown(JsonValue.from(betaToolChoiceFunction))
 
                 /**
                  * Use this option to force the model to call a specific tool on a remote MCP
                  * server.
                  */
-                fun visitBetaToolChoiceMcp(betaToolChoiceMcp: BetaToolChoiceMcp): T
+                fun visitBetaToolChoiceMcp(betaToolChoiceMcp: BetaToolChoiceMcp): T =
+                    unknown(JsonValue.from(betaToolChoiceMcp))
 
                 /** Use this option to force the model to call a specific custom tool. */
-                fun visitBetaToolChoiceCustom(betaToolChoiceCustom: BetaToolChoiceCustom): T
+                fun visitBetaToolChoiceCustom(betaToolChoiceCustom: BetaToolChoiceCustom): T =
+                    unknown(JsonValue.from(betaToolChoiceCustom))
 
                 fun visitBetaSpecificProgrammaticToolCallingParam(
                     betaSpecificProgrammaticToolCallingParam: JsonValue
-                ): T
+                ): T = unknown(JsonValue.from(betaSpecificProgrammaticToolCallingParam))
 
                 /** Forces the model to call the apply_patch tool when executing a tool call. */
                 fun visitBetaToolChoiceApplyPatch(
                     betaToolChoiceApplyPatch: BetaToolChoiceApplyPatch
-                ): T
+                ): T = unknown(JsonValue.from(betaToolChoiceApplyPatch))
 
                 /** Forces the model to call the shell tool when a tool call is required. */
-                fun visitBetaToolChoiceShell(betaToolChoiceShell: BetaToolChoiceShell): T
+                fun visitBetaToolChoiceShell(betaToolChoiceShell: BetaToolChoiceShell): T =
+                    unknown(JsonValue.from(betaToolChoiceShell))
 
                 /**
                  * Maps an unknown variant of [ToolChoice] to a value of type [T].
@@ -9703,6 +12471,8 @@ private constructor(
                  * from data that doesn't match any known variant. For example, if the SDK is on an
                  * older version than the API, then the API may respond with new variants that the
                  * SDK is unaware of.
+                 *
+                 * Unhandled known JSON variants reach this method as JSON values.
                  *
                  * @throws OpenAIInvalidDataException in the default implementation.
                  */
@@ -9718,7 +12488,7 @@ private constructor(
 
                     val bestMatches =
                         sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<JsonValue>())
+                                tryDeserialize(node, JsonValue::class.javaObjectType)
                                     ?.let {
                                         ToolChoice(
                                             betaSpecificProgrammaticToolCallingParam = it,
@@ -9726,30 +12496,25 @@ private constructor(
                                         )
                                     }
                                     ?.takeIf { it.isValid() },
-                                tryDeserialize(node, jacksonTypeRef<BetaToolChoiceOptions>())?.let {
-                                    ToolChoice(betaToolChoiceOptions = it, _json = json)
-                                },
-                                tryDeserialize(node, jacksonTypeRef<BetaToolChoiceAllowed>())?.let {
-                                    ToolChoice(betaToolChoiceAllowed = it, _json = json)
-                                },
-                                tryDeserialize(node, jacksonTypeRef<BetaToolChoiceTypes>())?.let {
-                                    ToolChoice(betaToolChoiceTypes = it, _json = json)
-                                },
-                                tryDeserialize(node, jacksonTypeRef<BetaToolChoiceFunction>())
+                                tryDeserialize(node, BetaToolChoiceOptions::class.javaObjectType)
+                                    ?.let { ToolChoice(betaToolChoiceOptions = it, _json = json) },
+                                tryDeserialize(node, BetaToolChoiceAllowed::class.javaObjectType)
+                                    ?.let { ToolChoice(betaToolChoiceAllowed = it, _json = json) },
+                                tryDeserialize(node, BetaToolChoiceTypes::class.javaObjectType)
+                                    ?.let { ToolChoice(betaToolChoiceTypes = it, _json = json) },
+                                tryDeserialize(node, BetaToolChoiceFunction::class.javaObjectType)
                                     ?.let { ToolChoice(betaToolChoiceFunction = it, _json = json) },
-                                tryDeserialize(node, jacksonTypeRef<BetaToolChoiceMcp>())?.let {
+                                tryDeserialize(node, BetaToolChoiceMcp::class.javaObjectType)?.let {
                                     ToolChoice(betaToolChoiceMcp = it, _json = json)
                                 },
-                                tryDeserialize(node, jacksonTypeRef<BetaToolChoiceCustom>())?.let {
-                                    ToolChoice(betaToolChoiceCustom = it, _json = json)
-                                },
-                                tryDeserialize(node, jacksonTypeRef<BetaToolChoiceApplyPatch>())
+                                tryDeserialize(node, BetaToolChoiceCustom::class.javaObjectType)
+                                    ?.let { ToolChoice(betaToolChoiceCustom = it, _json = json) },
+                                tryDeserialize(node, BetaToolChoiceApplyPatch::class.javaObjectType)
                                     ?.let {
                                         ToolChoice(betaToolChoiceApplyPatch = it, _json = json)
                                     },
-                                tryDeserialize(node, jacksonTypeRef<BetaToolChoiceShell>())?.let {
-                                    ToolChoice(betaToolChoiceShell = it, _json = json)
-                                },
+                                tryDeserialize(node, BetaToolChoiceShell::class.javaObjectType)
+                                    ?.let { ToolChoice(betaToolChoiceShell = it, _json = json) },
                             )
                             .filterNotNull()
                             .allMaxBy { it.validity() }
@@ -9804,7 +12569,9 @@ private constructor(
          * The truncation strategy to use for the model response.
          * - `auto`: If the input to this Response exceeds the model's context window size, the
          *   model will truncate the response to fit the context window by dropping items from the
-         *   beginning of the conversation.
+         *   beginning of the conversation. On some models, trimming can begin earlier because the
+         *   API subtracts the model's maximum output allowance from its input limit, even if you
+         *   set a lower `max_output_tokens`.
          * - `disabled` (default): If the input size will exceed the context window size for a
          *   model, the request will fail with a 400 error.
          */
@@ -9959,8 +12726,11 @@ private constructor(
                 type == other.type &&
                 accessPrograms == other.accessPrograms &&
                 background == other.background &&
+                backgroundOptions == other.backgroundOptions &&
                 contextManagement == other.contextManagement &&
                 conversation == other.conversation &&
+                generate == other.generate &&
+                image == other.image &&
                 include == other.include &&
                 input == other.input &&
                 instructions == other.instructions &&
@@ -9979,6 +12749,7 @@ private constructor(
                 reasoning == other.reasoning &&
                 safetyIdentifier == other.safetyIdentifier &&
                 serviceTier == other.serviceTier &&
+                storageRouting == other.storageRouting &&
                 store == other.store &&
                 stream == other.stream &&
                 streamId == other.streamId &&
@@ -9999,8 +12770,11 @@ private constructor(
                 type,
                 accessPrograms,
                 background,
+                backgroundOptions,
                 contextManagement,
                 conversation,
+                generate,
+                image,
                 include,
                 input,
                 instructions,
@@ -10019,6 +12793,7 @@ private constructor(
                 reasoning,
                 safetyIdentifier,
                 serviceTier,
+                storageRouting,
                 store,
                 stream,
                 streamId,
@@ -10038,6 +12813,6 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "ResponseCreate{type=$type, accessPrograms=$accessPrograms, background=$background, contextManagement=$contextManagement, conversation=$conversation, include=$include, input=$input, instructions=$instructions, maxOutputTokens=$maxOutputTokens, maxToolCalls=$maxToolCalls, metadata=$metadata, model=$model, moderation=$moderation, multiAgent=$multiAgent, parallelToolCalls=$parallelToolCalls, previousResponseId=$previousResponseId, prompt=$prompt, promptCacheKey=$promptCacheKey, promptCacheOptions=$promptCacheOptions, promptCacheRetention=$promptCacheRetention, reasoning=$reasoning, safetyIdentifier=$safetyIdentifier, serviceTier=$serviceTier, store=$store, stream=$stream, streamId=$streamId, streamOptions=$streamOptions, temperature=$temperature, text=$text, toolChoice=$toolChoice, tools=$tools, topLogprobs=$topLogprobs, topP=$topP, truncation=$truncation, user=$user, additionalProperties=$additionalProperties}"
+            "ResponseCreate{type=$type, accessPrograms=$accessPrograms, background=$background, backgroundOptions=$backgroundOptions, contextManagement=$contextManagement, conversation=$conversation, generate=$generate, image=$image, include=$include, input=$input, instructions=$instructions, maxOutputTokens=$maxOutputTokens, maxToolCalls=$maxToolCalls, metadata=$metadata, model=$model, moderation=$moderation, multiAgent=$multiAgent, parallelToolCalls=$parallelToolCalls, previousResponseId=$previousResponseId, prompt=$prompt, promptCacheKey=$promptCacheKey, promptCacheOptions=$promptCacheOptions, promptCacheRetention=$promptCacheRetention, reasoning=$reasoning, safetyIdentifier=$safetyIdentifier, serviceTier=$serviceTier, storageRouting=$storageRouting, store=$store, stream=$stream, streamId=$streamId, streamOptions=$streamOptions, temperature=$temperature, text=$text, toolChoice=$toolChoice, tools=$tools, topLogprobs=$topLogprobs, topP=$topP, truncation=$truncation, user=$user, additionalProperties=$additionalProperties}"
     }
 }

@@ -62,7 +62,7 @@ public final class StructuredOutputsAsyncExample {
         OpenAIClientAsync client = OpenAIOkHttpClientAsync.fromEnv();
 
         StructuredChatCompletionCreateParams<BookList> createParams = ChatCompletionCreateParams.builder()
-                .model(ChatModel.GPT_4O_MINI)
+                .model(ChatModel.GPT_6_2_SOL)
                 .maxCompletionTokens(2048)
                 .responseFormat(BookList.class)
                 .addUserMessage("List some famous late twentieth century novels.")
@@ -71,8 +71,8 @@ public final class StructuredOutputsAsyncExample {
         client.chat()
                 .completions()
                 .create(createParams)
-                .thenAccept(completion -> completion.choices().stream()
-                        .flatMap(choice -> choice.message().content().stream())
+                .thenAccept(completion -> completion.choicesOrThrow().stream()
+                        .flatMap(choice -> choice.messageOrThrow().content().stream())
                         .flatMap(bookList -> bookList.books.stream())
                         .forEach(book -> System.out.println(" - " + book)))
                 .join();

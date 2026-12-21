@@ -96,6 +96,11 @@ class StructuredResponseCreateParams<T : Any>(
             paramsBuilder.inputOfResponse(response)
         }
 
+        /** @see ResponseCreateParams.Builder.inputOfMediaInputItemList */
+        fun inputOfMediaInputItemList(mediaInputItemList: List<ResponseMediaInputItem>) = apply {
+            paramsBuilder.inputOfMediaInputItemList(mediaInputItemList)
+        }
+
         /** @see ResponseCreateParams.Builder.model */
         fun model(model: ResponsesModel) = apply { paramsBuilder.model(model) }
 
@@ -126,6 +131,16 @@ class StructuredResponseCreateParams<T : Any>(
         fun background(background: JsonField<Boolean>) = apply {
             paramsBuilder.background(background)
         }
+
+        /** @see ResponseCreateParams.Builder.backgroundOptions */
+        fun backgroundOptions(backgroundOptions: ResponseCreateParams.BackgroundOptions) = apply {
+            paramsBuilder.backgroundOptions(backgroundOptions)
+        }
+
+        /** @see ResponseCreateParams.Builder.backgroundOptions */
+        fun backgroundOptions(
+            backgroundOptions: JsonField<ResponseCreateParams.BackgroundOptions>
+        ) = apply { paramsBuilder.backgroundOptions(backgroundOptions) }
 
         /** @see ResponseCreateParams.Builder.contextManagement */
         fun contextManagement(contextManagement: List<ResponseCreateParams.ContextManagement>?) =
@@ -170,6 +185,14 @@ class StructuredResponseCreateParams<T : Any>(
         /** @see ResponseCreateParams.Builder.conversation */
         fun conversation(responseConversationParam: ResponseConversationParam) = apply {
             paramsBuilder.conversation(responseConversationParam)
+        }
+
+        /** @see ResponseCreateParams.Builder.image */
+        fun image(image: ResponseCreateParams.Image) = apply { paramsBuilder.image(image) }
+
+        /** @see ResponseCreateParams.Builder.image */
+        fun image(image: JsonField<ResponseCreateParams.Image>) = apply {
+            paramsBuilder.image(image)
         }
 
         /** @see ResponseCreateParams.Builder.include */
@@ -394,6 +417,21 @@ class StructuredResponseCreateParams<T : Any>(
             paramsBuilder.serviceTier(serviceTier)
         }
 
+        /** @see ResponseCreateParams.Builder.storageRouting */
+        fun storageRouting(storageRouting: ResponseCreateParams.StorageRouting?) = apply {
+            paramsBuilder.storageRouting(storageRouting)
+        }
+
+        /** @see ResponseCreateParams.Builder.storageRouting */
+        fun storageRouting(storageRouting: Optional<ResponseCreateParams.StorageRouting>) = apply {
+            paramsBuilder.storageRouting(storageRouting)
+        }
+
+        /** @see ResponseCreateParams.Builder.storageRouting */
+        fun storageRouting(storageRouting: JsonField<ResponseCreateParams.StorageRouting>) = apply {
+            paramsBuilder.storageRouting(storageRouting)
+        }
+
         /** @see ResponseCreateParams.Builder.store */
         fun store(store: Boolean?) = apply { paramsBuilder.store(store) }
 
@@ -536,6 +574,9 @@ class StructuredResponseCreateParams<T : Any>(
         fun addTool(computer: ComputerTool) = apply { paramsBuilder.addTool(computer) }
 
         /** @see ResponseCreateParams.Builder.addTool */
+        fun addTool(clock: ClockTool) = apply { paramsBuilder.addTool(clock) }
+
+        /** @see ResponseCreateParams.Builder.addTool */
         fun addTool(webSearch: WebSearchTool) = apply { paramsBuilder.addTool(webSearch) }
 
         /** @see ResponseCreateParams.Builder.addTool */
@@ -553,6 +594,14 @@ class StructuredResponseCreateParams<T : Any>(
 
         /** @see ResponseCreateParams.Builder.addTool */
         fun addTool(mcp: Tool.Mcp) = apply { paramsBuilder.addTool(mcp) }
+
+        /** @see ResponseCreateParams.Builder.addTool */
+        fun addTool(videoRead: ResponseVideoReadTool) = apply { paramsBuilder.addTool(videoRead) }
+
+        /** @see ResponseCreateParams.Builder.addVideoReadTool */
+        fun addVideoReadTool(execution: ResponseVideoReadTool.Execution) = apply {
+            paramsBuilder.addVideoReadTool(execution)
+        }
 
         /** @see ResponseCreateParams.Builder.addMcpTool */
         fun addMcpTool(serverLabel: String) = apply { paramsBuilder.addMcpTool(serverLabel) }

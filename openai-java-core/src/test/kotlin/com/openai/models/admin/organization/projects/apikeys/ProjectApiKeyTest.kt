@@ -4,13 +4,14 @@ package com.openai.models.admin.organization.projects.apikeys
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import com.openai.models.admin.organization.projects.ProjectApiKeySpendLimit
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class ProjectApiKeyTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val projectApiKey =
             ProjectApiKey.builder()
                 .id("id")
@@ -41,15 +42,27 @@ internal class ProjectApiKeyTest {
                 )
                 .ownerProjectAccess(ProjectApiKey.OwnerProjectAccess.ACTIVE)
                 .redactedValue("redacted_value")
+                .deletedAt(0L)
                 .expiresAt(0L)
+                .spendLimit(
+                    ProjectApiKeySpendLimit.builder()
+                        .enforcement(
+                            ProjectApiKeySpendLimit.Enforcement.builder()
+                                .status(ProjectApiKeySpendLimit.Enforcement.Status.INACTIVE)
+                                .build()
+                        )
+                        .thresholdAmount(0L)
+                        .build()
+                )
+                .status(ProjectApiKey.Status.ACTIVE)
                 .build()
 
-        assertThat(projectApiKey.id()).isEqualTo("id")
-        assertThat(projectApiKey.createdAt()).isEqualTo(0L)
+        assertThat(projectApiKey.id()).contains("id")
+        assertThat(projectApiKey.createdAt()).contains(0L)
         assertThat(projectApiKey.lastUsedAt()).contains(0L)
-        assertThat(projectApiKey.name()).isEqualTo("name")
+        assertThat(projectApiKey.name()).contains("name")
         assertThat(projectApiKey.owner())
-            .isEqualTo(
+            .contains(
                 ProjectApiKey.Owner.builder()
                     .serviceAccount(
                         ProjectApiKey.Owner.ServiceAccount.builder()
@@ -72,46 +85,24 @@ internal class ProjectApiKeyTest {
                     .build()
             )
         assertThat(projectApiKey.ownerProjectAccess())
-            .isEqualTo(ProjectApiKey.OwnerProjectAccess.ACTIVE)
-        assertThat(projectApiKey.redactedValue()).isEqualTo("redacted_value")
+            .contains(ProjectApiKey.OwnerProjectAccess.ACTIVE)
+        assertThat(projectApiKey.redactedValue()).contains("redacted_value")
+        assertThat(projectApiKey.deletedAt()).contains(0L)
         assertThat(projectApiKey.expiresAt()).contains(0L)
-    }
+        assertThat(projectApiKey.spendLimit())
+            .contains(
+                ProjectApiKeySpendLimit.builder()
+                    .enforcement(
+                        ProjectApiKeySpendLimit.Enforcement.builder()
+                            .status(ProjectApiKeySpendLimit.Enforcement.Status.INACTIVE)
+                            .build()
+                    )
+                    .thresholdAmount(0L)
+                    .build()
+            )
+        assertThat(projectApiKey.status()).contains(ProjectApiKey.Status.ACTIVE)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val projectApiKey =
-            ProjectApiKey.builder()
-                .id("id")
-                .createdAt(0L)
-                .lastUsedAt(0L)
-                .name("name")
-                .owner(
-                    ProjectApiKey.Owner.builder()
-                        .serviceAccount(
-                            ProjectApiKey.Owner.ServiceAccount.builder()
-                                .id("id")
-                                .createdAt(0L)
-                                .name("name")
-                                .role("role")
-                                .build()
-                        )
-                        .type(ProjectApiKey.Owner.Type.USER)
-                        .user(
-                            ProjectApiKey.Owner.User.builder()
-                                .id("id")
-                                .createdAt(0L)
-                                .email("email")
-                                .name("name")
-                                .role("role")
-                                .build()
-                        )
-                        .build()
-                )
-                .ownerProjectAccess(ProjectApiKey.OwnerProjectAccess.ACTIVE)
-                .redactedValue("redacted_value")
-                .expiresAt(0L)
-                .build()
 
         val roundtrippedProjectApiKey =
             jsonMapper.readValue(

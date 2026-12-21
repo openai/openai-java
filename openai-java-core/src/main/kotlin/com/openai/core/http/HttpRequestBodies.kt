@@ -11,8 +11,10 @@ import com.openai.core.multipartValueToTree
 import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
 import java.io.ByteArrayInputStream
+import java.io.FilterInputStream
 import java.io.InputStream
 import java.io.OutputStream
+import java.io.SequenceInputStream
 import java.util.Collections
 import java.util.IdentityHashMap
 import java.util.UUID
@@ -22,11 +24,13 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.jvm.optionals.getOrNull
 
 @JvmSynthetic
-internal inline fun <reified T> json(jsonMapper: JsonMapper, value: T): HttpRequestBody =
+internal fun <T> json(jsonMapper: JsonMapper, value: T): HttpRequestBody =
     object : HttpRequestBody {
         private val bytes: ByteArray by lazy { jsonMapper.writeValueAsBytes(value) }
 
         override fun writeTo(outputStream: OutputStream) = outputStream.write(bytes)
+
+        override fun content(): InputStream = bytes.inputStream()
 
         override fun contentType(): String = "application/json"
 
@@ -96,6 +100,8 @@ private fun buildMultipartBody(
                                         outputStream.write(byteArray)
                                     }
 
+                                    override fun content(): InputStream = byteArray.inputStream()
+
                                     override fun contentType(): String = contentType
 
                                     override fun contentLength(): Long = byteArray.size.toLong()
@@ -110,6 +116,13 @@ private fun buildMultipartBody(
                                     override fun writeTo(outputStream: OutputStream) {
                                         bytes.copyTo(outputStream)
                                     }
+
+                                    override fun content(): InputStream =
+                                        object : FilterInputStream(bytes) {
+                                            // SequenceInputStream closes parts at EOF. A later
+                                            // part may share this upload; the aggregate owns it.
+                                            override fun close() {}
+                                        }
 
                                     override fun contentType(): String = contentType
 
@@ -178,6 +191,7 @@ private constructor(
     private val closed = AtomicBoolean()
     private val cancellationLock = Any()
     private var cancelled = false
+    private var cancelTransport: ((Throwable) -> Unit)? = null
 
     override fun <T> beforeTransport(action: () -> T): T =
         synchronized(cancellationLock) {
@@ -185,16 +199,33 @@ private constructor(
             action()
         }
 
-    fun cancel(failure: Throwable) =
-        synchronized(cancellationLock) {
-            cancelled = true
-            // Cancellation is terminal: no transport can take ownership of direct parts later.
+    override fun registerCancellation(cancel: (Throwable) -> Unit): AutoCloseable {
+        beforeTransport { cancelTransport = cancel }
+        return AutoCloseable {
+            synchronized(cancellationLock) {
+                // A retry may already have registered the next attempt.
+                if (cancelTransport === cancel) cancelTransport = null
+            }
+        }
+    }
+
+    fun cancel(failure: Throwable) {
+        val abort =
+            synchronized(cancellationLock) {
+                cancelled = true
+                cancelTransport.also { cancelTransport = null }
+            }
+        // Run callbacks outside the lock and preserve the original cancellation for cleanup errors.
+        try {
+            abort?.invoke(failure)
+        } finally {
             try {
                 close()
             } catch (closeFailure: Throwable) {
                 if (closeFailure !== failure) failure.addSuppressed(closeFailure)
             }
         }
+    }
 
     private val boundaryBytes: ByteArray = boundary.toByteArray()
     private val contentType = "multipart/form-data; boundary=$boundary"
@@ -223,6 +254,39 @@ private constructor(
         outputStream.write(boundaryBytes)
         outputStream.write(DASHDASH)
         outputStream.write(CRLF)
+    }
+
+    // This must remain in sync with `writeTo`.
+    override fun content(): InputStream {
+        val streams = mutableListOf<InputStream>()
+
+        parts.forEach { part ->
+            streams.add(DASHDASH.inputStream())
+            streams.add(boundaryBytes.inputStream())
+            streams.add(CRLF.inputStream())
+            streams.add(CONTENT_DISPOSITION.inputStream())
+            streams.add(part.contentDisposition.toByteArray().inputStream())
+            streams.add(CRLF.inputStream())
+            streams.add(CONTENT_TYPE.inputStream())
+            streams.add(part.contentType.toByteArray().inputStream())
+            streams.add(CRLF.inputStream())
+            streams.add(CRLF.inputStream())
+            streams.add(part.body.content())
+            streams.add(CRLF.inputStream())
+        }
+
+        streams.add(DASHDASH.inputStream())
+        streams.add(boundaryBytes.inputStream())
+        streams.add(DASHDASH.inputStream())
+        streams.add(CRLF.inputStream())
+
+        return object : SequenceInputStream(Collections.enumeration(streams)) {
+            override fun close() {
+                // Release uploads through the same close-once tracking used by the body and
+                // cancellation, including every remaining upload if a close throws.
+                AutoCloseable { closeAll(parts) { it.body.close() } }.use { super.close() }
+            }
+        }
     }
 
     override fun contentType(): String = contentType
@@ -331,6 +395,16 @@ private constructor(
 @JvmSynthetic
 internal fun <T> HttpRequestBody?.beforeMultipartTransport(action: () -> T): T =
     if (this is MultipartTransportGuard) beforeTransport(action) else action()
+
+/** Let the transport look up this capability without running a cancellation handler. */
+@get:JvmSynthetic
+internal val uploadCancellationRegistrar: HttpRequestBody?.((Throwable) -> Unit) -> AutoCloseable?
+    get() = HttpRequestBody?::onUploadCancellation
+
+/** Register the active upload's cancellation handler. Closing the handle unregisters it. */
+@JvmSynthetic
+internal fun HttpRequestBody?.onUploadCancellation(cancel: (Throwable) -> Unit): AutoCloseable? =
+    (this as? MultipartTransportGuard)?.registerCancellation(cancel)
 
 @JvmSynthetic
 internal fun HttpRequestBody?.cancelMultipart(failure: Throwable) {

@@ -65,16 +65,23 @@ internal constructor(private val clientOptions: ClientOptions) : ChatCompletionS
         requestOptions: RequestOptions,
     ): CompletableFuture<ChatCompletion> =
         // post /chat/completions
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            // Keep parse and close upstream of the caller's cancellable future.
+            withRawResponse()
+                .create(params, requestOptions)
+                .thenApply { it.parse() }
+                .thenApply { it }
+        }
 
     override fun createStreaming(
         params: ChatCompletionCreateParams,
         requestOptions: RequestOptions,
     ): AsyncStreamResponse<ChatCompletionChunk> =
         // post /chat/completions
-        withRawResponse()
-            .createStreaming(params, requestOptions)
-            .thenApply { it.parse() }
+        requestOptions
+            .observeCallAsync(clientOptions) { requestOptions ->
+                withRawResponse().createStreaming(params, requestOptions).thenApply { it.parse() }
+            }
             .toAsync(clientOptions.streamHandlerExecutor)
 
     override fun retrieve(
@@ -82,28 +89,36 @@ internal constructor(private val clientOptions: ClientOptions) : ChatCompletionS
         requestOptions: RequestOptions,
     ): CompletableFuture<ChatCompletion> =
         // get /chat/completions/{completion_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun update(
         params: ChatCompletionUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ChatCompletion> =
         // post /chat/completions/{completion_id}
-        withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: ChatCompletionListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ChatCompletionListPageAsync> =
         // get /chat/completions
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: ChatCompletionDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ChatCompletionDeleted> =
         // delete /chat/completions/{completion_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ChatCompletionServiceAsync.WithRawResponse {
@@ -126,9 +141,15 @@ internal constructor(private val clientOptions: ClientOptions) : ChatCompletionS
         override fun messages(): MessageServiceAsync.WithRawResponse = messages
 
         private val createHandler: Handler<ChatCompletion> =
-            jsonHandler<ChatCompletion>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ChatCompletion::class.javaObjectType)
 
         override fun create(
+            params: ChatCompletionCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ChatCompletion>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ChatCompletionCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ChatCompletion>> {
@@ -166,6 +187,12 @@ internal constructor(private val clientOptions: ClientOptions) : ChatCompletionS
         override fun createStreaming(
             params: ChatCompletionCreateParams,
             requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<StreamResponse<ChatCompletionChunk>>> =
+            requestOptions.observeCallAsync(clientOptions) { createStreamingRaw(params, it) }
+
+        private fun createStreamingRaw(
+            params: ChatCompletionCreateParams,
+            requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<StreamResponse<ChatCompletionChunk>>> {
             val request =
                 HttpRequest.builder()
@@ -198,7 +225,14 @@ internal constructor(private val clientOptions: ClientOptions) : ChatCompletionS
                             .let { createStreamingHandler.handle(it) }
                             .let { streamResponse ->
                                 if (requestOptions.responseValidation!!) {
-                                    streamResponse.map { it.validate() }
+                                    val headers = response.headers()
+                                    streamResponse.map {
+                                        try {
+                                            it.validate()
+                                        } catch (e: com.openai.errors.OpenAIInvalidDataException) {
+                                            throw e.withHeaders(headers)
+                                        }
+                                    }
                                 } else {
                                     streamResponse
                                 }
@@ -208,9 +242,15 @@ internal constructor(private val clientOptions: ClientOptions) : ChatCompletionS
         }
 
         private val retrieveHandler: Handler<ChatCompletion> =
-            jsonHandler<ChatCompletion>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ChatCompletion::class.javaObjectType)
 
         override fun retrieve(
+            params: ChatCompletionRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ChatCompletion>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ChatCompletionRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ChatCompletion>> {
@@ -245,9 +285,15 @@ internal constructor(private val clientOptions: ClientOptions) : ChatCompletionS
         }
 
         private val updateHandler: Handler<ChatCompletion> =
-            jsonHandler<ChatCompletion>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ChatCompletion::class.javaObjectType)
 
         override fun update(
+            params: ChatCompletionUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ChatCompletion>> =
+            requestOptions.observeCallAsync(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: ChatCompletionUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ChatCompletion>> {
@@ -283,9 +329,18 @@ internal constructor(private val clientOptions: ClientOptions) : ChatCompletionS
         }
 
         private val listHandler: Handler<ChatCompletionListPageResponse> =
-            jsonHandler<ChatCompletionListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                ChatCompletionListPageResponse::class.javaObjectType,
+            )
 
         override fun list(
+            params: ChatCompletionListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ChatCompletionListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ChatCompletionListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ChatCompletionListPageAsync>> {
@@ -325,9 +380,15 @@ internal constructor(private val clientOptions: ClientOptions) : ChatCompletionS
         }
 
         private val deleteHandler: Handler<ChatCompletionDeleted> =
-            jsonHandler<ChatCompletionDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ChatCompletionDeleted::class.javaObjectType)
 
         override fun delete(
+            params: ChatCompletionDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ChatCompletionDeleted>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: ChatCompletionDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ChatCompletionDeleted>> {

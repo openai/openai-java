@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseFileSearchCallSearchingEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseFileSearchCallSearchingEvent =
             BetaResponseFileSearchCallSearchingEvent.builder()
                 .itemId("item_id")
@@ -23,31 +23,17 @@ internal class BetaResponseFileSearchCallSearchingEventTest {
                 )
                 .build()
 
-        assertThat(betaResponseFileSearchCallSearchingEvent.itemId()).isEqualTo("item_id")
-        assertThat(betaResponseFileSearchCallSearchingEvent.outputIndex()).isEqualTo(0L)
-        assertThat(betaResponseFileSearchCallSearchingEvent.sequenceNumber()).isEqualTo(0L)
+        assertThat(betaResponseFileSearchCallSearchingEvent.itemId()).contains("item_id")
+        assertThat(betaResponseFileSearchCallSearchingEvent.outputIndex()).contains(0L)
+        assertThat(betaResponseFileSearchCallSearchingEvent.sequenceNumber()).contains(0L)
         assertThat(betaResponseFileSearchCallSearchingEvent.agent())
             .contains(
                 BetaResponseFileSearchCallSearchingEvent.Agent.builder()
                     .agentName("agent_name")
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseFileSearchCallSearchingEvent =
-            BetaResponseFileSearchCallSearchingEvent.builder()
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .agent(
-                    BetaResponseFileSearchCallSearchingEvent.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .build()
 
         val roundtrippedBetaResponseFileSearchCallSearchingEvent =
             jsonMapper.readValue(

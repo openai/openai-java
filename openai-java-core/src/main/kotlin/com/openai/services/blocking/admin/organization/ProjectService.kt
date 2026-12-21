@@ -17,13 +17,16 @@ import com.openai.services.blocking.admin.organization.projects.ApiKeyService
 import com.openai.services.blocking.admin.organization.projects.CertificateService
 import com.openai.services.blocking.admin.organization.projects.DataRetentionService
 import com.openai.services.blocking.admin.organization.projects.GroupService
+import com.openai.services.blocking.admin.organization.projects.HealthService
 import com.openai.services.blocking.admin.organization.projects.HostedToolPermissionService
 import com.openai.services.blocking.admin.organization.projects.ModelPermissionService
 import com.openai.services.blocking.admin.organization.projects.RateLimitService
 import com.openai.services.blocking.admin.organization.projects.RoleService
 import com.openai.services.blocking.admin.organization.projects.ServiceAccountService
+import com.openai.services.blocking.admin.organization.projects.ServiceTierSettingService
 import com.openai.services.blocking.admin.organization.projects.SpendAlertService
 import com.openai.services.blocking.admin.organization.projects.SpendLimitService
+import com.openai.services.blocking.admin.organization.projects.TextWatermarkingService
 import com.openai.services.blocking.admin.organization.projects.UserService
 import java.util.function.Consumer
 
@@ -56,6 +59,9 @@ interface ProjectService {
     fun modelPermissions(): ModelPermissionService =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
+    fun serviceTierSettings(): ServiceTierSettingService =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
     fun hostedToolPermissions(): HostedToolPermissionService =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
@@ -75,6 +81,12 @@ interface ProjectService {
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     fun certificates(): CertificateService =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
+    fun health(): HealthService =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
+    fun textWatermarking(): TextWatermarkingService =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     /**
@@ -228,6 +240,11 @@ interface ProjectService {
                 "Subservice is not supported by this implementation"
             )
 
+        fun serviceTierSettings(): ServiceTierSettingService.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
         fun hostedToolPermissions(): HostedToolPermissionService.WithRawResponse =
             throw UnsupportedOperationException(
                 "Subservice is not supported by this implementation"
@@ -259,6 +276,16 @@ interface ProjectService {
             )
 
         fun certificates(): CertificateService.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
+        fun health(): HealthService.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
+        fun textWatermarking(): TextWatermarkingService.WithRawResponse =
             throw UnsupportedOperationException(
                 "Subservice is not supported by this implementation"
             )

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ChatSessionChatKitConfigurationTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val chatSessionChatKitConfiguration =
             ChatSessionChatKitConfiguration.builder()
                 .automaticThreadTitling(
@@ -27,32 +27,15 @@ internal class ChatSessionChatKitConfigurationTest {
                 .build()
 
         assertThat(chatSessionChatKitConfiguration.automaticThreadTitling())
-            .isEqualTo(ChatSessionAutomaticThreadTitling.builder().enabled(true).build())
+            .contains(ChatSessionAutomaticThreadTitling.builder().enabled(true).build())
         assertThat(chatSessionChatKitConfiguration.fileUpload())
-            .isEqualTo(
+            .contains(
                 ChatSessionFileUpload.builder().enabled(true).maxFileSize(0L).maxFiles(0L).build()
             )
         assertThat(chatSessionChatKitConfiguration.history())
-            .isEqualTo(ChatSessionHistory.builder().enabled(true).recentThreads(0L).build())
-    }
+            .contains(ChatSessionHistory.builder().enabled(true).recentThreads(0L).build())
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val chatSessionChatKitConfiguration =
-            ChatSessionChatKitConfiguration.builder()
-                .automaticThreadTitling(
-                    ChatSessionAutomaticThreadTitling.builder().enabled(true).build()
-                )
-                .fileUpload(
-                    ChatSessionFileUpload.builder()
-                        .enabled(true)
-                        .maxFileSize(0L)
-                        .maxFiles(0L)
-                        .build()
-                )
-                .history(ChatSessionHistory.builder().enabled(true).recentThreads(0L).build())
-                .build()
 
         val roundtrippedChatSessionChatKitConfiguration =
             jsonMapper.readValue(

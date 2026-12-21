@@ -10,19 +10,14 @@ import org.junit.jupiter.api.Test
 internal class ServiceAccountDeleteResponseTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val serviceAccountDeleteResponse =
             ServiceAccountDeleteResponse.builder().id("id").deleted(true).build()
 
-        assertThat(serviceAccountDeleteResponse.id()).isEqualTo("id")
-        assertThat(serviceAccountDeleteResponse.deleted()).isEqualTo(true)
-    }
+        assertThat(serviceAccountDeleteResponse.id()).contains("id")
+        assertThat(serviceAccountDeleteResponse.deleted()).contains(true)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val serviceAccountDeleteResponse =
-            ServiceAccountDeleteResponse.builder().id("id").deleted(true).build()
 
         val roundtrippedServiceAccountDeleteResponse =
             jsonMapper.readValue(

@@ -49,35 +49,45 @@ internal constructor(private val clientOptions: ClientOptions) : ExternalStorage
         requestOptions: RequestOptions,
     ): CompletableFuture<ExternalStorageConfiguration> =
         // post /organization/external_storage
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: ExternalStorageRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ExternalStorageConfiguration> =
         // get /organization/external_storage/{external_storage_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: ExternalStorageListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ExternalStorageListPageAsync> =
         // get /organization/external_storage
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: ExternalStorageDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ExternalStorageDeleted> =
         // delete /organization/external_storage/{external_storage_id}
-        withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun validate(
         params: ExternalStorageValidateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ExternalStorageConfiguration> =
         // post /organization/external_storage/{external_storage_id}/validate
-        withRawResponse().validate(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().validate(params, requestOptions).thenApply { it.parse() }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ExternalStorageServiceAsync.WithRawResponse {
@@ -93,9 +103,18 @@ internal constructor(private val clientOptions: ClientOptions) : ExternalStorage
             )
 
         private val createHandler: Handler<ExternalStorageConfiguration> =
-            jsonHandler<ExternalStorageConfiguration>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                ExternalStorageConfiguration::class.javaObjectType,
+            )
 
         override fun create(
+            params: ExternalStorageCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ExternalStorageConfiguration>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ExternalStorageCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ExternalStorageConfiguration>> {
@@ -128,9 +147,18 @@ internal constructor(private val clientOptions: ClientOptions) : ExternalStorage
         }
 
         private val retrieveHandler: Handler<ExternalStorageConfiguration> =
-            jsonHandler<ExternalStorageConfiguration>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                ExternalStorageConfiguration::class.javaObjectType,
+            )
 
         override fun retrieve(
+            params: ExternalStorageRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ExternalStorageConfiguration>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ExternalStorageRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ExternalStorageConfiguration>> {
@@ -165,9 +193,18 @@ internal constructor(private val clientOptions: ClientOptions) : ExternalStorage
         }
 
         private val listHandler: Handler<ExternalStorageListPageResponse> =
-            jsonHandler<ExternalStorageListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                ExternalStorageListPageResponse::class.javaObjectType,
+            )
 
         override fun list(
+            params: ExternalStorageListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ExternalStorageListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ExternalStorageListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ExternalStorageListPageAsync>> {
@@ -207,9 +244,15 @@ internal constructor(private val clientOptions: ClientOptions) : ExternalStorage
         }
 
         private val deleteHandler: Handler<ExternalStorageDeleted> =
-            jsonHandler<ExternalStorageDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ExternalStorageDeleted::class.javaObjectType)
 
         override fun delete(
+            params: ExternalStorageDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ExternalStorageDeleted>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: ExternalStorageDeleteParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ExternalStorageDeleted>> {
@@ -245,9 +288,18 @@ internal constructor(private val clientOptions: ClientOptions) : ExternalStorage
         }
 
         private val validateHandler: Handler<ExternalStorageConfiguration> =
-            jsonHandler<ExternalStorageConfiguration>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                ExternalStorageConfiguration::class.javaObjectType,
+            )
 
         override fun validate(
+            params: ExternalStorageValidateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ExternalStorageConfiguration>> =
+            requestOptions.observeCallAsync(clientOptions) { validateRaw(params, it) }
+
+        private fun validateRaw(
             params: ExternalStorageValidateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ExternalStorageConfiguration>> {

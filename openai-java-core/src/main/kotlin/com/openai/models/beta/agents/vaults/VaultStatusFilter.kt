@@ -143,10 +143,13 @@ private constructor(
 
         return other is VaultStatusFilter &&
             vaultStatus == other.vaultStatus &&
-            vaultStatuses == other.vaultStatuses
+            vaultStatuses == other.vaultStatuses &&
+            (vaultStatus != null || vaultStatuses != null || _json == other._json)
     }
 
-    override fun hashCode(): Int = Objects.hash(vaultStatus, vaultStatuses)
+    override fun hashCode(): Int =
+        if (vaultStatus == null && vaultStatuses == null) Objects.hash(_json)
+        else Objects.hash(vaultStatus, vaultStatuses)
 
     override fun toString(): String =
         when {
@@ -174,9 +177,10 @@ private constructor(
     interface Visitor<out T> {
 
         /** Whether a vault or credential is active or archived. */
-        fun visitVaultStatus(vaultStatus: VaultStatus): T
+        fun visitVaultStatus(vaultStatus: VaultStatus): T = unknown(JsonValue.from(vaultStatus))
 
-        fun visitVaultStatuses(vaultStatuses: List<VaultStatus>): T
+        fun visitVaultStatuses(vaultStatuses: List<VaultStatus>): T =
+            unknown(JsonValue.from(vaultStatuses))
 
         /**
          * Maps an unknown variant of [VaultStatusFilter] to a value of type [T].
@@ -185,6 +189,8 @@ private constructor(
          * from data that doesn't match any known variant. For example, if the SDK is on an older
          * version than the API, then the API may respond with new variants that the SDK is unaware
          * of.
+         *
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -200,7 +206,7 @@ private constructor(
 
             val bestMatches =
                 sequenceOf(
-                        tryDeserialize(node, jacksonTypeRef<VaultStatus>())?.let {
+                        tryDeserialize(node, VaultStatus::class.javaObjectType)?.let {
                             VaultStatusFilter(vaultStatus = it, _json = json)
                         },
                         tryDeserialize(node, jacksonTypeRef<List<VaultStatus>>())?.let {

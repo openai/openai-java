@@ -27,8 +27,14 @@ import com.openai.models.beta.agents.AgentListPageResponse
 import com.openai.models.beta.agents.AgentListParams
 import com.openai.models.beta.agents.AgentRetrieveParams
 import com.openai.models.beta.agents.AgentUpdateParams
+import com.openai.services.blocking.beta.agents.AutomationService
+import com.openai.services.blocking.beta.agents.AutomationServiceImpl
 import com.openai.services.blocking.beta.agents.EnvironmentService
 import com.openai.services.blocking.beta.agents.EnvironmentServiceImpl
+import com.openai.services.blocking.beta.agents.HistoryStoreService
+import com.openai.services.blocking.beta.agents.HistoryStoreServiceImpl
+import com.openai.services.blocking.beta.agents.MemoryStoreService
+import com.openai.services.blocking.beta.agents.MemoryStoreServiceImpl
 import com.openai.services.blocking.beta.agents.SessionService
 import com.openai.services.blocking.beta.agents.SessionServiceImpl
 import com.openai.services.blocking.beta.agents.VaultService
@@ -48,16 +54,26 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
         WithRawResponseImpl(clientOptions)
     }
 
+    private val automations: AutomationService by lazy { AutomationServiceImpl(clientOptions) }
+
     private val environments: EnvironmentService by lazy { EnvironmentServiceImpl(clientOptions) }
 
     private val vaults: VaultService by lazy { VaultServiceImpl(clientOptions) }
 
     private val sessions: SessionService by lazy { SessionServiceImpl(clientOptions) }
 
+    private val historyStores: HistoryStoreService by lazy {
+        HistoryStoreServiceImpl(clientOptions)
+    }
+
+    private val memoryStores: MemoryStoreService by lazy { MemoryStoreServiceImpl(clientOptions) }
+
     override fun withRawResponse(): AgentService.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): AgentService =
         AgentServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+
+    override fun automations(): AutomationService = automations
 
     override fun environments(): EnvironmentService = environments
 
@@ -65,31 +81,49 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
 
     override fun sessions(): SessionService = sessions
 
+    override fun historyStores(): HistoryStoreService = historyStores
+
+    override fun memoryStores(): MemoryStoreService = memoryStores
+
     override fun create(params: AgentCreateParams, requestOptions: RequestOptions): Agent =
         // post /agents
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(params: AgentRetrieveParams, requestOptions: RequestOptions): Agent =
         // get /agents/{agent_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(params: AgentUpdateParams, requestOptions: RequestOptions): Agent =
         // post /agents/{agent_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(params: AgentListParams, requestOptions: RequestOptions): AgentListPage =
         // get /agents
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(params: AgentDeleteParams, requestOptions: RequestOptions): AgentDeleted =
         // delete /agents/{agent_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         AgentService.WithRawResponse {
 
         private val errorHandler: Handler<HttpResponse> =
             errorHandler(errorBodyHandler(clientOptions.jsonMapper))
+
+        private val automations: AutomationService.WithRawResponse by lazy {
+            AutomationServiceImpl.WithRawResponseImpl(clientOptions)
+        }
 
         private val environments: EnvironmentService.WithRawResponse by lazy {
             EnvironmentServiceImpl.WithRawResponseImpl(clientOptions)
@@ -103,6 +137,14 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
             SessionServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val historyStores: HistoryStoreService.WithRawResponse by lazy {
+            HistoryStoreServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val memoryStores: MemoryStoreService.WithRawResponse by lazy {
+            MemoryStoreServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): AgentService.WithRawResponse =
@@ -110,15 +152,28 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
 
+        override fun automations(): AutomationService.WithRawResponse = automations
+
         override fun environments(): EnvironmentService.WithRawResponse = environments
 
         override fun vaults(): VaultService.WithRawResponse = vaults
 
         override fun sessions(): SessionService.WithRawResponse = sessions
 
-        private val createHandler: Handler<Agent> = jsonHandler<Agent>(clientOptions.jsonMapper)
+        override fun historyStores(): HistoryStoreService.WithRawResponse = historyStores
+
+        override fun memoryStores(): MemoryStoreService.WithRawResponse = memoryStores
+
+        private val createHandler: Handler<Agent> =
+            jsonHandler(clientOptions.jsonMapper, Agent::class.javaObjectType)
 
         override fun create(
+            params: AgentCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Agent> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: AgentCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Agent> {
@@ -148,9 +203,16 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
             }
         }
 
-        private val retrieveHandler: Handler<Agent> = jsonHandler<Agent>(clientOptions.jsonMapper)
+        private val retrieveHandler: Handler<Agent> =
+            jsonHandler(clientOptions.jsonMapper, Agent::class.javaObjectType)
 
         override fun retrieve(
+            params: AgentRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Agent> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: AgentRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Agent> {
@@ -182,9 +244,16 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
             }
         }
 
-        private val updateHandler: Handler<Agent> = jsonHandler<Agent>(clientOptions.jsonMapper)
+        private val updateHandler: Handler<Agent> =
+            jsonHandler(clientOptions.jsonMapper, Agent::class.javaObjectType)
 
         override fun update(
+            params: AgentUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Agent> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: AgentUpdateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Agent> {
@@ -218,9 +287,15 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val listHandler: Handler<AgentListPageResponse> =
-            jsonHandler<AgentListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AgentListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: AgentListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<AgentListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: AgentListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<AgentListPage> {
@@ -257,9 +332,15 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val deleteHandler: Handler<AgentDeleted> =
-            jsonHandler<AgentDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, AgentDeleted::class.javaObjectType)
 
         override fun delete(
+            params: AgentDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<AgentDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: AgentDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<AgentDeleted> {

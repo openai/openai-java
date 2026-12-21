@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseContentPartAddedEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseContentPartAddedEvent =
             ResponseContentPartAddedEvent.builder()
                 .contentIndex(0L)
@@ -45,11 +45,11 @@ internal class ResponseContentPartAddedEventTest {
                 .sequenceNumber(0L)
                 .build()
 
-        assertThat(responseContentPartAddedEvent.contentIndex()).isEqualTo(0L)
-        assertThat(responseContentPartAddedEvent.itemId()).isEqualTo("item_id")
-        assertThat(responseContentPartAddedEvent.outputIndex()).isEqualTo(0L)
+        assertThat(responseContentPartAddedEvent.contentIndex()).contains(0L)
+        assertThat(responseContentPartAddedEvent.itemId()).contains("item_id")
+        assertThat(responseContentPartAddedEvent.outputIndex()).contains(0L)
         assertThat(responseContentPartAddedEvent.part())
-            .isEqualTo(
+            .contains(
                 ResponseContentPartAddedEvent.Part.ofOutputText(
                     ResponseOutputText.builder()
                         .addAnnotation(
@@ -77,45 +77,9 @@ internal class ResponseContentPartAddedEventTest {
                         .build()
                 )
             )
-        assertThat(responseContentPartAddedEvent.sequenceNumber()).isEqualTo(0L)
-    }
+        assertThat(responseContentPartAddedEvent.sequenceNumber()).contains(0L)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseContentPartAddedEvent =
-            ResponseContentPartAddedEvent.builder()
-                .contentIndex(0L)
-                .itemId("item_id")
-                .outputIndex(0L)
-                .part(
-                    ResponseOutputText.builder()
-                        .addAnnotation(
-                            ResponseOutputText.Annotation.FileCitation.builder()
-                                .fileId("file_id")
-                                .filename("filename")
-                                .index(0L)
-                                .build()
-                        )
-                        .text("text")
-                        .addLogprob(
-                            ResponseOutputText.Logprob.builder()
-                                .token("token")
-                                .addByte(0L)
-                                .logprob(0.0)
-                                .addTopLogprob(
-                                    ResponseOutputText.Logprob.TopLogprob.builder()
-                                        .token("token")
-                                        .addByte(0L)
-                                        .logprob(0.0)
-                                        .build()
-                                )
-                                .build()
-                        )
-                        .build()
-                )
-                .sequenceNumber(0L)
-                .build()
 
         val roundtrippedResponseContentPartAddedEvent =
             jsonMapper.readValue(

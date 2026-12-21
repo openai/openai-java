@@ -9,8 +9,10 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
+import com.openai.core.JsonNull
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
+import com.openai.core.collectAllProperties
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
 import java.util.Objects
@@ -35,21 +37,31 @@ private constructor(
     ) : this(enabled, recentThreads, mutableMapOf())
 
     /**
-     * Indicates if chat history is persisted for the session.
+     * Indicates if chat history is persisted for the session. The schema requires this property.
+     * Returns empty if the JSON property is missing or null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun enabled(): Boolean = enabled.getRequired("enabled")
+    fun enabled(): java.util.Optional<Boolean> = enabled.getOptional("enabled")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun enabledOrThrow(): Boolean = enabled.getRequired("enabled")
 
     /**
      * Number of prior threads surfaced in history views. Defaults to null when all history is
-     * retained.
+     * retained. The schema requires this property. Returns empty if the JSON property is missing or
+     * null.
      *
-     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun recentThreads(): Optional<Long> = recentThreads.getOptional("recent_threads")
+    fun recentThreads(): java.util.Optional<Long> = recentThreads.getOptional("recent_threads")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun recentThreadsOrThrow(): Long = recentThreads.getRequired("recent_threads")
 
     /**
      * Returns the raw JSON value of [enabled].
@@ -72,10 +84,28 @@ private constructor(
         additionalProperties.put(key, value)
     }
 
+    /**
+     * Returns an immutable snapshot of all present JSON properties, including declared and
+     * additional properties.
+     *
+     * Keys use their JSON names. Declared properties take precedence over additional properties
+     * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+     * values are preserved.
+     */
+    fun _allProperties(): Map<String, JsonValue> =
+        collectAllProperties(
+            additionalProperties,
+            "enabled" to this.enabled,
+            "recent_threads" to this.recentThreads,
+        )
+
+    @JvmSynthetic
+    internal fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
 
     fun toBuilder() = Builder().from(this)
 
@@ -87,7 +117,6 @@ private constructor(
          * The following fields are required:
          * ```java
          * .enabled()
-         * .recentThreads()
          * ```
          */
         @JvmStatic fun builder() = Builder()
@@ -97,7 +126,7 @@ private constructor(
     class Builder internal constructor() {
 
         private var enabled: JsonField<Boolean>? = null
-        private var recentThreads: JsonField<Long>? = null
+        private var recentThreads: JsonField<Long>? = JsonNull.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -172,7 +201,6 @@ private constructor(
          * The following fields are required:
          * ```java
          * .enabled()
-         * .recentThreads()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -200,7 +228,7 @@ private constructor(
             return@apply
         }
 
-        enabled()
+        enabledOrThrow()
         recentThreads()
         validated = true
     }

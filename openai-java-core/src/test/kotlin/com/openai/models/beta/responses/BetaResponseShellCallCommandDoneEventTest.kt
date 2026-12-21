@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseShellCallCommandDoneEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseShellCallCommandDoneEvent =
             BetaResponseShellCallCommandDoneEvent.builder()
                 .command("command")
@@ -24,33 +24,18 @@ internal class BetaResponseShellCallCommandDoneEventTest {
                 )
                 .build()
 
-        assertThat(betaResponseShellCallCommandDoneEvent.command()).isEqualTo("command")
-        assertThat(betaResponseShellCallCommandDoneEvent.commandIndex()).isEqualTo(0L)
-        assertThat(betaResponseShellCallCommandDoneEvent.outputIndex()).isEqualTo(0L)
-        assertThat(betaResponseShellCallCommandDoneEvent.sequenceNumber()).isEqualTo(0L)
+        assertThat(betaResponseShellCallCommandDoneEvent.command()).contains("command")
+        assertThat(betaResponseShellCallCommandDoneEvent.commandIndex()).contains(0L)
+        assertThat(betaResponseShellCallCommandDoneEvent.outputIndex()).contains(0L)
+        assertThat(betaResponseShellCallCommandDoneEvent.sequenceNumber()).contains(0L)
         assertThat(betaResponseShellCallCommandDoneEvent.agent())
             .contains(
                 BetaResponseShellCallCommandDoneEvent.Agent.builder()
                     .agentName("agent_name")
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseShellCallCommandDoneEvent =
-            BetaResponseShellCallCommandDoneEvent.builder()
-                .command("command")
-                .commandIndex(0L)
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .agent(
-                    BetaResponseShellCallCommandDoneEvent.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .build()
 
         val roundtrippedBetaResponseShellCallCommandDoneEvent =
             jsonMapper.readValue(

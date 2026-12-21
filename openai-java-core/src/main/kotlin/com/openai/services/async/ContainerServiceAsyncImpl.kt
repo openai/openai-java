@@ -6,7 +6,6 @@ import com.openai.core.ClientOptions
 import com.openai.core.RequestOptions
 import com.openai.core.SecurityOptions
 import com.openai.core.checkRequired
-import com.openai.core.handlers.emptyHandler
 import com.openai.core.handlers.errorBodyHandler
 import com.openai.core.handlers.errorHandler
 import com.openai.core.handlers.jsonHandler
@@ -21,6 +20,7 @@ import com.openai.core.prepareAsync
 import com.openai.models.containers.ContainerCreateParams
 import com.openai.models.containers.ContainerCreateResponse
 import com.openai.models.containers.ContainerDeleteParams
+import com.openai.models.containers.ContainerDeleteResponse
 import com.openai.models.containers.ContainerListPageAsync
 import com.openai.models.containers.ContainerListPageResponse
 import com.openai.models.containers.ContainerListParams
@@ -53,28 +53,40 @@ class ContainerServiceAsyncImpl internal constructor(private val clientOptions: 
         requestOptions: RequestOptions,
     ): CompletableFuture<ContainerCreateResponse> =
         // post /containers
-        withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun retrieve(
         params: ContainerRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ContainerRetrieveResponse> =
         // get /containers/{container_id}
-        withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun list(
         params: ContainerListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ContainerListPageAsync> =
         // get /containers
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+        }
 
     override fun delete(
         params: ContainerDeleteParams,
         requestOptions: RequestOptions,
-    ): CompletableFuture<Void?> =
+    ): CompletableFuture<ContainerDeleteResponse> =
         // delete /containers/{container_id}
-        withRawResponse().delete(params, requestOptions).thenAccept {}
+        requestOptions.observeCallAsync(clientOptions) { requestOptions ->
+            // Keep parse and close upstream of the caller's cancellable future.
+            withRawResponse()
+                .delete(params, requestOptions)
+                .thenApply { it.parse() }
+                .thenApply { it }
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ContainerServiceAsync.WithRawResponse {
@@ -96,9 +108,15 @@ class ContainerServiceAsyncImpl internal constructor(private val clientOptions: 
         override fun files(): FileServiceAsync.WithRawResponse = files
 
         private val createHandler: Handler<ContainerCreateResponse> =
-            jsonHandler<ContainerCreateResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ContainerCreateResponse::class.javaObjectType)
 
         override fun create(
+            params: ContainerCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ContainerCreateResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: ContainerCreateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ContainerCreateResponse>> {
@@ -131,9 +149,15 @@ class ContainerServiceAsyncImpl internal constructor(private val clientOptions: 
         }
 
         private val retrieveHandler: Handler<ContainerRetrieveResponse> =
-            jsonHandler<ContainerRetrieveResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ContainerRetrieveResponse::class.javaObjectType)
 
         override fun retrieve(
+            params: ContainerRetrieveParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ContainerRetrieveResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ContainerRetrieveParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ContainerRetrieveResponse>> {
@@ -168,9 +192,15 @@ class ContainerServiceAsyncImpl internal constructor(private val clientOptions: 
         }
 
         private val listHandler: Handler<ContainerListPageResponse> =
-            jsonHandler<ContainerListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ContainerListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: ContainerListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ContainerListPageAsync>> =
+            requestOptions.observeCallAsync(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ContainerListParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<ContainerListPageAsync>> {
@@ -209,12 +239,19 @@ class ContainerServiceAsyncImpl internal constructor(private val clientOptions: 
                 }
         }
 
-        private val deleteHandler: Handler<Void?> = emptyHandler()
+        private val deleteHandler: Handler<ContainerDeleteResponse> =
+            jsonHandler(clientOptions.jsonMapper, ContainerDeleteResponse::class.javaObjectType)
 
         override fun delete(
             params: ContainerDeleteParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponse> {
+        ): CompletableFuture<HttpResponseFor<ContainerDeleteResponse>> =
+            requestOptions.observeCallAsync(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
+            params: ContainerDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ContainerDeleteResponse>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("containerId", params.containerId().getOrNull())
@@ -235,7 +272,13 @@ class ContainerServiceAsyncImpl internal constructor(private val clientOptions: 
                 .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
                 .thenApply { response ->
                     errorHandler.handle(response).parseable {
-                        response.use { deleteHandler.handle(it) }
+                        response
+                            .use { deleteHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
                     }
                 }
         }

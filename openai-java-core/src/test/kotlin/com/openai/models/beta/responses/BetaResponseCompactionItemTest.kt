@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseCompactionItemTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseCompactionItem =
             BetaResponseCompactionItem.builder()
                 .id("id")
@@ -19,23 +19,13 @@ internal class BetaResponseCompactionItemTest {
                 .createdBy("created_by")
                 .build()
 
-        assertThat(betaResponseCompactionItem.id()).isEqualTo("id")
-        assertThat(betaResponseCompactionItem.encryptedContent()).isEqualTo("encrypted_content")
+        assertThat(betaResponseCompactionItem.id()).contains("id")
+        assertThat(betaResponseCompactionItem.encryptedContent()).contains("encrypted_content")
         assertThat(betaResponseCompactionItem.agent())
             .contains(BetaResponseCompactionItem.Agent.builder().agentName("agent_name").build())
         assertThat(betaResponseCompactionItem.createdBy()).contains("created_by")
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseCompactionItem =
-            BetaResponseCompactionItem.builder()
-                .id("id")
-                .encryptedContent("encrypted_content")
-                .agent(BetaResponseCompactionItem.Agent.builder().agentName("agent_name").build())
-                .createdBy("created_by")
-                .build()
 
         val roundtrippedBetaResponseCompactionItem =
             jsonMapper.readValue(

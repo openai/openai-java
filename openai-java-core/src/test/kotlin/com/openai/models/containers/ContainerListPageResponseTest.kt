@@ -4,13 +4,14 @@ package com.openai.models.containers
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class ContainerListPageResponseTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val containerListPageResponse =
             ContainerListPageResponse.builder()
                 .addData(
@@ -41,7 +42,7 @@ internal class ContainerListPageResponseTest {
                 .lastId("last_id")
                 .build()
 
-        assertThat(containerListPageResponse.data())
+        assertThat(containerListPageResponse.data().getOrNull())
             .containsExactly(
                 ContainerListResponse.builder()
                     .id("id")
@@ -65,43 +66,11 @@ internal class ContainerListPageResponseTest {
                     )
                     .build()
             )
-        assertThat(containerListPageResponse.firstId()).isEqualTo("first_id")
-        assertThat(containerListPageResponse.hasMore()).isEqualTo(true)
-        assertThat(containerListPageResponse.lastId()).isEqualTo("last_id")
-    }
+        assertThat(containerListPageResponse.firstId()).contains("first_id")
+        assertThat(containerListPageResponse.hasMore()).contains(true)
+        assertThat(containerListPageResponse.lastId()).contains("last_id")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val containerListPageResponse =
-            ContainerListPageResponse.builder()
-                .addData(
-                    ContainerListResponse.builder()
-                        .id("id")
-                        .createdAt(0L)
-                        .name("name")
-                        .object_("object")
-                        .status("status")
-                        .expiresAfter(
-                            ContainerListResponse.ExpiresAfter.builder()
-                                .anchor(ContainerListResponse.ExpiresAfter.Anchor.LAST_ACTIVE_AT)
-                                .minutes(0L)
-                                .build()
-                        )
-                        .lastActiveAt(0L)
-                        .memoryLimit(ContainerListResponse.MemoryLimit._1G)
-                        .networkPolicy(
-                            ContainerListResponse.NetworkPolicy.builder()
-                                .type(ContainerListResponse.NetworkPolicy.Type.ALLOWLIST)
-                                .addAllowedDomain("string")
-                                .build()
-                        )
-                        .build()
-                )
-                .firstId("first_id")
-                .hasMore(true)
-                .lastId("last_id")
-                .build()
 
         val roundtrippedContainerListPageResponse =
             jsonMapper.readValue(

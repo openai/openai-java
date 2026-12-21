@@ -5,13 +5,14 @@ package com.openai.models.responses
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.jsonMapper
 import com.openai.models.ComparisonFilter
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 internal class FileSearchToolTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val fileSearchTool =
             FileSearchTool.builder()
                 .addVectorStoreId("string")
@@ -37,7 +38,7 @@ internal class FileSearchToolTest {
                 )
                 .build()
 
-        assertThat(fileSearchTool.vectorStoreIds()).containsExactly("string")
+        assertThat(fileSearchTool.vectorStoreIds().getOrNull()).containsExactly("string")
         assertThat(fileSearchTool.filters())
             .contains(
                 FileSearchTool.Filters.ofComparisonFilter(
@@ -62,35 +63,8 @@ internal class FileSearchToolTest {
                     .scoreThreshold(0.0)
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val fileSearchTool =
-            FileSearchTool.builder()
-                .addVectorStoreId("string")
-                .filters(
-                    ComparisonFilter.builder()
-                        .key("key")
-                        .type(ComparisonFilter.Type.EQ)
-                        .value("string")
-                        .build()
-                )
-                .maxNumResults(0L)
-                .rankingOptions(
-                    FileSearchTool.RankingOptions.builder()
-                        .hybridSearch(
-                            FileSearchTool.RankingOptions.HybridSearch.builder()
-                                .embeddingWeight(0.0)
-                                .textWeight(0.0)
-                                .build()
-                        )
-                        .ranker(FileSearchTool.RankingOptions.Ranker.AUTO)
-                        .scoreThreshold(0.0)
-                        .build()
-                )
-                .build()
 
         val roundtrippedFileSearchTool =
             jsonMapper.readValue(

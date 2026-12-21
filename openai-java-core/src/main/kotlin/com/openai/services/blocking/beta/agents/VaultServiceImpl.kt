@@ -55,23 +55,33 @@ class VaultServiceImpl internal constructor(private val clientOptions: ClientOpt
 
     override fun create(params: VaultCreateParams, requestOptions: RequestOptions): Vault =
         // post /vaults
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(params: VaultRetrieveParams, requestOptions: RequestOptions): Vault =
         // get /vaults/{vault_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(params: VaultUpdateParams, requestOptions: RequestOptions): Vault =
         // post /vaults/{vault_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(params: VaultListParams, requestOptions: RequestOptions): VaultListPage =
         // get /vaults
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(params: VaultDeleteParams, requestOptions: RequestOptions): VaultDeleted =
         // delete /vaults/{vault_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         VaultService.WithRawResponse {
@@ -92,9 +102,16 @@ class VaultServiceImpl internal constructor(private val clientOptions: ClientOpt
 
         override fun credentials(): CredentialService.WithRawResponse = credentials
 
-        private val createHandler: Handler<Vault> = jsonHandler<Vault>(clientOptions.jsonMapper)
+        private val createHandler: Handler<Vault> =
+            jsonHandler(clientOptions.jsonMapper, Vault::class.javaObjectType)
 
         override fun create(
+            params: VaultCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Vault> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: VaultCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Vault> {
@@ -124,9 +141,16 @@ class VaultServiceImpl internal constructor(private val clientOptions: ClientOpt
             }
         }
 
-        private val retrieveHandler: Handler<Vault> = jsonHandler<Vault>(clientOptions.jsonMapper)
+        private val retrieveHandler: Handler<Vault> =
+            jsonHandler(clientOptions.jsonMapper, Vault::class.javaObjectType)
 
         override fun retrieve(
+            params: VaultRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Vault> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: VaultRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Vault> {
@@ -158,9 +182,16 @@ class VaultServiceImpl internal constructor(private val clientOptions: ClientOpt
             }
         }
 
-        private val updateHandler: Handler<Vault> = jsonHandler<Vault>(clientOptions.jsonMapper)
+        private val updateHandler: Handler<Vault> =
+            jsonHandler(clientOptions.jsonMapper, Vault::class.javaObjectType)
 
         override fun update(
+            params: VaultUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Vault> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: VaultUpdateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Vault> {
@@ -194,9 +225,15 @@ class VaultServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val listHandler: Handler<VaultListPageResponse> =
-            jsonHandler<VaultListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VaultListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: VaultListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<VaultListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: VaultListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<VaultListPage> {
@@ -233,9 +270,15 @@ class VaultServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val deleteHandler: Handler<VaultDeleted> =
-            jsonHandler<VaultDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, VaultDeleted::class.javaObjectType)
 
         override fun delete(
+            params: VaultDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<VaultDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: VaultDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<VaultDeleted> {

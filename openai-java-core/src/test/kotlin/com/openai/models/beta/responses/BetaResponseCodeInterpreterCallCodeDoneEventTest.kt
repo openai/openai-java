@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseCodeInterpreterCallCodeDoneEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseCodeInterpreterCallCodeDoneEvent =
             BetaResponseCodeInterpreterCallCodeDoneEvent.builder()
                 .code("code")
@@ -24,33 +24,18 @@ internal class BetaResponseCodeInterpreterCallCodeDoneEventTest {
                 )
                 .build()
 
-        assertThat(betaResponseCodeInterpreterCallCodeDoneEvent.code()).isEqualTo("code")
-        assertThat(betaResponseCodeInterpreterCallCodeDoneEvent.itemId()).isEqualTo("item_id")
-        assertThat(betaResponseCodeInterpreterCallCodeDoneEvent.outputIndex()).isEqualTo(0L)
-        assertThat(betaResponseCodeInterpreterCallCodeDoneEvent.sequenceNumber()).isEqualTo(0L)
+        assertThat(betaResponseCodeInterpreterCallCodeDoneEvent.code()).contains("code")
+        assertThat(betaResponseCodeInterpreterCallCodeDoneEvent.itemId()).contains("item_id")
+        assertThat(betaResponseCodeInterpreterCallCodeDoneEvent.outputIndex()).contains(0L)
+        assertThat(betaResponseCodeInterpreterCallCodeDoneEvent.sequenceNumber()).contains(0L)
         assertThat(betaResponseCodeInterpreterCallCodeDoneEvent.agent())
             .contains(
                 BetaResponseCodeInterpreterCallCodeDoneEvent.Agent.builder()
                     .agentName("agent_name")
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseCodeInterpreterCallCodeDoneEvent =
-            BetaResponseCodeInterpreterCallCodeDoneEvent.builder()
-                .code("code")
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .agent(
-                    BetaResponseCodeInterpreterCallCodeDoneEvent.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .build()
 
         val roundtrippedBetaResponseCodeInterpreterCallCodeDoneEvent =
             jsonMapper.readValue(

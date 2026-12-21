@@ -10,44 +10,32 @@ import org.junit.jupiter.api.Test
 internal class DecisionItemCreateEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val decisionItemCreateEvent =
             DecisionItemCreateEvent.builder()
                 .item(
-                    DecisionItemCreateEvent.Item.builder()
+                    DecisionUserMessage.builder()
                         .content("string")
                         .id("id")
-                        .type(DecisionItemCreateEvent.Item.Type.MESSAGE)
+                        .type(DecisionUserMessage.Type.MESSAGE)
                         .build()
                 )
                 .eventId("browser_1")
                 .build()
 
         assertThat(decisionItemCreateEvent.item())
-            .isEqualTo(
-                DecisionItemCreateEvent.Item.builder()
-                    .content("string")
-                    .id("id")
-                    .type(DecisionItemCreateEvent.Item.Type.MESSAGE)
-                    .build()
-            )
-        assertThat(decisionItemCreateEvent.eventId()).contains("browser_1")
-    }
-
-    @Test
-    fun roundtrip() {
-        val jsonMapper = jsonMapper()
-        val decisionItemCreateEvent =
-            DecisionItemCreateEvent.builder()
-                .item(
-                    DecisionItemCreateEvent.Item.builder()
+            .contains(
+                DecisionItemCreateEvent.Item.ofDecisionUserMessage(
+                    DecisionUserMessage.builder()
                         .content("string")
                         .id("id")
-                        .type(DecisionItemCreateEvent.Item.Type.MESSAGE)
+                        .type(DecisionUserMessage.Type.MESSAGE)
                         .build()
                 )
-                .eventId("browser_1")
-                .build()
+            )
+        assertThat(decisionItemCreateEvent.eventId()).contains("browser_1")
+
+        val jsonMapper = jsonMapper()
 
         val roundtrippedDecisionItemCreateEvent =
             jsonMapper.readValue(

@@ -18,6 +18,20 @@ import java.util.concurrent.ExecutionException
 import java.util.function.Function
 import kotlin.jvm.optionals.getOrNull
 
+private fun SessionCreateParams.expectsTurn(): Boolean {
+    if (!_input().isMissing() && !_input().isNull()) return true
+
+    val events = _events()
+    val typed = events.asKnown().getOrNull()
+    if (typed != null) return typed.any { it.isAgentSessionInputMessage() }
+
+    // Raw JSON events can start the same turn without a typed input.
+    return events.asArray().orElse(emptyList()).any { event ->
+        event.asObject().getOrNull()?.get("type")?.asString()?.getOrNull() ==
+            "agent.session.input.message"
+    }
+}
+
 internal class AgentSessionStreamSupport
 private constructor(
     private val params: AgentSessionStreamParams?,
@@ -34,7 +48,7 @@ private constructor(
         null,
         handlers.handlers,
         creation._headers().toBuilder().remove("Idempotency-Key").build(),
-        !creation._input().isMissing() && !creation._input().isNull(),
+        expectsTurn = creation.expectsTurn(),
     )
 
     private val onToolError = params?.onToolError
@@ -45,6 +59,7 @@ private constructor(
     private val handledCalls = hashSetOf<Pair<String, String>>()
     private var turnId: String? = null
     private var turnEnded = false
+    private var budgetPaused = false
 
     fun retrieveParams() =
         SessionRetrieveParams.builder()
@@ -67,41 +82,70 @@ private constructor(
             .build()
 
     fun checkIdle(session: AgentSession) {
-        require(session.status() == AgentSession.Status.IDLE) {
+        require(session.statusOrThrow() == AgentSession.Status.IDLE) {
             "stream requires an idle session; use events().streamStreaming() to follow an active session"
         }
     }
 
     fun accept(event: AgentSessionEvent): Boolean {
-        event.created().getOrNull()?.let { if (sessionId == null) sessionId = it.session().id() }
-        val id = mapper.valueToTree<JsonNode>(event).path("event_id").asText()
-        if (!eventIds.add(id)) return false
+        val frame = mapper.valueToTree<JsonNode>(event)
+        val budgetReached = frame.path("type").textValue() == "agent.session.budget_reached"
+        val budgetSessionId =
+            if (budgetReached)
+                frame.path("session").path("id").textValue()?.takeIf { it.isNotEmpty() }
+            else null
+        if (sessionId == null) {
+            sessionId =
+                event.created().getOrNull()?.sessionOrThrow()?.idOrThrow() ?: budgetSessionId
+        }
+        if (!eventIds.add(frame.path("event_id").asText())) return false
         if (eventIds.size > 1024)
             eventIds.iterator().let {
                 it.next()
                 it.remove()
             }
+        val snapshot = frame.path("session")
+        if (
+            sessionId != null &&
+                snapshot.path("id").textValue() == sessionId &&
+                (budgetReached || snapshot.hasNonNull("status"))
+        ) {
+            budgetPaused = budgetReached
+        }
         event.turnCreated().getOrNull()?.let {
-            if (turnId == null && !it.turn().subagentId().isPresent) turnId = it.turnId()
+            if (turnId == null && !it.turnOrThrow().subagentId().isPresent) {
+                turnId = it.turnIdOrThrow()
+                sessionId = sessionId ?: frame.path("session_id").textValue()
+            }
         }
         val ended =
-            event.turnCompleted().getOrNull()?.turnId()
-                ?: event.turnFailed().getOrNull()?.turnId()
-                ?: event.turnCancelled().getOrNull()?.turnId()
+            event.turnCompleted().getOrNull()?.turnIdOrThrow()
+                ?: event.turnFailed().getOrNull()?.turnIdOrThrow()
+                ?: event.turnCancelled().getOrNull()?.turnIdOrThrow()
         if (turnId != null && ended == turnId) turnEnded = true
         return true
     }
 
     fun terminal(event: AgentSessionEvent) =
-        event.isFailed() || (event.isIdle() && (!expectsTurn || turnEnded))
+        event.isFailed() ||
+            (event.isExpired() &&
+                !sessionId.isNullOrEmpty() &&
+                event.asExpired().session().getOrNull()?.id()?.getOrNull() == sessionId) ||
+            (sessionId?.isNotEmpty() == true &&
+                (turnId == null || turnEnded) &&
+                mapper.valueToTree<JsonNode>(event).let {
+                    it.path("type").textValue() == "agent.session.budget_reached" &&
+                        it.path("session").path("id").textValue() == sessionId
+                }) ||
+            (event.isIdle() && (!expectsTurn || turnEnded))
 
     fun result(event: AgentSessionEvent): CompletableFuture<EventCreateParams?> {
         val call =
-            event.turnItemAdded().getOrNull()?.item()?.functionCall()?.getOrNull()
+            event.turnItemAdded().getOrNull()?.itemOrThrow()?.functionCall()?.getOrNull()
                 ?: return CompletableFuture.completedFuture(null)
-        val handler = handlers[call.name()] ?: return CompletableFuture.completedFuture(null)
+        val handler = handlers[call.nameOrThrow()] ?: return CompletableFuture.completedFuture(null)
         checkNotNull(sessionId) { "Creation stream has not identified its session" }
-        if (!handledCalls.add(call.turnId() to call.callId()))
+        if (!handledCalls.add(call.turnIdOrThrow() to call.callIdOrThrow()))
             return CompletableFuture.completedFuture(null)
         var stage = AgentToolError.Stage.ARGUMENTS
         val output =
@@ -121,8 +165,8 @@ private constructor(
             output.handle { value, error ->
                 val result =
                     AgentSessionInputParam.AgentSessionInputToolResult.builder()
-                        .turnId(call.turnId())
-                        .callId(call.callId())
+                        .turnId(call.turnIdOrThrow())
+                        .callId(call.callIdOrThrow())
                 var failure = error?.let(::unwrap)
                 if (failure == null)
                     try {
@@ -159,10 +203,10 @@ private constructor(
                         onToolError?.accept(
                             AgentToolError(
                                 original,
-                                call.name(),
+                                call.nameOrThrow(),
                                 checkNotNull(sessionId),
-                                call.turnId(),
-                                call.callId(),
+                                call.turnIdOrThrow(),
+                                call.callIdOrThrow(),
                                 failureStage,
                             )
                         )
@@ -193,11 +237,12 @@ private constructor(
         val body = mapper.valueToTree<JsonNode>(cause.body())
         return body.path("code").asText() == "invalid_request_error" &&
             body.path("message").asText() ==
-                "Unknown pending tool call: ${result.events().single().asAgentSessionInputToolResult().callId()}"
+                "Unknown pending tool call: ${result.eventsOrThrow().single().asAgentSessionInputToolResult().callIdOrThrow()}"
     }
 
-    fun unexpectedEnd() =
-        IllegalStateException("Session event stream ended before the turn reached idle or failed")
+    fun checkStreamEnd() {
+        check(budgetPaused) { "Session event stream ended before the turn reached idle or failed" }
+    }
 }
 
 internal fun unwrap(error: Throwable): Throwable =

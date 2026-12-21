@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class BetaResponseReasoningSummaryPartAddedEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val betaResponseReasoningSummaryPartAddedEvent =
             BetaResponseReasoningSummaryPartAddedEvent.builder()
                 .itemId("item_id")
@@ -27,40 +27,22 @@ internal class BetaResponseReasoningSummaryPartAddedEventTest {
                 )
                 .build()
 
-        assertThat(betaResponseReasoningSummaryPartAddedEvent.itemId()).isEqualTo("item_id")
-        assertThat(betaResponseReasoningSummaryPartAddedEvent.outputIndex()).isEqualTo(0L)
+        assertThat(betaResponseReasoningSummaryPartAddedEvent.itemId()).contains("item_id")
+        assertThat(betaResponseReasoningSummaryPartAddedEvent.outputIndex()).contains(0L)
         assertThat(betaResponseReasoningSummaryPartAddedEvent.part())
-            .isEqualTo(
+            .contains(
                 BetaResponseReasoningSummaryPartAddedEvent.Part.builder().text("text").build()
             )
-        assertThat(betaResponseReasoningSummaryPartAddedEvent.sequenceNumber()).isEqualTo(0L)
-        assertThat(betaResponseReasoningSummaryPartAddedEvent.summaryIndex()).isEqualTo(0L)
+        assertThat(betaResponseReasoningSummaryPartAddedEvent.sequenceNumber()).contains(0L)
+        assertThat(betaResponseReasoningSummaryPartAddedEvent.summaryIndex()).contains(0L)
         assertThat(betaResponseReasoningSummaryPartAddedEvent.agent())
             .contains(
                 BetaResponseReasoningSummaryPartAddedEvent.Agent.builder()
                     .agentName("agent_name")
                     .build()
             )
-    }
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaResponseReasoningSummaryPartAddedEvent =
-            BetaResponseReasoningSummaryPartAddedEvent.builder()
-                .itemId("item_id")
-                .outputIndex(0L)
-                .part(
-                    BetaResponseReasoningSummaryPartAddedEvent.Part.builder().text("text").build()
-                )
-                .sequenceNumber(0L)
-                .summaryIndex(0L)
-                .agent(
-                    BetaResponseReasoningSummaryPartAddedEvent.Agent.builder()
-                        .agentName("agent_name")
-                        .build()
-                )
-                .build()
 
         val roundtrippedBetaResponseReasoningSummaryPartAddedEvent =
             jsonMapper.readValue(

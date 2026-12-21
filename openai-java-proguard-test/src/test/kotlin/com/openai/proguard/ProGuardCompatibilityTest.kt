@@ -2,8 +2,13 @@ package com.openai.proguard
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.client.okhttp.OpenAIOkHttpClient
+import com.openai.core.JsonField
+import com.openai.core.JsonMissing
+import com.openai.core.JsonNull
 import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
+import com.openai.models.beta.agents.sessions.artifacts.SessionArtifact
+import com.openai.models.beta.agents.sessions.turns.Turn
 import com.openai.models.chat.completions.ChatCompletion
 import com.openai.models.chat.completions.ChatCompletionAudio
 import com.openai.models.chat.completions.ChatCompletionContentPart
@@ -13,6 +18,7 @@ import com.openai.models.chat.completions.ChatCompletionMessageFunctionToolCall
 import com.openai.models.chat.completions.ChatCompletionModality
 import com.openai.models.chat.completions.ChatCompletionTokenLogprob
 import com.openai.models.completions.CompletionUsage
+import com.openai.models.realtime.RealtimeResponseStatus
 import kotlin.reflect.full.memberFunctions
 import kotlin.reflect.jvm.javaMethod
 import org.assertj.core.api.Assertions.assertThat
@@ -50,6 +56,18 @@ internal class ProGuardCompatibilityTest {
     }
 
     @Test
+    fun agentModelIdPresence() {
+        val mapper = jsonMapper()
+        val payloads = listOf("{}", """{"id":null}""", """{"id":"root"}""")
+        val expected = listOf(JsonMissing.of(), JsonNull.of(), JsonField.of("root"))
+
+        assertThat(payloads.map { mapper.readValue(it, Turn::class.java)._id() })
+            .isEqualTo(expected)
+        assertThat(payloads.map { mapper.readValue(it, SessionArtifact::class.java)._id() })
+            .isEqualTo(expected)
+    }
+
+    @Test
     fun client() {
         val client =
             OpenAIOkHttpClient.builder()
@@ -68,6 +86,7 @@ internal class ProGuardCompatibilityTest {
         assertThat(client.moderations()).isNotNull()
         assertThat(client.models()).isNotNull()
         assertThat(client.fineTuning()).isNotNull()
+        assertThat(client.fineTuning().alpha().graders()).isNotNull()
         assertThat(client.graders()).isNotNull()
         assertThat(client.vectorStores()).isNotNull()
         assertThat(client.webhooks()).isNotNull()
@@ -78,10 +97,13 @@ internal class ProGuardCompatibilityTest {
         assertThat(client.responses()).isNotNull()
         assertThat(client.realtime()).isNotNull()
         assertThat(client.conversations()).isNotNull()
-        assertThat(client.evals()).isNotNull()
         assertThat(client.containers()).isNotNull()
         assertThat(client.skills()).isNotNull()
-        assertThat(client.videos()).isNotNull()
+    }
+
+    @Test
+    fun okioStreamAdaptersRoundtrip() {
+        OkioStreamProbe.main(emptyArray())
     }
 
     @Test
@@ -310,6 +332,89 @@ internal class ProGuardCompatibilityTest {
             )
 
         assertThat(roundtrippedChatCompletionContentPart).isEqualTo(chatCompletionContentPart)
+    }
+
+    @Test
+    fun promptCacheBreakpointTtlRoundtrips() {
+        val jsonMapper = jsonMapper()
+        val types =
+            listOf(
+                com.openai.models.responses.ResponseInputFileContent.PromptCacheBreakpoint::class
+                    .java,
+                com.openai.models.responses.ResponseInputImageContent.PromptCacheBreakpoint::class
+                    .java,
+                com.openai.models.responses.ResponseInputTextContent.PromptCacheBreakpoint::class
+                    .java,
+                com.openai.models.beta.responses.BetaResponseInputFileContent
+                        .PromptCacheBreakpoint::class
+                    .java,
+                com.openai.models.beta.responses.BetaResponseInputImageContent
+                        .PromptCacheBreakpoint::class
+                    .java,
+                com.openai.models.beta.responses.BetaResponseInputTextContent
+                        .PromptCacheBreakpoint::class
+                    .java,
+                com.openai.models.responses.ResponseInputFile.PromptCacheBreakpoint::class.java,
+                com.openai.models.responses.ResponseInputImage.PromptCacheBreakpoint::class.java,
+                com.openai.models.responses.ResponseInputText.PromptCacheBreakpoint::class.java,
+                com.openai.models.beta.responses.BetaResponseInputFile.PromptCacheBreakpoint::class
+                    .java,
+                com.openai.models.beta.responses.BetaResponseInputImage.PromptCacheBreakpoint::class
+                    .java,
+                com.openai.models.beta.responses.BetaResponseInputText.PromptCacheBreakpoint::class
+                    .java,
+                com.openai.models.beta.responses.BetaResponseItem.AgentMessage.Content
+                        .ComputerScreenshot
+                        .PromptCacheBreakpoint::class
+                    .java,
+                com.openai.models.beta.responses.BetaResponseOutputItem.AgentMessage.Content
+                        .ComputerScreenshot
+                        .PromptCacheBreakpoint::class
+                    .java,
+                com.openai.models.conversations.ComputerScreenshotContent
+                        .PromptCacheBreakpoint::class
+                    .java,
+                com.openai.models.chat.completions.ChatCompletionContentPart.File
+                        .PromptCacheBreakpoint::class
+                    .java,
+                com.openai.models.chat.completions.ChatCompletionContentPartImage
+                        .PromptCacheBreakpoint::class
+                    .java,
+                com.openai.models.chat.completions.ChatCompletionContentPartInputAudio
+                        .PromptCacheBreakpoint::class
+                    .java,
+                com.openai.models.chat.completions.ChatCompletionContentPartText
+                        .PromptCacheBreakpoint::class
+                    .java,
+            )
+        for (json in
+            listOf(
+                """{"mode":"explicit"}""",
+                """{"mode":"explicit","ttl":"30m"}""",
+                """{"mode":"explicit","ttl":"12h"}""",
+                """{"mode":"explicit","ttl":"future"}""",
+                """{"mode":"explicit","ttl":null}""",
+                """{"mode":"explicit","ttl":42}""",
+                """{"mode":"explicit","ttl":{"future":true}}""",
+            )) {
+            val expected = jsonMapper.readTree(json)
+            for (type in types) {
+                val breakpoint = jsonMapper.readValue(json, type)
+                assertThat(jsonMapper.readTree(jsonMapper.writeValueAsString(breakpoint)))
+                    .withFailMessage("Shrunk %s failed to round-trip %s", type.name, json)
+                    .isEqualTo(expected)
+            }
+        }
+    }
+
+    @Test
+    fun realtimeErrorPreservesOmittedFields() {
+        val mapper = jsonMapper()
+        val json = """{"message":"message","other":true}"""
+        val error = mapper.readValue(json, RealtimeResponseStatus.Error::class.java)
+
+        assertThat(mapper.readTree(mapper.writeValueAsString(error)))
+            .isEqualTo(mapper.readTree(json))
     }
 
     @Test

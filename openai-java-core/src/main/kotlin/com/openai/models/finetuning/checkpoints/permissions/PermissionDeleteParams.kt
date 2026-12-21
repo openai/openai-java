@@ -13,12 +13,17 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
+ * This operation shut down for self-serve fine-tuning on December 15, 2026. Existing fine-tuned
+ * models can serve requests until their base model shuts down. See the
+ * [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+ *
  * **NOTE:** This endpoint requires an
  * [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
  *
  * Organization owners can use this endpoint to delete a permission for a fine-tuned model
  * checkpoint.
  */
+@Deprecated("deprecated")
 class PermissionDeleteParams
 private constructor(
     private val fineTunedModelCheckpoint: String,

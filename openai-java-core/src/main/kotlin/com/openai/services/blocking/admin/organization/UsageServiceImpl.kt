@@ -58,84 +58,108 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         requestOptions: RequestOptions,
     ): UsageAudioSpeechesResponse =
         // get /organization/usage/audio_speeches
-        withRawResponse().audioSpeeches(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().audioSpeeches(params, requestOptions).parse()
+        }
 
     override fun audioTranscriptions(
         params: UsageAudioTranscriptionsParams,
         requestOptions: RequestOptions,
     ): UsageAudioTranscriptionsResponse =
         // get /organization/usage/audio_transcriptions
-        withRawResponse().audioTranscriptions(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().audioTranscriptions(params, requestOptions).parse()
+        }
 
     override fun codeInterpreterSessions(
         params: UsageCodeInterpreterSessionsParams,
         requestOptions: RequestOptions,
     ): UsageCodeInterpreterSessionsResponse =
         // get /organization/usage/code_interpreter_sessions
-        withRawResponse().codeInterpreterSessions(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().codeInterpreterSessions(params, requestOptions).parse()
+        }
 
     override fun completions(
         params: UsageCompletionsParams,
         requestOptions: RequestOptions,
     ): UsageCompletionsResponse =
         // get /organization/usage/completions
-        withRawResponse().completions(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().completions(params, requestOptions).parse()
+        }
 
     override fun costs(
         params: UsageCostsParams,
         requestOptions: RequestOptions,
     ): UsageCostsResponse =
         // get /organization/costs
-        withRawResponse().costs(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().costs(params, requestOptions).parse()
+        }
 
     override fun decisions(
         params: UsageDecisionsParams,
         requestOptions: RequestOptions,
     ): UsageDecisionsResponse =
         // get /organization/usage/decisions
-        withRawResponse().decisions(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().decisions(params, requestOptions).parse()
+        }
 
     override fun embeddings(
         params: UsageEmbeddingsParams,
         requestOptions: RequestOptions,
     ): UsageEmbeddingsResponse =
         // get /organization/usage/embeddings
-        withRawResponse().embeddings(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().embeddings(params, requestOptions).parse()
+        }
 
     override fun fileSearchCalls(
         params: UsageFileSearchCallsParams,
         requestOptions: RequestOptions,
     ): UsageFileSearchCallsResponse =
         // get /organization/usage/file_search_calls
-        withRawResponse().fileSearchCalls(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().fileSearchCalls(params, requestOptions).parse()
+        }
 
     override fun images(
         params: UsageImagesParams,
         requestOptions: RequestOptions,
     ): UsageImagesResponse =
         // get /organization/usage/images
-        withRawResponse().images(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().images(params, requestOptions).parse()
+        }
 
     override fun moderations(
         params: UsageModerationsParams,
         requestOptions: RequestOptions,
     ): UsageModerationsResponse =
         // get /organization/usage/moderations
-        withRawResponse().moderations(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().moderations(params, requestOptions).parse()
+        }
 
     override fun vectorStores(
         params: UsageVectorStoresParams,
         requestOptions: RequestOptions,
     ): UsageVectorStoresResponse =
         // get /organization/usage/vector_stores
-        withRawResponse().vectorStores(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().vectorStores(params, requestOptions).parse()
+        }
 
     override fun webSearchCalls(
         params: UsageWebSearchCallsParams,
         requestOptions: RequestOptions,
     ): UsageWebSearchCallsResponse =
         // get /organization/usage/web_search_calls
-        withRawResponse().webSearchCalls(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().webSearchCalls(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         UsageService.WithRawResponse {
@@ -151,9 +175,15 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
             )
 
         private val audioSpeechesHandler: Handler<UsageAudioSpeechesResponse> =
-            jsonHandler<UsageAudioSpeechesResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageAudioSpeechesResponse::class.javaObjectType)
 
         override fun audioSpeeches(
+            params: UsageAudioSpeechesParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<UsageAudioSpeechesResponse> =
+            requestOptions.observeCall(clientOptions) { audioSpeechesRaw(params, it) }
+
+        private fun audioSpeechesRaw(
             params: UsageAudioSpeechesParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<UsageAudioSpeechesResponse> {
@@ -182,9 +212,18 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val audioTranscriptionsHandler: Handler<UsageAudioTranscriptionsResponse> =
-            jsonHandler<UsageAudioTranscriptionsResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                UsageAudioTranscriptionsResponse::class.javaObjectType,
+            )
 
         override fun audioTranscriptions(
+            params: UsageAudioTranscriptionsParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<UsageAudioTranscriptionsResponse> =
+            requestOptions.observeCall(clientOptions) { audioTranscriptionsRaw(params, it) }
+
+        private fun audioTranscriptionsRaw(
             params: UsageAudioTranscriptionsParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<UsageAudioTranscriptionsResponse> {
@@ -213,9 +252,18 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val codeInterpreterSessionsHandler: Handler<UsageCodeInterpreterSessionsResponse> =
-            jsonHandler<UsageCodeInterpreterSessionsResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                UsageCodeInterpreterSessionsResponse::class.javaObjectType,
+            )
 
         override fun codeInterpreterSessions(
+            params: UsageCodeInterpreterSessionsParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<UsageCodeInterpreterSessionsResponse> =
+            requestOptions.observeCall(clientOptions) { codeInterpreterSessionsRaw(params, it) }
+
+        private fun codeInterpreterSessionsRaw(
             params: UsageCodeInterpreterSessionsParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<UsageCodeInterpreterSessionsResponse> {
@@ -244,9 +292,15 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val completionsHandler: Handler<UsageCompletionsResponse> =
-            jsonHandler<UsageCompletionsResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageCompletionsResponse::class.javaObjectType)
 
         override fun completions(
+            params: UsageCompletionsParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<UsageCompletionsResponse> =
+            requestOptions.observeCall(clientOptions) { completionsRaw(params, it) }
+
+        private fun completionsRaw(
             params: UsageCompletionsParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<UsageCompletionsResponse> {
@@ -275,9 +329,15 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val costsHandler: Handler<UsageCostsResponse> =
-            jsonHandler<UsageCostsResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageCostsResponse::class.javaObjectType)
 
         override fun costs(
+            params: UsageCostsParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<UsageCostsResponse> =
+            requestOptions.observeCall(clientOptions) { costsRaw(params, it) }
+
+        private fun costsRaw(
             params: UsageCostsParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<UsageCostsResponse> {
@@ -306,9 +366,15 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val decisionsHandler: Handler<UsageDecisionsResponse> =
-            jsonHandler<UsageDecisionsResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageDecisionsResponse::class.javaObjectType)
 
         override fun decisions(
+            params: UsageDecisionsParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<UsageDecisionsResponse> =
+            requestOptions.observeCall(clientOptions) { decisionsRaw(params, it) }
+
+        private fun decisionsRaw(
             params: UsageDecisionsParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<UsageDecisionsResponse> {
@@ -337,9 +403,15 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val embeddingsHandler: Handler<UsageEmbeddingsResponse> =
-            jsonHandler<UsageEmbeddingsResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageEmbeddingsResponse::class.javaObjectType)
 
         override fun embeddings(
+            params: UsageEmbeddingsParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<UsageEmbeddingsResponse> =
+            requestOptions.observeCall(clientOptions) { embeddingsRaw(params, it) }
+
+        private fun embeddingsRaw(
             params: UsageEmbeddingsParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<UsageEmbeddingsResponse> {
@@ -368,9 +440,18 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val fileSearchCallsHandler: Handler<UsageFileSearchCallsResponse> =
-            jsonHandler<UsageFileSearchCallsResponse>(clientOptions.jsonMapper)
+            jsonHandler(
+                clientOptions.jsonMapper,
+                UsageFileSearchCallsResponse::class.javaObjectType,
+            )
 
         override fun fileSearchCalls(
+            params: UsageFileSearchCallsParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<UsageFileSearchCallsResponse> =
+            requestOptions.observeCall(clientOptions) { fileSearchCallsRaw(params, it) }
+
+        private fun fileSearchCallsRaw(
             params: UsageFileSearchCallsParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<UsageFileSearchCallsResponse> {
@@ -399,9 +480,15 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val imagesHandler: Handler<UsageImagesResponse> =
-            jsonHandler<UsageImagesResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageImagesResponse::class.javaObjectType)
 
         override fun images(
+            params: UsageImagesParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<UsageImagesResponse> =
+            requestOptions.observeCall(clientOptions) { imagesRaw(params, it) }
+
+        private fun imagesRaw(
             params: UsageImagesParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<UsageImagesResponse> {
@@ -430,9 +517,15 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val moderationsHandler: Handler<UsageModerationsResponse> =
-            jsonHandler<UsageModerationsResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageModerationsResponse::class.javaObjectType)
 
         override fun moderations(
+            params: UsageModerationsParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<UsageModerationsResponse> =
+            requestOptions.observeCall(clientOptions) { moderationsRaw(params, it) }
+
+        private fun moderationsRaw(
             params: UsageModerationsParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<UsageModerationsResponse> {
@@ -461,9 +554,15 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val vectorStoresHandler: Handler<UsageVectorStoresResponse> =
-            jsonHandler<UsageVectorStoresResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageVectorStoresResponse::class.javaObjectType)
 
         override fun vectorStores(
+            params: UsageVectorStoresParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<UsageVectorStoresResponse> =
+            requestOptions.observeCall(clientOptions) { vectorStoresRaw(params, it) }
+
+        private fun vectorStoresRaw(
             params: UsageVectorStoresParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<UsageVectorStoresResponse> {
@@ -492,9 +591,15 @@ class UsageServiceImpl internal constructor(private val clientOptions: ClientOpt
         }
 
         private val webSearchCallsHandler: Handler<UsageWebSearchCallsResponse> =
-            jsonHandler<UsageWebSearchCallsResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, UsageWebSearchCallsResponse::class.javaObjectType)
 
         override fun webSearchCalls(
+            params: UsageWebSearchCallsParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<UsageWebSearchCallsResponse> =
+            requestOptions.observeCall(clientOptions) { webSearchCallsRaw(params, it) }
+
+        private fun webSearchCallsRaw(
             params: UsageWebSearchCallsParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<UsageWebSearchCallsResponse> {

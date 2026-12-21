@@ -52,35 +52,45 @@ class TemplateServiceImpl internal constructor(private val clientOptions: Client
         requestOptions: RequestOptions,
     ): EnvironmentTemplate =
         // post /agents/environments/templates
-        withRawResponse().create(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().create(params, requestOptions).parse()
+        }
 
     override fun retrieve(
         params: TemplateRetrieveParams,
         requestOptions: RequestOptions,
     ): EnvironmentTemplate =
         // get /agents/environments/templates/{environment_template_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(
         params: TemplateUpdateParams,
         requestOptions: RequestOptions,
     ): EnvironmentTemplate =
         // post /agents/environments/templates/{environment_template_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(
         params: TemplateListParams,
         requestOptions: RequestOptions,
     ): TemplateListPage =
         // get /agents/environments/templates
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: TemplateDeleteParams,
         requestOptions: RequestOptions,
     ): EnvironmentTemplateDeleted =
         // delete /agents/environments/templates/{environment_template_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         TemplateService.WithRawResponse {
@@ -96,9 +106,15 @@ class TemplateServiceImpl internal constructor(private val clientOptions: Client
             )
 
         private val createHandler: Handler<EnvironmentTemplate> =
-            jsonHandler<EnvironmentTemplate>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, EnvironmentTemplate::class.javaObjectType)
 
         override fun create(
+            params: TemplateCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<EnvironmentTemplate> =
+            requestOptions.observeCall(clientOptions) { createRaw(params, it) }
+
+        private fun createRaw(
             params: TemplateCreateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<EnvironmentTemplate> {
@@ -129,9 +145,15 @@ class TemplateServiceImpl internal constructor(private val clientOptions: Client
         }
 
         private val retrieveHandler: Handler<EnvironmentTemplate> =
-            jsonHandler<EnvironmentTemplate>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, EnvironmentTemplate::class.javaObjectType)
 
         override fun retrieve(
+            params: TemplateRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<EnvironmentTemplate> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: TemplateRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<EnvironmentTemplate> {
@@ -164,9 +186,15 @@ class TemplateServiceImpl internal constructor(private val clientOptions: Client
         }
 
         private val updateHandler: Handler<EnvironmentTemplate> =
-            jsonHandler<EnvironmentTemplate>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, EnvironmentTemplate::class.javaObjectType)
 
         override fun update(
+            params: TemplateUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<EnvironmentTemplate> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: TemplateUpdateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<EnvironmentTemplate> {
@@ -200,9 +228,15 @@ class TemplateServiceImpl internal constructor(private val clientOptions: Client
         }
 
         private val listHandler: Handler<TemplateListPageResponse> =
-            jsonHandler<TemplateListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, TemplateListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: TemplateListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<TemplateListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: TemplateListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<TemplateListPage> {
@@ -239,9 +273,15 @@ class TemplateServiceImpl internal constructor(private val clientOptions: Client
         }
 
         private val deleteHandler: Handler<EnvironmentTemplateDeleted> =
-            jsonHandler<EnvironmentTemplateDeleted>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, EnvironmentTemplateDeleted::class.javaObjectType)
 
         override fun delete(
+            params: TemplateDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<EnvironmentTemplateDeleted> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: TemplateDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<EnvironmentTemplateDeleted> {

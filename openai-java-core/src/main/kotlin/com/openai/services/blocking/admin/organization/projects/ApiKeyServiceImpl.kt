@@ -45,22 +45,30 @@ class ApiKeyServiceImpl internal constructor(private val clientOptions: ClientOp
         requestOptions: RequestOptions,
     ): ProjectApiKey =
         // get /organization/projects/{project_id}/api_keys/{api_key_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().retrieve(params, requestOptions).parse()
+        }
 
     override fun update(params: ApiKeyUpdateParams, requestOptions: RequestOptions): ProjectApiKey =
         // post /organization/projects/{project_id}/api_keys/{api_key_id}
-        withRawResponse().update(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().update(params, requestOptions).parse()
+        }
 
     override fun list(params: ApiKeyListParams, requestOptions: RequestOptions): ApiKeyListPage =
         // get /organization/projects/{project_id}/api_keys
-        withRawResponse().list(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().list(params, requestOptions).parse()
+        }
 
     override fun delete(
         params: ApiKeyDeleteParams,
         requestOptions: RequestOptions,
     ): ApiKeyDeleteResponse =
         // delete /organization/projects/{project_id}/api_keys/{api_key_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        requestOptions.observeCall(clientOptions) { requestOptions ->
+            withRawResponse().delete(params, requestOptions).parse()
+        }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ApiKeyService.WithRawResponse {
@@ -76,9 +84,15 @@ class ApiKeyServiceImpl internal constructor(private val clientOptions: ClientOp
             )
 
         private val retrieveHandler: Handler<ProjectApiKey> =
-            jsonHandler<ProjectApiKey>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectApiKey::class.javaObjectType)
 
         override fun retrieve(
+            params: ApiKeyRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ProjectApiKey> =
+            requestOptions.observeCall(clientOptions) { retrieveRaw(params, it) }
+
+        private fun retrieveRaw(
             params: ApiKeyRetrieveParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ProjectApiKey> {
@@ -116,9 +130,15 @@ class ApiKeyServiceImpl internal constructor(private val clientOptions: ClientOp
         }
 
         private val updateHandler: Handler<ProjectApiKey> =
-            jsonHandler<ProjectApiKey>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ProjectApiKey::class.javaObjectType)
 
         override fun update(
+            params: ApiKeyUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ProjectApiKey> =
+            requestOptions.observeCall(clientOptions) { updateRaw(params, it) }
+
+        private fun updateRaw(
             params: ApiKeyUpdateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ProjectApiKey> {
@@ -157,9 +177,15 @@ class ApiKeyServiceImpl internal constructor(private val clientOptions: ClientOp
         }
 
         private val listHandler: Handler<ApiKeyListPageResponse> =
-            jsonHandler<ApiKeyListPageResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ApiKeyListPageResponse::class.javaObjectType)
 
         override fun list(
+            params: ApiKeyListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ApiKeyListPage> =
+            requestOptions.observeCall(clientOptions) { listRaw(params, it) }
+
+        private fun listRaw(
             params: ApiKeyListParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ApiKeyListPage> {
@@ -198,9 +224,15 @@ class ApiKeyServiceImpl internal constructor(private val clientOptions: ClientOp
         }
 
         private val deleteHandler: Handler<ApiKeyDeleteResponse> =
-            jsonHandler<ApiKeyDeleteResponse>(clientOptions.jsonMapper)
+            jsonHandler(clientOptions.jsonMapper, ApiKeyDeleteResponse::class.javaObjectType)
 
         override fun delete(
+            params: ApiKeyDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ApiKeyDeleteResponse> =
+            requestOptions.observeCall(clientOptions) { deleteRaw(params, it) }
+
+        private fun deleteRaw(
             params: ApiKeyDeleteParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<ApiKeyDeleteResponse> {

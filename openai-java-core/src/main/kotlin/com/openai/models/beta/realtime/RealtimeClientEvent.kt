@@ -17,6 +17,7 @@ import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
+import com.openai.core.collectAllProperties
 import com.openai.core.getOrThrow
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
@@ -508,24 +509,54 @@ private constructor(
             responseCancel == other.responseCancel &&
             responseCreate == other.responseCreate &&
             sessionUpdate == other.sessionUpdate &&
-            transcriptionSessionUpdate == other.transcriptionSessionUpdate
+            transcriptionSessionUpdate == other.transcriptionSessionUpdate &&
+            (conversationItemCreate != null ||
+                conversationItemDelete != null ||
+                conversationItemRetrieve != null ||
+                conversationItemTruncate != null ||
+                inputAudioBufferAppend != null ||
+                inputAudioBufferClear != null ||
+                outputAudioBufferClear != null ||
+                inputAudioBufferCommit != null ||
+                responseCancel != null ||
+                responseCreate != null ||
+                sessionUpdate != null ||
+                transcriptionSessionUpdate != null ||
+                _json == other._json)
     }
 
     override fun hashCode(): Int =
-        Objects.hash(
-            conversationItemCreate,
-            conversationItemDelete,
-            conversationItemRetrieve,
-            conversationItemTruncate,
-            inputAudioBufferAppend,
-            inputAudioBufferClear,
-            outputAudioBufferClear,
-            inputAudioBufferCommit,
-            responseCancel,
-            responseCreate,
-            sessionUpdate,
-            transcriptionSessionUpdate,
-        )
+        if (
+            conversationItemCreate != null ||
+                conversationItemDelete != null ||
+                conversationItemRetrieve != null ||
+                conversationItemTruncate != null ||
+                inputAudioBufferAppend != null ||
+                inputAudioBufferClear != null ||
+                outputAudioBufferClear != null ||
+                inputAudioBufferCommit != null ||
+                responseCancel != null ||
+                responseCreate != null ||
+                sessionUpdate != null ||
+                transcriptionSessionUpdate != null
+        ) {
+            Objects.hash(
+                conversationItemCreate,
+                conversationItemDelete,
+                conversationItemRetrieve,
+                conversationItemTruncate,
+                inputAudioBufferAppend,
+                inputAudioBufferClear,
+                outputAudioBufferClear,
+                inputAudioBufferCommit,
+                responseCancel,
+                responseCreate,
+                sessionUpdate,
+                transcriptionSessionUpdate,
+            )
+        } else {
+            Objects.hash(_json)
+        }
 
     override fun toString(): String =
         when {
@@ -1005,9 +1036,13 @@ private constructor(
             additionalProperties.put(key, value)
         }
 
+        /** Returns an immutable snapshot of all present JSON properties by wire name. */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "type" to _type(), "event_id" to _eventId())
+
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
+        private fun additionalPropertiesForSerialization(): Map<String, JsonValue> =
             Collections.unmodifiableMap(additionalProperties)
 
         fun toBuilder() = Builder().from(this)

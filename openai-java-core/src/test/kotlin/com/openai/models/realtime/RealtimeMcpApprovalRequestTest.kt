@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class RealtimeMcpApprovalRequestTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val realtimeMcpApprovalRequest =
             RealtimeMcpApprovalRequest.builder()
                 .id("id")
@@ -19,22 +19,12 @@ internal class RealtimeMcpApprovalRequestTest {
                 .serverLabel("server_label")
                 .build()
 
-        assertThat(realtimeMcpApprovalRequest.id()).isEqualTo("id")
-        assertThat(realtimeMcpApprovalRequest.arguments()).isEqualTo("arguments")
-        assertThat(realtimeMcpApprovalRequest.name()).isEqualTo("name")
-        assertThat(realtimeMcpApprovalRequest.serverLabel()).isEqualTo("server_label")
-    }
+        assertThat(realtimeMcpApprovalRequest.id()).contains("id")
+        assertThat(realtimeMcpApprovalRequest.arguments()).contains("arguments")
+        assertThat(realtimeMcpApprovalRequest.name()).contains("name")
+        assertThat(realtimeMcpApprovalRequest.serverLabel()).contains("server_label")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val realtimeMcpApprovalRequest =
-            RealtimeMcpApprovalRequest.builder()
-                .id("id")
-                .arguments("arguments")
-                .name("name")
-                .serverLabel("server_label")
-                .build()
 
         val roundtrippedRealtimeMcpApprovalRequest =
             jsonMapper.readValue(

@@ -16,12 +16,13 @@ public final class ResponsesStreamingAsyncExample {
 
         ResponseCreateParams createParams = ResponseCreateParams.builder()
                 .input("Tell me a story about building the best SDK!")
-                .model(ChatModel.GPT_4O)
+                .model(ChatModel.GPT_6_2_SOL)
                 .build();
 
         client.responses()
                 .createStreaming(createParams)
-                .subscribe(event -> event.outputTextDelta().ifPresent(textEvent -> System.out.print(textEvent.delta())))
+                .subscribe(event ->
+                        event.outputTextDelta().ifPresent(textEvent -> System.out.print(textEvent.deltaOrThrow())))
                 .onCompleteFuture()
                 .join();
     }

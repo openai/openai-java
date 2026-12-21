@@ -10,52 +10,44 @@ import org.junit.jupiter.api.Test
 internal class MultiGraderTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val multiGrader =
             MultiGrader.builder()
                 .calculateOutput("calculate_output")
                 .graders(
-                    StringCheckGrader.builder()
-                        .input("input")
-                        .name("name")
-                        .operation(StringCheckGrader.Operation.EQ)
-                        .reference("reference")
-                        .build()
+                    mapOf(
+                        "score" to
+                            MultiGrader.Graders.ofStringCheckGrader(
+                                StringCheckGrader.builder()
+                                    .input("input")
+                                    .name("name")
+                                    .operation(StringCheckGrader.Operation.EQ)
+                                    .reference("reference")
+                                    .build()
+                            )
+                    )
                 )
                 .name("name")
                 .build()
 
-        assertThat(multiGrader.calculateOutput()).isEqualTo("calculate_output")
+        assertThat(multiGrader.calculateOutput()).contains("calculate_output")
         assertThat(multiGrader.graders())
-            .isEqualTo(
-                MultiGrader.Graders.ofStringCheckGrader(
-                    StringCheckGrader.builder()
-                        .input("input")
-                        .name("name")
-                        .operation(StringCheckGrader.Operation.EQ)
-                        .reference("reference")
-                        .build()
+            .contains(
+                mapOf(
+                    "score" to
+                        MultiGrader.Graders.ofStringCheckGrader(
+                            StringCheckGrader.builder()
+                                .input("input")
+                                .name("name")
+                                .operation(StringCheckGrader.Operation.EQ)
+                                .reference("reference")
+                                .build()
+                        )
                 )
             )
-        assertThat(multiGrader.name()).isEqualTo("name")
-    }
+        assertThat(multiGrader.name()).contains("name")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val multiGrader =
-            MultiGrader.builder()
-                .calculateOutput("calculate_output")
-                .graders(
-                    StringCheckGrader.builder()
-                        .input("input")
-                        .name("name")
-                        .operation(StringCheckGrader.Operation.EQ)
-                        .reference("reference")
-                        .build()
-                )
-                .name("name")
-                .build()
 
         val roundtrippedMultiGrader =
             jsonMapper.readValue(

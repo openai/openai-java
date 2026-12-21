@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ChatKitWidgetItemTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val chatkitWidgetItem =
             ChatKitWidgetItem.builder()
                 .id("id")
@@ -19,22 +19,12 @@ internal class ChatKitWidgetItemTest {
                 .widget("widget")
                 .build()
 
-        assertThat(chatkitWidgetItem.id()).isEqualTo("id")
-        assertThat(chatkitWidgetItem.createdAt()).isEqualTo(0L)
-        assertThat(chatkitWidgetItem.threadId()).isEqualTo("thread_id")
-        assertThat(chatkitWidgetItem.widget()).isEqualTo("widget")
-    }
+        assertThat(chatkitWidgetItem.id()).contains("id")
+        assertThat(chatkitWidgetItem.createdAt()).contains(0L)
+        assertThat(chatkitWidgetItem.threadId()).contains("thread_id")
+        assertThat(chatkitWidgetItem.widget()).contains("widget")
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val chatkitWidgetItem =
-            ChatKitWidgetItem.builder()
-                .id("id")
-                .createdAt(0L)
-                .threadId("thread_id")
-                .widget("widget")
-                .build()
 
         val roundtrippedChatKitWidgetItem =
             jsonMapper.readValue(

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ResponseWebSearchCallCompletedEventTest {
 
     @Test
-    fun create() {
+    fun createAndRoundtrip() {
         val responseWebSearchCallCompletedEvent =
             ResponseWebSearchCallCompletedEvent.builder()
                 .itemId("item_id")
@@ -18,20 +18,11 @@ internal class ResponseWebSearchCallCompletedEventTest {
                 .sequenceNumber(0L)
                 .build()
 
-        assertThat(responseWebSearchCallCompletedEvent.itemId()).isEqualTo("item_id")
-        assertThat(responseWebSearchCallCompletedEvent.outputIndex()).isEqualTo(0L)
-        assertThat(responseWebSearchCallCompletedEvent.sequenceNumber()).isEqualTo(0L)
-    }
+        assertThat(responseWebSearchCallCompletedEvent.itemId()).contains("item_id")
+        assertThat(responseWebSearchCallCompletedEvent.outputIndex()).contains(0L)
+        assertThat(responseWebSearchCallCompletedEvent.sequenceNumber()).contains(0L)
 
-    @Test
-    fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val responseWebSearchCallCompletedEvent =
-            ResponseWebSearchCallCompletedEvent.builder()
-                .itemId("item_id")
-                .outputIndex(0L)
-                .sequenceNumber(0L)
-                .build()
 
         val roundtrippedResponseWebSearchCallCompletedEvent =
             jsonMapper.readValue(

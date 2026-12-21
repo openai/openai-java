@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializerProvider
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.openai.core.BaseDeserializer
 import com.openai.core.BaseSerializer
 import com.openai.core.JsonValue
@@ -149,27 +148,12 @@ private constructor(
             return@apply
         }
 
-        accept(
-            object : Visitor<Unit> {
-                override fun visitTranscriptTextSegment(
-                    transcriptTextSegment: TranscriptionTextSegmentEvent
-                ) {
-                    transcriptTextSegment.validate()
-                }
-
-                override fun visitTranscriptTextDelta(
-                    transcriptTextDelta: TranscriptionTextDeltaEvent
-                ) {
-                    transcriptTextDelta.validate()
-                }
-
-                override fun visitTranscriptTextDone(
-                    transcriptTextDone: TranscriptionTextDoneEvent
-                ) {
-                    transcriptTextDone.validate()
-                }
-            }
-        )
+        when {
+            transcriptTextSegment != null -> transcriptTextSegment.validate()
+            transcriptTextDelta != null -> transcriptTextDelta.validate()
+            transcriptTextDone != null -> transcriptTextDone.validate()
+            else -> throw OpenAIInvalidDataException("Unknown TranscriptionStreamEvent")
+        }
         validated = true
     }
 
@@ -188,23 +172,12 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        accept(
-            object : Visitor<Int> {
-                override fun visitTranscriptTextSegment(
-                    transcriptTextSegment: TranscriptionTextSegmentEvent
-                ) = transcriptTextSegment.validity()
-
-                override fun visitTranscriptTextDelta(
-                    transcriptTextDelta: TranscriptionTextDeltaEvent
-                ) = transcriptTextDelta.validity()
-
-                override fun visitTranscriptTextDone(
-                    transcriptTextDone: TranscriptionTextDoneEvent
-                ) = transcriptTextDone.validity()
-
-                override fun unknown(json: JsonValue?) = 0
-            }
-        )
+        when {
+            transcriptTextSegment != null -> transcriptTextSegment.validity()
+            transcriptTextDelta != null -> transcriptTextDelta.validity()
+            transcriptTextDone != null -> transcriptTextDone.validity()
+            else -> 0
+        }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -214,11 +187,21 @@ private constructor(
         return other is TranscriptionStreamEvent &&
             transcriptTextSegment == other.transcriptTextSegment &&
             transcriptTextDelta == other.transcriptTextDelta &&
-            transcriptTextDone == other.transcriptTextDone
+            transcriptTextDone == other.transcriptTextDone &&
+            (transcriptTextSegment != null ||
+                transcriptTextDelta != null ||
+                transcriptTextDone != null ||
+                _json == other._json)
     }
 
     override fun hashCode(): Int =
-        Objects.hash(transcriptTextSegment, transcriptTextDelta, transcriptTextDone)
+        if (
+            transcriptTextSegment == null &&
+                transcriptTextDelta == null &&
+                transcriptTextDone == null
+        )
+            Objects.hash(_json)
+        else Objects.hash(transcriptTextSegment, transcriptTextDelta, transcriptTextDone)
 
     override fun toString(): String =
         when {
@@ -306,8 +289,7 @@ private constructor(
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
          *
-         * Recognized variants also reach this method when their visit method is not overridden.
-         * This allows existing visitors to handle variants added by newer SDK versions.
+         * Unhandled known JSON variants reach this method as JSON values.
          *
          * @throws OpenAIInvalidDataException in the default implementation.
          */
@@ -325,19 +307,19 @@ private constructor(
 
             when (type) {
                 "transcript.text.segment" -> {
-                    return tryDeserialize(node, jacksonTypeRef<TranscriptionTextSegmentEvent>())
+                    return tryDeserialize(node, TranscriptionTextSegmentEvent::class.javaObjectType)
                         ?.let { TranscriptionStreamEvent(transcriptTextSegment = it, _json = json) }
                         ?: TranscriptionStreamEvent(_json = json)
                 }
                 "transcript.text.delta" -> {
-                    return tryDeserialize(node, jacksonTypeRef<TranscriptionTextDeltaEvent>())
+                    return tryDeserialize(node, TranscriptionTextDeltaEvent::class.javaObjectType)
                         ?.let { TranscriptionStreamEvent(transcriptTextDelta = it, _json = json) }
                         ?: TranscriptionStreamEvent(_json = json)
                 }
                 "transcript.text.done" -> {
-                    return tryDeserialize(node, jacksonTypeRef<TranscriptionTextDoneEvent>())?.let {
-                        TranscriptionStreamEvent(transcriptTextDone = it, _json = json)
-                    } ?: TranscriptionStreamEvent(_json = json)
+                    return tryDeserialize(node, TranscriptionTextDoneEvent::class.javaObjectType)
+                        ?.let { TranscriptionStreamEvent(transcriptTextDone = it, _json = json) }
+                        ?: TranscriptionStreamEvent(_json = json)
                 }
             }
 
