@@ -16,6 +16,7 @@ internal class ImageEditParamsTest {
             .prompt("A cute baby sea otter wearing a beret")
             .background(ImageEditParams.Background.TRANSPARENT)
             .complexity(ImageEditParams.Complexity.LOW)
+            .encryptedEditState("encrypted_edit_state")
             .frameCount(2L)
             .frameDurationMs(20L)
             .inputFidelity(ImageEditParams.InputFidelity.HIGH)
@@ -53,6 +54,7 @@ internal class ImageEditParamsTest {
                 .prompt("A cute baby sea otter wearing a beret")
                 .background(ImageEditParams.Background.TRANSPARENT)
                 .complexity(ImageEditParams.Complexity.LOW)
+                .encryptedEditState("encrypted_edit_state")
                 .frameCount(2L)
                 .frameDurationMs(20L)
                 .inputFidelity(ImageEditParams.InputFidelity.HIGH)
@@ -105,6 +107,7 @@ internal class ImageEditParamsTest {
                         "prompt" to MultipartField.of("A cute baby sea otter wearing a beret"),
                         "background" to MultipartField.of(ImageEditParams.Background.TRANSPARENT),
                         "complexity" to MultipartField.of(ImageEditParams.Complexity.LOW),
+                        "encrypted_edit_state" to MultipartField.of("encrypted_edit_state"),
                         "frame_count" to MultipartField.of(2L),
                         "frame_duration_ms" to MultipartField.of(20L),
                         "input_fidelity" to MultipartField.of(ImageEditParams.InputFidelity.HIGH),

@@ -14,11 +14,13 @@ internal class ImageTest {
         val image =
             Image.builder()
                 .b64Json("b64_json")
+                .encryptedEditState("encrypted_edit_state")
                 .revisedPrompt("revised_prompt")
                 .url("https://example.com")
                 .build()
 
         assertThat(image.b64Json()).contains("b64_json")
+        assertThat(image.encryptedEditState()).contains("encrypted_edit_state")
         assertThat(image.revisedPrompt()).contains("revised_prompt")
         assertThat(image.url()).contains("https://example.com")
 

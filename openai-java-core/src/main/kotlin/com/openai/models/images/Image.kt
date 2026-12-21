@@ -21,6 +21,7 @@ class Image
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val b64Json: JsonField<String>,
+    private val encryptedEditState: JsonField<String>,
     private val revisedPrompt: JsonField<String>,
     private val url: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -29,11 +30,14 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("b64_json") @ExcludeMissing b64Json: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("encrypted_edit_state")
+        @ExcludeMissing
+        encryptedEditState: JsonField<String> = JsonMissing.of(),
         @JsonProperty("revised_prompt")
         @ExcludeMissing
         revisedPrompt: JsonField<String> = JsonMissing.of(),
         @JsonProperty("url") @ExcludeMissing url: JsonField<String> = JsonMissing.of(),
-    ) : this(b64Json, revisedPrompt, url, mutableMapOf())
+    ) : this(b64Json, encryptedEditState, revisedPrompt, url, mutableMapOf())
 
     /**
      * The base64-encoded JSON of the generated image. Returned by default for GPT image models, or
@@ -48,6 +52,21 @@ private constructor(
      * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
     fun b64JsonOrThrow(): String = b64Json.getRequired("b64_json")
+
+    /**
+     * Eligible generations and edits can return encrypted edit state. To continue editing, send the
+     * image and its edit state unchanged to `POST /v1/images/edits`. Returns empty if the JSON
+     * property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun encryptedEditState(): java.util.Optional<String> =
+        encryptedEditState.getOptional("encrypted_edit_state")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun encryptedEditStateOrThrow(): String = encryptedEditState.getRequired("encrypted_edit_state")
 
     /**
      * The revised prompt used to generate the image, for models that support prompt revision. Not
@@ -84,6 +103,16 @@ private constructor(
     @JsonProperty("b64_json") @ExcludeMissing fun _b64Json(): JsonField<String> = b64Json
 
     /**
+     * Returns the raw JSON value of [encryptedEditState].
+     *
+     * Unlike [encryptedEditState], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("encrypted_edit_state")
+    @ExcludeMissing
+    fun _encryptedEditState(): JsonField<String> = encryptedEditState
+
+    /**
      * Returns the raw JSON value of [revisedPrompt].
      *
      * Unlike [revisedPrompt], this method doesn't throw if the JSON field has an unexpected type.
@@ -116,6 +145,7 @@ private constructor(
         collectAllProperties(
             additionalProperties,
             "b64_json" to this.b64Json,
+            "encrypted_edit_state" to this.encryptedEditState,
             "revised_prompt" to this.revisedPrompt,
             "url" to this.url,
         )
@@ -140,6 +170,7 @@ private constructor(
     class Builder internal constructor() {
 
         private var b64Json: JsonField<String> = JsonMissing.of()
+        private var encryptedEditState: JsonField<String> = JsonMissing.of()
         private var revisedPrompt: JsonField<String> = JsonMissing.of()
         private var url: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -147,6 +178,7 @@ private constructor(
         @JvmSynthetic
         internal fun from(image: Image) = apply {
             b64Json = image.b64Json
+            encryptedEditState = image.encryptedEditState
             revisedPrompt = image.revisedPrompt
             url = image.url
             additionalProperties = image.additionalProperties.toMutableMap()
@@ -165,6 +197,24 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun b64Json(b64Json: JsonField<String>) = apply { this.b64Json = b64Json }
+
+        /**
+         * Eligible generations and edits can return encrypted edit state. To continue editing, send
+         * the image and its edit state unchanged to `POST /v1/images/edits`.
+         */
+        fun encryptedEditState(encryptedEditState: String) =
+            encryptedEditState(JsonField.of(encryptedEditState))
+
+        /**
+         * Sets [Builder.encryptedEditState] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.encryptedEditState] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun encryptedEditState(encryptedEditState: JsonField<String>) = apply {
+            this.encryptedEditState = encryptedEditState
+        }
 
         /**
          * The revised prompt used to generate the image, for models that support prompt revision.
@@ -221,7 +271,14 @@ private constructor(
          *
          * Further updates to this [Builder] will not mutate the returned instance.
          */
-        fun build(): Image = Image(b64Json, revisedPrompt, url, additionalProperties.toMutableMap())
+        fun build(): Image =
+            Image(
+                b64Json,
+                encryptedEditState,
+                revisedPrompt,
+                url,
+                additionalProperties.toMutableMap(),
+            )
     }
 
     private var validated: Boolean = false
@@ -240,6 +297,7 @@ private constructor(
         }
 
         b64Json()
+        encryptedEditState()
         revisedPrompt()
         url()
         validated = true
@@ -261,6 +319,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (b64Json.asKnown().isPresent) 1 else 0) +
+            (if (encryptedEditState.asKnown().isPresent) 1 else 0) +
             (if (revisedPrompt.asKnown().isPresent) 1 else 0) +
             (if (url.asKnown().isPresent) 1 else 0)
 
@@ -271,17 +330,18 @@ private constructor(
 
         return other is Image &&
             b64Json == other.b64Json &&
+            encryptedEditState == other.encryptedEditState &&
             revisedPrompt == other.revisedPrompt &&
             url == other.url &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(b64Json, revisedPrompt, url, additionalProperties)
+        Objects.hash(b64Json, encryptedEditState, revisedPrompt, url, additionalProperties)
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "Image{b64Json=$b64Json, revisedPrompt=$revisedPrompt, url=$url, additionalProperties=$additionalProperties}"
+        "Image{b64Json=$b64Json, encryptedEditState=$encryptedEditState, revisedPrompt=$revisedPrompt, url=$url, additionalProperties=$additionalProperties}"
 }

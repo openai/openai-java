@@ -19,6 +19,7 @@ internal class ImagesResponseTest {
                 .addData(
                     Image.builder()
                         .b64Json("b64_json")
+                        .encryptedEditState("encrypted_edit_state")
                         .revisedPrompt("revised_prompt")
                         .url("https://example.com")
                         .build()
@@ -64,6 +65,7 @@ internal class ImagesResponseTest {
             .containsExactly(
                 Image.builder()
                     .b64Json("b64_json")
+                    .encryptedEditState("encrypted_edit_state")
                     .revisedPrompt("revised_prompt")
                     .url("https://example.com")
                     .build()
