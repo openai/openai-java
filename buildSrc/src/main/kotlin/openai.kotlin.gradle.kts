@@ -1,6 +1,8 @@
 import com.openai.gradle.CoreCompilationDependencies
 import com.openai.gradle.CoreCompilationShards
 import com.openai.gradle.VersionSupportPolicy
+import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
@@ -27,6 +29,9 @@ extensions.configure<KotlinJvmProjectExtension> {
         languageVersion.set(JavaLanguageVersion.of(versionSupportPolicy.buildJdk))
     }
 
+    // Kotlin 2.5 no longer emits Kotlin 2.0 metadata. Keep the SDK compiler aligned with its runtime.
+    @OptIn(ExperimentalBuildToolsApi::class, ExperimentalKotlinGradlePluginApi::class)
+    compilerVersion.set(CoreCompilationDependencies.KOTLIN_RUNTIME_VERSION)
     coreLibrariesVersion = CoreCompilationDependencies.KOTLIN_RUNTIME_VERSION
 
     // Preserve pre-upgrade metadata filenames and JVM names of internal declarations.

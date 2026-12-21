@@ -37,7 +37,7 @@ private constructor(
     private val _json: JsonValue? = null,
 ) {
 
-    /** References a skill uploaded through the Skills API. */
+    /** References a skill by ID. */
     fun skillReference(): Optional<SkillReference> = Optional.ofNullable(skillReference)
 
     /** Supplies a skill ZIP directly in the session request. */
@@ -47,7 +47,7 @@ private constructor(
 
     fun isInline(): Boolean = inline != null
 
-    /** References a skill uploaded through the Skills API. */
+    /** References a skill by ID. */
     fun asSkillReference(): SkillReference = skillReference.getOrThrow("skillReference")
 
     /** Supplies a skill ZIP directly in the session request. */
@@ -160,7 +160,7 @@ private constructor(
 
     companion object {
 
-        /** References a skill uploaded through the Skills API. */
+        /** References a skill by ID. */
         @JvmStatic
         fun ofSkillReference(skillReference: SkillReference) =
             HostedSkillParam(skillReference = skillReference)
@@ -175,7 +175,7 @@ private constructor(
      */
     interface Visitor<out T> {
 
-        /** References a skill uploaded through the Skills API. */
+        /** References a skill by ID. */
         fun visitSkillReference(skillReference: SkillReference): T =
             unknown(JsonValue.from(skillReference))
 
@@ -238,7 +238,7 @@ private constructor(
         }
     }
 
-    /** References a skill uploaded through the Skills API. */
+    /** References a skill by ID. */
     class SkillReference
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -256,8 +256,9 @@ private constructor(
         ) : this(skillId, type, version, mutableMapOf())
 
         /**
-         * The ID of the skill created through `/v1/skills`. The schema requires this property.
-         * Returns empty if the JSON property is missing or null.
+         * A project skill ID from `/v1/skills`. Beta agent environments also accept OpenAI skills
+         * by ID, such as `openai/diagnose-ci-jobs`. The schema requires this property. Returns
+         * empty if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -381,7 +382,10 @@ private constructor(
                 additionalProperties = skillReference.additionalProperties.toMutableMap()
             }
 
-            /** The ID of the skill created through `/v1/skills`. */
+            /**
+             * A project skill ID from `/v1/skills`. Beta agent environments also accept OpenAI
+             * skills by ID, such as `openai/diagnose-ci-jobs`.
+             */
             fun skillId(skillId: String) = skillId(JsonField.of(skillId))
 
             /**

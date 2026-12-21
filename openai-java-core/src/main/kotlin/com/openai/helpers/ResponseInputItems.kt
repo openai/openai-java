@@ -15,7 +15,12 @@ import java.util.Optional
  * Known non-replayable states are omitted. Unknown item types fail explicitly so new API items
  * cannot silently disappear. This helper does not fetch history, validate a complete conversation,
  * or repair missing tool results. Collection methods omit unpaired hosted video calls and results.
- * Client calls and results can be supplied on separate turns.
+ * Client calls and results can be supplied on separate turns. Batch helpers reject unreplayable
+ * audio in tool results to avoid leaving the associated call without its result.
+ *
+ * For inline raw PCM in function and custom tool results, replay requires complete 16-bit mono
+ * samples spanning 12.5 milliseconds to 20 minutes, inclusive, at the declared sample rate. This
+ * helper cannot check the duration of a recording referenced by file ID.
  */
 object ResponseInputItems {
     /**
@@ -85,8 +90,8 @@ object ResponseInputItems {
         // Hosted calls can overlap. Match by kind and ID without moving intervening items.
         // Client calls and outputs can arrive on separate turns.
         val pending = mutableMapOf<String, PendingVideoCall>()
-        for (item in items) {
-            val value = normalize(item) ?: continue
+        for ((index, item) in items.withIndex()) {
+            val value = normalize(item, index) ?: continue
             if (value.path("execution").asText() == "server") {
                 val type = value.path("type").asText()
                 val callId = value.path("call_id").asText()
@@ -136,7 +141,11 @@ object ResponseInputItems {
     private val videoFrame = videoHeader("image/(?:jpeg|png)")
 
     // Validate and measure even line-wrapped payloads without copying or decoding the media.
-    private fun inlineMediaBytes(data: String, header: Regex): Int? {
+    private fun inlineMediaBytes(
+        data: String,
+        header: Regex,
+        allowWhitespace: Boolean = true,
+    ): Int? {
         val comma = header.matchAt(data, 0)?.range?.last ?: return null
         var length = 0
         var padding = 0
@@ -148,7 +157,7 @@ object ResponseInputItems {
                 '+',
                 '/' -> if (padding != 0) return null
                 '=' -> if (++padding > 2) return null
-                else -> if (c.isWhitespace()) continue else return null
+                else -> if (allowWhitespace && c.isWhitespace()) continue else return null
             }
             length++
         }
@@ -237,7 +246,63 @@ object ResponseInputItems {
         return true
     }
 
-    private fun normalize(item: Any): ObjectNode? {
+    private val toolAudioHeader = Regex("""data:(audio/[a-z0-9-]+);base64,""")
+    private val containers =
+        setOf("audio/wav", "audio/mpeg", "audio/mp4", "audio/webm", "audio/ogg")
+
+    // Locally managed history can contain malformed parts. Check the source before replay.
+    private fun replayableToolAudio(part: JsonNode): Boolean {
+        if (part.has("file_id") == part.has("audio_url")) return false
+        val cache = part.get("prompt_cache_breakpoint")
+        if (
+            cache != null &&
+                !cache.isNull &&
+                (cache.path("mode").textValue() != "explicit" ||
+                    cache.size() != (if (cache.has("ttl")) 2 else 1) ||
+                    cache.has("ttl") && cache.path("ttl").textValue() !in setOf("30m", "12h"))
+        )
+            return false
+        val format = part.get("format")
+        var bytes: Int? = null
+        if (part.has("file_id")) {
+            if (part.path("file_id").textValue().isNullOrBlank()) return false
+        } else {
+            val data = part.path("audio_url").textValue() ?: return false
+            if (data.length > 50 * 1024 * 1024) return false
+            val source = toolAudioHeader.matchAt(data, 0)?.groupValues?.get(1) ?: return false
+            // Tool audio does not use the relaxed video base64 grammar.
+            bytes = inlineMediaBytes(data, toolAudioHeader, allowWhitespace = false) ?: return false
+            val mime =
+                when (source) {
+                    "audio/wave",
+                    "audio/x-wav" -> "audio/wav"
+                    "audio/mp3" -> "audio/mpeg"
+                    "audio/m4a",
+                    "audio/x-m4a" -> "audio/mp4"
+                    else -> source
+                }
+            if (format == null) return mime in containers
+            if (format.path("type").textValue() != mime) return false
+        }
+        if (format == null) return true
+        val kind = format.path("type").textValue() ?: return false
+        if (kind != "audio/pcm") return kind in containers && format.size() == 1
+        val rate = format.path("sample_rate")
+        if (
+            format.size() != 2 ||
+                !rate.isIntegralNumber ||
+                !rate.canConvertToInt() ||
+                rate.intValue() !in 8000..48000
+        )
+            return false
+        if (bytes == null) return true
+        val samples = bytes / 2
+        return bytes % 2 == 0 &&
+            samples * 80L >= rate.intValue() &&
+            samples <= rate.intValue() * 1200L
+    }
+
+    private fun normalize(item: Any, index: Int? = null): ObjectNode? {
         // Deep-copy even raw JsonValue-backed union variants before removing fields.
         val tree = jsonMapper().valueToTree<JsonNode>(item)
         require(tree is ObjectNode) { "Expected a Responses history item object" }
@@ -262,6 +327,22 @@ object ResponseInputItems {
         }
         require(type.isTextual && type.asText() in supportedTypes) {
             "Unsupported Responses history item type; update the SDK or convert it explicitly"
+        }
+        if (type.asText() == "function_call_output" || type.asText() == "custom_tool_call_output") {
+            val parts = value.path("output")
+            if (parts.isArray) {
+                val invalid =
+                    parts.indexOfFirst {
+                        it.path("type").textValue() == "input_audio" && !replayableToolAudio(it)
+                    }
+                if (invalid >= 0) {
+                    require(index == null) {
+                        "Cannot replay items[$index].output[$invalid] without a valid audio source. " +
+                            "Supply the original recording or continue from the stored response."
+                    }
+                    return null
+                }
+            }
         }
         if (type.asText().startsWith("video_") && !hasTextLength(value.path("call_id"), 64))
             return null
@@ -329,7 +410,7 @@ object ResponseInputItems {
             "additional_tools" -> if (value.path("role").asText() != "developer") return null
             "computer_call_output" -> if (value.path("status").asText() == "failed") return null
             "custom_tool_call_output" -> {
-                if (value.has("status") && value.path("status").asText() != "completed") {
+                if (value.hasNonNull("status") && value.path("status").asText() != "completed") {
                     return null
                 }
                 value.remove("status")

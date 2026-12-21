@@ -1158,6 +1158,32 @@ internal class ResponseItemTest {
                         .format(ResponseFormatText.builder().build())
                         .build()
                 )
+                .tools(
+                    ReplaceToolUpdate.builder()
+                        .addReplace(
+                            ToolDefinitionEntry.builder()
+                                .definition(
+                                    ToolDefinition.Function.builder()
+                                        .name("name")
+                                        .addAllowedCaller(
+                                            ToolDefinition.Function.AllowedCaller.DIRECT
+                                        )
+                                        .async(true)
+                                        .deferLoading(true)
+                                        .description("description")
+                                        .outputSchema(
+                                            ToolDefinition.Function.OutputSchema.builder()
+                                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                                .build()
+                                        )
+                                        .parameters(JsonValue.from(mapOf<String, Any>()))
+                                        .strict(true)
+                                        .build()
+                                )
+                                .build()
+                        )
+                        .build()
+                )
                 .build()
 
         val responseItem = ResponseItem.ofConfigurationUpdate(configurationUpdate)
@@ -1234,6 +1260,35 @@ internal class ResponseItemTest {
                     .text(
                         ResponseConfigurationUpdateItem.Text.builder()
                             .format(ResponseFormatText.builder().build())
+                            .build()
+                    )
+                    .tools(
+                        ReplaceToolUpdate.builder()
+                            .addReplace(
+                                ToolDefinitionEntry.builder()
+                                    .definition(
+                                        ToolDefinition.Function.builder()
+                                            .name("name")
+                                            .addAllowedCaller(
+                                                ToolDefinition.Function.AllowedCaller.DIRECT
+                                            )
+                                            .async(true)
+                                            .deferLoading(true)
+                                            .description("description")
+                                            .outputSchema(
+                                                ToolDefinition.Function.OutputSchema.builder()
+                                                    .putAdditionalProperty(
+                                                        "foo",
+                                                        JsonValue.from("bar"),
+                                                    )
+                                                    .build()
+                                            )
+                                            .parameters(JsonValue.from(mapOf<String, Any>()))
+                                            .strict(true)
+                                            .build()
+                                    )
+                                    .build()
+                            )
                             .build()
                     )
                     .build()

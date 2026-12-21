@@ -45,6 +45,7 @@ private constructor(
     private val input: JsonField<List<InitialItem>>,
     private val instructions: JsonField<String>,
     private val safetyIdentifier: JsonField<String>,
+    private val speechEagerness: JsonField<SpeechEagerness>,
     private val store: JsonField<Boolean>,
     private val triggers: JsonField<List<DecisionTrigger>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -70,6 +71,9 @@ private constructor(
         @JsonProperty("safety_identifier")
         @ExcludeMissing
         safetyIdentifier: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("speech_eagerness")
+        @ExcludeMissing
+        speechEagerness: JsonField<SpeechEagerness> = JsonMissing.of(),
         @JsonProperty("store") @ExcludeMissing store: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("triggers")
         @ExcludeMissing
@@ -85,6 +89,7 @@ private constructor(
         input.map { it.toImmutable() },
         instructions,
         safetyIdentifier,
+        speechEagerness,
         store,
         triggers.map { it.toImmutable() },
         mutableMapOf(),
@@ -244,6 +249,20 @@ private constructor(
     fun safetyIdentifierOrThrow(): String = safetyIdentifier.getRequired("safety_identifier")
 
     /**
+     * The speech eagerness resolved at session startup. Older snapshots may omit this field.
+     * Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun speechEagerness(): java.util.Optional<SpeechEagerness> =
+        speechEagerness.getOptional("speech_eagerness")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun speechEagernessOrThrow(): SpeechEagerness = speechEagerness.getRequired("speech_eagerness")
+
+    /**
      * Whether to store the session for later forking and recording download. Defaults to false for
      * new sessions. Returns empty if the JSON property is missing or null.
      *
@@ -342,6 +361,15 @@ private constructor(
     fun _safetyIdentifier(): JsonField<String> = safetyIdentifier
 
     /**
+     * Returns the raw JSON value of [speechEagerness].
+     *
+     * Unlike [speechEagerness], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("speech_eagerness")
+    @ExcludeMissing
+    fun _speechEagerness(): JsonField<SpeechEagerness> = speechEagerness
+
+    /**
      * Returns the raw JSON value of [store].
      *
      * Unlike [store], this method doesn't throw if the JSON field has an unexpected type.
@@ -383,6 +411,7 @@ private constructor(
             "input" to this.input,
             "instructions" to this.instructions,
             "safety_identifier" to this.safetyIdentifier,
+            "speech_eagerness" to this.speechEagerness,
             "store" to this.store,
             "triggers" to this.triggers,
         )
@@ -425,6 +454,7 @@ private constructor(
         private var input: JsonField<MutableList<InitialItem>>? = null
         private var instructions: JsonField<String> = JsonMissing.of()
         private var safetyIdentifier: JsonField<String> = JsonMissing.of()
+        private var speechEagerness: JsonField<SpeechEagerness> = JsonMissing.of()
         private var store: JsonField<Boolean> = JsonMissing.of()
         private var triggers: JsonField<MutableList<DecisionTrigger>>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -441,6 +471,7 @@ private constructor(
             input = sessionResource.input.map { it.toMutableList() }
             instructions = sessionResource.instructions
             safetyIdentifier = sessionResource.safetyIdentifier
+            speechEagerness = sessionResource.speechEagerness
             store = sessionResource.store
             triggers = sessionResource.triggers.map { it.toMutableList() }
             additionalProperties = sessionResource.additionalProperties.toMutableMap()
@@ -708,6 +739,23 @@ private constructor(
         }
 
         /**
+         * The speech eagerness resolved at session startup. Older snapshots may omit this field.
+         */
+        fun speechEagerness(speechEagerness: SpeechEagerness) =
+            speechEagerness(JsonField.of(speechEagerness))
+
+        /**
+         * Sets [Builder.speechEagerness] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.speechEagerness] with a well-typed [SpeechEagerness]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun speechEagerness(speechEagerness: JsonField<SpeechEagerness>) = apply {
+            this.speechEagerness = speechEagerness
+        }
+
+        /**
          * Whether to store the session for later forking and recording download. Defaults to false
          * for new sessions.
          */
@@ -796,6 +844,7 @@ private constructor(
                 (input ?: JsonMissing.of()).map { it.toImmutable() },
                 instructions,
                 safetyIdentifier,
+                speechEagerness,
                 store,
                 (triggers ?: JsonMissing.of()).map { it.toImmutable() },
                 additionalProperties.toMutableMap(),
@@ -827,6 +876,7 @@ private constructor(
         input().ifPresent { it.forEach { it.validate() } }
         instructions()
         safetyIdentifier()
+        speechEagerness().ifPresent { it.validate() }
         store()
         triggers().ifPresent { it.forEach { it.validate() } }
         validated = true
@@ -857,6 +907,7 @@ private constructor(
             (input.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
             (if (instructions.asKnown().isPresent) 1 else 0) +
             (if (safetyIdentifier.asKnown().isPresent) 1 else 0) +
+            (speechEagerness.asKnown().getOrNull()?.validity() ?: 0) +
             (if (store.asKnown().isPresent) 1 else 0) +
             (triggers.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
 
@@ -2612,6 +2663,7 @@ private constructor(
             input == other.input &&
             instructions == other.instructions &&
             safetyIdentifier == other.safetyIdentifier &&
+            speechEagerness == other.speechEagerness &&
             store == other.store &&
             triggers == other.triggers &&
             additionalProperties == other.additionalProperties
@@ -2629,6 +2681,7 @@ private constructor(
             input,
             instructions,
             safetyIdentifier,
+            speechEagerness,
             store,
             triggers,
             additionalProperties,
@@ -2638,5 +2691,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "SessionResource{id=$id, expiresAt=$expiresAt, model=$model, status=$status, audio=$audio, client=$client, delegation=$delegation, input=$input, instructions=$instructions, safetyIdentifier=$safetyIdentifier, store=$store, triggers=$triggers, additionalProperties=$additionalProperties}"
+        "SessionResource{id=$id, expiresAt=$expiresAt, model=$model, status=$status, audio=$audio, client=$client, delegation=$delegation, input=$input, instructions=$instructions, safetyIdentifier=$safetyIdentifier, speechEagerness=$speechEagerness, store=$store, triggers=$triggers, additionalProperties=$additionalProperties}"
 }

@@ -730,12 +730,12 @@ private constructor(
         fun addInclude(include: ResponseIncludable) = apply { body.addInclude(include) }
 
         /**
-         * Text, image, file, audio, or video inputs used to generate a response. Audio parts are
-         * accepted only in a user message's content array. For each `input_audio` part, supply
-         * exactly one of `audio_url` (a base64 data URL) or `file_id` (an uploaded audio file).
-         * Remote audio URLs are not supported. For video, set the same `execution` on `video_read`
-         * and each new `input_video_reference`. Use `file_id` for server execution or `video_id`
-         * for client execution.
+         * Text, image, file, audio, or video inputs used to generate a response. You can include
+         * audio in user messages and in function and custom tool outputs. For each `input_audio`
+         * part, supply exactly one of `audio_url` (a base64 data URL) or `file_id` (an uploaded
+         * audio file). Remote audio URLs are not supported. For video, set the same `execution` on
+         * `video_read` and each new `input_video_reference`. Use `file_id` for server execution or
+         * `video_id` for client execution.
          */
         fun input(input: Input) = apply { body.input(input) }
 
@@ -2085,12 +2085,12 @@ private constructor(
         fun includeOrThrow(): List<ResponseIncludable> = include.getRequired("include")
 
         /**
-         * Text, image, file, audio, or video inputs used to generate a response. Audio parts are
-         * accepted only in a user message's content array. For each `input_audio` part, supply
-         * exactly one of `audio_url` (a base64 data URL) or `file_id` (an uploaded audio file).
-         * Remote audio URLs are not supported. For video, set the same `execution` on `video_read`
-         * and each new `input_video_reference`. Use `file_id` for server execution or `video_id`
-         * for client execution. Returns empty if the JSON property is missing or null.
+         * Text, image, file, audio, or video inputs used to generate a response. You can include
+         * audio in user messages and in function and custom tool outputs. For each `input_audio`
+         * part, supply exactly one of `audio_url` (a base64 data URL) or `file_id` (an uploaded
+         * audio file). Remote audio URLs are not supported. For video, set the same `execution` on
+         * `video_read` and each new `input_video_reference`. Use `file_id` for server execution or
+         * `video_id` for client execution. Returns empty if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -3234,12 +3234,12 @@ private constructor(
             }
 
             /**
-             * Text, image, file, audio, or video inputs used to generate a response. Audio parts
-             * are accepted only in a user message's content array. For each `input_audio` part,
-             * supply exactly one of `audio_url` (a base64 data URL) or `file_id` (an uploaded audio
-             * file). Remote audio URLs are not supported. For video, set the same `execution` on
-             * `video_read` and each new `input_video_reference`. Use `file_id` for server execution
-             * or `video_id` for client execution.
+             * Text, image, file, audio, or video inputs used to generate a response. You can
+             * include audio in user messages and in function and custom tool outputs. For each
+             * `input_audio` part, supply exactly one of `audio_url` (a base64 data URL) or
+             * `file_id` (an uploaded audio file). Remote audio URLs are not supported. For video,
+             * set the same `execution` on `video_read` and each new `input_video_reference`. Use
+             * `file_id` for server execution or `video_id` for client execution.
              */
             fun input(input: Input) = input(JsonField.of(input))
 
@@ -5977,11 +5977,11 @@ private constructor(
     }
 
     /**
-     * Text, image, file, audio, or video inputs used to generate a response. Audio parts are
-     * accepted only in a user message's content array. For each `input_audio` part, supply exactly
-     * one of `audio_url` (a base64 data URL) or `file_id` (an uploaded audio file). Remote audio
-     * URLs are not supported. For video, set the same `execution` on `video_read` and each new
-     * `input_video_reference`. Use `file_id` for server execution or `video_id` for client
+     * Text, image, file, audio, or video inputs used to generate a response. You can include audio
+     * in user messages and in function and custom tool outputs. For each `input_audio` part, supply
+     * exactly one of `audio_url` (a base64 data URL) or `file_id` (an uploaded audio file). Remote
+     * audio URLs are not supported. For video, set the same `execution` on `video_read` and each
+     * new `input_video_reference`. Use `file_id` for server execution or `video_id` for client
      * execution.
      */
     @JsonDeserialize(using = Input.Deserializer::class)
@@ -6005,8 +6005,8 @@ private constructor(
         fun response(): Optional<List<ResponseInputItem>> = Optional.ofNullable(response)
 
         /**
-         * An input item for response creation or compaction, including user media and replay of
-         * client or hosted video reads.
+         * An input item for response creation or compaction, including user media, tool audio, and
+         * replay of client or hosted video reads.
          */
         fun mediaInputItemList(): Optional<List<ResponseMediaInputItem>> =
             Optional.ofNullable(mediaInputItemList)
@@ -6028,8 +6028,8 @@ private constructor(
         fun asResponse(): List<ResponseInputItem> = response.getOrThrow("response")
 
         /**
-         * An input item for response creation or compaction, including user media and replay of
-         * client or hosted video reads.
+         * An input item for response creation or compaction, including user media, tool audio, and
+         * replay of client or hosted video reads.
          */
         fun asMediaInputItemList(): List<ResponseMediaInputItem> =
             mediaInputItemList.getOrThrow("mediaInputItemList")
@@ -6181,8 +6181,8 @@ private constructor(
                 Input(response = response.toImmutable())
 
             /**
-             * An input item for response creation or compaction, including user media and replay of
-             * client or hosted video reads.
+             * An input item for response creation or compaction, including user media, tool audio,
+             * and replay of client or hosted video reads.
              */
             @JvmStatic
             fun ofMediaInputItemList(mediaInputItemList: List<ResponseMediaInputItem>) =
@@ -6204,8 +6204,8 @@ private constructor(
                 unknown(JsonValue.from(response))
 
             /**
-             * An input item for response creation or compaction, including user media and replay of
-             * client or hosted video reads.
+             * An input item for response creation or compaction, including user media, tool audio,
+             * and replay of client or hosted video reads.
              */
             fun visitMediaInputItemList(mediaInputItemList: List<ResponseMediaInputItem>): T =
                 unknown(JsonValue.from(mediaInputItemList))

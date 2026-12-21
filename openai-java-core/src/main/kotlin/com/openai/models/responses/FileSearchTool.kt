@@ -398,7 +398,10 @@ private constructor(
         }
 
         typeOrThrow()
-        vectorStoreIdsOrThrow()
+        vectorStoreIdsOrThrow().forEach { item: String? ->
+            if (item == null)
+                throw OpenAIInvalidDataException("'vectorStoreIds' contains a null element")
+        }
         filters().ifPresent { it.validate() }
         maxNumResults()
         rankingOptions().ifPresent { it.validate() }
@@ -421,7 +424,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         type.let { if (it == JsonValue.from("file_search")) 1 else 0 } +
-            (vectorStoreIds.asKnown().getOrNull()?.size ?: 0) +
+            (vectorStoreIds.asKnown().getOrNull()?.count { item: String? -> item != null } ?: 0) +
             (filters.asKnown().getOrNull()?.validity() ?: 0) +
             (if (maxNumResults.asKnown().isPresent) 1 else 0) +
             (rankingOptions.asKnown().getOrNull()?.validity() ?: 0)
@@ -542,6 +545,14 @@ private constructor(
                 else -> 0
             }
 
+        // A Double-backed getter may round a stored integer ID. Compare the filter
+        // sent on replay, keeping equivalent numbers such as 1 and 1.0 equal.
+        private fun comparisonValue(json: JsonValue = _json ?: JsonValue.from(this)): Any =
+            json.asNumber().orElse(null)?.toString()?.toBigDecimalOrNull()?.stripTrailingZeros()
+                ?: json.asArray().orElse(null)?.map { comparisonValue(it) }
+                ?: json.asObject().orElse(null)?.mapValues { comparisonValue(it.value) }
+                ?: json
+
         override fun equals(other: Any?): Boolean {
             if (this === other) {
                 return true
@@ -550,12 +561,13 @@ private constructor(
             return other is Filters &&
                 comparisonFilter == other.comparisonFilter &&
                 compoundFilter == other.compoundFilter &&
+                comparisonValue() == other.comparisonValue() &&
                 (comparisonFilter != null || compoundFilter != null || _json == other._json)
         }
 
         override fun hashCode(): Int =
             if (comparisonFilter == null && compoundFilter == null) Objects.hash(_json)
-            else Objects.hash(comparisonFilter, compoundFilter)
+            else Objects.hash(comparisonValue(), comparisonFilter, compoundFilter)
 
         override fun toString(): String =
             when {
@@ -652,9 +664,9 @@ private constructor(
                 provider: SerializerProvider,
             ) {
                 when {
+                    value._json != null -> generator.writeObject(value._json)
                     value.comparisonFilter != null -> generator.writeObject(value.comparisonFilter)
                     value.compoundFilter != null -> generator.writeObject(value.compoundFilter)
-                    value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid Filters")
                 }
             }

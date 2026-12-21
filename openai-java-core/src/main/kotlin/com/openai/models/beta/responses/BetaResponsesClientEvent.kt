@@ -93,7 +93,7 @@ private constructor(
     /**
      * Injects input items into an active response over a WebSocket connection. The items are
      * validated and committed atomically. Currently, the server accepts client-owned tool outputs
-     * that resume a waiting agent.
+     * that resume a waiting agent. Function and custom tool outputs can include audio.
      */
     fun responseInject(): Optional<BetaResponseInjectEvent> = Optional.ofNullable(responseInject)
 
@@ -182,7 +182,7 @@ private constructor(
     /**
      * Injects input items into an active response over a WebSocket connection. The items are
      * validated and committed atomically. Currently, the server accepts client-owned tool outputs
-     * that resume a waiting agent.
+     * that resume a waiting agent. Function and custom tool outputs can include audio.
      */
     fun asResponseInject(): BetaResponseInjectEvent = responseInject.getOrThrow("responseInject")
 
@@ -418,7 +418,7 @@ private constructor(
         /**
          * Injects input items into an active response over a WebSocket connection. The items are
          * validated and committed atomically. Currently, the server accepts client-owned tool
-         * outputs that resume a waiting agent.
+         * outputs that resume a waiting agent. Function and custom tool outputs can include audio.
          */
         @JvmStatic
         fun ofResponseInject(responseInject: BetaResponseInjectEvent) =
@@ -513,7 +513,7 @@ private constructor(
         /**
          * Injects input items into an active response over a WebSocket connection. The items are
          * validated and committed atomically. Currently, the server accepts client-owned tool
-         * outputs that resume a waiting agent.
+         * outputs that resume a waiting agent. Function and custom tool outputs can include audio.
          */
         fun visitResponseInject(responseInject: BetaResponseInjectEvent): T =
             unknown(JsonValue.from(responseInject))

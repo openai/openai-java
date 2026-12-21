@@ -16,6 +16,7 @@ internal class ResponsesDelegationConfigTest {
         val responsesDelegationConfig =
             ResponsesDelegationConfig.builder()
                 .model("model")
+                .includeInputAudio(true)
                 .instructions("instructions")
                 .maxOutputTokens(16L)
                 .parallelToolCalls(true)
@@ -47,6 +48,7 @@ internal class ResponsesDelegationConfigTest {
                 .build()
 
         assertThat(responsesDelegationConfig.model()).contains("model")
+        assertThat(responsesDelegationConfig.includeInputAudio()).contains(true)
         assertThat(responsesDelegationConfig.instructions()).contains("instructions")
         assertThat(responsesDelegationConfig.maxOutputTokens()).contains(16L)
         assertThat(responsesDelegationConfig.parallelToolCalls()).contains(true)

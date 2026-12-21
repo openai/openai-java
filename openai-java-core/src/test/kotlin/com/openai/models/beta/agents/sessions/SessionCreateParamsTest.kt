@@ -5,6 +5,7 @@ package com.openai.models.beta.agents.sessions
 import com.openai.core.JsonValue
 import com.openai.models.beta.agents.AgentReasoningParam
 import com.openai.models.beta.agents.AgentSessionExpirationParam
+import com.openai.models.beta.agents.AgentSessionInputParam
 import com.openai.models.beta.agents.AgentTextParam
 import com.openai.models.beta.agents.AgentToolParam
 import com.openai.models.beta.agents.EnvironmentParam
@@ -18,7 +19,6 @@ internal class SessionCreateParamsTest {
     @Test
     fun create() {
         SessionCreateParams.builder()
-            .environmentNone()
             .accessPrograms(
                 SessionCreateParams.AccessPrograms.builder()
                     .cyber(SessionCreateParams.AccessPrograms.Cyber.STANDARD)
@@ -26,11 +26,19 @@ internal class SessionCreateParamsTest {
             )
             .agent(
                 SessionCreateParams.Agent.builder()
+                    .id("id")
                     .compaction(SessionCreateParams.Agent.Compaction.builder().async(true).build())
+                    .createdAt(0L)
+                    .defaultEnvironmentNone()
                     .experimental(
                         SessionCreateParams.Agent.Experimental.builder().timeAwareness(true).build()
                     )
                     .instructions("instructions")
+                    .metadata(
+                        SessionCreateParams.Agent.Metadata.builder()
+                            .putAdditionalProperty("foo", JsonValue.from("string"))
+                            .build()
+                    )
                     .model("model")
                     .multiAgent(
                         MultiAgentConfigParam.builder()
@@ -38,6 +46,8 @@ internal class SessionCreateParamsTest {
                             .maxConcurrentSubagents(1L)
                             .build()
                     )
+                    .name("name")
+                    .object_(SessionCreateParams.Agent.Object.AGENT)
                     .reasoning(
                         AgentReasoningParam.builder()
                             .effort(AgentReasoningParam.Effort.NONE)
@@ -64,11 +74,20 @@ internal class SessionCreateParamsTest {
                             .deferLoading(true)
                             .build()
                     )
+                    .updatedAt(0L)
                     .build()
             )
-            .agentId("agent_id")
+            .agentId("agent_123")
+            .environmentNone()
+            .addAgentSessionInputSetOutcomeEvent(
+                AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                    .input("string")
+                    .maxIterations(0L)
+                    .model("model")
+                    .build()
+            )
             .expiresAfter(AgentSessionExpirationParam.builder().minutes(1L).build())
-            .input("string")
+            .input("Hello")
             .metadata(
                 SessionCreateParams.Metadata.builder()
                     .putAdditionalProperty("foo", JsonValue.from("string"))
@@ -92,7 +111,6 @@ internal class SessionCreateParamsTest {
     fun body() {
         val params =
             SessionCreateParams.builder()
-                .environmentNone()
                 .accessPrograms(
                     SessionCreateParams.AccessPrograms.builder()
                         .cyber(SessionCreateParams.AccessPrograms.Cyber.STANDARD)
@@ -100,15 +118,23 @@ internal class SessionCreateParamsTest {
                 )
                 .agent(
                     SessionCreateParams.Agent.builder()
+                        .id("id")
                         .compaction(
                             SessionCreateParams.Agent.Compaction.builder().async(true).build()
                         )
+                        .createdAt(0L)
+                        .defaultEnvironmentNone()
                         .experimental(
                             SessionCreateParams.Agent.Experimental.builder()
                                 .timeAwareness(true)
                                 .build()
                         )
                         .instructions("instructions")
+                        .metadata(
+                            SessionCreateParams.Agent.Metadata.builder()
+                                .putAdditionalProperty("foo", JsonValue.from("string"))
+                                .build()
+                        )
                         .model("model")
                         .multiAgent(
                             MultiAgentConfigParam.builder()
@@ -116,6 +142,8 @@ internal class SessionCreateParamsTest {
                                 .maxConcurrentSubagents(1L)
                                 .build()
                         )
+                        .name("name")
+                        .object_(SessionCreateParams.Agent.Object.AGENT)
                         .reasoning(
                             AgentReasoningParam.builder()
                                 .effort(AgentReasoningParam.Effort.NONE)
@@ -142,11 +170,20 @@ internal class SessionCreateParamsTest {
                                 .deferLoading(true)
                                 .build()
                         )
+                        .updatedAt(0L)
                         .build()
                 )
-                .agentId("agent_id")
+                .agentId("agent_123")
+                .environmentNone()
+                .addAgentSessionInputSetOutcomeEvent(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                        .input("string")
+                        .maxIterations(0L)
+                        .model("model")
+                        .build()
+                )
                 .expiresAfter(AgentSessionExpirationParam.builder().minutes(1L).build())
-                .input("string")
+                .input("Hello")
                 .metadata(
                     SessionCreateParams.Metadata.builder()
                         .putAdditionalProperty("foo", JsonValue.from("string"))
@@ -167,7 +204,6 @@ internal class SessionCreateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.environmentOrThrow()).isEqualTo(EnvironmentParam.ofNone())
         assertThat(body.accessPrograms())
             .contains(
                 SessionCreateParams.AccessPrograms.builder()
@@ -177,11 +213,19 @@ internal class SessionCreateParamsTest {
         assertThat(body.agent())
             .contains(
                 SessionCreateParams.Agent.builder()
+                    .id("id")
                     .compaction(SessionCreateParams.Agent.Compaction.builder().async(true).build())
+                    .createdAt(0L)
+                    .defaultEnvironmentNone()
                     .experimental(
                         SessionCreateParams.Agent.Experimental.builder().timeAwareness(true).build()
                     )
                     .instructions("instructions")
+                    .metadata(
+                        SessionCreateParams.Agent.Metadata.builder()
+                            .putAdditionalProperty("foo", JsonValue.from("string"))
+                            .build()
+                    )
                     .model("model")
                     .multiAgent(
                         MultiAgentConfigParam.builder()
@@ -189,6 +233,8 @@ internal class SessionCreateParamsTest {
                             .maxConcurrentSubagents(1L)
                             .build()
                     )
+                    .name("name")
+                    .object_(SessionCreateParams.Agent.Object.AGENT)
                     .reasoning(
                         AgentReasoningParam.builder()
                             .effort(AgentReasoningParam.Effort.NONE)
@@ -215,12 +261,28 @@ internal class SessionCreateParamsTest {
                             .deferLoading(true)
                             .build()
                     )
+                    .updatedAt(0L)
                     .build()
             )
-        assertThat(body.agentId()).contains("agent_id")
+        assertThat(body.agentId()).contains("agent_123")
+        assertThat(body.environment()).contains(EnvironmentParam.ofNone())
+        assertThat(body.events().getOrNull())
+            .containsExactly(
+                AgentSessionInputParam.ofAgentSessionInputSetOutcome(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.builder()
+                        .outcome(
+                            AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome.builder()
+                                .input("string")
+                                .maxIterations(0L)
+                                .model("model")
+                                .build()
+                        )
+                        .build()
+                )
+            )
         assertThat(body.expiresAfter())
             .contains(AgentSessionExpirationParam.builder().minutes(1L).build())
-        assertThat(body.input()).contains(SessionCreateParams.Input.ofString("string"))
+        assertThat(body.input()).contains(SessionCreateParams.Input.ofString("Hello"))
         assertThat(body.metadata())
             .contains(
                 SessionCreateParams.Metadata.builder()
@@ -243,10 +305,8 @@ internal class SessionCreateParamsTest {
 
     @Test
     fun bodyWithoutOptionalFields() {
-        val params = SessionCreateParams.builder().environmentNone().build()
+        val params = SessionCreateParams.builder().build()
 
         val body = params._body()
-
-        assertThat(body.environmentOrThrow()).isEqualTo(EnvironmentParam.ofNone())
     }
 }

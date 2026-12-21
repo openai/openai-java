@@ -146,6 +146,21 @@ internal class StructuredResponseOutputItemTest {
                 .build()
         private val COMPACTION_ITEM =
             ResponseCompactionItem.builder().id(STRING).encryptedContent(STRING).build()
+        private val CONFIGURATION_UPDATE =
+            ResponseConfigurationUpdateItem.builder()
+                .id(STRING)
+                .tools(
+                    IncrementalToolUpdate.builder()
+                        .addAdd(
+                            ToolDefinitionEntry.builder()
+                                .definition(
+                                    ToolDefinition.Function.builder().name("lookup").build()
+                                )
+                                .build()
+                        )
+                        .build()
+                )
+                .build()
         private val CODE_INTERPRETER_CALL =
             ResponseCodeInterpreterToolCall.builder()
                 .id(STRING)
@@ -296,6 +311,7 @@ internal class StructuredResponseOutputItemTest {
                 DelegationReadTestCase("program", OPTIONAL),
                 DelegationReadTestCase("programOutput", OPTIONAL),
                 DelegationReadTestCase("compaction", OPTIONAL),
+                DelegationReadTestCase("configurationUpdate", OPTIONAL),
                 DelegationReadTestCase("localShellCall", OPTIONAL),
                 DelegationReadTestCase("localShellCallOutput", OPTIONAL),
                 DelegationReadTestCase("shellCall", OPTIONAL),
@@ -357,6 +373,8 @@ internal class StructuredResponseOutputItemTest {
                 DelegationReadTestCase("isProgramOutput", false),
                 DelegationReadTestCase("isCompaction", true),
                 DelegationReadTestCase("isCompaction", false),
+                DelegationReadTestCase("isConfigurationUpdate", true),
+                DelegationReadTestCase("isConfigurationUpdate", false),
                 DelegationReadTestCase("isLocalShellCall", true),
                 DelegationReadTestCase("isLocalShellCall", false),
                 DelegationReadTestCase("isLocalShellCallOutput", true),
@@ -399,6 +417,7 @@ internal class StructuredResponseOutputItemTest {
                 DelegationReadTestCase("asProgram", PROGRAM),
                 DelegationReadTestCase("asProgramOutput", PROGRAM_OUTPUT),
                 DelegationReadTestCase("asCompaction", COMPACTION_ITEM),
+                DelegationReadTestCase("asConfigurationUpdate", CONFIGURATION_UPDATE),
                 DelegationReadTestCase("asCodeInterpreterCall", CODE_INTERPRETER_CALL),
                 DelegationReadTestCase("asImageGenerationCall", IMAGE_GENERATION_CALL),
                 DelegationReadTestCase("asLocalShellCall", LOCAL_SHELL_CALL),
@@ -457,6 +476,17 @@ internal class StructuredResponseOutputItemTest {
     // test case runs in its own instance of the test class).
     private val mockDelegate: ResponseOutputItem = mock(ResponseOutputItem::class.java)
     private val delegator = StructuredResponseOutputItem<X>(X::class.java, mockDelegate)
+
+    @Test
+    fun `configuration updates validate and dispatch to the typed visitor`() {
+        val visitor = org.mockito.kotlin.mock<StructuredResponseOutputItem.Visitor<X, Unit>>()
+        val item = ResponseOutputItem.ofConfigurationUpdate(CONFIGURATION_UPDATE)
+
+        StructuredResponseOutputItem(X::class.java, item).validate().accept(visitor)
+
+        verify(visitor).visitConfigurationUpdate(CONFIGURATION_UPDATE)
+        verifyNoMoreInteractions(visitor)
+    }
 
     @Test
     fun `structured timing items validate and dispatch to typed visitors`() {

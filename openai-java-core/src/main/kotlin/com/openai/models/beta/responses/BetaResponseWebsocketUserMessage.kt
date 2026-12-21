@@ -632,19 +632,19 @@ private constructor(
                 Optional.ofNullable(inputFileContent)
 
             /**
-             * An audio input in a user message, supplied as a base64 data URL. The complete clip
-             * must be at most 20 minutes and its data URL at most 50 MiB, including the prefix and
-             * base64 payload. Remote URLs are not supported. Container formats may omit `format`;
-             * raw PCM requires it.
+             * Audio in a user message or tool result, supplied as a base64 data URL. The complete
+             * clip must be at most 20 minutes and its data URL at most 50 MiB, including the prefix
+             * and base64 payload. Remote URLs are not supported. Container formats may omit
+             * `format`; raw PCM requires it.
              */
             fun inputAudioUrl(): Optional<BetaResponseInputAudioUrl> =
                 Optional.ofNullable(inputAudioUrl)
 
             /**
-             * An audio input in a user message, supplied through the Files API. The uploaded file
-             * must be at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3,
-             * .m4a, .webm, .ogg, or .pcm filename extension. Container formats may omit `format`;
-             * raw PCM requires it.
+             * Audio in a user message or tool result, supplied through the Files API. The uploaded
+             * file must be at most 100 MiB and the complete clip at most 20 minutes. Use a .wav,
+             * .mp3, .m4a, .webm, .ogg, or .pcm filename extension. Container formats may omit
+             * `format`; raw PCM requires it.
              */
             fun inputAudioFile(): Optional<BetaResponseInputAudioFile> =
                 Optional.ofNullable(inputAudioFile)
@@ -699,19 +699,19 @@ private constructor(
                 inputFileContent.getOrThrow("inputFileContent")
 
             /**
-             * An audio input in a user message, supplied as a base64 data URL. The complete clip
-             * must be at most 20 minutes and its data URL at most 50 MiB, including the prefix and
-             * base64 payload. Remote URLs are not supported. Container formats may omit `format`;
-             * raw PCM requires it.
+             * Audio in a user message or tool result, supplied as a base64 data URL. The complete
+             * clip must be at most 20 minutes and its data URL at most 50 MiB, including the prefix
+             * and base64 payload. Remote URLs are not supported. Container formats may omit
+             * `format`; raw PCM requires it.
              */
             fun asInputAudioUrl(): BetaResponseInputAudioUrl =
                 inputAudioUrl.getOrThrow("inputAudioUrl")
 
             /**
-             * An audio input in a user message, supplied through the Files API. The uploaded file
-             * must be at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3,
-             * .m4a, .webm, .ogg, or .pcm filename extension. Container formats may omit `format`;
-             * raw PCM requires it.
+             * Audio in a user message or tool result, supplied through the Files API. The uploaded
+             * file must be at most 100 MiB and the complete clip at most 20 minutes. Use a .wav,
+             * .mp3, .m4a, .webm, .ogg, or .pcm filename extension. Container formats may omit
+             * `format`; raw PCM requires it.
              */
             fun asInputAudioFile(): BetaResponseInputAudioFile =
                 inputAudioFile.getOrThrow("inputAudioFile")
@@ -941,20 +941,20 @@ private constructor(
                     BetaResponseWebsocketUserMessageContentItem(inputFileContent = inputFileContent)
 
                 /**
-                 * An audio input in a user message, supplied as a base64 data URL. The complete
-                 * clip must be at most 20 minutes and its data URL at most 50 MiB, including the
-                 * prefix and base64 payload. Remote URLs are not supported. Container formats may
-                 * omit `format`; raw PCM requires it.
+                 * Audio in a user message or tool result, supplied as a base64 data URL. The
+                 * complete clip must be at most 20 minutes and its data URL at most 50 MiB,
+                 * including the prefix and base64 payload. Remote URLs are not supported. Container
+                 * formats may omit `format`; raw PCM requires it.
                  */
                 @JvmStatic
                 fun ofInputAudioUrl(inputAudioUrl: BetaResponseInputAudioUrl) =
                     BetaResponseWebsocketUserMessageContentItem(inputAudioUrl = inputAudioUrl)
 
                 /**
-                 * An audio input in a user message, supplied through the Files API. The uploaded
-                 * file must be at most 100 MiB and the complete clip at most 20 minutes. Use a
-                 * .wav, .mp3, .m4a, .webm, .ogg, or .pcm filename extension. Container formats may
-                 * omit `format`; raw PCM requires it.
+                 * Audio in a user message or tool result, supplied through the Files API. The
+                 * uploaded file must be at most 100 MiB and the complete clip at most 20 minutes.
+                 * Use a .wav, .mp3, .m4a, .webm, .ogg, or .pcm filename extension. Container
+                 * formats may omit `format`; raw PCM requires it.
                  */
                 @JvmStatic
                 fun ofInputAudioFile(inputAudioFile: BetaResponseInputAudioFile) =
@@ -1012,19 +1012,19 @@ private constructor(
                     unknown(JsonValue.from(inputFileContent))
 
                 /**
-                 * An audio input in a user message, supplied as a base64 data URL. The complete
-                 * clip must be at most 20 minutes and its data URL at most 50 MiB, including the
-                 * prefix and base64 payload. Remote URLs are not supported. Container formats may
-                 * omit `format`; raw PCM requires it.
+                 * Audio in a user message or tool result, supplied as a base64 data URL. The
+                 * complete clip must be at most 20 minutes and its data URL at most 50 MiB,
+                 * including the prefix and base64 payload. Remote URLs are not supported. Container
+                 * formats may omit `format`; raw PCM requires it.
                  */
                 fun visitInputAudioUrl(inputAudioUrl: BetaResponseInputAudioUrl): T =
                     unknown(JsonValue.from(inputAudioUrl))
 
                 /**
-                 * An audio input in a user message, supplied through the Files API. The uploaded
-                 * file must be at most 100 MiB and the complete clip at most 20 minutes. Use a
-                 * .wav, .mp3, .m4a, .webm, .ogg, or .pcm filename extension. Container formats may
-                 * omit `format`; raw PCM requires it.
+                 * Audio in a user message or tool result, supplied through the Files API. The
+                 * uploaded file must be at most 100 MiB and the complete clip at most 20 minutes.
+                 * Use a .wav, .mp3, .m4a, .webm, .ogg, or .pcm filename extension. Container
+                 * formats may omit `format`; raw PCM requires it.
                  */
                 fun visitInputAudioFile(inputAudioFile: BetaResponseInputAudioFile): T =
                     unknown(JsonValue.from(inputAudioFile))

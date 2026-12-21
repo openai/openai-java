@@ -52,6 +52,7 @@ internal class SessionResourceTest {
                 )
                 .instructions("instructions")
                 .safetyIdentifier("safety_identifier")
+                .speechEagerness(SpeechEagerness.LOW)
                 .store(true)
                 .addTrigger(
                     DecisionTrigger.builder()
@@ -123,6 +124,7 @@ internal class SessionResourceTest {
             )
         assertThat(sessionResource.instructions()).contains("instructions")
         assertThat(sessionResource.safetyIdentifier()).contains("safety_identifier")
+        assertThat(sessionResource.speechEagerness()).contains(SpeechEagerness.LOW)
         assertThat(sessionResource.store()).contains(true)
         assertThat(sessionResource.triggers().getOrNull())
             .containsExactly(

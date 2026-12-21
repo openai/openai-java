@@ -10,8 +10,10 @@ import com.openai.core.RequestOptions;
 import com.openai.core.Timeout;
 import com.openai.core.http.Headers;
 import com.openai.core.http.HttpResponse;
+import com.openai.errors.OpenAIServiceException;
 import java.net.InetAddress;
 import java.net.Proxy;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -20,7 +22,9 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
+import java.util.zip.GZIPOutputStream;
 import okhttp3.Cache;
 import okhttp3.Call;
 import okhttp3.Dispatcher;
@@ -32,6 +36,7 @@ import okhttp3.Response;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
+import okio.Buffer;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
@@ -470,6 +475,61 @@ class OkHttpConfigurationTest {
             assertThat(executor.isShutdown()).isTrue();
         } finally {
             executor.shutdownNow();
+        }
+    }
+
+    @Test
+    void borrowedClientSeesOriginal503WithoutAnUnbudgetedRetry() throws Exception {
+        try (MockWebServer server = new MockWebServer()) {
+            Buffer body = new Buffer();
+            try (GZIPOutputStream gzip = new GZIPOutputStream(body.outputStream())) {
+                gzip.write("{\"error\":{\"message\":\"busy\"}}".getBytes(StandardCharsets.UTF_8));
+            }
+            server.enqueue(new MockResponse()
+                    .setResponseCode(503)
+                    .addHeader("Retry-After", "2")
+                    .addHeader("retry-after", "0")
+                    .setHeader("Content-Encoding", "gzip")
+                    .setHeader("Content-Type", "application/json")
+                    .setBody(body));
+            server.enqueue(new MockResponse().setBody("{\"object\":\"list\",\"data\":[]}"));
+            AtomicReference<okhttp3.Headers> received = new AtomicReference<>();
+            AtomicReference<Response> visible = new AtomicReference<>();
+            okhttp3.OkHttpClient nativeClient = new okhttp3.OkHttpClient.Builder()
+                    .addNetworkInterceptor(chain -> {
+                        Response response = chain.proceed(chain.request());
+                        received.set(response.headers());
+                        return response;
+                    })
+                    .addInterceptor(chain -> {
+                        Response response = chain.proceed(chain.request());
+                        visible.set(response);
+                        return response;
+                    })
+                    .build();
+            OpenAIClient client = OpenAIOkHttpClient.builder()
+                    .apiKey("fake-api-key")
+                    .baseUrl(server.url("/v1").toString())
+                    .okHttpClient(nativeClient)
+                    .maxRetries(0)
+                    .build();
+            try {
+                assertThatThrownBy(() -> client.models().list())
+                        .isInstanceOf(OpenAIServiceException.class)
+                        .hasMessageContaining("busy");
+                assertThat(server.getRequestCount()).isOne();
+                assertThat(received.get().values("Retry-After")).containsExactly("2", "0");
+                assertThat(visible.get().networkResponse().headers()).isEqualTo(received.get());
+                assertThat(visible.get().headers())
+                        .isEqualTo(received.get()
+                                .newBuilder()
+                                .removeAll("Content-Encoding")
+                                .removeAll("Content-Length")
+                                .build());
+            } finally {
+                client.close();
+                release(nativeClient);
+            }
         }
     }
 

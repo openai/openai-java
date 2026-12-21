@@ -33,10 +33,15 @@ import com.openai.errors.OpenAIInvalidDataException
 import com.openai.models.beta.agents.AgentReasoningParam
 import com.openai.models.beta.agents.AgentSessionExpirationParam
 import com.openai.models.beta.agents.AgentSessionInputMessageParam
+import com.openai.models.beta.agents.AgentSessionInputParam
 import com.openai.models.beta.agents.AgentTextParam
 import com.openai.models.beta.agents.AgentToolParam
 import com.openai.models.beta.agents.EnvironmentParam
+import com.openai.models.beta.agents.HostedEnvironmentFileParam
+import com.openai.models.beta.agents.HostedPluginParam
+import com.openai.models.beta.agents.HostedSkillParam
 import com.openai.models.beta.agents.MultiAgentConfigParam
+import com.openai.models.beta.agents.SetupCommandParam
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
@@ -53,12 +58,6 @@ private constructor(
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
-
-    /** @see Body.environment */
-    fun environment(): java.util.Optional<EnvironmentParam> = body.environment()
-
-    /** @see Body.environmentOrThrow */
-    fun environmentOrThrow(): EnvironmentParam = body.environmentOrThrow()
 
     /** @see Body.accessPrograms */
     fun accessPrograms(): java.util.Optional<AccessPrograms> = body.accessPrograms()
@@ -77,6 +76,18 @@ private constructor(
 
     /** @see Body.agentIdOrThrow */
     fun agentIdOrThrow(): String = body.agentIdOrThrow()
+
+    /** @see Body.environment */
+    fun environment(): java.util.Optional<EnvironmentParam> = body.environment()
+
+    /** @see Body.environmentOrThrow */
+    fun environmentOrThrow(): EnvironmentParam = body.environmentOrThrow()
+
+    /** @see Body.events */
+    fun events(): java.util.Optional<List<AgentSessionInputParam>> = body.events()
+
+    /** @see Body.eventsOrThrow */
+    fun eventsOrThrow(): List<AgentSessionInputParam> = body.eventsOrThrow()
 
     /** @see Body.expiresAfter */
     fun expiresAfter(): java.util.Optional<AgentSessionExpirationParam> = body.expiresAfter()
@@ -127,13 +138,6 @@ private constructor(
     fun vaultIdsOrThrow(): List<String> = body.vaultIdsOrThrow()
 
     /**
-     * Returns the raw JSON value of [environment].
-     *
-     * Unlike [environment], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    fun _environment(): JsonField<EnvironmentParam> = body._environment()
-
-    /**
      * Returns the raw JSON value of [accessPrograms].
      *
      * Unlike [accessPrograms], this method doesn't throw if the JSON field has an unexpected type.
@@ -153,6 +157,20 @@ private constructor(
      * Unlike [agentId], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _agentId(): JsonField<String> = body._agentId()
+
+    /**
+     * Returns the raw JSON value of [environment].
+     *
+     * Unlike [environment], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _environment(): JsonField<EnvironmentParam> = body._environment()
+
+    /**
+     * Returns the raw JSON value of [events].
+     *
+     * Unlike [events], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _events(): JsonField<List<AgentSessionInputParam>> = body._events()
 
     /**
      * Returns the raw JSON value of [expiresAfter].
@@ -223,14 +241,9 @@ private constructor(
 
     companion object {
 
-        /**
-         * Returns a mutable builder for constructing an instance of [SessionCreateParams].
-         *
-         * The following fields are required:
-         * ```java
-         * .environment()
-         * ```
-         */
+        @JvmStatic fun none(): SessionCreateParams = builder().build()
+
+        /** Returns a mutable builder for constructing an instance of [SessionCreateParams]. */
         @JvmStatic fun builder() = Builder()
     }
 
@@ -253,16 +266,65 @@ private constructor(
          *
          * This is generally only useful if you are already constructing the body separately.
          * Otherwise, it's more convenient to use the top-level setters instead:
-         * - [environment]
          * - [accessPrograms]
          * - [agent]
          * - [agentId]
-         * - [expiresAfter]
+         * - [environment]
+         * - [events]
          * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
-        /** An inline execution environment or a reference to an environment template. */
+        /** Cyber access program for all turns in this session. Omit to use the model default. */
+        fun accessPrograms(accessPrograms: AccessPrograms) = apply {
+            body.accessPrograms(accessPrograms)
+        }
+
+        /**
+         * Sets [Builder.accessPrograms] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.accessPrograms] with a well-typed [AccessPrograms] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun accessPrograms(accessPrograms: JsonField<AccessPrograms>) = apply {
+            body.accessPrograms(accessPrograms)
+        }
+
+        /**
+         * Pass an inline agent with a model, overrides alongside `agent_id`, or an edited agent
+         * returned by GET. Changes apply only to this session.
+         */
+        fun agent(agent: Agent) = apply { body.agent(agent) }
+
+        /**
+         * Sets [Builder.agent] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.agent] with a well-typed [Agent] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun agent(agent: JsonField<Agent>) = apply { body.agent(agent) }
+
+        /**
+         * The ID of an agent saved in your project or published by OpenAI. Omit `agent` to use its
+         * settings unchanged.
+         */
+        fun agentId(agentId: String) = apply { body.agentId(agentId) }
+
+        /**
+         * Sets [Builder.agentId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.agentId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun agentId(agentId: JsonField<String>) = apply { body.agentId(agentId) }
+
+        /**
+         * An execution environment or template for this session. Omit to use the agent's default
+         * environment. When overriding that default inline with the same type, omitted or null
+         * fields keep their saved values. Each supplied value replaces the whole field. Supply at
+         * most one of `environment` and `agent.default_environment`.
+         */
         fun environment(environment: EnvironmentParam) = apply { body.environment(environment) }
 
         /**
@@ -301,46 +363,105 @@ private constructor(
             body.selfHostedEnvironment(workspaceDirectory)
         }
 
-        /** Cyber access program for all turns in this session. Omit to use the model default. */
-        fun accessPrograms(accessPrograms: AccessPrograms) = apply {
-            body.accessPrograms(accessPrograms)
+        /**
+         * Initial events may contain a set_outcome command, a message, or both in that order.
+         * Supply a message in either input or events, never both.
+         */
+        fun events(events: List<AgentSessionInputParam>?) = apply { body.events(events) }
+
+        /** Alias for calling [Builder.events] with `events.orElse(null)`. */
+        fun events(events: Optional<List<AgentSessionInputParam>>) = events(events.getOrNull())
+
+        /**
+         * Sets [Builder.events] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.events] with a well-typed `List<AgentSessionInputParam>`
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun events(events: JsonField<List<AgentSessionInputParam>>) = apply { body.events(events) }
+
+        /**
+         * Adds a single [AgentSessionInputParam] to [events].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addEvent(event: AgentSessionInputParam) = apply { body.addEvent(event) }
+
+        /**
+         * Alias for calling [addEvent] with
+         * `AgentSessionInputParam.ofAgentSessionInputSetOutcome(agentSessionInputSetOutcome)`.
+         */
+        fun addEvent(
+            agentSessionInputSetOutcome: AgentSessionInputParam.AgentSessionInputSetOutcome
+        ) = apply { body.addEvent(agentSessionInputSetOutcome) }
+
+        /**
+         * Alias for calling [addEvent] with the following:
+         * ```java
+         * AgentSessionInputParam.AgentSessionInputSetOutcome.builder()
+         *     .outcome(outcome)
+         *     .build()
+         * ```
+         */
+        fun addAgentSessionInputSetOutcomeEvent(
+            outcome: AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome
+        ) = apply { body.addAgentSessionInputSetOutcomeEvent(outcome) }
+
+        /** Alias for calling [addEvent] with `AgentSessionInputParam.ofClearOutcome()`. */
+        fun addEventClearOutcome() = apply { body.addEventClearOutcome() }
+
+        /**
+         * Alias for calling [addEvent] with
+         * `AgentSessionInputParam.ofAgentSessionInputMcpApprovalRequestResult(agentSessionInputMcpApprovalRequestResult)`.
+         */
+        fun addEvent(
+            agentSessionInputMcpApprovalRequestResult:
+                AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult
+        ) = apply { body.addEvent(agentSessionInputMcpApprovalRequestResult) }
+
+        /**
+         * Alias for calling [addEvent] with
+         * `AgentSessionInputParam.ofAgentSessionInputComputerUseApprovalRequestResult(agentSessionInputComputerUseApprovalRequestResult)`.
+         */
+        fun addEvent(
+            agentSessionInputComputerUseApprovalRequestResult:
+                AgentSessionInputParam.AgentSessionInputComputerUseApprovalRequestResult
+        ) = apply { body.addEvent(agentSessionInputComputerUseApprovalRequestResult) }
+
+        /**
+         * Alias for calling [addEvent] with
+         * `AgentSessionInputParam.ofAgentSessionInputMessage(agentSessionInputMessage)`.
+         */
+        fun addEvent(agentSessionInputMessage: AgentSessionInputParam.AgentSessionInputMessage) =
+            apply {
+                body.addEvent(agentSessionInputMessage)
+            }
+
+        /**
+         * Alias for calling [addEvent] with the following:
+         * ```java
+         * AgentSessionInputParam.AgentSessionInputMessage.builder()
+         *     .input(input)
+         *     .build()
+         * ```
+         */
+        fun addAgentSessionInputMessageEvent(input: List<AgentSessionInputMessageParam>) = apply {
+            body.addAgentSessionInputMessageEvent(input)
         }
 
         /**
-         * Sets [Builder.accessPrograms] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.accessPrograms] with a well-typed [AccessPrograms] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * Alias for calling [addEvent] with `AgentSessionInputParam.ofAgentSessionInputCancel()`.
          */
-        fun accessPrograms(accessPrograms: JsonField<AccessPrograms>) = apply {
-            body.accessPrograms(accessPrograms)
-        }
+        fun addEventAgentSessionInputCancel() = apply { body.addEventAgentSessionInputCancel() }
 
         /**
-         * Agent configuration. With `agent_id`, supplied fields override the saved agent for this
-         * session. Without `agent_id`, `model` is required.
+         * Alias for calling [addEvent] with
+         * `AgentSessionInputParam.ofAgentSessionInputToolResult(agentSessionInputToolResult)`.
          */
-        fun agent(agent: Agent) = apply { body.agent(agent) }
-
-        /**
-         * Sets [Builder.agent] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.agent] with a well-typed [Agent] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
-         */
-        fun agent(agent: JsonField<Agent>) = apply { body.agent(agent) }
-
-        /** The ID of a saved reusable agent. Omit `agent` to use its configuration unchanged. */
-        fun agentId(agentId: String) = apply { body.agentId(agentId) }
-
-        /**
-         * Sets [Builder.agentId] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.agentId] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
-         */
-        fun agentId(agentId: JsonField<String>) = apply { body.agentId(agentId) }
+        fun addEvent(
+            agentSessionInputToolResult: AgentSessionInputParam.AgentSessionInputToolResult
+        ) = apply { body.addEvent(agentSessionInputToolResult) }
 
         /**
          * Inactivity timeout. Send null to disable expiration. If session expiration is
@@ -625,13 +746,6 @@ private constructor(
          * Returns an immutable instance of [SessionCreateParams].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
-         *
-         * The following fields are required:
-         * ```java
-         * .environment()
-         * ```
-         *
-         * @throws IllegalStateException if any required field is unset.
          */
         fun build(): SessionCreateParams =
             SessionCreateParams(
@@ -651,10 +765,11 @@ private constructor(
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
-        private val environment: JsonField<EnvironmentParam>,
         private val accessPrograms: JsonField<AccessPrograms>,
         private val agent: JsonField<Agent>,
         private val agentId: JsonField<String>,
+        private val environment: JsonField<EnvironmentParam>,
+        private val events: JsonField<List<AgentSessionInputParam>>,
         private val expiresAfter: JsonField<AgentSessionExpirationParam>,
         private val input: JsonField<Input>,
         private val metadata: JsonField<Metadata>,
@@ -668,14 +783,17 @@ private constructor(
 
         @JsonCreator
         private constructor(
-            @JsonProperty("environment")
-            @ExcludeMissing
-            environment: JsonField<EnvironmentParam> = JsonMissing.of(),
             @JsonProperty("access_programs")
             @ExcludeMissing
             accessPrograms: JsonField<AccessPrograms> = JsonMissing.of(),
             @JsonProperty("agent") @ExcludeMissing agent: JsonField<Agent> = JsonMissing.of(),
             @JsonProperty("agent_id") @ExcludeMissing agentId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("environment")
+            @ExcludeMissing
+            environment: JsonField<EnvironmentParam> = JsonMissing.of(),
+            @JsonProperty("events")
+            @ExcludeMissing
+            events: JsonField<List<AgentSessionInputParam>> = JsonMissing.of(),
             @JsonProperty("expires_after")
             @ExcludeMissing
             expiresAfter: JsonField<AgentSessionExpirationParam> = JsonMissing.of(),
@@ -697,10 +815,11 @@ private constructor(
             @ExcludeMissing
             vaultIds: JsonField<List<String>> = JsonMissing.of(),
         ) : this(
-            environment,
             accessPrograms,
             agent,
             agentId,
+            environment,
+            events,
             expiresAfter,
             input,
             metadata,
@@ -711,21 +830,6 @@ private constructor(
             vaultIds,
             mutableMapOf(),
         )
-
-        /**
-         * An inline execution environment or a reference to an environment template. The schema
-         * requires this property. Returns empty if the JSON property is missing or null.
-         *
-         * @throws OpenAIInvalidDataException if the value has an unexpected type.
-         */
-        fun environment(): java.util.Optional<EnvironmentParam> =
-            environment.getOptional("environment")
-
-        /**
-         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
-         * invalid.
-         */
-        fun environmentOrThrow(): EnvironmentParam = environment.getRequired("environment")
 
         /**
          * Cyber access program for all turns in this session. Omit to use the model default.
@@ -743,9 +847,9 @@ private constructor(
         fun accessProgramsOrThrow(): AccessPrograms = accessPrograms.getRequired("access_programs")
 
         /**
-         * Agent configuration. With `agent_id`, supplied fields override the saved agent for this
-         * session. Without `agent_id`, `model` is required. Returns empty if the JSON property is
-         * missing or null.
+         * Pass an inline agent with a model, overrides alongside `agent_id`, or an edited agent
+         * returned by GET. Changes apply only to this session. Returns empty if the JSON property
+         * is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -758,8 +862,8 @@ private constructor(
         fun agentOrThrow(): Agent = agent.getRequired("agent")
 
         /**
-         * The ID of a saved reusable agent. Omit `agent` to use its configuration unchanged.
-         * Returns empty if the JSON property is missing or null.
+         * The ID of an agent saved in your project or published by OpenAI. Omit `agent` to use its
+         * settings unchanged. Returns empty if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -770,6 +874,40 @@ private constructor(
          * invalid.
          */
         fun agentIdOrThrow(): String = agentId.getRequired("agent_id")
+
+        /**
+         * An execution environment or template for this session. Omit to use the agent's default
+         * environment. When overriding that default inline with the same type, omitted or null
+         * fields keep their saved values. Each supplied value replaces the whole field. Supply at
+         * most one of `environment` and `agent.default_environment`. Returns empty if the JSON
+         * property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun environment(): java.util.Optional<EnvironmentParam> =
+            environment.getOptional("environment")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun environmentOrThrow(): EnvironmentParam = environment.getRequired("environment")
+
+        /**
+         * Initial events may contain a set_outcome command, a message, or both in that order.
+         * Supply a message in either input or events, never both. Returns empty if the JSON
+         * property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun events(): java.util.Optional<List<AgentSessionInputParam>> =
+            events.getOptional("events")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun eventsOrThrow(): List<AgentSessionInputParam> = events.getRequired("events")
 
         /**
          * Inactivity timeout. Send null to disable expiration. If session expiration is
@@ -894,15 +1032,6 @@ private constructor(
         fun vaultIdsOrThrow(): List<String> = vaultIds.getRequired("vault_ids")
 
         /**
-         * Returns the raw JSON value of [environment].
-         *
-         * Unlike [environment], this method doesn't throw if the JSON field has an unexpected type.
-         */
-        @JsonProperty("environment")
-        @ExcludeMissing
-        fun _environment(): JsonField<EnvironmentParam> = environment
-
-        /**
          * Returns the raw JSON value of [accessPrograms].
          *
          * Unlike [accessPrograms], this method doesn't throw if the JSON field has an unexpected
@@ -925,6 +1054,24 @@ private constructor(
          * Unlike [agentId], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("agent_id") @ExcludeMissing fun _agentId(): JsonField<String> = agentId
+
+        /**
+         * Returns the raw JSON value of [environment].
+         *
+         * Unlike [environment], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("environment")
+        @ExcludeMissing
+        fun _environment(): JsonField<EnvironmentParam> = environment
+
+        /**
+         * Returns the raw JSON value of [events].
+         *
+         * Unlike [events], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("events")
+        @ExcludeMissing
+        fun _events(): JsonField<List<AgentSessionInputParam>> = events
 
         /**
          * Returns the raw JSON value of [expiresAfter].
@@ -1012,10 +1159,11 @@ private constructor(
         fun _allProperties(): Map<String, JsonValue> =
             collectAllProperties(
                 additionalProperties,
-                "environment" to this.environment,
                 "access_programs" to this.accessPrograms,
                 "agent" to this.agent,
                 "agent_id" to this.agentId,
+                "environment" to this.environment,
+                "events" to this.events,
                 "expires_after" to this.expiresAfter,
                 "input" to this.input,
                 "metadata" to this.metadata,
@@ -1038,24 +1186,18 @@ private constructor(
 
         companion object {
 
-            /**
-             * Returns a mutable builder for constructing an instance of [Body].
-             *
-             * The following fields are required:
-             * ```java
-             * .environment()
-             * ```
-             */
+            /** Returns a mutable builder for constructing an instance of [Body]. */
             @JvmStatic fun builder() = Builder()
         }
 
         /** A builder for [Body]. */
         class Builder internal constructor() {
 
-            private var environment: JsonField<EnvironmentParam>? = null
             private var accessPrograms: JsonField<AccessPrograms> = JsonMissing.of()
             private var agent: JsonField<Agent> = JsonMissing.of()
             private var agentId: JsonField<String> = JsonMissing.of()
+            private var environment: JsonField<EnvironmentParam> = JsonMissing.of()
+            private var events: JsonField<MutableList<AgentSessionInputParam>>? = null
             private var expiresAfter: JsonField<AgentSessionExpirationParam> = JsonMissing.of()
             private var input: JsonField<Input> = JsonMissing.of()
             private var metadata: JsonField<Metadata> = JsonMissing.of()
@@ -1068,10 +1210,11 @@ private constructor(
 
             @JvmSynthetic
             internal fun from(body: Body) = apply {
-                environment = body.environment
                 accessPrograms = body.accessPrograms
                 agent = body.agent
                 agentId = body.agentId
+                environment = body.environment
+                events = body.events.map { it.toMutableList() }
                 expiresAfter = body.expiresAfter
                 input = body.input
                 metadata = body.metadata
@@ -1083,7 +1226,59 @@ private constructor(
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
-            /** An inline execution environment or a reference to an environment template. */
+            /**
+             * Cyber access program for all turns in this session. Omit to use the model default.
+             */
+            fun accessPrograms(accessPrograms: AccessPrograms) =
+                accessPrograms(JsonField.of(accessPrograms))
+
+            /**
+             * Sets [Builder.accessPrograms] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.accessPrograms] with a well-typed [AccessPrograms]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun accessPrograms(accessPrograms: JsonField<AccessPrograms>) = apply {
+                this.accessPrograms = accessPrograms
+            }
+
+            /**
+             * Pass an inline agent with a model, overrides alongside `agent_id`, or an edited agent
+             * returned by GET. Changes apply only to this session.
+             */
+            fun agent(agent: Agent) = agent(JsonField.of(agent))
+
+            /**
+             * Sets [Builder.agent] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.agent] with a well-typed [Agent] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun agent(agent: JsonField<Agent>) = apply { this.agent = agent }
+
+            /**
+             * The ID of an agent saved in your project or published by OpenAI. Omit `agent` to use
+             * its settings unchanged.
+             */
+            fun agentId(agentId: String) = agentId(JsonField.of(agentId))
+
+            /**
+             * Sets [Builder.agentId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.agentId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun agentId(agentId: JsonField<String>) = apply { this.agentId = agentId }
+
+            /**
+             * An execution environment or template for this session. Omit to use the agent's
+             * default environment. When overriding that default inline with the same type, omitted
+             * or null fields keep their saved values. Each supplied value replaces the whole field.
+             * Supply at most one of `environment` and `agent.default_environment`.
+             */
             fun environment(environment: EnvironmentParam) = environment(JsonField.of(environment))
 
             /**
@@ -1126,50 +1321,141 @@ private constructor(
                 )
 
             /**
-             * Cyber access program for all turns in this session. Omit to use the model default.
+             * Initial events may contain a set_outcome command, a message, or both in that order.
+             * Supply a message in either input or events, never both.
              */
-            fun accessPrograms(accessPrograms: AccessPrograms) =
-                accessPrograms(JsonField.of(accessPrograms))
+            fun events(events: List<AgentSessionInputParam>?) = events(JsonField.ofNullable(events))
+
+            /** Alias for calling [Builder.events] with `events.orElse(null)`. */
+            fun events(events: Optional<List<AgentSessionInputParam>>) = events(events.getOrNull())
 
             /**
-             * Sets [Builder.accessPrograms] to an arbitrary JSON value.
+             * Sets [Builder.events] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.accessPrograms] with a well-typed [AccessPrograms]
-             * value instead. This method is primarily for setting the field to an undocumented or
-             * not yet supported value.
+             * You should usually call [Builder.events] with a well-typed
+             * `List<AgentSessionInputParam>` value instead. This method is primarily for setting
+             * the field to an undocumented or not yet supported value.
              */
-            fun accessPrograms(accessPrograms: JsonField<AccessPrograms>) = apply {
-                this.accessPrograms = accessPrograms
+            fun events(events: JsonField<List<AgentSessionInputParam>>) = apply {
+                this.events = events.map { it.toMutableList() }
             }
 
             /**
-             * Agent configuration. With `agent_id`, supplied fields override the saved agent for
-             * this session. Without `agent_id`, `model` is required.
-             */
-            fun agent(agent: Agent) = agent(JsonField.of(agent))
-
-            /**
-             * Sets [Builder.agent] to an arbitrary JSON value.
+             * Adds a single [AgentSessionInputParam] to [events].
              *
-             * You should usually call [Builder.agent] with a well-typed [Agent] value instead. This
-             * method is primarily for setting the field to an undocumented or not yet supported
-             * value.
+             * @throws IllegalStateException if the field was previously set to a non-list.
              */
-            fun agent(agent: JsonField<Agent>) = apply { this.agent = agent }
+            fun addEvent(event: AgentSessionInputParam) = apply {
+                events =
+                    (events?.takeUnless { it.isMissing() } ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("events", it).add(event)
+                    }
+            }
 
             /**
-             * The ID of a saved reusable agent. Omit `agent` to use its configuration unchanged.
+             * Alias for calling [addEvent] with
+             * `AgentSessionInputParam.ofAgentSessionInputSetOutcome(agentSessionInputSetOutcome)`.
              */
-            fun agentId(agentId: String) = agentId(JsonField.of(agentId))
+            fun addEvent(
+                agentSessionInputSetOutcome: AgentSessionInputParam.AgentSessionInputSetOutcome
+            ) =
+                addEvent(
+                    AgentSessionInputParam.ofAgentSessionInputSetOutcome(
+                        agentSessionInputSetOutcome
+                    )
+                )
 
             /**
-             * Sets [Builder.agentId] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.agentId] with a well-typed [String] value instead.
-             * This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
+             * Alias for calling [addEvent] with the following:
+             * ```java
+             * AgentSessionInputParam.AgentSessionInputSetOutcome.builder()
+             *     .outcome(outcome)
+             *     .build()
+             * ```
              */
-            fun agentId(agentId: JsonField<String>) = apply { this.agentId = agentId }
+            fun addAgentSessionInputSetOutcomeEvent(
+                outcome: AgentSessionInputParam.AgentSessionInputSetOutcome.Outcome
+            ) =
+                addEvent(
+                    AgentSessionInputParam.AgentSessionInputSetOutcome.builder()
+                        .outcome(outcome)
+                        .build()
+                )
+
+            /** Alias for calling [addEvent] with `AgentSessionInputParam.ofClearOutcome()`. */
+            fun addEventClearOutcome() = addEvent(AgentSessionInputParam.ofClearOutcome())
+
+            /**
+             * Alias for calling [addEvent] with
+             * `AgentSessionInputParam.ofAgentSessionInputMcpApprovalRequestResult(agentSessionInputMcpApprovalRequestResult)`.
+             */
+            fun addEvent(
+                agentSessionInputMcpApprovalRequestResult:
+                    AgentSessionInputParam.AgentSessionInputMcpApprovalRequestResult
+            ) =
+                addEvent(
+                    AgentSessionInputParam.ofAgentSessionInputMcpApprovalRequestResult(
+                        agentSessionInputMcpApprovalRequestResult
+                    )
+                )
+
+            /**
+             * Alias for calling [addEvent] with
+             * `AgentSessionInputParam.ofAgentSessionInputComputerUseApprovalRequestResult(agentSessionInputComputerUseApprovalRequestResult)`.
+             */
+            fun addEvent(
+                agentSessionInputComputerUseApprovalRequestResult:
+                    AgentSessionInputParam.AgentSessionInputComputerUseApprovalRequestResult
+            ) =
+                addEvent(
+                    AgentSessionInputParam.ofAgentSessionInputComputerUseApprovalRequestResult(
+                        agentSessionInputComputerUseApprovalRequestResult
+                    )
+                )
+
+            /**
+             * Alias for calling [addEvent] with
+             * `AgentSessionInputParam.ofAgentSessionInputMessage(agentSessionInputMessage)`.
+             */
+            fun addEvent(
+                agentSessionInputMessage: AgentSessionInputParam.AgentSessionInputMessage
+            ) =
+                addEvent(
+                    AgentSessionInputParam.ofAgentSessionInputMessage(agentSessionInputMessage)
+                )
+
+            /**
+             * Alias for calling [addEvent] with the following:
+             * ```java
+             * AgentSessionInputParam.AgentSessionInputMessage.builder()
+             *     .input(input)
+             *     .build()
+             * ```
+             */
+            fun addAgentSessionInputMessageEvent(input: List<AgentSessionInputMessageParam>) =
+                addEvent(
+                    AgentSessionInputParam.AgentSessionInputMessage.builder().input(input).build()
+                )
+
+            /**
+             * Alias for calling [addEvent] with
+             * `AgentSessionInputParam.ofAgentSessionInputCancel()`.
+             */
+            fun addEventAgentSessionInputCancel() =
+                addEvent(AgentSessionInputParam.ofAgentSessionInputCancel())
+
+            /**
+             * Alias for calling [addEvent] with
+             * `AgentSessionInputParam.ofAgentSessionInputToolResult(agentSessionInputToolResult)`.
+             */
+            fun addEvent(
+                agentSessionInputToolResult: AgentSessionInputParam.AgentSessionInputToolResult
+            ) =
+                addEvent(
+                    AgentSessionInputParam.ofAgentSessionInputToolResult(
+                        agentSessionInputToolResult
+                    )
+                )
 
             /**
              * Inactivity timeout. Send null to disable expiration. If session expiration is
@@ -1366,20 +1652,14 @@ private constructor(
              * Returns an immutable instance of [Body].
              *
              * Further updates to this [Builder] will not mutate the returned instance.
-             *
-             * The following fields are required:
-             * ```java
-             * .environment()
-             * ```
-             *
-             * @throws IllegalStateException if any required field is unset.
              */
             fun build(): Body =
                 Body(
-                    checkRequired("environment", environment),
                     accessPrograms,
                     agent,
                     agentId,
+                    environment,
+                    (events ?: JsonMissing.of()).map { it.toImmutable() },
                     expiresAfter,
                     input,
                     metadata,
@@ -1408,10 +1688,11 @@ private constructor(
                 return@apply
             }
 
-            environmentOrThrow().validate()
             accessPrograms().ifPresent { it.validate() }
             agent().ifPresent { it.validate() }
             agentId()
+            environment().ifPresent { it.validate() }
+            events().ifPresent { it.forEach { it.validate() } }
             expiresAfter().ifPresent { it.validate() }
             input().ifPresent { it.validate() }
             metadata().ifPresent { it.validate() }
@@ -1439,10 +1720,11 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            (environment.asKnown().getOrNull()?.validity() ?: 0) +
-                (accessPrograms.asKnown().getOrNull()?.validity() ?: 0) +
+            (accessPrograms.asKnown().getOrNull()?.validity() ?: 0) +
                 (agent.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (agentId.asKnown().isPresent) 1 else 0) +
+                (environment.asKnown().getOrNull()?.validity() ?: 0) +
+                (events.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
                 (expiresAfter.asKnown().getOrNull()?.validity() ?: 0) +
                 (input.asKnown().getOrNull()?.validity() ?: 0) +
                 (metadata.asKnown().getOrNull()?.validity() ?: 0) +
@@ -1458,10 +1740,11 @@ private constructor(
             }
 
             return other is Body &&
-                environment == other.environment &&
                 accessPrograms == other.accessPrograms &&
                 agent == other.agent &&
                 agentId == other.agentId &&
+                environment == other.environment &&
+                events == other.events &&
                 expiresAfter == other.expiresAfter &&
                 input == other.input &&
                 metadata == other.metadata &&
@@ -1475,10 +1758,11 @@ private constructor(
 
         private val hashCode: Int by lazy {
             Objects.hash(
-                environment,
                 accessPrograms,
                 agent,
                 agentId,
+                environment,
+                events,
                 expiresAfter,
                 input,
                 metadata,
@@ -1494,7 +1778,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{environment=$environment, accessPrograms=$accessPrograms, agent=$agent, agentId=$agentId, expiresAfter=$expiresAfter, input=$input, metadata=$metadata, promptCacheOptions=$promptCacheOptions, review=$review, spendControl=$spendControl, streamOptions=$streamOptions, vaultIds=$vaultIds, additionalProperties=$additionalProperties}"
+            "Body{accessPrograms=$accessPrograms, agent=$agent, agentId=$agentId, environment=$environment, events=$events, expiresAfter=$expiresAfter, input=$input, metadata=$metadata, promptCacheOptions=$promptCacheOptions, review=$review, spendControl=$spendControl, streamOptions=$streamOptions, vaultIds=$vaultIds, additionalProperties=$additionalProperties}"
     }
 
     /** Cyber access program for all turns in this session. Omit to use the model default. */
@@ -1822,39 +2106,58 @@ private constructor(
     }
 
     /**
-     * Agent configuration. With `agent_id`, supplied fields override the saved agent for this
-     * session. Without `agent_id`, `model` is required.
+     * Pass an inline agent with a model, overrides alongside `agent_id`, or an edited agent
+     * returned by GET. Changes apply only to this session.
      */
     class Agent
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
+        private val id: JsonField<String>,
         private val compaction: JsonField<Compaction>,
+        private val createdAt: JsonField<Long>,
+        private val defaultEnvironment: JsonField<DefaultEnvironment>,
         private val experimental: JsonField<Experimental>,
         private val instructions: JsonField<String>,
+        private val metadata: JsonField<Metadata>,
         private val model: JsonField<String>,
         private val multiAgent: JsonField<MultiAgentConfigParam>,
+        private val name: JsonField<String>,
+        private val object_: JsonField<Object>,
         private val reasoning: JsonField<AgentReasoningParam>,
         private val serviceTier: JsonField<ServiceTier>,
         private val text: JsonField<AgentTextParam>,
         private val tools: JsonField<List<AgentToolParam>>,
+        private val updatedAt: JsonField<Long>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
         @JsonCreator
         private constructor(
+            @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
             @JsonProperty("compaction")
             @ExcludeMissing
             compaction: JsonField<Compaction> = JsonMissing.of(),
+            @JsonProperty("created_at")
+            @ExcludeMissing
+            createdAt: JsonField<Long> = JsonMissing.of(),
+            @JsonProperty("default_environment")
+            @ExcludeMissing
+            defaultEnvironment: JsonField<DefaultEnvironment> = JsonMissing.of(),
             @JsonProperty("experimental")
             @ExcludeMissing
             experimental: JsonField<Experimental> = JsonMissing.of(),
             @JsonProperty("instructions")
             @ExcludeMissing
             instructions: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("metadata")
+            @ExcludeMissing
+            metadata: JsonField<Metadata> = JsonMissing.of(),
             @JsonProperty("model") @ExcludeMissing model: JsonField<String> = JsonMissing.of(),
             @JsonProperty("multi_agent")
             @ExcludeMissing
             multiAgent: JsonField<MultiAgentConfigParam> = JsonMissing.of(),
+            @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("object") @ExcludeMissing object_: JsonField<Object> = JsonMissing.of(),
             @JsonProperty("reasoning")
             @ExcludeMissing
             reasoning: JsonField<AgentReasoningParam> = JsonMissing.of(),
@@ -1867,18 +2170,42 @@ private constructor(
             @JsonProperty("tools")
             @ExcludeMissing
             tools: JsonField<List<AgentToolParam>> = JsonMissing.of(),
+            @JsonProperty("updated_at")
+            @ExcludeMissing
+            updatedAt: JsonField<Long> = JsonMissing.of(),
         ) : this(
+            id,
             compaction,
+            createdAt,
+            defaultEnvironment,
             experimental,
             instructions,
+            metadata,
             model,
             multiAgent,
+            name,
+            object_,
             reasoning,
             serviceTier,
             text,
             tools.map { it.toImmutable() },
+            updatedAt,
             mutableMapOf(),
         )
+
+        /**
+         * The ID returned by GET. Include `object` and omit `agent_id` when using this form.
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun id(): java.util.Optional<String> = id.getOptional("id")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun idOrThrow(): String = id.getRequired("id")
 
         /**
          * Context compaction settings. Returns empty if the JSON property is missing or null.
@@ -1892,6 +2219,39 @@ private constructor(
          * invalid.
          */
         fun compactionOrThrow(): Compaction = compaction.getRequired("compaction")
+
+        /**
+         * Ignored when passing an agent returned by GET. Returns empty if the JSON property is
+         * missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun createdAt(): java.util.Optional<Long> = createdAt.getOptional("created_at")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun createdAtOrThrow(): Long = createdAt.getRequired("created_at")
+
+        /**
+         * Settings for this session. Omit or pass null to use the agent's defaults. With the same
+         * environment type, omitted or null fields keep their saved values. Each supplied value
+         * replaces the whole field, including all packages or all environment variables. Changing
+         * the type replaces the whole environment. Returns empty if the JSON property is missing or
+         * null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun defaultEnvironment(): java.util.Optional<DefaultEnvironment> =
+            defaultEnvironment.getOptional("default_environment")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun defaultEnvironmentOrThrow(): DefaultEnvironment =
+            defaultEnvironment.getRequired("default_environment")
 
         /**
          * Experimental settings to merge by key. Omitted settings keep their current values.
@@ -1923,6 +2283,20 @@ private constructor(
         fun instructionsOrThrow(): String = instructions.getRequired("instructions")
 
         /**
+         * Agent metadata is ignored. Pass session metadata at the top level. Returns empty if the
+         * JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun metadata(): java.util.Optional<Metadata> = metadata.getOptional("metadata")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun metadataOrThrow(): Metadata = metadata.getRequired("metadata")
+
+        /**
          * The model to use for the agent. The requested model name is preserved. Returns empty if
          * the JSON property is missing or null.
          *
@@ -1950,6 +2324,47 @@ private constructor(
          * invalid.
          */
         fun multiAgentOrThrow(): MultiAgentConfigParam = multiAgent.getRequired("multi_agent")
+
+        /**
+         * Ignored when passing an agent returned by GET. Returns empty if the JSON property is
+         * missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun name(): java.util.Optional<String> = name.getOptional("name")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun nameOrThrow(): String = name.getRequired("name")
+
+        /**
+         * Always `agent` when passing an agent returned by GET. Returns empty if the JSON property
+         * is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun object_(): java.util.Optional<JsonValue> {
+            val raw = JsonValue.from(object_)
+            return when {
+                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                !(raw == JsonValue.from("agent")) ->
+                    throw OpenAIInvalidDataException("`object` is invalid")
+                else -> java.util.Optional.of(raw)
+            }
+        }
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun object_OrThrow(): JsonValue =
+            object_().orElseGet { JsonValue.from(object_).getRequired("object") }
+
+        @JsonProperty("object")
+        @ExcludeMissing
+        fun _object_(): JsonField<JsonValue> = JsonValue.from(object_)
 
         /**
          * Configuration for model reasoning. Omit to keep the current settings; pass `null` to
@@ -2011,6 +2426,27 @@ private constructor(
         fun toolsOrThrow(): List<AgentToolParam> = tools.getRequired("tools")
 
         /**
+         * Ignored when passing an agent returned by GET. Returns empty if the JSON property is
+         * missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun updatedAt(): java.util.Optional<Long> = updatedAt.getOptional("updated_at")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun updatedAtOrThrow(): Long = updatedAt.getRequired("updated_at")
+
+        /**
+         * Returns the raw JSON value of [id].
+         *
+         * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+
+        /**
          * Returns the raw JSON value of [compaction].
          *
          * Unlike [compaction], this method doesn't throw if the JSON field has an unexpected type.
@@ -2018,6 +2454,23 @@ private constructor(
         @JsonProperty("compaction")
         @ExcludeMissing
         fun _compaction(): JsonField<Compaction> = compaction
+
+        /**
+         * Returns the raw JSON value of [createdAt].
+         *
+         * Unlike [createdAt], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("created_at") @ExcludeMissing fun _createdAt(): JsonField<Long> = createdAt
+
+        /**
+         * Returns the raw JSON value of [defaultEnvironment].
+         *
+         * Unlike [defaultEnvironment], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("default_environment")
+        @ExcludeMissing
+        fun _defaultEnvironment(): JsonField<DefaultEnvironment> = defaultEnvironment
 
         /**
          * Returns the raw JSON value of [experimental].
@@ -2040,6 +2493,13 @@ private constructor(
         fun _instructions(): JsonField<String> = instructions
 
         /**
+         * Returns the raw JSON value of [metadata].
+         *
+         * Unlike [metadata], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("metadata") @ExcludeMissing fun _metadata(): JsonField<Metadata> = metadata
+
+        /**
          * Returns the raw JSON value of [model].
          *
          * Unlike [model], this method doesn't throw if the JSON field has an unexpected type.
@@ -2054,6 +2514,13 @@ private constructor(
         @JsonProperty("multi_agent")
         @ExcludeMissing
         fun _multiAgent(): JsonField<MultiAgentConfigParam> = multiAgent
+
+        /**
+         * Returns the raw JSON value of [name].
+         *
+         * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
 
         /**
          * Returns the raw JSON value of [reasoning].
@@ -2087,6 +2554,13 @@ private constructor(
          */
         @JsonProperty("tools") @ExcludeMissing fun _tools(): JsonField<List<AgentToolParam>> = tools
 
+        /**
+         * Returns the raw JSON value of [updatedAt].
+         *
+         * Unlike [updatedAt], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("updated_at") @ExcludeMissing fun _updatedAt(): JsonField<Long> = updatedAt
+
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
             additionalProperties.put(key, value)
@@ -2103,15 +2577,22 @@ private constructor(
         fun _allProperties(): Map<String, JsonValue> =
             collectAllProperties(
                 additionalProperties,
+                "id" to this.id,
                 "compaction" to this.compaction,
+                "created_at" to this.createdAt,
+                "default_environment" to this.defaultEnvironment,
                 "experimental" to this.experimental,
                 "instructions" to this.instructions,
+                "metadata" to this.metadata,
                 "model" to this.model,
                 "multi_agent" to this.multiAgent,
+                "name" to this.name,
+                "object" to this.object_,
                 "reasoning" to this.reasoning,
                 "service_tier" to this.serviceTier,
                 "text" to this.text,
                 "tools" to this.tools,
+                "updated_at" to this.updatedAt,
             )
 
         @JvmSynthetic
@@ -2133,30 +2614,58 @@ private constructor(
         /** A builder for [Agent]. */
         class Builder internal constructor() {
 
+            private var id: JsonField<String> = JsonMissing.of()
             private var compaction: JsonField<Compaction> = JsonMissing.of()
+            private var createdAt: JsonField<Long> = JsonMissing.of()
+            private var defaultEnvironment: JsonField<DefaultEnvironment> = JsonMissing.of()
             private var experimental: JsonField<Experimental> = JsonMissing.of()
             private var instructions: JsonField<String> = JsonMissing.of()
+            private var metadata: JsonField<Metadata> = JsonMissing.of()
             private var model: JsonField<String> = JsonMissing.of()
             private var multiAgent: JsonField<MultiAgentConfigParam> = JsonMissing.of()
+            private var name: JsonField<String> = JsonMissing.of()
+            private var object_: JsonField<Object> = JsonMissing.of()
             private var reasoning: JsonField<AgentReasoningParam> = JsonMissing.of()
             private var serviceTier: JsonField<ServiceTier> = JsonMissing.of()
             private var text: JsonField<AgentTextParam> = JsonMissing.of()
             private var tools: JsonField<MutableList<AgentToolParam>>? = null
+            private var updatedAt: JsonField<Long> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
             internal fun from(agent: Agent) = apply {
+                id = agent.id
                 compaction = agent.compaction
+                createdAt = agent.createdAt
+                defaultEnvironment = agent.defaultEnvironment
                 experimental = agent.experimental
                 instructions = agent.instructions
+                metadata = agent.metadata
                 model = agent.model
                 multiAgent = agent.multiAgent
+                name = agent.name
+                object_ = agent.object_
                 reasoning = agent.reasoning
                 serviceTier = agent.serviceTier
                 text = agent.text
                 tools = agent.tools.map { it.toMutableList() }
+                updatedAt = agent.updatedAt
                 additionalProperties = agent.additionalProperties.toMutableMap()
             }
+
+            /**
+             * The ID returned by GET. Include `object` and omit `agent_id` when using this form.
+             */
+            fun id(id: String) = id(JsonField.of(id))
+
+            /**
+             * Sets [Builder.id] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.id] with a well-typed [String] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun id(id: JsonField<String>) = apply { this.id = id }
 
             /** Context compaction settings. */
             fun compaction(compaction: Compaction?) = compaction(JsonField.ofNullable(compaction))
@@ -2174,6 +2683,55 @@ private constructor(
             fun compaction(compaction: JsonField<Compaction>) = apply {
                 this.compaction = compaction
             }
+
+            /** Ignored when passing an agent returned by GET. */
+            fun createdAt(createdAt: Long) = createdAt(JsonField.of(createdAt))
+
+            /**
+             * Sets [Builder.createdAt] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.createdAt] with a well-typed [Long] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun createdAt(createdAt: JsonField<Long>) = apply { this.createdAt = createdAt }
+
+            /**
+             * Settings for this session. Omit or pass null to use the agent's defaults. With the
+             * same environment type, omitted or null fields keep their saved values. Each supplied
+             * value replaces the whole field, including all packages or all environment variables.
+             * Changing the type replaces the whole environment.
+             */
+            fun defaultEnvironment(defaultEnvironment: DefaultEnvironment?) =
+                defaultEnvironment(JsonField.ofNullable(defaultEnvironment))
+
+            /**
+             * Alias for calling [Builder.defaultEnvironment] with
+             * `defaultEnvironment.orElse(null)`.
+             */
+            fun defaultEnvironment(defaultEnvironment: Optional<DefaultEnvironment>) =
+                defaultEnvironment(defaultEnvironment.getOrNull())
+
+            /**
+             * Sets [Builder.defaultEnvironment] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.defaultEnvironment] with a well-typed
+             * [DefaultEnvironment] value instead. This method is primarily for setting the field to
+             * an undocumented or not yet supported value.
+             */
+            fun defaultEnvironment(defaultEnvironment: JsonField<DefaultEnvironment>) = apply {
+                this.defaultEnvironment = defaultEnvironment
+            }
+
+            /** Alias for calling [defaultEnvironment] with `DefaultEnvironment.ofNone()`. */
+            fun defaultEnvironmentNone() = defaultEnvironment(DefaultEnvironment.ofNone())
+
+            /**
+             * Alias for calling [defaultEnvironment] with
+             * `DefaultEnvironment.ofOpenAIHosted(openaiHosted)`.
+             */
+            fun defaultEnvironment(openaiHosted: DefaultEnvironment.OpenAIHosted) =
+                defaultEnvironment(DefaultEnvironment.ofOpenAIHosted(openaiHosted))
 
             /**
              * Experimental settings to merge by key. Omitted settings keep their current values.
@@ -2213,6 +2771,18 @@ private constructor(
                 this.instructions = instructions
             }
 
+            /** Agent metadata is ignored. Pass session metadata at the top level. */
+            fun metadata(metadata: Metadata) = metadata(JsonField.of(metadata))
+
+            /**
+             * Sets [Builder.metadata] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.metadata] with a well-typed [Metadata] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun metadata(metadata: JsonField<Metadata>) = apply { this.metadata = metadata }
+
             /** The model to use for the agent. The requested model name is preserved. */
             fun model(model: String) = model(JsonField.of(model))
 
@@ -2243,6 +2813,33 @@ private constructor(
             fun multiAgent(multiAgent: JsonField<MultiAgentConfigParam>) = apply {
                 this.multiAgent = multiAgent
             }
+
+            /** Ignored when passing an agent returned by GET. */
+            fun name(name: String?) = name(JsonField.ofNullable(name))
+
+            /** Alias for calling [Builder.name] with `name.orElse(null)`. */
+            fun name(name: Optional<String>) = name(name.getOrNull())
+
+            /**
+             * Sets [Builder.name] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.name] with a well-typed [String] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun name(name: JsonField<String>) = apply { this.name = name }
+
+            /** Always `agent` when passing an agent returned by GET. */
+            fun object_(object_: Object) = object_(JsonField.of(object_))
+
+            /**
+             * Sets [Builder.object_] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.object_] with a well-typed [Object] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun object_(object_: JsonField<Object>) = apply { this.object_ = object_ }
 
             /**
              * Configuration for model reasoning. Omit to keep the current settings; pass `null` to
@@ -2367,6 +2964,18 @@ private constructor(
             fun addTool(history: AgentToolParam.History) =
                 addTool(AgentToolParam.ofHistory(history))
 
+            /** Ignored when passing an agent returned by GET. */
+            fun updatedAt(updatedAt: Long) = updatedAt(JsonField.of(updatedAt))
+
+            /**
+             * Sets [Builder.updatedAt] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.updatedAt] with a well-typed [Long] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun updatedAt(updatedAt: JsonField<Long>) = apply { this.updatedAt = updatedAt }
+
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
                 putAllAdditionalProperties(additionalProperties)
@@ -2393,15 +3002,22 @@ private constructor(
              */
             fun build(): Agent =
                 Agent(
+                    id,
                     compaction,
+                    createdAt,
+                    defaultEnvironment,
                     experimental,
                     instructions,
+                    metadata,
                     model,
                     multiAgent,
+                    name,
+                    object_,
                     reasoning,
                     serviceTier,
                     text,
                     (tools ?: JsonMissing.of()).map { it.toImmutable() },
+                    updatedAt,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -2422,15 +3038,22 @@ private constructor(
                 return@apply
             }
 
+            id()
             compaction().ifPresent { it.validate() }
+            createdAt()
+            defaultEnvironment().ifPresent { it.validate() }
             experimental().ifPresent { it.validate() }
             instructions()
+            metadata().ifPresent { it.validate() }
             model()
             multiAgent().ifPresent { it.validate() }
+            name()
+            object_()
             reasoning().ifPresent { it.validate() }
             serviceTier().ifPresent { it.validate() }
             text().ifPresent { it.validate() }
             tools().ifPresent { it.forEach { it.validate() } }
+            updatedAt()
             validated = true
         }
 
@@ -2450,15 +3073,22 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            (compaction.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (id.asKnown().isPresent) 1 else 0) +
+                (compaction.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (createdAt.asKnown().isPresent) 1 else 0) +
+                (defaultEnvironment.asKnown().getOrNull()?.validity() ?: 0) +
                 (experimental.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (instructions.asKnown().isPresent) 1 else 0) +
+                (metadata.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (model.asKnown().isPresent) 1 else 0) +
                 (multiAgent.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (name.asKnown().isPresent) 1 else 0) +
+                (object_.asKnown().getOrNull()?.validity() ?: 0) +
                 (reasoning.asKnown().getOrNull()?.validity() ?: 0) +
                 (serviceTier.asKnown().getOrNull()?.validity() ?: 0) +
                 (text.asKnown().getOrNull()?.validity() ?: 0) +
-                (tools.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
+                (tools.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+                (if (updatedAt.asKnown().isPresent) 1 else 0)
 
         /** Context compaction settings. */
         class Compaction
@@ -2645,6 +3275,2487 @@ private constructor(
 
             override fun toString() =
                 "Compaction{async=$async, additionalProperties=$additionalProperties}"
+        }
+
+        /**
+         * Settings for this session. Omit or pass null to use the agent's defaults. With the same
+         * environment type, omitted or null fields keep their saved values. Each supplied value
+         * replaces the whole field, including all packages or all environment variables. Changing
+         * the type replaces the whole environment.
+         */
+        @JsonDeserialize(using = DefaultEnvironment.Deserializer::class)
+        @JsonSerialize(using = DefaultEnvironment.Serializer::class)
+        class DefaultEnvironment
+        private constructor(
+            private val none: JsonValue? = null,
+            private val openaiHosted: OpenAIHosted? = null,
+            private val _json: JsonValue? = null,
+        ) {
+
+            /** Run without a sandbox. */
+            fun none(): Optional<JsonValue> = Optional.ofNullable(none)
+
+            /** Provision a new OpenAI-hosted sandbox for each session. */
+            fun openaiHosted(): Optional<OpenAIHosted> = Optional.ofNullable(openaiHosted)
+
+            fun isNone(): Boolean = none != null
+
+            fun isOpenAIHosted(): Boolean = openaiHosted != null
+
+            /** Run without a sandbox. */
+            fun asNone(): JsonValue = none.getOrThrow("none")
+
+            /** Provision a new OpenAI-hosted sandbox for each session. */
+            fun asOpenAIHosted(): OpenAIHosted = openaiHosted.getOrThrow("openaiHosted")
+
+            fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
+
+            /**
+             * Maps this instance's current variant to a value of type [T] using the given
+             * [visitor].
+             *
+             * Note that this method is _not_ forwards compatible with new variants from the API,
+             * unless [visitor] overrides [Visitor.unknown]. To handle variants not known to this
+             * version of the SDK gracefully, consider overriding [Visitor.unknown]:
+             * ```java
+             * import com.openai.core.JsonValue;
+             * import java.util.Optional;
+             *
+             * Optional<String> result = defaultEnvironment.accept(new DefaultEnvironment.Visitor<Optional<String>>() {
+             *     @Override
+             *     public Optional<String> visitNone(JsonValue none) {
+             *         return Optional.of(none.toString());
+             *     }
+             *
+             *     // ...
+             *
+             *     @Override
+             *     public Optional<String> unknown(JsonValue json) {
+             *         // Or inspect the `json`.
+             *         return Optional.empty();
+             *     }
+             * });
+             * ```
+             *
+             * @throws OpenAIInvalidDataException if [Visitor.unknown] is not overridden in
+             *   [visitor] and the current variant is unknown.
+             */
+            fun <T> accept(visitor: Visitor<T>): T =
+                when {
+                    none != null -> visitor.visitNone(none)
+                    openaiHosted != null -> visitor.visitOpenAIHosted(openaiHosted)
+                    else -> visitor.unknown(_json)
+                }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): DefaultEnvironment = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                accept(
+                    object : Visitor<Unit> {
+                        override fun visitNone(none: JsonValue) {
+                            none.let {
+                                if (it != JsonValue.from(mapOf("type" to "none"))) {
+                                    throw OpenAIInvalidDataException(
+                                        "'none' is invalid, received $it"
+                                    )
+                                }
+                            }
+                        }
+
+                        override fun visitOpenAIHosted(openaiHosted: OpenAIHosted) {
+                            openaiHosted.validate()
+                        }
+                    }
+                )
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: OpenAIInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic
+            internal fun validity(): Int =
+                accept(
+                    object : Visitor<Int> {
+                        override fun visitNone(none: JsonValue) =
+                            none.let { if (it == JsonValue.from(mapOf("type" to "none"))) 1 else 0 }
+
+                        override fun visitOpenAIHosted(openaiHosted: OpenAIHosted) =
+                            openaiHosted.validity()
+
+                        override fun unknown(json: JsonValue?) = 0
+                    }
+                )
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is DefaultEnvironment &&
+                    none == other.none &&
+                    openaiHosted == other.openaiHosted &&
+                    (none != null || openaiHosted != null || _json == other._json)
+            }
+
+            override fun hashCode(): Int =
+                if (none == null && openaiHosted == null) Objects.hash(_json)
+                else Objects.hash(none, openaiHosted)
+
+            override fun toString(): String =
+                when {
+                    none != null -> "DefaultEnvironment{none=$none}"
+                    openaiHosted != null -> "DefaultEnvironment{openaiHosted=$openaiHosted}"
+                    _json != null -> "DefaultEnvironment{_unknown=$_json}"
+                    else -> throw IllegalStateException("Invalid DefaultEnvironment")
+                }
+
+            companion object {
+
+                /** Run without a sandbox. */
+                @JvmStatic
+                fun ofNone() = DefaultEnvironment(none = JsonValue.from(mapOf("type" to "none")))
+
+                /** Provision a new OpenAI-hosted sandbox for each session. */
+                @JvmStatic
+                fun ofOpenAIHosted(openaiHosted: OpenAIHosted) =
+                    DefaultEnvironment(openaiHosted = openaiHosted)
+            }
+
+            /**
+             * An interface that defines how to map each variant of [DefaultEnvironment] to a value
+             * of type [T].
+             */
+            interface Visitor<out T> {
+
+                /** Run without a sandbox. */
+                fun visitNone(none: JsonValue): T = unknown(JsonValue.from(none))
+
+                /** Provision a new OpenAI-hosted sandbox for each session. */
+                fun visitOpenAIHosted(openaiHosted: OpenAIHosted): T =
+                    unknown(JsonValue.from(openaiHosted))
+
+                /**
+                 * Maps an unknown variant of [DefaultEnvironment] to a value of type [T].
+                 *
+                 * An instance of [DefaultEnvironment] can contain an unknown variant if it was
+                 * deserialized from data that doesn't match any known variant. For example, if the
+                 * SDK is on an older version than the API, then the API may respond with new
+                 * variants that the SDK is unaware of.
+                 *
+                 * Unhandled known JSON variants reach this method as JSON values.
+                 *
+                 * @throws OpenAIInvalidDataException in the default implementation.
+                 */
+                fun unknown(json: JsonValue?): T {
+                    throw OpenAIInvalidDataException("Unknown DefaultEnvironment")
+                }
+            }
+
+            internal class Deserializer :
+                BaseDeserializer<DefaultEnvironment>(DefaultEnvironment::class) {
+
+                override fun ObjectCodec.deserialize(node: JsonNode): DefaultEnvironment {
+                    val json = JsonValue.fromJsonNode(node)
+                    val type = json.asObject().getOrNull()?.get("type")?.asString()?.getOrNull()
+
+                    when (type) {
+                        "none" -> {
+                            return tryDeserialize(node, JsonValue::class.javaObjectType)
+                                ?.let { DefaultEnvironment(none = it, _json = json) }
+                                ?.takeIf { it.isValid() } ?: DefaultEnvironment(_json = json)
+                        }
+                        "openai_hosted" -> {
+                            return tryDeserialize(node, OpenAIHosted::class.javaObjectType)?.let {
+                                DefaultEnvironment(openaiHosted = it, _json = json)
+                            } ?: DefaultEnvironment(_json = json)
+                        }
+                    }
+
+                    return DefaultEnvironment(_json = json)
+                }
+            }
+
+            internal class Serializer :
+                BaseSerializer<DefaultEnvironment>(DefaultEnvironment::class) {
+
+                override fun serialize(
+                    value: DefaultEnvironment,
+                    generator: JsonGenerator,
+                    provider: SerializerProvider,
+                ) {
+                    when {
+                        value.none != null -> generator.writeObject(value.none)
+                        value.openaiHosted != null -> generator.writeObject(value.openaiHosted)
+                        value._json != null -> generator.writeObject(value._json)
+                        else -> throw IllegalStateException("Invalid DefaultEnvironment")
+                    }
+                }
+            }
+
+            /** Provision a new OpenAI-hosted sandbox for each session. */
+            class OpenAIHosted
+            @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+            private constructor(
+                private val type: JsonValue,
+                private val capabilityDirectories: JsonField<List<String>>,
+                private val containerSize: JsonField<ContainerSize>,
+                private val desktop: JsonField<Desktop>,
+                private val env: JsonField<Env>,
+                private val files: JsonField<List<HostedEnvironmentFileParam>>,
+                private val network: JsonField<Network>,
+                private val packages: JsonField<Packages>,
+                private val plugins: JsonField<List<HostedPluginParam>>,
+                private val setupCommands: JsonField<List<SetupCommandParam>>,
+                private val skills: JsonField<List<HostedSkillParam>>,
+                private val additionalProperties: MutableMap<String, JsonValue>,
+            ) {
+
+                @JsonCreator
+                private constructor(
+                    @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+                    @JsonProperty("capability_directories")
+                    @ExcludeMissing
+                    capabilityDirectories: JsonField<List<String>> = JsonMissing.of(),
+                    @JsonProperty("container_size")
+                    @ExcludeMissing
+                    containerSize: JsonField<ContainerSize> = JsonMissing.of(),
+                    @JsonProperty("desktop")
+                    @ExcludeMissing
+                    desktop: JsonField<Desktop> = JsonMissing.of(),
+                    @JsonProperty("env") @ExcludeMissing env: JsonField<Env> = JsonMissing.of(),
+                    @JsonProperty("files")
+                    @ExcludeMissing
+                    files: JsonField<List<HostedEnvironmentFileParam>> = JsonMissing.of(),
+                    @JsonProperty("network")
+                    @ExcludeMissing
+                    network: JsonField<Network> = JsonMissing.of(),
+                    @JsonProperty("packages")
+                    @ExcludeMissing
+                    packages: JsonField<Packages> = JsonMissing.of(),
+                    @JsonProperty("plugins")
+                    @ExcludeMissing
+                    plugins: JsonField<List<HostedPluginParam>> = JsonMissing.of(),
+                    @JsonProperty("setup_commands")
+                    @ExcludeMissing
+                    setupCommands: JsonField<List<SetupCommandParam>> = JsonMissing.of(),
+                    @JsonProperty("skills")
+                    @ExcludeMissing
+                    skills: JsonField<List<HostedSkillParam>> = JsonMissing.of(),
+                ) : this(
+                    type,
+                    capabilityDirectories.map { it.toImmutable() },
+                    containerSize,
+                    desktop,
+                    env,
+                    files.map { it.toImmutable() },
+                    network,
+                    packages,
+                    plugins.map { it.toImmutable() },
+                    setupCommands.map { it.toImmutable() },
+                    skills.map { it.toImmutable() },
+                    mutableMapOf(),
+                )
+
+                /**
+                 * The type of the object. Always `openai_hosted`. The schema requires this
+                 * property. Returns empty if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun type(): java.util.Optional<JsonValue> {
+                    val raw = type
+                    return when {
+                        raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                        !(raw == JsonValue.from("openai_hosted")) ->
+                            throw OpenAIInvalidDataException("`type` is invalid")
+                        else -> java.util.Optional.of(raw)
+                    }
+                }
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+                @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+                /**
+                 * Directories that contain capabilities exposed to the agent. Defaults to an empty
+                 * list. Returns empty if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun capabilityDirectories(): java.util.Optional<List<String>> =
+                    capabilityDirectories.getOptional("capability_directories")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun capabilityDirectoriesOrThrow(): List<String> =
+                    capabilityDirectories.getRequired("capability_directories")
+
+                /**
+                 * The container size. Omit or pass null to inherit the saved size or use the
+                 * project default. Returns empty if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun containerSize(): java.util.Optional<ContainerSize> =
+                    containerSize.getOptional("container_size")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun containerSizeOrThrow(): ContainerSize =
+                    containerSize.getRequired("container_size")
+
+                /**
+                 * Desktop provisioning. Omission or null inherits the template setting, or defaults
+                 * to disabled. Returns empty if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun desktop(): java.util.Optional<Desktop> = desktop.getOptional("desktop")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun desktopOrThrow(): Desktop = desktop.getRequired("desktop")
+
+                /**
+                 * Environment variables made available to the agent. Returns empty if the JSON
+                 * property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun env(): java.util.Optional<Env> = env.getOptional("env")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun envOrThrow(): Env = env.getRequired("env")
+
+                /**
+                 * Files available before the agent starts. Defaults to an empty list. Returns empty
+                 * if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun files(): java.util.Optional<List<HostedEnvironmentFileParam>> =
+                    files.getOptional("files")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun filesOrThrow(): List<HostedEnvironmentFileParam> = files.getRequired("files")
+
+                /**
+                 * Network access policy for the environment. If omitted, the API version determines
+                 * whether network access is enabled or disabled. Returns empty if the JSON property
+                 * is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun network(): java.util.Optional<Network> = network.getOptional("network")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun networkOrThrow(): Network = network.getRequired("network")
+
+                /**
+                 * Packages to install in the environment. Defaults to empty package lists. Returns
+                 * empty if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun packages(): java.util.Optional<Packages> = packages.getOptional("packages")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun packagesOrThrow(): Packages = packages.getRequired("packages")
+
+                /**
+                 * Plugins provided as inline ZIP archives. Defaults to an empty list. Returns empty
+                 * if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun plugins(): java.util.Optional<List<HostedPluginParam>> =
+                    plugins.getOptional("plugins")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun pluginsOrThrow(): List<HostedPluginParam> = plugins.getRequired("plugins")
+
+                /**
+                 * Ordered, confidential setup commands. Command bodies are never returned. Returns
+                 * empty if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun setupCommands(): java.util.Optional<List<SetupCommandParam>> =
+                    setupCommands.getOptional("setup_commands")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun setupCommandsOrThrow(): List<SetupCommandParam> =
+                    setupCommands.getRequired("setup_commands")
+
+                /**
+                 * Skills referenced by ID or provided as inline ZIP archives. Defaults to an empty
+                 * list. Returns empty if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun skills(): java.util.Optional<List<HostedSkillParam>> =
+                    skills.getOptional("skills")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun skillsOrThrow(): List<HostedSkillParam> = skills.getRequired("skills")
+
+                /**
+                 * Returns the raw JSON value of [capabilityDirectories].
+                 *
+                 * Unlike [capabilityDirectories], this method doesn't throw if the JSON field has
+                 * an unexpected type.
+                 */
+                @JsonProperty("capability_directories")
+                @ExcludeMissing
+                fun _capabilityDirectories(): JsonField<List<String>> = capabilityDirectories
+
+                /**
+                 * Returns the raw JSON value of [containerSize].
+                 *
+                 * Unlike [containerSize], this method doesn't throw if the JSON field has an
+                 * unexpected type.
+                 */
+                @JsonProperty("container_size")
+                @ExcludeMissing
+                fun _containerSize(): JsonField<ContainerSize> = containerSize
+
+                /**
+                 * Returns the raw JSON value of [desktop].
+                 *
+                 * Unlike [desktop], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("desktop")
+                @ExcludeMissing
+                fun _desktop(): JsonField<Desktop> = desktop
+
+                /**
+                 * Returns the raw JSON value of [env].
+                 *
+                 * Unlike [env], this method doesn't throw if the JSON field has an unexpected type.
+                 */
+                @JsonProperty("env") @ExcludeMissing fun _env(): JsonField<Env> = env
+
+                /**
+                 * Returns the raw JSON value of [files].
+                 *
+                 * Unlike [files], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("files")
+                @ExcludeMissing
+                fun _files(): JsonField<List<HostedEnvironmentFileParam>> = files
+
+                /**
+                 * Returns the raw JSON value of [network].
+                 *
+                 * Unlike [network], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("network")
+                @ExcludeMissing
+                fun _network(): JsonField<Network> = network
+
+                /**
+                 * Returns the raw JSON value of [packages].
+                 *
+                 * Unlike [packages], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("packages")
+                @ExcludeMissing
+                fun _packages(): JsonField<Packages> = packages
+
+                /**
+                 * Returns the raw JSON value of [plugins].
+                 *
+                 * Unlike [plugins], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("plugins")
+                @ExcludeMissing
+                fun _plugins(): JsonField<List<HostedPluginParam>> = plugins
+
+                /**
+                 * Returns the raw JSON value of [setupCommands].
+                 *
+                 * Unlike [setupCommands], this method doesn't throw if the JSON field has an
+                 * unexpected type.
+                 */
+                @JsonProperty("setup_commands")
+                @ExcludeMissing
+                fun _setupCommands(): JsonField<List<SetupCommandParam>> = setupCommands
+
+                /**
+                 * Returns the raw JSON value of [skills].
+                 *
+                 * Unlike [skills], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("skills")
+                @ExcludeMissing
+                fun _skills(): JsonField<List<HostedSkillParam>> = skills
+
+                @JsonAnySetter
+                private fun putAdditionalProperty(key: String, value: JsonValue) {
+                    additionalProperties.put(key, value)
+                }
+
+                /**
+                 * Returns an immutable snapshot of all present JSON properties, including declared
+                 * and additional properties.
+                 *
+                 * Keys use their JSON names. Declared properties take precedence over additional
+                 * properties with the same name. Missing properties are omitted, while explicit
+                 * nulls and unrecognized values are preserved.
+                 */
+                fun _allProperties(): Map<String, JsonValue> =
+                    collectAllProperties(
+                        additionalProperties,
+                        "type" to this.type,
+                        "capability_directories" to this.capabilityDirectories,
+                        "container_size" to this.containerSize,
+                        "desktop" to this.desktop,
+                        "env" to this.env,
+                        "files" to this.files,
+                        "network" to this.network,
+                        "packages" to this.packages,
+                        "plugins" to this.plugins,
+                        "setup_commands" to this.setupCommands,
+                        "skills" to this.skills,
+                    )
+
+                @JvmSynthetic
+                internal fun _additionalProperties(): Map<String, JsonValue> =
+                    Collections.unmodifiableMap(additionalProperties)
+
+                @JsonAnyGetter
+                @ExcludeMissing
+                private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+                fun toBuilder() = Builder().from(this)
+
+                companion object {
+
+                    /** Returns a mutable builder for constructing an instance of [OpenAIHosted]. */
+                    @JvmStatic fun builder() = Builder()
+                }
+
+                /** A builder for [OpenAIHosted]. */
+                class Builder internal constructor() {
+
+                    private var type: JsonValue = JsonValue.from("openai_hosted")
+                    private var capabilityDirectories: JsonField<MutableList<String>>? = null
+                    private var containerSize: JsonField<ContainerSize> = JsonMissing.of()
+                    private var desktop: JsonField<Desktop> = JsonMissing.of()
+                    private var env: JsonField<Env> = JsonMissing.of()
+                    private var files: JsonField<MutableList<HostedEnvironmentFileParam>>? = null
+                    private var network: JsonField<Network> = JsonMissing.of()
+                    private var packages: JsonField<Packages> = JsonMissing.of()
+                    private var plugins: JsonField<MutableList<HostedPluginParam>>? = null
+                    private var setupCommands: JsonField<MutableList<SetupCommandParam>>? = null
+                    private var skills: JsonField<MutableList<HostedSkillParam>>? = null
+                    private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                    @JvmSynthetic
+                    internal fun from(openaiHosted: OpenAIHosted) = apply {
+                        type = openaiHosted.type
+                        capabilityDirectories =
+                            openaiHosted.capabilityDirectories.map { it.toMutableList() }
+                        containerSize = openaiHosted.containerSize
+                        desktop = openaiHosted.desktop
+                        env = openaiHosted.env
+                        files = openaiHosted.files.map { it.toMutableList() }
+                        network = openaiHosted.network
+                        packages = openaiHosted.packages
+                        plugins = openaiHosted.plugins.map { it.toMutableList() }
+                        setupCommands = openaiHosted.setupCommands.map { it.toMutableList() }
+                        skills = openaiHosted.skills.map { it.toMutableList() }
+                        additionalProperties = openaiHosted.additionalProperties.toMutableMap()
+                    }
+
+                    /**
+                     * Sets the field to an arbitrary JSON value.
+                     *
+                     * It is usually unnecessary to call this method because the field defaults to
+                     * the following:
+                     * ```java
+                     * JsonValue.from("openai_hosted")
+                     * ```
+                     *
+                     * This method is primarily for setting the field to an undocumented or not yet
+                     * supported value.
+                     */
+                    fun type(type: JsonValue) = apply { this.type = type }
+
+                    /**
+                     * Directories that contain capabilities exposed to the agent. Defaults to an
+                     * empty list.
+                     */
+                    fun capabilityDirectories(capabilityDirectories: List<String>?) =
+                        capabilityDirectories(JsonField.ofNullable(capabilityDirectories))
+
+                    /**
+                     * Alias for calling [Builder.capabilityDirectories] with
+                     * `capabilityDirectories.orElse(null)`.
+                     */
+                    fun capabilityDirectories(capabilityDirectories: Optional<List<String>>) =
+                        capabilityDirectories(capabilityDirectories.getOrNull())
+
+                    /**
+                     * Sets [Builder.capabilityDirectories] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.capabilityDirectories] with a well-typed
+                     * `List<String>` value instead. This method is primarily for setting the field
+                     * to an undocumented or not yet supported value.
+                     */
+                    fun capabilityDirectories(capabilityDirectories: JsonField<List<String>>) =
+                        apply {
+                            this.capabilityDirectories =
+                                capabilityDirectories.map { it.toMutableList() }
+                        }
+
+                    /**
+                     * Adds a single [String] to [capabilityDirectories].
+                     *
+                     * @throws IllegalStateException if the field was previously set to a non-list.
+                     */
+                    fun addCapabilityDirectory(capabilityDirectory: String) = apply {
+                        capabilityDirectories =
+                            (capabilityDirectories?.takeUnless { it.isMissing() }
+                                    ?: JsonField.of(mutableListOf()))
+                                .also {
+                                    checkKnown("capabilityDirectories", it).add(capabilityDirectory)
+                                }
+                    }
+
+                    /**
+                     * The container size. Omit or pass null to inherit the saved size or use the
+                     * project default.
+                     */
+                    fun containerSize(containerSize: ContainerSize?) =
+                        containerSize(JsonField.ofNullable(containerSize))
+
+                    /**
+                     * Alias for calling [Builder.containerSize] with `containerSize.orElse(null)`.
+                     */
+                    fun containerSize(containerSize: Optional<ContainerSize>) =
+                        containerSize(containerSize.getOrNull())
+
+                    /**
+                     * Sets [Builder.containerSize] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.containerSize] with a well-typed
+                     * [ContainerSize] value instead. This method is primarily for setting the field
+                     * to an undocumented or not yet supported value.
+                     */
+                    fun containerSize(containerSize: JsonField<ContainerSize>) = apply {
+                        this.containerSize = containerSize
+                    }
+
+                    /**
+                     * Desktop provisioning. Omission or null inherits the template setting, or
+                     * defaults to disabled.
+                     */
+                    fun desktop(desktop: Desktop?) = desktop(JsonField.ofNullable(desktop))
+
+                    /** Alias for calling [Builder.desktop] with `desktop.orElse(null)`. */
+                    fun desktop(desktop: Optional<Desktop>) = desktop(desktop.getOrNull())
+
+                    /**
+                     * Sets [Builder.desktop] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.desktop] with a well-typed [Desktop] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun desktop(desktop: JsonField<Desktop>) = apply { this.desktop = desktop }
+
+                    /** Environment variables made available to the agent. */
+                    fun env(env: Env?) = env(JsonField.ofNullable(env))
+
+                    /** Alias for calling [Builder.env] with `env.orElse(null)`. */
+                    fun env(env: Optional<Env>) = env(env.getOrNull())
+
+                    /**
+                     * Sets [Builder.env] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.env] with a well-typed [Env] value instead.
+                     * This method is primarily for setting the field to an undocumented or not yet
+                     * supported value.
+                     */
+                    fun env(env: JsonField<Env>) = apply { this.env = env }
+
+                    /** Files available before the agent starts. Defaults to an empty list. */
+                    fun files(files: List<HostedEnvironmentFileParam>?) =
+                        files(JsonField.ofNullable(files))
+
+                    /** Alias for calling [Builder.files] with `files.orElse(null)`. */
+                    fun files(files: Optional<List<HostedEnvironmentFileParam>>) =
+                        files(files.getOrNull())
+
+                    /**
+                     * Sets [Builder.files] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.files] with a well-typed
+                     * `List<HostedEnvironmentFileParam>` value instead. This method is primarily
+                     * for setting the field to an undocumented or not yet supported value.
+                     */
+                    fun files(files: JsonField<List<HostedEnvironmentFileParam>>) = apply {
+                        this.files = files.map { it.toMutableList() }
+                    }
+
+                    /**
+                     * Adds a single [HostedEnvironmentFileParam] to [files].
+                     *
+                     * @throws IllegalStateException if the field was previously set to a non-list.
+                     */
+                    fun addFile(file: HostedEnvironmentFileParam) = apply {
+                        files =
+                            (files?.takeUnless { it.isMissing() } ?: JsonField.of(mutableListOf()))
+                                .also { checkKnown("files", it).add(file) }
+                    }
+
+                    /**
+                     * Alias for calling [addFile] with
+                     * `HostedEnvironmentFileParam.ofFileId(fileId)`.
+                     */
+                    fun addFile(fileId: HostedEnvironmentFileParam.FileId) =
+                        addFile(HostedEnvironmentFileParam.ofFileId(fileId))
+
+                    /**
+                     * Alias for calling [addFile] with
+                     * `HostedEnvironmentFileParam.ofInline(inline)`.
+                     */
+                    fun addFile(inline: HostedEnvironmentFileParam.Inline) =
+                        addFile(HostedEnvironmentFileParam.ofInline(inline))
+
+                    /**
+                     * Network access policy for the environment. If omitted, the API version
+                     * determines whether network access is enabled or disabled.
+                     */
+                    fun network(network: Network?) = network(JsonField.ofNullable(network))
+
+                    /** Alias for calling [Builder.network] with `network.orElse(null)`. */
+                    fun network(network: Optional<Network>) = network(network.getOrNull())
+
+                    /**
+                     * Sets [Builder.network] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.network] with a well-typed [Network] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun network(network: JsonField<Network>) = apply { this.network = network }
+
+                    /** Packages to install in the environment. Defaults to empty package lists. */
+                    fun packages(packages: Packages?) = packages(JsonField.ofNullable(packages))
+
+                    /** Alias for calling [Builder.packages] with `packages.orElse(null)`. */
+                    fun packages(packages: Optional<Packages>) = packages(packages.getOrNull())
+
+                    /**
+                     * Sets [Builder.packages] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.packages] with a well-typed [Packages] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun packages(packages: JsonField<Packages>) = apply { this.packages = packages }
+
+                    /** Plugins provided as inline ZIP archives. Defaults to an empty list. */
+                    fun plugins(plugins: List<HostedPluginParam>?) =
+                        plugins(JsonField.ofNullable(plugins))
+
+                    /** Alias for calling [Builder.plugins] with `plugins.orElse(null)`. */
+                    fun plugins(plugins: Optional<List<HostedPluginParam>>) =
+                        plugins(plugins.getOrNull())
+
+                    /**
+                     * Sets [Builder.plugins] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.plugins] with a well-typed
+                     * `List<HostedPluginParam>` value instead. This method is primarily for setting
+                     * the field to an undocumented or not yet supported value.
+                     */
+                    fun plugins(plugins: JsonField<List<HostedPluginParam>>) = apply {
+                        this.plugins = plugins.map { it.toMutableList() }
+                    }
+
+                    /**
+                     * Adds a single [HostedPluginParam] to [plugins].
+                     *
+                     * @throws IllegalStateException if the field was previously set to a non-list.
+                     */
+                    fun addPlugin(plugin: HostedPluginParam) = apply {
+                        plugins =
+                            (plugins?.takeUnless { it.isMissing() }
+                                    ?: JsonField.of(mutableListOf()))
+                                .also { checkKnown("plugins", it).add(plugin) }
+                    }
+
+                    /** Ordered, confidential setup commands. Command bodies are never returned. */
+                    fun setupCommands(setupCommands: List<SetupCommandParam>?) =
+                        setupCommands(JsonField.ofNullable(setupCommands))
+
+                    /**
+                     * Alias for calling [Builder.setupCommands] with `setupCommands.orElse(null)`.
+                     */
+                    fun setupCommands(setupCommands: Optional<List<SetupCommandParam>>) =
+                        setupCommands(setupCommands.getOrNull())
+
+                    /**
+                     * Sets [Builder.setupCommands] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.setupCommands] with a well-typed
+                     * `List<SetupCommandParam>` value instead. This method is primarily for setting
+                     * the field to an undocumented or not yet supported value.
+                     */
+                    fun setupCommands(setupCommands: JsonField<List<SetupCommandParam>>) = apply {
+                        this.setupCommands = setupCommands.map { it.toMutableList() }
+                    }
+
+                    /**
+                     * Adds a single [SetupCommandParam] to [setupCommands].
+                     *
+                     * @throws IllegalStateException if the field was previously set to a non-list.
+                     */
+                    fun addSetupCommand(setupCommand: SetupCommandParam) = apply {
+                        setupCommands =
+                            (setupCommands?.takeUnless { it.isMissing() }
+                                    ?: JsonField.of(mutableListOf()))
+                                .also { checkKnown("setupCommands", it).add(setupCommand) }
+                    }
+
+                    /**
+                     * Skills referenced by ID or provided as inline ZIP archives. Defaults to an
+                     * empty list.
+                     */
+                    fun skills(skills: List<HostedSkillParam>?) =
+                        skills(JsonField.ofNullable(skills))
+
+                    /** Alias for calling [Builder.skills] with `skills.orElse(null)`. */
+                    fun skills(skills: Optional<List<HostedSkillParam>>) =
+                        skills(skills.getOrNull())
+
+                    /**
+                     * Sets [Builder.skills] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.skills] with a well-typed
+                     * `List<HostedSkillParam>` value instead. This method is primarily for setting
+                     * the field to an undocumented or not yet supported value.
+                     */
+                    fun skills(skills: JsonField<List<HostedSkillParam>>) = apply {
+                        this.skills = skills.map { it.toMutableList() }
+                    }
+
+                    /**
+                     * Adds a single [HostedSkillParam] to [skills].
+                     *
+                     * @throws IllegalStateException if the field was previously set to a non-list.
+                     */
+                    fun addSkill(skill: HostedSkillParam) = apply {
+                        skills =
+                            (skills?.takeUnless { it.isMissing() } ?: JsonField.of(mutableListOf()))
+                                .also { checkKnown("skills", it).add(skill) }
+                    }
+
+                    /**
+                     * Alias for calling [addSkill] with
+                     * `HostedSkillParam.ofSkillReference(skillReference)`.
+                     */
+                    fun addSkill(skillReference: HostedSkillParam.SkillReference) =
+                        addSkill(HostedSkillParam.ofSkillReference(skillReference))
+
+                    /**
+                     * Alias for calling [addSkill] with the following:
+                     * ```java
+                     * HostedSkillParam.SkillReference.builder()
+                     *     .skillId(skillId)
+                     *     .build()
+                     * ```
+                     */
+                    fun addSkillReferenceSkill(skillId: String) =
+                        addSkill(HostedSkillParam.SkillReference.builder().skillId(skillId).build())
+
+                    /** Alias for calling [addSkill] with `HostedSkillParam.ofInline(inline)`. */
+                    fun addSkill(inline: HostedSkillParam.Inline) =
+                        addSkill(HostedSkillParam.ofInline(inline))
+
+                    fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                        this.additionalProperties.clear()
+                        putAllAdditionalProperties(additionalProperties)
+                    }
+
+                    fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                        additionalProperties.put(key, value)
+                    }
+
+                    fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                        apply {
+                            this.additionalProperties.putAll(additionalProperties)
+                        }
+
+                    fun removeAdditionalProperty(key: String) = apply {
+                        additionalProperties.remove(key)
+                    }
+
+                    fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                        keys.forEach(::removeAdditionalProperty)
+                    }
+
+                    /**
+                     * Returns an immutable instance of [OpenAIHosted].
+                     *
+                     * Further updates to this [Builder] will not mutate the returned instance.
+                     */
+                    fun build(): OpenAIHosted =
+                        OpenAIHosted(
+                            type,
+                            (capabilityDirectories ?: JsonMissing.of()).map { it.toImmutable() },
+                            containerSize,
+                            desktop,
+                            env,
+                            (files ?: JsonMissing.of()).map { it.toImmutable() },
+                            network,
+                            packages,
+                            (plugins ?: JsonMissing.of()).map { it.toImmutable() },
+                            (setupCommands ?: JsonMissing.of()).map { it.toImmutable() },
+                            (skills ?: JsonMissing.of()).map { it.toImmutable() },
+                            additionalProperties.toMutableMap(),
+                        )
+                }
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws OpenAIInvalidDataException if any value type in this object doesn't match
+                 *   its expected type.
+                 */
+                fun validate(): OpenAIHosted = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    typeOrThrow()
+                    capabilityDirectories()
+                    containerSize().ifPresent { it.validate() }
+                    desktop().ifPresent { it.validate() }
+                    env().ifPresent { it.validate() }
+                    files().ifPresent { it.forEach { it.validate() } }
+                    network().ifPresent { it.validate() }
+                    packages().ifPresent { it.validate() }
+                    plugins().ifPresent { it.forEach { it.validate() } }
+                    setupCommands().ifPresent { it.forEach { it.validate() } }
+                    skills().ifPresent { it.forEach { it.validate() } }
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: OpenAIInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                @JvmSynthetic
+                internal fun validity(): Int =
+                    type.let { if (it == JsonValue.from("openai_hosted")) 1 else 0 } +
+                        (capabilityDirectories.asKnown().getOrNull()?.size ?: 0) +
+                        (containerSize.asKnown().getOrNull()?.validity() ?: 0) +
+                        (desktop.asKnown().getOrNull()?.validity() ?: 0) +
+                        (env.asKnown().getOrNull()?.validity() ?: 0) +
+                        (files.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+                        (network.asKnown().getOrNull()?.validity() ?: 0) +
+                        (packages.asKnown().getOrNull()?.validity() ?: 0) +
+                        (plugins.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+                        (setupCommands.asKnown().getOrNull()?.sumOf { it.validity().toInt() }
+                            ?: 0) +
+                        (skills.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
+
+                /**
+                 * The container size. Omit or pass null to inherit the saved size or use the
+                 * project default.
+                 */
+                class ContainerSize
+                @JsonCreator
+                private constructor(private val value: JsonField<String>) : Enum {
+
+                    /**
+                     * Returns this class instance's raw value.
+                     *
+                     * This is usually only useful if this instance was deserialized from data that
+                     * doesn't match any known member, and you want to know that value. For example,
+                     * if the SDK is on an older version than the API, then the API may respond with
+                     * new members that the SDK is unaware of.
+                     */
+                    @com.fasterxml.jackson.annotation.JsonValue
+                    fun _value(): JsonField<String> = value
+
+                    companion object {
+
+                        @JvmField val SMALL = of("small")
+
+                        @JvmField val MEDIUM = of("medium")
+
+                        @JvmField val LARGE = of("large")
+
+                        @JvmStatic fun of(value: String) = ContainerSize(JsonField.of(value))
+                    }
+
+                    /** An enum containing [ContainerSize]'s known values. */
+                    enum class Known {
+                        SMALL,
+                        MEDIUM,
+                        LARGE,
+                    }
+
+                    /**
+                     * An enum containing [ContainerSize]'s known values, as well as an [_UNKNOWN]
+                     * member.
+                     *
+                     * An instance of [ContainerSize] can contain an unknown value in a couple of
+                     * cases:
+                     * - It was deserialized from data that doesn't match any known member. For
+                     *   example, if the SDK is on an older version than the API, then the API may
+                     *   respond with new members that the SDK is unaware of.
+                     * - It was constructed with an arbitrary value using the [of] method.
+                     */
+                    enum class Value {
+                        SMALL,
+                        MEDIUM,
+                        LARGE,
+                        /**
+                         * An enum member indicating that [ContainerSize] was instantiated with an
+                         * unknown value.
+                         */
+                        _UNKNOWN,
+                    }
+
+                    /**
+                     * Returns an enum member corresponding to this class instance's value, or
+                     * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                     *
+                     * Use the [known] method instead if you're certain the value is always known or
+                     * if you want to throw for the unknown case.
+                     */
+                    fun value(): Value =
+                        when (this) {
+                            SMALL -> Value.SMALL
+                            MEDIUM -> Value.MEDIUM
+                            LARGE -> Value.LARGE
+                            else -> Value._UNKNOWN
+                        }
+
+                    /**
+                     * Returns an enum member corresponding to this class instance's value.
+                     *
+                     * Use the [value] method instead if you're uncertain the value is always known
+                     * and don't want to throw for the unknown case.
+                     *
+                     * @throws OpenAIInvalidDataException if this class instance's value is a not a
+                     *   known member.
+                     */
+                    fun known(): Known =
+                        when (this) {
+                            SMALL -> Known.SMALL
+                            MEDIUM -> Known.MEDIUM
+                            LARGE -> Known.LARGE
+                            else ->
+                                throw OpenAIInvalidDataException("Unknown ContainerSize: $value")
+                        }
+
+                    /**
+                     * Returns this class instance's primitive wire representation.
+                     *
+                     * This differs from the [toString] method because that method is primarily for
+                     * debugging and generally doesn't throw.
+                     *
+                     * @throws OpenAIInvalidDataException if this class instance's value does not
+                     *   have the expected primitive type.
+                     */
+                    fun asString(): String =
+                        _value().asString().orElseThrow {
+                            OpenAIInvalidDataException("Value is not a String")
+                        }
+
+                    private var validated: Boolean = false
+
+                    /**
+                     * Validates that the types of all values in this object match their expected
+                     * types recursively.
+                     *
+                     * This method is _not_ forwards compatible with new types from the API for
+                     * existing fields.
+                     *
+                     * @throws OpenAIInvalidDataException if any value type in this object doesn't
+                     *   match its expected type.
+                     */
+                    fun validate(): ContainerSize = apply {
+                        if (validated) {
+                            return@apply
+                        }
+
+                        known()
+                        validated = true
+                    }
+
+                    fun isValid(): Boolean =
+                        try {
+                            validate()
+                            true
+                        } catch (e: OpenAIInvalidDataException) {
+                            false
+                        }
+
+                    /**
+                     * Returns a score indicating how many valid values are contained in this object
+                     * recursively.
+                     *
+                     * Used for best match union deserialization.
+                     */
+                    @JvmSynthetic
+                    internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+                    override fun equals(other: Any?): Boolean {
+                        if (this === other) {
+                            return true
+                        }
+
+                        return other is ContainerSize && value == other.value
+                    }
+
+                    override fun hashCode() = value.hashCode()
+
+                    override fun toString() = value.toString()
+                }
+
+                /**
+                 * Desktop provisioning. Omission or null inherits the template setting, or defaults
+                 * to disabled.
+                 */
+                class Desktop
+                @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+                private constructor(
+                    private val enabled: JsonField<Boolean>,
+                    private val additionalProperties: MutableMap<String, JsonValue>,
+                ) {
+
+                    @JsonCreator
+                    private constructor(
+                        @JsonProperty("enabled")
+                        @ExcludeMissing
+                        enabled: JsonField<Boolean> = JsonMissing.of()
+                    ) : this(enabled, mutableMapOf())
+
+                    /**
+                     * Whether to provision the desktop and its browser proxy. The schema requires
+                     * this property. Returns empty if the JSON property is missing or null.
+                     *
+                     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                     */
+                    fun enabled(): java.util.Optional<Boolean> = enabled.getOptional("enabled")
+
+                    /**
+                     * Returns the value or throws [OpenAIInvalidDataException] if it is missing,
+                     * null, or invalid.
+                     */
+                    fun enabledOrThrow(): Boolean = enabled.getRequired("enabled")
+
+                    /**
+                     * Returns the raw JSON value of [enabled].
+                     *
+                     * Unlike [enabled], this method doesn't throw if the JSON field has an
+                     * unexpected type.
+                     */
+                    @JsonProperty("enabled")
+                    @ExcludeMissing
+                    fun _enabled(): JsonField<Boolean> = enabled
+
+                    @JsonAnySetter
+                    private fun putAdditionalProperty(key: String, value: JsonValue) {
+                        additionalProperties.put(key, value)
+                    }
+
+                    /**
+                     * Returns an immutable snapshot of all present JSON properties, including
+                     * declared and additional properties.
+                     *
+                     * Keys use their JSON names. Declared properties take precedence over
+                     * additional properties with the same name. Missing properties are omitted,
+                     * while explicit nulls and unrecognized values are preserved.
+                     */
+                    fun _allProperties(): Map<String, JsonValue> =
+                        collectAllProperties(additionalProperties, "enabled" to this.enabled)
+
+                    @JvmSynthetic
+                    internal fun _additionalProperties(): Map<String, JsonValue> =
+                        Collections.unmodifiableMap(additionalProperties)
+
+                    @JsonAnyGetter
+                    @ExcludeMissing
+                    private fun additionalProperties(): Map<String, JsonValue> =
+                        additionalProperties
+
+                    fun toBuilder() = Builder().from(this)
+
+                    companion object {
+
+                        /**
+                         * Returns a mutable builder for constructing an instance of [Desktop].
+                         *
+                         * The following fields are required:
+                         * ```java
+                         * .enabled()
+                         * ```
+                         */
+                        @JvmStatic fun builder() = Builder()
+                    }
+
+                    /** A builder for [Desktop]. */
+                    class Builder internal constructor() {
+
+                        private var enabled: JsonField<Boolean>? = null
+                        private var additionalProperties: MutableMap<String, JsonValue> =
+                            mutableMapOf()
+
+                        @JvmSynthetic
+                        internal fun from(desktop: Desktop) = apply {
+                            enabled = desktop.enabled
+                            additionalProperties = desktop.additionalProperties.toMutableMap()
+                        }
+
+                        /** Whether to provision the desktop and its browser proxy. */
+                        fun enabled(enabled: Boolean) = enabled(JsonField.of(enabled))
+
+                        /**
+                         * Sets [Builder.enabled] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.enabled] with a well-typed [Boolean]
+                         * value instead. This method is primarily for setting the field to an
+                         * undocumented or not yet supported value.
+                         */
+                        fun enabled(enabled: JsonField<Boolean>) = apply { this.enabled = enabled }
+
+                        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+                            apply {
+                                this.additionalProperties.clear()
+                                putAllAdditionalProperties(additionalProperties)
+                            }
+
+                        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                            additionalProperties.put(key, value)
+                        }
+
+                        fun putAllAdditionalProperties(
+                            additionalProperties: Map<String, JsonValue>
+                        ) = apply { this.additionalProperties.putAll(additionalProperties) }
+
+                        fun removeAdditionalProperty(key: String) = apply {
+                            additionalProperties.remove(key)
+                        }
+
+                        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                            keys.forEach(::removeAdditionalProperty)
+                        }
+
+                        /**
+                         * Returns an immutable instance of [Desktop].
+                         *
+                         * Further updates to this [Builder] will not mutate the returned instance.
+                         *
+                         * The following fields are required:
+                         * ```java
+                         * .enabled()
+                         * ```
+                         *
+                         * @throws IllegalStateException if any required field is unset.
+                         */
+                        fun build(): Desktop =
+                            Desktop(
+                                checkRequired("enabled", enabled),
+                                additionalProperties.toMutableMap(),
+                            )
+                    }
+
+                    private var validated: Boolean = false
+
+                    /**
+                     * Validates that the types of all values in this object match their expected
+                     * types recursively.
+                     *
+                     * This method is _not_ forwards compatible with new types from the API for
+                     * existing fields.
+                     *
+                     * @throws OpenAIInvalidDataException if any value type in this object doesn't
+                     *   match its expected type.
+                     */
+                    fun validate(): Desktop = apply {
+                        if (validated) {
+                            return@apply
+                        }
+
+                        enabledOrThrow()
+                        validated = true
+                    }
+
+                    fun isValid(): Boolean =
+                        try {
+                            validate()
+                            true
+                        } catch (e: OpenAIInvalidDataException) {
+                            false
+                        }
+
+                    /**
+                     * Returns a score indicating how many valid values are contained in this object
+                     * recursively.
+                     *
+                     * Used for best match union deserialization.
+                     */
+                    @JvmSynthetic
+                    internal fun validity(): Int = (if (enabled.asKnown().isPresent) 1 else 0)
+
+                    override fun equals(other: Any?): Boolean {
+                        if (this === other) {
+                            return true
+                        }
+
+                        return other is Desktop &&
+                            enabled == other.enabled &&
+                            additionalProperties == other.additionalProperties
+                    }
+
+                    private val hashCode: Int by lazy {
+                        Objects.hash(enabled, additionalProperties)
+                    }
+
+                    override fun hashCode(): Int = hashCode
+
+                    override fun toString() =
+                        "Desktop{enabled=$enabled, additionalProperties=$additionalProperties}"
+                }
+
+                /** Environment variables made available to the agent. */
+                class Env
+                @JsonCreator
+                private constructor(
+                    @com.fasterxml.jackson.annotation.JsonValue
+                    private val additionalProperties: Map<String, JsonValue>
+                ) {
+
+                    /**
+                     * Returns an immutable snapshot of all present JSON properties, including
+                     * declared and additional properties.
+                     *
+                     * Keys use their JSON names. Declared properties take precedence over
+                     * additional properties with the same name. Missing properties are omitted,
+                     * while explicit nulls and unrecognized values are preserved.
+                     */
+                    fun _allProperties(): Map<String, JsonValue> =
+                        collectAllProperties(additionalProperties)
+
+                    @JvmSynthetic
+                    internal fun _additionalProperties(): Map<String, JsonValue> =
+                        additionalProperties
+
+                    @JsonAnyGetter
+                    @ExcludeMissing
+                    private fun additionalProperties(): Map<String, JsonValue> =
+                        additionalProperties
+
+                    fun toBuilder() = Builder().from(this)
+
+                    companion object {
+
+                        /** Returns a mutable builder for constructing an instance of [Env]. */
+                        @JvmStatic fun builder() = Builder()
+                    }
+
+                    /** A builder for [Env]. */
+                    class Builder internal constructor() {
+
+                        private var additionalProperties: MutableMap<String, JsonValue> =
+                            mutableMapOf()
+
+                        @JvmSynthetic
+                        internal fun from(env: Env) = apply {
+                            additionalProperties = env.additionalProperties.toMutableMap()
+                        }
+
+                        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+                            apply {
+                                this.additionalProperties.clear()
+                                putAllAdditionalProperties(additionalProperties)
+                            }
+
+                        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                            additionalProperties.put(key, value)
+                        }
+
+                        /** Adds a string-valued property. */
+                        fun putProperty(key: String, value: String) = apply {
+                            putAdditionalProperty(key, JsonValue.from(value))
+                        }
+
+                        fun putAllAdditionalProperties(
+                            additionalProperties: Map<String, JsonValue>
+                        ) = apply { this.additionalProperties.putAll(additionalProperties) }
+
+                        fun removeAdditionalProperty(key: String) = apply {
+                            additionalProperties.remove(key)
+                        }
+
+                        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                            keys.forEach(::removeAdditionalProperty)
+                        }
+
+                        /**
+                         * Returns an immutable instance of [Env].
+                         *
+                         * Further updates to this [Builder] will not mutate the returned instance.
+                         */
+                        fun build(): Env = Env(additionalProperties.toImmutable())
+                    }
+
+                    private var validated: Boolean = false
+
+                    /**
+                     * Validates that the types of all values in this object match their expected
+                     * types recursively.
+                     *
+                     * This method is _not_ forwards compatible with new types from the API for
+                     * existing fields.
+                     *
+                     * @throws OpenAIInvalidDataException if any value type in this object doesn't
+                     *   match its expected type.
+                     */
+                    fun validate(): Env = apply {
+                        if (validated) {
+                            return@apply
+                        }
+
+                        validated = true
+                    }
+
+                    fun isValid(): Boolean =
+                        try {
+                            validate()
+                            true
+                        } catch (e: OpenAIInvalidDataException) {
+                            false
+                        }
+
+                    /**
+                     * Returns a score indicating how many valid values are contained in this object
+                     * recursively.
+                     *
+                     * Used for best match union deserialization.
+                     */
+                    @JvmSynthetic
+                    internal fun validity(): Int =
+                        additionalProperties.count { (_, value) ->
+                            !value.isNull() && !value.isMissing()
+                        }
+
+                    override fun equals(other: Any?): Boolean {
+                        if (this === other) {
+                            return true
+                        }
+
+                        return other is Env && additionalProperties == other.additionalProperties
+                    }
+
+                    private val hashCode: Int by lazy { Objects.hash(additionalProperties) }
+
+                    override fun hashCode(): Int = hashCode
+
+                    override fun toString() = "Env{additionalProperties=$additionalProperties}"
+                }
+
+                /**
+                 * Network access policy for the environment. If omitted, the API version determines
+                 * whether network access is enabled or disabled.
+                 */
+                class Network
+                @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+                private constructor(
+                    private val access: JsonField<Access>,
+                    private val allowedDomains: JsonField<List<String>>,
+                    private val blockedDomains: JsonField<List<String>>,
+                    private val additionalProperties: MutableMap<String, JsonValue>,
+                ) {
+
+                    @JsonCreator
+                    private constructor(
+                        @JsonProperty("access")
+                        @ExcludeMissing
+                        access: JsonField<Access> = JsonMissing.of(),
+                        @JsonProperty("allowed_domains")
+                        @ExcludeMissing
+                        allowedDomains: JsonField<List<String>> = JsonMissing.of(),
+                        @JsonProperty("blocked_domains")
+                        @ExcludeMissing
+                        blockedDomains: JsonField<List<String>> = JsonMissing.of(),
+                    ) : this(
+                        access,
+                        allowedDomains.map { it.toImmutable() },
+                        blockedDomains.map { it.toImmutable() },
+                        mutableMapOf(),
+                    )
+
+                    /**
+                     * The environment's network access mode. The schema requires this property.
+                     * Returns empty if the JSON property is missing or null.
+                     *
+                     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                     */
+                    fun access(): java.util.Optional<Access> = access.getOptional("access")
+
+                    /**
+                     * Returns the value or throws [OpenAIInvalidDataException] if it is missing,
+                     * null, or invalid.
+                     */
+                    fun accessOrThrow(): Access = access.getRequired("access")
+
+                    /**
+                     * Domains the environment may access when network access is restricted. Returns
+                     * empty if the JSON property is missing or null.
+                     *
+                     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                     */
+                    fun allowedDomains(): java.util.Optional<List<String>> =
+                        allowedDomains.getOptional("allowed_domains")
+
+                    /**
+                     * Returns the value or throws [OpenAIInvalidDataException] if it is missing,
+                     * null, or invalid.
+                     */
+                    fun allowedDomainsOrThrow(): List<String> =
+                        allowedDomains.getRequired("allowed_domains")
+
+                    /**
+                     * Domains blocked for both executor and browser when access is restricted. A
+                     * nonempty list requires `access: restricted` and cannot be combined with
+                     * nonempty `allowed_domains`. Wildcard domains are not supported. Returns empty
+                     * if the JSON property is missing or null.
+                     *
+                     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                     */
+                    fun blockedDomains(): java.util.Optional<List<String>> =
+                        blockedDomains.getOptional("blocked_domains")
+
+                    /**
+                     * Returns the value or throws [OpenAIInvalidDataException] if it is missing,
+                     * null, or invalid.
+                     */
+                    fun blockedDomainsOrThrow(): List<String> =
+                        blockedDomains.getRequired("blocked_domains")
+
+                    /**
+                     * Returns the raw JSON value of [access].
+                     *
+                     * Unlike [access], this method doesn't throw if the JSON field has an
+                     * unexpected type.
+                     */
+                    @JsonProperty("access")
+                    @ExcludeMissing
+                    fun _access(): JsonField<Access> = access
+
+                    /**
+                     * Returns the raw JSON value of [allowedDomains].
+                     *
+                     * Unlike [allowedDomains], this method doesn't throw if the JSON field has an
+                     * unexpected type.
+                     */
+                    @JsonProperty("allowed_domains")
+                    @ExcludeMissing
+                    fun _allowedDomains(): JsonField<List<String>> = allowedDomains
+
+                    /**
+                     * Returns the raw JSON value of [blockedDomains].
+                     *
+                     * Unlike [blockedDomains], this method doesn't throw if the JSON field has an
+                     * unexpected type.
+                     */
+                    @JsonProperty("blocked_domains")
+                    @ExcludeMissing
+                    fun _blockedDomains(): JsonField<List<String>> = blockedDomains
+
+                    @JsonAnySetter
+                    private fun putAdditionalProperty(key: String, value: JsonValue) {
+                        additionalProperties.put(key, value)
+                    }
+
+                    /**
+                     * Returns an immutable snapshot of all present JSON properties, including
+                     * declared and additional properties.
+                     *
+                     * Keys use their JSON names. Declared properties take precedence over
+                     * additional properties with the same name. Missing properties are omitted,
+                     * while explicit nulls and unrecognized values are preserved.
+                     */
+                    fun _allProperties(): Map<String, JsonValue> =
+                        collectAllProperties(
+                            additionalProperties,
+                            "access" to this.access,
+                            "allowed_domains" to this.allowedDomains,
+                            "blocked_domains" to this.blockedDomains,
+                        )
+
+                    @JvmSynthetic
+                    internal fun _additionalProperties(): Map<String, JsonValue> =
+                        Collections.unmodifiableMap(additionalProperties)
+
+                    @JsonAnyGetter
+                    @ExcludeMissing
+                    private fun additionalProperties(): Map<String, JsonValue> =
+                        additionalProperties
+
+                    fun toBuilder() = Builder().from(this)
+
+                    companion object {
+
+                        /**
+                         * Returns a mutable builder for constructing an instance of [Network].
+                         *
+                         * The following fields are required:
+                         * ```java
+                         * .access()
+                         * ```
+                         */
+                        @JvmStatic fun builder() = Builder()
+                    }
+
+                    /** A builder for [Network]. */
+                    class Builder internal constructor() {
+
+                        private var access: JsonField<Access>? = null
+                        private var allowedDomains: JsonField<MutableList<String>>? = null
+                        private var blockedDomains: JsonField<MutableList<String>>? = null
+                        private var additionalProperties: MutableMap<String, JsonValue> =
+                            mutableMapOf()
+
+                        @JvmSynthetic
+                        internal fun from(network: Network) = apply {
+                            access = network.access
+                            allowedDomains = network.allowedDomains.map { it.toMutableList() }
+                            blockedDomains = network.blockedDomains.map { it.toMutableList() }
+                            additionalProperties = network.additionalProperties.toMutableMap()
+                        }
+
+                        /** The environment's network access mode. */
+                        fun access(access: Access) = access(JsonField.of(access))
+
+                        /**
+                         * Sets [Builder.access] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.access] with a well-typed [Access] value
+                         * instead. This method is primarily for setting the field to an
+                         * undocumented or not yet supported value.
+                         */
+                        fun access(access: JsonField<Access>) = apply { this.access = access }
+
+                        /** Domains the environment may access when network access is restricted. */
+                        fun allowedDomains(allowedDomains: List<String>?) =
+                            allowedDomains(JsonField.ofNullable(allowedDomains))
+
+                        /**
+                         * Alias for calling [Builder.allowedDomains] with
+                         * `allowedDomains.orElse(null)`.
+                         */
+                        fun allowedDomains(allowedDomains: Optional<List<String>>) =
+                            allowedDomains(allowedDomains.getOrNull())
+
+                        /**
+                         * Sets [Builder.allowedDomains] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.allowedDomains] with a well-typed
+                         * `List<String>` value instead. This method is primarily for setting the
+                         * field to an undocumented or not yet supported value.
+                         */
+                        fun allowedDomains(allowedDomains: JsonField<List<String>>) = apply {
+                            this.allowedDomains = allowedDomains.map { it.toMutableList() }
+                        }
+
+                        /**
+                         * Adds a single [String] to [allowedDomains].
+                         *
+                         * @throws IllegalStateException if the field was previously set to a
+                         *   non-list.
+                         */
+                        fun addAllowedDomain(allowedDomain: String) = apply {
+                            allowedDomains =
+                                (allowedDomains?.takeUnless { it.isMissing() }
+                                        ?: JsonField.of(mutableListOf()))
+                                    .also { checkKnown("allowedDomains", it).add(allowedDomain) }
+                        }
+
+                        /**
+                         * Domains blocked for both executor and browser when access is restricted.
+                         * A nonempty list requires `access: restricted` and cannot be combined with
+                         * nonempty `allowed_domains`. Wildcard domains are not supported.
+                         */
+                        fun blockedDomains(blockedDomains: List<String>?) =
+                            blockedDomains(JsonField.ofNullable(blockedDomains))
+
+                        /**
+                         * Alias for calling [Builder.blockedDomains] with
+                         * `blockedDomains.orElse(null)`.
+                         */
+                        fun blockedDomains(blockedDomains: Optional<List<String>>) =
+                            blockedDomains(blockedDomains.getOrNull())
+
+                        /**
+                         * Sets [Builder.blockedDomains] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.blockedDomains] with a well-typed
+                         * `List<String>` value instead. This method is primarily for setting the
+                         * field to an undocumented or not yet supported value.
+                         */
+                        fun blockedDomains(blockedDomains: JsonField<List<String>>) = apply {
+                            this.blockedDomains = blockedDomains.map { it.toMutableList() }
+                        }
+
+                        /**
+                         * Adds a single [String] to [blockedDomains].
+                         *
+                         * @throws IllegalStateException if the field was previously set to a
+                         *   non-list.
+                         */
+                        fun addBlockedDomain(blockedDomain: String) = apply {
+                            blockedDomains =
+                                (blockedDomains?.takeUnless { it.isMissing() }
+                                        ?: JsonField.of(mutableListOf()))
+                                    .also { checkKnown("blockedDomains", it).add(blockedDomain) }
+                        }
+
+                        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+                            apply {
+                                this.additionalProperties.clear()
+                                putAllAdditionalProperties(additionalProperties)
+                            }
+
+                        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                            additionalProperties.put(key, value)
+                        }
+
+                        fun putAllAdditionalProperties(
+                            additionalProperties: Map<String, JsonValue>
+                        ) = apply { this.additionalProperties.putAll(additionalProperties) }
+
+                        fun removeAdditionalProperty(key: String) = apply {
+                            additionalProperties.remove(key)
+                        }
+
+                        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                            keys.forEach(::removeAdditionalProperty)
+                        }
+
+                        /**
+                         * Returns an immutable instance of [Network].
+                         *
+                         * Further updates to this [Builder] will not mutate the returned instance.
+                         *
+                         * The following fields are required:
+                         * ```java
+                         * .access()
+                         * ```
+                         *
+                         * @throws IllegalStateException if any required field is unset.
+                         */
+                        fun build(): Network =
+                            Network(
+                                checkRequired("access", access),
+                                (allowedDomains ?: JsonMissing.of()).map { it.toImmutable() },
+                                (blockedDomains ?: JsonMissing.of()).map { it.toImmutable() },
+                                additionalProperties.toMutableMap(),
+                            )
+                    }
+
+                    private var validated: Boolean = false
+
+                    /**
+                     * Validates that the types of all values in this object match their expected
+                     * types recursively.
+                     *
+                     * This method is _not_ forwards compatible with new types from the API for
+                     * existing fields.
+                     *
+                     * @throws OpenAIInvalidDataException if any value type in this object doesn't
+                     *   match its expected type.
+                     */
+                    fun validate(): Network = apply {
+                        if (validated) {
+                            return@apply
+                        }
+
+                        accessOrThrow().validate()
+                        allowedDomains()
+                        blockedDomains()
+                        validated = true
+                    }
+
+                    fun isValid(): Boolean =
+                        try {
+                            validate()
+                            true
+                        } catch (e: OpenAIInvalidDataException) {
+                            false
+                        }
+
+                    /**
+                     * Returns a score indicating how many valid values are contained in this object
+                     * recursively.
+                     *
+                     * Used for best match union deserialization.
+                     */
+                    @JvmSynthetic
+                    internal fun validity(): Int =
+                        (access.asKnown().getOrNull()?.validity() ?: 0) +
+                            (allowedDomains.asKnown().getOrNull()?.size ?: 0) +
+                            (blockedDomains.asKnown().getOrNull()?.size ?: 0)
+
+                    /** The environment's network access mode. */
+                    class Access
+                    @JsonCreator
+                    private constructor(private val value: JsonField<String>) : Enum {
+
+                        /**
+                         * Returns this class instance's raw value.
+                         *
+                         * This is usually only useful if this instance was deserialized from data
+                         * that doesn't match any known member, and you want to know that value. For
+                         * example, if the SDK is on an older version than the API, then the API may
+                         * respond with new members that the SDK is unaware of.
+                         */
+                        @com.fasterxml.jackson.annotation.JsonValue
+                        fun _value(): JsonField<String> = value
+
+                        companion object {
+
+                            /** Allows unrestricted network access. */
+                            @JvmField val ENABLED = of("enabled")
+
+                            /** Disables network access. */
+                            @JvmField val DISABLED = of("disabled")
+
+                            /** Applies the configured domain restrictions. */
+                            @JvmField val RESTRICTED = of("restricted")
+
+                            @JvmStatic fun of(value: String) = Access(JsonField.of(value))
+                        }
+
+                        /** An enum containing [Access]'s known values. */
+                        enum class Known {
+                            /** Allows unrestricted network access. */
+                            ENABLED,
+                            /** Disables network access. */
+                            DISABLED,
+                            /** Applies the configured domain restrictions. */
+                            RESTRICTED,
+                        }
+
+                        /**
+                         * An enum containing [Access]'s known values, as well as an [_UNKNOWN]
+                         * member.
+                         *
+                         * An instance of [Access] can contain an unknown value in a couple of
+                         * cases:
+                         * - It was deserialized from data that doesn't match any known member. For
+                         *   example, if the SDK is on an older version than the API, then the API
+                         *   may respond with new members that the SDK is unaware of.
+                         * - It was constructed with an arbitrary value using the [of] method.
+                         */
+                        enum class Value {
+                            /** Allows unrestricted network access. */
+                            ENABLED,
+                            /** Disables network access. */
+                            DISABLED,
+                            /** Applies the configured domain restrictions. */
+                            RESTRICTED,
+                            /**
+                             * An enum member indicating that [Access] was instantiated with an
+                             * unknown value.
+                             */
+                            _UNKNOWN,
+                        }
+
+                        /**
+                         * Returns an enum member corresponding to this class instance's value, or
+                         * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                         *
+                         * Use the [known] method instead if you're certain the value is always
+                         * known or if you want to throw for the unknown case.
+                         */
+                        fun value(): Value =
+                            when (this) {
+                                ENABLED -> Value.ENABLED
+                                DISABLED -> Value.DISABLED
+                                RESTRICTED -> Value.RESTRICTED
+                                else -> Value._UNKNOWN
+                            }
+
+                        /**
+                         * Returns an enum member corresponding to this class instance's value.
+                         *
+                         * Use the [value] method instead if you're uncertain the value is always
+                         * known and don't want to throw for the unknown case.
+                         *
+                         * @throws OpenAIInvalidDataException if this class instance's value is a
+                         *   not a known member.
+                         */
+                        fun known(): Known =
+                            when (this) {
+                                ENABLED -> Known.ENABLED
+                                DISABLED -> Known.DISABLED
+                                RESTRICTED -> Known.RESTRICTED
+                                else -> throw OpenAIInvalidDataException("Unknown Access: $value")
+                            }
+
+                        /**
+                         * Returns this class instance's primitive wire representation.
+                         *
+                         * This differs from the [toString] method because that method is primarily
+                         * for debugging and generally doesn't throw.
+                         *
+                         * @throws OpenAIInvalidDataException if this class instance's value does
+                         *   not have the expected primitive type.
+                         */
+                        fun asString(): String =
+                            _value().asString().orElseThrow {
+                                OpenAIInvalidDataException("Value is not a String")
+                            }
+
+                        private var validated: Boolean = false
+
+                        /**
+                         * Validates that the types of all values in this object match their
+                         * expected types recursively.
+                         *
+                         * This method is _not_ forwards compatible with new types from the API for
+                         * existing fields.
+                         *
+                         * @throws OpenAIInvalidDataException if any value type in this object
+                         *   doesn't match its expected type.
+                         */
+                        fun validate(): Access = apply {
+                            if (validated) {
+                                return@apply
+                            }
+
+                            known()
+                            validated = true
+                        }
+
+                        fun isValid(): Boolean =
+                            try {
+                                validate()
+                                true
+                            } catch (e: OpenAIInvalidDataException) {
+                                false
+                            }
+
+                        /**
+                         * Returns a score indicating how many valid values are contained in this
+                         * object recursively.
+                         *
+                         * Used for best match union deserialization.
+                         */
+                        @JvmSynthetic
+                        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+                        override fun equals(other: Any?): Boolean {
+                            if (this === other) {
+                                return true
+                            }
+
+                            return other is Access && value == other.value
+                        }
+
+                        override fun hashCode() = value.hashCode()
+
+                        override fun toString() = value.toString()
+                    }
+
+                    override fun equals(other: Any?): Boolean {
+                        if (this === other) {
+                            return true
+                        }
+
+                        return other is Network &&
+                            access == other.access &&
+                            allowedDomains == other.allowedDomains &&
+                            blockedDomains == other.blockedDomains &&
+                            additionalProperties == other.additionalProperties
+                    }
+
+                    private val hashCode: Int by lazy {
+                        Objects.hash(access, allowedDomains, blockedDomains, additionalProperties)
+                    }
+
+                    override fun hashCode(): Int = hashCode
+
+                    override fun toString() =
+                        "Network{access=$access, allowedDomains=$allowedDomains, blockedDomains=$blockedDomains, additionalProperties=$additionalProperties}"
+                }
+
+                /** Packages to install in the environment. Defaults to empty package lists. */
+                class Packages
+                @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+                private constructor(
+                    private val npm: JsonField<List<String>>,
+                    private val python: JsonField<List<String>>,
+                    private val system: JsonField<List<String>>,
+                    private val additionalProperties: MutableMap<String, JsonValue>,
+                ) {
+
+                    @JsonCreator
+                    private constructor(
+                        @JsonProperty("npm")
+                        @ExcludeMissing
+                        npm: JsonField<List<String>> = JsonMissing.of(),
+                        @JsonProperty("python")
+                        @ExcludeMissing
+                        python: JsonField<List<String>> = JsonMissing.of(),
+                        @JsonProperty("system")
+                        @ExcludeMissing
+                        system: JsonField<List<String>> = JsonMissing.of(),
+                    ) : this(
+                        npm.map { it.toImmutable() },
+                        python.map { it.toImmutable() },
+                        system.map { it.toImmutable() },
+                        mutableMapOf(),
+                    )
+
+                    /**
+                     * npm packages to install globally. Defaults to an empty list. Returns empty if
+                     * the JSON property is missing or null.
+                     *
+                     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                     */
+                    fun npm(): java.util.Optional<List<String>> = npm.getOptional("npm")
+
+                    /**
+                     * Returns the value or throws [OpenAIInvalidDataException] if it is missing,
+                     * null, or invalid.
+                     */
+                    fun npmOrThrow(): List<String> = npm.getRequired("npm")
+
+                    /**
+                     * Python packages to install. Defaults to an empty list. Returns empty if the
+                     * JSON property is missing or null.
+                     *
+                     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                     */
+                    fun python(): java.util.Optional<List<String>> = python.getOptional("python")
+
+                    /**
+                     * Returns the value or throws [OpenAIInvalidDataException] if it is missing,
+                     * null, or invalid.
+                     */
+                    fun pythonOrThrow(): List<String> = python.getRequired("python")
+
+                    /**
+                     * System packages to install. Defaults to an empty list. Returns empty if the
+                     * JSON property is missing or null.
+                     *
+                     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                     */
+                    fun system(): java.util.Optional<List<String>> = system.getOptional("system")
+
+                    /**
+                     * Returns the value or throws [OpenAIInvalidDataException] if it is missing,
+                     * null, or invalid.
+                     */
+                    fun systemOrThrow(): List<String> = system.getRequired("system")
+
+                    /**
+                     * Returns the raw JSON value of [npm].
+                     *
+                     * Unlike [npm], this method doesn't throw if the JSON field has an unexpected
+                     * type.
+                     */
+                    @JsonProperty("npm") @ExcludeMissing fun _npm(): JsonField<List<String>> = npm
+
+                    /**
+                     * Returns the raw JSON value of [python].
+                     *
+                     * Unlike [python], this method doesn't throw if the JSON field has an
+                     * unexpected type.
+                     */
+                    @JsonProperty("python")
+                    @ExcludeMissing
+                    fun _python(): JsonField<List<String>> = python
+
+                    /**
+                     * Returns the raw JSON value of [system].
+                     *
+                     * Unlike [system], this method doesn't throw if the JSON field has an
+                     * unexpected type.
+                     */
+                    @JsonProperty("system")
+                    @ExcludeMissing
+                    fun _system(): JsonField<List<String>> = system
+
+                    @JsonAnySetter
+                    private fun putAdditionalProperty(key: String, value: JsonValue) {
+                        additionalProperties.put(key, value)
+                    }
+
+                    /**
+                     * Returns an immutable snapshot of all present JSON properties, including
+                     * declared and additional properties.
+                     *
+                     * Keys use their JSON names. Declared properties take precedence over
+                     * additional properties with the same name. Missing properties are omitted,
+                     * while explicit nulls and unrecognized values are preserved.
+                     */
+                    fun _allProperties(): Map<String, JsonValue> =
+                        collectAllProperties(
+                            additionalProperties,
+                            "npm" to this.npm,
+                            "python" to this.python,
+                            "system" to this.system,
+                        )
+
+                    @JvmSynthetic
+                    internal fun _additionalProperties(): Map<String, JsonValue> =
+                        Collections.unmodifiableMap(additionalProperties)
+
+                    @JsonAnyGetter
+                    @ExcludeMissing
+                    private fun additionalProperties(): Map<String, JsonValue> =
+                        additionalProperties
+
+                    fun toBuilder() = Builder().from(this)
+
+                    companion object {
+
+                        /** Returns a mutable builder for constructing an instance of [Packages]. */
+                        @JvmStatic fun builder() = Builder()
+                    }
+
+                    /** A builder for [Packages]. */
+                    class Builder internal constructor() {
+
+                        private var npm: JsonField<MutableList<String>>? = null
+                        private var python: JsonField<MutableList<String>>? = null
+                        private var system: JsonField<MutableList<String>>? = null
+                        private var additionalProperties: MutableMap<String, JsonValue> =
+                            mutableMapOf()
+
+                        @JvmSynthetic
+                        internal fun from(packages: Packages) = apply {
+                            npm = packages.npm.map { it.toMutableList() }
+                            python = packages.python.map { it.toMutableList() }
+                            system = packages.system.map { it.toMutableList() }
+                            additionalProperties = packages.additionalProperties.toMutableMap()
+                        }
+
+                        /** npm packages to install globally. Defaults to an empty list. */
+                        fun npm(npm: List<String>?) = npm(JsonField.ofNullable(npm))
+
+                        /** Alias for calling [Builder.npm] with `npm.orElse(null)`. */
+                        fun npm(npm: Optional<List<String>>) = npm(npm.getOrNull())
+
+                        /**
+                         * Sets [Builder.npm] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.npm] with a well-typed `List<String>`
+                         * value instead. This method is primarily for setting the field to an
+                         * undocumented or not yet supported value.
+                         */
+                        fun npm(npm: JsonField<List<String>>) = apply {
+                            this.npm = npm.map { it.toMutableList() }
+                        }
+
+                        /**
+                         * Adds a single [String] to [Builder.npm].
+                         *
+                         * @throws IllegalStateException if the field was previously set to a
+                         *   non-list.
+                         */
+                        fun addNpm(npm: String) = apply {
+                            this.npm =
+                                (this.npm?.takeUnless { it.isMissing() }
+                                        ?: JsonField.of(mutableListOf()))
+                                    .also { checkKnown("npm", it).add(npm) }
+                        }
+
+                        /** Python packages to install. Defaults to an empty list. */
+                        fun python(python: List<String>?) = python(JsonField.ofNullable(python))
+
+                        /** Alias for calling [Builder.python] with `python.orElse(null)`. */
+                        fun python(python: Optional<List<String>>) = python(python.getOrNull())
+
+                        /**
+                         * Sets [Builder.python] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.python] with a well-typed `List<String>`
+                         * value instead. This method is primarily for setting the field to an
+                         * undocumented or not yet supported value.
+                         */
+                        fun python(python: JsonField<List<String>>) = apply {
+                            this.python = python.map { it.toMutableList() }
+                        }
+
+                        /**
+                         * Adds a single [String] to [Builder.python].
+                         *
+                         * @throws IllegalStateException if the field was previously set to a
+                         *   non-list.
+                         */
+                        fun addPython(python: String) = apply {
+                            this.python =
+                                (this.python?.takeUnless { it.isMissing() }
+                                        ?: JsonField.of(mutableListOf()))
+                                    .also { checkKnown("python", it).add(python) }
+                        }
+
+                        /** System packages to install. Defaults to an empty list. */
+                        fun system(system: List<String>?) = system(JsonField.ofNullable(system))
+
+                        /** Alias for calling [Builder.system] with `system.orElse(null)`. */
+                        fun system(system: Optional<List<String>>) = system(system.getOrNull())
+
+                        /**
+                         * Sets [Builder.system] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.system] with a well-typed `List<String>`
+                         * value instead. This method is primarily for setting the field to an
+                         * undocumented or not yet supported value.
+                         */
+                        fun system(system: JsonField<List<String>>) = apply {
+                            this.system = system.map { it.toMutableList() }
+                        }
+
+                        /**
+                         * Adds a single [String] to [Builder.system].
+                         *
+                         * @throws IllegalStateException if the field was previously set to a
+                         *   non-list.
+                         */
+                        fun addSystem(system: String) = apply {
+                            this.system =
+                                (this.system?.takeUnless { it.isMissing() }
+                                        ?: JsonField.of(mutableListOf()))
+                                    .also { checkKnown("system", it).add(system) }
+                        }
+
+                        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+                            apply {
+                                this.additionalProperties.clear()
+                                putAllAdditionalProperties(additionalProperties)
+                            }
+
+                        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                            additionalProperties.put(key, value)
+                        }
+
+                        fun putAllAdditionalProperties(
+                            additionalProperties: Map<String, JsonValue>
+                        ) = apply { this.additionalProperties.putAll(additionalProperties) }
+
+                        fun removeAdditionalProperty(key: String) = apply {
+                            additionalProperties.remove(key)
+                        }
+
+                        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                            keys.forEach(::removeAdditionalProperty)
+                        }
+
+                        /**
+                         * Returns an immutable instance of [Packages].
+                         *
+                         * Further updates to this [Builder] will not mutate the returned instance.
+                         */
+                        fun build(): Packages =
+                            Packages(
+                                (npm ?: JsonMissing.of()).map { it.toImmutable() },
+                                (python ?: JsonMissing.of()).map { it.toImmutable() },
+                                (system ?: JsonMissing.of()).map { it.toImmutable() },
+                                additionalProperties.toMutableMap(),
+                            )
+                    }
+
+                    private var validated: Boolean = false
+
+                    /**
+                     * Validates that the types of all values in this object match their expected
+                     * types recursively.
+                     *
+                     * This method is _not_ forwards compatible with new types from the API for
+                     * existing fields.
+                     *
+                     * @throws OpenAIInvalidDataException if any value type in this object doesn't
+                     *   match its expected type.
+                     */
+                    fun validate(): Packages = apply {
+                        if (validated) {
+                            return@apply
+                        }
+
+                        npm()
+                        python()
+                        system()
+                        validated = true
+                    }
+
+                    fun isValid(): Boolean =
+                        try {
+                            validate()
+                            true
+                        } catch (e: OpenAIInvalidDataException) {
+                            false
+                        }
+
+                    /**
+                     * Returns a score indicating how many valid values are contained in this object
+                     * recursively.
+                     *
+                     * Used for best match union deserialization.
+                     */
+                    @JvmSynthetic
+                    internal fun validity(): Int =
+                        (npm.asKnown().getOrNull()?.size ?: 0) +
+                            (python.asKnown().getOrNull()?.size ?: 0) +
+                            (system.asKnown().getOrNull()?.size ?: 0)
+
+                    override fun equals(other: Any?): Boolean {
+                        if (this === other) {
+                            return true
+                        }
+
+                        return other is Packages &&
+                            npm == other.npm &&
+                            python == other.python &&
+                            system == other.system &&
+                            additionalProperties == other.additionalProperties
+                    }
+
+                    private val hashCode: Int by lazy {
+                        Objects.hash(npm, python, system, additionalProperties)
+                    }
+
+                    override fun hashCode(): Int = hashCode
+
+                    override fun toString() =
+                        "Packages{npm=$npm, python=$python, system=$system, additionalProperties=$additionalProperties}"
+                }
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is OpenAIHosted &&
+                        type == other.type &&
+                        capabilityDirectories == other.capabilityDirectories &&
+                        containerSize == other.containerSize &&
+                        desktop == other.desktop &&
+                        env == other.env &&
+                        files == other.files &&
+                        network == other.network &&
+                        packages == other.packages &&
+                        plugins == other.plugins &&
+                        setupCommands == other.setupCommands &&
+                        skills == other.skills &&
+                        additionalProperties == other.additionalProperties
+                }
+
+                private val hashCode: Int by lazy {
+                    Objects.hash(
+                        type,
+                        capabilityDirectories,
+                        containerSize,
+                        desktop,
+                        env,
+                        files,
+                        network,
+                        packages,
+                        plugins,
+                        setupCommands,
+                        skills,
+                        additionalProperties,
+                    )
+                }
+
+                override fun hashCode(): Int = hashCode
+
+                override fun toString() =
+                    "OpenAIHosted{type=$type, capabilityDirectories=$capabilityDirectories, containerSize=$containerSize, desktop=$desktop, env=$env, files=$files, network=$network, packages=$packages, plugins=$plugins, setupCommands=$setupCommands, skills=$skills, additionalProperties=$additionalProperties}"
+            }
         }
 
         /** Experimental settings to merge by key. Omitted settings keep their current values. */
@@ -2834,6 +5945,272 @@ private constructor(
 
             override fun toString() =
                 "Experimental{timeAwareness=$timeAwareness, additionalProperties=$additionalProperties}"
+        }
+
+        /** Agent metadata is ignored. Pass session metadata at the top level. */
+        class Metadata
+        @JsonCreator
+        private constructor(
+            @com.fasterxml.jackson.annotation.JsonValue
+            private val additionalProperties: Map<String, JsonValue>
+        ) {
+
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(additionalProperties)
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+
+                /** Returns a mutable builder for constructing an instance of [Metadata]. */
+                @JvmStatic fun builder() = Builder()
+            }
+
+            /** A builder for [Metadata]. */
+            class Builder internal constructor() {
+
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                @JvmSynthetic
+                internal fun from(metadata: Metadata) = apply {
+                    additionalProperties = metadata.additionalProperties.toMutableMap()
+                }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                /** Adds a string-valued property. */
+                fun putProperty(key: String, value: String) = apply {
+                    putAdditionalProperty(key, JsonValue.from(value))
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                /**
+                 * Returns an immutable instance of [Metadata].
+                 *
+                 * Further updates to this [Builder] will not mutate the returned instance.
+                 */
+                fun build(): Metadata = Metadata(additionalProperties.toImmutable())
+            }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): Metadata = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: OpenAIInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic
+            internal fun validity(): Int =
+                additionalProperties.count { (_, value) -> !value.isNull() && !value.isMissing() }
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is Metadata && additionalProperties == other.additionalProperties
+            }
+
+            private val hashCode: Int by lazy { Objects.hash(additionalProperties) }
+
+            override fun hashCode(): Int = hashCode
+
+            override fun toString() = "Metadata{additionalProperties=$additionalProperties}"
+        }
+
+        /** Always `agent` when passing an agent returned by GET. */
+        class Object @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+            /**
+             * Returns this class instance's raw value.
+             *
+             * This is usually only useful if this instance was deserialized from data that doesn't
+             * match any known member, and you want to know that value. For example, if the SDK is
+             * on an older version than the API, then the API may respond with new members that the
+             * SDK is unaware of.
+             */
+            @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+            companion object {
+
+                @JvmField val AGENT = of("agent")
+
+                @JvmStatic fun of(value: String) = Object(JsonField.of(value))
+            }
+
+            /** An enum containing [Object]'s known values. */
+            enum class Known {
+                AGENT
+            }
+
+            /**
+             * An enum containing [Object]'s known values, as well as an [_UNKNOWN] member.
+             *
+             * An instance of [Object] can contain an unknown value in a couple of cases:
+             * - It was deserialized from data that doesn't match any known member. For example, if
+             *   the SDK is on an older version than the API, then the API may respond with new
+             *   members that the SDK is unaware of.
+             * - It was constructed with an arbitrary value using the [of] method.
+             */
+            enum class Value {
+                AGENT,
+                /**
+                 * An enum member indicating that [Object] was instantiated with an unknown value.
+                 */
+                _UNKNOWN,
+            }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value, or
+             * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+             *
+             * Use the [known] method instead if you're certain the value is always known or if you
+             * want to throw for the unknown case.
+             */
+            fun value(): Value =
+                when (this) {
+                    AGENT -> Value.AGENT
+                    else -> Value._UNKNOWN
+                }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value.
+             *
+             * Use the [value] method instead if you're uncertain the value is always known and
+             * don't want to throw for the unknown case.
+             *
+             * @throws OpenAIInvalidDataException if this class instance's value is a not a known
+             *   member.
+             */
+            fun known(): Known =
+                when (this) {
+                    AGENT -> Known.AGENT
+                    else -> throw OpenAIInvalidDataException("Unknown Object: $value")
+                }
+
+            /**
+             * Returns this class instance's primitive wire representation.
+             *
+             * This differs from the [toString] method because that method is primarily for
+             * debugging and generally doesn't throw.
+             *
+             * @throws OpenAIInvalidDataException if this class instance's value does not have the
+             *   expected primitive type.
+             */
+            fun asString(): String =
+                _value().asString().orElseThrow {
+                    OpenAIInvalidDataException("Value is not a String")
+                }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): Object = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                known()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: OpenAIInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is Object && value == other.value
+            }
+
+            override fun hashCode() = value.hashCode()
+
+            override fun toString() = value.toString()
         }
 
         /** The service tier used for model requests. */
@@ -3026,29 +6403,43 @@ private constructor(
             }
 
             return other is Agent &&
+                id == other.id &&
                 compaction == other.compaction &&
+                createdAt == other.createdAt &&
+                defaultEnvironment == other.defaultEnvironment &&
                 experimental == other.experimental &&
                 instructions == other.instructions &&
+                metadata == other.metadata &&
                 model == other.model &&
                 multiAgent == other.multiAgent &&
+                name == other.name &&
+                object_ == other.object_ &&
                 reasoning == other.reasoning &&
                 serviceTier == other.serviceTier &&
                 text == other.text &&
                 tools == other.tools &&
+                updatedAt == other.updatedAt &&
                 additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy {
             Objects.hash(
+                id,
                 compaction,
+                createdAt,
+                defaultEnvironment,
                 experimental,
                 instructions,
+                metadata,
                 model,
                 multiAgent,
+                name,
+                object_,
                 reasoning,
                 serviceTier,
                 text,
                 tools,
+                updatedAt,
                 additionalProperties,
             )
         }
@@ -3056,7 +6447,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Agent{compaction=$compaction, experimental=$experimental, instructions=$instructions, model=$model, multiAgent=$multiAgent, reasoning=$reasoning, serviceTier=$serviceTier, text=$text, tools=$tools, additionalProperties=$additionalProperties}"
+            "Agent{id=$id, compaction=$compaction, createdAt=$createdAt, defaultEnvironment=$defaultEnvironment, experimental=$experimental, instructions=$instructions, metadata=$metadata, model=$model, multiAgent=$multiAgent, name=$name, object_=$object_, reasoning=$reasoning, serviceTier=$serviceTier, text=$text, tools=$tools, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
     }
 
     /**

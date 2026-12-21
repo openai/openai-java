@@ -64,12 +64,15 @@ private constructor(
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
-    fun value(): java.util.Optional<String> = value.getOptional("value")
+    fun value(): java.util.Optional<String> =
+        if (value.asUnknown().isPresent && !value.isMissing() && !value.isNull())
+            throw OpenAIInvalidDataException("`value` is invalid, received [REDACTED]")
+        else value.getOptional("value")
 
     /**
      * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
-    fun valueOrThrow(): String = value.getRequired("value")
+    fun valueOrThrow(): String = value().orElseGet { value.getRequired("value") }
 
     /**
      * Returns the raw JSON value of [domain].
@@ -288,6 +291,11 @@ private constructor(
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "ContainerNetworkPolicyDomainSecret{domain=$domain, name=$name, value=$value, additionalProperties=$additionalProperties}"
+    override fun toString(): String {
+        val diagnosticProperties =
+            additionalProperties.mapValues { (key, value) ->
+                if (key == "value") JsonValue.from("[REDACTED]") else value
+            }
+        return "ContainerNetworkPolicyDomainSecret{domain=$domain, name=$name, value=[REDACTED], additionalProperties=$diagnosticProperties}"
+    }
 }

@@ -149,7 +149,11 @@ private constructor(
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
-        /** The items to add to the conversation. You may add up to 20 items at a time. */
+        /**
+         * The items to add to the conversation. You may add up to 20 items at a time. Function and
+         * custom tool outputs cannot include audio here. To save a tool result with audio, pass the
+         * conversation ID to `POST /v1/responses`.
+         */
         fun items(items: List<ResponseInputItem>) = apply { body.items(items) }
 
         /**
@@ -630,8 +634,10 @@ private constructor(
         ) : this(items, mutableMapOf())
 
         /**
-         * The items to add to the conversation. You may add up to 20 items at a time. The schema
-         * requires this property. Returns empty if the JSON property is missing or null.
+         * The items to add to the conversation. You may add up to 20 items at a time. Function and
+         * custom tool outputs cannot include audio here. To save a tool result with audio, pass the
+         * conversation ID to `POST /v1/responses`. The schema requires this property. Returns empty
+         * if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -740,7 +746,11 @@ private constructor(
                         }
                 )
 
-            /** The items to add to the conversation. You may add up to 20 items at a time. */
+            /**
+             * The items to add to the conversation. You may add up to 20 items at a time. Function
+             * and custom tool outputs cannot include audio here. To save a tool result with audio,
+             * pass the conversation ID to `POST /v1/responses`.
+             */
             fun items(items: List<ResponseInputItem>) = items(JsonField.of(items))
 
             /**

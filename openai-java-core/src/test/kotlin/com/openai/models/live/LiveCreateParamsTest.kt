@@ -50,6 +50,7 @@ internal class LiveCreateParamsTest {
                     )
                     .instructions("instructions")
                     .safetyIdentifier("safety_identifier")
+                    .speechEagerness(SpeechEagerness.LOW)
                     .store(true)
                     .addTrigger(
                         DecisionTrigger.builder()
@@ -122,6 +123,7 @@ internal class LiveCreateParamsTest {
                         )
                         .instructions("instructions")
                         .safetyIdentifier("safety_identifier")
+                        .speechEagerness(SpeechEagerness.LOW)
                         .store(true)
                         .addTrigger(
                             DecisionTrigger.builder()
@@ -194,6 +196,7 @@ internal class LiveCreateParamsTest {
                     )
                     .instructions("instructions")
                     .safetyIdentifier("safety_identifier")
+                    .speechEagerness(SpeechEagerness.LOW)
                     .store(true)
                     .addTrigger(
                         DecisionTrigger.builder()

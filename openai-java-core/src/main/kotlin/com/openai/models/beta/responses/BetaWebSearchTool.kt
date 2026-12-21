@@ -488,7 +488,13 @@ private constructor(
         externalWebAccess()
         filters().ifPresent { it.validate() }
         imageSettings().ifPresent { it.validate() }
-        searchContentTypes().ifPresent { it.forEach { it.validate() } }
+        searchContentTypes().ifPresent {
+            it.forEach { item: SearchContentType? ->
+                if (item == null)
+                    throw OpenAIInvalidDataException("'searchContentTypes' contains a null element")
+                item.validate()
+            }
+        }
         searchContextSize().ifPresent { it.validate() }
         userLocation().ifPresent { it.validate() }
         validated = true
@@ -513,7 +519,9 @@ private constructor(
             (if (externalWebAccess.asKnown().isPresent) 1 else 0) +
             (filters.asKnown().getOrNull()?.validity() ?: 0) +
             (imageSettings.asKnown().getOrNull()?.validity() ?: 0) +
-            (searchContentTypes.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+            (searchContentTypes.asKnown().getOrNull()?.sumOf { item: SearchContentType? ->
+                (item?.validity() ?: 0).toInt()
+            } ?: 0) +
             (searchContextSize.asKnown().getOrNull()?.validity() ?: 0) +
             (userLocation.asKnown().getOrNull()?.validity() ?: 0)
 
@@ -821,7 +829,12 @@ private constructor(
                 return@apply
             }
 
-            allowedDomains()
+            allowedDomains().ifPresent {
+                it.forEach { item: String? ->
+                    if (item == null)
+                        throw OpenAIInvalidDataException("'allowedDomains' contains a null element")
+                }
+            }
             validated = true
         }
 
@@ -840,7 +853,8 @@ private constructor(
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int = (allowedDomains.asKnown().getOrNull()?.size ?: 0)
+        internal fun validity(): Int =
+            (allowedDomains.asKnown().getOrNull()?.count { item: String? -> item != null } ?: 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {

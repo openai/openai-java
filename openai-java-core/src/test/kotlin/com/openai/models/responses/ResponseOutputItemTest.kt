@@ -7,6 +7,8 @@ import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import com.openai.errors.OpenAIInvalidDataException
 import com.openai.models.PromptCacheBreakpointTtl
+import com.openai.models.ReasoningEffort
+import com.openai.models.ResponseFormatText
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -88,6 +90,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -197,6 +200,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -285,6 +289,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -365,6 +370,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -457,6 +463,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -568,6 +575,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -676,6 +684,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -762,6 +771,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -834,6 +844,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -900,6 +911,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -961,6 +973,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -1023,6 +1036,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -1090,6 +1104,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -1162,6 +1177,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -1236,6 +1252,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -1331,6 +1348,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -1442,6 +1460,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -1531,6 +1550,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -1634,6 +1654,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -1741,6 +1762,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -1826,6 +1848,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -1910,6 +1933,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -1991,6 +2015,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -2082,6 +2107,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -2171,6 +2197,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -2252,6 +2279,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -2332,6 +2360,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -2420,6 +2449,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -2499,6 +2529,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -2571,6 +2602,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -2646,6 +2678,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -2723,6 +2756,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -2798,6 +2832,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -2880,6 +2915,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).contains(videoMetadataCallOutput)
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -2980,6 +3016,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).contains(videoReadCall)
         assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -3098,6 +3135,7 @@ internal class ResponseOutputItemTest {
         assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
         assertThat(responseOutputItem.videoReadCall()).isEmpty
         assertThat(responseOutputItem.videoReadCallOutput()).contains(videoReadCallOutput)
+        assertThat(responseOutputItem.configurationUpdate()).isEmpty
     }
 
     @Test
@@ -3127,6 +3165,181 @@ internal class ResponseOutputItemTest {
                             .promptCacheBreakpoint(
                                 ResponseVideoMedia.PromptCacheBreakpoint.builder()
                                     .ttl(PromptCacheBreakpointTtl._30M)
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .build()
+            )
+
+        val roundtrippedResponseOutputItem =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(responseOutputItem),
+                jacksonTypeRef<ResponseOutputItem>(),
+            )
+
+        assertThat(roundtrippedResponseOutputItem).isEqualTo(responseOutputItem)
+    }
+
+    @Test
+    fun ofConfigurationUpdate() {
+        val configurationUpdate =
+            ResponseConfigurationUpdateItem.builder()
+                .id("cnfu_123")
+                .reasoning(
+                    ResponseConfigurationUpdateItem.Reasoning.builder()
+                        .effort(ReasoningEffort.NONE)
+                        .experimental(
+                            ResponseConfigurationUpdateItem.Reasoning.Experimental.builder()
+                                .persistent(
+                                    ResponseConfigurationUpdateItem.Reasoning.Experimental
+                                        .Persistent
+                                        .builder()
+                                        .deadline(
+                                            ResponseConfigurationUpdateItem.Reasoning.Experimental
+                                                .Persistent
+                                                .Deadline
+                                                ._24H
+                                        )
+                                        .build()
+                                )
+                                .build()
+                        )
+                        .build()
+                )
+                .text(
+                    ResponseConfigurationUpdateItem.Text.builder()
+                        .format(ResponseFormatText.builder().build())
+                        .build()
+                )
+                .tools(
+                    ReplaceToolUpdate.builder()
+                        .addReplace(
+                            ToolDefinitionEntry.builder()
+                                .definition(
+                                    ToolDefinition.Function.builder()
+                                        .name("name")
+                                        .addAllowedCaller(
+                                            ToolDefinition.Function.AllowedCaller.DIRECT
+                                        )
+                                        .async(true)
+                                        .deferLoading(true)
+                                        .description("description")
+                                        .outputSchema(
+                                            ToolDefinition.Function.OutputSchema.builder()
+                                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                                .build()
+                                        )
+                                        .parameters(JsonValue.from(mapOf<String, Any>()))
+                                        .strict(true)
+                                        .build()
+                                )
+                                .build()
+                        )
+                        .build()
+                )
+                .build()
+
+        val responseOutputItem = ResponseOutputItem.ofConfigurationUpdate(configurationUpdate)
+
+        assertThat(responseOutputItem.message()).isEmpty
+        assertThat(responseOutputItem.fileSearchCall()).isEmpty
+        assertThat(responseOutputItem.functionCall()).isEmpty
+        assertThat(responseOutputItem.functionCallOutput()).isEmpty
+        assertThat(responseOutputItem.webSearchCall()).isEmpty
+        assertThat(responseOutputItem.computerCall()).isEmpty
+        assertThat(responseOutputItem.computerCallOutput()).isEmpty
+        assertThat(responseOutputItem.reasoning()).isEmpty
+        assertThat(responseOutputItem.reasoningDeadline()).isEmpty
+        assertThat(responseOutputItem.currentTimeReminder()).isEmpty
+        assertThat(responseOutputItem.clockCall()).isEmpty
+        assertThat(responseOutputItem.clockCallOutput()).isEmpty
+        assertThat(responseOutputItem.program()).isEmpty
+        assertThat(responseOutputItem.programOutput()).isEmpty
+        assertThat(responseOutputItem.toolSearchCall()).isEmpty
+        assertThat(responseOutputItem.toolSearchOutput()).isEmpty
+        assertThat(responseOutputItem.additionalTools()).isEmpty
+        assertThat(responseOutputItem.compaction()).isEmpty
+        assertThat(responseOutputItem.imageGenerationCall()).isEmpty
+        assertThat(responseOutputItem.codeInterpreterCall()).isEmpty
+        assertThat(responseOutputItem.localShellCall()).isEmpty
+        assertThat(responseOutputItem.localShellCallOutput()).isEmpty
+        assertThat(responseOutputItem.shellCall()).isEmpty
+        assertThat(responseOutputItem.shellCallOutput()).isEmpty
+        assertThat(responseOutputItem.applyPatchCall()).isEmpty
+        assertThat(responseOutputItem.applyPatchCallOutput()).isEmpty
+        assertThat(responseOutputItem.mcpCall()).isEmpty
+        assertThat(responseOutputItem.mcpListTools()).isEmpty
+        assertThat(responseOutputItem.mcpApprovalRequest()).isEmpty
+        assertThat(responseOutputItem.mcpApprovalResponse()).isEmpty
+        assertThat(responseOutputItem.customToolCall()).isEmpty
+        assertThat(responseOutputItem.customToolCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCall()).isEmpty
+        assertThat(responseOutputItem.videoMetadataCallOutput()).isEmpty
+        assertThat(responseOutputItem.videoReadCall()).isEmpty
+        assertThat(responseOutputItem.videoReadCallOutput()).isEmpty
+        assertThat(responseOutputItem.configurationUpdate()).contains(configurationUpdate)
+    }
+
+    @Test
+    fun ofConfigurationUpdateRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val responseOutputItem =
+            ResponseOutputItem.ofConfigurationUpdate(
+                ResponseConfigurationUpdateItem.builder()
+                    .id("cnfu_123")
+                    .reasoning(
+                        ResponseConfigurationUpdateItem.Reasoning.builder()
+                            .effort(ReasoningEffort.NONE)
+                            .experimental(
+                                ResponseConfigurationUpdateItem.Reasoning.Experimental.builder()
+                                    .persistent(
+                                        ResponseConfigurationUpdateItem.Reasoning.Experimental
+                                            .Persistent
+                                            .builder()
+                                            .deadline(
+                                                ResponseConfigurationUpdateItem.Reasoning
+                                                    .Experimental
+                                                    .Persistent
+                                                    .Deadline
+                                                    ._24H
+                                            )
+                                            .build()
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .text(
+                        ResponseConfigurationUpdateItem.Text.builder()
+                            .format(ResponseFormatText.builder().build())
+                            .build()
+                    )
+                    .tools(
+                        ReplaceToolUpdate.builder()
+                            .addReplace(
+                                ToolDefinitionEntry.builder()
+                                    .definition(
+                                        ToolDefinition.Function.builder()
+                                            .name("name")
+                                            .addAllowedCaller(
+                                                ToolDefinition.Function.AllowedCaller.DIRECT
+                                            )
+                                            .async(true)
+                                            .deferLoading(true)
+                                            .description("description")
+                                            .outputSchema(
+                                                ToolDefinition.Function.OutputSchema.builder()
+                                                    .putAdditionalProperty(
+                                                        "foo",
+                                                        JsonValue.from("bar"),
+                                                    )
+                                                    .build()
+                                            )
+                                            .parameters(JsonValue.from(mapOf<String, Any>()))
+                                            .strict(true)
+                                            .build()
+                                    )
                                     .build()
                             )
                             .build()

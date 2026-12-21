@@ -1223,6 +1223,19 @@ internal class ResponseInputItemsTest {
         assertThat(json(ResponseInputItems.toInputItem(item).get())).isEqualTo(json(item))
     }
 
+    @Test
+    fun customAudioOutputWithNullStatusCanBeReplayed() {
+        val item =
+            input(
+                """{"type":"custom_tool_call_output","call_id":"call_1","output":[{"type":"input_audio","file_id":"file-a"}],"status":null}"""
+            )
+        val expected = json(item) as ObjectNode
+        expected.remove("status")
+        assertThat(json(ResponseInputItems.toInputItem(item).get())).isEqualTo(expected)
+        assertThat(json(ResponseInputItems.normalizeInputItems(listOf(item)).single()))
+            .isEqualTo(expected)
+    }
+
     @ParameterizedTest
     @ValueSource(strings = ["{}", "{\"type\":null}"])
     fun preservesTypedAccessForReferencesAndMessagesWithoutDiscriminator(typeFields: String) {

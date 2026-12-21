@@ -579,6 +579,7 @@ com.openai.models.responses.StructuredResponseOutputItem#asCodeInterpreterCall (
 com.openai.models.responses.StructuredResponseOutputItem#asCompaction ()Lcom/openai/models/responses/ResponseCompactionItem;
 com.openai.models.responses.StructuredResponseOutputItem#asComputerCall ()Lcom/openai/models/responses/ResponseComputerToolCall;
 com.openai.models.responses.StructuredResponseOutputItem#asComputerCallOutput ()Lcom/openai/models/responses/ResponseComputerToolCallOutputItem;
+com.openai.models.responses.StructuredResponseOutputItem#asConfigurationUpdate ()Lcom/openai/models/responses/ResponseConfigurationUpdateItem;
 com.openai.models.responses.StructuredResponseOutputItem#asCurrentTimeReminder ()Lcom/openai/models/responses/ResponseCurrentTimeReminder;
 com.openai.models.responses.StructuredResponseOutputItem#asCustomToolCall ()Lcom/openai/models/responses/ResponseCustomToolCall;
 com.openai.models.responses.StructuredResponseOutputItem#asCustomToolCallOutput ()Lcom/openai/models/responses/ResponseCustomToolCallOutputItem;
@@ -612,6 +613,7 @@ com.openai.models.responses.StructuredResponseOutputItem#codeInterpreterCall ()L
 com.openai.models.responses.StructuredResponseOutputItem#compaction ()Ljava/util/Optional;
 com.openai.models.responses.StructuredResponseOutputItem#computerCall ()Ljava/util/Optional;
 com.openai.models.responses.StructuredResponseOutputItem#computerCallOutput ()Ljava/util/Optional;
+com.openai.models.responses.StructuredResponseOutputItem#configurationUpdate ()Ljava/util/Optional;
 com.openai.models.responses.StructuredResponseOutputItem#currentTimeReminder ()Ljava/util/Optional;
 com.openai.models.responses.StructuredResponseOutputItem#customToolCall ()Ljava/util/Optional;
 com.openai.models.responses.StructuredResponseOutputItem#customToolCallOutput ()Ljava/util/Optional;
@@ -628,6 +630,7 @@ com.openai.models.responses.StructuredResponseOutputItem#isCodeInterpreterCall (
 com.openai.models.responses.StructuredResponseOutputItem#isCompaction ()Z
 com.openai.models.responses.StructuredResponseOutputItem#isComputerCall ()Z
 com.openai.models.responses.StructuredResponseOutputItem#isComputerCallOutput ()Z
+com.openai.models.responses.StructuredResponseOutputItem#isConfigurationUpdate ()Z
 com.openai.models.responses.StructuredResponseOutputItem#isCurrentTimeReminder ()Z
 com.openai.models.responses.StructuredResponseOutputItem#isCustomToolCall ()Z
 com.openai.models.responses.StructuredResponseOutputItem#isCustomToolCallOutput ()Z
@@ -689,6 +692,7 @@ com.openai.models.responses.StructuredResponseOutputItem$Visitor#visitCodeInterp
 com.openai.models.responses.StructuredResponseOutputItem$Visitor#visitCompaction (Lcom/openai/models/responses/ResponseCompactionItem;)Ljava/lang/Object;
 com.openai.models.responses.StructuredResponseOutputItem$Visitor#visitComputerCall (Lcom/openai/models/responses/ResponseComputerToolCall;)Ljava/lang/Object;
 com.openai.models.responses.StructuredResponseOutputItem$Visitor#visitComputerCallOutput (Lcom/openai/models/responses/ResponseComputerToolCallOutputItem;)Ljava/lang/Object;
+com.openai.models.responses.StructuredResponseOutputItem$Visitor#visitConfigurationUpdate (Lcom/openai/models/responses/ResponseConfigurationUpdateItem;)Ljava/lang/Object;
 com.openai.models.responses.StructuredResponseOutputItem$Visitor#visitCurrentTimeReminder (Lcom/openai/models/responses/ResponseCurrentTimeReminder;)Ljava/lang/Object;
 com.openai.models.responses.StructuredResponseOutputItem$Visitor#visitCustomToolCall (Lcom/openai/models/responses/ResponseCustomToolCall;)Ljava/lang/Object;
 com.openai.models.responses.StructuredResponseOutputItem$Visitor#visitCustomToolCallOutput (Lcom/openai/models/responses/ResponseCustomToolCallOutputItem;)Ljava/lang/Object;

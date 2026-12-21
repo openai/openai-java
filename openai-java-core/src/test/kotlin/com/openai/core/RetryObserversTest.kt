@@ -23,7 +23,10 @@ import com.openai.models.responses.ResponseCreateParams
 import java.io.InputStream
 import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
+import java.time.Clock
 import java.time.Duration
+import java.time.Instant
+import java.time.ZoneOffset
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
@@ -159,6 +162,121 @@ internal class RetryObserversTest {
             assertThat(request.headers.names().flatMap { request.headers.values(it) })
                 .doesNotContain(result.callId)
         }
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "false, -1, 121, 121000",
+        "true, -1, 'Thu, 01 Jan 2026 00:00:01 GMT', 1000",
+        "false, NaN, 0, 0",
+        "true, -Infinity, 1.25, 1250",
+        "false, -1, 'Wed, 31 Dec 2025 23:59:59 GMT', 0",
+        "true, invalid, 'Thu, 01 Jan 2026 00:01 GMT', 60000",
+    )
+    fun invalidMillisecondsDoNotMaskRetryAfter(
+        async: Boolean,
+        milliseconds: String,
+        retryAfter: String,
+        expectedMillis: Long,
+    ) {
+        respond = {
+            if (it == 1)
+                response(
+                    404,
+                    extra =
+                        arrayOf(
+                            "X-Should-Retry" to "true",
+                            "Retry-After-Ms" to milliseconds,
+                            "Retry-After" to retryAfter,
+                        ),
+                )
+            else response(200)
+        }
+        val clock = Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC)
+        val fixed = client.withOptions { it.clock(clock) }
+        timer.complete(null)
+        if (async) fixed.async().models().list().get(5, TimeUnit.SECONDS) else fixed.models().list()
+
+        val retry = retries.single()
+        val hint = Duration.ofMillis(expectedMillis)
+        assertThat(retry.delaySource).isEqualTo(DelaySource.RETRY_AFTER)
+        assertThat(retry.serverDelay()).contains(hint)
+        assertThat(retry.plannedDelay).isEqualTo(hint.coerceAtMost(Duration.ofSeconds(8)))
+        assertThat(waits).containsExactly(retry.plannedDelay)
+        assertThat(summary().attemptsSent).isEqualTo(2)
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "false, -1, 1024, RETRY_AFTER, 8",
+        "true, -1, 1024, RETRY_AFTER, 8",
+        "false, -1, 1025, RETRY_AFTER_MS, 0",
+        "true, -1, 1025, RETRY_AFTER_MS, 0",
+        "false, , 1025, RETRY_AFTER, 8",
+        "true, , 1025, RETRY_AFTER, 8",
+    )
+    fun onlySecondaryRetryAfterHasAParsingLimit(
+        async: Boolean,
+        milliseconds: String?,
+        digits: Int,
+        expectedSource: DelaySource,
+        expectedSeconds: Long,
+    ) {
+        val headers =
+            listOfNotNull(
+                milliseconds?.let { "Retry-After-Ms" to it },
+                "Retry-After" to "9".repeat(digits),
+            )
+        respond = { if (it == 1) response(429, extra = headers.toTypedArray()) else response(200) }
+        timer.complete(null)
+        if (async) client.async().models().list().get(5, TimeUnit.SECONDS)
+        else client.models().list()
+
+        val retry = retries.single()
+        assertThat(retry.delaySource).isEqualTo(expectedSource)
+        assertThat(retry.serverDelay()).isEmpty()
+        assertThat(retry.plannedDelay).isEqualTo(Duration.ofSeconds(expectedSeconds))
+        assertThat(waits).containsExactly(retry.plannedDelay)
+        assertThat(requests).hasSize(2)
+        assertThat(summary().attemptsSent).isEqualTo(2)
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "invalid,",
+        "1f,",
+        "0x1p2,",
+        "Infinity,",
+        "-1,",
+        "-1e-500,",
+        "NaN,",
+        "'Sat, 31 Feb 2026 00:00:01 GMT',",
+        "'Fri, 01 Jan 2026 00:00:05 GMT',",
+        "'Thu, 01 Jan 2026 24:00:00 GMT',",
+        "'Thu, 01 Jan 2026 00:01 GMT',",
+        "'01 Jan 2026 00:00:05 GMT',",
+        "'Thu, 01 Jan 2026 01:00:05 +0100',",
+        "'Thu, 1 Jan 2026 00:00:05 GMT',",
+        "'thu, 01 jan 2026 00:00:05 gmt',",
+        "'Sat, 01 Jan +10000 00:00:05 GMT',",
+        "'1, 2',",
+        "1, Retry-After",
+        "1, Retry-After-Ms",
+    )
+    fun invalidOrRepeatedHeadersPreserveTheZeroWait(retryAfter: String, duplicate: String?) {
+        val headers =
+            listOfNotNull(
+                "Retry-After-Ms" to "-1",
+                "Retry-After" to retryAfter,
+                duplicate?.let { it to "2" },
+            )
+        respond = { if (it == 1) response(429, extra = headers.toTypedArray()) else response(200) }
+        client.models().list()
+
+        val retry = retries.single()
+        assertThat(retry.delaySource).isEqualTo(DelaySource.RETRY_AFTER_MS)
+        assertThat(retry.serverDelay()).isEmpty()
+        assertThat(waits).containsExactly(Duration.ZERO)
     }
 
     @Test

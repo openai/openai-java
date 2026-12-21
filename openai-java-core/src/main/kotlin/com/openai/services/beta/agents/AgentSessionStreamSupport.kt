@@ -18,6 +18,20 @@ import java.util.concurrent.ExecutionException
 import java.util.function.Function
 import kotlin.jvm.optionals.getOrNull
 
+private fun SessionCreateParams.expectsTurn(): Boolean {
+    if (!_input().isMissing() && !_input().isNull()) return true
+
+    val events = _events()
+    val typed = events.asKnown().getOrNull()
+    if (typed != null) return typed.any { it.isAgentSessionInputMessage() }
+
+    // Raw JSON events can start the same turn without a typed input.
+    return events.asArray().orElse(emptyList()).any { event ->
+        event.asObject().getOrNull()?.get("type")?.asString()?.getOrNull() ==
+            "agent.session.input.message"
+    }
+}
+
 internal class AgentSessionStreamSupport
 private constructor(
     private val params: AgentSessionStreamParams?,
@@ -34,7 +48,7 @@ private constructor(
         null,
         handlers.handlers,
         creation._headers().toBuilder().remove("Idempotency-Key").build(),
-        !creation._input().isMissing() && !creation._input().isNull(),
+        expectsTurn = creation.expectsTurn(),
     )
 
     private val onToolError = params?.onToolError

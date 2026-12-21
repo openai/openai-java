@@ -3,6 +3,7 @@
 package com.openai.models.responses
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import com.openai.models.ReasoningEffort
 import com.openai.models.ResponseFormatText
@@ -42,6 +43,32 @@ internal class ResponseConfigurationUpdateItemTest {
                         .format(ResponseFormatText.builder().build())
                         .build()
                 )
+                .tools(
+                    ReplaceToolUpdate.builder()
+                        .addReplace(
+                            ToolDefinitionEntry.builder()
+                                .definition(
+                                    ToolDefinition.Function.builder()
+                                        .name("name")
+                                        .addAllowedCaller(
+                                            ToolDefinition.Function.AllowedCaller.DIRECT
+                                        )
+                                        .async(true)
+                                        .deferLoading(true)
+                                        .description("description")
+                                        .outputSchema(
+                                            ToolDefinition.Function.OutputSchema.builder()
+                                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                                .build()
+                                        )
+                                        .parameters(JsonValue.from(mapOf<String, Any>()))
+                                        .strict(true)
+                                        .build()
+                                )
+                                .build()
+                        )
+                        .build()
+                )
                 .build()
 
         assertThat(responseConfigurationUpdateItem.id()).contains("cnfu_123")
@@ -71,6 +98,35 @@ internal class ResponseConfigurationUpdateItemTest {
                 ResponseConfigurationUpdateItem.Text.builder()
                     .format(ResponseFormatText.builder().build())
                     .build()
+            )
+        assertThat(responseConfigurationUpdateItem.tools())
+            .contains(
+                ToolUpdate.ofReplace(
+                    ReplaceToolUpdate.builder()
+                        .addReplace(
+                            ToolDefinitionEntry.builder()
+                                .definition(
+                                    ToolDefinition.Function.builder()
+                                        .name("name")
+                                        .addAllowedCaller(
+                                            ToolDefinition.Function.AllowedCaller.DIRECT
+                                        )
+                                        .async(true)
+                                        .deferLoading(true)
+                                        .description("description")
+                                        .outputSchema(
+                                            ToolDefinition.Function.OutputSchema.builder()
+                                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                                .build()
+                                        )
+                                        .parameters(JsonValue.from(mapOf<String, Any>()))
+                                        .strict(true)
+                                        .build()
+                                )
+                                .build()
+                        )
+                        .build()
+                )
             )
 
         val jsonMapper = jsonMapper()
