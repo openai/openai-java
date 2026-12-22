@@ -3,6 +3,7 @@
 package com.openai.models.admin.organization.projects.ratelimits
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -21,6 +22,11 @@ internal class ProjectRateLimitTest {
                 .maxAudioMegabytesPer1Minute(0L)
                 .maxImagesPer1Minute(0L)
                 .maxRequestsPer1Day(0L)
+                .sources(
+                    ProjectRateLimit.Sources.builder()
+                        .putAdditionalProperty("foo", JsonValue.from("organization_default"))
+                        .build()
+                )
                 .build()
 
         assertThat(projectRateLimit.id()).contains("id")
@@ -31,6 +37,12 @@ internal class ProjectRateLimitTest {
         assertThat(projectRateLimit.maxAudioMegabytesPer1Minute()).contains(0L)
         assertThat(projectRateLimit.maxImagesPer1Minute()).contains(0L)
         assertThat(projectRateLimit.maxRequestsPer1Day()).contains(0L)
+        assertThat(projectRateLimit.sources())
+            .contains(
+                ProjectRateLimit.Sources.builder()
+                    .putAdditionalProperty("foo", JsonValue.from("organization_default"))
+                    .build()
+            )
 
         val jsonMapper = jsonMapper()
 

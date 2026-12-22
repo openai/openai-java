@@ -12,10 +12,12 @@ import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
 import com.openai.core.collectAllProperties
+import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
+import kotlin.jvm.optionals.getOrNull
 
 /** Represents a project rate limit config. */
 class ProjectRateLimit
@@ -30,6 +32,7 @@ private constructor(
     private val maxAudioMegabytesPer1Minute: JsonField<Long>,
     private val maxImagesPer1Minute: JsonField<Long>,
     private val maxRequestsPer1Day: JsonField<Long>,
+    private val sources: JsonField<Sources>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -56,6 +59,7 @@ private constructor(
         @JsonProperty("max_requests_per_1_day")
         @ExcludeMissing
         maxRequestsPer1Day: JsonField<Long> = JsonMissing.of(),
+        @JsonProperty("sources") @ExcludeMissing sources: JsonField<Sources> = JsonMissing.of(),
     ) : this(
         id,
         maxRequestsPer1Minute,
@@ -66,6 +70,7 @@ private constructor(
         maxAudioMegabytesPer1Minute,
         maxImagesPer1Minute,
         maxRequestsPer1Day,
+        sources,
         mutableMapOf(),
     )
 
@@ -208,6 +213,19 @@ private constructor(
     fun maxRequestsPer1DayOrThrow(): Long = maxRequestsPer1Day.getRequired("max_requests_per_1_day")
 
     /**
+     * The source of each returned limit, keyed by the limit field name. Returns empty if the JSON
+     * property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun sources(): java.util.Optional<Sources> = sources.getOptional("sources")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun sourcesOrThrow(): Sources = sources.getRequired("sources")
+
+    /**
      * Returns the raw JSON value of [id].
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
@@ -281,6 +299,13 @@ private constructor(
     @ExcludeMissing
     fun _maxRequestsPer1Day(): JsonField<Long> = maxRequestsPer1Day
 
+    /**
+     * Returns the raw JSON value of [sources].
+     *
+     * Unlike [sources], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("sources") @ExcludeMissing fun _sources(): JsonField<Sources> = sources
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -306,6 +331,7 @@ private constructor(
             "max_audio_megabytes_per_1_minute" to this.maxAudioMegabytesPer1Minute,
             "max_images_per_1_minute" to this.maxImagesPer1Minute,
             "max_requests_per_1_day" to this.maxRequestsPer1Day,
+            "sources" to this.sources,
         )
 
     @JvmSynthetic
@@ -346,6 +372,7 @@ private constructor(
         private var maxAudioMegabytesPer1Minute: JsonField<Long> = JsonMissing.of()
         private var maxImagesPer1Minute: JsonField<Long> = JsonMissing.of()
         private var maxRequestsPer1Day: JsonField<Long> = JsonMissing.of()
+        private var sources: JsonField<Sources> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -359,6 +386,7 @@ private constructor(
             maxAudioMegabytesPer1Minute = projectRateLimit.maxAudioMegabytesPer1Minute
             maxImagesPer1Minute = projectRateLimit.maxImagesPer1Minute
             maxRequestsPer1Day = projectRateLimit.maxRequestsPer1Day
+            sources = projectRateLimit.sources
             additionalProperties = projectRateLimit.additionalProperties.toMutableMap()
         }
 
@@ -488,6 +516,17 @@ private constructor(
             this.maxRequestsPer1Day = maxRequestsPer1Day
         }
 
+        /** The source of each returned limit, keyed by the limit field name. */
+        fun sources(sources: Sources) = sources(JsonField.of(sources))
+
+        /**
+         * Sets [Builder.sources] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.sources] with a well-typed [Sources] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun sources(sources: JsonField<Sources>) = apply { this.sources = sources }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -533,6 +572,7 @@ private constructor(
                 maxAudioMegabytesPer1Minute,
                 maxImagesPer1Minute,
                 maxRequestsPer1Day,
+                sources,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -561,6 +601,7 @@ private constructor(
         maxAudioMegabytesPer1Minute()
         maxImagesPer1Minute()
         maxRequestsPer1Day()
+        sources().ifPresent { it.validate() }
         validated = true
     }
 
@@ -587,7 +628,130 @@ private constructor(
             (if (batch1DayMaxInputTokens.asKnown().isPresent) 1 else 0) +
             (if (maxAudioMegabytesPer1Minute.asKnown().isPresent) 1 else 0) +
             (if (maxImagesPer1Minute.asKnown().isPresent) 1 else 0) +
-            (if (maxRequestsPer1Day.asKnown().isPresent) 1 else 0)
+            (if (maxRequestsPer1Day.asKnown().isPresent) 1 else 0) +
+            (sources.asKnown().getOrNull()?.validity() ?: 0)
+
+    /** The source of each returned limit, keyed by the limit field name. */
+    class Sources
+    @JsonCreator
+    private constructor(
+        @com.fasterxml.jackson.annotation.JsonValue
+        private val additionalProperties: Map<String, JsonValue>
+    ) {
+
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> = collectAllProperties(additionalProperties)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /** Returns a mutable builder for constructing an instance of [Sources]. */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [Sources]. */
+        class Builder internal constructor() {
+
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(sources: Sources) = apply {
+                additionalProperties = sources.additionalProperties.toMutableMap()
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [Sources].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             */
+            fun build(): Sources = Sources(additionalProperties.toImmutable())
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Sources = apply {
+            if (validated) {
+                return@apply
+            }
+
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            additionalProperties.count { (_, value) -> !value.isNull() && !value.isMissing() }
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Sources && additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy { Objects.hash(additionalProperties) }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() = "Sources{additionalProperties=$additionalProperties}"
+    }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -604,6 +768,7 @@ private constructor(
             maxAudioMegabytesPer1Minute == other.maxAudioMegabytesPer1Minute &&
             maxImagesPer1Minute == other.maxImagesPer1Minute &&
             maxRequestsPer1Day == other.maxRequestsPer1Day &&
+            sources == other.sources &&
             additionalProperties == other.additionalProperties
     }
 
@@ -618,6 +783,7 @@ private constructor(
             maxAudioMegabytesPer1Minute,
             maxImagesPer1Minute,
             maxRequestsPer1Day,
+            sources,
             additionalProperties,
         )
     }
@@ -625,5 +791,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ProjectRateLimit{id=$id, maxRequestsPer1Minute=$maxRequestsPer1Minute, maxTokensPer1Minute=$maxTokensPer1Minute, model=$model, object_=$object_, batch1DayMaxInputTokens=$batch1DayMaxInputTokens, maxAudioMegabytesPer1Minute=$maxAudioMegabytesPer1Minute, maxImagesPer1Minute=$maxImagesPer1Minute, maxRequestsPer1Day=$maxRequestsPer1Day, additionalProperties=$additionalProperties}"
+        "ProjectRateLimit{id=$id, maxRequestsPer1Minute=$maxRequestsPer1Minute, maxTokensPer1Minute=$maxTokensPer1Minute, model=$model, object_=$object_, batch1DayMaxInputTokens=$batch1DayMaxInputTokens, maxAudioMegabytesPer1Minute=$maxAudioMegabytesPer1Minute, maxImagesPer1Minute=$maxImagesPer1Minute, maxRequestsPer1Day=$maxRequestsPer1Day, sources=$sources, additionalProperties=$additionalProperties}"
 }

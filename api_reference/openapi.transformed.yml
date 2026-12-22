@@ -13615,7 +13615,9 @@ paths:
       security:
       - AdminApiKeyAuth: []
       summary: Modify project rate limit
-      description: Updates a project rate limit.
+      description: |-
+        Updates a project rate limit. Setting a limit to the current organization value saves a project override. A later increase in the organization limit leaves the override in place.
+        Send `{"source": "organization_default"}` alone to check whether the project inherits its limits. This check never removes overrides. If the project has any stored rate-limit profile, even for another model, the API returns HTTP 400 with error code `rate_limit_reset_conflict`.
       operationId: update-project-rate-limits
       tags:
       - Projects
@@ -13639,15 +13641,18 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ProjectRateLimitUpdateRequest'
+            example:
+              source: project_override
+              max_requests_per_1_minute: 500
       responses:
         '200':
-          description: Project rate limit updated successfully.
+          description: The current project rate limit.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProjectRateLimit'
         '400':
-          description: Error response for various conditions.
+          description: The request is invalid. The error code `rate_limit_reset_conflict` means the project has a stored rate-limit profile.
           content:
             application/json:
               schema:
@@ -13659,7 +13664,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/PermissionErrorResponse'
         '404':
-          description: The project was not found.
+          description: The project or rate limit was not found.
           content:
             application/json:
               schema:
@@ -42076,6 +42081,40 @@ components:
               "quantity": 10000,
               "quantity_unit": "tokens"
           }
+    BetaReplaceToolUpdateParam:
+      properties:
+        replace:
+          items:
+            $ref: '#/components/schemas/BetaConfigurationToolEntry'
+          type: array
+          description: Replace the active tools with these entries. An empty array clears all tools.
+      additionalProperties: false
+      type: object
+      required:
+      - replace
+    BetaConfigurationToolDefinition:
+      description: |
+        A tool that can be used to generate a response.
+      discriminator:
+        propertyName: type
+      anyOf:
+      - $ref: '#/components/schemas/BetaFunctionToolParam'
+      - $ref: '#/components/schemas/BetaFileSearchTool'
+      - $ref: '#/components/schemas/BetaComputerTool'
+      - $ref: '#/components/schemas/BetaComputerUsePreviewTool'
+      - $ref: '#/components/schemas/BetaWebSearchTool'
+      - $ref: '#/components/schemas/BetaMCPTool'
+      - $ref: '#/components/schemas/BetaCodeInterpreterTool'
+      - $ref: '#/components/schemas/BetaClockToolParam'
+      - $ref: '#/components/schemas/BetaProgrammaticToolCallingParam'
+      - $ref: '#/components/schemas/BetaImageGenTool'
+      - $ref: '#/components/schemas/BetaFunctionShellToolParam'
+      - $ref: '#/components/schemas/BetaCustomToolParam'
+      - $ref: '#/components/schemas/BetaNamespaceToolParam'
+      - $ref: '#/components/schemas/BetaToolSearchToolParam'
+      - $ref: '#/components/schemas/BetaWebSearchPreviewTool'
+      - $ref: '#/components/schemas/BetaApplyPatchToolParam'
+      - $ref: '#/components/schemas/BetaResponseVideoReadTool'
     BetaToolDefinitionEntryParam:
       properties:
         definition:
@@ -42130,39 +42169,6 @@ components:
       required:
       - type
       - name
-    BetaNamespaceToolRefParam:
-      properties:
-        type:
-          type: string
-          const: namespace
-          default: namespace
-        name:
-          type: string
-          minLength: 1
-      additionalProperties: false
-      type: object
-      required:
-      - type
-      - name
-    BetaMcpToolRefParam:
-      properties:
-        type:
-          type: string
-          const: mcp
-          default: mcp
-        server_label:
-          type: string
-          maxLength: 128
-          pattern: ^[A-Za-z][A-Za-z0-9_-]*$
-        name:
-          type: string
-          minLength: 1
-          description: The MCP method name. Omit it to select the entire server.
-      additionalProperties: false
-      type: object
-      required:
-      - type
-      - server_label
     CreateFileRequest:
       type: object
       additionalProperties: false
@@ -45198,6 +45204,39 @@ components:
           $ref: '#/components/schemas/Error'
       required:
       - error
+    BetaNamespaceToolRefParam:
+      properties:
+        type:
+          type: string
+          const: namespace
+          default: namespace
+        name:
+          type: string
+          minLength: 1
+      additionalProperties: false
+      type: object
+      required:
+      - type
+      - name
+    BetaMcpToolRefParam:
+      properties:
+        type:
+          type: string
+          const: mcp
+          default: mcp
+        server_label:
+          type: string
+          maxLength: 128
+          pattern: ^[A-Za-z][A-Za-z0-9_-]*$
+        name:
+          type: string
+          minLength: 1
+          description: The MCP method name. Omit it to select the entire server.
+      additionalProperties: false
+      type: object
+      required:
+      - type
+      - server_label
     BetaHostedToolRefParam:
       properties:
         type:
@@ -45276,32 +45315,6 @@ components:
       anyOf:
       - $ref: '#/components/schemas/ReplaceToolUpdateParam'
       - $ref: '#/components/schemas/IncrementalToolUpdateParam'
-    IncrementalToolUpdateParam:
-      properties:
-        add:
-          items:
-            $ref: '#/components/schemas/ConfigurationToolEntry'
-          type: array
-          description: Add or update tool definitions, or restore tools by reference.
-        remove:
-          items:
-            $ref: '#/components/schemas/ConfigurationToolRef'
-          type: array
-          description: Disable the tools selected by these references.
-      additionalProperties: false
-      type: object
-      required: []
-    ReplaceToolUpdateParam:
-      properties:
-        replace:
-          items:
-            $ref: '#/components/schemas/ConfigurationToolEntry'
-          type: array
-          description: Replace the active tools with these entries. An empty array clears all tools.
-      additionalProperties: false
-      type: object
-      required:
-      - replace
     EvalItem:
       type: object
       title: EvalItem
@@ -45405,6 +45418,32 @@ components:
       required:
       - type
       - image_url
+    IncrementalToolUpdateParam:
+      properties:
+        add:
+          items:
+            $ref: '#/components/schemas/ConfigurationToolEntry'
+          type: array
+          description: Add or update tool definitions, or restore tools by reference.
+        remove:
+          items:
+            $ref: '#/components/schemas/ConfigurationToolRef'
+          type: array
+          description: Disable the tools selected by these references.
+      additionalProperties: false
+      type: object
+      required: []
+    ReplaceToolUpdateParam:
+      properties:
+        replace:
+          items:
+            $ref: '#/components/schemas/ConfigurationToolEntry'
+          type: array
+          description: Replace the active tools with these entries. An empty array clears all tools.
+      additionalProperties: false
+      type: object
+      required:
+      - replace
     ConfigurationToolEntry:
       anyOf:
       - $ref: '#/components/schemas/ToolDefinitionEntryParam'
@@ -45605,100 +45644,6 @@ components:
       - output
       title: Function tool call output
       description: The output of a function tool call.
-    BetaResponsesCustomToolCallOutputItemParam:
-      properties:
-        agent:
-          anyOf:
-          - $ref: '#/components/schemas/Beta_AgentTagParam'
-            description: The agent that produced this item.
-          - type: 'null'
-        id:
-          type: string
-          example: ctco_123
-        call_id:
-          type: string
-          maxLength: 64
-          minLength: 1
-          description: The unique ID of the custom tool call generated by the model.
-        type:
-          type: string
-          const: custom_tool_call_output
-          description: The item type. Always `custom_tool_call_output`.
-          default: custom_tool_call_output
-        caller:
-          anyOf:
-          - $ref: '#/components/schemas/BetaToolCallCallerParam'
-            description: The execution context that produced this tool call.
-          - type: 'null'
-        output:
-          items:
-            discriminator:
-              propertyName: type
-            anyOf:
-            - $ref: '#/components/schemas/BetaInputTextContentParam'
-            - $ref: '#/components/schemas/BetaInputImageContentParamAutoParam'
-            - $ref: '#/components/schemas/BetaInputFileContentParam'
-            - allOf:
-              - $ref: '#/components/schemas/BetaInputAudioParam'
-              properties:
-                type:
-                  type: string
-                  const: input_audio
-              type: object
-              required:
-              - type
-          contains:
-            properties:
-              type:
-                const: input_audio
-            required:
-            - type
-          type: array
-          description: Tool output can mix text, images, files, and audio. Each audio part requires either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`, never both. Submit tool audio when creating a response over HTTP or WebSocket (`response.create`), counting input tokens, or compacting. `response.steer` and direct Conversations writes do not support tool audio.
-        status:
-          anyOf:
-          - $ref: '#/components/schemas/BetaFunctionCallItemStatus'
-            description: The status of the custom tool call output item.
-          - type: 'null'
-      type: object
-      required:
-      - call_id
-      - type
-      - output
-    BetaToolAudioContent:
-      anyOf:
-      - required:
-        - file_id
-      - required:
-        - audio_url
-      not:
-        required:
-        - audio_url
-        - file_id
-      properties:
-        type:
-          type: string
-          const: input_audio
-          description: The type of the input item. Always `input_audio`.
-          default: input_audio
-        audio_url:
-          type: string
-          format: uri
-          description: The base64-encoded audio data URL.
-        file_id:
-          type: string
-          description: The ID of the uploaded audio file.
-        format:
-          $ref: '#/components/schemas/BetaReturnedInputAudioFormat'
-        prompt_cache_breakpoint:
-          anyOf:
-          - $ref: '#/components/schemas/BetaPromptCacheBreakpointParam'
-          - type: 'null'
-      type: object
-      required:
-      - type
-      title: Tool result audio
-      description: Each recording has exactly one uploaded file ID or base64 data URL. Submit tool audio when creating a response over HTTP or WebSocket (`response.create`), counting input tokens, or compacting. `response.steer` and direct Conversations writes do not support tool audio.
     FileExpirationAfter:
       type: object
       title: File expiration policy
@@ -52119,6 +52064,8 @@ components:
         batch_1_day_max_input_tokens:
           type: integer
           description: The maximum batch input tokens per day. Only present for relevant models.
+        sources:
+          $ref: '#/components/schemas/sources'
       required:
       - object
       - id
@@ -52134,7 +52081,12 @@ components:
               "model": "gpt-6-luna",
               "max_requests_per_1_minute": 600,
               "max_tokens_per_1_minute": 150000,
-              "max_images_per_1_minute": 10
+              "max_images_per_1_minute": 10,
+              "sources": {
+                  "max_requests_per_1_minute": "project_override",
+                  "max_tokens_per_1_minute": "organization_default",
+                  "max_images_per_1_minute": "organization_default"
+              }
           }
     ProjectRateLimitListResponse:
       type: object
@@ -52181,6 +52133,9 @@ components:
         batch_1_day_max_input_tokens:
           type: integer
           description: The maximum batch input tokens per day. Only relevant for certain models.
+        source:
+          $ref: '#/components/schemas/ProjectRateLimitSource'
+          description: Send `organization_default` alone to confirm inheritance. To save an override, send at least one supported limit and either omit `source` or set it to `project_override`. Zero is a valid limit.
     ProjectServiceAccount:
       type: object
       description: Represents an individual service account in a project.
@@ -115708,40 +115663,17 @@ components:
               and `stream: false` or omitted.
           storage_routing:
             $ref: '#/components/schemas/Betastorage_routing'
-    BetaConfigurationToolDefinition:
-      description: |
-        A tool that can be used to generate a response.
-      discriminator:
-        propertyName: type
-      anyOf:
-      - $ref: '#/components/schemas/BetaFunctionToolParam'
-      - $ref: '#/components/schemas/BetaFileSearchTool'
-      - $ref: '#/components/schemas/BetaComputerTool'
-      - $ref: '#/components/schemas/BetaComputerUsePreviewTool'
-      - $ref: '#/components/schemas/BetaWebSearchTool'
-      - $ref: '#/components/schemas/BetaMCPTool'
-      - $ref: '#/components/schemas/BetaCodeInterpreterTool'
-      - $ref: '#/components/schemas/BetaClockToolParam'
-      - $ref: '#/components/schemas/BetaProgrammaticToolCallingParam'
-      - $ref: '#/components/schemas/BetaImageGenTool'
-      - $ref: '#/components/schemas/BetaFunctionShellToolParam'
-      - $ref: '#/components/schemas/BetaCustomToolParam'
-      - $ref: '#/components/schemas/BetaNamespaceToolParam'
-      - $ref: '#/components/schemas/BetaToolSearchToolParam'
-      - $ref: '#/components/schemas/BetaWebSearchPreviewTool'
-      - $ref: '#/components/schemas/BetaApplyPatchToolParam'
-      - $ref: '#/components/schemas/BetaResponseVideoReadTool'
-    BetaReplaceToolUpdateParam:
-      properties:
-        replace:
-          items:
-            $ref: '#/components/schemas/BetaConfigurationToolEntry'
-          type: array
-          description: Replace the active tools with these entries. An empty array clears all tools.
-      additionalProperties: false
+    ProjectRateLimitSource:
+      type: string
+      enum:
+      - organization_default
+      - project_override
+    sources:
+      additionalProperties:
+        $ref: '#/components/schemas/ProjectRateLimitSource'
       type: object
-      required:
-      - replace
+      description: The source of each returned limit, keyed by the limit field name.
+      x-oaiTypeLabel: map
     OrganizationTextWatermarkingResource:
       properties:
         object:
@@ -116475,6 +116407,100 @@ components:
           type: array
       type: object
       required:
+      - output
+    BetaToolAudioContent:
+      anyOf:
+      - required:
+        - file_id
+      - required:
+        - audio_url
+      not:
+        required:
+        - audio_url
+        - file_id
+      properties:
+        type:
+          type: string
+          const: input_audio
+          description: The type of the input item. Always `input_audio`.
+          default: input_audio
+        audio_url:
+          type: string
+          format: uri
+          description: The base64-encoded audio data URL.
+        file_id:
+          type: string
+          description: The ID of the uploaded audio file.
+        format:
+          $ref: '#/components/schemas/BetaReturnedInputAudioFormat'
+        prompt_cache_breakpoint:
+          anyOf:
+          - $ref: '#/components/schemas/BetaPromptCacheBreakpointParam'
+          - type: 'null'
+      type: object
+      required:
+      - type
+      title: Tool result audio
+      description: Each recording has exactly one uploaded file ID or base64 data URL. Submit tool audio when creating a response over HTTP or WebSocket (`response.create`), counting input tokens, or compacting. `response.steer` and direct Conversations writes do not support tool audio.
+    BetaResponsesCustomToolCallOutputItemParam:
+      properties:
+        agent:
+          anyOf:
+          - $ref: '#/components/schemas/Beta_AgentTagParam'
+            description: The agent that produced this item.
+          - type: 'null'
+        id:
+          type: string
+          example: ctco_123
+        call_id:
+          type: string
+          maxLength: 64
+          minLength: 1
+          description: The unique ID of the custom tool call generated by the model.
+        type:
+          type: string
+          const: custom_tool_call_output
+          description: The item type. Always `custom_tool_call_output`.
+          default: custom_tool_call_output
+        caller:
+          anyOf:
+          - $ref: '#/components/schemas/BetaToolCallCallerParam'
+            description: The execution context that produced this tool call.
+          - type: 'null'
+        output:
+          items:
+            discriminator:
+              propertyName: type
+            anyOf:
+            - $ref: '#/components/schemas/BetaInputTextContentParam'
+            - $ref: '#/components/schemas/BetaInputImageContentParamAutoParam'
+            - $ref: '#/components/schemas/BetaInputFileContentParam'
+            - allOf:
+              - $ref: '#/components/schemas/BetaInputAudioParam'
+              properties:
+                type:
+                  type: string
+                  const: input_audio
+              type: object
+              required:
+              - type
+          contains:
+            properties:
+              type:
+                const: input_audio
+            required:
+            - type
+          type: array
+          description: Tool output can mix text, images, files, and audio. Each audio part requires either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`, never both. Submit tool audio when creating a response over HTTP or WebSocket (`response.create`), counting input tokens, or compacting. `response.steer` and direct Conversations writes do not support tool audio.
+        status:
+          anyOf:
+          - $ref: '#/components/schemas/BetaFunctionCallItemStatus'
+            description: The status of the custom tool call output item.
+          - type: 'null'
+      type: object
+      required:
+      - call_id
+      - type
       - output
     LiveDecisionQuestionInputPart:
       discriminator:
