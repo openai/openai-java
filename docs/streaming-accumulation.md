@@ -28,14 +28,14 @@ Stream errors propagate through that future.
 
 ## Responses
 
+To display text as it arrives, print each text delta directly.
+
 ```java
-ResponseAccumulator accumulator = ResponseAccumulator.createWithSnapshots();
+ResponseAccumulator accumulator = ResponseAccumulator.create();
 try (StreamResponse<ResponseStreamEvent> stream = client.responses().createStreaming(params)) {
     stream.stream().forEach(event -> {
         accumulator.accumulate(event);
-        accumulator.snapshot().ifPresent(snapshot -> {
-            // Render supported partial output. This is not a successful final result.
-        });
+        event.outputTextDelta().ifPresent(delta -> System.out.print(delta.deltaOrThrow()));
     });
 }
 Response result = accumulator.response();
@@ -44,6 +44,12 @@ Response result = accumulator.response();
 `create()` retains the terminal response without building progress snapshots.
 `createWithSnapshots()` additionally exposes immutable snapshots for supported
 output events. Earlier snapshots do not change as more events arrive.
+
+Taking a snapshot after every delta repeatedly copies the output accumulated
+so far. For many small deltas, total CPU time and memory allocation can grow
+quadratically with the number of deltas. If you need a full snapshot for
+progress updates, accumulate every event but call `snapshot()` only when
+you refresh the display.
 
 `response()` returns the authoritative terminal response, including a `failed`
 or `incomplete` status and its error or incomplete details. Check the status
