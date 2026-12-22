@@ -104,6 +104,18 @@ if [ "${RESTORED_TEST_PATHS}" -eq 0 ]; then
 fi
 
 # Only the target commit can authorize a migration of its archived test sources.
+# The beta session list dropped fleetId. Migrate only the exact fixture pair
+# differing by the two builder calls and their query assertion. Once the new
+# fixture reaches main, the archived blob no longer matches and this can go.
+session_test="openai-java-core/src/test/kotlin/com/openai/models/beta/agents/sessions/SessionListParamsTest.kt"
+archived_test="${COMPATIBILITY_ROOT}/${session_test}"
+if [[ -f "$archived_test" && ! -L "$archived_test" ]] &&
+    [[ "$(git hash-object --no-filters "$archived_test")" == da206bf550522990d90a289c0010ddf4e31c8fbe ]] &&
+    [[ "$(git ls-tree --format='%(objectmode) %(objectname)' HEAD -- "$session_test")" == "100644 9e2f79f984168360a6a63552a17723f784c24662" ]]; then
+    git cat-file blob "HEAD:$session_test" > "$archived_test"
+    echo "Applied the reviewed session list fleetId fixture migration."
+fi
+
 compaction_policy=scripts/compatibility/next_compaction_fixtures.py
 if git cat-file -e "${BASE_COMMIT}:${compaction_policy}" 2>/dev/null; then
     git show "${BASE_COMMIT}:${compaction_policy}" | python3 -I - "${BASE_COMMIT}"
