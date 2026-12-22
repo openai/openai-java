@@ -50,9 +50,18 @@ openai-java-vertex binary JARs. Each attestation binds an artifact's digest to t
 workflow, source repository, and commit using short-lived GitHub OpenID Connect
 credentials.
 
-After downloading a published JAR from Maven Central, verify its provenance with:
+After downloading a published JAR from Maven Central, verify that a workflow in
+the OpenAI Java repository attested to it with:
 
     gh attestation verify path/to/openai-java-VERSION.jar -R openai/openai-java
+
+For stricter verification, you can also require that the attestation came
+from the official release workflow on the `main` branch:
+
+    gh attestation verify path/to/openai-java-VERSION.jar \
+      -R openai/openai-java \
+      --signer-workflow openai/openai-java/.github/workflows/create-releases.yml \
+      --source-ref refs/heads/main
 
 Maven Central separately requires a publisher token and PGP signatures. Those
 credentials remain restricted to the main-only publishing environment and are
