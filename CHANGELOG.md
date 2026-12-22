@@ -1,5 +1,38 @@
 # Changelog
 
+## [5.11.0](https://github.com/openai/openai-java/compare/v5.10.0...v5.11.0) (2026-12-22)
+
+
+### Features
+
+* **api:** add API source cost and usage filters ([#1545](https://github.com/openai/openai-java/issues/1545)) ([12fcfbe](https://github.com/openai/openai-java/commit/12fcfbebdcbfc4b7609cabc3bc8a2aa73d1303a6))
+* **api:** support encrypted state for image edits ([#1569](https://github.com/openai/openai-java/issues/1569)) ([82ba133](https://github.com/openai/openai-java/commit/82ba13344e4403da40c33ea8d3d9d3c24cf7faba))
+
+
+### Bug Fixes
+
+* accept supported schema sizes in local Structured Outputs validation ([#1562](https://github.com/openai/openai-java/issues/1562)) ([1813587](https://github.com/openai/openai-java/commit/1813587d77f92583e3ff7a1589c4a3b32d735085))
+* **client:** cancel pending OkHttp requests when an async stream closes ([#1563](https://github.com/openai/openai-java/issues/1563)) ([2330bf2](https://github.com/openai/openai-java/commit/2330bf2659b4e67d4af84ac6ed525bf5b28517bb))
+
+
+### Chores
+
+* **api:** correct audio and image reference examples ([#1560](https://github.com/openai/openai-java/issues/1560)) ([d3eee31](https://github.com/openai/openai-java/commit/d3eee3151404344fb233c20e282fbf92da56cf42))
+
+
+### Documentation
+
+* display Responses text deltas without per-event snapshots ([#1570](https://github.com/openai/openai-java/issues/1570)) ([6a111dd](https://github.com/openai/openai-java/commit/6a111ddb63cd538560ed288bd85292d096516a5a))
+* show how to verify the Java release workflow for Maven JARs ([#1573](https://github.com/openai/openai-java/issues/1573)) ([5630233](https://github.com/openai/openai-java/commit/56302336b0949253e3c633402837c638fd5e5d80))
+
+
+### Build System
+
+* bump com.fasterxml.jackson.core:jackson-databind in / ([#1564](https://github.com/openai/openai-java/issues/1564)) ([108c925](https://github.com/openai/openai-java/commit/108c9256c2be8f4715cd03f31c380b1f2214cbd0))
+* bump googleapis/release-please-action from 5.0.0 to 5.0.2 ([#1567](https://github.com/openai/openai-java/issues/1567)) ([200451b](https://github.com/openai/openai-java/commit/200451bf8a570d679b5590f6f55bb6423eb4c994))
+* bump gradle/actions/setup-gradle from 6.4.1 to 6.5.0 ([#1568](https://github.com/openai/openai-java/issues/1568)) ([32d1584](https://github.com/openai/openai-java/commit/32d1584adfcf7ece1199cf151b30a3f0835de292))
+* bump org.jetbrains.dokka in / ([#1565](https://github.com/openai/openai-java/issues/1565)) ([46d9b7c](https://github.com/openai/openai-java/commit/46d9b7c7e513f88a5e0688853c33ba8dc503bbfb))
+
 ## [5.10.0](https://github.com/openai/openai-java/compare/v5.9.0...v5.10.0) (2026-12-18)
 
 
