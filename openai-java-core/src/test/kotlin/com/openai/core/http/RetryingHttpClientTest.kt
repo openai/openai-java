@@ -27,7 +27,9 @@ import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.ResourceLock
@@ -148,37 +150,69 @@ internal class RetryingHttpClientTest {
         assertNoResponseLeaks()
     }
 
+    private fun executeAsyncWithRetries(
+        sleeper: Sleeper,
+        attempt: () -> CompletableFuture<HttpResponse>,
+    ): CompletableFuture<HttpResponse> {
+        val client =
+            object : HttpClient {
+                override fun execute(
+                    request: HttpRequest,
+                    requestOptions: RequestOptions,
+                ): HttpResponse = throw UnsupportedOperationException()
+
+                override fun executeAsync(
+                    request: HttpRequest,
+                    requestOptions: RequestOptions,
+                ): CompletableFuture<HttpResponse> = attempt()
+
+                override fun close() {}
+            }
+        val request =
+            HttpRequest.builder()
+                .method(HttpMethod.POST)
+                .baseUrl(baseUrl)
+                .addPathSegment("something")
+                .build()
+        return RetryingHttpClient.builder()
+            .httpClient(client)
+            .sleeper(sleeper)
+            .maxRetries(2)
+            .build()
+            .executeAsync(request)
+    }
+
+    @Test
+    fun executeAsync_whenSleepThrows_completesExceptionally() {
+        val failure = IllegalArgumentException("Cannot schedule retry")
+        val response = TestHttpResponse(503)
+        val result =
+            executeAsyncWithRetries(RecordingSleeper { throw failure }) {
+                CompletableFuture.completedFuture(response)
+            }
+
+        assertThatThrownBy { result.get(1, TimeUnit.SECONDS) }.cause().isSameAs(failure)
+        assertThat(response.isClosed).isTrue()
+    }
+
+    @Test
+    fun executeAsync_whenRetryThrows_completesExceptionally() {
+        val failure = IllegalStateException("Cannot start retry")
+        var attempts = 0
+        val result =
+            executeAsyncWithRetries(RecordingSleeper()) {
+                if (++attempts == 1) CompletableFuture.completedFuture(TestHttpResponse(503))
+                else throw failure
+            }
+
+        assertThatThrownBy { result.get(1, TimeUnit.SECONDS) }.cause().isSameAs(failure)
+        assertThat(attempts).isEqualTo(2)
+    }
+
     @Test
     fun executeAsync_whenFutureCancelled_cancelsUnderlyingRequest() {
         val responseFuture = CompletableFuture<HttpResponse>()
-        val retryingClient =
-            RetryingHttpClient.builder()
-                .httpClient(
-                    object : HttpClient {
-                        override fun execute(
-                            request: HttpRequest,
-                            requestOptions: RequestOptions,
-                        ): HttpResponse = throw UnsupportedOperationException()
-
-                        override fun executeAsync(
-                            request: HttpRequest,
-                            requestOptions: RequestOptions,
-                        ): CompletableFuture<HttpResponse> = responseFuture
-
-                        override fun close() {}
-                    }
-                )
-                .sleeper(RecordingSleeper())
-                .build()
-
-        val retriedResponseFuture =
-            retryingClient.executeAsync(
-                HttpRequest.builder()
-                    .method(HttpMethod.POST)
-                    .baseUrl(baseUrl)
-                    .addPathSegment("something")
-                    .build()
-            )
+        val retriedResponseFuture = executeAsyncWithRetries(RecordingSleeper()) { responseFuture }
 
         retriedResponseFuture.cancel(false)
 
@@ -189,36 +223,10 @@ internal class RetryingHttpClientTest {
     fun executeAsync_whenFutureCancelledDuringBackoff_cancelsPendingSleepAndStopsRetrying() {
         val attemptFutures = mutableListOf<CompletableFuture<HttpResponse>>()
         val sleeper = RecordingSleeper { CompletableFuture<Void>() }
-        val retryingClient =
-            RetryingHttpClient.builder()
-                .httpClient(
-                    object : HttpClient {
-                        override fun execute(
-                            request: HttpRequest,
-                            requestOptions: RequestOptions,
-                        ): HttpResponse = throw UnsupportedOperationException()
-
-                        override fun executeAsync(
-                            request: HttpRequest,
-                            requestOptions: RequestOptions,
-                        ): CompletableFuture<HttpResponse> =
-                            CompletableFuture<HttpResponse>().also(attemptFutures::add)
-
-                        override fun close() {}
-                    }
-                )
-                .sleeper(sleeper)
-                .maxRetries(2)
-                .build()
-
         val retriedResponseFuture =
-            retryingClient.executeAsync(
-                HttpRequest.builder()
-                    .method(HttpMethod.POST)
-                    .baseUrl(baseUrl)
-                    .addPathSegment("something")
-                    .build()
-            )
+            executeAsyncWithRetries(sleeper) {
+                CompletableFuture<HttpResponse>().also(attemptFutures::add)
+            }
         val failedResponse = TestHttpResponse(503)
 
         attemptFutures.single().complete(failedResponse)

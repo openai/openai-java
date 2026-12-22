@@ -98,6 +98,17 @@ private constructor(
             }
         }
 
+        // Exceptions thrown by whenComplete would otherwise only fail its discarded stage.
+        fun <T> CompletableFuture<T>.onCompletion(action: (T?, Throwable?) -> Unit) {
+            whenComplete { value, failure ->
+                try {
+                    action(value, failure)
+                } catch (throwable: Throwable) {
+                    result.completeExceptionally(throwable)
+                }
+            }
+        }
+
         fun completeResult(response: HttpResponse?, throwable: Throwable?) {
             if (throwable == null) {
                 val completedResponse = checkNotNull(response)
@@ -123,7 +134,7 @@ private constructor(
             val responseFuture = httpClient.executeAsync(requestWithRetryCount, requestOptions)
             trackFuture(currentResponseFuture, responseFuture)
             if (!isRetryable(requestWithRetryCount)) {
-                responseFuture.whenComplete nonRetryableResponse@{ response, throwable ->
+                responseFuture.onCompletion nonRetryableResponse@{ response, throwable ->
                     currentResponseFuture.compareAndSet(responseFuture, null)
 
                     if (result.isDone) {
@@ -136,7 +147,7 @@ private constructor(
                 return
             }
 
-            responseFuture.whenComplete responseHandler@{ response, throwable ->
+            responseFuture.onCompletion responseHandler@{ response, throwable ->
                 currentResponseFuture.compareAndSet(responseFuture, null)
 
                 if (result.isDone) {
@@ -167,7 +178,7 @@ private constructor(
 
                 val sleepFuture = sleeper.sleepAsync(backoffDuration)
                 trackFuture(currentSleepFuture, sleepFuture)
-                sleepFuture.whenComplete sleepHandler@{ _, sleepThrowable ->
+                sleepFuture.onCompletion sleepHandler@{ _, sleepThrowable ->
                     currentSleepFuture.compareAndSet(sleepFuture, null)
 
                     if (result.isDone) {
