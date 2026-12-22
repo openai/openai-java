@@ -970,7 +970,7 @@ private constructor(
                     .sleeper(sleeper)
                     .clock(clock)
                     .maxRetries(maxRetries)
-                    .build()
+                    .build(deferredDispatch = true)
 
             return ClientOptions(
                 httpClient,

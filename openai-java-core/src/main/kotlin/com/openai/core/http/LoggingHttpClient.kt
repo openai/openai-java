@@ -418,6 +418,17 @@ private class LoggingHttpResponse(private val response: HttpResponse) : HttpResp
     }
 }
 
+// Save a pending 429 without printing its contents or hiding a buffered stream.
+// Leave custom transports and their stream wrappers intact.
+@JvmSynthetic
+internal fun InputStream.forRetryCapture(): InputStream =
+    if (this is LoggingInputStream) detach() else this
+
+// Log only if the error handler reads the captured body.
+@JvmSynthetic
+internal fun HttpResponse.withBodyLoggingFrom(original: InputStream?): HttpResponse =
+    if (original is LoggingInputStream) LoggingHttpResponse(this) else this
+
 /**
  * An [InputStream] wrapper that delegates to [inputStream] while also logging bytes line by line as
  * it's read.
@@ -430,6 +441,11 @@ private class LoggingInputStream(private val inputStream: InputStream, charset: 
 
     private var isDone = false
     private val buffer = LoggingBuffer(charset)
+
+    fun detach(): InputStream {
+        isDone = true
+        return inputStream
+    }
 
     override fun read(): Int {
         if (isDone) {

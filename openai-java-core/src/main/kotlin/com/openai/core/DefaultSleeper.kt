@@ -15,19 +15,35 @@ class DefaultSleeper : Sleeper {
 
     override fun sleep(duration: Duration) = Thread.sleep(duration.toMillis())
 
-    override fun sleepAsync(duration: Duration): CompletableFuture<Void> {
+    override fun sleepAsync(duration: Duration): CompletableFuture<Void> =
+        sleepAsync(duration, null)
+
+    @JvmSynthetic
+    internal fun sleepAsync(duration: Duration, notBeforeNanos: Long?): CompletableFuture<Void> {
         val future = CompletableFuture<Void>()
-        val task =
-            object : TimerTask() {
-                override fun run() {
-                    val isPending = synchronized(lock) { pending.contains(future) }
-                    if (isPending) {
-                        // Completion can run caller callbacks inline. Keep the future tracked until
-                        // it settles, but let close acquire the lock while those callbacks run.
+        lateinit var task: TimerTask
+        fun schedule(millis: Long) {
+            task =
+                object : TimerTask() {
+                    override fun run() {
+                        synchronized(lock) {
+                            if (future.isDone || !pending.contains(future)) return
+                            if (notBeforeNanos != null) {
+                                // Timer uses the wall clock in whole milliseconds. If it woke
+                                // early, schedule the remainder without blocking other calls.
+                                val remaining = notBeforeNanos - System.nanoTime()
+                                if (remaining > 0) {
+                                    schedule(1 + (remaining - 1) / 1_000_000)
+                                    return
+                                }
+                            }
+                        }
+                        // Completion can run caller callbacks inline. Leave close unblocked.
                         future.complete(null)
                     }
                 }
-            }
+            timer.schedule(task, millis)
+        }
 
         synchronized(lock) {
             if (closed) {
@@ -37,12 +53,14 @@ class DefaultSleeper : Sleeper {
 
             pending.add(future)
             future.whenComplete { _, _ ->
-                synchronized(lock) { pending.remove(future) }
-                task.cancel()
+                synchronized(lock) {
+                    pending.remove(future)
+                    task.cancel()
+                }
             }
 
             try {
-                timer.schedule(task, duration.toMillis())
+                schedule(duration.toMillis())
             } catch (throwable: Throwable) {
                 pending.remove(future)
                 throw throwable

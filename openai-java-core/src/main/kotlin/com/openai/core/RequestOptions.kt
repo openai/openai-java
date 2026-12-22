@@ -1,8 +1,10 @@
 package com.openai.core
 
+import com.openai.core.http.HttpResponse
 import com.openai.core.http.MultipartUploadCancellation
 import com.openai.core.http.ResponseFuture
 import java.time.Duration
+import java.time.Instant
 import java.util.Optional
 import java.util.concurrent.CancellationException
 import java.util.concurrent.CompletableFuture
@@ -18,7 +20,18 @@ private constructor(
     @get:JvmSynthetic internal val observation: CallObservation?,
     @get:JvmSynthetic internal val disableTelemetry: Boolean?,
     @get:JvmSynthetic internal val retryCancellation: RetryCancellation? = null,
+    private val retryBudget: RetryBudget? = null,
+    private val beforeRetryDispatch: (() -> Unit)? = null,
 ) {
+
+    private class RetryBudget(val deadline: Instant, val maxSavedErrorBytes: Int)
+
+    val retryDeadline: Instant?
+        get() = retryBudget?.deadline
+
+    @get:JvmSynthetic
+    internal val maxSavedErrorBytes: Int
+        get() = checkNotNull(retryBudget).maxSavedErrorBytes
 
     companion object {
 
@@ -49,16 +62,51 @@ private constructor(
             onCallFinished = onCallFinished ?: options.onCallFinished,
             observation = observation ?: options.observation,
             retryCancellation = retryCancellation ?: options.retryCancellation,
+            retryBudget = retryBudget ?: options.retryBudget,
+            beforeRetryDispatch = beforeRetryDispatch ?: options.beforeRetryDispatch,
             disableTelemetry = disableTelemetry ?: options.disableTelemetry,
             timeout =
                 if (options.timeout != null && timeout != null) timeout.assign(options.timeout)
                 else timeout ?: options.timeout,
         )
 
-    // Authentication can finish after cancellation. Check at the API transport boundary.
+    private fun withCallState(
+        observation: CallObservation? = this.observation,
+        cancellation: RetryCancellation? = retryCancellation,
+        check: (() -> Unit)? = beforeRetryDispatch,
+    ) =
+        RequestOptions(
+            responseValidation,
+            timeout,
+            onRetry,
+            onCallFinished,
+            observation,
+            disableTelemetry,
+            cancellation,
+            retryBudget,
+            check,
+        )
+
+    @JvmSynthetic internal fun beforeRetryDispatch(check: () -> Unit) = withCallState(check = check)
+
+    @JvmSynthetic
+    internal fun <T> directRetryAsync(
+        call: (RequestOptions) -> CompletableFuture<T>
+    ): CompletableFuture<T> {
+        val options = withCallState(cancellation = RetryCancellation())
+        return CallFuture(call(options), options)
+    }
+
+    // Authentication may finish after cancellation or a 429 retry deadline.
+    @JvmSynthetic
+    internal fun checkDispatch() {
+        if (retryCancellation?.cancelled == true) throw CancellationException()
+        beforeRetryDispatch?.invoke()
+    }
+
     @JvmSynthetic
     internal fun dispatch() {
-        if (retryCancellation?.cancelled == true) throw CancellationException()
+        checkDispatch()
         observation?.dispatch()
     }
 
@@ -72,14 +120,9 @@ private constructor(
         val observed = retry != null || finished != null
         // An async call owns late responses even with no retries or observers.
         if (!observed && !async) return null
-        return RequestOptions(
-            responseValidation,
-            timeout,
-            onRetry,
-            onCallFinished,
-            if (observed) CallObservation(retry, finished) else null,
-            disableTelemetry,
-            if (async) RetryCancellation() else null,
+        return withCallState(
+            observation = if (observed) CallObservation(retry, finished) else null,
+            cancellation = if (async) RetryCancellation() else null,
         )
     }
 
@@ -162,6 +205,7 @@ private constructor(
 
         private var responseValidation: Boolean? = null
         private var timeout: Timeout? = null
+        private var retryBudget: RetryBudget? = null
         private var disableTelemetry: Boolean? = null
         // null inherits the client setting. Optional.empty() explicitly disables a callback.
         private var onRetry: Optional<Consumer<in RetryEvent>>? = null
@@ -189,6 +233,25 @@ private constructor(
 
         fun timeout(timeout: Duration) = timeout(Timeout.builder().request(timeout).build())
 
+        /**
+         * Latest time to start a retry after HTTP 429. With a deadline the SDK honors the full
+         * server delay or skips the retry. Without one it caps the wait at 8 seconds. The deadline
+         * does not interrupt an attempt in progress or change the per-attempt [timeout]. The SDK
+         * can save up to 4 MiB of a streamed error body in case time runs out before dispatch.
+         */
+        fun retryDeadline(deadline: Instant) = retryDeadline(deadline, 4 * 1024 * 1024)
+
+        /**
+         * Also sets how many streamed error bytes to keep during the retry. Larger bodies still
+         * allow a retry. If the deadline expires after the SDK discards a larger body, only the
+         * HTTP status and headers remain available. Does not limit ordinary terminal errors or
+         * bodies already buffered in memory. Set [maxSavedErrorBytes] to zero to skip the copy.
+         */
+        fun retryDeadline(deadline: Instant, maxSavedErrorBytes: Int) = apply {
+            require(maxSavedErrorBytes >= 0) { "maxSavedErrorBytes must be nonnegative" }
+            retryBudget = RetryBudget(deadline, maxSavedErrorBytes)
+        }
+
         /** Called before each SDK retry wait. Pass null to disable. */
         fun onRetry(callback: Consumer<in RetryEvent>?) = apply {
             this.onRetry = Optional.ofNullable(callback)
@@ -210,6 +273,7 @@ private constructor(
                 onCallFinished,
                 null,
                 disableTelemetry,
+                retryBudget = retryBudget,
             )
     }
 }
@@ -227,8 +291,35 @@ internal class RetryCancellation {
         if (cancelled) operation.cancel(false)
     }
 
+    @Volatile private var rateLimit: AutoCloseable? = null
+
+    // A completed transport future can still own a live body. Keep cancellation
+    // wired until the normal error handler or retry planner releases it.
+    fun trackRateLimit(response: HttpResponse): HttpResponse {
+        if (response.statusCode() != 429) return response
+        val live = AtomicReference<HttpResponse?>(response)
+        val release = AutoCloseable { live.getAndSet(null)?.close() }
+        rateLimit = release
+        if (cancelled) {
+            release.close()
+            throw CancellationException()
+        }
+        return object : HttpResponse by response {
+            override fun close() = release.close()
+        }
+    }
+
     fun cancel() {
         cancelled = true
-        pending?.cancel(false)
+        try {
+            pending?.cancel(false)
+        } finally {
+            try {
+                rateLimit?.close()
+            } catch (failure: Exception) {
+                // A transport cleanup error must not leave the cancelled call unfinished.
+                if (failure is InterruptedException) Thread.currentThread().interrupt()
+            }
+        }
     }
 }

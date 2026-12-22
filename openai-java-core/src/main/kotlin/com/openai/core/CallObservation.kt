@@ -61,6 +61,7 @@ internal class CallObservation(
         serverDelay: Duration?,
         delay: Duration,
         source: RetryEvent.DelaySource,
+        issuerRateLimited: Boolean,
     ) {
         if (onRetry != null) {
             val event =
@@ -73,9 +74,10 @@ internal class CallObservation(
                         callId,
                         attempt,
                         maxRetries.toLong() + 1,
-                        reason,
-                        status.takeIf { hasResponse },
-                        requestId.takeIf { hasResponse },
+                        if (issuerRateLimited) RetryEvent.Reason.AUTHENTICATION else reason,
+                        if (issuerRateLimited) 429 else status.takeIf { hasResponse },
+                        // The issuer ID is redacted. Keep the last API ID for completion only.
+                        requestId.takeIf { hasResponse && !issuerRateLimited },
                         serverDelay,
                         delay,
                         source,
@@ -83,10 +85,12 @@ internal class CallObservation(
                 }
             notify(onRetry, event)
         }
-        synchronized(this) {
-            if (done) throw CancellationException()
-            waitingSince = System.nanoTime()
-        }
+    }
+
+    @Synchronized
+    fun startWait() {
+        if (done) throw CancellationException()
+        waitingSince = System.nanoTime()
     }
 
     fun track(wait: CompletableFuture<Void>) {

@@ -41,9 +41,10 @@ internal class PhantomReachableClosingHttpClient(private val httpClient: HttpCli
         requestOptions: RequestOptions,
     ): CompletableFuture<HttpResponse> {
         if (httpClient !is DeferredDispatchHttpClient) requestOptions.dispatch()
-        val observation =
-            requestOptions.observation ?: return httpClient.executeAsync(request, requestOptions)
+        val observation = requestOptions.observation
+        val cancellation = requestOptions.retryCancellation
         val transport = httpClient.executeAsync(request, requestOptions)
+        if (observation == null && cancellation == null) return transport
         // A dependent thenApply future would lose cancellation of non-repeatable uploads.
         val result = object : ResponseFuture<HttpResponse>() {}
         transport.whenComplete { response, failure ->
@@ -51,8 +52,9 @@ internal class PhantomReachableClosingHttpClient(private val httpClient: HttpCli
                 result.completeExceptionally(failure)
             } else {
                 try {
-                    observation.response(response)
-                    if (!result.complete(response)) response.close()
+                    observation?.response(response)
+                    val received = cancellation?.trackRateLimit(response) ?: response
+                    if (!result.complete(received)) received.close()
                 } catch (failure: Throwable) {
                     result.completeExceptionally(failure)
                 }

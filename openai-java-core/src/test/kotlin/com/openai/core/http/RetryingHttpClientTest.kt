@@ -18,11 +18,14 @@ import com.openai.core.DefaultSleeper
 import com.openai.core.RequestOptions
 import com.openai.core.Sleeper
 import com.openai.core.jsonMapper
+import com.openai.errors.OpenAIIoException
 import com.openai.errors.OpenAIRetryableException
 import com.openai.models.images.ImageEditParams
 import java.io.InputStream
+import java.net.SocketTimeoutException
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -264,6 +267,62 @@ internal class RetryingHttpClientTest {
         verify(1, postRequestedFor(urlPathEqualTo("/something")))
         assertThat(sleeper.durations).isEmpty()
         assertNoResponseLeaks()
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun directTransportTimeoutAfterDispatchDoesNotRestoreAnEarlier429(async: Boolean) {
+        stubFor(
+            post(urlPathEqualTo("/something"))
+                .withHeader("X-Stainless-Retry-Count", equalTo("0"))
+                .willReturn(ok().withStatus(429).withHeader("Retry-After", "1"))
+        )
+        stubFor(
+            post(urlPathEqualTo("/something"))
+                .withHeader("X-Stainless-Retry-Count", equalTo("1"))
+                .willReturn(ok())
+        )
+        val clock = mock<Clock>()
+        val start = Instant.parse("2026-01-01T00:00:00Z")
+        whenever(clock.instant()).thenReturn(start)
+        val transport =
+            OkHttpClient.builder()
+                .addInterceptor { chain ->
+                    val response = chain.proceed(chain.request())
+                    if (response.isSuccessful) {
+                        // The retry reached the server, but the client did not receive the result.
+                        response.close()
+                        whenever(clock.instant()).thenReturn(start.plusSeconds(6))
+                        throw SocketTimeoutException("timeout")
+                    }
+                    response
+                }
+                .build()
+        val sleeper = RecordingSleeper()
+        val request =
+            HttpRequest.builder()
+                .method(HttpMethod.POST)
+                .baseUrl(baseUrl)
+                .addPathSegment("something")
+                .build()
+        val options = RequestOptions.builder().retryDeadline(start.plusSeconds(5)).build()
+        RetryingHttpClient.builder()
+            .httpClient(transport)
+            .clock(clock)
+            .sleeper(sleeper)
+            .maxRetries(1)
+            .build()
+            .use { client ->
+                val failure = assertThatThrownBy {
+                    if (async) client.executeAsync(request, options).get(10, TimeUnit.SECONDS)
+                    else client.execute(request, options)
+                }
+                if (async) failure.hasCauseInstanceOf(OpenAIIoException::class.java)
+                else failure.isInstanceOf(OpenAIIoException::class.java)
+                failure.hasRootCauseInstanceOf(SocketTimeoutException::class.java)
+            }
+        verify(2, postRequestedFor(urlPathEqualTo("/something")))
+        assertThat(sleeper.durations).containsExactly(Duration.ofSeconds(1))
     }
 
     @ParameterizedTest

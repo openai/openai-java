@@ -13,6 +13,20 @@ import org.junit.jupiter.api.Test
 internal class DefaultSleeperTest {
 
     @Test
+    fun earlyWakeWaitsUntilTheHintWithoutBlockingOtherTimers() {
+        PhantomReachableSleeper(DefaultSleeper()).use { sleeper ->
+            // Force an early timer wake while the requested wait is still pending.
+            val later = System.nanoTime() + TimeUnit.HOURS.toNanos(1)
+            val pending = sleeper.sleepAsyncUntil(Duration.ZERO, later)
+            val readyAt = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(25)
+            val ready = sleeper.sleepAsyncUntil(Duration.ZERO, readyAt)
+            ready.get(5, TimeUnit.SECONDS)
+            assertThat(System.nanoTime() - readyAt).isGreaterThanOrEqualTo(0L)
+            assertThat(pending.cancel(false)).isTrue()
+        }
+    }
+
+    @Test
     fun closeCancelsEveryPendingAsyncSleep() {
         DefaultSleeper().use { sleeper ->
             val futures = List(3) { sleeper.sleepAsync(Duration.ofHours(1)) }

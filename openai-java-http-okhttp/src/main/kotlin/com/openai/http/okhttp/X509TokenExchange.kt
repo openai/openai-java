@@ -10,6 +10,7 @@ import com.openai.core.http.HttpMethod
 import com.openai.core.http.HttpRequest
 import com.openai.core.http.HttpRequestBody
 import com.openai.core.http.HttpResponse
+import com.openai.core.http.RetryingHttpClient
 import com.openai.core.jsonMapper
 import com.openai.errors.OpenAIInvalidDataException
 import com.openai.errors.OpenAIIoException
@@ -17,8 +18,10 @@ import com.openai.errors.UnexpectedStatusCodeException
 import com.openai.models.ErrorObject
 import java.io.IOException
 import java.io.InputStreamReader
+import java.io.InterruptedIOException
 import java.io.OutputStream
 import java.io.Reader
+import java.net.SocketTimeoutException
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
@@ -269,11 +272,35 @@ internal class X509TokenExchange(
     private fun parse(response: HttpResponse): X509AccessToken {
         val statusCode = response.statusCode()
         if (statusCode != 200) {
+            val headers = response.headers()
+            val safeHeaders = safeDiagnosticHeaders(headers)
             val builder =
-                UnexpectedStatusCodeException.builder()
-                    .statusCode(statusCode)
-                    .headers(safeDiagnosticHeaders(response.headers()))
-            readOAuthError(response)?.let(builder::error)
+                UnexpectedStatusCodeException.builder().statusCode(statusCode).headers(safeHeaders)
+            try {
+                readOAuthError(response)?.let(builder::error)
+            } catch (failure: OpenAIIoException) {
+                val cause = failure.cause
+                if (
+                    statusCode != 429 ||
+                        Thread.currentThread().isInterrupted ||
+                        (cause is InterruptedIOException &&
+                            cause !is SocketTimeoutException &&
+                            cause.message != "timeout")
+                )
+                    throw failure
+
+                // An incomplete OAuth body has no confirmed code. A single stop still
+                // applies. Otherwise let each caller handle the sanitized advice.
+                val denial = builder.build()
+                if (
+                    headers.values("X-Should-Retry").size == 1 &&
+                        safeHeaders.values("X-Should-Retry").singleOrNull() == "false"
+                )
+                    throw denial
+
+                recordIssuerRateLimit?.invoke(failure, denial, headers)
+                throw failure
+            }
             throw builder.build()
         }
 
@@ -463,6 +490,14 @@ internal class X509TokenExchange(
     }
 
     private companion object {
+        // Older runtimes have no retry deadline. Keep their ordinary I/O failure.
+        val recordIssuerRateLimit =
+            try {
+                RetryingHttpClient.recordIssuerRateLimit
+            } catch (_: NoSuchMethodError) {
+                null
+            }
+
         const val TOKEN_EXCHANGE_URL = "https://mtls.auth.openai.com/oauth/token"
         const val TOKEN_EXCHANGE_GRANT_TYPE = "urn:ietf:params:oauth:grant-type:token-exchange"
         const val X509_TOKEN_TYPE = "urn:openai:params:oauth:token-type:x509"

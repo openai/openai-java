@@ -2,10 +2,12 @@ package com.openai.example;
 
 import com.openai.client.OpenAIClient;
 import com.openai.client.okhttp.OpenAIOkHttpClient;
+import com.openai.core.RequestOptions;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /** Exercises the real HTTP retry loop on localhost. No credentials or external requests needed. */
@@ -54,7 +56,10 @@ public final class RetryObserversExample {
                             event.elapsed().toMillis()))
                     .build();
             try {
-                client.models().list();
+                client.models()
+                        .list(RequestOptions.builder()
+                                .retryDeadline(Instant.now().plusSeconds(10))
+                                .build());
             } finally {
                 client.close();
             }

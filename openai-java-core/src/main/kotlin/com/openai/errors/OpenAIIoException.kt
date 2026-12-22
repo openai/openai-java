@@ -10,4 +10,14 @@ constructor(message: String? = null, cause: Throwable? = null) : OpenAIException
     override fun headers(): Optional<Headers> = super.headers()
 
     @JvmSynthetic internal fun withHeaders(headers: Headers) = apply { attachHeaders(headers) }
+
+    // A token refresh can have several waiters with different retry deadlines.
+    @Transient
+    @get:JvmSynthetic
+    @set:JvmSynthetic
+    internal var issuerRateLimit: IssuerRateLimit? = null
+
+    internal interface IssuerRateLimit {
+        @get:JvmSynthetic val error: OpenAIException
+    }
 }

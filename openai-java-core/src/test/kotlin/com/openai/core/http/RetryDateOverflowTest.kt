@@ -24,7 +24,7 @@ internal class RetryDateOverflowTest {
             val durations = mutableListOf<Duration>()
             val response =
                 object : HttpResponse {
-                    override fun statusCode() = 429
+                    override fun statusCode() = 503
 
                     override fun headers() =
                         Headers.builder()

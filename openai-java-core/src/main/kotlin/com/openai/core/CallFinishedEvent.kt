@@ -40,5 +40,6 @@ internal constructor(
         MAX_RETRIES,
         NON_REPEATABLE_BODY,
         ERROR,
+        RETRY_DELAY_EXCEEDED,
     }
 }

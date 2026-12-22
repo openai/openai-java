@@ -48,7 +48,7 @@ internal class RetryDelayBoundaryTest {
 
     private fun retryDelay(headerName: String, value: String, async: Boolean): Duration {
         val retryResponse = mock<HttpResponse>()
-        whenever(retryResponse.statusCode()).thenReturn(429)
+        whenever(retryResponse.statusCode()).thenReturn(503)
         whenever(retryResponse.headers())
             .thenReturn(Headers.builder().put(headerName, value).build())
         val successResponse = mock<HttpResponse>()

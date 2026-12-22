@@ -1338,7 +1338,8 @@ Enable logging by setting the `OPENAI_LOG` environment variable to `info`:
 export OPENAI_LOG=info
 ```
 
-Or to `debug` for more verbose logging:
+Debug logs can include request and response bodies, even when the API returns an error.
+Use `debug` only with synthetic or sanitized data. Redact sensitive details before sharing logs.
 
 ```sh
 export OPENAI_LOG=debug
@@ -1585,30 +1586,88 @@ OpenAIClient client = OpenAIOkHttpClient.builder()
     .build();
 ```
 
+#### Rate limits
+
+On HTTP 429, `x-should-retry: false` stops retries even if the response specifies a wait.
+Otherwise, the SDK uses `retry-after-ms` first, then `retry-after` in seconds or as an
+HTTP date. If neither is valid, it uses exponential backoff with jitter. Rate-limit reset
+headers and error codes don't determine whether to retry.
+
+By default, the SDK caps each wait at 8 seconds. If the server asks for 90 seconds,
+the SDK can retry after 8 seconds. This can succeed or result in another 429.
+To honor the full wait or skip the retry, set `RequestOptions.builder().retryDeadline(Instant)`.
+For a Flex request, `retryDeadline(Instant.now().plusSeconds(360))` allows a
+300-second server delay if enough time remains.
+
+The deadline limits when a retry can start. If 10 seconds remain and the server asks
+for 90, the SDK throws the original `RateLimitException` with its body, code and
+request ID without waiting or calling `onRetry`. It checks the
+deadline again after the wait and just before sending the next attempt. The deadline
+doesn't interrupt an attempt in progress. The usual `timeout` still applies to each attempt.
+
+With a deadline, the SDK releases the connection before waiting. It saves up to 4 MiB
+of a streamed 429 body in case time runs out before the retry starts. Set the number
+of bytes to keep for a request with `retryDeadline(deadline, maxSavedErrorBytes)`.
+For example, `retryDeadline(Instant.now().plusSeconds(10), 6 * 1024 * 1024)` can
+preserve a 5 MiB error even if authentication uses up the remaining time.
+
+If the copy exceeds your allowance or the read fails, the SDK discards the
+copy and can still retry. If time then runs out, the exception retains the
+status and request ID, but the body and code are unavailable. This allowance
+doesn't limit terminal reads or bodies already buffered in memory.
+
+X.509 token exchanges have a separate error policy. A complete issuer 429 is
+terminal. If the error body disconnects or times out after the headers arrive,
+a single `x-should-retry: false` still stops the exchange. Otherwise, the
+usual connection retry applies. With a retry deadline, the SDK honors the
+issuer's delay or skips the retry. For that wait, `onRetry` reports
+`AUTHENTICATION` and status 429. The SDK redacts issuer IDs, so
+`requestId()` is empty. If the wait won't fit, you get the pending API
+429 if there is one. Otherwise you get the sanitized issuer error. Token
+exchanges don't count as API attempts.
+
 #### Observing retries
 
-Use `onRetry` to show a planned wait and `onCallFinished` to measure how much time the SDK
-actually spent waiting, including on successful calls.
+Use `onRetry` to see each planned wait. Use `onCallFinished` to measure time spent waiting,
+including on successful calls. To run this example, set `OPENAI_API_KEY`.
 
 ```java
-OpenAIClient client = OpenAIOkHttpClient.builder()
-    .fromEnv()
-    .onRetry(e -> System.out.printf("%s retrying after %s (%s)%n",
-        e.callId(), e.plannedDelay(), e.reason()))
-    .onCallFinished(e -> System.out.printf("%s %s after %d sends, waited %s%n",
-        e.callId(), e.outcome(), e.attemptsSent(), e.totalWait()))
-    .build();
+import com.openai.client.OpenAIClient;
+import com.openai.client.okhttp.OpenAIOkHttpClient;
+import com.openai.core.RequestOptions;
+import java.time.Instant;
 
-client.models().list();
+public class RetryExample {
+    public static void main(String[] args) {
+        OpenAIClient client = OpenAIOkHttpClient.builder()
+            .fromEnv()
+            .onRetry(e -> System.out.printf("%s attempt %d in %s (%s)%n",
+                e.callId(), e.nextAttempt(), e.plannedDelay(), e.delaySource()))
+            .onCallFinished(e -> System.out.printf("%s %s after %d sends, waited %s%n",
+                e.callId(), e.stopReason(), e.attemptsSent(), e.totalWait()))
+            .build();
+        try {
+            client.models().list(RequestOptions.builder()
+                .retryDeadline(Instant.now().plusSeconds(10))
+                .build());
+        } finally {
+            client.close();
+        }
+    }
+}
 ```
 
-- `serverDelay()` is the parsed server hint before capping. `plannedDelay()` is the selected
-  delay. Cancellation can interrupt the wait or prevent the next attempt.
+- `serverDelay()` is the full parsed server hint. For 429s, `plannedDelay()` rounds up
+  to whole milliseconds and applies the default cap unless you set a retry deadline.
+  `RETRY_DELAY_EXCEEDED` means the SDK couldn't represent the wait or the deadline
+  left no time for another attempt. Cancellation can interrupt a wait.
 - `attempt()` counts attempts against the retry budget. `attemptsSent()` counts dispatches to
   the API HTTP client, excluding token exchanges and redirects. `totalWait()` measures time
   inside the sleeper. `elapsed()` covers the whole call through parsing or response handoff.
 - Each page has its own local call ID. A raw response or stream finishes at handoff. Later
   reads, parsing and stream errors do not change that outcome.
+- Events are immutable and omit URLs, headers, bodies and exceptions. Both events include
+  the server's `requestId()` when available. Keep request and call IDs out of metrics.
 - Set either callback independently on the sync or async client, through `withOptions`, or
   on `RequestOptions.builder()`. Passing `null` disables that callback. Callbacks run inline,
   potentially on different threads for async calls. Keep them fast and thread-safe. Exceptions

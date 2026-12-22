@@ -16,6 +16,7 @@ import com.openai.http.okhttp.X509Transport
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.io.InputStream
+import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
 import java.security.cert.X509Certificate
 import java.time.Duration
@@ -480,7 +481,7 @@ internal class X509TokenExchangeTest {
                 IOException("issuer body disconnected"),
             )
             .forEach { cause ->
-                listOf(200, 503).forEach { statusCode ->
+                listOf(200, 429, 503).forEach { statusCode ->
                     listOf(false, true).forEach { async ->
                         val response = FailingBodyResponse(cause, statusCode)
 
@@ -494,6 +495,41 @@ internal class X509TokenExchangeTest {
                     }
                 }
             }
+    }
+
+    @Test
+    fun aFailedIssuerBodyReadCannotOverrideAnExplicit429Stop() {
+        val stop =
+            Headers.builder()
+                .put("X-Should-Retry", "false")
+                .put("Retry-After", "90")
+                .put("X-Request-ID", "secret-issuer-id")
+                .build()
+        listOf(false, true).forEach { async ->
+            listOf(
+                    IOException("disconnected"),
+                    SocketTimeoutException(),
+                    InterruptedIOException("timeout"),
+                )
+                .forEach { cause ->
+                    val response = FailingBodyResponse(cause, 429, stop)
+                    val failure = exchangeFailure(response, async) as UnexpectedStatusCodeException
+                    assertThat(failure.statusCode()).isEqualTo(429)
+                    assertThat(failure.headers().get().values("X-Should-Retry"))
+                        .containsExactly("false")
+                    assertThat(failure.headers().get().values("Retry-After")).containsExactly("90")
+                    assertThat(failure.headers().get().values("X-Request-ID"))
+                        .containsExactly("<redacted>")
+                    assertThat(failure.code()).isEmpty()
+                    assertThat(response.closed).isTrue()
+                }
+            val interrupted = FailingBodyResponse(InterruptedIOException("interrupted"), 429, stop)
+            assertThat(exchangeFailure(interrupted, async))
+                .isInstanceOf(OpenAIIoException::class.java)
+            val ambiguous = stop.toBuilder().put("X-Should-Retry", "unknown").build()
+            val failure = FailingBodyResponse(IOException(), 429, ambiguous)
+            assertThat(exchangeFailure(failure, async)).isInstanceOf(OpenAIIoException::class.java)
+        }
     }
 
     @Test
@@ -1071,14 +1107,17 @@ private class TestResponse(
     }
 }
 
-private class FailingBodyResponse(private val failure: IOException, private val statusCode: Int) :
-    HttpResponse {
+private class FailingBodyResponse(
+    private val failure: IOException,
+    private val statusCode: Int,
+    private val headers: Headers = Headers.builder().build(),
+) : HttpResponse {
     var closed = false
         private set
 
     override fun statusCode(): Int = statusCode
 
-    override fun headers(): Headers = Headers.builder().build()
+    override fun headers(): Headers = headers
 
     override fun body(): InputStream =
         object : InputStream() {
