@@ -3,6 +3,7 @@
 package com.openai.models.admin.organization.projects.ratelimits
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
@@ -24,6 +25,14 @@ internal class RateLimitListRateLimitsPageResponseTest {
                         .maxAudioMegabytesPer1Minute(0L)
                         .maxImagesPer1Minute(0L)
                         .maxRequestsPer1Day(0L)
+                        .sources(
+                            ProjectRateLimit.Sources.builder()
+                                .putAdditionalProperty(
+                                    "foo",
+                                    JsonValue.from("organization_default"),
+                                )
+                                .build()
+                        )
                         .build()
                 )
                 .hasMore(true)
@@ -42,6 +51,11 @@ internal class RateLimitListRateLimitsPageResponseTest {
                     .maxAudioMegabytesPer1Minute(0L)
                     .maxImagesPer1Minute(0L)
                     .maxRequestsPer1Day(0L)
+                    .sources(
+                        ProjectRateLimit.Sources.builder()
+                            .putAdditionalProperty("foo", JsonValue.from("organization_default"))
+                            .build()
+                    )
                     .build()
             )
         assertThat(rateLimitListRateLimitsPageResponse.hasMore()).contains(true)

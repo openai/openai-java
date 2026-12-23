@@ -4,6 +4,7 @@ package com.openai.services.blocking.admin.organization.projects
 
 import com.openai.TestServerExtension
 import com.openai.client.okhttp.OpenAIOkHttpClient
+import com.openai.models.admin.organization.projects.ratelimits.ProjectRateLimitSource
 import com.openai.models.admin.organization.projects.ratelimits.RateLimitUpdateRateLimitParams
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -45,8 +46,9 @@ internal class RateLimitServiceTest {
                     .maxAudioMegabytesPer1Minute(0L)
                     .maxImagesPer1Minute(0L)
                     .maxRequestsPer1Day(0L)
-                    .maxRequestsPer1Minute(0L)
+                    .maxRequestsPer1Minute(500L)
                     .maxTokensPer1Minute(0L)
+                    .source(ProjectRateLimitSource.PROJECT_OVERRIDE)
                     .build()
             )
 

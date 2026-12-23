@@ -64,7 +64,13 @@ interface RateLimitServiceAsync {
     ): CompletableFuture<RateLimitListRateLimitsPageAsync> =
         listRateLimits(projectId, RateLimitListRateLimitsParams.none(), requestOptions)
 
-    /** Updates a project rate limit. */
+    /**
+     * Updates a project rate limit. Setting a limit to the current organization value saves a
+     * project override. A later increase in the organization limit leaves the override in place.
+     * Send `{"source": "organization_default"}` alone to check whether the project inherits its
+     * limits. This check never removes overrides. If the project has any stored rate-limit profile,
+     * even for another model, the API returns HTTP 400 with error code `rate_limit_reset_conflict`.
+     */
     fun updateRateLimit(
         rateLimitId: String,
         params: RateLimitUpdateRateLimitParams,

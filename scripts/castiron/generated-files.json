@@ -919,7 +919,11 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/ratelimits/ProjectRateLimit.kt": {
       "mode": "100644",
-      "sha256": "111121a10d916cb068a20c982946285474490de3c14dcd6664ed36e166045d3b"
+      "sha256": "5703bea921f276ad70fb3f3c774c29caaa06844900c1885201f879905702da13"
+    },
+    "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/ratelimits/ProjectRateLimitSource.kt": {
+      "mode": "100644",
+      "sha256": "46d32d5e4bfbd05184f63902ff6be073f1a1b8ac3de6a40b7eaf17c262d18241"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/ratelimits/RateLimitListRateLimitsPage.kt": {
       "mode": "100644",
@@ -939,7 +943,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/ratelimits/RateLimitUpdateRateLimitParams.kt": {
       "mode": "100644",
-      "sha256": "dcb551ab18cf59a9a903698dd586520fa90d6d28fffccb1f088c55f3ec651e1d"
+      "sha256": "fd78a484c8d71c055c94ca6e07cabccd25baeeb6b45909b827ca90833e48def8"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/admin/organization/projects/roles/RoleCreateParams.kt": {
       "mode": "100644",
@@ -7707,7 +7711,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/projects/RateLimitServiceAsync.kt": {
       "mode": "100644",
-      "sha256": "d2107d4ada13d5fd72cea003b89bf6c1a65a8da05fd84a9d1d0256fc31d93f02"
+      "sha256": "1977b3b111f524c7480f5ae0dfc184eabaae69b8af3be7de9fd7a9aa764dad4a"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/admin/organization/projects/RateLimitServiceAsyncImpl.kt": {
       "mode": "100644",
@@ -8827,7 +8831,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/projects/RateLimitService.kt": {
       "mode": "100644",
-      "sha256": "b9682d8fec3b64f4415712d8961b3ebbd3f0f432ee395a9f3e63cd3ee48f67e1"
+      "sha256": "924bac460866602198f4d8174795f0a01f5bafc1f8b80c910a0ca30d6aaae39b"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/admin/organization/projects/RateLimitServiceImpl.kt": {
       "mode": "100644",
@@ -10207,11 +10211,11 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/projects/ratelimits/ProjectRateLimitTest.kt": {
       "mode": "100644",
-      "sha256": "9827eca3a09a8154c9b58881fd5171114ed16ff66cde566408b85730a2112900"
+      "sha256": "1b5be2c98ea3ab0f113c7d4c2d659098e38b52e316364df6561ac068982eb2dc"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/projects/ratelimits/RateLimitListRateLimitsPageResponseTest.kt": {
       "mode": "100644",
-      "sha256": "7537ef541471a83fa82edeafe08382d2cb3d7509ebd9088399c0c7a7c2926049"
+      "sha256": "d8c992e2368e58e8dd289f16e1836c7117de7e214e7edc119a013aff034f415b"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/projects/ratelimits/RateLimitListRateLimitsParamsTest.kt": {
       "mode": "100644",
@@ -10219,7 +10223,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/projects/ratelimits/RateLimitUpdateRateLimitParamsTest.kt": {
       "mode": "100644",
-      "sha256": "34096fc3a30f8cc19ed17964ee587375c5462966432d8f6a1607d8e3fb195258"
+      "sha256": "2c127a8da58acea6c1ba04ce6833ba98a1179996af0cc33fd5c4871d51d35048"
     },
     "openai-java-core/src/test/kotlin/com/openai/models/admin/organization/projects/roles/RoleCreateParamsTest.kt": {
       "mode": "100644",
@@ -16199,7 +16203,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/projects/RateLimitServiceAsyncTest.kt": {
       "mode": "100644",
-      "sha256": "9232acdca57c732513c77309f3cac0d5a279cadd55775da15a10b8cdb70925ef"
+      "sha256": "8aea323dc8d6311c6b1b41dd9d702b8982f8205e082178992b528cb44ed5e8ba"
     },
     "openai-java-core/src/test/kotlin/com/openai/services/async/admin/organization/projects/RoleServiceAsyncPaginationContractTest.kt": {
       "mode": "100644",
@@ -16995,7 +16999,7 @@
     },
     "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/projects/RateLimitServiceTest.kt": {
       "mode": "100644",
-      "sha256": "eaf051df04cb8ff0a658aaa72affd860a673cced0e6761f95b47e806a721cdcb"
+      "sha256": "23e4929d3a40bcbf8a6635df33b319451cdc3b5a9462b6275ec295341fe6f554"
     },
     "openai-java-core/src/test/kotlin/com/openai/services/blocking/admin/organization/projects/RoleServicePaginationContractTest.kt": {
       "mode": "100644",
