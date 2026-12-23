@@ -16,9 +16,8 @@ internal class RateLimitUpdateRateLimitParamsTest {
             .maxAudioMegabytesPer1Minute(0L)
             .maxImagesPer1Minute(0L)
             .maxRequestsPer1Day(0L)
-            .maxRequestsPer1Minute(500L)
+            .maxRequestsPer1Minute(0L)
             .maxTokensPer1Minute(0L)
-            .source(ProjectRateLimitSource.PROJECT_OVERRIDE)
             .build()
     }
 
@@ -46,9 +45,8 @@ internal class RateLimitUpdateRateLimitParamsTest {
                 .maxAudioMegabytesPer1Minute(0L)
                 .maxImagesPer1Minute(0L)
                 .maxRequestsPer1Day(0L)
-                .maxRequestsPer1Minute(500L)
+                .maxRequestsPer1Minute(0L)
                 .maxTokensPer1Minute(0L)
-                .source(ProjectRateLimitSource.PROJECT_OVERRIDE)
                 .build()
 
         val body = params._body()
@@ -57,9 +55,8 @@ internal class RateLimitUpdateRateLimitParamsTest {
         assertThat(body.maxAudioMegabytesPer1Minute()).contains(0L)
         assertThat(body.maxImagesPer1Minute()).contains(0L)
         assertThat(body.maxRequestsPer1Day()).contains(0L)
-        assertThat(body.maxRequestsPer1Minute()).contains(500L)
+        assertThat(body.maxRequestsPer1Minute()).contains(0L)
         assertThat(body.maxTokensPer1Minute()).contains(0L)
-        assertThat(body.source()).contains(ProjectRateLimitSource.PROJECT_OVERRIDE)
     }
 
     @Test

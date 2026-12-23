@@ -21,13 +21,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/**
- * Updates a project rate limit. Setting a limit to the current organization value saves a project
- * override. A later increase in the organization limit leaves the override in place. Send
- * `{"source": "organization_default"}` alone to check whether the project inherits its limits. This
- * check never removes overrides. If the project has any stored rate-limit profile, even for another
- * model, the API returns HTTP 400 with error code `rate_limit_reset_conflict`.
- */
+/** Updates a project rate limit. */
 class RateLimitUpdateRateLimitParams
 private constructor(
     private val projectId: String,
@@ -77,12 +71,6 @@ private constructor(
     /** @see Body.maxTokensPer1MinuteOrThrow */
     fun maxTokensPer1MinuteOrThrow(): Long = body.maxTokensPer1MinuteOrThrow()
 
-    /** @see Body.source */
-    fun source(): java.util.Optional<ProjectRateLimitSource> = body.source()
-
-    /** @see Body.sourceOrThrow */
-    fun sourceOrThrow(): ProjectRateLimitSource = body.sourceOrThrow()
-
     /**
      * Returns the raw JSON value of [batch1DayMaxInputTokens].
      *
@@ -130,13 +118,6 @@ private constructor(
      * type.
      */
     fun _maxTokensPer1Minute(): JsonField<Long> = body._maxTokensPer1Minute()
-
-    /**
-     * Returns the raw JSON value of [source].
-     *
-     * Unlike [source], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    fun _source(): JsonField<ProjectRateLimitSource> = body._source()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
@@ -296,22 +277,6 @@ private constructor(
         fun maxTokensPer1Minute(maxTokensPer1Minute: JsonField<Long>) = apply {
             body.maxTokensPer1Minute(maxTokensPer1Minute)
         }
-
-        /**
-         * Send `organization_default` alone to confirm inheritance. To save an override, send at
-         * least one supported limit and either omit `source` or set it to `project_override`. Zero
-         * is a valid limit.
-         */
-        fun source(source: ProjectRateLimitSource) = apply { body.source(source) }
-
-        /**
-         * Sets [Builder.source] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.source] with a well-typed [ProjectRateLimitSource] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
-         */
-        fun source(source: JsonField<ProjectRateLimitSource>) = apply { body.source(source) }
 
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
@@ -474,7 +439,6 @@ private constructor(
         private val maxRequestsPer1Day: JsonField<Long>,
         private val maxRequestsPer1Minute: JsonField<Long>,
         private val maxTokensPer1Minute: JsonField<Long>,
-        private val source: JsonField<ProjectRateLimitSource>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -498,9 +462,6 @@ private constructor(
             @JsonProperty("max_tokens_per_1_minute")
             @ExcludeMissing
             maxTokensPer1Minute: JsonField<Long> = JsonMissing.of(),
-            @JsonProperty("source")
-            @ExcludeMissing
-            source: JsonField<ProjectRateLimitSource> = JsonMissing.of(),
         ) : this(
             batch1DayMaxInputTokens,
             maxAudioMegabytesPer1Minute,
@@ -508,7 +469,6 @@ private constructor(
             maxRequestsPer1Day,
             maxRequestsPer1Minute,
             maxTokensPer1Minute,
-            source,
             mutableMapOf(),
         )
 
@@ -607,21 +567,6 @@ private constructor(
             maxTokensPer1Minute.getRequired("max_tokens_per_1_minute")
 
         /**
-         * Send `organization_default` alone to confirm inheritance. To save an override, send at
-         * least one supported limit and either omit `source` or set it to `project_override`. Zero
-         * is a valid limit. Returns empty if the JSON property is missing or null.
-         *
-         * @throws OpenAIInvalidDataException if the value has an unexpected type.
-         */
-        fun source(): java.util.Optional<ProjectRateLimitSource> = source.getOptional("source")
-
-        /**
-         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
-         * invalid.
-         */
-        fun sourceOrThrow(): ProjectRateLimitSource = source.getRequired("source")
-
-        /**
          * Returns the raw JSON value of [batch1DayMaxInputTokens].
          *
          * Unlike [batch1DayMaxInputTokens], this method doesn't throw if the JSON field has an
@@ -681,15 +626,6 @@ private constructor(
         @ExcludeMissing
         fun _maxTokensPer1Minute(): JsonField<Long> = maxTokensPer1Minute
 
-        /**
-         * Returns the raw JSON value of [source].
-         *
-         * Unlike [source], this method doesn't throw if the JSON field has an unexpected type.
-         */
-        @JsonProperty("source")
-        @ExcludeMissing
-        fun _source(): JsonField<ProjectRateLimitSource> = source
-
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
             additionalProperties.put(key, value)
@@ -712,7 +648,6 @@ private constructor(
                 "max_requests_per_1_day" to this.maxRequestsPer1Day,
                 "max_requests_per_1_minute" to this.maxRequestsPer1Minute,
                 "max_tokens_per_1_minute" to this.maxTokensPer1Minute,
-                "source" to this.source,
             )
 
         @JvmSynthetic
@@ -740,7 +675,6 @@ private constructor(
             private var maxRequestsPer1Day: JsonField<Long> = JsonMissing.of()
             private var maxRequestsPer1Minute: JsonField<Long> = JsonMissing.of()
             private var maxTokensPer1Minute: JsonField<Long> = JsonMissing.of()
-            private var source: JsonField<ProjectRateLimitSource> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
@@ -751,7 +685,6 @@ private constructor(
                 maxRequestsPer1Day = body.maxRequestsPer1Day
                 maxRequestsPer1Minute = body.maxRequestsPer1Minute
                 maxTokensPer1Minute = body.maxTokensPer1Minute
-                source = body.source
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
@@ -845,22 +778,6 @@ private constructor(
                 this.maxTokensPer1Minute = maxTokensPer1Minute
             }
 
-            /**
-             * Send `organization_default` alone to confirm inheritance. To save an override, send
-             * at least one supported limit and either omit `source` or set it to
-             * `project_override`. Zero is a valid limit.
-             */
-            fun source(source: ProjectRateLimitSource) = source(JsonField.of(source))
-
-            /**
-             * Sets [Builder.source] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.source] with a well-typed [ProjectRateLimitSource]
-             * value instead. This method is primarily for setting the field to an undocumented or
-             * not yet supported value.
-             */
-            fun source(source: JsonField<ProjectRateLimitSource>) = apply { this.source = source }
-
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
                 putAllAdditionalProperties(additionalProperties)
@@ -893,7 +810,6 @@ private constructor(
                     maxRequestsPer1Day,
                     maxRequestsPer1Minute,
                     maxTokensPer1Minute,
-                    source,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -920,7 +836,6 @@ private constructor(
             maxRequestsPer1Day()
             maxRequestsPer1Minute()
             maxTokensPer1Minute()
-            source().ifPresent { it.validate() }
             validated = true
         }
 
@@ -945,8 +860,7 @@ private constructor(
                 (if (maxImagesPer1Minute.asKnown().isPresent) 1 else 0) +
                 (if (maxRequestsPer1Day.asKnown().isPresent) 1 else 0) +
                 (if (maxRequestsPer1Minute.asKnown().isPresent) 1 else 0) +
-                (if (maxTokensPer1Minute.asKnown().isPresent) 1 else 0) +
-                (source.asKnown().getOrNull()?.validity() ?: 0)
+                (if (maxTokensPer1Minute.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -960,7 +874,6 @@ private constructor(
                 maxRequestsPer1Day == other.maxRequestsPer1Day &&
                 maxRequestsPer1Minute == other.maxRequestsPer1Minute &&
                 maxTokensPer1Minute == other.maxTokensPer1Minute &&
-                source == other.source &&
                 additionalProperties == other.additionalProperties
         }
 
@@ -972,7 +885,6 @@ private constructor(
                 maxRequestsPer1Day,
                 maxRequestsPer1Minute,
                 maxTokensPer1Minute,
-                source,
                 additionalProperties,
             )
         }
@@ -980,7 +892,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{batch1DayMaxInputTokens=$batch1DayMaxInputTokens, maxAudioMegabytesPer1Minute=$maxAudioMegabytesPer1Minute, maxImagesPer1Minute=$maxImagesPer1Minute, maxRequestsPer1Day=$maxRequestsPer1Day, maxRequestsPer1Minute=$maxRequestsPer1Minute, maxTokensPer1Minute=$maxTokensPer1Minute, source=$source, additionalProperties=$additionalProperties}"
+            "Body{batch1DayMaxInputTokens=$batch1DayMaxInputTokens, maxAudioMegabytesPer1Minute=$maxAudioMegabytesPer1Minute, maxImagesPer1Minute=$maxImagesPer1Minute, maxRequestsPer1Day=$maxRequestsPer1Day, maxRequestsPer1Minute=$maxRequestsPer1Minute, maxTokensPer1Minute=$maxTokensPer1Minute, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {
