@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.12.0](https://github.com/openai/openai-java/compare/v5.11.0...v5.12.0) (2026-12-23)
+
+
+### Features
+
+* **api:** show which project rate limits inherit organization defaults ([#1575](https://github.com/openai/openai-java/issues/1575)) ([ed22ebf](https://github.com/openai/openai-java/commit/ed22ebff7cdc7448fb855a76484c81c7c73530cd))
+
 ## [5.11.0](https://github.com/openai/openai-java/compare/v5.10.0...v5.11.0) (2026-12-22)
 
 
