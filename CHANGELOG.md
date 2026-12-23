@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.12.1](https://github.com/openai/openai-java/compare/v5.12.0...v5.12.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **api:** remove source fields from project rate limits ([#1577](https://github.com/openai/openai-java/issues/1577)) ([40ffca4](https://github.com/openai/openai-java/commit/40ffca455070497174b9ba72ca089584134d3aec))
+
 ## [5.12.0](https://github.com/openai/openai-java/compare/v5.11.0...v5.12.0) (2026-12-23)
 
 
