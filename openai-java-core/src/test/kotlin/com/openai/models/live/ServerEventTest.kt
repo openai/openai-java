@@ -31,6 +31,7 @@ internal class ServerEventTest {
                                 .audioPcmFormat(AudioFormat.AudioPcm.Rate._24000)
                                 .output(
                                     SessionResource.Audio.Output.builder()
+                                        .gainDb(0.0)
                                         .voice(BuiltInVoice.MARIN)
                                         .build()
                                 )
@@ -131,6 +132,7 @@ internal class ServerEventTest {
                                     .audioPcmFormat(AudioFormat.AudioPcm.Rate._24000)
                                     .output(
                                         SessionResource.Audio.Output.builder()
+                                            .gainDb(0.0)
                                             .voice(BuiltInVoice.MARIN)
                                             .build()
                                     )
@@ -209,6 +211,7 @@ internal class ServerEventTest {
                                 .audioPcmFormat(AudioFormat.AudioPcm.Rate._24000)
                                 .output(
                                     SessionResource.Audio.Output.builder()
+                                        .gainDb(0.0)
                                         .voice(BuiltInVoice.MARIN)
                                         .build()
                                 )
@@ -348,6 +351,7 @@ internal class ServerEventTest {
                                     .audioPcmFormat(AudioFormat.AudioPcm.Rate._24000)
                                     .output(
                                         SessionResource.Audio.Output.builder()
+                                            .gainDb(0.0)
                                             .voice(BuiltInVoice.MARIN)
                                             .build()
                                     )
@@ -1734,7 +1738,12 @@ internal class ServerEventTest {
             SessionUsageUpdatedEvent.builder()
                 .eventId("evt_usage_001")
                 .usage(
-                    SessionUsage.builder().seconds(32.0).activeSeconds(0L).pausedSeconds(0L).build()
+                    SessionUsage.builder()
+                        .seconds(32.0)
+                        .activeSeconds(0L)
+                        .pausedSeconds(0L)
+                        .videoSeconds(0L)
+                        .build()
                 )
                 .clientEventId("client_event_id")
                 .contextWindow(
@@ -1788,6 +1797,7 @@ internal class ServerEventTest {
                             .seconds(32.0)
                             .activeSeconds(0L)
                             .pausedSeconds(0L)
+                            .videoSeconds(0L)
                             .build()
                     )
                     .clientEventId("client_event_id")
@@ -1822,6 +1832,7 @@ internal class ServerEventTest {
                                 .audioPcmFormat(AudioFormat.AudioPcm.Rate._24000)
                                 .output(
                                     SessionResource.Audio.Output.builder()
+                                        .gainDb(0.0)
                                         .voice(BuiltInVoice.MARIN)
                                         .build()
                                 )
@@ -1869,7 +1880,12 @@ internal class ServerEventTest {
                         .build()
                 )
                 .usage(
-                    SessionUsage.builder().seconds(45.0).activeSeconds(0L).pausedSeconds(0L).build()
+                    SessionUsage.builder()
+                        .seconds(45.0)
+                        .activeSeconds(0L)
+                        .pausedSeconds(0L)
+                        .videoSeconds(0L)
+                        .build()
                 )
                 .clientEventId("evt_close_001")
                 .build()
@@ -1926,6 +1942,7 @@ internal class ServerEventTest {
                                     .audioPcmFormat(AudioFormat.AudioPcm.Rate._24000)
                                     .output(
                                         SessionResource.Audio.Output.builder()
+                                            .gainDb(0.0)
                                             .voice(BuiltInVoice.MARIN)
                                             .build()
                                     )
@@ -1981,6 +1998,7 @@ internal class ServerEventTest {
                             .seconds(45.0)
                             .activeSeconds(0L)
                             .pausedSeconds(0L)
+                            .videoSeconds(0L)
                             .build()
                     )
                     .clientEventId("evt_close_001")

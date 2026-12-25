@@ -22,7 +22,10 @@ internal class SessionResourceTest {
                     SessionResource.Audio.builder()
                         .audioPcmFormat(AudioFormat.AudioPcm.Rate._16000)
                         .output(
-                            SessionResource.Audio.Output.builder().voice(BuiltInVoice.ALLOY).build()
+                            SessionResource.Audio.Output.builder()
+                                .gainDb(0.0)
+                                .voice(BuiltInVoice.ALLOY)
+                                .build()
                         )
                         .build()
                 )
@@ -85,7 +88,10 @@ internal class SessionResourceTest {
                 SessionResource.Audio.builder()
                     .audioPcmFormat(AudioFormat.AudioPcm.Rate._16000)
                     .output(
-                        SessionResource.Audio.Output.builder().voice(BuiltInVoice.ALLOY).build()
+                        SessionResource.Audio.Output.builder()
+                            .gainDb(0.0)
+                            .voice(BuiltInVoice.ALLOY)
+                            .build()
                     )
                     .build()
             )

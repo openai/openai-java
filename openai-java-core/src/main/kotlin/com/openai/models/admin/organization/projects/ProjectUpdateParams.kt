@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
+import com.openai.core.Enum
 import com.openai.core.ExcludeMissing
 import com.openai.core.JsonField
 import com.openai.core.JsonMissing
@@ -31,6 +32,12 @@ private constructor(
 
     fun projectId(): Optional<String> = Optional.ofNullable(projectId)
 
+    /** @see Body.accessPrograms */
+    fun accessPrograms(): java.util.Optional<AccessPrograms> = body.accessPrograms()
+
+    /** @see Body.accessProgramsOrThrow */
+    fun accessProgramsOrThrow(): AccessPrograms = body.accessProgramsOrThrow()
+
     /** @see Body.externalKeyId */
     fun externalKeyId(): java.util.Optional<String> = body.externalKeyId()
 
@@ -48,6 +55,13 @@ private constructor(
 
     /** @see Body.nameOrThrow */
     fun nameOrThrow(): String = body.nameOrThrow()
+
+    /**
+     * Returns the raw JSON value of [accessPrograms].
+     *
+     * Unlike [accessPrograms], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _accessPrograms(): JsonField<AccessPrograms> = body._accessPrograms()
 
     /**
      * Returns the raw JSON value of [externalKeyId].
@@ -114,11 +128,31 @@ private constructor(
          *
          * This is generally only useful if you are already constructing the body separately.
          * Otherwise, it's more convenient to use the top-level setters instead:
+         * - [accessPrograms]
          * - [externalKeyId]
          * - [geography]
          * - [name]
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
+
+        /**
+         * Access settings for an existing project. Omit this field to keep the current settings.
+         * Send changes to `external_key_id` in a separate request.
+         */
+        fun accessPrograms(accessPrograms: AccessPrograms) = apply {
+            body.accessPrograms(accessPrograms)
+        }
+
+        /**
+         * Sets [Builder.accessPrograms] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.accessPrograms] with a well-typed [AccessPrograms] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun accessPrograms(accessPrograms: JsonField<AccessPrograms>) = apply {
+            body.accessPrograms(accessPrograms)
+        }
 
         /** External key ID to associate with the project. */
         fun externalKeyId(externalKeyId: String?) = apply { body.externalKeyId(externalKeyId) }
@@ -319,6 +353,7 @@ private constructor(
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
+        private val accessPrograms: JsonField<AccessPrograms>,
         private val externalKeyId: JsonField<String>,
         private val geography: JsonField<String>,
         private val name: JsonField<String>,
@@ -327,6 +362,9 @@ private constructor(
 
         @JsonCreator
         private constructor(
+            @JsonProperty("access_programs")
+            @ExcludeMissing
+            accessPrograms: JsonField<AccessPrograms> = JsonMissing.of(),
             @JsonProperty("external_key_id")
             @ExcludeMissing
             externalKeyId: JsonField<String> = JsonMissing.of(),
@@ -334,7 +372,23 @@ private constructor(
             @ExcludeMissing
             geography: JsonField<String> = JsonMissing.of(),
             @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
-        ) : this(externalKeyId, geography, name, mutableMapOf())
+        ) : this(accessPrograms, externalKeyId, geography, name, mutableMapOf())
+
+        /**
+         * Access settings for an existing project. Omit this field to keep the current settings.
+         * Send changes to `external_key_id` in a separate request. Returns empty if the JSON
+         * property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun accessPrograms(): java.util.Optional<AccessPrograms> =
+            accessPrograms.getOptional("access_programs")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun accessProgramsOrThrow(): AccessPrograms = accessPrograms.getRequired("access_programs")
 
         /**
          * External key ID to associate with the project. Returns empty if the JSON property is
@@ -383,6 +437,16 @@ private constructor(
         fun nameOrThrow(): String = name.getRequired("name")
 
         /**
+         * Returns the raw JSON value of [accessPrograms].
+         *
+         * Unlike [accessPrograms], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("access_programs")
+        @ExcludeMissing
+        fun _accessPrograms(): JsonField<AccessPrograms> = accessPrograms
+
+        /**
          * Returns the raw JSON value of [externalKeyId].
          *
          * Unlike [externalKeyId], this method doesn't throw if the JSON field has an unexpected
@@ -425,6 +489,7 @@ private constructor(
         fun _allProperties(): Map<String, JsonValue> =
             collectAllProperties(
                 additionalProperties,
+                "access_programs" to this.accessPrograms,
                 "external_key_id" to this.externalKeyId,
                 "geography" to this.geography,
                 "name" to this.name,
@@ -449,6 +514,7 @@ private constructor(
         /** A builder for [Body]. */
         class Builder internal constructor() {
 
+            private var accessPrograms: JsonField<AccessPrograms> = JsonMissing.of()
             private var externalKeyId: JsonField<String> = JsonMissing.of()
             private var geography: JsonField<String> = JsonMissing.of()
             private var name: JsonField<String> = JsonMissing.of()
@@ -456,10 +522,29 @@ private constructor(
 
             @JvmSynthetic
             internal fun from(body: Body) = apply {
+                accessPrograms = body.accessPrograms
                 externalKeyId = body.externalKeyId
                 geography = body.geography
                 name = body.name
                 additionalProperties = body.additionalProperties.toMutableMap()
+            }
+
+            /**
+             * Access settings for an existing project. Omit this field to keep the current
+             * settings. Send changes to `external_key_id` in a separate request.
+             */
+            fun accessPrograms(accessPrograms: AccessPrograms) =
+                accessPrograms(JsonField.of(accessPrograms))
+
+            /**
+             * Sets [Builder.accessPrograms] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.accessPrograms] with a well-typed [AccessPrograms]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun accessPrograms(accessPrograms: JsonField<AccessPrograms>) = apply {
+                this.accessPrograms = accessPrograms
             }
 
             /** External key ID to associate with the project. */
@@ -542,7 +627,13 @@ private constructor(
              * Further updates to this [Builder] will not mutate the returned instance.
              */
             fun build(): Body =
-                Body(externalKeyId, geography, name, additionalProperties.toMutableMap())
+                Body(
+                    accessPrograms,
+                    externalKeyId,
+                    geography,
+                    name,
+                    additionalProperties.toMutableMap(),
+                )
         }
 
         private var validated: Boolean = false
@@ -561,6 +652,7 @@ private constructor(
                 return@apply
             }
 
+            accessPrograms().ifPresent { it.validate() }
             externalKeyId()
             geography()
             name()
@@ -583,7 +675,8 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            (if (externalKeyId.asKnown().isPresent) 1 else 0) +
+            (accessPrograms.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (externalKeyId.asKnown().isPresent) 1 else 0) +
                 (if (geography.asKnown().isPresent) 1 else 0) +
                 (if (name.asKnown().isPresent) 1 else 0)
 
@@ -593,6 +686,7 @@ private constructor(
             }
 
             return other is Body &&
+                accessPrograms == other.accessPrograms &&
                 externalKeyId == other.externalKeyId &&
                 geography == other.geography &&
                 name == other.name &&
@@ -600,13 +694,337 @@ private constructor(
         }
 
         private val hashCode: Int by lazy {
-            Objects.hash(externalKeyId, geography, name, additionalProperties)
+            Objects.hash(accessPrograms, externalKeyId, geography, name, additionalProperties)
         }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{externalKeyId=$externalKeyId, geography=$geography, name=$name, additionalProperties=$additionalProperties}"
+            "Body{accessPrograms=$accessPrograms, externalKeyId=$externalKeyId, geography=$geography, name=$name, additionalProperties=$additionalProperties}"
+    }
+
+    /**
+     * Access settings for an existing project. Omit this field to keep the current settings. Send
+     * changes to `external_key_id` in a separate request.
+     */
+    class AccessPrograms
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val cyber: JsonField<Cyber>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("cyber") @ExcludeMissing cyber: JsonField<Cyber> = JsonMissing.of()
+        ) : this(cyber, mutableMapOf())
+
+        /**
+         * Use `standard` or `daybreak_blue` to disable or enable Daybreak Blue. The API rejects
+         * `daybreak_red` and changes to Cyber access on Red projects. Log into the dashboard using
+         * SSO or phishing-resistant MFA to change Daybreak Red access. Returns empty if the JSON
+         * property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun cyber(): java.util.Optional<Cyber> = cyber.getOptional("cyber")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun cyberOrThrow(): Cyber = cyber.getRequired("cyber")
+
+        /**
+         * Returns the raw JSON value of [cyber].
+         *
+         * Unlike [cyber], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("cyber") @ExcludeMissing fun _cyber(): JsonField<Cyber> = cyber
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "cyber" to this.cyber)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /** Returns a mutable builder for constructing an instance of [AccessPrograms]. */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [AccessPrograms]. */
+        class Builder internal constructor() {
+
+            private var cyber: JsonField<Cyber> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(accessPrograms: AccessPrograms) = apply {
+                cyber = accessPrograms.cyber
+                additionalProperties = accessPrograms.additionalProperties.toMutableMap()
+            }
+
+            /**
+             * Use `standard` or `daybreak_blue` to disable or enable Daybreak Blue. The API rejects
+             * `daybreak_red` and changes to Cyber access on Red projects. Log into the dashboard
+             * using SSO or phishing-resistant MFA to change Daybreak Red access.
+             */
+            fun cyber(cyber: Cyber) = cyber(JsonField.of(cyber))
+
+            /**
+             * Sets [Builder.cyber] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.cyber] with a well-typed [Cyber] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun cyber(cyber: JsonField<Cyber>) = apply { this.cyber = cyber }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [AccessPrograms].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             */
+            fun build(): AccessPrograms = AccessPrograms(cyber, additionalProperties.toMutableMap())
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): AccessPrograms = apply {
+            if (validated) {
+                return@apply
+            }
+
+            cyber().ifPresent { it.validate() }
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = (cyber.asKnown().getOrNull()?.validity() ?: 0)
+
+        /**
+         * Use `standard` or `daybreak_blue` to disable or enable Daybreak Blue. The API rejects
+         * `daybreak_red` and changes to Cyber access on Red projects. Log into the dashboard using
+         * SSO or phishing-resistant MFA to change Daybreak Red access.
+         */
+        class Cyber @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+            /**
+             * Returns this class instance's raw value.
+             *
+             * This is usually only useful if this instance was deserialized from data that doesn't
+             * match any known member, and you want to know that value. For example, if the SDK is
+             * on an older version than the API, then the API may respond with new members that the
+             * SDK is unaware of.
+             */
+            @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+            companion object {
+
+                @JvmField val STANDARD = of("standard")
+
+                @JvmField val DAYBREAK_BLUE = of("daybreak_blue")
+
+                @JvmStatic fun of(value: String) = Cyber(JsonField.of(value))
+            }
+
+            /** An enum containing [Cyber]'s known values. */
+            enum class Known {
+                STANDARD,
+                DAYBREAK_BLUE,
+            }
+
+            /**
+             * An enum containing [Cyber]'s known values, as well as an [_UNKNOWN] member.
+             *
+             * An instance of [Cyber] can contain an unknown value in a couple of cases:
+             * - It was deserialized from data that doesn't match any known member. For example, if
+             *   the SDK is on an older version than the API, then the API may respond with new
+             *   members that the SDK is unaware of.
+             * - It was constructed with an arbitrary value using the [of] method.
+             */
+            enum class Value {
+                STANDARD,
+                DAYBREAK_BLUE,
+                /**
+                 * An enum member indicating that [Cyber] was instantiated with an unknown value.
+                 */
+                _UNKNOWN,
+            }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value, or
+             * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+             *
+             * Use the [known] method instead if you're certain the value is always known or if you
+             * want to throw for the unknown case.
+             */
+            fun value(): Value =
+                when (this) {
+                    STANDARD -> Value.STANDARD
+                    DAYBREAK_BLUE -> Value.DAYBREAK_BLUE
+                    else -> Value._UNKNOWN
+                }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value.
+             *
+             * Use the [value] method instead if you're uncertain the value is always known and
+             * don't want to throw for the unknown case.
+             *
+             * @throws OpenAIInvalidDataException if this class instance's value is a not a known
+             *   member.
+             */
+            fun known(): Known =
+                when (this) {
+                    STANDARD -> Known.STANDARD
+                    DAYBREAK_BLUE -> Known.DAYBREAK_BLUE
+                    else -> throw OpenAIInvalidDataException("Unknown Cyber: $value")
+                }
+
+            /**
+             * Returns this class instance's primitive wire representation.
+             *
+             * This differs from the [toString] method because that method is primarily for
+             * debugging and generally doesn't throw.
+             *
+             * @throws OpenAIInvalidDataException if this class instance's value does not have the
+             *   expected primitive type.
+             */
+            fun asString(): String =
+                _value().asString().orElseThrow {
+                    OpenAIInvalidDataException("Value is not a String")
+                }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): Cyber = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                known()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: OpenAIInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is Cyber && value == other.value
+            }
+
+            override fun hashCode() = value.hashCode()
+
+            override fun toString() = value.toString()
+        }
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is AccessPrograms &&
+                cyber == other.cyber &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy { Objects.hash(cyber, additionalProperties) }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "AccessPrograms{cyber=$cyber, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

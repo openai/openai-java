@@ -1204,8 +1204,10 @@ private constructor(
             ) : this(endIndex, startIndex, title, type, url, mutableMapOf())
 
             /**
-             * The index of the last character of the URL citation in the message. The schema
-             * requires this property. Returns empty if the JSON property is missing or null.
+             * The position immediately after the citation in this part's `text`. Count Unicode code
+             * points from zero. If the citation ends the part, `end_index` equals the length of
+             * `text` in code points. The schema requires this property. Returns empty if the JSON
+             * property is missing or null.
              *
              * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
@@ -1218,8 +1220,9 @@ private constructor(
             fun endIndexOrThrow(): Long = endIndex.getRequired("end_index")
 
             /**
-             * The index of the first character of the URL citation in the message. The schema
-             * requires this property. Returns empty if the JSON property is missing or null.
+             * Where the citation starts in this part's `text`. Count Unicode code points from zero.
+             * The schema requires this property. Returns empty if the JSON property is missing or
+             * null.
              *
              * @throws OpenAIInvalidDataException if the value has an unexpected type.
              */
@@ -1384,7 +1387,11 @@ private constructor(
                     additionalProperties = urlCitation.additionalProperties.toMutableMap()
                 }
 
-                /** The index of the last character of the URL citation in the message. */
+                /**
+                 * The position immediately after the citation in this part's `text`. Count Unicode
+                 * code points from zero. If the citation ends the part, `end_index` equals the
+                 * length of `text` in code points.
+                 */
                 fun endIndex(endIndex: Long) = endIndex(JsonField.of(endIndex))
 
                 /**
@@ -1396,7 +1403,10 @@ private constructor(
                  */
                 fun endIndex(endIndex: JsonField<Long>) = apply { this.endIndex = endIndex }
 
-                /** The index of the first character of the URL citation in the message. */
+                /**
+                 * Where the citation starts in this part's `text`. Count Unicode code points from
+                 * zero.
+                 */
                 fun startIndex(startIndex: Long) = startIndex(JsonField.of(startIndex))
 
                 /**

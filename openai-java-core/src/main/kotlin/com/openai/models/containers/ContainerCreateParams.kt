@@ -185,7 +185,7 @@ private constructor(
          */
         fun name(name: JsonField<String>) = apply { body.name(name) }
 
-        /** Container expiration time in seconds relative to the 'anchor' time. */
+        /** The container expires after the specified number of minutes of inactivity. */
         fun expiresAfter(expiresAfter: ExpiresAfter) = apply { body.expiresAfter(expiresAfter) }
 
         /**
@@ -495,8 +495,8 @@ private constructor(
         fun nameOrThrow(): String = name.getRequired("name")
 
         /**
-         * Container expiration time in seconds relative to the 'anchor' time. Returns empty if the
-         * JSON property is missing or null.
+         * The container expires after the specified number of minutes of inactivity. Returns empty
+         * if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -697,7 +697,7 @@ private constructor(
              */
             fun name(name: JsonField<String>) = apply { this.name = name }
 
-            /** Container expiration time in seconds relative to the 'anchor' time. */
+            /** The container expires after the specified number of minutes of inactivity. */
             fun expiresAfter(expiresAfter: ExpiresAfter) = expiresAfter(JsonField.of(expiresAfter))
 
             /**
@@ -954,7 +954,7 @@ private constructor(
             "Body{name=$name, expiresAfter=$expiresAfter, fileIds=$fileIds, memoryLimit=$memoryLimit, networkPolicy=$networkPolicy, skills=$skills, additionalProperties=$additionalProperties}"
     }
 
-    /** Container expiration time in seconds relative to the 'anchor' time. */
+    /** The container expires after the specified number of minutes of inactivity. */
     class ExpiresAfter
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(

@@ -65,13 +65,26 @@ internal class ProjectServiceTest {
             projectService.update(
                 ProjectUpdateParams.builder()
                     .projectId("project_id")
-                    .externalKeyId("external_key_id")
+                    .accessPrograms(
+                        ProjectUpdateParams.AccessPrograms.builder()
+                            .cyber(ProjectUpdateParams.AccessPrograms.Cyber.STANDARD)
+                            .build()
+                    )
                     .geography("geography")
                     .name("name")
                     .build()
             )
 
         project.validate()
+
+        projectService
+            .update(
+                ProjectUpdateParams.builder()
+                    .projectId("project_id")
+                    .externalKeyId("external_key_id")
+                    .build()
+            )
+            .validate()
     }
 
     @Test

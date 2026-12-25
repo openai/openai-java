@@ -13,9 +13,11 @@ import com.openai.core.JsonMissing
 import com.openai.core.JsonValue
 import com.openai.core.checkRequired
 import com.openai.core.collectAllProperties
+import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
 import java.util.Objects
+import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
@@ -369,6 +371,7 @@ private constructor(
     private constructor(
         private val sessionId: JsonField<String>,
         private val type: JsonField<Type>,
+        private val app: JsonField<App>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -378,7 +381,8 @@ private constructor(
             @ExcludeMissing
             sessionId: JsonField<String> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
-        ) : this(sessionId, type, mutableMapOf())
+            @JsonProperty("app") @ExcludeMissing app: JsonField<App> = JsonMissing.of(),
+        ) : this(sessionId, type, app, mutableMapOf())
 
         /**
          * The Live session ID to use with the sideband attach endpoint. The schema requires this
@@ -409,6 +413,20 @@ private constructor(
         fun typeOrThrow(): Type = type.getRequired("type")
 
         /**
+         * Opaque application data supplied on the activated Instant Connect ticket. Returns empty
+         * if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun app(): java.util.Optional<App> = app.getOptional("app")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun appOrThrow(): App = app.getRequired("app")
+
+        /**
          * Returns the raw JSON value of [sessionId].
          *
          * Unlike [sessionId], this method doesn't throw if the JSON field has an unexpected type.
@@ -421,6 +439,13 @@ private constructor(
          * Unlike [type], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<Type> = type
+
+        /**
+         * Returns the raw JSON value of [app].
+         *
+         * Unlike [app], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("app") @ExcludeMissing fun _app(): JsonField<App> = app
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -440,6 +465,7 @@ private constructor(
                 additionalProperties,
                 "session_id" to this.sessionId,
                 "type" to this.type,
+                "app" to this.app,
             )
 
         @JvmSynthetic
@@ -471,12 +497,14 @@ private constructor(
 
             private var sessionId: JsonField<String>? = null
             private var type: JsonField<Type>? = null
+            private var app: JsonField<App> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
             internal fun from(data: Data) = apply {
                 sessionId = data.sessionId
                 type = data.type
+                app = data.app
                 additionalProperties = data.additionalProperties.toMutableMap()
             }
 
@@ -503,6 +531,18 @@ private constructor(
              * value.
              */
             fun type(type: JsonField<Type>) = apply { this.type = type }
+
+            /** Opaque application data supplied on the activated Instant Connect ticket. */
+            fun app(app: App) = app(JsonField.of(app))
+
+            /**
+             * Sets [Builder.app] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.app] with a well-typed [App] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun app(app: JsonField<App>) = apply { this.app = app }
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
@@ -540,6 +580,7 @@ private constructor(
                 Data(
                     checkRequired("sessionId", sessionId),
                     checkRequired("type", type),
+                    app,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -562,6 +603,7 @@ private constructor(
 
             sessionIdOrThrow()
             typeOrThrow().validate()
+            app().ifPresent { it.validate() }
             validated = true
         }
 
@@ -582,7 +624,8 @@ private constructor(
         @JvmSynthetic
         internal fun validity(): Int =
             (if (sessionId.asKnown().isPresent) 1 else 0) +
-                (type.asKnown().getOrNull()?.validity() ?: 0)
+                (type.asKnown().getOrNull()?.validity() ?: 0) +
+                (app.asKnown().getOrNull()?.validity() ?: 0)
 
         /** The session transport. */
         class Type @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
@@ -716,6 +759,133 @@ private constructor(
             override fun toString() = value.toString()
         }
 
+        /** Opaque application data supplied on the activated Instant Connect ticket. */
+        class App
+        @JsonCreator
+        private constructor(
+            @com.fasterxml.jackson.annotation.JsonValue
+            private val additionalProperties: Map<String, JsonValue>
+        ) {
+
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(additionalProperties)
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+
+                /** Returns a mutable builder for constructing an instance of [App]. */
+                @JvmStatic fun builder() = Builder()
+            }
+
+            /** A builder for [App]. */
+            class Builder internal constructor() {
+
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                @JvmSynthetic
+                internal fun from(app: App) = apply {
+                    additionalProperties = app.additionalProperties.toMutableMap()
+                }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                /**
+                 * Returns an immutable instance of [App].
+                 *
+                 * Further updates to this [Builder] will not mutate the returned instance.
+                 */
+                fun build(): App = App(additionalProperties.toImmutable())
+            }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): App = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: OpenAIInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic
+            internal fun validity(): Int =
+                additionalProperties.count { (_, value) -> !value.isNull() && !value.isMissing() }
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is App && additionalProperties == other.additionalProperties
+            }
+
+            private val hashCode: Int by lazy { Objects.hash(additionalProperties) }
+
+            override fun hashCode(): Int = hashCode
+
+            override fun toString() = "App{additionalProperties=$additionalProperties}"
+        }
+
         override fun equals(other: Any?): Boolean {
             if (this === other) {
                 return true
@@ -724,15 +894,18 @@ private constructor(
             return other is Data &&
                 sessionId == other.sessionId &&
                 type == other.type &&
+                app == other.app &&
                 additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy { Objects.hash(sessionId, type, additionalProperties) }
+        private val hashCode: Int by lazy {
+            Objects.hash(sessionId, type, app, additionalProperties)
+        }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Data{sessionId=$sessionId, type=$type, additionalProperties=$additionalProperties}"
+            "Data{sessionId=$sessionId, type=$type, app=$app, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

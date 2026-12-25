@@ -17,6 +17,11 @@ internal class InputTokenCountParamsTest {
     fun create() {
         InputTokenCountParams.builder()
             .addBeta(InputTokenCountParams.Beta.RESPONSES_MULTI_AGENT_V1)
+            .accessPrograms(
+                InputTokenCountParams.AccessPrograms.builder()
+                    .cyber(InputTokenCountParams.AccessPrograms.Cyber.STANDARD)
+                    .build()
+            )
             .conversation("string")
             .input("string")
             .instructions("instructions")
@@ -82,6 +87,11 @@ internal class InputTokenCountParamsTest {
         val params =
             InputTokenCountParams.builder()
                 .addBeta(InputTokenCountParams.Beta.RESPONSES_MULTI_AGENT_V1)
+                .accessPrograms(
+                    InputTokenCountParams.AccessPrograms.builder()
+                        .cyber(InputTokenCountParams.AccessPrograms.Cyber.STANDARD)
+                        .build()
+                )
                 .conversation("string")
                 .input("string")
                 .instructions("instructions")
@@ -162,6 +172,11 @@ internal class InputTokenCountParamsTest {
         val params =
             InputTokenCountParams.builder()
                 .addBeta(InputTokenCountParams.Beta.RESPONSES_MULTI_AGENT_V1)
+                .accessPrograms(
+                    InputTokenCountParams.AccessPrograms.builder()
+                        .cyber(InputTokenCountParams.AccessPrograms.Cyber.STANDARD)
+                        .build()
+                )
                 .conversation("string")
                 .input("string")
                 .instructions("instructions")
@@ -224,6 +239,12 @@ internal class InputTokenCountParamsTest {
 
         val body = params._body()
 
+        assertThat(body.accessPrograms())
+            .contains(
+                InputTokenCountParams.AccessPrograms.builder()
+                    .cyber(InputTokenCountParams.AccessPrograms.Cyber.STANDARD)
+                    .build()
+            )
         assertThat(body.conversation()).contains(InputTokenCountParams.Conversation.ofId("string"))
         assertThat(body.input()).contains(InputTokenCountParams.Input.ofString("string"))
         assertThat(body.instructions()).contains("instructions")

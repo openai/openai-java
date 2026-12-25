@@ -30,6 +30,11 @@ internal class InputTokenServiceTest {
         val response =
             inputTokenService.count(
                 InputTokenCountParams.builder()
+                    .accessPrograms(
+                        InputTokenCountParams.AccessPrograms.builder()
+                            .cyber(InputTokenCountParams.AccessPrograms.Cyber.STANDARD)
+                            .build()
+                    )
                     .conversation("string")
                     .input("string")
                     .instructions("instructions")

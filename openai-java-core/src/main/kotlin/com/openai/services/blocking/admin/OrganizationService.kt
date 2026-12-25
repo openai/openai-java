@@ -10,6 +10,7 @@ import com.openai.models.admin.organization.OrganizationProfile
 import com.openai.models.admin.organization.OrganizationRetrieveParams
 import com.openai.models.admin.organization.OrganizationUpdateParams
 import com.openai.services.blocking.admin.organization.AdminApiKeyService
+import com.openai.services.blocking.admin.organization.ApiKeyExpiryPolicyService
 import com.openai.services.blocking.admin.organization.ApiKeySettingService
 import com.openai.services.blocking.admin.organization.AuditLogService
 import com.openai.services.blocking.admin.organization.CertificateService
@@ -101,6 +102,9 @@ interface OrganizationService {
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     fun textWatermarking(): TextWatermarkingService =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
+    fun apiKeyExpiryPolicy(): ApiKeyExpiryPolicyService =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     fun webhooks(): WebhookService =
@@ -253,6 +257,11 @@ interface OrganizationService {
             )
 
         fun textWatermarking(): TextWatermarkingService.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
+        fun apiKeyExpiryPolicy(): ApiKeyExpiryPolicyService.WithRawResponse =
             throw UnsupportedOperationException(
                 "Subservice is not supported by this implementation"
             )

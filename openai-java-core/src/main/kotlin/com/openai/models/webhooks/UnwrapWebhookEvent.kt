@@ -55,6 +55,8 @@ private constructor(
     private val safetyWarningIssued: SafetyWarningIssuedWebhookEvent? = null,
     private val healthAlertResolved: HealthAlertResolvedWebhookEvent? = null,
     private val healthAlertTriggered: HealthAlertTriggeredWebhookEvent? = null,
+    private val agentSessionAsyncActionRequested: AgentSessionAsyncActionRequestedWebhookEvent? =
+        null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -214,6 +216,14 @@ private constructor(
     fun healthAlertTriggered(): Optional<HealthAlertTriggeredWebhookEvent> =
         Optional.ofNullable(healthAlertTriggered)
 
+    /**
+     * Sent when an agent requests an asynchronous action. The session continues running. For a
+     * function call, use the turn and call IDs in `data.requested_action` to retrieve the function
+     * name and arguments.
+     */
+    fun agentSessionAsyncActionRequested(): Optional<AgentSessionAsyncActionRequestedWebhookEvent> =
+        Optional.ofNullable(agentSessionAsyncActionRequested)
+
     fun isAgentEnvironmentExpired(): Boolean = agentEnvironmentExpired != null
 
     fun isAgentEnvironmentFailed(): Boolean = agentEnvironmentFailed != null
@@ -279,6 +289,8 @@ private constructor(
     fun isHealthAlertResolved(): Boolean = healthAlertResolved != null
 
     fun isHealthAlertTriggered(): Boolean = healthAlertTriggered != null
+
+    fun isAgentSessionAsyncActionRequested(): Boolean = agentSessionAsyncActionRequested != null
 
     /** Sent when an agent environment expires and can no longer resume from a snapshot. */
     fun asAgentEnvironmentExpired(): AgentEnvironmentExpiredWebhookEvent =
@@ -436,6 +448,14 @@ private constructor(
     fun asHealthAlertTriggered(): HealthAlertTriggeredWebhookEvent =
         healthAlertTriggered.getOrThrow("healthAlertTriggered")
 
+    /**
+     * Sent when an agent requests an asynchronous action. The session continues running. For a
+     * function call, use the turn and call IDs in `data.requested_action` to retrieve the function
+     * name and arguments.
+     */
+    fun asAgentSessionAsyncActionRequested(): AgentSessionAsyncActionRequestedWebhookEvent =
+        agentSessionAsyncActionRequested.getOrThrow("agentSessionAsyncActionRequested")
+
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
     /**
@@ -514,6 +534,8 @@ private constructor(
             safetyWarningIssued != null -> visitor.visitSafetyWarningIssued(safetyWarningIssued)
             healthAlertResolved != null -> visitor.visitHealthAlertResolved(healthAlertResolved)
             healthAlertTriggered != null -> visitor.visitHealthAlertTriggered(healthAlertTriggered)
+            agentSessionAsyncActionRequested != null ->
+                visitor.visitAgentSessionAsyncActionRequested(agentSessionAsyncActionRequested)
             else -> visitor.unknown(_json)
         }
 
@@ -566,6 +588,7 @@ private constructor(
             safetyWarningIssued != null -> safetyWarningIssued.validate()
             healthAlertResolved != null -> healthAlertResolved.validate()
             healthAlertTriggered != null -> healthAlertTriggered.validate()
+            agentSessionAsyncActionRequested != null -> agentSessionAsyncActionRequested.validate()
             else -> throw OpenAIInvalidDataException("Unknown UnwrapWebhookEvent")
         }
         validated = true
@@ -620,6 +643,7 @@ private constructor(
             safetyWarningIssued != null -> safetyWarningIssued.validity()
             healthAlertResolved != null -> healthAlertResolved.validity()
             healthAlertTriggered != null -> healthAlertTriggered.validity()
+            agentSessionAsyncActionRequested != null -> agentSessionAsyncActionRequested.validity()
             else -> 0
         }
 
@@ -662,6 +686,7 @@ private constructor(
             safetyWarningIssued == other.safetyWarningIssued &&
             healthAlertResolved == other.healthAlertResolved &&
             healthAlertTriggered == other.healthAlertTriggered &&
+            agentSessionAsyncActionRequested == other.agentSessionAsyncActionRequested &&
             (agentEnvironmentExpired != null ||
                 agentEnvironmentFailed != null ||
                 agentEnvironmentReady != null ||
@@ -695,6 +720,7 @@ private constructor(
                 safetyWarningIssued != null ||
                 healthAlertResolved != null ||
                 healthAlertTriggered != null ||
+                agentSessionAsyncActionRequested != null ||
                 _json == other._json)
     }
 
@@ -732,7 +758,8 @@ private constructor(
                 safetyOrgAlertCreated == null &&
                 safetyWarningIssued == null &&
                 healthAlertResolved == null &&
-                healthAlertTriggered == null
+                healthAlertTriggered == null &&
+                agentSessionAsyncActionRequested == null
         )
             Objects.hash(_json)
         else
@@ -770,6 +797,7 @@ private constructor(
                 safetyWarningIssued,
                 healthAlertResolved,
                 healthAlertTriggered,
+                agentSessionAsyncActionRequested,
             )
 
     override fun toString(): String =
@@ -828,6 +856,8 @@ private constructor(
                 "UnwrapWebhookEvent{healthAlertResolved=$healthAlertResolved}"
             healthAlertTriggered != null ->
                 "UnwrapWebhookEvent{healthAlertTriggered=$healthAlertTriggered}"
+            agentSessionAsyncActionRequested != null ->
+                "UnwrapWebhookEvent{agentSessionAsyncActionRequested=$agentSessionAsyncActionRequested}"
             _json != null -> "UnwrapWebhookEvent{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid UnwrapWebhookEvent")
         }
@@ -1034,6 +1064,16 @@ private constructor(
         @JvmStatic
         fun ofHealthAlertTriggered(healthAlertTriggered: HealthAlertTriggeredWebhookEvent) =
             UnwrapWebhookEvent(healthAlertTriggered = healthAlertTriggered)
+
+        /**
+         * Sent when an agent requests an asynchronous action. The session continues running. For a
+         * function call, use the turn and call IDs in `data.requested_action` to retrieve the
+         * function name and arguments.
+         */
+        @JvmStatic
+        fun ofAgentSessionAsyncActionRequested(
+            agentSessionAsyncActionRequested: AgentSessionAsyncActionRequestedWebhookEvent
+        ) = UnwrapWebhookEvent(agentSessionAsyncActionRequested = agentSessionAsyncActionRequested)
     }
 
     /**
@@ -1217,6 +1257,15 @@ private constructor(
          */
         fun visitHealthAlertTriggered(healthAlertTriggered: HealthAlertTriggeredWebhookEvent): T =
             unknown(JsonValue.from(healthAlertTriggered))
+
+        /**
+         * Sent when an agent requests an asynchronous action. The session continues running. For a
+         * function call, use the turn and call IDs in `data.requested_action` to retrieve the
+         * function name and arguments.
+         */
+        fun visitAgentSessionAsyncActionRequested(
+            agentSessionAsyncActionRequested: AgentSessionAsyncActionRequestedWebhookEvent
+        ): T = unknown(JsonValue.from(agentSessionAsyncActionRequested))
 
         /**
          * Maps an unknown variant of [UnwrapWebhookEvent] to a value of type [T].
@@ -1470,6 +1519,15 @@ private constructor(
                         ?.let { UnwrapWebhookEvent(healthAlertTriggered = it, _json = json) }
                         ?: UnwrapWebhookEvent(_json = json)
                 }
+                "agent.session.async_action_requested" -> {
+                    return tryDeserialize(
+                            node,
+                            AgentSessionAsyncActionRequestedWebhookEvent::class.javaObjectType,
+                        )
+                        ?.let {
+                            UnwrapWebhookEvent(agentSessionAsyncActionRequested = it, _json = json)
+                        } ?: UnwrapWebhookEvent(_json = json)
+                }
             }
 
             return UnwrapWebhookEvent(_json = json)
@@ -1535,6 +1593,8 @@ private constructor(
                     generator.writeObject(value.healthAlertResolved)
                 value.healthAlertTriggered != null ->
                     generator.writeObject(value.healthAlertTriggered)
+                value.agentSessionAsyncActionRequested != null ->
+                    generator.writeObject(value.agentSessionAsyncActionRequested)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid UnwrapWebhookEvent")
             }

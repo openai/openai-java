@@ -8280,6 +8280,7 @@ private constructor(
                 private val apiSource: JsonField<ApiSource>,
                 private val completionWindow: JsonField<CompletionWindow>,
                 private val lineItem: JsonField<String>,
+                private val listAmount: JsonField<ListAmount>,
                 private val model: JsonField<String>,
                 private val modelFamily: JsonField<String>,
                 private val projectId: JsonField<String>,
@@ -8308,6 +8309,9 @@ private constructor(
                     @JsonProperty("line_item")
                     @ExcludeMissing
                     lineItem: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("list_amount")
+                    @ExcludeMissing
+                    listAmount: JsonField<ListAmount> = JsonMissing.of(),
                     @JsonProperty("model")
                     @ExcludeMissing
                     model: JsonField<String> = JsonMissing.of(),
@@ -8336,6 +8340,7 @@ private constructor(
                     apiSource,
                     completionWindow,
                     lineItem,
+                    listAmount,
                     model,
                     modelFamily,
                     projectId,
@@ -8449,6 +8454,22 @@ private constructor(
                  * or invalid.
                  */
                 fun lineItemOrThrow(): String = lineItem.getRequired("line_item")
+
+                /**
+                 * Cost at the list prices in effect when the usage occurred, before discounts and
+                 * incentives. Includes signed adjustments. Null for buckets before December 17,
+                 * 2026 (UTC). Returns empty if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun listAmount(): java.util.Optional<ListAmount> =
+                    listAmount.getOptional("list_amount")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun listAmountOrThrow(): ListAmount = listAmount.getRequired("list_amount")
 
                 /**
                  * The model associated with the billed product, including purchased capacity. This
@@ -8609,6 +8630,16 @@ private constructor(
                 fun _lineItem(): JsonField<String> = lineItem
 
                 /**
+                 * Returns the raw JSON value of [listAmount].
+                 *
+                 * Unlike [listAmount], this method doesn't throw if the JSON field has an
+                 * unexpected type.
+                 */
+                @JsonProperty("list_amount")
+                @ExcludeMissing
+                fun _listAmount(): JsonField<ListAmount> = listAmount
+
+                /**
                  * Returns the raw JSON value of [model].
                  *
                  * Unlike [model], this method doesn't throw if the JSON field has an unexpected
@@ -8696,6 +8727,7 @@ private constructor(
                         "api_source" to this.apiSource,
                         "completion_window" to this.completionWindow,
                         "line_item" to this.lineItem,
+                        "list_amount" to this.listAmount,
                         "model" to this.model,
                         "model_family" to this.modelFamily,
                         "project_id" to this.projectId,
@@ -8733,6 +8765,7 @@ private constructor(
                     private var apiSource: JsonField<ApiSource> = JsonMissing.of()
                     private var completionWindow: JsonField<CompletionWindow> = JsonMissing.of()
                     private var lineItem: JsonField<String> = JsonMissing.of()
+                    private var listAmount: JsonField<ListAmount> = JsonMissing.of()
                     private var model: JsonField<String> = JsonMissing.of()
                     private var modelFamily: JsonField<String> = JsonMissing.of()
                     private var projectId: JsonField<String> = JsonMissing.of()
@@ -8750,6 +8783,7 @@ private constructor(
                         apiSource = organizationCostsResult.apiSource
                         completionWindow = organizationCostsResult.completionWindow
                         lineItem = organizationCostsResult.lineItem
+                        listAmount = organizationCostsResult.listAmount
                         model = organizationCostsResult.model
                         modelFamily = organizationCostsResult.modelFamily
                         projectId = organizationCostsResult.projectId
@@ -8871,6 +8905,29 @@ private constructor(
                      * not yet supported value.
                      */
                     fun lineItem(lineItem: JsonField<String>) = apply { this.lineItem = lineItem }
+
+                    /**
+                     * Cost at the list prices in effect when the usage occurred, before discounts
+                     * and incentives. Includes signed adjustments. Null for buckets before December
+                     * 17, 2026 (UTC).
+                     */
+                    fun listAmount(listAmount: ListAmount?) =
+                        listAmount(JsonField.ofNullable(listAmount))
+
+                    /** Alias for calling [Builder.listAmount] with `listAmount.orElse(null)`. */
+                    fun listAmount(listAmount: Optional<ListAmount>) =
+                        listAmount(listAmount.getOrNull())
+
+                    /**
+                     * Sets [Builder.listAmount] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.listAmount] with a well-typed [ListAmount]
+                     * value instead. This method is primarily for setting the field to an
+                     * undocumented or not yet supported value.
+                     */
+                    fun listAmount(listAmount: JsonField<ListAmount>) = apply {
+                        this.listAmount = listAmount
+                    }
 
                     /**
                      * The model associated with the billed product, including purchased capacity.
@@ -9070,6 +9127,7 @@ private constructor(
                             apiSource,
                             completionWindow,
                             lineItem,
+                            listAmount,
                             model,
                             modelFamily,
                             projectId,
@@ -9104,6 +9162,7 @@ private constructor(
                     apiSource().ifPresent { it.validate() }
                     completionWindow().ifPresent { it.validate() }
                     lineItem()
+                    listAmount().ifPresent { it.validate() }
                     model()
                     modelFamily()
                     projectId()
@@ -9138,6 +9197,7 @@ private constructor(
                         (apiSource.asKnown().getOrNull()?.validity() ?: 0) +
                         (completionWindow.asKnown().getOrNull()?.validity() ?: 0) +
                         (if (lineItem.asKnown().isPresent) 1 else 0) +
+                        (listAmount.asKnown().getOrNull()?.validity() ?: 0) +
                         (if (model.asKnown().isPresent) 1 else 0) +
                         (if (modelFamily.asKnown().isPresent) 1 else 0) +
                         (if (projectId.asKnown().isPresent) 1 else 0) +
@@ -9691,6 +9751,264 @@ private constructor(
                     override fun toString() = value.toString()
                 }
 
+                /**
+                 * Cost at the list prices in effect when the usage occurred, before discounts and
+                 * incentives. Includes signed adjustments. Null for buckets before December 17,
+                 * 2026 (UTC).
+                 */
+                class ListAmount
+                @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+                private constructor(
+                    private val currency: JsonField<String>,
+                    private val value: JsonField<Double>,
+                    private val additionalProperties: MutableMap<String, JsonValue>,
+                ) {
+
+                    @JsonCreator
+                    private constructor(
+                        @JsonProperty("currency")
+                        @ExcludeMissing
+                        currency: JsonField<String> = JsonMissing.of(),
+                        @JsonProperty("value")
+                        @ExcludeMissing
+                        value: JsonField<Double> = JsonMissing.of(),
+                    ) : this(currency, value, mutableMapOf())
+
+                    /**
+                     * The schema requires this property. Returns empty if the JSON property is
+                     * missing or null.
+                     *
+                     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                     */
+                    fun currency(): java.util.Optional<String> = currency.getOptional("currency")
+
+                    /**
+                     * Returns the value or throws [OpenAIInvalidDataException] if it is missing,
+                     * null, or invalid.
+                     */
+                    fun currencyOrThrow(): String = currency.getRequired("currency")
+
+                    /**
+                     * The schema requires this property. Returns empty if the JSON property is
+                     * missing or null.
+                     *
+                     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                     */
+                    fun value(): java.util.Optional<Double> = value.getOptional("value")
+
+                    /**
+                     * Returns the value or throws [OpenAIInvalidDataException] if it is missing,
+                     * null, or invalid.
+                     */
+                    fun valueOrThrow(): Double = value.getRequired("value")
+
+                    /**
+                     * Returns the raw JSON value of [currency].
+                     *
+                     * Unlike [currency], this method doesn't throw if the JSON field has an
+                     * unexpected type.
+                     */
+                    @JsonProperty("currency")
+                    @ExcludeMissing
+                    fun _currency(): JsonField<String> = currency
+
+                    /**
+                     * Returns the raw JSON value of [value].
+                     *
+                     * Unlike [value], this method doesn't throw if the JSON field has an unexpected
+                     * type.
+                     */
+                    @JsonProperty("value") @ExcludeMissing fun _value(): JsonField<Double> = value
+
+                    @JsonAnySetter
+                    private fun putAdditionalProperty(key: String, value: JsonValue) {
+                        additionalProperties.put(key, value)
+                    }
+
+                    /**
+                     * Returns an immutable snapshot of all present JSON properties, including
+                     * declared and additional properties.
+                     *
+                     * Keys use their JSON names. Declared properties take precedence over
+                     * additional properties with the same name. Missing properties are omitted,
+                     * while explicit nulls and unrecognized values are preserved.
+                     */
+                    fun _allProperties(): Map<String, JsonValue> =
+                        collectAllProperties(
+                            additionalProperties,
+                            "currency" to this.currency,
+                            "value" to this.value,
+                        )
+
+                    @JvmSynthetic
+                    internal fun _additionalProperties(): Map<String, JsonValue> =
+                        Collections.unmodifiableMap(additionalProperties)
+
+                    @JsonAnyGetter
+                    @ExcludeMissing
+                    private fun additionalProperties(): Map<String, JsonValue> =
+                        additionalProperties
+
+                    fun toBuilder() = Builder().from(this)
+
+                    companion object {
+
+                        /**
+                         * Returns a mutable builder for constructing an instance of [ListAmount].
+                         *
+                         * The following fields are required:
+                         * ```java
+                         * .currency()
+                         * .value()
+                         * ```
+                         */
+                        @JvmStatic fun builder() = Builder()
+                    }
+
+                    /** A builder for [ListAmount]. */
+                    class Builder internal constructor() {
+
+                        private var currency: JsonField<String>? = null
+                        private var value: JsonField<Double>? = null
+                        private var additionalProperties: MutableMap<String, JsonValue> =
+                            mutableMapOf()
+
+                        @JvmSynthetic
+                        internal fun from(listAmount: ListAmount) = apply {
+                            currency = listAmount.currency
+                            value = listAmount.value
+                            additionalProperties = listAmount.additionalProperties.toMutableMap()
+                        }
+
+                        fun currency(currency: String) = currency(JsonField.of(currency))
+
+                        /**
+                         * Sets [Builder.currency] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.currency] with a well-typed [String]
+                         * value instead. This method is primarily for setting the field to an
+                         * undocumented or not yet supported value.
+                         */
+                        fun currency(currency: JsonField<String>) = apply {
+                            this.currency = currency
+                        }
+
+                        fun value(value: Double) = value(JsonField.of(value))
+
+                        /**
+                         * Sets [Builder.value] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.value] with a well-typed [Double] value
+                         * instead. This method is primarily for setting the field to an
+                         * undocumented or not yet supported value.
+                         */
+                        fun value(value: JsonField<Double>) = apply { this.value = value }
+
+                        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+                            apply {
+                                this.additionalProperties.clear()
+                                putAllAdditionalProperties(additionalProperties)
+                            }
+
+                        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                            additionalProperties.put(key, value)
+                        }
+
+                        fun putAllAdditionalProperties(
+                            additionalProperties: Map<String, JsonValue>
+                        ) = apply { this.additionalProperties.putAll(additionalProperties) }
+
+                        fun removeAdditionalProperty(key: String) = apply {
+                            additionalProperties.remove(key)
+                        }
+
+                        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                            keys.forEach(::removeAdditionalProperty)
+                        }
+
+                        /**
+                         * Returns an immutable instance of [ListAmount].
+                         *
+                         * Further updates to this [Builder] will not mutate the returned instance.
+                         *
+                         * The following fields are required:
+                         * ```java
+                         * .currency()
+                         * .value()
+                         * ```
+                         *
+                         * @throws IllegalStateException if any required field is unset.
+                         */
+                        fun build(): ListAmount =
+                            ListAmount(
+                                checkRequired("currency", currency),
+                                checkRequired("value", value),
+                                additionalProperties.toMutableMap(),
+                            )
+                    }
+
+                    private var validated: Boolean = false
+
+                    /**
+                     * Validates that the types of all values in this object match their expected
+                     * types recursively.
+                     *
+                     * This method is _not_ forwards compatible with new types from the API for
+                     * existing fields.
+                     *
+                     * @throws OpenAIInvalidDataException if any value type in this object doesn't
+                     *   match its expected type.
+                     */
+                    fun validate(): ListAmount = apply {
+                        if (validated) {
+                            return@apply
+                        }
+
+                        currencyOrThrow()
+                        valueOrThrow()
+                        validated = true
+                    }
+
+                    fun isValid(): Boolean =
+                        try {
+                            validate()
+                            true
+                        } catch (e: OpenAIInvalidDataException) {
+                            false
+                        }
+
+                    /**
+                     * Returns a score indicating how many valid values are contained in this object
+                     * recursively.
+                     *
+                     * Used for best match union deserialization.
+                     */
+                    @JvmSynthetic
+                    internal fun validity(): Int =
+                        (if (currency.asKnown().isPresent) 1 else 0) +
+                            (if (value.asKnown().isPresent) 1 else 0)
+
+                    override fun equals(other: Any?): Boolean {
+                        if (this === other) {
+                            return true
+                        }
+
+                        return other is ListAmount &&
+                            currency == other.currency &&
+                            value == other.value &&
+                            additionalProperties == other.additionalProperties
+                    }
+
+                    private val hashCode: Int by lazy {
+                        Objects.hash(currency, value, additionalProperties)
+                    }
+
+                    override fun hashCode(): Int = hashCode
+
+                    override fun toString() =
+                        "ListAmount{currency=$currency, value=$value, additionalProperties=$additionalProperties}"
+                }
+
                 override fun equals(other: Any?): Boolean {
                     if (this === other) {
                         return true
@@ -9703,6 +10021,7 @@ private constructor(
                         apiSource == other.apiSource &&
                         completionWindow == other.completionWindow &&
                         lineItem == other.lineItem &&
+                        listAmount == other.listAmount &&
                         model == other.model &&
                         modelFamily == other.modelFamily &&
                         projectId == other.projectId &&
@@ -9721,6 +10040,7 @@ private constructor(
                         apiSource,
                         completionWindow,
                         lineItem,
+                        listAmount,
                         model,
                         modelFamily,
                         projectId,
@@ -9735,7 +10055,7 @@ private constructor(
                 override fun hashCode(): Int = hashCode
 
                 override fun toString() =
-                    "OrganizationCostsResult{object_=$object_, amount=$amount, apiKeyId=$apiKeyId, apiSource=$apiSource, completionWindow=$completionWindow, lineItem=$lineItem, model=$model, modelFamily=$modelFamily, projectId=$projectId, quantity=$quantity, quantityUnit=$quantityUnit, tokenType=$tokenType, userId=$userId, additionalProperties=$additionalProperties}"
+                    "OrganizationCostsResult{object_=$object_, amount=$amount, apiKeyId=$apiKeyId, apiSource=$apiSource, completionWindow=$completionWindow, lineItem=$lineItem, listAmount=$listAmount, model=$model, modelFamily=$modelFamily, projectId=$projectId, quantity=$quantity, quantityUnit=$quantityUnit, tokenType=$tokenType, userId=$userId, additionalProperties=$additionalProperties}"
             }
         }
 

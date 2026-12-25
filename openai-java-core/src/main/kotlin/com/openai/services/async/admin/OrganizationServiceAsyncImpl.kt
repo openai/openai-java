@@ -21,6 +21,8 @@ import com.openai.models.admin.organization.OrganizationRetrieveParams
 import com.openai.models.admin.organization.OrganizationUpdateParams
 import com.openai.services.async.admin.organization.AdminApiKeyServiceAsync
 import com.openai.services.async.admin.organization.AdminApiKeyServiceAsyncImpl
+import com.openai.services.async.admin.organization.ApiKeyExpiryPolicyServiceAsync
+import com.openai.services.async.admin.organization.ApiKeyExpiryPolicyServiceAsyncImpl
 import com.openai.services.async.admin.organization.ApiKeySettingServiceAsync
 import com.openai.services.async.admin.organization.ApiKeySettingServiceAsyncImpl
 import com.openai.services.async.admin.organization.AuditLogServiceAsync
@@ -129,6 +131,10 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
         TextWatermarkingServiceAsyncImpl(clientOptions)
     }
 
+    private val apiKeyExpiryPolicy: ApiKeyExpiryPolicyServiceAsync by lazy {
+        ApiKeyExpiryPolicyServiceAsyncImpl(clientOptions)
+    }
+
     private val webhooks: WebhookServiceAsync by lazy { WebhookServiceAsyncImpl(clientOptions) }
 
     override fun withRawResponse(): OrganizationServiceAsync.WithRawResponse = withRawResponse
@@ -175,6 +181,8 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
     override fun apiKeySettings(): ApiKeySettingServiceAsync = apiKeySettings
 
     override fun textWatermarking(): TextWatermarkingServiceAsync = textWatermarking
+
+    override fun apiKeyExpiryPolicy(): ApiKeyExpiryPolicyServiceAsync = apiKeyExpiryPolicy
 
     override fun webhooks(): WebhookServiceAsync = webhooks
 
@@ -279,6 +287,10 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
             TextWatermarkingServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val apiKeyExpiryPolicy: ApiKeyExpiryPolicyServiceAsync.WithRawResponse by lazy {
+            ApiKeyExpiryPolicyServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val webhooks: WebhookServiceAsync.WithRawResponse by lazy {
             WebhookServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
@@ -332,6 +344,9 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
 
         override fun textWatermarking(): TextWatermarkingServiceAsync.WithRawResponse =
             textWatermarking
+
+        override fun apiKeyExpiryPolicy(): ApiKeyExpiryPolicyServiceAsync.WithRawResponse =
+            apiKeyExpiryPolicy
 
         override fun webhooks(): WebhookServiceAsync.WithRawResponse = webhooks
 

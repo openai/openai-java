@@ -33,6 +33,13 @@ import kotlin.jvm.optionals.getOrNull
 @JsonSerialize(using = AgentSessionEvent.Serializer::class)
 class AgentSessionEvent
 private constructor(
+    private val outcomeSet: AgentSessionOutcomeSet? = null,
+    private val outcomeCleared: AgentSessionOutcomeCleared? = null,
+    private val outcomeEvaluationStarted: AgentSessionOutcomeEvaluationStarted? = null,
+    private val outcomeEvaluationHeartbeat: AgentSessionOutcomeEvaluationHeartbeat? = null,
+    private val outcomeEvaluationCompleted: AgentSessionOutcomeEvaluationCompleted? = null,
+    private val outcomeEvaluationFailed: AgentSessionOutcomeEvaluationFailed? = null,
+    private val outcomeEvaluationInterrupted: AgentSessionOutcomeEvaluationInterrupted? = null,
     private val error: AgentSessionErrorEvent? = null,
     private val budgetConsumedPercentage: AgentSessionBudgetConsumedPercentageEvent? = null,
     private val environmentReady: AgentSessionEnvironmentReadyEvent? = null,
@@ -72,15 +79,29 @@ private constructor(
     private val turnReasoningSummaryTextDelta: AgentSessionTurnReasoningSummaryTextDeltaEvent? =
         null,
     private val turnReasoningSummaryTextDone: AgentSessionTurnReasoningSummaryTextDoneEvent? = null,
-    private val outcomeSet: AgentSessionOutcomeSet? = null,
-    private val outcomeCleared: AgentSessionOutcomeCleared? = null,
-    private val outcomeEvaluationStarted: AgentSessionOutcomeEvaluationStarted? = null,
-    private val outcomeEvaluationHeartbeat: AgentSessionOutcomeEvaluationHeartbeat? = null,
-    private val outcomeEvaluationCompleted: AgentSessionOutcomeEvaluationCompleted? = null,
-    private val outcomeEvaluationFailed: AgentSessionOutcomeEvaluationFailed? = null,
-    private val outcomeEvaluationInterrupted: AgentSessionOutcomeEvaluationInterrupted? = null,
     private val _json: JsonValue? = null,
 ) {
+
+    /** The outcome is available for evaluation lookups, even before the first turn. */
+    fun outcomeSet(): Optional<AgentSessionOutcomeSet> = Optional.ofNullable(outcomeSet)
+
+    /** The outcome removed by a clear_outcome command. */
+    fun outcomeCleared(): Optional<AgentSessionOutcomeCleared> = Optional.ofNullable(outcomeCleared)
+
+    fun outcomeEvaluationStarted(): Optional<AgentSessionOutcomeEvaluationStarted> =
+        Optional.ofNullable(outcomeEvaluationStarted)
+
+    fun outcomeEvaluationHeartbeat(): Optional<AgentSessionOutcomeEvaluationHeartbeat> =
+        Optional.ofNullable(outcomeEvaluationHeartbeat)
+
+    fun outcomeEvaluationCompleted(): Optional<AgentSessionOutcomeEvaluationCompleted> =
+        Optional.ofNullable(outcomeEvaluationCompleted)
+
+    fun outcomeEvaluationFailed(): Optional<AgentSessionOutcomeEvaluationFailed> =
+        Optional.ofNullable(outcomeEvaluationFailed)
+
+    fun outcomeEvaluationInterrupted(): Optional<AgentSessionOutcomeEvaluationInterrupted> =
+        Optional.ofNullable(outcomeEvaluationInterrupted)
 
     /** Emitted when a turn or session fails. */
     fun error(): Optional<AgentSessionErrorEvent> = Optional.ofNullable(error)
@@ -223,26 +244,19 @@ private constructor(
     fun turnReasoningSummaryTextDone(): Optional<AgentSessionTurnReasoningSummaryTextDoneEvent> =
         Optional.ofNullable(turnReasoningSummaryTextDone)
 
-    /** The outcome is available for evaluation lookups, even before the first turn. */
-    fun outcomeSet(): Optional<AgentSessionOutcomeSet> = Optional.ofNullable(outcomeSet)
+    fun isOutcomeSet(): Boolean = outcomeSet != null
 
-    /** The outcome removed by a clear_outcome command. */
-    fun outcomeCleared(): Optional<AgentSessionOutcomeCleared> = Optional.ofNullable(outcomeCleared)
+    fun isOutcomeCleared(): Boolean = outcomeCleared != null
 
-    fun outcomeEvaluationStarted(): Optional<AgentSessionOutcomeEvaluationStarted> =
-        Optional.ofNullable(outcomeEvaluationStarted)
+    fun isOutcomeEvaluationStarted(): Boolean = outcomeEvaluationStarted != null
 
-    fun outcomeEvaluationHeartbeat(): Optional<AgentSessionOutcomeEvaluationHeartbeat> =
-        Optional.ofNullable(outcomeEvaluationHeartbeat)
+    fun isOutcomeEvaluationHeartbeat(): Boolean = outcomeEvaluationHeartbeat != null
 
-    fun outcomeEvaluationCompleted(): Optional<AgentSessionOutcomeEvaluationCompleted> =
-        Optional.ofNullable(outcomeEvaluationCompleted)
+    fun isOutcomeEvaluationCompleted(): Boolean = outcomeEvaluationCompleted != null
 
-    fun outcomeEvaluationFailed(): Optional<AgentSessionOutcomeEvaluationFailed> =
-        Optional.ofNullable(outcomeEvaluationFailed)
+    fun isOutcomeEvaluationFailed(): Boolean = outcomeEvaluationFailed != null
 
-    fun outcomeEvaluationInterrupted(): Optional<AgentSessionOutcomeEvaluationInterrupted> =
-        Optional.ofNullable(outcomeEvaluationInterrupted)
+    fun isOutcomeEvaluationInterrupted(): Boolean = outcomeEvaluationInterrupted != null
 
     fun isError(): Boolean = error != null
 
@@ -316,19 +330,26 @@ private constructor(
 
     fun isTurnReasoningSummaryTextDone(): Boolean = turnReasoningSummaryTextDone != null
 
-    fun isOutcomeSet(): Boolean = outcomeSet != null
+    /** The outcome is available for evaluation lookups, even before the first turn. */
+    fun asOutcomeSet(): AgentSessionOutcomeSet = outcomeSet.getOrThrow("outcomeSet")
 
-    fun isOutcomeCleared(): Boolean = outcomeCleared != null
+    /** The outcome removed by a clear_outcome command. */
+    fun asOutcomeCleared(): AgentSessionOutcomeCleared = outcomeCleared.getOrThrow("outcomeCleared")
 
-    fun isOutcomeEvaluationStarted(): Boolean = outcomeEvaluationStarted != null
+    fun asOutcomeEvaluationStarted(): AgentSessionOutcomeEvaluationStarted =
+        outcomeEvaluationStarted.getOrThrow("outcomeEvaluationStarted")
 
-    fun isOutcomeEvaluationHeartbeat(): Boolean = outcomeEvaluationHeartbeat != null
+    fun asOutcomeEvaluationHeartbeat(): AgentSessionOutcomeEvaluationHeartbeat =
+        outcomeEvaluationHeartbeat.getOrThrow("outcomeEvaluationHeartbeat")
 
-    fun isOutcomeEvaluationCompleted(): Boolean = outcomeEvaluationCompleted != null
+    fun asOutcomeEvaluationCompleted(): AgentSessionOutcomeEvaluationCompleted =
+        outcomeEvaluationCompleted.getOrThrow("outcomeEvaluationCompleted")
 
-    fun isOutcomeEvaluationFailed(): Boolean = outcomeEvaluationFailed != null
+    fun asOutcomeEvaluationFailed(): AgentSessionOutcomeEvaluationFailed =
+        outcomeEvaluationFailed.getOrThrow("outcomeEvaluationFailed")
 
-    fun isOutcomeEvaluationInterrupted(): Boolean = outcomeEvaluationInterrupted != null
+    fun asOutcomeEvaluationInterrupted(): AgentSessionOutcomeEvaluationInterrupted =
+        outcomeEvaluationInterrupted.getOrThrow("outcomeEvaluationInterrupted")
 
     /** Emitted when a turn or session fails. */
     fun asError(): AgentSessionErrorEvent = error.getOrThrow("error")
@@ -471,27 +492,6 @@ private constructor(
     fun asTurnReasoningSummaryTextDone(): AgentSessionTurnReasoningSummaryTextDoneEvent =
         turnReasoningSummaryTextDone.getOrThrow("turnReasoningSummaryTextDone")
 
-    /** The outcome is available for evaluation lookups, even before the first turn. */
-    fun asOutcomeSet(): AgentSessionOutcomeSet = outcomeSet.getOrThrow("outcomeSet")
-
-    /** The outcome removed by a clear_outcome command. */
-    fun asOutcomeCleared(): AgentSessionOutcomeCleared = outcomeCleared.getOrThrow("outcomeCleared")
-
-    fun asOutcomeEvaluationStarted(): AgentSessionOutcomeEvaluationStarted =
-        outcomeEvaluationStarted.getOrThrow("outcomeEvaluationStarted")
-
-    fun asOutcomeEvaluationHeartbeat(): AgentSessionOutcomeEvaluationHeartbeat =
-        outcomeEvaluationHeartbeat.getOrThrow("outcomeEvaluationHeartbeat")
-
-    fun asOutcomeEvaluationCompleted(): AgentSessionOutcomeEvaluationCompleted =
-        outcomeEvaluationCompleted.getOrThrow("outcomeEvaluationCompleted")
-
-    fun asOutcomeEvaluationFailed(): AgentSessionOutcomeEvaluationFailed =
-        outcomeEvaluationFailed.getOrThrow("outcomeEvaluationFailed")
-
-    fun asOutcomeEvaluationInterrupted(): AgentSessionOutcomeEvaluationInterrupted =
-        outcomeEvaluationInterrupted.getOrThrow("outcomeEvaluationInterrupted")
-
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
     /**
@@ -506,8 +506,8 @@ private constructor(
      *
      * Optional<String> result = agentSessionEvent.accept(new AgentSessionEvent.Visitor<Optional<String>>() {
      *     @Override
-     *     public Optional<String> visitError(AgentSessionErrorEvent error) {
-     *         return Optional.of(error.toString());
+     *     public Optional<String> visitOutcomeSet(AgentSessionOutcomeSet outcomeSet) {
+     *         return Optional.of(outcomeSet.toString());
      *     }
      *
      *     // ...
@@ -525,6 +525,18 @@ private constructor(
      */
     fun <T> accept(visitor: Visitor<T>): T =
         when {
+            outcomeSet != null -> visitor.visitOutcomeSet(outcomeSet)
+            outcomeCleared != null -> visitor.visitOutcomeCleared(outcomeCleared)
+            outcomeEvaluationStarted != null ->
+                visitor.visitOutcomeEvaluationStarted(outcomeEvaluationStarted)
+            outcomeEvaluationHeartbeat != null ->
+                visitor.visitOutcomeEvaluationHeartbeat(outcomeEvaluationHeartbeat)
+            outcomeEvaluationCompleted != null ->
+                visitor.visitOutcomeEvaluationCompleted(outcomeEvaluationCompleted)
+            outcomeEvaluationFailed != null ->
+                visitor.visitOutcomeEvaluationFailed(outcomeEvaluationFailed)
+            outcomeEvaluationInterrupted != null ->
+                visitor.visitOutcomeEvaluationInterrupted(outcomeEvaluationInterrupted)
             error != null -> visitor.visitError(error)
             budgetConsumedPercentage != null ->
                 visitor.visitBudgetConsumedPercentage(budgetConsumedPercentage)
@@ -568,18 +580,6 @@ private constructor(
                 visitor.visitTurnReasoningSummaryTextDelta(turnReasoningSummaryTextDelta)
             turnReasoningSummaryTextDone != null ->
                 visitor.visitTurnReasoningSummaryTextDone(turnReasoningSummaryTextDone)
-            outcomeSet != null -> visitor.visitOutcomeSet(outcomeSet)
-            outcomeCleared != null -> visitor.visitOutcomeCleared(outcomeCleared)
-            outcomeEvaluationStarted != null ->
-                visitor.visitOutcomeEvaluationStarted(outcomeEvaluationStarted)
-            outcomeEvaluationHeartbeat != null ->
-                visitor.visitOutcomeEvaluationHeartbeat(outcomeEvaluationHeartbeat)
-            outcomeEvaluationCompleted != null ->
-                visitor.visitOutcomeEvaluationCompleted(outcomeEvaluationCompleted)
-            outcomeEvaluationFailed != null ->
-                visitor.visitOutcomeEvaluationFailed(outcomeEvaluationFailed)
-            outcomeEvaluationInterrupted != null ->
-                visitor.visitOutcomeEvaluationInterrupted(outcomeEvaluationInterrupted)
             else -> visitor.unknown(_json)
         }
 
@@ -599,6 +599,13 @@ private constructor(
         }
 
         when {
+            outcomeSet != null -> outcomeSet.validate()
+            outcomeCleared != null -> outcomeCleared.validate()
+            outcomeEvaluationStarted != null -> outcomeEvaluationStarted.validate()
+            outcomeEvaluationHeartbeat != null -> outcomeEvaluationHeartbeat.validate()
+            outcomeEvaluationCompleted != null -> outcomeEvaluationCompleted.validate()
+            outcomeEvaluationFailed != null -> outcomeEvaluationFailed.validate()
+            outcomeEvaluationInterrupted != null -> outcomeEvaluationInterrupted.validate()
             error != null -> error.validate()
             budgetConsumedPercentage != null -> budgetConsumedPercentage.validate()
             environmentReady != null -> environmentReady.validate()
@@ -636,13 +643,6 @@ private constructor(
             turnReasoningSummaryPartDone != null -> turnReasoningSummaryPartDone.validate()
             turnReasoningSummaryTextDelta != null -> turnReasoningSummaryTextDelta.validate()
             turnReasoningSummaryTextDone != null -> turnReasoningSummaryTextDone.validate()
-            outcomeSet != null -> outcomeSet.validate()
-            outcomeCleared != null -> outcomeCleared.validate()
-            outcomeEvaluationStarted != null -> outcomeEvaluationStarted.validate()
-            outcomeEvaluationHeartbeat != null -> outcomeEvaluationHeartbeat.validate()
-            outcomeEvaluationCompleted != null -> outcomeEvaluationCompleted.validate()
-            outcomeEvaluationFailed != null -> outcomeEvaluationFailed.validate()
-            outcomeEvaluationInterrupted != null -> outcomeEvaluationInterrupted.validate()
             else -> throw OpenAIInvalidDataException("Unknown AgentSessionEvent")
         }
         validated = true
@@ -664,6 +664,13 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         when {
+            outcomeSet != null -> outcomeSet.validity()
+            outcomeCleared != null -> outcomeCleared.validity()
+            outcomeEvaluationStarted != null -> outcomeEvaluationStarted.validity()
+            outcomeEvaluationHeartbeat != null -> outcomeEvaluationHeartbeat.validity()
+            outcomeEvaluationCompleted != null -> outcomeEvaluationCompleted.validity()
+            outcomeEvaluationFailed != null -> outcomeEvaluationFailed.validity()
+            outcomeEvaluationInterrupted != null -> outcomeEvaluationInterrupted.validity()
             error != null -> error.validity()
             budgetConsumedPercentage != null -> budgetConsumedPercentage.validity()
             environmentReady != null -> environmentReady.validity()
@@ -701,13 +708,6 @@ private constructor(
             turnReasoningSummaryPartDone != null -> turnReasoningSummaryPartDone.validity()
             turnReasoningSummaryTextDelta != null -> turnReasoningSummaryTextDelta.validity()
             turnReasoningSummaryTextDone != null -> turnReasoningSummaryTextDone.validity()
-            outcomeSet != null -> outcomeSet.validity()
-            outcomeCleared != null -> outcomeCleared.validity()
-            outcomeEvaluationStarted != null -> outcomeEvaluationStarted.validity()
-            outcomeEvaluationHeartbeat != null -> outcomeEvaluationHeartbeat.validity()
-            outcomeEvaluationCompleted != null -> outcomeEvaluationCompleted.validity()
-            outcomeEvaluationFailed != null -> outcomeEvaluationFailed.validity()
-            outcomeEvaluationInterrupted != null -> outcomeEvaluationInterrupted.validity()
             else -> 0
         }
 
@@ -717,6 +717,13 @@ private constructor(
         }
 
         return other is AgentSessionEvent &&
+            outcomeSet == other.outcomeSet &&
+            outcomeCleared == other.outcomeCleared &&
+            outcomeEvaluationStarted == other.outcomeEvaluationStarted &&
+            outcomeEvaluationHeartbeat == other.outcomeEvaluationHeartbeat &&
+            outcomeEvaluationCompleted == other.outcomeEvaluationCompleted &&
+            outcomeEvaluationFailed == other.outcomeEvaluationFailed &&
+            outcomeEvaluationInterrupted == other.outcomeEvaluationInterrupted &&
             error == other.error &&
             budgetConsumedPercentage == other.budgetConsumedPercentage &&
             environmentReady == other.environmentReady &&
@@ -753,14 +760,14 @@ private constructor(
             turnReasoningSummaryPartDone == other.turnReasoningSummaryPartDone &&
             turnReasoningSummaryTextDelta == other.turnReasoningSummaryTextDelta &&
             turnReasoningSummaryTextDone == other.turnReasoningSummaryTextDone &&
-            outcomeSet == other.outcomeSet &&
-            outcomeCleared == other.outcomeCleared &&
-            outcomeEvaluationStarted == other.outcomeEvaluationStarted &&
-            outcomeEvaluationHeartbeat == other.outcomeEvaluationHeartbeat &&
-            outcomeEvaluationCompleted == other.outcomeEvaluationCompleted &&
-            outcomeEvaluationFailed == other.outcomeEvaluationFailed &&
-            outcomeEvaluationInterrupted == other.outcomeEvaluationInterrupted &&
-            (error != null ||
+            (outcomeSet != null ||
+                outcomeCleared != null ||
+                outcomeEvaluationStarted != null ||
+                outcomeEvaluationHeartbeat != null ||
+                outcomeEvaluationCompleted != null ||
+                outcomeEvaluationFailed != null ||
+                outcomeEvaluationInterrupted != null ||
+                error != null ||
                 budgetConsumedPercentage != null ||
                 environmentReady != null ||
                 environmentSuspended != null ||
@@ -796,19 +803,19 @@ private constructor(
                 turnReasoningSummaryPartDone != null ||
                 turnReasoningSummaryTextDelta != null ||
                 turnReasoningSummaryTextDone != null ||
-                outcomeSet != null ||
-                outcomeCleared != null ||
-                outcomeEvaluationStarted != null ||
-                outcomeEvaluationHeartbeat != null ||
-                outcomeEvaluationCompleted != null ||
-                outcomeEvaluationFailed != null ||
-                outcomeEvaluationInterrupted != null ||
                 _json == other._json)
     }
 
     override fun hashCode(): Int =
         if (
-            error == null &&
+            outcomeSet == null &&
+                outcomeCleared == null &&
+                outcomeEvaluationStarted == null &&
+                outcomeEvaluationHeartbeat == null &&
+                outcomeEvaluationCompleted == null &&
+                outcomeEvaluationFailed == null &&
+                outcomeEvaluationInterrupted == null &&
+                error == null &&
                 budgetConsumedPercentage == null &&
                 environmentReady == null &&
                 environmentSuspended == null &&
@@ -843,18 +850,18 @@ private constructor(
                 turnReasoningSummaryPartAdded == null &&
                 turnReasoningSummaryPartDone == null &&
                 turnReasoningSummaryTextDelta == null &&
-                turnReasoningSummaryTextDone == null &&
-                outcomeSet == null &&
-                outcomeCleared == null &&
-                outcomeEvaluationStarted == null &&
-                outcomeEvaluationHeartbeat == null &&
-                outcomeEvaluationCompleted == null &&
-                outcomeEvaluationFailed == null &&
-                outcomeEvaluationInterrupted == null
+                turnReasoningSummaryTextDone == null
         )
             Objects.hash(_json)
         else
             Objects.hash(
+                outcomeSet,
+                outcomeCleared,
+                outcomeEvaluationStarted,
+                outcomeEvaluationHeartbeat,
+                outcomeEvaluationCompleted,
+                outcomeEvaluationFailed,
+                outcomeEvaluationInterrupted,
                 error,
                 budgetConsumedPercentage,
                 environmentReady,
@@ -891,17 +898,22 @@ private constructor(
                 turnReasoningSummaryPartDone,
                 turnReasoningSummaryTextDelta,
                 turnReasoningSummaryTextDone,
-                outcomeSet,
-                outcomeCleared,
-                outcomeEvaluationStarted,
-                outcomeEvaluationHeartbeat,
-                outcomeEvaluationCompleted,
-                outcomeEvaluationFailed,
-                outcomeEvaluationInterrupted,
             )
 
     override fun toString(): String =
         when {
+            outcomeSet != null -> "AgentSessionEvent{outcomeSet=$outcomeSet}"
+            outcomeCleared != null -> "AgentSessionEvent{outcomeCleared=$outcomeCleared}"
+            outcomeEvaluationStarted != null ->
+                "AgentSessionEvent{outcomeEvaluationStarted=$outcomeEvaluationStarted}"
+            outcomeEvaluationHeartbeat != null ->
+                "AgentSessionEvent{outcomeEvaluationHeartbeat=$outcomeEvaluationHeartbeat}"
+            outcomeEvaluationCompleted != null ->
+                "AgentSessionEvent{outcomeEvaluationCompleted=$outcomeEvaluationCompleted}"
+            outcomeEvaluationFailed != null ->
+                "AgentSessionEvent{outcomeEvaluationFailed=$outcomeEvaluationFailed}"
+            outcomeEvaluationInterrupted != null ->
+                "AgentSessionEvent{outcomeEvaluationInterrupted=$outcomeEvaluationInterrupted}"
             error != null -> "AgentSessionEvent{error=$error}"
             budgetConsumedPercentage != null ->
                 "AgentSessionEvent{budgetConsumedPercentage=$budgetConsumedPercentage}"
@@ -953,23 +965,46 @@ private constructor(
                 "AgentSessionEvent{turnReasoningSummaryTextDelta=$turnReasoningSummaryTextDelta}"
             turnReasoningSummaryTextDone != null ->
                 "AgentSessionEvent{turnReasoningSummaryTextDone=$turnReasoningSummaryTextDone}"
-            outcomeSet != null -> "AgentSessionEvent{outcomeSet=$outcomeSet}"
-            outcomeCleared != null -> "AgentSessionEvent{outcomeCleared=$outcomeCleared}"
-            outcomeEvaluationStarted != null ->
-                "AgentSessionEvent{outcomeEvaluationStarted=$outcomeEvaluationStarted}"
-            outcomeEvaluationHeartbeat != null ->
-                "AgentSessionEvent{outcomeEvaluationHeartbeat=$outcomeEvaluationHeartbeat}"
-            outcomeEvaluationCompleted != null ->
-                "AgentSessionEvent{outcomeEvaluationCompleted=$outcomeEvaluationCompleted}"
-            outcomeEvaluationFailed != null ->
-                "AgentSessionEvent{outcomeEvaluationFailed=$outcomeEvaluationFailed}"
-            outcomeEvaluationInterrupted != null ->
-                "AgentSessionEvent{outcomeEvaluationInterrupted=$outcomeEvaluationInterrupted}"
             _json != null -> "AgentSessionEvent{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid AgentSessionEvent")
         }
 
     companion object {
+
+        /** The outcome is available for evaluation lookups, even before the first turn. */
+        @JvmStatic
+        fun ofOutcomeSet(outcomeSet: AgentSessionOutcomeSet) =
+            AgentSessionEvent(outcomeSet = outcomeSet)
+
+        /** The outcome removed by a clear_outcome command. */
+        @JvmStatic
+        fun ofOutcomeCleared(outcomeCleared: AgentSessionOutcomeCleared) =
+            AgentSessionEvent(outcomeCleared = outcomeCleared)
+
+        @JvmStatic
+        fun ofOutcomeEvaluationStarted(
+            outcomeEvaluationStarted: AgentSessionOutcomeEvaluationStarted
+        ) = AgentSessionEvent(outcomeEvaluationStarted = outcomeEvaluationStarted)
+
+        @JvmStatic
+        fun ofOutcomeEvaluationHeartbeat(
+            outcomeEvaluationHeartbeat: AgentSessionOutcomeEvaluationHeartbeat
+        ) = AgentSessionEvent(outcomeEvaluationHeartbeat = outcomeEvaluationHeartbeat)
+
+        @JvmStatic
+        fun ofOutcomeEvaluationCompleted(
+            outcomeEvaluationCompleted: AgentSessionOutcomeEvaluationCompleted
+        ) = AgentSessionEvent(outcomeEvaluationCompleted = outcomeEvaluationCompleted)
+
+        @JvmStatic
+        fun ofOutcomeEvaluationFailed(
+            outcomeEvaluationFailed: AgentSessionOutcomeEvaluationFailed
+        ) = AgentSessionEvent(outcomeEvaluationFailed = outcomeEvaluationFailed)
+
+        @JvmStatic
+        fun ofOutcomeEvaluationInterrupted(
+            outcomeEvaluationInterrupted: AgentSessionOutcomeEvaluationInterrupted
+        ) = AgentSessionEvent(outcomeEvaluationInterrupted = outcomeEvaluationInterrupted)
 
         /** Emitted when a turn or session fails. */
         @JvmStatic fun ofError(error: AgentSessionErrorEvent) = AgentSessionEvent(error = error)
@@ -1156,41 +1191,6 @@ private constructor(
         fun ofTurnReasoningSummaryTextDone(
             turnReasoningSummaryTextDone: AgentSessionTurnReasoningSummaryTextDoneEvent
         ) = AgentSessionEvent(turnReasoningSummaryTextDone = turnReasoningSummaryTextDone)
-
-        /** The outcome is available for evaluation lookups, even before the first turn. */
-        @JvmStatic
-        fun ofOutcomeSet(outcomeSet: AgentSessionOutcomeSet) =
-            AgentSessionEvent(outcomeSet = outcomeSet)
-
-        /** The outcome removed by a clear_outcome command. */
-        @JvmStatic
-        fun ofOutcomeCleared(outcomeCleared: AgentSessionOutcomeCleared) =
-            AgentSessionEvent(outcomeCleared = outcomeCleared)
-
-        @JvmStatic
-        fun ofOutcomeEvaluationStarted(
-            outcomeEvaluationStarted: AgentSessionOutcomeEvaluationStarted
-        ) = AgentSessionEvent(outcomeEvaluationStarted = outcomeEvaluationStarted)
-
-        @JvmStatic
-        fun ofOutcomeEvaluationHeartbeat(
-            outcomeEvaluationHeartbeat: AgentSessionOutcomeEvaluationHeartbeat
-        ) = AgentSessionEvent(outcomeEvaluationHeartbeat = outcomeEvaluationHeartbeat)
-
-        @JvmStatic
-        fun ofOutcomeEvaluationCompleted(
-            outcomeEvaluationCompleted: AgentSessionOutcomeEvaluationCompleted
-        ) = AgentSessionEvent(outcomeEvaluationCompleted = outcomeEvaluationCompleted)
-
-        @JvmStatic
-        fun ofOutcomeEvaluationFailed(
-            outcomeEvaluationFailed: AgentSessionOutcomeEvaluationFailed
-        ) = AgentSessionEvent(outcomeEvaluationFailed = outcomeEvaluationFailed)
-
-        @JvmStatic
-        fun ofOutcomeEvaluationInterrupted(
-            outcomeEvaluationInterrupted: AgentSessionOutcomeEvaluationInterrupted
-        ) = AgentSessionEvent(outcomeEvaluationInterrupted = outcomeEvaluationInterrupted)
     }
 
     /**
@@ -1198,6 +1198,34 @@ private constructor(
      * [T].
      */
     interface Visitor<out T> {
+
+        /** The outcome is available for evaluation lookups, even before the first turn. */
+        fun visitOutcomeSet(outcomeSet: AgentSessionOutcomeSet): T =
+            unknown(JsonValue.from(outcomeSet))
+
+        /** The outcome removed by a clear_outcome command. */
+        fun visitOutcomeCleared(outcomeCleared: AgentSessionOutcomeCleared): T =
+            unknown(JsonValue.from(outcomeCleared))
+
+        fun visitOutcomeEvaluationStarted(
+            outcomeEvaluationStarted: AgentSessionOutcomeEvaluationStarted
+        ): T = unknown(JsonValue.from(outcomeEvaluationStarted))
+
+        fun visitOutcomeEvaluationHeartbeat(
+            outcomeEvaluationHeartbeat: AgentSessionOutcomeEvaluationHeartbeat
+        ): T = unknown(JsonValue.from(outcomeEvaluationHeartbeat))
+
+        fun visitOutcomeEvaluationCompleted(
+            outcomeEvaluationCompleted: AgentSessionOutcomeEvaluationCompleted
+        ): T = unknown(JsonValue.from(outcomeEvaluationCompleted))
+
+        fun visitOutcomeEvaluationFailed(
+            outcomeEvaluationFailed: AgentSessionOutcomeEvaluationFailed
+        ): T = unknown(JsonValue.from(outcomeEvaluationFailed))
+
+        fun visitOutcomeEvaluationInterrupted(
+            outcomeEvaluationInterrupted: AgentSessionOutcomeEvaluationInterrupted
+        ): T = unknown(JsonValue.from(outcomeEvaluationInterrupted))
 
         /** Emitted when a turn or session fails. */
         fun visitError(error: AgentSessionErrorEvent): T = unknown(JsonValue.from(error))
@@ -1354,34 +1382,6 @@ private constructor(
             turnReasoningSummaryTextDone: AgentSessionTurnReasoningSummaryTextDoneEvent
         ): T = unknown(JsonValue.from(turnReasoningSummaryTextDone))
 
-        /** The outcome is available for evaluation lookups, even before the first turn. */
-        fun visitOutcomeSet(outcomeSet: AgentSessionOutcomeSet): T =
-            unknown(JsonValue.from(outcomeSet))
-
-        /** The outcome removed by a clear_outcome command. */
-        fun visitOutcomeCleared(outcomeCleared: AgentSessionOutcomeCleared): T =
-            unknown(JsonValue.from(outcomeCleared))
-
-        fun visitOutcomeEvaluationStarted(
-            outcomeEvaluationStarted: AgentSessionOutcomeEvaluationStarted
-        ): T = unknown(JsonValue.from(outcomeEvaluationStarted))
-
-        fun visitOutcomeEvaluationHeartbeat(
-            outcomeEvaluationHeartbeat: AgentSessionOutcomeEvaluationHeartbeat
-        ): T = unknown(JsonValue.from(outcomeEvaluationHeartbeat))
-
-        fun visitOutcomeEvaluationCompleted(
-            outcomeEvaluationCompleted: AgentSessionOutcomeEvaluationCompleted
-        ): T = unknown(JsonValue.from(outcomeEvaluationCompleted))
-
-        fun visitOutcomeEvaluationFailed(
-            outcomeEvaluationFailed: AgentSessionOutcomeEvaluationFailed
-        ): T = unknown(JsonValue.from(outcomeEvaluationFailed))
-
-        fun visitOutcomeEvaluationInterrupted(
-            outcomeEvaluationInterrupted: AgentSessionOutcomeEvaluationInterrupted
-        ): T = unknown(JsonValue.from(outcomeEvaluationInterrupted))
-
         /**
          * Maps an unknown variant of [AgentSessionEvent] to a value of type [T].
          *
@@ -1406,6 +1406,56 @@ private constructor(
             val type = json.asObject().getOrNull()?.get("type")?.asString()?.getOrNull()
 
             when (type) {
+                "agent.session.outcome.set" -> {
+                    return tryDeserialize(node, AgentSessionOutcomeSet::class.javaObjectType)?.let {
+                        AgentSessionEvent(outcomeSet = it, _json = json)
+                    } ?: AgentSessionEvent(_json = json)
+                }
+                "agent.session.outcome.cleared" -> {
+                    return tryDeserialize(node, AgentSessionOutcomeCleared::class.javaObjectType)
+                        ?.let { AgentSessionEvent(outcomeCleared = it, _json = json) }
+                        ?: AgentSessionEvent(_json = json)
+                }
+                "agent.session.outcome.evaluation.started" -> {
+                    return tryDeserialize(
+                            node,
+                            AgentSessionOutcomeEvaluationStarted::class.javaObjectType,
+                        )
+                        ?.let { AgentSessionEvent(outcomeEvaluationStarted = it, _json = json) }
+                        ?: AgentSessionEvent(_json = json)
+                }
+                "agent.session.outcome.evaluation.heartbeat" -> {
+                    return tryDeserialize(
+                            node,
+                            AgentSessionOutcomeEvaluationHeartbeat::class.javaObjectType,
+                        )
+                        ?.let { AgentSessionEvent(outcomeEvaluationHeartbeat = it, _json = json) }
+                        ?: AgentSessionEvent(_json = json)
+                }
+                "agent.session.outcome.evaluation.completed" -> {
+                    return tryDeserialize(
+                            node,
+                            AgentSessionOutcomeEvaluationCompleted::class.javaObjectType,
+                        )
+                        ?.let { AgentSessionEvent(outcomeEvaluationCompleted = it, _json = json) }
+                        ?: AgentSessionEvent(_json = json)
+                }
+                "agent.session.outcome.evaluation.failed" -> {
+                    return tryDeserialize(
+                            node,
+                            AgentSessionOutcomeEvaluationFailed::class.javaObjectType,
+                        )
+                        ?.let { AgentSessionEvent(outcomeEvaluationFailed = it, _json = json) }
+                        ?: AgentSessionEvent(_json = json)
+                }
+                "agent.session.outcome.evaluation.interrupted" -> {
+                    return tryDeserialize(
+                            node,
+                            AgentSessionOutcomeEvaluationInterrupted::class.javaObjectType,
+                        )
+                        ?.let { AgentSessionEvent(outcomeEvaluationInterrupted = it, _json = json) }
+                        ?: AgentSessionEvent(_json = json)
+                }
                 "error" -> {
                     return tryDeserialize(node, AgentSessionErrorEvent::class.javaObjectType)?.let {
                         AgentSessionEvent(error = it, _json = json)
@@ -1670,56 +1720,6 @@ private constructor(
                         ?.let { AgentSessionEvent(turnReasoningSummaryTextDone = it, _json = json) }
                         ?: AgentSessionEvent(_json = json)
                 }
-                "agent.session.outcome.set" -> {
-                    return tryDeserialize(node, AgentSessionOutcomeSet::class.javaObjectType)?.let {
-                        AgentSessionEvent(outcomeSet = it, _json = json)
-                    } ?: AgentSessionEvent(_json = json)
-                }
-                "agent.session.outcome.cleared" -> {
-                    return tryDeserialize(node, AgentSessionOutcomeCleared::class.javaObjectType)
-                        ?.let { AgentSessionEvent(outcomeCleared = it, _json = json) }
-                        ?: AgentSessionEvent(_json = json)
-                }
-                "agent.session.outcome.evaluation.started" -> {
-                    return tryDeserialize(
-                            node,
-                            AgentSessionOutcomeEvaluationStarted::class.javaObjectType,
-                        )
-                        ?.let { AgentSessionEvent(outcomeEvaluationStarted = it, _json = json) }
-                        ?: AgentSessionEvent(_json = json)
-                }
-                "agent.session.outcome.evaluation.heartbeat" -> {
-                    return tryDeserialize(
-                            node,
-                            AgentSessionOutcomeEvaluationHeartbeat::class.javaObjectType,
-                        )
-                        ?.let { AgentSessionEvent(outcomeEvaluationHeartbeat = it, _json = json) }
-                        ?: AgentSessionEvent(_json = json)
-                }
-                "agent.session.outcome.evaluation.completed" -> {
-                    return tryDeserialize(
-                            node,
-                            AgentSessionOutcomeEvaluationCompleted::class.javaObjectType,
-                        )
-                        ?.let { AgentSessionEvent(outcomeEvaluationCompleted = it, _json = json) }
-                        ?: AgentSessionEvent(_json = json)
-                }
-                "agent.session.outcome.evaluation.failed" -> {
-                    return tryDeserialize(
-                            node,
-                            AgentSessionOutcomeEvaluationFailed::class.javaObjectType,
-                        )
-                        ?.let { AgentSessionEvent(outcomeEvaluationFailed = it, _json = json) }
-                        ?: AgentSessionEvent(_json = json)
-                }
-                "agent.session.outcome.evaluation.interrupted" -> {
-                    return tryDeserialize(
-                            node,
-                            AgentSessionOutcomeEvaluationInterrupted::class.javaObjectType,
-                        )
-                        ?.let { AgentSessionEvent(outcomeEvaluationInterrupted = it, _json = json) }
-                        ?: AgentSessionEvent(_json = json)
-                }
             }
 
             return AgentSessionEvent(_json = json)
@@ -1734,6 +1734,18 @@ private constructor(
             provider: SerializerProvider,
         ) {
             when {
+                value.outcomeSet != null -> generator.writeObject(value.outcomeSet)
+                value.outcomeCleared != null -> generator.writeObject(value.outcomeCleared)
+                value.outcomeEvaluationStarted != null ->
+                    generator.writeObject(value.outcomeEvaluationStarted)
+                value.outcomeEvaluationHeartbeat != null ->
+                    generator.writeObject(value.outcomeEvaluationHeartbeat)
+                value.outcomeEvaluationCompleted != null ->
+                    generator.writeObject(value.outcomeEvaluationCompleted)
+                value.outcomeEvaluationFailed != null ->
+                    generator.writeObject(value.outcomeEvaluationFailed)
+                value.outcomeEvaluationInterrupted != null ->
+                    generator.writeObject(value.outcomeEvaluationInterrupted)
                 value.error != null -> generator.writeObject(value.error)
                 value.budgetConsumedPercentage != null ->
                     generator.writeObject(value.budgetConsumedPercentage)
@@ -1782,18 +1794,6 @@ private constructor(
                     generator.writeObject(value.turnReasoningSummaryTextDelta)
                 value.turnReasoningSummaryTextDone != null ->
                     generator.writeObject(value.turnReasoningSummaryTextDone)
-                value.outcomeSet != null -> generator.writeObject(value.outcomeSet)
-                value.outcomeCleared != null -> generator.writeObject(value.outcomeCleared)
-                value.outcomeEvaluationStarted != null ->
-                    generator.writeObject(value.outcomeEvaluationStarted)
-                value.outcomeEvaluationHeartbeat != null ->
-                    generator.writeObject(value.outcomeEvaluationHeartbeat)
-                value.outcomeEvaluationCompleted != null ->
-                    generator.writeObject(value.outcomeEvaluationCompleted)
-                value.outcomeEvaluationFailed != null ->
-                    generator.writeObject(value.outcomeEvaluationFailed)
-                value.outcomeEvaluationInterrupted != null ->
-                    generator.writeObject(value.outcomeEvaluationInterrupted)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid AgentSessionEvent")
             }

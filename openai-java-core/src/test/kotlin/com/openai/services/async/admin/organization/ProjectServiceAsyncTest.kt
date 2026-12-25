@@ -67,7 +67,11 @@ internal class ProjectServiceAsyncTest {
             projectServiceAsync.update(
                 ProjectUpdateParams.builder()
                     .projectId("project_id")
-                    .externalKeyId("external_key_id")
+                    .accessPrograms(
+                        ProjectUpdateParams.AccessPrograms.builder()
+                            .cyber(ProjectUpdateParams.AccessPrograms.Cyber.STANDARD)
+                            .build()
+                    )
                     .geography("geography")
                     .name("name")
                     .build()
@@ -75,6 +79,16 @@ internal class ProjectServiceAsyncTest {
 
         val project = projectFuture.get()
         project.validate()
+
+        projectServiceAsync
+            .update(
+                ProjectUpdateParams.builder()
+                    .projectId("project_id")
+                    .externalKeyId("external_key_id")
+                    .build()
+            )
+            .get()
+            .validate()
     }
 
     @Test

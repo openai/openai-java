@@ -41,6 +41,7 @@ internal class LiveServiceTest {
                                 MediaSessionConfig.Audio.builder()
                                     .output(
                                         MediaSessionConfig.Audio.Output.builder()
+                                            .gainDb(0.0)
                                             .voice(BuiltInVoice.ALLOY)
                                             .build()
                                     )

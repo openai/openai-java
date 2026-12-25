@@ -42,16 +42,16 @@ interface AgentService {
     fun environments(): EnvironmentService =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
-    fun vaults(): VaultService =
-        throw UnsupportedOperationException("Subservice is not supported by this implementation")
-
-    fun sessions(): SessionService =
-        throw UnsupportedOperationException("Subservice is not supported by this implementation")
-
     fun historyStores(): HistoryStoreService =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     fun memoryStores(): MemoryStoreService =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
+    fun vaults(): VaultService =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
+    fun sessions(): SessionService =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     /**
@@ -198,22 +198,22 @@ interface AgentService {
                 "Subservice is not supported by this implementation"
             )
 
-        fun vaults(): VaultService.WithRawResponse =
-            throw UnsupportedOperationException(
-                "Subservice is not supported by this implementation"
-            )
-
-        fun sessions(): SessionService.WithRawResponse =
-            throw UnsupportedOperationException(
-                "Subservice is not supported by this implementation"
-            )
-
         fun historyStores(): HistoryStoreService.WithRawResponse =
             throw UnsupportedOperationException(
                 "Subservice is not supported by this implementation"
             )
 
         fun memoryStores(): MemoryStoreService.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
+        fun vaults(): VaultService.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
+        fun sessions(): SessionService.WithRawResponse =
             throw UnsupportedOperationException(
                 "Subservice is not supported by this implementation"
             )

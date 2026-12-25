@@ -973,11 +973,11 @@ private constructor(
         }
 
         /**
-         * Reference to a prompt template and its variables.
-         *
-         * This field is deprecated in favor of
-         * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
-         * OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+         * You can no longer use a saved prompt to create a response. If the API returns HTTP 400
+         * with `error.code` set to `saved_prompts_deprecated` and `error.param` set to `prompt`,
+         * [move the prompt into your application](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+         * Remove `prompt`, fill in the template variables, and send `model` and `input` explicitly.
+         * Preserve the message roles, instructions, tools, and other settings.
          */
         @Deprecated("deprecated")
         fun prompt(prompt: ResponsePrompt?) = apply { body.prompt(prompt) }
@@ -1237,7 +1237,9 @@ private constructor(
         /**
          * What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the
          * output more random, while lower values like 0.2 will make it more focused and
-         * deterministic. We generally recommend altering this or `top_p` but not both.
+         * deterministic. We generally recommend altering this or `top_p` but not both. When
+         * creating a response or chat completion, omit `temperature` if your model and reasoning
+         * effort require the default of `1`.
          */
         fun temperature(temperature: Double?) = apply { body.temperature(temperature) }
 
@@ -1592,7 +1594,11 @@ private constructor(
          * considers the results of the tokens with top_p probability mass. So 0.1 means only the
          * tokens comprising the top 10% probability mass are considered.
          *
-         * We generally recommend altering this or `temperature` but not both.
+         * We generally recommend altering this or `temperature` but not both. The schema lists `1`
+         * as the default. When creating a response or chat completion, omit `top_p` to use the
+         * default for your model and API. Responses can reject an explicit `1` with reasoning
+         * enabled. Chat Completions can reject `0` even with reasoning disabled. See the
+         * [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
          */
         fun topP(topP: Double?) = apply { body.topP(topP) }
 
@@ -2240,12 +2246,12 @@ private constructor(
             previousResponseId.getRequired("previous_response_id")
 
         /**
-         * Reference to a prompt template and its variables.
-         *
-         * This field is deprecated in favor of
-         * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
-         * OpenAI scheduled the shutdown of saved prompts for November 30, 2026. Returns empty if
-         * the JSON property is missing or null.
+         * You can no longer use a saved prompt to create a response. If the API returns HTTP 400
+         * with `error.code` set to `saved_prompts_deprecated` and `error.param` set to `prompt`,
+         * [move the prompt into your application](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+         * Remove `prompt`, fill in the template variables, and send `model` and `input` explicitly.
+         * Preserve the message roles, instructions, tools, and other settings. Returns empty if the
+         * JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -2446,8 +2452,9 @@ private constructor(
         /**
          * What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the
          * output more random, while lower values like 0.2 will make it more focused and
-         * deterministic. We generally recommend altering this or `top_p` but not both. Returns
-         * empty if the JSON property is missing or null.
+         * deterministic. We generally recommend altering this or `top_p` but not both. When
+         * creating a response or chat completion, omit `temperature` if your model and reasoning
+         * effort require the default of `1`. Returns empty if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -2541,8 +2548,12 @@ private constructor(
          * considers the results of the tokens with top_p probability mass. So 0.1 means only the
          * tokens comprising the top 10% probability mass are considered.
          *
-         * We generally recommend altering this or `temperature` but not both. Returns empty if the
-         * JSON property is missing or null.
+         * We generally recommend altering this or `temperature` but not both. The schema lists `1`
+         * as the default. When creating a response or chat completion, omit `top_p` to use the
+         * default for your model and API. Responses can reject an explicit `1` with reasoning
+         * enabled. Chat Completions can reject `0` even with reasoning disabled. See the
+         * [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
+         * Returns empty if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -3482,11 +3493,12 @@ private constructor(
             }
 
             /**
-             * Reference to a prompt template and its variables.
-             *
-             * This field is deprecated in favor of
-             * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
-             * OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+             * You can no longer use a saved prompt to create a response. If the API returns HTTP
+             * 400 with `error.code` set to `saved_prompts_deprecated` and `error.param` set to
+             * `prompt`,
+             * [move the prompt into your application](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+             * Remove `prompt`, fill in the template variables, and send `model` and `input`
+             * explicitly. Preserve the message roles, instructions, tools, and other settings.
              */
             @Deprecated("deprecated")
             fun prompt(prompt: ResponsePrompt?) = prompt(JsonField.ofNullable(prompt))
@@ -3751,7 +3763,9 @@ private constructor(
             /**
              * What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make
              * the output more random, while lower values like 0.2 will make it more focused and
-             * deterministic. We generally recommend altering this or `top_p` but not both.
+             * deterministic. We generally recommend altering this or `top_p` but not both. When
+             * creating a response or chat completion, omit `temperature` if your model and
+             * reasoning effort require the default of `1`.
              */
             fun temperature(temperature: Double?) = temperature(JsonField.ofNullable(temperature))
 
@@ -4052,7 +4066,12 @@ private constructor(
              * considers the results of the tokens with top_p probability mass. So 0.1 means only
              * the tokens comprising the top 10% probability mass are considered.
              *
-             * We generally recommend altering this or `temperature` but not both.
+             * We generally recommend altering this or `temperature` but not both. The schema lists
+             * `1` as the default. When creating a response or chat completion, omit `top_p` to use
+             * the default for your model and API. Responses can reject an explicit `1` with
+             * reasoning enabled. Chat Completions can reject `0` even with reasoning disabled. See
+             * the
+             * [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
              */
             fun topP(topP: Double?) = topP(JsonField.ofNullable(topP))
 
